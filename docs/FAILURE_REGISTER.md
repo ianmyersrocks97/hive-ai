@@ -1,5 +1,16 @@
 # Failure register
 
+## Prototype video integration counterexamples (21 November 2026)
+
+- Parent review: normalizing during intake then echoing an expected string did not independently check the original captions. The executor now normalizes raw input; a separate verifier parser checks original text, timing transformation and canonical syntax.
+- Terra reproduced a cached-output STOP bypass and Windows output-junction escape. Output effects now check STOP and reject reparse points. Both Windows junction controls passed even though symlink creation is unavailable here.
+- Terra's actual `os._exit` worker-death tests exposed an unstable replay receipt: per-invocation resource deltas changed output bytes. Frozen mission route/parent policy and an immutable receipt now make replay stable. New-process recovery preserves job IDs and feedback counts; the rename case preserves file mtime and spending.
+- Parent review added guards for a junction at the store root before lock/database creation, negative source cue times, and combined storage growth across the two output writes. Three executable regressions preserve these cases.
+- Context/pinning: model calls require the expected digest at intake and immediately in the adapter before transport. A synthetic transport test verifies one model call, changed proposed route from feedback, exactly-once replay, and rejection of a last-moment digest change. No real model or footage was used by these tests.
+
+Reproduction: `python -m pytest -q tests/adversarial/test_video_integrity.py tests/adversarial/test_video_review_regressions.py tests/integration/test_video_local_adapter.py tests/integration/test_video_mission.py` (17 passed, one Windows symlink skip). Historical faults/results below remain unchanged. Genuine video/editorial acceptance and a real multi-family batch remain pending; do not turn these synthetic controls into Level A acceptance.
+
+
 ## HIVE-V03-008: Grok boundary counterexamples
 
 Relabeling Unicode/numeric-equivalent fixtures bypassed exact content ownership;

@@ -1,5 +1,14 @@
 # Independent review decisions
 
+## Working-prototype video engineering review
+
+Requested roles used: Luna implemented the file mission, Terra independently authored and executed adversarial/subprocess/CLI checks, Sol wrote the acceptance boundary, and Astra integrated and reproduced the controls. Ruflo returned generic keyword/tester and Opus guidance; the actual Codex workers followed the requested Luna/Sol/Terra roles. No NVIDIA mathematical review is claimed for this increment; the statistical study has not run.
+
+Terra found and reproduced STOP, Windows junction and unstable-replay defects. Their repairs passed its 10 adversarial tests (one additional symlink test skipped), including two actual terminated workers and the ffmpeg synthetic CLI journey. Astra's later root-junction, cumulative output-capacity and negative-time guards passed the same controls plus three new regressions. A synthetic Ollama transport also checks pinned identity at dispatch and durable development policy feedback. These are reproducible engineering checks, not independent real-footage or experimental promotion approval.
+
+Grok's separately requested adversarial review is pending. Level A/B remain unaccepted and no policy is promoted. Exact final tests, reviewer disposition and release source hash are recorded with the release evidence.
+
+
 ## v0.3 independent reviews
 
 Terra's executable counterexamples were accepted and repaired. NVIDIA Nemotron's source inventory, dependence, ceiling and cost concerns remain blockers; its union-bound, paired-variance and omitted-margin sizing objections are rejected with derivations in `V03_EXPERIMENT_DESIGN.md`. Raw review: `experiments/results/v03-nemotron-review.json`. E1 is not review-approved.

@@ -1,12 +1,14 @@
 # HIVE local prototype
 
-Current engineering checkpoint: **v0.3.0.dev1**. [Scope and next work](docs/V03_FOUNDATION.md): immutable benchmark registry and synthetic controls; E0 completed 30 approved v0.2.1 calls with a documented status defect; E1 remains draft. Historical measurements below remain attributed to their original versions.
+Current engineering checkpoint: **v0.3.0.dev2 engineering alpha**. The file-based video mission normalizes captions and produces source-backed clip proposals through the existing durable controller. Objective verification and editorial approval are separate. [Demo](docs/PROTOTYPE_DEMO.md) ? [contract](docs/PROTOTYPE_CONTRACT.md) ? [acceptance gates](docs/PROTOTYPE_ACCEPTANCE.md). Level A and Level B are not yet accepted; genuine input selection, multi-family tasks and adaptive advantage remain open.
+
+The [v0.3 foundation](docs/V03_FOUNDATION.md) and E0 historical measurements retain their original source identities.
 
 HIVE runs bounded local-model experiments, verifies outputs independently,
 records immutable evidence, and learns category-specific routing from verified
 development feedback. It is policy learning, not model-weight training.
 
-Workspace: `D:\Repos\hive-ai`; branch `build/v0.3`. Executable snapshots
+Workspace: `D:\Repos\hive-ai`; branch `build/working-prototype`. Executable snapshots
 and measured results are published at https://mominc.online/hive/; the local
 runtime is not a public model service. Earlier design documents are preserved in `docs/brief.md`
 and `docs/first-milestone.md`; Ian's new build directive is archived in
@@ -44,6 +46,24 @@ tool routing, coordination, evidence/abstention, and constant-rule adaptation.
 Code repair is a bounded fixture laboratory, not arbitrary repo editing. User task
 JSON must state success criteria before execution. Model output cannot invoke
 shell commands, arbitrary code, network services, or file writes.
+
+## File-based video mission
+
+FFmpeg's `ffprobe` must be installed. Create a mission JSON from
+`configs/prototype-mission.example.json`, pointing to approved local MP4/MOV
+and UTF-8 SRT files under its allowed directory. Default execution uses tools:
+
+```powershell
+python -m hive --store .hive/video-demo video --mission path/to/mission.json
+```
+
+A local model is opt-in with `--config configs/prototype-video.json`. The current
+build mission uses the fixed `.hive/prototype-video` allocation; do not create
+additional stores to replenish it. Repeating the identical command rechecks
+saved evidence and output hashes. Outputs are `output/captions.srt` and
+`output/clips.json` inside the store. Clip editorial quality requires operator
+review; the checker proves structural validity, not usefulness or audio alignment.
+See [the reproducible demo](docs/PROTOTYPE_DEMO.md) for STOP/resume and limits.
 
 ## Durable worker
 

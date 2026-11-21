@@ -1,3 +1,33 @@
+# Current state ? working-prototype audit, 21 November 2026
+
+## New engineering candidate: v0.3.0.dev2
+
+Runtime SHA256: `60c99b11c375bdf93fb4978e1eff5b701d67b21cdadf2200322b121eff273e93`. The file-based `video` mission reuses the existing controller for caption normalization, clip selection, verifier-backed development feedback and reconciled output recovery. **234 tests passed, 2 skipped**, plus **3 CLI journeys** on these runtime bytes. Both skips require Windows symbolic-link creation; Windows junction controls passed. `prototype-dev2-summary.json` and `prototype-dev2-tests.xml` record the scope.
+
+This is an **engineering alpha**, with Level A unaccepted and Level B inconclusive/not run. The new video mission has synthetic media/transport evidence only: no genuine footage has been read or processed, and its three-call allocation is untouched pending operator file selection. WP0's separate one-call real-model receipt below stays attributed to the audited v0.3.0.dev1 source. No policy is promoted. Final external review and clean-package verification are recorded with publication evidence.
+
+## WP0 observed baseline
+
+- Release/version: **0.3.0.dev1**, matching the live `v03-foundation-publication.json`.
+- Git SHA: `caf9ace1ab41d5909f60ee6c2ed6fd60cb7ba345`; audited branch `build/v0.3`, clean before audit outputs.
+- Working branch: `build/working-prototype`; rollback branch `checkpoint/pre-prototype-caf9ace`. No existing edits discarded.
+- Runtime source SHA256: `024e33a80265718014a42d2a8d4609663ed74f327a36043b18285810d67c2731`.
+- Smoke config hash: `a7eabd4e25cd8b2b3bc30f878645ec87e5dc1759316dde2be8421222d9b35eec`.
+- Model: `myr5-hold-local:latest`, digest `a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c`; existing Ollama loopback, no model replacement/download.
+- Test runner: Python 3.11.9 / pytest; `python -m pytest -q --junitxml=experiments/results/prototype-wp0-baseline-tests.xml`: **217 passed, 0 failed, 1 skipped** in 84.82 seconds. The skip is Windows symlink availability.
+- Last fresh real-model run: `prototype-wp0-current-source-smoke`, job `eb1057f4e7174f3b8f5aeb9276c00ada`; one call, eight generated tokens, 128 reserved, 4.110 active seconds. Exact-product verification passed; new-process review reproduced with zero further calls. This is a runtime smoke on synthetic arithmetic, not a real-workload acceptance task.
+- `upstream_status=verified`: PowerShell HTTP fetch succeeded for v0.2.1 and v0.3 manifests after the web fetch service failed. Current public ZIP SHA256 `8db57c9fad3302eb2ee54d27f5abf6aca7f3e6292b7b13eb3d0b77b5a0557108` is manifest-reported, not independently re-downloaded in this audit.
+- New local-request ceiling: four total, divided into the now-spent one-call WP0 allocation and up to three calls in the new video mission. Prior E0 remains closed at 30 calls. No carryover/refill.
+- Decision: **continue** into the first real file-based mission; synthetic runtime checks do not waive real-task gates.
+
+Evidence: `experiments/results/prototype-wp0-baseline-tests.xml`, `experiments/results/prototype-wp0-smoke.json`; pinned source locally at `.hive/prototype-wp0-source/`. The smoke source hash matches the live current source, rather than the older v0.2.1 archive.
+
+Known unproven claims: genuine multi-family utility, full video workflow acceptance, isolated repository repair, Level A's 12 operator-approved tasks/10 accepted outputs, stronger-baseline adaptive benefit, chronological transfer and retention. Prompt-input token accounting is not exposed by the current adapter; it must not be invented. No policy was promoted.
+
+Next gate: independently checked video mission outputs, forced recovery, verified development feedback and operator selection/review of genuine footage. See `NEXT_WORK_ITEM.md` and `PROTOTYPE_ACCEPTANCE.md`.
+
+## Historical checkpoint below (preserved)
+
 # Current state — v0.3 experimental foundation
 
 ## E0 executed: latest checkpoint

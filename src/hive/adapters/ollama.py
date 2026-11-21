@@ -45,13 +45,14 @@ class OllamaAdapter:
         if not 0<self.timeout_s<=120: raise ValueError("timeout must be between 0 and 120 seconds")
         self.transport=transport or post_json
 
-    def generate(self,model:str,prompt:str,*,seed=42,max_tokens=128)->tuple[str,str,str|None,int]:
+    def generate(self,model:str,prompt:str,*,seed=42,max_tokens=128,expected_digest=None)->tuple[str,str,str|None,int]:
         payload=make_payload(model,prompt,seed=seed,max_tokens=max_tokens)
         from hive.model_registry import discover
         catalog=discover(self.endpoint)
         if not catalog.get("available"): raise RuntimeError("model catalog unavailable for digest verification")
         record=next((item for item in catalog.get("models",[]) if item.get("id")==model),None)
         if not record or not record.get("digest"): raise RuntimeError("requested model ID has no discovered manifest digest")
+        if expected_digest is not None and record["digest"] != expected_digest: raise RuntimeError("model manifest digest changed since mission intake")
         data=self.transport(self.endpoint+"/api/chat",payload,self.timeout_s)
         if not isinstance(data,dict) or not isinstance(data.get("message"),dict): raise RuntimeError("malformed Ollama response")
         content=data["message"].get("content")

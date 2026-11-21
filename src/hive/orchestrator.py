@@ -188,7 +188,7 @@ class Executor:
             return None
         spec = job["spec"]
         task = spec.get("task")
-        if not isinstance(task, dict) or task.get("split") not in {"development", "validation", "holdout"} or task.get("category") not in {"math", "code_repair", "tool_routing", "coordination", "hallucination", "adaptation"}:
+        if not isinstance(task, dict) or task.get("split") not in {"development", "validation", "holdout"} or task.get("category") not in {"math", "code_repair", "tool_routing", "coordination", "hallucination", "adaptation", "video_captions", "video_clips"}:
             self.store.finish(job["id"], "BLOCKED", {"failure_category": "EVALUATION", "reason": "invalid task contract; correct schema before requeue"}, self.owner, job["generation"])
             return {"id": job["id"], "passed": False, "failure": "invalid task contract"}
         policy = Policy(state=self.store.get("policy"), seed=self.config["seed"])

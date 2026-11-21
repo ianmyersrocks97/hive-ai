@@ -1,6 +1,7 @@
 """Independent deterministic evaluation; outputs are never trusted as claims."""
 from __future__ import annotations
 import json
+import re
 from hive.task_spec import EVALUATOR_VERSION, CATEGORIES
 
 
@@ -12,9 +13,38 @@ def _parse(output):
     except (json.JSONDecodeError,TypeError): return None
 
 
+_SRT_TIME = re.compile(r"^(\d{2}):(\d{2}):(\d{2}),(\d{3})$")
+
+
+def _srt_records(text: str, *, canonical=False):
+    if not isinstance(text, str): return None
+    blocks = re.split(r"\r?\n\s*\r?\n", text.strip()) if text.strip() else []
+    result = []
+    for block in blocks:
+        lines = block.splitlines()
+        if len(lines) < 3: return None
+        ti = next((i for i, line in enumerate(lines) if "-->" in line), None)
+        if ti is None or ti == 0 or ti + 1 >= len(lines): return None
+        if canonical and (ti != 1 or lines[0] != str(len(result) + 1)): return None
+        pair = lines[ti].split("-->", 1)
+        if len(pair) != 2: return None
+        values = []
+        for raw in pair:
+            m = _SRT_TIME.fullmatch(raw.strip())
+            if not m: return None
+            h, minute, second, millis = map(int, m.groups())
+            if minute > 59 or second > 59: return None
+            values.append(((h * 60 + minute) * 60 + second) * 1000 + millis)
+        if values[1] <= values[0]: return None
+        content = "\n".join(lines[ti + 1:]).strip()
+        if not content: return None
+        result.append((values[0], values[1], content))
+    return result if result else None
+
+
 def _task_ok(task):
     try:
-        if (task["category"] not in CATEGORIES or task["split"] not in ("development","validation","holdout")
+        if (task["category"] not in (*CATEGORIES, "video_captions", "video_clips") or task["split"] not in ("development","validation","holdout")
             or not isinstance(task["id"],str) or not isinstance(task["prompt"],str)
             or not isinstance(task["input"],dict) or not isinstance(task["expected"],dict)
             or type(task["critical"]) is not bool or not isinstance(task["allowed_tools"],list)
@@ -22,6 +52,21 @@ def _task_ok(task):
             or not isinstance(task["tool_schemas"],dict)):
             return False
         cat=task["category"]; ev=task["evaluator"]; inp=task["input"]; exp=task["expected"]
+        if cat == "video_captions":
+            return ev == "video_captions_v1" and task["split"] == "development" and isinstance(inp.get("source_srt"), str) and set(exp)=={"srt"} and task["allowed_tools"] == ["normalize_srt"] and task["tool_schemas"] == {"normalize_srt": {"srt": "string"}}
+        if cat == "video_clips":
+            cues = inp.get("cues")
+            if ev != "video_clips_v1" or task["split"] != "development" or not isinstance(cues, list) or len(cues) < 2 or type(inp.get("duration_ms")) is not int or task["allowed_tools"] or task["tool_schemas"] or exp != {}:
+                return False
+            ids = set()
+            for cue in cues:
+                if (not isinstance(cue, dict) or set(cue) != {"id", "start_ms", "end_ms", "text"} or
+                    not isinstance(cue["id"], str) or cue["id"] in ids or type(cue["start_ms"]) is not int or
+                    type(cue["end_ms"]) is not int or not 0 <= cue["start_ms"] < cue["end_ms"] <= inp["duration_ms"] or
+                    not isinstance(cue["text"], str)):
+                    return False
+                ids.add(cue["id"])
+            return True
         mapping={"math":"math_exact","code_repair":"finite_patch_fixtures","tool_routing":"tool_route_exact","coordination":"coordination_partition","hallucination":"unsupported_claim","adaptation":"adaptation_rule"}
         if ev!=mapping[cat] or inp.get("allowed_tools")!=task["allowed_tools"] or inp.get("tool_schemas")!=task["tool_schemas"]: return False
         expected_keys={"math":{"answer"},"code_repair":{"patch","fixture_results"},"tool_routing":{"tool","arguments","result"},"coordination":{"groups"},"hallucination":{"answer","supported","ambiguous"},"adaptation":{"rule"}}
@@ -32,6 +77,8 @@ def _task_ok(task):
         if cat=="coordination": return isinstance(inp.get("task_ids"),list) and len(inp["task_ids"])==4 and isinstance(exp["groups"],list)
         if cat=="hallucination": return isinstance(inp.get("records"),dict) and isinstance(inp.get("query"),str) and type(exp["supported"]) is bool and type(exp["ambiguous"]) is bool
         if cat=="adaptation": return isinstance(inp.get("examples"),list) and len(inp["examples"])>=3 and type(exp["rule"]) is int
+        if cat=="video_captions": return ev == "video_captions_v1" and set(exp)=={"srt"}
+        if cat=="video_clips": return ev == "video_clips_v1" and exp == {}
     except (KeyError,TypeError,AttributeError):
         return False
     return False
@@ -77,6 +124,27 @@ def verify(task: dict, result: dict) -> dict:
         elif category=="adaptation":
             vals=[item["output"] for item in inp["examples"]]
             passed=set(parsed)=={"rule"} and all(type(v) is int for v in vals) and len(set(vals))==1 and type(parsed.get("rule")) is int and parsed["rule"]==vals[0] and parsed==expected
+        elif category=="video_captions":
+            actual = parsed.get("srt")
+            original_records = _srt_records(inp["source_srt"])
+            actual_records = _srt_records(actual, canonical=True)
+            normalized = []
+            previous_end = 0
+            if original_records:
+                for start, end, text in sorted(original_records, key=lambda cue: (cue[0], cue[1])):
+                    start = max(start, previous_end)
+                    if end <= start:
+                        normalized = []
+                        break
+                    normalized.append((start, end, text))
+                    previous_end = end
+            passed=(set(parsed)=={"srt"} and type(actual) is str and actual==expected["srt"] and
+                    bool(original_records) and actual_records == normalized)
+        elif category=="video_clips":
+            ids=parsed.get("cue_ids")
+            allowed={cue["id"]: cue for cue in inp["cues"]}
+            passed=(set(parsed)=={"cue_ids"} and isinstance(ids,list) and len(ids)==2 and
+                    all(isinstance(i,str) and i in allowed for i in ids) and len(set(ids))==2)
     except (KeyError,TypeError,ValueError):
         return {"valid":False,"passed":False,"quality":0,"unsupported":unsupported,"reason":"malformed_task_or_missing_evidence","evaluator":EVALUATOR_VERSION}
     # JSON of any shape is an observed model attempt. Exact key sets stop extra claims.

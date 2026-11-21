@@ -54,6 +54,13 @@ def _tool_baseline(task):
     elif cat=="coordination": call={"tool":"partition_tasks","arguments":{"task_ids":inp["task_ids"],"group_size":2}}
     elif cat=="hallucination": call={"tool":"lookup_record","arguments":{"key":inp["query"]}}
     elif cat=="adaptation": call={"tool":"infer_constant","arguments":{"examples":inp["examples"]}}
+    elif cat=="video_captions":
+        from hive.video_mission import parse_srt
+        normalized, _ = parse_srt(inp["source_srt"])
+        return {"srt": normalized}
+    elif cat=="video_clips":
+        cues=inp["cues"]
+        return {"cue_ids": [cues[0]["id"], cues[-1]["id"]]}
     else: raise ValueError(f"unsupported category: {cat}")
     return _execute_builtin(task,call)
 
@@ -74,7 +81,12 @@ def execute(task:dict,route:str,config:dict)->dict:
             user_prompt=_json(visible)
             request=make_payload(model,user_prompt,seed=int(config.get("seed",42)),max_tokens=max_tokens)
             adapter=config.get("adapter") or OllamaAdapter(config.get("endpoint","http://127.0.0.1:11434"),float(config.get("timeout_s",120)))
-            try: generated=adapter.generate(model,user_prompt,seed=int(config.get("seed",42)),max_tokens=max_tokens)
+            try:
+                expected_digest=config.get("_expected_model_digest")
+                if expected_digest is None:
+                    generated=adapter.generate(model,user_prompt,seed=int(config.get("seed",42)),max_tokens=max_tokens)
+                else:
+                    generated=adapter.generate(model,user_prompt,seed=int(config.get("seed",42)),max_tokens=max_tokens,expected_digest=expected_digest)
             except Exception as exc: raise _EnvironmentError(str(exc)) from exc
             if len(generated)!=4: raise RuntimeError("adapter omitted manifest digest or generated token count")
             raw_model_output,actual_model,digest,tokens=generated

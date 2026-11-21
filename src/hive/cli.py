@@ -29,6 +29,8 @@ def parser():
     run.add_argument("--config")
     run.add_argument("--route", choices=["local_direct", "local_tool", "tool"], default="local_direct")
     run.add_argument("--enqueue-only", action="store_true")
+    video = sub.add_parser("video", help="Run a bounded, resumable video subtitle and clip mission")
+    video.add_argument("--mission", required=True); video.add_argument("--config")
     loop = sub.add_parser("loop"); loop.add_argument("--config"); loop.add_argument("--limit", type=int)
     sub.add_parser("status"); sub.add_parser("stop"); sub.add_parser("resume")
     review = sub.add_parser("review"); review.add_argument("--run", required=True)
@@ -53,6 +55,9 @@ def main(argv=None):
                       "build": code_version(), "config_hash": config_hash(config), "budgets": config}
         elif args.command == "tasks":
             output = [{"id": t["id"], "category": t["category"]} for t in load_tasks("development", args.seed)]
+        elif args.command == "video":
+            from .video_mission import run_mission
+            output = run_mission(args.store, args.mission, args.config)
         elif args.command in ("run", "loop"):
             config = load_config(args.config)
             executor = Executor(args.store, config)
