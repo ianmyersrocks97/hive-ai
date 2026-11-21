@@ -22,3 +22,10 @@
   preserve deterministic regression checks and record report/trace paths.
 - Private agent memories and Ian's shared brain remain separate. Workers receive
   only the task's explicit context and do not import private memories.
+- Ian requests live repository updates after completed HIVE changes, progress
+  milestones and experiments. Publish verified source snapshots, evidence,
+  decisions, limitations and next actions to MomInc-MBS/mominc-mbs.github.io main,
+  serving https://mominc.online/hive/. Confirm the remote base, preserve concurrent
+  work, run release checks and verify the live result. Do not stop at a local
+  commit. Publication does not promote a quarantined policy or expand budgets;
+  private evaluator stores and per-case holdout labels/results stay local.
