@@ -6,7 +6,7 @@ Ian approved the prepared caps. The pinned v0.2.1 mission completed 30 calls, 10
 
 ## v0.3 next bounded mission
 
-E0 is prepared under `experiments/plans/v03-e0.json`: request explicit approval for 30 calls / 3840 reserved generated tokens / 600 active seconds / 64 MiB / concurrency one. Approval pending. Then run the pinned v0.2.1 snapshot, reconcile spending, preserve replay evidence, and implement the zero-inference E1 adapter/curation checks. The E1 design remains draft and its larger budgets are not authorized. See [checkpoint](V03_FOUNDATION.md).
+The E0 plan and its spent budget are preserved under `experiments/plans/v03-e0.json`. Next: implement the zero-inference E1 adapter/curation checks and source inventory. The E1 design remains draft and its larger budgets are not authorized. See [checkpoint](V03_FOUNDATION.md).
 
 The newer [v0.2 controller](ADAPTIVE_V02.md) has executed its bounded candidate
 schedule, continued after an observed regression and retained verified results.

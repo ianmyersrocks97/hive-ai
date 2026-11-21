@@ -159,3 +159,70 @@ def test_changed_registered_manifest_or_evaluator_ref_is_rejected(tmp_path):
             r.consume_once('m', 'future', 'mission', 'policy', 'eval-config-sha-b')
     finally:
         r.close()
+
+
+def _set_public(case, value):
+    import hashlib
+    case['public'] = value
+    case['fixture_hash'] = hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()
+    return case
+
+
+def test_numeric_and_unicode_equivalent_payloads_cannot_bypass_one_use(tmp_path):
+    import pytest
+    from hive.benchmark_registry import BenchmarkRegistry
+    pairs = [({'prompt': ['café', 1]}, {'prompt': ['cafe\u0301', 1.0]}),
+             ({'prompt': {'café': 7}}, {'prompt': {'cafe\u0301': 7.0}})]
+    for i, (first, alias) in enumerate(pairs):
+        r = BenchmarkRegistry(tmp_path / f'fixture-{i}.db')
+        try:
+            r.register_manifest('a', [_set_public(_case('holdout'), first)])
+            r.consume_once('a', 'holdout', 'mission-a', 'policy-a', 'eval')
+            with pytest.raises((ValueError, PermissionError)):
+                r.register_manifest('b', [_set_public(_case('holdout', 1), alias)])
+                r.consume_once('b', 'holdout', 'mission-b', 'policy-b', 'eval')
+        finally:
+            r.close()
+
+
+def test_disguised_gold_field_names_are_rejected_after_valid_hash(tmp_path):
+    import pytest
+    from hive.benchmark_registry import BenchmarkRegistry
+    for i, key in enumerate(('  expected  ', 'ex\u200bpected', 'g\u200cold', ' answer ', 'verifier\u200d_result')):
+        r = BenchmarkRegistry(tmp_path / f'gold-{i}.db')
+        try:
+            case = _set_public(_case('development'), {'prompt': 'synthetic', 'nested': [{key: 'secret'}]})
+            with pytest.raises(ValueError):
+                r.register_manifest('m', [case])
+        finally:
+            r.close()
+
+
+def test_invisible_source_identity_is_rejected(tmp_path):
+    import pytest
+    from hive.benchmark_registry import BenchmarkRegistry
+    r = BenchmarkRegistry(tmp_path / 'ids.db')
+    try:
+        dev = _case('development')
+        hold = _case('holdout')
+        hold['generator_or_source_id'] = dev['generator_or_source_id'] + '\u200b'
+        with pytest.raises(ValueError):
+            r.register_manifest('m', [dev, hold])
+    finally:
+        r.close()
+
+
+def test_non_json_native_tuple_cannot_enter_public_or_private(tmp_path):
+    import pytest
+    from hive.benchmark_registry import BenchmarkRegistry
+    for field in ('public', 'private'):
+        r = BenchmarkRegistry(tmp_path / f'{field}.db')
+        try:
+            case = _case('development')
+            case[field]['nested'] = ('synthetic', 1)
+            if field == 'public':
+                _set_public(case, case['public'])  # json.dumps would otherwise silently coerce the tuple
+            with pytest.raises(ValueError):
+                r.register_manifest('m', [case])
+        finally:
+            r.close()

@@ -2,7 +2,32 @@
 
 ## v0.3 independent reviews
 
-Terra's executable counterexamples were accepted and repaired. NVIDIA Nemotron's source inventory, dependence, ceiling and cost concerns remain blockers; its union-bound, paired-variance and omitted-margin sizing objections are rejected with derivations in `V03_EXPERIMENT_DESIGN.md`. Raw review: `experiments/results/v03-nemotron-review.json`. E1 is not review-approved. Grok review disposition is recorded with the final checkpoint.
+Terra's executable counterexamples were accepted and repaired. NVIDIA Nemotron's source inventory, dependence, ceiling and cost concerns remain blockers; its union-bound, paired-variance and omitted-margin sizing objections are rejected with derivations in `V03_EXPERIMENT_DESIGN.md`. Raw review: `experiments/results/v03-nemotron-review.json`. E1 is not review-approved.
+
+### Grok v0.3 boundary review
+
+Configured Grok `grok-4.7-build-fast`, high reasoning. T3 did not separately report
+the executed model identifier. The read-only review ran synthetic reproductions
+against `a09b303` plus in-progress edits; it did not test the final repairs and
+did not perform inference. Raw receipt: `experiments/results/v03-grok-review.json`.
+
+Accepted: numeric/Unicode fixture aliases, padded/invisible answer keys, invisible
+identifier aliases, tuple coercion, interrupted STOP preflight resume, missing
+wrapper budget checks, and preparation's misleading test attribution. Luna and
+Sol repaired these; Terra independently added adversarial registry controls.
+Migration checks existing manifests for normalized identity/fixture conflicts.
+The old wire hash contract remains intact; normalized ownership is additional.
+
+The stale STOP reason is a confirmed v0.2.1 defect, already preserved in E0's
+qualified decision. A PASS is intentionally unavailable for that recorded run.
+The v0.3 repair has synthetic evidence only. Historical `fixture_outputs` remain
+in the pinned code-repair requests, limiting E0 to runtime reproduction.
+
+Approval text is an operator-session gate, not authentication. Deleting evaluator
+stores, semantic paraphrases, disguised prose answers and hostile filesystem
+owners remain outside this logical boundary. The completed E0 authorization and
+spent budget supersede the review's earlier statement that approval was pending.
+No E1 approval or policy promotion follows from this review.
 
 ## NVIDIA / Nemotron — completed design critique
 

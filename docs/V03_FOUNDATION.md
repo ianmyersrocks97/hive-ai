@@ -5,7 +5,7 @@ Working branch: `build/v0.3`, based on published v0.2.1 commit
 `eeec51497038ec34454d867f55ebe0fcadfffddf`. This additive source is version
 `0.3.0.dev1`; it is not the source of the older v0.2.0 real-model measurements.
 
-Final foundation checks: **159 tests passed, one skipped**, plus both Tester Army
+Final foundation checks: **217 tests passed, one skipped**, plus both Tester Army
 CLI journeys. The initial full run found only an outdated exporter fixture count
 after adding plans to the snapshot; the corrected assertion and passing rerun
 are retained. Reports: `experiments/results/v03-foundation-tests.xml` and
@@ -24,6 +24,8 @@ The live v0.2.1 publication manifest and downloaded ZIP match:
 `experiments/results/v03-base-verification.json` records the downloaded payload
 checks and doctor output. The original ZIP is retained locally under
 `.hive/v03-base/`; the historical public artifacts are unchanged.
+An additional check of the extracted pinned download passed 136 tests with one
+skip; `experiments/results/v03-base-tests-confirmation.xml` records that run.
 
 ## Executable addition
 
@@ -50,6 +52,14 @@ future campaign adapter. The old adaptive runner does not yet use this registry.
 Its public envelope contains metadata; only nested `public` is intended for
 future candidate requests. No independent benchmark corpus or evaluator service
 has been completed or consumed.
+
+Grok independently reproduced numeric/Unicode fixture aliases, disguised answer
+keys, invisible identifiers and tuple coercion. The repairs preserve the wire
+fixture hash, add a separate normalized ownership fingerprint, reject malformed
+JSON values and normalize forbidden field names. New regression controls cover
+the reported bypasses; semantic paraphrases and answers hidden in prose remain
+outside this trusted-curator check. Existing registry databases are checked for
+normalized collisions when opened; incompatible legacy data fails closed.
 
 ## E0 mission, executed under approved caps
 
@@ -83,6 +93,19 @@ preserved rather than silently rewritten. The v0.3 finalizer now publishes the
 terminal campaign reason, with a synthetic STOP/resume regression. The real
 evidence remains v0.2.1; this later fix is not relabeled as fresh real-model
 validation. A complete unqualified reliability gate is therefore not claimed.
+
+Grok also confirmed this status defect and found interrupted preflight resume,
+wrapper cap-verification and historical-test attribution gaps. The final wrapper
+requires an explicit resume for an already paused store, validates measured
+budget counters, and keeps preparation checks separate from historical test
+receipts. These repairs have synthetic coverage only. They do not modify the
+pinned runtime or replace the original E0 evidence. The historical code-repair
+tasks expose `fixture_outputs` in their requests; E0 therefore cannot validate
+the new evaluator boundary or independent generalization.
+The repaired wrapper was also checked against the already finished E0 store:
+all historical receipt/plan bytes stayed identical, spending stayed at 30 calls,
+and the status-defect decision reproduced. This cached check is recorded in
+`experiments/results/v03-e0-wrapper-recheck.json` and used zero new calls.
 
 ## E1 design and independent review
 

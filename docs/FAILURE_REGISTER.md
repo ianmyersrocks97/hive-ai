@@ -1,8 +1,25 @@
 # Failure register
 
+## HIVE-V03-008: Grok boundary counterexamples
+
+Relabeling Unicode/numeric-equivalent fixtures bypassed exact content ownership;
+padded/invisible answer keys and tuple coercion bypassed public input checks.
+Normalized fixture/identity ownership, strict JSON values, and normalized field
+checks close those demonstrated cases. The wire hash is unchanged. Legacy
+registries are validated on open; conflicts fail closed. Unit and independent
+adversarial tests preserve the counterexamples.
+
+The E0 wrapper also mishandled interruption during STOP preflight, could label
+forged over-cap counters PASS, and wrote historical test counts during prepare.
+It now preserves operator STOP unless explicitly resumed, checks counters and
+artifact size, and writes a separate preparation-only receipt. No real E0
+evidence was rewritten. Next test: zero-inference integrated evaluator/candidate
+campaign; no new inference allowance. Rollback: published v0.2.1 code and its
+qualified E0 evidence remain available, but do not use its unfinished v0.3 registry.
+
 ## HIVE-V03-007: stale status after real STOP/resume
 
-The fresh v0.2.1 E0 finished, but generic `stop_reason` still said kill switch. No inference was duplicated and all 36 outputs reverified. Cause: adaptive terminal state and generic stop reason used different writes. v0.3 now synchronizes terminal reason under its worker lock. Regression: `test_stop_resume_completion_replaces_stale_status_reason`; the full suite passed 159 tests/one skip. Raw v0.2.1 evidence remains unchanged. Next real confirmation belongs to a separately funded mission; no E0 calls remain.
+The fresh v0.2.1 E0 finished, but generic `stop_reason` still said kill switch. No inference was duplicated and all 36 outputs reverified. Cause: adaptive terminal state and generic stop reason used different writes. v0.3 now synchronizes terminal reason under its worker lock. Regression: `test_stop_resume_completion_replaces_stale_status_reason`; the full suite passed 217 tests/one skip. Raw v0.2.1 evidence remains unchanged. Next real confirmation belongs to a separately funded mission; no E0 calls remain.
 
 Astra also rejected duplicate fixture payloads within a single manifest to prevent inflated source counts. Reproduction: `test_same_payload_cannot_inflate_independent_source_count`.
 

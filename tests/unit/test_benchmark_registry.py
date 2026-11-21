@@ -1,5 +1,6 @@
 import copy
 import hashlib
+import json
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 
@@ -14,7 +15,7 @@ def case(task="case-a", split="development", source="source-a", family="family-a
     return {
         "task_id": task, "family_id": family, "generator_or_source_id": source,
         "split": split, "creation_time": "2026-11-21T12:00:00Z",
-        "fixture_hash": hashlib.sha256(__import__("json").dumps(
+        "fixture_hash": hashlib.sha256(json.dumps(
             public, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
             allow_nan=False).encode()).hexdigest(),
         "gold_verifier_version": "verify-v1", "exposure_status": "unexposed",
@@ -50,6 +51,55 @@ def test_schema_and_public_answer_leakage_fail_closed(tmp_path, mutate):
     registry = BenchmarkRegistry(tmp_path / "registry.sqlite")
     with pytest.raises(ValueError):
         registry.register_manifest("m1", [item])
+    registry.close()
+
+
+@pytest.mark.parametrize("key", ["gold-space", "g\u200bold", "label\n", "answer\u00a0"])
+def test_obfuscated_private_answer_keys_are_rejected(tmp_path, key):
+    item = case(public={key: "leak"})
+    registry = BenchmarkRegistry(tmp_path / "registry.sqlite")
+    try:
+        with pytest.raises(ValueError, match="private-answer"):
+            registry.register_manifest("m1", [item])
+    finally:
+        registry.close()
+
+
+@pytest.mark.parametrize("value", [1.0, -0.0, "caf\u00e9"])
+def test_semantically_equivalent_fixture_cannot_be_relabelled(tmp_path, value):
+    path = tmp_path / "registry.sqlite"
+    first_public = {"value": value}
+    first = case("hold-a", "holdout", "source-a", "family-a", public=first_public)
+    registry = BenchmarkRegistry(path)
+    registry.register_manifest("m1", [first])
+    registry.consume_once("m1", "holdout", "mission-a", "policy", "evaluator")
+    registry.close()
+
+    equivalent = (1 if value == 1.0 else 0 if value == -0.0 else "cafe\u0301")
+    second = case("hold-b", "holdout", "source-b", "family-b",
+                  public={"value": equivalent})
+    # The explicit fixture SHA remains the exact wire payload hash and may differ;
+    # semantic ownership catches equivalence before a second mission can consume it.
+    assert second["fixture_hash"] != first["fixture_hash"]
+    reopened = BenchmarkRegistry(path)
+    try:
+        with pytest.raises(ValueError, match="semantic fixture"):
+            reopened.register_manifest("m2", [second])
+    finally:
+        reopened.close()
+
+
+def test_invisible_identifier_aliases_and_non_json_native_data_are_rejected(tmp_path):
+    registry = BenchmarkRegistry(tmp_path / "registry.sqlite")
+    bad_identifier = case(task="task\u200b-a")
+    with pytest.raises(ValueError, match="control or format"):
+        registry.register_manifest("m1", [bad_identifier])
+    for invalid in ((1, 2), float("nan"), float("inf")):
+        item = case(task=f"task-{len(str(invalid))}", source=f"s-{len(str(invalid))}",
+                    family=f"f-{len(str(invalid))}")
+        item["private"]["payload"] = invalid
+        with pytest.raises(ValueError):
+            registry.register_manifest("m-" + str(len(str(invalid))), [item])
     registry.close()
 
 
@@ -126,7 +176,36 @@ def test_manifest_corruption_refuses_access(tmp_path):
     registry.close()
     with sqlite3.connect(path) as db:
         db.execute("UPDATE manifests SET body=replace(body, 'Solve this', 'Tampered') WHERE manifest_id='m1'")
-    reopened = BenchmarkRegistry(path)
     with pytest.raises(ValueError, match="integrity"):
-        reopened.get_public_cases("m1", "development")
-    reopened.close()
+        BenchmarkRegistry(path)
+
+
+def test_open_rebuilds_normalized_ownership_from_legacy_manifests(tmp_path):
+    path = tmp_path / "legacy.sqlite"
+    item = case("old-task", "holdout", "ＳＯＵＲＣＥ-A", "old-family")
+    body = json.dumps([item], sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=False, allow_nan=False)
+    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    with sqlite3.connect(path) as db:
+        db.executescript("""
+            CREATE TABLE manifests(manifest_id TEXT PRIMARY KEY, body TEXT NOT NULL, digest TEXT NOT NULL);
+            CREATE TABLE identity_owners(kind TEXT NOT NULL, identity TEXT NOT NULL,
+                manifest_id TEXT NOT NULL, PRIMARY KEY(kind,identity));
+            CREATE TABLE fixture_owners(fixture_hash TEXT PRIMARY KEY, split TEXT NOT NULL,
+                manifest_id TEXT NOT NULL);
+            CREATE TABLE semantic_fixture_owners(fixture_hash TEXT PRIMARY KEY, split TEXT NOT NULL,
+                manifest_id TEXT NOT NULL);
+            CREATE TABLE exposures(manifest_id TEXT NOT NULL, split TEXT NOT NULL,
+                identity TEXT NOT NULL, consumed_at TEXT NOT NULL, PRIMARY KEY(manifest_id,split));
+        """)
+        db.execute("INSERT INTO manifests VALUES (?,?,?)", ("legacy", body, digest))
+        # Simulate the older strip/casefold-only identity index.
+        db.execute("INSERT INTO identity_owners VALUES (?,?,?)",
+                   ("source", "ｓｏｕｒｃｅ-a", "legacy"))
+    registry = BenchmarkRegistry(path)
+    try:
+        with pytest.raises(ValueError, match="another manifest"):
+            registry.register_manifest("new", [case("new-task", "holdout", "SOURCE-A",
+                                                       "new-family", fixture="new")])
+    finally:
+        registry.close()
