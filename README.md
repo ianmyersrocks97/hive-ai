@@ -4,8 +4,9 @@ HIVE runs bounded local-model experiments, verifies outputs independently,
 records immutable evidence, and learns category-specific routing from verified
 development feedback. It is policy learning, not model-weight training.
 
-Workspace: `D:\Repos\hive-ai`; branch `build/autonomous-v0.1`. No remote or live
-deployment is configured. Earlier design documents are preserved in `docs/brief.md`
+Workspace: `D:\Repos\hive-ai`; branch `build/autonomous-v0.1`. Executable snapshots
+and measured results are published at https://mominc.online/hive/; the local
+runtime is not a public model service. Earlier design documents are preserved in `docs/brief.md`
 and `docs/first-milestone.md`; Ian's new build directive is archived in
 `docs/AUTONOMOUS_BUILD_DIRECTIVE.md`.
 
@@ -43,6 +44,36 @@ JSON must state success criteria before execution. Model output cannot invoke
 shell commands, arbitrary code, network services, or file writes.
 
 ## Durable worker
+
+The v0.2 adaptive controller runs a finite build → test → verify → diagnose →
+improve cycle. It learns a frozen category router from verified development
+observations, evaluates it against a direct-model baseline, and tries fixed
+model-plus-tool and tool-only alternatives even after a rejected candidate.
+Each decision and experimental checkpoint persists in SQLite and hashed artifacts.
+Strict paired quality improvement with no critical regression is required to
+replace the experimental incumbent. Equal-quality latency/token changes do not
+qualify. Rejected candidates retain the incumbent; approved checkpoints are unchanged.
+
+```powershell
+python -m hive --store .hive/adaptive adaptive --config configs/adaptive.json --rounds 3 --output experiments/results/adaptive.json
+python -m hive --store .hive/adaptive status
+python -m hive --store .hive/adaptive stop
+python -m hive --store .hive/adaptive resume
+# Restart the identical adaptive command to resume; completed runs verify cached evidence.
+```
+
+`configs/adaptive.json` caps the mission at 48 local requests, 6,144 reserved
+generated tokens, 900 active execution seconds, one inference at a time, 100
+cycles and 64 MiB of artifacts. The three-candidate schedule uses at most 30
+requests. STOP and exhausted budgets return a PAUSED state; resume never refills
+budgets. Task, job, source, model and configuration identities bind reused
+evidence. Changed runtime source requires a separate explicitly budgeted run.
+
+This is verified routing adaptation over six finite synthetic task families.
+Validation is reused for candidate selection and is labeled accordingly; it is
+not an unused holdout. It does not establish broad learning, weight updates or
+superiority over deterministic tools. The controller cannot promote its own
+experimental checkpoint.
 
 ```powershell
 hive --store .hive/worker run --task-file benchmarks/development/example.json --route local_tool --enqueue-only

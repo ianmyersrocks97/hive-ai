@@ -35,6 +35,10 @@ def parser():
     compare = sub.add_parser("compare"); compare.add_argument("--a", required=True); compare.add_argument("--b", required=True)
     rollback = sub.add_parser("rollback"); rollback.add_argument("--checkpoint", required=True)
     experiment = sub.add_parser("experiment"); experiment.add_argument("--config"); experiment.add_argument("--output")
+    adaptive = sub.add_parser("adaptive", help="Execute bounded, persistent adaptive experiment rounds")
+    adaptive.add_argument("--config"); adaptive.add_argument("--output")
+    adaptive.add_argument("--rounds", type=int, default=3)
+    adaptive.add_argument("--seed", type=int, default=20261121)
     reproduce = sub.add_parser("reproduce"); reproduce.add_argument("--index", required=True)
     return p
 
@@ -80,6 +84,10 @@ def main(argv=None):
         elif args.command == "experiment":
             from .lab import run_campaign
             output = run_campaign(args.store, load_config(args.config), args.output)
+        elif args.command == "adaptive":
+            from .adaptive import run_adaptive
+            output = run_adaptive(args.store, load_config(args.config), rounds=args.rounds,
+                                  seed=args.seed, output_path=args.output)
         else:
             store = Store(args.store)
             if args.command == "status":
@@ -89,6 +97,7 @@ def main(argv=None):
                 output = {"jobs": dict(Counter(j["state"] for j in store.jobs())), "budget": store.get("budget"),
                           "worker": worker, "stop_reason": store.get("stop_reason"), "champion": store.get("current_checkpoint"),
                           "campaign": store.get("campaign"), "next_research": store.get("next_research"),
+                          "adaptive": store.get("adaptive_campaign"),
                           "kill_switch": (Path(args.store) / "STOP").exists(), "policy_hash": config_hash(store.get("policy"))}
             elif args.command == "stop":
                 (Path(args.store) / "STOP").write_text("Operator stop requested\n", encoding="utf-8")
@@ -100,7 +109,7 @@ def main(argv=None):
                     for job in store.jobs():
                         if job["state"] == "RETRY_READY":
                             store.transition(job["id"], "QUEUED", {"reason": "explicit resume"})
-                output = {"recovered": recovered, "note": "Run hive loop to dispatch; budgets persist"}
+                output = {"recovered": recovered, "note": "Rerun the original loop/adaptive command with the same config; budgets persist"}
             elif args.command == "review":
                 output = inspect_evidence(store, args.run)
             elif args.command == "compare":
