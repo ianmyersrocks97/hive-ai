@@ -48,3 +48,20 @@ def test_store_junction_rejected_before_lock_or_database_write(tmp_path):
     with pytest.raises(ValueError, match='reparse'):
         run_mission(root, tmp_path / 'not-read.json')
     assert list(outside.iterdir()) == []
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows junction boundary')
+def test_allowed_input_root_junction_rejected_before_reading_media(tmp_path):
+    outside = tmp_path / 'outside'
+    outside.mkdir()
+    root = tmp_path / 'inputs'
+    created = subprocess.run(['cmd', '/c', 'mklink', '/J', str(root), str(outside)],
+                             capture_output=True, text=True)
+    if created.returncode:
+        pytest.skip('Windows junction creation unavailable')
+    mission = tmp_path / 'mission.json'
+    mission.write_text(json.dumps({'allowed_root': str(root), 'media': 'absent.mp4',
+                                   'subtitles': 'absent.srt'}), encoding='utf-8')
+    with pytest.raises(ValueError, match='reparse'):
+        run_mission(tmp_path / 'store', mission)
+    assert list(outside.iterdir()) == []

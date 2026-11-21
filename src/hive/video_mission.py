@@ -201,7 +201,9 @@ def _run_mission(store_root, mission_path, config_path=None) -> dict:
     mission = json.loads(mission_file.read_text(encoding="utf-8-sig"))
     if not isinstance(mission, dict) or set(mission) != {"allowed_root", "media", "subtitles"}:
         raise ValueError("Mission requires exactly allowed_root, media, and subtitles")
-    root = Path(mission["allowed_root"]).resolve(strict=True)
+    root = Path(mission["allowed_root"])
+    _reject_reparse_components(root)
+    root = root.resolve(strict=True)
     media = _safe_file(root, mission["media"])
     subtitle = _safe_file(root, mission["subtitles"])
     if media.stat().st_size > MAX_MEDIA or subtitle.stat().st_size > MAX_SRT:
