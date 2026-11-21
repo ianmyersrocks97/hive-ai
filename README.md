@@ -24,10 +24,16 @@ This hypothesis is not an approved product specification.
 
 ## Design work
 
-Two complementary reviews will establish a small first milestone:
+Two complementary perspectives were requested:
 
 1. NVIDIA-hosted model: minimal architecture, contracts, and reuse opportunities.
 2. Grok: failure cases, alternative assumptions, and observable acceptance checks.
+
+Grok completed its design review. The NVIDIA attempt failed because the chosen
+model endpoint was retired. The [first milestone proposal](docs/first-milestone.md)
+records the review and the overseer's qualifications. The proposed starting point
+is to verify evidence before accepting agent completion; Ian's first use case
+and the framework's distinctive behavior remain open.
 
 The first build must demonstrate a complete task with checkable results. Exact
 regression checks remain necessary alongside agentic testing. Test reports must
