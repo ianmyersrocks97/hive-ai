@@ -1,6 +1,6 @@
 {
   "source": "Ian's HIVE_ASTRA_AUTONOMOUS_BUILD_PROMPT.md, authorized 2026-11-20",
-  "target": "D:/Repos/hive-ai build/autonomous-v0.1, no remote/live URL",
+  "target": "D:/Repos/hive-ai build/v0.3; public evidence MomInc-MBS/mominc-mbs.github.io main https://mominc.online/hive/",
   "issues": [
     {
       "id": "HIVE-001",
@@ -144,6 +144,71 @@
       "title": "Specialist fine-tuning only after sufficient data pipeline evidence",
       "evidence": "new authorized training budget, unseen evaluation, forgetting test",
       "state": "deferred per directive"
+    },
+    {
+      "id": "HIVE-V03-001",
+      "priority": "P0",
+      "owner": "ASTRA",
+      "title": "Pinned v0.2.1 base and bounded E0 reproduction",
+      "state": "prepared_awaiting_budget_approval",
+      "depends": [],
+      "evidence": "v03-base-verification.json; v03-e0.json; 136 baseline tests and 2 CLI journeys"
+    },
+    {
+      "id": "HIVE-V03-002",
+      "priority": "P0",
+      "owner": "LUNA/TERRA",
+      "title": "Immutable benchmark registry and exposure controls",
+      "state": "implemented_synthetic_verified",
+      "depends": [
+        "HIVE-V03-001"
+      ],
+      "evidence": "benchmark_registry.py; v03-terra-controls.json"
+    },
+    {
+      "id": "HIVE-V03-003",
+      "priority": "P0",
+      "owner": "LUNA/TERRA",
+      "title": "Integrate independent evaluator and dev-only candidate adapter",
+      "state": "queued",
+      "depends": [
+        "HIVE-V03-002"
+      ],
+      "evidence": "zero-inference campaign; actual hash binding; aggregate spending ledger"
+    },
+    {
+      "id": "HIVE-V03-004",
+      "priority": "P0",
+      "owner": "SOL/NVIDIA/GROK",
+      "title": "Inventory independent sources and freeze diagnostic E1",
+      "state": "draft_blocked",
+      "depends": [
+        "HIVE-V03-001",
+        "HIVE-V03-003"
+      ],
+      "evidence": "v03-e1-design.json; source inventory/calibration/approval missing"
+    },
+    {
+      "id": "HIVE-V03-005",
+      "priority": "P1",
+      "owner": "ASTRA/SOL",
+      "title": "Execute authorized E1 and preserve rejection-to-next-hypothesis",
+      "state": "queued",
+      "depends": [
+        "HIVE-V03-004"
+      ],
+      "evidence": "all arms, actual costs, fixed strongest baseline, new-data provenance"
+    },
+    {
+      "id": "HIVE-V03-006",
+      "priority": "P1",
+      "owner": "SOL/LUNA",
+      "title": "Chronological E2 and later mechanism ablations",
+      "state": "deferred",
+      "depends": [
+        "HIVE-V03-005"
+      ],
+      "evidence": "new future sources, no-learning control, retention, independent review"
     }
   ]
 }

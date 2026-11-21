@@ -1,5 +1,9 @@
 # Independent review decisions
 
+## v0.3 independent reviews
+
+Terra's executable counterexamples were accepted and repaired. NVIDIA Nemotron's source inventory, dependence, ceiling and cost concerns remain blockers; its union-bound, paired-variance and omitted-margin sizing objections are rejected with derivations in `V03_EXPERIMENT_DESIGN.md`. Raw review: `experiments/results/v03-nemotron-review.json`. E1 is not review-approved. Grok review disposition is recorded with the final checkpoint.
+
 ## NVIDIA / Nemotron — completed design critique
 
 Configured provider/model: OpenCode `nvidia/nvidia/nemotron-3.5-lightning-30b-a3b`.

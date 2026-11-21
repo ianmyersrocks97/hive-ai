@@ -1,10 +1,12 @@
 # HIVE local prototype
 
+Current engineering checkpoint: **v0.3.0.dev1**. [Scope and next work](docs/V03_FOUNDATION.md): immutable benchmark registry and synthetic controls; E0 inference awaits explicit budget approval, E1 remains draft. Historical measurements below remain attributed to their original versions.
+
 HIVE runs bounded local-model experiments, verifies outputs independently,
 records immutable evidence, and learns category-specific routing from verified
 development feedback. It is policy learning, not model-weight training.
 
-Workspace: `D:\Repos\hive-ai`; branch `build/autonomous-v0.1`. Executable snapshots
+Workspace: `D:\Repos\hive-ai`; branch `build/v0.3`. Executable snapshots
 and measured results are published at https://mominc.online/hive/; the local
 runtime is not a public model service. Earlier design documents are preserved in `docs/brief.md`
 and `docs/first-milestone.md`; Ian's new build directive is archived in
@@ -45,7 +47,7 @@ shell commands, arbitrary code, network services, or file writes.
 
 ## Durable worker
 
-Current runtime: **v0.2.1**, including [review-driven restart fixes](docs/ADAPTIVE_V021.md).
+Preserved stable base: **v0.2.1**, including [review-driven restart fixes](docs/ADAPTIVE_V021.md).
 The recorded 30-call [v0.2.0 experiment](docs/ADAPTIVE_V02.md) retains its exact
 source identity; changing source never silently resumes an old experiment.
 

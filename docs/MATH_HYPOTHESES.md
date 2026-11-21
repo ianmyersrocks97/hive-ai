@@ -1,5 +1,9 @@
 # Mathematical hypotheses and predeclared metrics v0.1
 
+## v0.3 E1 sizing hypothesis
+
+Source-family paired mean differences, four strong fixed controls, 0.02 superiority margin and simultaneous one-sided bounds are proposed in [the E1 draft](V03_EXPERIMENT_DESIGN.md). The 63/108/222-source sensitivity scenarios depend on unmeasured discordance and ICC; they are neither empirical power nor authorized budgets. No formula registry or compound-learning result is claimed.
+
 ## Implemented formulations
 
 Utility version 1 is Q - E - .05 T/120 - .05 K/128 - .25 R.

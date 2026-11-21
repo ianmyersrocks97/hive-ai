@@ -1,0 +1,99 @@
+# HIVE v0.3 foundation — 21 November 2026
+
+**Experimental engineering checkpoint; E0 prepared, E1 draft, no policy deployed.**
+Working branch: `build/v0.3`, based on published v0.2.1 commit
+`eeec51497038ec34454d867f55ebe0fcadfffddf`. This additive source is version
+`0.3.0.dev1`; it is not the source of the older v0.2.0 real-model measurements.
+
+Final foundation checks: **157 tests passed, one skipped**, plus both Tester Army
+CLI journeys. The initial full run found only an outdated exporter fixture count
+after adding plans to the snapshot; the corrected assertion and passing rerun
+are retained. Reports: `experiments/results/v03-foundation-tests.xml` and
+`experiments/results/v03-foundation-e2e/report.json`.
+
+## Reproduced release base
+
+The live v0.2.1 publication manifest and downloaded ZIP match:
+
+- ZIP SHA-256: `cd0c782e476f52c75952c923abc5cf16ca6dcbcd3a188c6f4f3c60102f03c445`.
+- Runtime source SHA-256: `2f1ad5f919ec8918a6d699ee0c4328438e5b203294e4048717c0134c9e9bc37f`.
+- Local model digest: `a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c`.
+- Baseline verification: 136 tests passed, one Windows symlink test skipped;
+  both existing Tester Army CLI journeys passed. No new inference was used.
+
+`experiments/results/v03-base-verification.json` records the downloaded payload
+checks and doctor output. The original ZIP is retained locally under
+`.hive/v03-base/`; the historical public artifacts are unchanged.
+
+## Executable addition
+
+`hive.benchmark_registry.BenchmarkRegistry` stores frozen manifests and exposure
+records in SQLite. It validates source genealogy metadata, binds each fixture's
+hash to canonical public JSON, rejects cross-split and cross-manifest identity or
+fixture reuse, and removes private labels from public envelopes. Holdout/future
+exposure commits atomically before returning data. An exact mission/policy/
+evaluator/manifest identity can resume; it is marked reused, never fresh.
+
+Terra's independent tests found and reproduced three reuse defects in the first
+implementation: identical fixture across splits under new IDs, consumed cases
+copied into a second manifest, and identical held-out fixtures relabeled within
+the same split. Luna repaired them; the counterexamples remain tests. Terra's
+stable recovery/integrity run passed 27 tests, including ten new controls.
+
+This is a logical boundary for a trusted curator/process. It cannot authenticate
+the semantic independence of sources, prevent answers disguised inside text,
+protect against the OS owner, or make arbitrary generated code safe. Registry
+identity strings must be bound to actual policy/config/evaluator hashes by the
+future campaign adapter. The old adaptive runner does not yet use this registry.
+Its public envelope contains metadata; only nested `public` is intended for
+future candidate requests. No independent benchmark corpus or evaluator service
+has been completed or consumed.
+
+## E0 mission, ready for explicit cap approval
+
+`scripts/v03_e0.py prepare` verifies the pinned published source and model without
+inference. The frozen plan is `experiments/plans/v03-e0.json`; configuration is
+`configs/v03-e0.json`. The run command requires an operator approval record.
+
+Caps: **30 local requests, 3,840 reserved generated tokens, 600 active seconds,
+64 MiB artifacts, one inference at once, zero retries**. A single fixed store
+contains all resume spending; none of the former mission's unused allowance is
+transferred. The schedule tests STOP before inference, resumes the same mission,
+runs the finite historical task schedule, then re-verifies in a fresh process
+with no new requests. Synthetic tests cover failure/restart behavior separately.
+
+Approval remains pending; **zero new real-model calls** have been made in this
+checkpoint. G0 is incomplete until E0 actually runs. E0 is reproduction only;
+even a pass would not establish generalization or authorize promotion.
+
+## E1 design and independent review
+
+[The draft](V03_EXPERIMENT_DESIGN.md) specifies B0/B1/B2/B4/C1, authentic source
+families, wrong-tool controls, source-level paired inference, and a 12-task,
+24-call diagnostic pilot. Its much larger confirmatory scenarios are unapproved
+planning estimates. Sources, labels, calibration and empirical assumptions are
+missing, so E1 cannot freeze or run yet. No E2/E3 result is claimed.
+
+NVIDIA Nemotron reviewed the supplied design. We accepted its source inventory,
+hierarchical dependence, baseline ceiling and cost-accounting cautions. Three
+mathematical objections were rejected after derivation: a union bound gives
+`P(all four succeed) >= 1 - 4*0.05 = 0.80`; a paired binary difference has
+`Var(D) = P(D != 0) - E[D]^2`; and a 0.15 planning effect over a 0.02 margin leaves
+0.13 signal, not 0.15. Review text and dispositions are preserved. A model's
+critique is evidence to inspect, not approval by itself.
+
+## Durable next work
+
+1. Obtain the explicit E0 cap decision required by the supplied brief; execute
+   from the pinned v0.2.1 snapshot and preserve its own result attribution.
+2. Integrate the registry with a development-only candidate adapter, independently
+   owned evaluator, actual-source/config hash binding, and aggregate budget ledger.
+3. Inventory genuinely independent sources and calibrate known-good/known-bad
+   checker controls. Complete a zero-inference synthetic campaign first.
+4. Review and freeze a newly authorized diagnostic pilot. A failed pilot opens a
+   counterexample-linked hypothesis; it does not recycle its data as untouched.
+5. Only after those gates, reconsider a powered E1 and chronological E2.
+
+Publication ships this engineering checkpoint and evidence. It does not deploy
+a learned policy, replenish inference budgets, or claim the v0.3 research goal
+has been achieved.

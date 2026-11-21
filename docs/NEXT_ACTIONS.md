@@ -1,5 +1,9 @@
 # Next actions
 
+## v0.3 next bounded mission
+
+E0 is prepared under `experiments/plans/v03-e0.json`: request explicit approval for 30 calls / 3840 reserved generated tokens / 600 active seconds / 64 MiB / concurrency one. Approval pending. Then run the pinned v0.2.1 snapshot, reconcile spending, preserve replay evidence, and implement the zero-inference E1 adapter/curation checks. The E1 design remains draft and its larger budgets are not authorized. See [checkpoint](V03_FOUNDATION.md).
+
 The newer [v0.2 controller](ADAPTIVE_V02.md) has executed its bounded candidate
 schedule, continued after an observed regression and retained verified results.
 Its mission used 30/48 local requests; the original v0.1 mission below remains

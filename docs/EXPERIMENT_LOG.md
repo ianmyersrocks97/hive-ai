@@ -1,5 +1,9 @@
 # Experiment and build log
 
+## 2026-11-21: v0.3 foundation / E0 prepared
+
+Verified the published v0.2.1 ZIP and source, 136 baseline tests/one skip and two CLI journeys. Zero new model calls. E0: prepared awaiting explicit budget approval; E1: draft, not frozen or funded. Registry reuse counterexamples and independent-review dispositions are retained in [the checkpoint](V03_FOUNDATION.md).
+
 Source snapshot for the main campaign and final runtime:
 `25f1ce8593ce11c2b70905c41d1348349f82d81aa86c7e4becf718a6f8dc5d9c`.
 Build artifacts record base git commit `2e14c0e` plus source and config hashes;

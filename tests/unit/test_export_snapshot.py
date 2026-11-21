@@ -42,6 +42,7 @@ def repository(tmp_path):
         'benchmarks/development/example.json': b'{}\n',
         'experiments/results/report.json': b'{"aggregate": true}\n',
         'experiments/manifests/run.json': b'{"public": true}\n',
+        'experiments/plans/draft.json': b'{"status":"draft","gold":false}\n',
         '.hive/private.sqlite': b'private evaluator',
         'experiments/private/holdout.json': b'private labels',
         'experiments/results/private/holdout.json': b'private nested labels',
@@ -77,7 +78,8 @@ def test_export_includes_only_tracked_public_files_and_hashes_exact_bytes(reposi
                 '.env.example', '.gitignore', '.gitattributes', 'AGENTS.md',
                 'src/hive/example.py', 'tests/unit/test_example.py', 'scripts/example.py',
                 'configs/local.json', 'docs/state.md', 'benchmarks/development/example.json',
-                'experiments/results/report.json', 'experiments/manifests/run.json'}
+                'experiments/results/report.json', 'experiments/manifests/run.json',
+                'experiments/plans/draft.json'}
     assert set(manifest['files']) == expected
     assert json.loads((destination / exporter.MANIFEST_NAME).read_bytes()) == manifest
     with zipfile.ZipFile(archive_path) as archive:
@@ -153,7 +155,7 @@ def test_cli_exports_snapshot_and_reports_commit(repository, tmp_path):
     result = json.loads(result.stdout)
     assert result['source_commit'] == git(repository, 'rev-parse', 'HEAD').decode().strip()
     assert result['tracked_dirty'] is False
-    assert result['files'] == 16
+    assert result['files'] == 17
 
 
 def test_empty_existing_destination_is_allowed(repository, tmp_path):

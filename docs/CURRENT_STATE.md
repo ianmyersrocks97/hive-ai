@@ -1,5 +1,9 @@
 # Current state — adaptive controller v0.2
 
+## v0.3 foundation checkpoint
+
+Additive runtime `0.3.0.dev1` on `build/v0.3`: frozen source/exposure registry, synthetic adversarial controls, pinned E0 preparation and draft E1 design. No new real inference; E0 cap approval is pending. The full research milestone remains incomplete. See [verified scope and next work](V03_FOUNDATION.md).
+
 Current executable: [v0.2.1 review fixes](ADAPTIVE_V021.md), **136 tests passed,
 one skipped**, both CLI journeys passed. Grok's budget-restart and delayed identity
 checks are fixed. The measured run below remains bound to its v0.2.0 source.

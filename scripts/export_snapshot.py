@@ -23,7 +23,8 @@ ROOT_FILES = frozenset({
     '.gitignore', '.gitattributes', '.env.example', 'AGENTS.md',
 })
 PUBLIC_PREFIXES = ('src/', 'tests/', 'scripts/', 'configs/', 'docs/',
-                   'benchmarks/', 'experiments/results/', 'experiments/manifests/')
+                   'benchmarks/', 'experiments/results/', 'experiments/manifests/',
+                   'experiments/plans/')
 EXCLUDED_PARTS = frozenset({
     '.git', '.hive', 'node_modules', '__pycache__', '.pytest_cache', '.mypy_cache',
     '.ruff_cache', '.cache', '.hypothesis', '.tox', '.nox', '.venv', 'venv',

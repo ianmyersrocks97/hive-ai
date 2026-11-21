@@ -1,5 +1,9 @@
 # Failure register
 
+## v0.3 source/exposure counterexamples
+
+Terra reproduced three defects: duplicate fixtures across splits, consumed cases copied into another manifest, and same-split fixture reuse under new IDs. Cause: consumption scoped only to manifest/IDs. Luna bound canonical public-content hashes and global identity ownership; ten independent negative controls passed. Reproduction: `tests/adversarial/test_v03_evaluation_boundary.py`. Next hypothesis: the future integrated candidate adapter can preserve these boundaries across restart; owner Luna/Terra, next test zero-inference synthetic end-to-end campaign, rollback published v0.2.1. No real inference budget required for that test.
+
 ## BUILD-01 — LM Studio unavailable (ENVIRONMENT)
 `lms ps --json` timed out waiting for its daemon; loopback 1234 refused connection.
 Ollama 11434 was available with an installed model. Chose the real Ollama adapter
