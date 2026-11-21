@@ -2,9 +2,9 @@
 
 ## New engineering candidate: v0.3.0.dev2
 
-Runtime SHA256: `60c99b11c375bdf93fb4978e1eff5b701d67b21cdadf2200322b121eff273e93`. The file-based `video` mission reuses the existing controller for caption normalization, clip selection, verifier-backed development feedback and reconciled output recovery. **234 tests passed, 2 skipped**, plus **3 CLI journeys** on these runtime bytes. Both skips require Windows symbolic-link creation; Windows junction controls passed. `prototype-dev2-summary.json` and `prototype-dev2-tests.xml` record the scope.
+Runtime SHA256: `e8dc974bf4e71f44879bd0a5dfe4194f09d97cd29c9c19c77be11a6be0a6631c`. The file-based `video` mission reuses the existing controller for caption normalization, clip selection, verifier-backed development feedback and reconciled output recovery. **235 tests passed, 2 skipped**, plus **3 CLI journeys** on these runtime bytes. Both skips require Windows symbolic-link creation; Windows junction controls passed. `prototype-dev2-summary.json` and `prototype-dev2-tests.xml` record the scope.
 
-This is an **engineering alpha**, with Level A unaccepted and Level B inconclusive/not run. The new video mission has synthetic media/transport evidence only: no genuine footage has been read or processed, and its three-call allocation is untouched pending operator file selection. WP0's separate one-call real-model receipt below stays attributed to the audited v0.3.0.dev1 source. No policy is promoted. Final external review and clean-package verification are recorded with publication evidence.
+This is an **engineering alpha**, with Level A unaccepted and Level B inconclusive/not run. A 28.32-second excerpt from a 39:13.75 studio stream completed two objective jobs (captions and clip proposals) using one local-model call and 17 generated tokens. Fresh-process replay and STOP/resume used zero additional calls. The source had prior editing exposure; editorial acceptance is pending and it does not count toward unused A2 tasks. Runtime bytes match the frozen clean source `7983ae0`; see `prototype-real-video-demo.json`. The independent original-SRT check confirms chosen text/times; the persisted development policy hash reloads correctly and next proposes `tool` after using `local_direct`. That next route was not executed. WP0's separate one-call real-model receipt below stays attributed to the audited v0.3.0.dev1 source. No policy is promoted. Final external review and clean-package verification are recorded with publication evidence.
 
 ## WP0 observed baseline
 
@@ -24,7 +24,7 @@ Evidence: `experiments/results/prototype-wp0-baseline-tests.xml`, `experiments/r
 
 Known unproven claims: genuine multi-family utility, full video workflow acceptance, isolated repository repair, Level A's 12 operator-approved tasks/10 accepted outputs, stronger-baseline adaptive benefit, chronological transfer and retention. Prompt-input token accounting is not exposed by the current adapter; it must not be invented. No policy was promoted.
 
-Next gate: independently checked video mission outputs, forced recovery, verified development feedback and operator selection/review of genuine footage. See `NEXT_WORK_ITEM.md` and `PROTOTYPE_ACCEPTANCE.md`.
+Next gate: independently checked video mission outputs, forced recovery, verified development feedback and operator editorial review and unused multi-family intake. See `NEXT_WORK_ITEM.md` and `PROTOTYPE_ACCEPTANCE.md`.
 
 ## Historical checkpoint below (preserved)
 

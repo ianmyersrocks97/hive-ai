@@ -1,37 +1,20 @@
 # Next bounded work
 
-Date: 2026-11-21. Target `D:\Repos\hive-ai`, `build/working-prototype`,
-starting base `caf9ace`. See `CURRENT_STATE.md` for the frozen source and newest
-receipts; see `PROTOTYPE_ACCEPTANCE.md` for unfulfilled gates.
+Date: 2026-11-21. Target `D:/Repos/hive-ai`, `build/working-prototype`.
 
-| Field | Current value |
-|---|---|
-| work_item_id | WP0-WP1-current-source-video |
-| problem | New video vertical slice lacks current-source real-input execution evidence |
-| hypothesis | Existing bounded Executor can normalize genuine captions deterministically and independently verify model-selected cue provenance |
-| owner | Astra integrates; Luna runtime; Terra independent checks; Sol acceptance |
-| dependencies | Freeze current runtime; passing current regression checks; operator-selected footage/captions; approved file scope |
-| source SHA | Bind exact runtime hash after edits freeze; do not substitute base commit |
-| attempts | WP0: one real local call completed, eight generated tokens; video: zero real calls/genuine inputs |
-| test command | Documented pytest/CLI commands from current checkout; exact fresh smoke command recorded by overseer after runtime freeze |
-| expected observation | Genuine artifact with independently checked timestamps/evidence, real model identity, saved trace and zero-call replay |
-| budget_remaining | Two disjoint smoke allocations: pinned WP0 `.hive/prototype-wp0` max1 call/128 reserved tokens/60 active seconds; changed-source video `.hive/prototype-video` max3 calls/384 tokens/120 seconds. Each max128/call, 64 MiB, one inference, zero retries. Deduct each ledger's actual usage |
-| status | Video engineering checks passed (234 tests, 2 symlink skips; 3 CLI journeys); genuine input selection remains pending |
-| next action | Freeze source/config/verifier hashes and selected file hashes in smoke manifest, then overseer executes only the bounded fresh mission |
-| checkpoint ref | Preserve existing incumbent; record experimental parent reference before any learning update |
-| artifact refs | `experiments/plans/prototype-smoke.json`; add actual report/trace refs after execution |
-| review required | Terra objective integrity; operator editorial acceptance; Astra final evidence reconciliation |
+The engineering alpha now passes 235 tests (two Windows symlink skips), all three
+CLI journeys and a clean-ZIP smoke. The Nov03-2044 real excerpt completed both
+objective jobs, one call/17 tokens, new-process replay and STOP/resume without
+extra spending. Its verifier-backed development policy change survives restart.
+See `prototype-dev2-summary.json` and `prototype-real-video-demo.json`.
 
-The current instruction authorizes this small fresh WP0 smoke. Pinned WP0 uses
-the verified `caf9ace` archive; the video allocation requires its later frozen
-source and the pending operator footage selection. The combined ceiling is
-4 calls/512 reserved tokens/180 active seconds; neither allocation can borrow
-the other's remaining capacity. This authorization does not
-transfer unused E0/older allowances, consume a holdout or approve production
-promotion. Only the two named stores are permitted; do not create another store
-to replenish either. STOP or any exhausted
-cap preserves an actionable checkpoint; source/model/config drift requires a
-new explicitly bounded mission rather than resuming stale evidence.
+Next gate: inspect the local captions/proposals for editorial utility, implement
+and independently test the actual isolated code/test workflow, and freeze an
+unused multi-family inventory. One reused stream is not an A2 acceptance batch.
+The source/config/input hashes for the completed mission stay frozen. Two unused
+request slots are retained only in that mission's existing ledger; no refill or
+transfer to new input. WP0's separate one-call allocation is spent. No new policy
+or weights are approved for production. Level A is unaccepted; Level B not run.
 
 Then complete these durable tasks in order:
 

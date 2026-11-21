@@ -48,12 +48,12 @@ count. Until the inventory is frozen, no qualifying A2 total is asserted here.
 | Package | Status at this audit | Concrete remaining exit evidence |
 |---|---|---|
 | WP0 audit | Passed | Current public/local source matched; 217 passed/1 skipped; fresh pinned-source smoke passed (1 call, 8 generated tokens), STOP prevented dispatch and new-process review used zero calls. See `prototype-wp0-smoke.json` |
-| WP1 real vertical slice | Runtime implemented; real acceptance pending | Operator-selected genuine video/caption input; verified useful artifact and trace reproduced in second process |
-| WP2 recovery | Current synthetic fault controls pass; real mission acceptance pending | Fault matrix and reconciled usage on current mission, including unknown-effect reconciliation |
-| WP3 feedback | Current synthetic transport/replay checks pass; real example pending | Development-only verified route change, candidate parent/hash, restart persistence, rejected regressor and restore evidence |
+| WP1 real vertical slice | Real excerpt objectively verified; editorial acceptance pending | One real batch/two objective jobs and zero-call replay recorded; operator must still accept usefulness |
+| WP2 recovery | Synthetic faults and real STOP/resume/replay pass; full A matrix pending | Fault matrix and reconciled usage on current mission, including unknown-effect reconciliation |
+| WP3 feedback | Real development feedback and reload pass; actual later-route/restore demonstration pending | Development-only verified route change, candidate parent/hash, restart persistence, rejected regressor and restore evidence |
 | WP4 multi-family | Not accepted | Video, isolated code/test and retrieval/source-validation through the same controller; actual sandbox boundary and independent objective checks |
 | WP5 research | Not run | Frozen independent source inventory, strongest fixed controls, paired uncertainty/costs, learning-off and second chronological wave |
-| WP6 release | Not accepted | Reproducible package/manifest, operator demo and explicit A decision; truthful B status |
+| WP6 release | Not accepted | Clean candidate archive demo passes; operator editorial acceptance/full A gates pending; final publication manifest records package |
 
 ## Clip feedback and the cheapest meaningful learning demonstration
 

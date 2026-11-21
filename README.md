@@ -1,6 +1,6 @@
 # HIVE local prototype
 
-Current engineering checkpoint: **v0.3.0.dev2 engineering alpha**. The file-based video mission normalizes captions and produces source-backed clip proposals through the existing durable controller. Objective verification and editorial approval are separate. [Demo](docs/PROTOTYPE_DEMO.md) ? [contract](docs/PROTOTYPE_CONTRACT.md) ? [acceptance gates](docs/PROTOTYPE_ACCEPTANCE.md). Level A and Level B are not yet accepted; genuine input selection, multi-family tasks and adaptive advantage remain open.
+Current engineering checkpoint: **v0.3.0.dev2 engineering alpha**. The file-based video mission normalizes captions and produces source-backed clip proposals through the existing durable controller. Objective verification and editorial approval are separate. [Demo](docs/PROTOTYPE_DEMO.md) ? [contract](docs/PROTOTYPE_CONTRACT.md) ? [acceptance gates](docs/PROTOTYPE_ACCEPTANCE.md). Level A and Level B are not yet accepted; editorial acceptance, unused multi-family tasks and adaptive advantage remain open.
 
 The [v0.3 foundation](docs/V03_FOUNDATION.md) and E0 historical measurements retain their original source identities.
 

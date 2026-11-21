@@ -1,14 +1,14 @@
 {
   "mission_id": "hive-prototype-wp0-smoke-20261121",
-  "status": "authorized_split_allocation_wp0_pinned_video_pending",
+  "status": "wp0_and_real_video_smoke_executed",
   "purpose": "Fresh current-source WP0 local-model and genuine video vertical-slice smoke; not Level A acceptance or adaptation evidence",
   "repository": "D:\\Repos\\hive-ai",
   "branch": "build/working-prototype",
   "starting_base": "caf9ace",
-  "runtime_source_sha256": null,
-  "config_sha256": null,
-  "verifier_sha256": null,
-  "selected_input_manifest": null,
+  "runtime_source_sha256": "e8dc974bf4e71f44879bd0a5dfe4194f09d97cd29c9c19c77be11a6be0a6631c",
+  "config_sha256": "2e6e86d79ce31823a3261494abcc334ac3afadac6f67d4b170b6deedf3fa1e48",
+  "verifier_sha256": "63499321b49c73d2a0af46b1d884880bffa20feee0ab92022869e7e763b2fc0a",
+  "selected_input_manifest": ".hive/prototype-video-input/input-manifest.json",
   "model": "myr5-hold-local:latest",
   "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
   "config": {
@@ -22,7 +22,7 @@
     "concurrency": 1,
     "max_retries": 0
   },
-  "authorization": "Current working-prototype build instruction authorizes the small fresh WP0 smoke; selected genuine input/file scope must be recorded before access",
+  "authorization": "Current working-prototype build instruction authorizes the small fresh WP0 smoke; selected genuine input/file scope must be recorded before access; Ian then said: Any long form stream will do",
   "aggregate_scope": "Exactly two fixed stores with disjoint allocations; total max4 calls/512 reserved tokens/180 active seconds; no transfer or refill",
   "preconditions": [
     "Each allocation freezes its exact runtime/config/verifier hashes before execution; video null identities prohibit that allocation",
@@ -87,12 +87,14 @@
     {
       "mission": "changed-source genuine video smoke",
       "store": ".hive/prototype-video",
-      "runtime_source_sha256": null,
-      "selected_input_manifest": null,
+      "runtime_source_sha256": "e8dc974bf4e71f44879bd0a5dfe4194f09d97cd29c9c19c77be11a6be0a6631c",
+      "selected_input_manifest": ".hive/prototype-video-input/input-manifest.json",
       "max_requests": 3,
       "max_total_tokens": 384,
       "max_wall_s": 120,
-      "input_scope": "operator-selected approved footage/captions only; pending"
+      "input_scope": "Nov03-2044 stream first seven cues, 28.32-second excerpt, hashes frozen before inference",
+      "status": "completed_objective_editorial_pending",
+      "receipt": "experiments/results/prototype-real-video-demo.json"
     }
   ]
 }

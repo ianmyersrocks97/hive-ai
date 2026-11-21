@@ -5,11 +5,23 @@
 - Parent review: normalizing during intake then echoing an expected string did not independently check the original captions. The executor now normalizes raw input; a separate verifier parser checks original text, timing transformation and canonical syntax.
 - Terra reproduced a cached-output STOP bypass and Windows output-junction escape. Output effects now check STOP and reject reparse points. Both Windows junction controls passed even though symlink creation is unavailable here.
 - Terra's actual `os._exit` worker-death tests exposed an unstable replay receipt: per-invocation resource deltas changed output bytes. Frozen mission route/parent policy and an immutable receipt now make replay stable. New-process recovery preserves job IDs and feedback counts; the rename case preserves file mtime and spending.
-- Parent review added guards for a junction at the store root before lock/database creation, negative source cue times, and combined storage growth across the two output writes. Three executable regressions preserve these cases.
+- Parent review added guards for a junction at the store root before lock/database creation, negative source cue times, and combined storage growth across the two output writes. Four executable regressions preserve these cases, including the input-root junction that otherwise resolved before checking.
 - Context/pinning: model calls require the expected digest at intake and immediately in the adapter before transport. A synthetic transport test verifies one model call, changed proposed route from feedback, exactly-once replay, and rejection of a last-moment digest change. No real model or footage was used by these tests.
 
-Reproduction: `python -m pytest -q tests/adversarial/test_video_integrity.py tests/adversarial/test_video_review_regressions.py tests/integration/test_video_local_adapter.py tests/integration/test_video_mission.py` (17 passed, one Windows symlink skip). Historical faults/results below remain unchanged. Genuine video/editorial acceptance and a real multi-family batch remain pending; do not turn these synthetic controls into Level A acceptance.
+Reproduction: `python -m pytest -q tests/adversarial/test_video_integrity.py tests/adversarial/test_video_review_regressions.py tests/integration/test_video_local_adapter.py tests/integration/test_video_mission.py` (full suite: 235 passed, two Windows symlink skips; all Windows junction controls passed). Historical faults/results below remain unchanged. The real excerpt now passes structural checks; editorial acceptance and a real multi-family batch remain pending; do not turn these synthetic controls into Level A acceptance.
 
+
+## Prototype release harness findings
+
+The first clean-ZIP harness tried to parse CLI failure output as stdout JSON;
+STOP correctly failed on stderr. The harness now handles expected errors and
+the rerun passed without inference. The first source-preparation attempt parsed
+the entire older transcript and rejected a later non-positive cue; preparation
+then parsed only the first seven cues already selected for this bounded excerpt,
+preserving the original full transcript unchanged. The first external cue-check
+harness assumed raw numeric IDs rather than HIVE canonical `c0001` IDs; its key
+mapping was corrected. The real mission and all replays spent one call total.
+These harness failures are not hidden as runtime successes or editorial passes.
 
 ## HIVE-V03-008: Grok boundary counterexamples
 

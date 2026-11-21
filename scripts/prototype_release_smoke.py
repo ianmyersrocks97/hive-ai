@@ -49,7 +49,7 @@ def main():
         run = subprocess.run([sys.executable, '-m', 'hive', '--store', str(store), *tail],
                              cwd=source, env=env, capture_output=True, text=True, timeout=30)
         assert (run.returncode == 0) is success, run.stdout + run.stderr
-        return json.loads(run.stdout)
+        return json.loads(run.stdout) if success else {'error': run.stderr + run.stdout}
 
     command = ('video', '--mission', str(mission), '--config', str(config))
     first = invoke(*command)

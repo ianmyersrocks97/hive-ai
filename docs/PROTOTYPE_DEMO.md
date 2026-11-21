@@ -1,6 +1,6 @@
 # Working-prototype engineering demo
 
-This is a engineering-alpha demonstration, not Level A acceptance or proof of
+This is an engineering-alpha demonstration, not Level A acceptance or proof of
 adaptive advantage. Genuine footage selection and editorial acceptance remain
 operator steps. See `PROTOTYPE_ACCEPTANCE.md` for the 12-task/two-type gate.
 
@@ -76,3 +76,26 @@ restore mechanics. They do not approve a new default policy. Experimental
 development feedback and policy hashes remain separate from production approval.
 
 Next work and remaining source/sandbox/research gates are in `NEXT_WORK_ITEM.md`.
+
+## Recorded real-input demo, 21 November 2026
+
+Ian authorized any long-form stream. The local Nov 3 recording is 39:13.75; the
+bounded first-seven-cue excerpt is 28.32 seconds. A pre-existing batch transcript
+has the same recording basename and duration but names an absent MP4 while the
+MKV remains available. Audio alignment is not independently verified. This is
+previously edited development material, not an unused acceptance source.
+
+The executed mission used the clean source exported at `7983ae0` outside Git,
+so the runtime records `commit=unversioned` plus its exact source hash. It used
+one request, 17 generated tokens, 128 reserved tokens and 7.641 active seconds.
+Both jobs passed independent structural checks. Replay, STOP and resume retained
+identical output bytes/mtimes and budget in new processes. No policy was promoted.
+The next proposed route changed to `tool`; no later tool task was executed.
+
+Local input manifest: `.hive/prototype-video-input/input-manifest.json`.
+Local outputs: `.hive/prototype-video/output/captions.srt` and `clips.json`.
+Public receipt: `experiments/results/prototype-real-video-demo.json`, with hashes,
+costs, source times and review limits. Original media/transcript/raw evidence stay
+local. To inspect/replay the existing mission, use the same frozen runtime bytes
+outside a Git checkout and the documented fixed store and input/config paths.
+Do not rerun the preparation or create another store to spend unused capacity.
