@@ -1,5 +1,9 @@
 # Current state — adaptive controller v0.2
 
+## E0 executed: latest checkpoint
+
+Ian approved the prepared caps. The pinned v0.2.1 mission completed 30 calls, 1008 generated tokens, 23.125 active seconds and 36 verified observations; replay used zero calls. Top-level stop reason was stale after completion; the separate v0.3 repair has a synthetic regression. See `experiments/results/v03-e0-decision.json` and [current scope](V03_FOUNDATION.md). No new inference remains authorized. E1 source inventory, evaluator integration and separate budget are still pending. Earlier preparation entries below are historical.
+
 ## v0.3 foundation checkpoint
 
 Additive runtime `0.3.0.dev1` on `build/v0.3`: frozen source/exposure registry, synthetic adversarial controls, pinned E0 preparation and draft E1 design. No new real inference; E0 cap approval is pending. The full research milestone remains incomplete. See [verified scope and next work](V03_FOUNDATION.md).

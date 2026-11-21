@@ -550,6 +550,8 @@ def _run_adaptive_locked(root, config, *, rounds=3, seed=20261121, output_path=N
             signal.signal(sig, handler)
         if worker_started:
             campaign_state = store.get(_CAMPAIGN_KEY, {})
+            if campaign_state.get("stop_reason"):
+                store.set("stop_reason", campaign_state["stop_reason"])
             snapshot = campaign_state.get("learning_state_before")
             if snapshot and not learning_state_restored:
                 _restore_learning_state(store, snapshot)

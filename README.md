@@ -1,6 +1,6 @@
 # HIVE local prototype
 
-Current engineering checkpoint: **v0.3.0.dev1**. [Scope and next work](docs/V03_FOUNDATION.md): immutable benchmark registry and synthetic controls; E0 inference awaits explicit budget approval, E1 remains draft. Historical measurements below remain attributed to their original versions.
+Current engineering checkpoint: **v0.3.0.dev1**. [Scope and next work](docs/V03_FOUNDATION.md): immutable benchmark registry and synthetic controls; E0 completed 30 approved v0.2.1 calls with a documented status defect; E1 remains draft. Historical measurements below remain attributed to their original versions.
 
 HIVE runs bounded local-model experiments, verifies outputs independently,
 records immutable evidence, and learns category-specific routing from verified

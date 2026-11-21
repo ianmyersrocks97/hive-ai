@@ -142,10 +142,13 @@ def run(approval):
     final = cli('status')
     if replay != report or after['budget'] != final['budget']:
         raise ValueError('Fresh-process replay changed evidence or budget')
-    result = {'decision': 'PASS_RUNTIME_REPRODUCTION_ONLY', 'source_commit': PUBLICATION_SHA,
+    stale_reason = final.get('stop_reason') != final['adaptive'].get('stop_reason')
+    result = {'decision': ('COMPLETED_WITH_STATUS_OBSERVABILITY_DEFECT' if stale_reason
+                           else 'PASS_RUNTIME_REPRODUCTION_ONLY'), 'source_commit': PUBLICATION_SHA,
               'runtime_source_sha256': RUNTIME_SHA, 'model_digest': MODEL_SHA,
               'plan_sha256': digest(canonical(plan)), 'budget': final['budget'],
               'replay_new_requests': 0, 'policy_deployed': False,
+              'status_reason_consistent': not stale_reason,
               'next_test': 'Independently review and freeze E1 pilot after separate budget authorization'}
     write_json(RESULTS / 'v03-e0-verification.json', result)
     return result

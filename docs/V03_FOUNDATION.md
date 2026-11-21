@@ -1,11 +1,11 @@
 # HIVE v0.3 foundation — 21 November 2026
 
-**Experimental engineering checkpoint; E0 prepared, E1 draft, no policy deployed.**
+**Experimental engineering checkpoint; E0 completed with a recorded status defect, E1 draft, no policy deployed.**
 Working branch: `build/v0.3`, based on published v0.2.1 commit
 `eeec51497038ec34454d867f55ebe0fcadfffddf`. This additive source is version
 `0.3.0.dev1`; it is not the source of the older v0.2.0 real-model measurements.
 
-Final foundation checks: **157 tests passed, one skipped**, plus both Tester Army
+Final foundation checks: **159 tests passed, one skipped**, plus both Tester Army
 CLI journeys. The initial full run found only an outdated exporter fixture count
 after adding plans to the snapshot; the corrected assertion and passing rerun
 are retained. Reports: `experiments/results/v03-foundation-tests.xml` and
@@ -37,7 +37,9 @@ evaluator/manifest identity can resume; it is marked reused, never fresh.
 Terra's independent tests found and reproduced three reuse defects in the first
 implementation: identical fixture across splits under new IDs, consumed cases
 copied into a second manifest, and identical held-out fixtures relabeled within
-the same split. Luna repaired them; the counterexamples remain tests. Terra's
+the same split. Luna repaired them; the counterexamples remain tests. Astra found and fixed a
+fourth case: identical public payloads counted twice under distinct sources in
+one manifest. Duplicate fixture content now fails within the manifest too. Terra's
 stable recovery/integrity run passed 27 tests, including ten new controls.
 
 This is a logical boundary for a trusted curator/process. It cannot authenticate
@@ -49,11 +51,11 @@ Its public envelope contains metadata; only nested `public` is intended for
 future candidate requests. No independent benchmark corpus or evaluator service
 has been completed or consumed.
 
-## E0 mission, ready for explicit cap approval
+## E0 mission, executed under approved caps
 
 `scripts/v03_e0.py prepare` verifies the pinned published source and model without
 inference. The frozen plan is `experiments/plans/v03-e0.json`; configuration is
-`configs/v03-e0.json`. The run command requires an operator approval record.
+`configs/v03-e0.json`. Ian explicitly approved these caps; the authorization is retained in the local mission store.
 
 Caps: **30 local requests, 3,840 reserved generated tokens, 600 active seconds,
 64 MiB artifacts, one inference at once, zero retries**. A single fixed store
@@ -62,9 +64,25 @@ transferred. The schedule tests STOP before inference, resumes the same mission,
 runs the finite historical task schedule, then re-verifies in a fresh process
 with no new requests. Synthetic tests cover failure/restart behavior separately.
 
-Approval remains pending; **zero new real-model calls** have been made in this
-checkpoint. G0 is incomplete until E0 actually runs. E0 is reproduction only;
-even a pass would not establish generalization or authorize promotion.
+The fresh **v0.2.1** mission completed **30 calls**, **1,008 generated tokens**,
+**3,840 reserved tokens**, and **23.125 active seconds**, with 36 evidence bundles.
+STOP prevented all calls before resume; a fresh process reverified the evidence
+and decisions with **zero additional calls**. The fixed-tool route remains the
+strongest control; no policy was promoted. The full request allowance is spent.
+
+The direct route passed 3/6, learned router 5/6, fixed model-plus-tool 4/6
+(rejected for regression), and deterministic tools 6/6. These are freshly executed
+historical synthetic families, not new independent sources or generalization.
+Inference latency median was 0.313s and nearest-rank p95 1.203s; peak VRAM was
+not sampled. The roughly 0.45 MiB local store stayed under its 64 MiB cap.
+
+E0 also exposed stale top-level `status.stop_reason=kill switch` after the
+adaptive state had finished. `v03-e0-decision.json` records
+`COMPLETED_WITH_STATUS_OBSERVABILITY_DEFECT`; the original runner receipt is
+preserved rather than silently rewritten. The v0.3 finalizer now publishes the
+terminal campaign reason, with a synthetic STOP/resume regression. The real
+evidence remains v0.2.1; this later fix is not relabeled as fresh real-model
+validation. A complete unqualified reliability gate is therefore not claimed.
 
 ## E1 design and independent review
 
@@ -84,8 +102,8 @@ critique is evidence to inspect, not approval by itself.
 
 ## Durable next work
 
-1. Obtain the explicit E0 cap decision required by the supplied brief; execute
-   from the pinned v0.2.1 snapshot and preserve its own result attribution.
+1. Preserve the finished E0 checkpoint and consumed 30-call ceiling. Carry the
+   observed status defect and tested v0.3 repair into the next authorized mission.
 2. Integrate the registry with a development-only candidate adapter, independently
    owned evaluator, actual-source/config hash binding, and aggregate budget ledger.
 3. Inventory genuinely independent sources and calibrate known-good/known-bad

@@ -1,5 +1,9 @@
 # Experiment and build log
 
+## E0 executed: latest checkpoint
+
+Ian approved the prepared caps. The pinned v0.2.1 mission completed 30 calls, 1008 generated tokens, 23.125 active seconds and 36 verified observations; replay used zero calls. Top-level stop reason was stale after completion; the separate v0.3 repair has a synthetic regression. See `experiments/results/v03-e0-decision.json` and [current scope](V03_FOUNDATION.md). No new inference remains authorized. E1 source inventory, evaluator integration and separate budget are still pending. Earlier preparation entries below are historical.
+
 ## 2026-11-21: v0.3 foundation / E0 prepared
 
 Verified the published v0.2.1 ZIP and source, 136 baseline tests/one skip and two CLI journeys. Zero new model calls. E0: prepared awaiting explicit budget approval; E1: draft, not frozen or funded. Registry reuse counterexamples and independent-review dispositions are retained in [the checkpoint](V03_FOUNDATION.md).

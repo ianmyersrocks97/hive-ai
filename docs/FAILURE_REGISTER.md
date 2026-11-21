@@ -1,5 +1,11 @@
 # Failure register
 
+## HIVE-V03-007: stale status after real STOP/resume
+
+The fresh v0.2.1 E0 finished, but generic `stop_reason` still said kill switch. No inference was duplicated and all 36 outputs reverified. Cause: adaptive terminal state and generic stop reason used different writes. v0.3 now synchronizes terminal reason under its worker lock. Regression: `test_stop_resume_completion_replaces_stale_status_reason`; the full suite passed 159 tests/one skip. Raw v0.2.1 evidence remains unchanged. Next real confirmation belongs to a separately funded mission; no E0 calls remain.
+
+Astra also rejected duplicate fixture payloads within a single manifest to prevent inflated source counts. Reproduction: `test_same_payload_cannot_inflate_independent_source_count`.
+
 ## v0.3 source/exposure counterexamples
 
 Terra reproduced three defects: duplicate fixtures across splits, consumed cases copied into another manifest, and same-split fixture reuse under new IDs. Cause: consumption scoped only to manifest/IDs. Luna bound canonical public-content hashes and global identity ownership; ten independent negative controls passed. Reproduction: `tests/adversarial/test_v03_evaluation_boundary.py`. Next hypothesis: the future integrated candidate adapter can preserve these boundaries across restart; owner Luna/Terra, next test zero-inference synthetic end-to-end campaign, rollback published v0.2.1. No real inference budget required for that test.

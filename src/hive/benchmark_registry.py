@@ -116,6 +116,8 @@ class BenchmarkRegistry:
                 if prior != case["split"]:
                     raise ValueError(f"{kind} identity reused across benchmark splits")
             fixture = case["fixture_hash"]
+            if fixture in fixtures:
+                raise ValueError("duplicate fixture payload within manifest or across splits")
             prior = fixtures.setdefault(fixture, case["split"])
             if prior != case["split"]:
                 raise ValueError("fixture reused across benchmark splits")

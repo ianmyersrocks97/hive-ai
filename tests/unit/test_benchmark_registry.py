@@ -88,6 +88,18 @@ def test_holdout_consumption_is_atomic_resumable_and_persisted(tmp_path):
     reopened.close()
 
 
+def test_same_payload_cannot_inflate_independent_source_count(tmp_path):
+    registry = BenchmarkRegistry(tmp_path / "registry.sqlite")
+    try:
+        with pytest.raises(ValueError, match="duplicate fixture"):
+            registry.register_manifest("m1", [
+                case("a", "holdout", "source-a", "family-a"),
+                case("b", "holdout", "source-b", "family-b"),
+            ])
+    finally:
+        registry.close()
+
+
 def test_concurrent_consumers_have_one_fresh_exposure(tmp_path):
     path = tmp_path / "registry.sqlite"
     setup = BenchmarkRegistry(path)

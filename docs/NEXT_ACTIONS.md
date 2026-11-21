@@ -1,5 +1,9 @@
 # Next actions
 
+## E0 executed: latest checkpoint
+
+Ian approved the prepared caps. The pinned v0.2.1 mission completed 30 calls, 1008 generated tokens, 23.125 active seconds and 36 verified observations; replay used zero calls. Top-level stop reason was stale after completion; the separate v0.3 repair has a synthetic regression. See `experiments/results/v03-e0-decision.json` and [current scope](V03_FOUNDATION.md). No new inference remains authorized. E1 source inventory, evaluator integration and separate budget are still pending. Earlier preparation entries below are historical.
+
 ## v0.3 next bounded mission
 
 E0 is prepared under `experiments/plans/v03-e0.json`: request explicit approval for 30 calls / 3840 reserved generated tokens / 600 active seconds / 64 MiB / concurrency one. Approval pending. Then run the pinned v0.2.1 snapshot, reconcile spending, preserve replay evidence, and implement the zero-inference E1 adapter/curation checks. The E1 design remains draft and its larger budgets are not authorized. See [checkpoint](V03_FOUNDATION.md).

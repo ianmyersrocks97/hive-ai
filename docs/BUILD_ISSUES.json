@@ -150,9 +150,9 @@
       "priority": "P0",
       "owner": "ASTRA",
       "title": "Pinned v0.2.1 base and bounded E0 reproduction",
-      "state": "prepared_awaiting_budget_approval",
+      "state": "completed_with_observability_defect",
       "depends": [],
-      "evidence": "v03-base-verification.json; v03-e0.json; 136 baseline tests and 2 CLI journeys"
+      "evidence": "v03-e0-decision.json; 30 approved calls; 36 observations; fresh-process replay zero calls"
     },
     {
       "id": "HIVE-V03-002",
@@ -209,6 +209,17 @@
         "HIVE-V03-005"
       ],
       "evidence": "new future sources, no-learning control, retention, independent review"
+    },
+    {
+      "id": "HIVE-V03-007",
+      "priority": "P1",
+      "owner": "ASTRA",
+      "title": "Stale generic stop reason after adaptive resume/completion",
+      "state": "fixed_synthetic_verified",
+      "depends": [
+        "HIVE-V03-001"
+      ],
+      "evidence": "Real v0.2.1 E0 counterexample; v0.3 test_stop_resume_completion_replaces_stale_status_reason"
     }
   ]
 }

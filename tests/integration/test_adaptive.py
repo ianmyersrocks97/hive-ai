@@ -94,6 +94,23 @@ def test_budget_exhaustion_survives_restart(tmp_path, synthetic):
         store.close()
 
 
+def test_stop_resume_completion_replaces_stale_status_reason(tmp_path, synthetic):
+    from hive.cli import main
+    config = dict(DEFAULT_CONFIG, model="synthetic")
+    (tmp_path / "STOP").touch()
+    paused = run_adaptive(tmp_path, config, rounds=1)
+    assert paused["stop_reason"] == "kill switch"
+    assert not synthetic
+    assert main(["--store", str(tmp_path), "resume"]) == 0
+    report = run_adaptive(tmp_path, config, rounds=1)
+    store = Store(tmp_path)
+    try:
+        assert store.get("adaptive_campaign")["state"] == "FINISHED"
+        assert store.get("stop_reason") == report["stop_reason"] == "completed finite preregistered schedule"
+    finally:
+        store.close()
+
+
 @pytest.mark.parametrize("limit,reason", [
     ({"max_requests": 1}, "model request budget exhausted"),
     ({"max_total_tokens": 128}, "generated-token reservation budget exhausted"),
