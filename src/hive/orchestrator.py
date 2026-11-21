@@ -251,7 +251,7 @@ class Executor:
         bundle["evidence_ref"] = ref
         self.store.transition(job["id"], "REVIEWING", {"evidence_ref": ref}, self.owner, job["generation"])
         # Verified outcome does not itself promote a policy.
-        if task["split"] == "development" and verification["valid"]:
+        if task["split"] == "development" and verification["valid"] and spec.get("learn_feedback", True):
             # Atomic idempotent feedback prevents a crash replay counting twice.
             self.store.db.execute("BEGIN IMMEDIATE")
             try:
@@ -273,8 +273,14 @@ class Executor:
         b = self._budget()
         b["tokens_actual"] += max(0, result.get("tokens", 0))
         b["wall_s"] += time.monotonic() - start
-        self.store.set("budget", b)
-        self.store.set("inflight", None)
+        self.store.db.execute("BEGIN IMMEDIATE")
+        try:
+            self.store.set("budget", b)
+            self.store.set("inflight", None)
+            self.store.db.execute("COMMIT")
+        except BaseException:
+            self.store.db.execute("ROLLBACK")
+            raise
         failure = None
         if not verification["passed"]:
             category = result.get("failure_category") or ("MODEL" if verification["valid"] else "EVALUATION")

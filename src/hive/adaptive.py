@@ -52,12 +52,19 @@ def _phase_entry(store, state, phase, task, route, executor, hypothesis):
     key = f"adaptive:{state['manifest_hash']}:{phase}:{task['id']}:{route}"
     job_id = store.enqueue_once(key, {
         "task": task, "route": route, "allow_retry": False, "retry_count": 0,
+        "learn_feedback": False,
         "hypothesis": hypothesis,
     })
     job = store.get_job(job_id)
     if job["result"] and job["result"].get("evidence_ref"):
         ref = job["result"]["evidence_ref"]
         return job_id, ref
+    barrier = executor.barrier(route)
+    if barrier:
+        store.set("stop_reason", barrier)
+        state.update(state="PAUSED", stop_reason=barrier, paused_phase=phase)
+        store.set(_CAMPAIGN_KEY, state)
+        raise _AdaptivePaused(barrier)
     outcome = executor.run_one()
     if outcome is None:
         reason = store.get("stop_reason") or "executor stopped before scheduled job"
@@ -130,7 +137,7 @@ def _verified_evidence(store, ref, task, route, config, build, *, job_id=None, p
     expected_utility = utility(checked["quality"], checked["unsupported"], result["latency_s"], result["tokens"])
     if bundle.get("utility") != expected_utility:
         raise ValueError("Persisted adaptive utility does not reproduce")
-    if route.startswith("local_") and checked.get("valid") is True:
+    if route.startswith("local_") and (checked.get("valid") is True or result.get("model_digest")):
         binding = {"model": result.get("model"), "model_digest": result.get("model_digest")}
         if binding["model"] != config.get("model") or not isinstance(binding["model_digest"], str) or not binding["model_digest"]:
             raise ValueError("Successful local evidence lacks the configured model identity")
@@ -227,6 +234,12 @@ def _verify_decisions(store, state, validation, schedule):
 
 
 def run_adaptive(root, config, *, rounds=3, seed=20261121, output_path=None) -> dict:
+    # Keep ownership through pause/error records and policy/worker cleanup.
+    with worker_lock(root):
+        return _run_adaptive_locked(root, config, rounds=rounds, seed=seed, output_path=output_path)
+
+
+def _run_adaptive_locked(root, config, *, rounds=3, seed=20261121, output_path=None) -> dict:
     """Run a finite adaptive experiment, resuming by stable store keys after restart.
 
     One shared Executor/store is used for every phase, so the mission budget is
@@ -244,255 +257,252 @@ def run_adaptive(root, config, *, rounds=3, seed=20261121, output_path=None) -> 
     worker_started = False
     learning_state_restored = False
     try:
-        with worker_lock(root):
-            configured = store.get("mission_config_hash")
-            expected_config = config_hash(config)
-            if configured is not None and configured != expected_config:
-                raise ValueError("Mission configuration is immutable; adaptive run cannot reset its budget")
-            if configured is None:
-                store.set("mission_config_hash", expected_config)
-            previous = store.get(_CAMPAIGN_KEY)
-            build = code_version()
-            manifest_build = build
-            prior_manifest = None
-            if previous:
-                prior_manifest = store.read_artifact(previous["manifest_ref"])
-                prior_build = prior_manifest.get("build", {})
-                if (prior_build.get("source_sha256") != build.get("source_sha256")
-                        or prior_build.get("version") != build.get("version")):
-                    raise ValueError("Adaptive source changed; preserved run cannot resume")
-                # Git commits that only update evidence/docs do not change runtime identity.
-                manifest_build = prior_build
-            plan = {
-                "version": _VERSION,
-                "seed": seed,
-                "rounds": rounds,
-                "development": {"split": "development", "count_per_category": 1,
-                                "routes": ["local_direct", "local_tool"]},
-                "validation": {"split": "validation", "count_per_category": 1,
-                               "candidates": ["learned_greedy", "fixed_local_tool", "fixed_tool"][:rounds]},
-                "baseline": "fixed local_direct",
-                "selection_label": "Repeated validation is development selection evidence, not heldout proof.",
-                "max_local_requests": 12 + 6 + 6 * sum(name != "fixed_tool" for name in ["learned_greedy", "fixed_local_tool", "fixed_tool"][:rounds]),
-                "hypothesis": "Verified development feedback can choose a local route that improves paired validation quality without critical regressions; utility is descriptive.",
-            }
-            manifest = {"plan": plan, "config": config, "build": manifest_build,
-                        "config_hash": expected_config, "created": previous.get("created", time.time()) if previous else time.time()}
-            manifest_hash = config_hash(manifest)
-            if previous:
-                old_manifest = prior_manifest
-                if previous.get("manifest_hash") != manifest_hash or config_hash(old_manifest) != manifest_hash:
-                    raise ValueError("Adaptive plan, source, or config changed; preserved run cannot resume")
-                if previous.get("state") == "FINISHED" and previous.get("report_ref"):
-                    report = store.read_artifact(previous["report_ref"])
-                    _verify_completed_state(store, previous, report, config, build, seed, rounds)
-                    learning_state_restored = True
-                    if output_path:
-                        path = Path(output_path)
-                        path.parent.mkdir(parents=True, exist_ok=True)
-                        path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-                    return report
-                state = previous
-            else:
-                # Do not silently consume unrelated work from the mission queue.
-                if any(j["state"] in {"QUEUED", "RUNNING", "VERIFYING", "REVIEWING"} for j in store.jobs()):
-                    raise ValueError("Drain existing mission work before starting adaptive evaluation")
-                manifest_ref = store.put_artifact(manifest)
-                state = {"manifest_ref": manifest_ref, "manifest_hash": manifest_hash,
-                         "state": "RUNNING", "created": manifest["created"],
-                         "learning_state_before": _learning_state(store),
-                         "progress": {"phase": "preregistered", "rows": {}, "budget": executor._budget()},
-                         "stages": [{"stage": "build", "status": "completed", "source": build},
-                                    {"stage": "preregister", "status": "completed", "plan_hash": manifest_hash}]}
-                store.set(_CAMPAIGN_KEY, state)
+        configured = store.get("mission_config_hash")
+        expected_config = config_hash(config)
+        if configured is not None and configured != expected_config:
+            raise ValueError("Mission configuration is immutable; adaptive run cannot reset its budget")
+        if configured is None:
+            store.set("mission_config_hash", expected_config)
+        previous = store.get(_CAMPAIGN_KEY)
+        if previous and previous.get("state") == "ERROR":
+            raise ValueError("Adaptive run stopped on recorded integrity failure: " + previous.get("stop_reason", "unknown"))
+        build = code_version()
+        manifest_build = build
+        prior_manifest = None
+        if previous:
+            prior_manifest = store.read_artifact(previous["manifest_ref"])
+            prior_build = prior_manifest.get("build", {})
+            if (prior_build.get("source_sha256") != build.get("source_sha256")
+                    or prior_build.get("version") != build.get("version")):
+                raise ValueError("Adaptive source changed; preserved run cannot resume")
+            # Git commits that only update evidence/docs do not change runtime identity.
+            manifest_build = prior_build
+        plan = {
+            "version": _VERSION,
+            "seed": seed,
+            "rounds": rounds,
+            "development": {"split": "development", "count_per_category": 1,
+                            "routes": ["local_direct", "local_tool"]},
+            "validation": {"split": "validation", "count_per_category": 1,
+                           "candidates": ["learned_greedy", "fixed_local_tool", "fixed_tool"][:rounds]},
+            "baseline": "fixed local_direct",
+            "selection_label": "Repeated validation is development selection evidence, not heldout proof.",
+            "max_local_requests": 12 + 6 + 6 * sum(name != "fixed_tool" for name in ["learned_greedy", "fixed_local_tool", "fixed_tool"][:rounds]),
+            "hypothesis": "Verified development feedback can choose a local route that improves paired validation quality without critical regressions; utility is descriptive.",
+        }
+        manifest = {"plan": plan, "config": config, "build": manifest_build,
+                    "config_hash": expected_config, "created": previous.get("created", time.time()) if previous else time.time()}
+        manifest_hash = config_hash(manifest)
+        if previous:
+            old_manifest = prior_manifest
+            if previous.get("manifest_hash") != manifest_hash or config_hash(old_manifest) != manifest_hash:
+                raise ValueError("Adaptive plan, source, or config changed; preserved run cannot resume")
+            if previous.get("state") == "FINISHED" and previous.get("report_ref"):
+                report = store.read_artifact(previous["report_ref"])
+                _verify_completed_state(store, previous, report, config, build, seed, rounds)
+                learning_state_restored = True
+                if output_path:
+                    path = Path(output_path)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+                return report
+            state = previous
+        else:
+            # Do not silently consume unrelated work from the mission queue.
+            if any(j["state"] in {"QUEUED", "RUNNING", "VERIFYING", "REVIEWING"} for j in store.jobs()):
+                raise ValueError("Drain existing mission work before starting adaptive evaluation")
+            manifest_ref = store.put_artifact(manifest)
+            state = {"manifest_ref": manifest_ref, "manifest_hash": manifest_hash,
+                     "state": "RUNNING", "created": manifest["created"],
+                     "learning_state_before": _learning_state(store),
+                     "progress": {"phase": "preregistered", "rows": {}, "budget": executor._budget()},
+                     "stages": [{"stage": "build", "status": "completed", "source": build},
+                                {"stage": "preregister", "status": "completed", "plan_hash": manifest_hash}]}
+            store.set(_CAMPAIGN_KEY, state)
 
-            worker_started = True
-            store.set("worker", {"pid": os.getpid(), "started": time.time(), "status": "running", "mode": "adaptive"})
-            if threading.current_thread() is threading.main_thread():
-                for sig in (signal.SIGINT, signal.SIGTERM):
-                    previous_handlers[sig] = signal.signal(sig, lambda *_: setattr(executor, "stopping", True))
-            executor.recover()
-            progress = state.get("progress", {"rows": {}})
-            rows = progress.get("rows", {})
-            dev_rows = rows.setdefault("development", {})
-            validation = rows.setdefault("validation", {})
-            hypothesis = plan["hypothesis"]
+        worker_started = True
+        store.set("worker", {"pid": os.getpid(), "started": time.time(), "status": "running", "mode": "adaptive"})
+        if threading.current_thread() is threading.main_thread():
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                previous_handlers[sig] = signal.signal(sig, lambda *_: setattr(executor, "stopping", True))
+        executor.recover()
+        progress = state.get("progress", {"rows": {}})
+        rows = progress.get("rows", {})
+        dev_rows = rows.setdefault("development", {})
+        validation = rows.setdefault("validation", {})
+        hypothesis = plan["hypothesis"]
 
-            state["stages"].append({"stage": "build", "status": "verified", "detail": "Using the durable Executor and finite built-in task families."})
-            _save_progress(store, state, "development", rows, executor._budget())
-            dev_tasks = load_tasks("development", seed, 1)
-            for task in dev_tasks:
-                task_row = dev_rows.setdefault(task["id"], {})
-                for route in ("local_direct", "local_tool"):
-                    if route not in task_row:
-                        job_id, ref = _phase_entry(store, state, "development", task, route, executor, hypothesis)
-                        evidence = store.read_artifact(ref)
-                        if evidence["task"]["split"] != "development" or evidence["task"]["id"] != task["id"]:
-                            raise RuntimeError("Development evidence does not match its preregistered task")
-                        if evidence["route"] != route:
-                            raise RuntimeError("Development evidence route mismatch")
-                        task_row[route] = {"job_id": job_id, "evidence_ref": ref}
-                        _save_progress(store, state, "development", rows, executor._budget())
-                    else:
-                        _verified_evidence(store, task_row[route]["evidence_ref"], task, route, config, build,
-                                           job_id=task_row[route]["job_id"])
-
-            # Candidate construction uses only verified development feedback.
-            learned = Policy(mode="greedy", seed=seed)
-            for task in dev_tasks:
-                task_row = dev_rows[task["id"]]
-                for route in ("local_direct", "local_tool"):
-                    evidence = _verified_evidence(store, task_row[route]["evidence_ref"], task, route, config, build,
-                                                  job_id=task_row[route]["job_id"])
-                    learned.observe(task["category"], route, evidence["verification"]["quality"],
-                                    evidence["utility"], valid=evidence["verification"]["valid"], split="development")
-            policy_state = learned.snapshot()
-            learned_routes = {category: learned.choose(category, ["local_direct", "local_tool"]) for category in CATEGORIES}
-            learned_ref = store.put_artifact({"kind": "adaptive-experimental-policy", "mode": "greedy",
-                                              "policy": policy_state, "routes": learned_routes,
-                                              "development_refs": [v[r]["evidence_ref"] for v in dev_rows.values() for r in ("local_direct", "local_tool")]})
-            _restore_learning_state(store, state["learning_state_before"])
-            learning_state_restored = True
-            state["experimental_incumbent"] = store.get("experimental_incumbent", {"candidate": "baseline", "artifact_ref": None})
-            store.set("experimental_incumbent", state["experimental_incumbent"])
-            state["experimental_policy_ref"] = learned_ref
-            _save_progress(store, state, "validation", rows, executor._budget())
-
-            validation_tasks = load_tasks("validation", seed, 1)
-            schedule = ["learned_greedy", "fixed_local_tool", "fixed_tool"][:rounds]
-            # Establish the fixed baseline first.
-            for task in validation_tasks:
-                task_row = validation.setdefault(task["id"], {})
-                if "baseline" not in task_row:
-                    job_id, ref = _phase_entry(store, state, "validation_baseline", task, "local_direct", executor, hypothesis)
-                    _verified_evidence(store, ref, task, "local_direct", config, build, job_id=job_id)
-                    task_row["baseline"] = {"job_id": job_id, "evidence_ref": ref}
-                    _save_progress(store, state, "validation_baseline", rows, executor._budget())
+        state["stages"].append({"stage": "build", "status": "verified", "detail": "Using the durable Executor and finite built-in task families."})
+        _save_progress(store, state, "development", rows, executor._budget())
+        dev_tasks = load_tasks("development", seed, 1)
+        for task in dev_tasks:
+            task_row = dev_rows.setdefault(task["id"], {})
+            for route in ("local_direct", "local_tool"):
+                if route not in task_row:
+                    job_id, ref = _phase_entry(store, state, "development", task, route, executor, hypothesis)
+                    _verified_evidence(store, ref, task, route, config, build, job_id=job_id)
+                    task_row[route] = {"job_id": job_id, "evidence_ref": ref}
+                    _save_progress(store, state, "development", rows, executor._budget())
                 else:
-                    item = task_row["baseline"]
-                    _verified_evidence(store, item["evidence_ref"], task, "local_direct", config, build,
-                                       job_id=item["job_id"])
+                    _verified_evidence(store, task_row[route]["evidence_ref"], task, route, config, build,
+                                       job_id=task_row[route]["job_id"])
 
-            # Candidate test, verification, diagnosis and rollback are completed
-            # before the next candidate gets any validation calls.
-            from .adaptive_metrics import assess_candidate
+        # Candidate construction uses only verified development feedback.
+        learned = Policy(mode="greedy", seed=seed)
+        for task in dev_tasks:
+            task_row = dev_rows[task["id"]]
+            for route in ("local_direct", "local_tool"):
+                evidence = _verified_evidence(store, task_row[route]["evidence_ref"], task, route, config, build,
+                                              job_id=task_row[route]["job_id"])
+                learned.observe(task["category"], route, evidence["verification"]["quality"],
+                                evidence["utility"], valid=evidence["verification"]["valid"], split="development")
+        policy_state = learned.snapshot()
+        learned_routes = {category: learned.choose(category, ["local_direct", "local_tool"]) for category in CATEGORIES}
+        learned_ref = store.put_artifact({"kind": "adaptive-experimental-policy", "mode": "greedy",
+                                          "policy": policy_state, "routes": learned_routes,
+                                          "development_refs": [v[r]["evidence_ref"] for v in dev_rows.values() for r in ("local_direct", "local_tool")]})
+        _restore_learning_state(store, state["learning_state_before"])
+        learning_state_restored = True
+        state["experimental_incumbent"] = store.get("experimental_incumbent", {"candidate": "baseline", "artifact_ref": None})
+        store.set("experimental_incumbent", state["experimental_incumbent"])
+        state["experimental_policy_ref"] = learned_ref
+        _save_progress(store, state, "validation", rows, executor._budget())
 
-            # Verify even fully assessed candidates before trusting their cached decisions.
-            for task in validation_tasks:
-                for name in schedule:
-                    item = validation[task["id"]].get(name)
-                    if item:
-                        route = (learned_routes[task["category"]] if name == "learned_greedy"
-                                 else "local_tool" if name == "fixed_local_tool" else "tool")
-                        _verified_evidence(store, item["evidence_ref"], task, route, config, build,
-                                           job_id=item["job_id"])
-            baseline_refs = {tid: v["baseline"]["evidence_ref"] for tid, v in validation.items()}
-            baseline_rows = _candidate_rows(store, baseline_refs)
-            results = list(state.get("candidate_results", []))
-            incumbent_refs = _verify_decisions(store, state, validation, schedule)
-            incumbent_rows = _candidate_rows(store, incumbent_refs)
+        validation_tasks = load_tasks("validation", seed, 1)
+        schedule = ["learned_greedy", "fixed_local_tool", "fixed_tool"][:rounds]
+        # Establish the fixed baseline first.
+        for task in validation_tasks:
+            task_row = validation.setdefault(task["id"], {})
+            if "baseline" not in task_row:
+                job_id, ref = _phase_entry(store, state, "validation_baseline", task, "local_direct", executor, hypothesis)
+                _verified_evidence(store, ref, task, "local_direct", config, build, job_id=job_id)
+                task_row["baseline"] = {"job_id": job_id, "evidence_ref": ref}
+                _save_progress(store, state, "validation_baseline", rows, executor._budget())
+            else:
+                item = task_row["baseline"]
+                _verified_evidence(store, item["evidence_ref"], task, "local_direct", config, build,
+                                   job_id=item["job_id"])
+
+        # Candidate test, verification, diagnosis and rollback are completed
+        # before the next candidate gets any validation calls.
+        from .adaptive_metrics import assess_candidate
+
+        # Verify even fully assessed candidates before trusting their cached decisions.
+        for task in validation_tasks:
             for name in schedule:
-                prior_result = next((r for r in results if r.get("candidate") == name), None)
-                if prior_result:
-                    continue
-                for task in validation_tasks:
-                    task_row = validation[task["id"]]
-                    if name in task_row:
-                        route = (learned_routes[task["category"]] if name == "learned_greedy"
-                                 else "local_tool" if name == "fixed_local_tool" else "tool")
-                        item = task_row[name]
-                        _verified_evidence(store, item["evidence_ref"], task, route, config, build,
-                                           job_id=item["job_id"])
-                        continue
+                item = validation[task["id"]].get(name)
+                if item:
                     route = (learned_routes[task["category"]] if name == "learned_greedy"
                              else "local_tool" if name == "fixed_local_tool" else "tool")
-                    job_id, ref = _phase_entry(store, state, name, task, route, executor, hypothesis)
-                    _verified_evidence(store, ref, task, route, config, build, job_id=job_id)
-                    task_row[name] = {"job_id": job_id, "evidence_ref": ref}
-                    _save_progress(store, state, name, rows, executor._budget())
-                candidate_refs = {tid: validation[tid][name]["evidence_ref"] for tid in validation}
-                candidate_rows = _candidate_rows(store, candidate_refs)
-                diagnosis_ref = None
-                try:
-                    assessment = assess_candidate(incumbent_rows, candidate_rows)
-                    baseline_assessment = assess_candidate(baseline_rows, candidate_rows)
-                    accepted = assessment.get("accepted") is True
-                    decision_reason = assessment.get("reasons", [])
-                    state["stages"].append({"stage": "test", "candidate": name, "status": "completed", "n": assessment.get("n")})
-                    state["stages"].append({"stage": "verify", "candidate": name, "status": "completed", "valid_n": assessment.get("valid_n")})
-                    if not accepted:
-                        diagnosis_ref, reason = _diagnose_candidate(store, name, ValueError("candidate assessment rejected: " + json.dumps(decision_reason)), candidate_refs)
-                        state["stages"].append({"stage": "diagnose", "candidate": name, "status": "quarantined", "artifact_ref": diagnosis_ref, "reason": reason})
-                    snapshot = {"kind": "adaptive-candidate", "candidate": name,
-                                "policy_ref": learned_ref if name == "learned_greedy" else None,
-                                "routes": (learned_routes if name == "learned_greedy" else
-                                           {c: "tool" for c in CATEGORIES} if name == "fixed_tool" else
-                                           {c: "local_tool" for c in CATEGORIES}),
-                                "assessment": assessment, "baseline_comparison": baseline_assessment,
-                                "incumbent_refs": list(incumbent_refs.values()), "baseline_refs": list(baseline_refs.values()),
-                                "candidate_refs": list(candidate_refs.values()), "diagnosis_ref": diagnosis_ref,
-                                "promote_eligible": False, "approved": False}
-                    artifact_ref = store.put_artifact(snapshot)
-                    previous_incumbent = copy.deepcopy(state["experimental_incumbent"])
-                    if accepted:
-                        state["experimental_incumbent"] = {"candidate": name, "artifact_ref": artifact_ref}
-                        incumbent_refs = candidate_refs
-                        incumbent_rows = candidate_rows
-                        state["stages"].append({"stage": "improve", "candidate": name, "status": "experimental_incumbent_updated", "artifact_ref": artifact_ref})
-                    else:
-                        # Keep the last experimental incumbent intact after regression.
-                        state["experimental_incumbent"] = previous_incumbent
-                        state["stages"].append({"stage": "improve", "candidate": name, "status": "rolled_back", "restored": previous_incumbent})
-                    results.append({"candidate": name, "accepted": accepted, "promote_eligible": False,
-                                    "assessment": assessment, "baseline_comparison": baseline_assessment,
-                                    "artifact_ref": artifact_ref, "diagnosis_ref": diagnosis_ref})
-                except Exception as exc:
-                    diagnosis_ref, reason = _diagnose_candidate(store, name, exc, candidate_refs)
+                    _verified_evidence(store, item["evidence_ref"], task, route, config, build,
+                                       job_id=item["job_id"])
+        baseline_refs = {tid: v["baseline"]["evidence_ref"] for tid, v in validation.items()}
+        baseline_rows = _candidate_rows(store, baseline_refs)
+        results = list(state.get("candidate_results", []))
+        incumbent_refs = _verify_decisions(store, state, validation, schedule)
+        incumbent_rows = _candidate_rows(store, incumbent_refs)
+        for name in schedule:
+            prior_result = next((r for r in results if r.get("candidate") == name), None)
+            if prior_result:
+                continue
+            for task in validation_tasks:
+                task_row = validation[task["id"]]
+                if name in task_row:
+                    route = (learned_routes[task["category"]] if name == "learned_greedy"
+                             else "local_tool" if name == "fixed_local_tool" else "tool")
+                    item = task_row[name]
+                    _verified_evidence(store, item["evidence_ref"], task, route, config, build,
+                                       job_id=item["job_id"])
+                    continue
+                route = (learned_routes[task["category"]] if name == "learned_greedy"
+                         else "local_tool" if name == "fixed_local_tool" else "tool")
+                job_id, ref = _phase_entry(store, state, name, task, route, executor, hypothesis)
+                _verified_evidence(store, ref, task, route, config, build, job_id=job_id)
+                task_row[name] = {"job_id": job_id, "evidence_ref": ref}
+                _save_progress(store, state, name, rows, executor._budget())
+            candidate_refs = {tid: validation[tid][name]["evidence_ref"] for tid in validation}
+            candidate_rows = _candidate_rows(store, candidate_refs)
+            diagnosis_ref = None
+            try:
+                assessment = assess_candidate(incumbent_rows, candidate_rows)
+                baseline_assessment = assess_candidate(baseline_rows, candidate_rows)
+                accepted = assessment.get("accepted") is True
+                decision_reason = assessment.get("reasons", [])
+                state["stages"].append({"stage": "test", "candidate": name, "status": "completed", "n": assessment.get("n")})
+                state["stages"].append({"stage": "verify", "candidate": name, "status": "completed", "valid_n": assessment.get("valid_n")})
+                if not accepted:
+                    diagnosis_ref, reason = _diagnose_candidate(store, name, ValueError("candidate assessment rejected: " + json.dumps(decision_reason)), candidate_refs)
                     state["stages"].append({"stage": "diagnose", "candidate": name, "status": "quarantined", "artifact_ref": diagnosis_ref, "reason": reason})
-                    previous_incumbent = copy.deepcopy(state["experimental_incumbent"])
+                snapshot = {"kind": "adaptive-candidate", "candidate": name,
+                            "policy_ref": learned_ref if name == "learned_greedy" else None,
+                            "routes": (learned_routes if name == "learned_greedy" else
+                                       {c: "tool" for c in CATEGORIES} if name == "fixed_tool" else
+                                       {c: "local_tool" for c in CATEGORIES}),
+                            "assessment": assessment, "baseline_comparison": baseline_assessment,
+                            "incumbent_refs": list(incumbent_refs.values()), "baseline_refs": list(baseline_refs.values()),
+                            "candidate_refs": list(candidate_refs.values()), "diagnosis_ref": diagnosis_ref,
+                            "promote_eligible": False, "approved": False}
+                artifact_ref = store.put_artifact(snapshot)
+                previous_incumbent = copy.deepcopy(state["experimental_incumbent"])
+                if accepted:
+                    state["experimental_incumbent"] = {"candidate": name, "artifact_ref": artifact_ref}
+                    incumbent_refs = candidate_refs
+                    incumbent_rows = candidate_rows
+                    state["stages"].append({"stage": "improve", "candidate": name, "status": "experimental_incumbent_updated", "artifact_ref": artifact_ref})
+                else:
+                    # Keep the last experimental incumbent intact after regression.
+                    state["experimental_incumbent"] = previous_incumbent
                     state["stages"].append({"stage": "improve", "candidate": name, "status": "rolled_back", "restored": previous_incumbent})
-                    results.append({"candidate": name, "accepted": False, "promote_eligible": False,
-                                    "assessment": None, "diagnosis_ref": diagnosis_ref, "reason": reason,
-                                    "candidate_refs": candidate_refs})
-                state["candidate_results"] = results
-                # A process death must retain all or none of an incumbent change.
-                store.db.execute("BEGIN IMMEDIATE")
-                try:
-                    store.set("adaptive_incumbent_refs", incumbent_refs)
-                    store.set("experimental_incumbent", state["experimental_incumbent"])
-                    _save_progress(store, state, "candidate_assessment", rows, executor._budget())
-                    store.db.execute("COMMIT")
-                except BaseException:
-                    store.db.execute("ROLLBACK")
-                    raise
+                results.append({"candidate": name, "accepted": accepted, "promote_eligible": False,
+                                "assessment": assessment, "baseline_comparison": baseline_assessment,
+                                "artifact_ref": artifact_ref, "diagnosis_ref": diagnosis_ref})
+            except Exception as exc:
+                diagnosis_ref, reason = _diagnose_candidate(store, name, exc, candidate_refs)
+                state["stages"].append({"stage": "diagnose", "candidate": name, "status": "quarantined", "artifact_ref": diagnosis_ref, "reason": reason})
+                previous_incumbent = copy.deepcopy(state["experimental_incumbent"])
+                state["stages"].append({"stage": "improve", "candidate": name, "status": "rolled_back", "restored": previous_incumbent})
+                results.append({"candidate": name, "accepted": False, "promote_eligible": False,
+                                "assessment": None, "diagnosis_ref": diagnosis_ref, "reason": reason,
+                                "candidate_refs": candidate_refs})
+            state["candidate_results"] = results
+            # A process death must retain all or none of an incumbent change.
+            store.db.execute("BEGIN IMMEDIATE")
+            try:
+                store.set("adaptive_incumbent_refs", incumbent_refs)
+                store.set("experimental_incumbent", state["experimental_incumbent"])
+                _save_progress(store, state, "candidate_assessment", rows, executor._budget())
+                store.db.execute("COMMIT")
+            except BaseException:
+                store.db.execute("ROLLBACK")
+                raise
 
-            state["state"] = "FINISHED"
-            state["stop_reason"] = "completed finite preregistered schedule"
-            report = {
-                "run_id": manifest_hash[:12], "build": build, "config_hash": expected_config,
-                "manifest_ref": state["manifest_ref"], "plan": plan,
-                "label": "Repeated validation is development selection evidence, not heldout proof.",
-                "stages": state["stages"], "development": {"feedback_rows": sum(len(v) for v in dev_rows.values()),
-                                                                "policy_artifact": learned_ref, "routes": learned_routes},
-                "baseline": {"route": "local_direct", "validation_refs": list(baseline_refs.values())},
-                "candidates": results, "experimental_incumbent": state["experimental_incumbent"],
-                "approved_checkpoint_changed": False, "current_checkpoint": store.get("current_checkpoint"),
-                "budget": executor._budget(), "remaining_budget": {
-                    "requests": max(0, config["max_requests"] - executor._budget()["requests"]),
-                    "tokens_reserved": max(0, config["max_total_tokens"] - executor._budget()["tokens_reserved"]),
-                    "wall_s": max(0, config["max_wall_s"] - executor._budget()["wall_s"]),
-                    "cycles": max(0, config["max_cycles"] - executor._budget()["cycles"])},
-                "next_action": "Review the aggregate report; a new run requires a fresh seed and budget.",
-                "stop_reason": state["stop_reason"],
-            }
-            report_ref = store.put_artifact(report)
-            state.update(report_ref=report_ref, budget=executor._budget())
-            store.set(_CAMPAIGN_KEY, state)
-            if output_path:
-                path = Path(output_path)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-            return report
+        state["state"] = "FINISHED"
+        state["stop_reason"] = "completed finite preregistered schedule"
+        report = {
+            "run_id": manifest_hash[:12], "build": build, "config_hash": expected_config,
+            "manifest_ref": state["manifest_ref"], "plan": plan,
+            "label": "Repeated validation is development selection evidence, not heldout proof.",
+            "stages": state["stages"], "development": {"feedback_rows": sum(len(v) for v in dev_rows.values()),
+                                                            "policy_artifact": learned_ref, "routes": learned_routes},
+            "baseline": {"route": "local_direct", "validation_refs": list(baseline_refs.values())},
+            "candidates": results, "experimental_incumbent": state["experimental_incumbent"],
+            "approved_checkpoint_changed": False, "current_checkpoint": store.get("current_checkpoint"),
+            "budget": executor._budget(), "remaining_budget": {
+                "requests": max(0, config["max_requests"] - executor._budget()["requests"]),
+                "tokens_reserved": max(0, config["max_total_tokens"] - executor._budget()["tokens_reserved"]),
+                "wall_s": max(0, config["max_wall_s"] - executor._budget()["wall_s"]),
+                "cycles": max(0, config["max_cycles"] - executor._budget()["cycles"])},
+            "next_action": "Review the aggregate report; a new run requires a fresh seed and budget.",
+            "stop_reason": state["stop_reason"],
+        }
+        report_ref = store.put_artifact(report)
+        state.update(report_ref=report_ref, budget=executor._budget())
+        store.set(_CAMPAIGN_KEY, state)
+        if output_path:
+            path = Path(output_path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        return report
     except _AdaptivePaused as exc:
         state = store.get(_CAMPAIGN_KEY, {})
         state["state"] = "PAUSED"
@@ -528,6 +538,13 @@ def run_adaptive(root, config, *, rounds=3, seed=20261121, output_path=None) -> 
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(partial_report, indent=2), encoding="utf-8")
         return partial_report
+    except Exception as exc:
+        # Integrity failures are terminal for this recorded run, not a still-running worker.
+        if worker_started:
+            failed = store.get(_CAMPAIGN_KEY, {})
+            failed.update(state="ERROR", stop_reason=f"{type(exc).__name__}: {exc}")
+            store.set(_CAMPAIGN_KEY, failed)
+        raise
     finally:
         for sig, handler in previous_handlers.items():
             signal.signal(sig, handler)

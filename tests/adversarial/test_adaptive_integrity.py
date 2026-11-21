@@ -116,6 +116,33 @@ def test_changed_source_rejected_before_any_new_calls(tmp_path, synthetic, monke
     assert len(synthetic) == count
 
 
+@pytest.mark.parametrize("invalid_environment", [False, True])
+def test_model_digest_change_fails_before_next_dispatch_and_stays_failed(tmp_path, monkeypatch, invalid_environment):
+    calls = []
+    def fake(task, route, config):
+        calls.append((task["id"], route))
+        result = execute(task, "tool", config)
+        result.update(model=config["model"], model_digest="synthetic-v1" if len(calls) == 1 else "synthetic-v2", backend="synthetic")
+        if len(calls) == 2 and invalid_environment:
+            result.update(error="synthetic environment failure", failure_category="ENVIRONMENT")
+        return result
+    monkeypatch.setattr("hive.orchestrator.execute", fake)
+    config = dict(DEFAULT_CONFIG, model="synthetic")
+    with pytest.raises((ValueError, RuntimeError), match="(?i)(model|digest|identity)"):
+        run_adaptive(tmp_path, config, rounds=1)
+    assert len(calls) == 2
+    store = Store(tmp_path)
+    try:
+        state = store.get("adaptive_campaign")
+        assert state["state"] == "ERROR"
+        assert any(word in state["stop_reason"].lower() for word in ("model", "digest", "identity"))
+    finally:
+        store.close()
+    with pytest.raises((ValueError, RuntimeError)):
+        run_adaptive(tmp_path, config, rounds=1)
+    assert len(calls) == 2
+
+
 def test_rejected_candidate_does_not_prevent_next_scheduled_candidate(tmp_path, synthetic, monkeypatch):
     import hive.adaptive_metrics as metrics
     original = metrics.assess_candidate

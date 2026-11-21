@@ -1,5 +1,9 @@
 # Current state — adaptive controller v0.2
 
+Current executable: [v0.2.1 review fixes](ADAPTIVE_V021.md), **136 tests passed,
+one skipped**, both CLI journeys passed. Grok's budget-restart and delayed identity
+checks are fixed. The measured run below remains bound to its v0.2.0 source.
+
 The latest executed increment is [adaptive controller v0.2](ADAPTIVE_V02.md):
 30 real local-model calls, learned routing 3/6 → 5/6, a rejected 4/6 alternative,
 then a 6/6 deterministic-tool incumbent. All decisions remain experimental.

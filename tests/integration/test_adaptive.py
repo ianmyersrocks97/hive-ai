@@ -94,6 +94,19 @@ def test_budget_exhaustion_survives_restart(tmp_path, synthetic):
         store.close()
 
 
+@pytest.mark.parametrize("limit,reason", [
+    ({"max_requests": 1}, "model request budget exhausted"),
+    ({"max_total_tokens": 128}, "generated-token reservation budget exhausted"),
+])
+def test_local_budget_pause_reason_survives_restart(tmp_path, synthetic, limit, reason):
+    config = dict(DEFAULT_CONFIG, model="synthetic", **limit)
+    first = run_adaptive(tmp_path, config, rounds=1)
+    second = run_adaptive(tmp_path, config, rounds=1)
+    assert first["state"] == second["state"] == "PAUSED"
+    assert first["stop_reason"] == second["stop_reason"] == reason
+    assert len(synthetic) == 1
+
+
 def test_default_schedule_is_executable(tmp_path, synthetic):
     report = run_adaptive(tmp_path, dict(DEFAULT_CONFIG, model="synthetic"))
     assert len(report["candidates"]) == 3
@@ -133,6 +146,12 @@ run_adaptive(root, dict(DEFAULT_CONFIG, model="synthetic"), rounds=2, seed=20261
     env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[2] / "src"))
     crashed = subprocess.run([sys.executable, "-c", script, str(tmp_path), "crash"], env=env, capture_output=True, text=True)
     assert crashed.returncode == 23, crashed.stderr
+    store = Store(tmp_path)
+    try:
+        assert store.get("policy") is None
+        assert store.get("learning_environment") is None
+    finally:
+        store.close()
     before = (tmp_path / "synthetic-calls.txt").read_text().splitlines()
     resumed = subprocess.run([sys.executable, "-c", script, str(tmp_path), "resume"], env=env, capture_output=True, text=True)
     assert resumed.returncode == 0, resumed.stderr

@@ -45,6 +45,10 @@ shell commands, arbitrary code, network services, or file writes.
 
 ## Durable worker
 
+Current runtime: **v0.2.1**, including [review-driven restart fixes](docs/ADAPTIVE_V021.md).
+The recorded 30-call [v0.2.0 experiment](docs/ADAPTIVE_V02.md) retains its exact
+source identity; changing source never silently resumes an old experiment.
+
 The v0.2 adaptive controller runs a finite build → test → verify → diagnose →
 improve cycle. It learns a frozen category router from verified development
 observations, evaluates it against a direct-model baseline, and tries fixed
