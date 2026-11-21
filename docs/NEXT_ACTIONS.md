@@ -1,5 +1,13 @@
 # Next actions
 
+The newer [v0.2 controller](ADAPTIVE_V02.md) has executed its bounded candidate
+schedule, continued after an observed regression and retained verified results.
+Its mission used 30/48 local requests; the original v0.1 mission below remains
+separate. Next research needs unseen families and a meaningful strong baseline,
+not a broader claim from the six reused validation templates.
+
+## Preserved v0.1 follow-up queue
+
 Current mission is stopped at its completed prototype checkpoint. The real
 candidate is QUARANTINED; the deterministic tool baseline dominates this suite.
 No production deployment or model-weight training is authorized by these results.

@@ -1,4 +1,12 @@
-# Current state — first bounded prototype
+# Current state — adaptive controller v0.2
+
+The latest executed increment is [adaptive controller v0.2](ADAPTIVE_V02.md):
+30 real local-model calls, learned routing 3/6 → 5/6, a rejected 4/6 alternative,
+then a 6/6 deterministic-tool incumbent. All decisions remain experimental.
+122 runtime tests and both CLI journeys passed; fresh-process verification spent
+zero new model calls. Source/results are published at https://mominc.online/hive/.
+
+## Preserved v0.1 record
 
 Verified 2026-11-20, D:/Repos/hive-ai, build/autonomous-v0.1, base 2e14c0e.
 No remote or live deployment URL. The separate AR-Party-Horror project was untouched.
