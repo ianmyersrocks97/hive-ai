@@ -295,7 +295,10 @@ def run_code_mission(manifest_path, store_path, *, executor_config=None, isolati
         config.update(executor_config)
     # The code mission has no model route; the shared video default uses the
     # same deterministic tool-only configuration.
-    config["routes"] = ["tool"]
+    if not config.get("_shared_mission"):
+        config["routes"] = ["tool"]
+    elif "tool" not in config.get("routes", []):
+        raise MissionValidationError("shared mission must authorize its deterministic code tool")
     config["isolation_adapter"] = sandbox
     config["_store_root"] = str(root)
     config.setdefault("_cancel_file", str(root / (manifest["id"] + ".CANCEL")))

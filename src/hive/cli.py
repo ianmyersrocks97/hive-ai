@@ -30,6 +30,16 @@ def parser():
     run.add_argument("--enqueue-only", action="store_true")
     video = sub.add_parser("video", help="Run a bounded, resumable video subtitle and clip mission")
     video.add_argument("--mission", required=True); video.add_argument("--config")
+    data = sub.add_parser("data", help="Run a pinned CSV/JSON structured-data mission")
+    data.add_argument("--manifest", required=True)
+    data.add_argument("--approval", help="Separate finite operator approval for local inference")
+    learn = sub.add_parser("learn", help="Run a frozen, source-disjoint quarantined candidate comparison")
+    learn.add_argument("--plan", required=True)
+    learn.add_argument("--approval")
+    console = sub.add_parser("console", help="Start the authenticated local operator console")
+    console.add_argument("--allowed-root", required=True)
+    console.add_argument("--port", type=int, default=8765)
+    console.add_argument("--approval")
     loop = sub.add_parser("loop"); loop.add_argument("--config"); loop.add_argument("--limit", type=int)
     sub.add_parser("status"); sub.add_parser("stop"); sub.add_parser("resume")
     review = sub.add_parser("review", aliases=["inspect"]); review.add_argument("--run", required=True)
@@ -50,6 +60,8 @@ def parser():
     mission_run = mission_commands.add_parser("run")
     mission_run.add_argument("--manifest", required=True)
     mission_run.add_argument("--config")
+    mission_run.add_argument("--approval")
+    mission_run.add_argument("--allowed-root")
     pressure = sub.add_parser("pressure", help="H01-H11 engineering pressure fixtures and evidence")
     pressure_commands = pressure.add_subparsers(dest="pressure_command", required=True)
     pressure_commands.add_parser("list")
@@ -88,6 +100,22 @@ def main(argv=None):
         elif args.command == "video":
             from .video_mission import run_mission
             output = run_mission(args.store, args.mission, args.config)
+        elif args.command == "data":
+            from .structured_data import run_structured_mission
+            from .prototype_approval import load_prototype_config
+            manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8-sig"))
+            config = load_prototype_config(args.approval, args.store, manifest["allowed_root"])
+            output = run_structured_mission(manifest, args.store, executor_config=config)
+        elif args.command == "console":
+            from .console import serve_console
+            serve_console(args.store, allowed_root=args.allowed_root, port=args.port, approval_path=args.approval)
+            return 0
+        elif args.command == "learn":
+            from .prototype_learning import prepare_prototype_learning, run_prototype_learning
+            from .prototype_approval import load_prototype_config
+            prepared = prepare_prototype_learning(args.plan)
+            config = load_prototype_config(args.approval, args.store, prepared["plan"]["development"]["allowed_root"])
+            output = run_prototype_learning(prepared["plan"], args.store, executor_config=config)
         elif args.command in ("run", "loop"):
             config = load_config(args.config)
             executor = Executor(args.store, config)
@@ -128,7 +156,13 @@ def main(argv=None):
             output = run_integration(args.store, args.manifest, args.config, args.output)
         elif args.command == "mission":
             from .mission import run_mission_manifest
-            output = run_mission_manifest(args.manifest, args.store, config_path=args.config)
+            config = None
+            if args.approval:
+                if args.config or not args.allowed_root:
+                    raise ValueError("--approval requires --allowed-root and cannot combine with --config")
+                from .prototype_approval import load_prototype_config
+                config = load_prototype_config(args.approval, args.store, args.allowed_root)
+            output = run_mission_manifest(args.manifest, args.store, config_path=args.config, executor_config=config)
         elif args.command == "queue":
             from .work_queue import BuildQueue
             store = Store(args.store)

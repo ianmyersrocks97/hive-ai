@@ -22,7 +22,7 @@ ROOT_FILES = frozenset({
     'npm-shrinkwrap.json', 'e2e.config.mts', 'e2e.config.ts', 'e2e.config.js',
     '.gitignore', '.gitattributes', '.env.example', 'AGENTS.md',
 })
-PUBLIC_PREFIXES = ('src/', 'tests/', 'scripts/', 'configs/', 'docs/',
+PUBLIC_PREFIXES = ('src/', 'tests/', 'scripts/', 'configs/', 'docs/', 'schemas/',
                    'benchmarks/', 'experiments/results/', 'experiments/manifests/',
                    'experiments/plans/', 'experiments/pressure/contracts/',
                    'experiments/pressure/fixtures/dev/', 'experiments/pressure/generators/',
@@ -69,7 +69,8 @@ def _public(path):
                      'id_rsa', 'id_ed25519', 'id_ecdsa'}):
         return False
     return (path in ROOT_FILES or path in PUBLIC_BUILD_FILES or path in PUBLIC_PRESSURE_FILES
-            or path.startswith(PUBLIC_PREFIXES))
+            or path.startswith(PUBLIC_PREFIXES)
+            or path.startswith('build/prototype-v04/public/'))
 
 
 def export_snapshot(repository, destination, zip_path):

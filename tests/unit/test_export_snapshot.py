@@ -42,6 +42,9 @@ def repository(tmp_path):
         'scripts/example.py': b'pass\n',
         'configs/local.json': b'{}\n',
         'docs/state.md': b'Public limitations.\n',
+        'schemas/structured-task-v1.json': b'{}\n',
+        'build/prototype-v04/public/release-decision.json': b'{"model_calls":0}\n',
+        'build/prototype-v04/private/oracle.json': b'private evaluator labels',
         'benchmarks/development/example.json': b'{}\n',
         'experiments/results/report.json': b'{"aggregate": true}\n',
         'experiments/manifests/run.json': b'{"public": true}\n',
@@ -80,7 +83,8 @@ def test_export_includes_only_tracked_public_files_and_hashes_exact_bytes(reposi
     expected = {'README.md', 'pyproject.toml', 'package.json', 'e2e.config.mts',
                 '.env.example', '.gitignore', '.gitattributes', 'AGENTS.md',
                 'src/hive/example.py', 'tests/unit/test_example.py', 'scripts/example.py',
-                'configs/local.json', 'docs/state.md', 'benchmarks/development/example.json',
+                'configs/local.json', 'docs/state.md', 'schemas/structured-task-v1.json',
+                'build/prototype-v04/public/release-decision.json', 'benchmarks/development/example.json',
                 'experiments/results/report.json', 'experiments/manifests/run.json',
                 'experiments/plans/draft.json', 'experiments/pressure/fixtures/H01.json',
                 'experiments/pressure/campaigns/operator-approval.template.json'}
@@ -159,7 +163,7 @@ def test_cli_exports_snapshot_and_reports_commit(repository, tmp_path):
     result = json.loads(result.stdout)
     assert result['source_commit'] == git(repository, 'rev-parse', 'HEAD').decode().strip()
     assert result['tracked_dirty'] is False
-    assert result['files'] == 19
+    assert result['files'] == 21
 
 
 def test_empty_existing_destination_is_allowed(repository, tmp_path):
