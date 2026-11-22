@@ -60,24 +60,28 @@
       "depends_on": [
         "operator-demo"
       ],
-      "history": [],
+      "history": [
+        "artifacts/3e312d0575db5bb5e9914fe1137c9845b89f3732a4ffcebd22d5ce08bb9e258e.json"
+      ],
       "hypothesis": "The public allowlisted package reproduces fixture and historical evidence with no private stores.",
       "id": "clean-package",
       "next_command": "python scripts/export_snapshot.py --destination .hive/release-source --zip .hive/release-source.zip",
       "owner": "Astra",
-      "status": "PENDING"
+      "status": "COMPLETED"
     },
     {
       "authorized": true,
       "depends_on": [
         "audit"
       ],
-      "history": [],
+      "history": [
+        "artifacts/8bc2d24a464643307e0c0221e738622998a073e8e174d297442da9fc25fb56ee.json"
+      ],
       "hypothesis": "Six independent video sources and six independent code snapshots can be inventoried only after operator source scopes and resources are supplied.",
       "id": "fresh-acceptance-inputs",
       "next_command": "Inspect experiments/plans/readiness-level-a.json; no inference or source acquisition is authorized by this queue.",
       "owner": "Astra",
-      "status": "PENDING"
+      "status": "BLOCKED_DEPENDENCY"
     },
     {
       "authorized": true,
@@ -94,7 +98,7 @@
   ],
   "manifest_ref": "artifacts/ab0826d696e5188a3b668609be57c9085fa8e1c0af2739b9dc53cd5f52fc4673.json",
   "manifest_sha256": "ab0826d696e5188a3b668609be57c9085fa8e1c0af2739b9dc53cd5f52fc4673",
-  "next_item": "clean-package",
+  "next_item": "publish-evidence",
   "mission_authority": false,
   "note": "Engineering queue does not clear STOP, grant inference, reset budgets or approve policy."
 }

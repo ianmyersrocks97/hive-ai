@@ -1,6 +1,6 @@
 # Current state - test-readiness build, 21 November 2026
 
-**NOT_READY**. The shared video and isolated Python code controller, all eleven
+**READY_FOR_PRESSURE_TESTS**. The shared video and isolated Python code controller, all eleven
 pressure fixtures, independent fault checks and reproducible public evidence are
 implemented. This campaign used **zero new model calls**. Level A remains
 **not accepted: 0 attempted, 0 accepted**. Level B is **UNTESTED**. No policy or

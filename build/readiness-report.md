@@ -1,6 +1,6 @@
 # HIVE v0.3.0.dev4 readiness
 
-**NOT_READY**. Level A: **not accepted (0 attempted, 0 accepted)**. Level B: **UNTESTED**. This campaign used **zero new model calls** and promoted no policy.
+**READY_FOR_PRESSURE_TESTS**. Level A: **not accepted (0 attempted, 0 accepted)**. Level B: **UNTESTED**. This campaign used **zero new model calls** and promoted no policy.
 
 Measured runtime `b66efb0ba074bf8c6f6a8c0f0bc4761aa3e65739`, SHA-256 `e711d1c3e7eb4dbd23b95f3027f5d97627b1f6880a2c252e2cefea8c522e817b`. Final source tests: **342 passed, 2 skipped, 0 failed**; **7 Tester Army CLI journeys passed**. Skips are Windows symbolic-link privileges; junction tests execute. Baseline archive: 252 passed, 2 explained skips.
 
@@ -13,7 +13,7 @@ Measured runtime `b66efb0ba074bf8c6f6a8c0f0bc4761aa3e65739`, SHA-256 `e711d1c3e7
 | R5 | INTEGRATION_TESTED | All eleven finite synthetic scenarios, independent positive/negative checks, named mechanisms and public CLI replay; research untested. |
 | R6 | INTEGRATION_TESTED | Five actual development control configurations over tool/local routes, matched caps/grouping and fixed team arbitration; tested using fake specialist, not model performance. |
 | R7 | INTEGRATION_TESTED | Registry/exposure controls plus protected code-worker files; no sealed decisive study or external evaluator host claimed. |
-| R8 | PRESENT_UNVERIFIED | Clean exported source and offline evidence replay with no private SQLite stores or unintended calls. |
+| R8 | INTEGRATION_TESTED | Clean exported source and offline evidence replay with no private SQLite stores or unintended calls. |
 
 The actual Docker code/video/combined demo completes and replays with unchanged stages, global accounting and original source bytes. Saved public operator artifacts can be reverified without the private journals. All eleven fixture runners have positive/negative controls and replay; these are synthetic engineering observations. Paired real tool/model/team controls require an explicit pinned allocation and were tested here with a fake specialist, not new inference.
 

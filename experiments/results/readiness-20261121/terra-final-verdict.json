@@ -4,7 +4,7 @@
     "commit": "b66efb0ba074bf8c6f6a8c0f0bc4761aa3e65739",
     "source_sha256": "e711d1c3e7eb4dbd23b95f3027f5d97627b1f6880a2c252e2cefea8c522e817b"
   },
-  "status": "NOT_READY",
+  "status": "READY_FOR_PRESSURE_TESTS",
   "gates": {
     "R1": {
       "passed": true,
@@ -74,8 +74,8 @@
       "scope": "Registry/exposure boundaries and curated worker extraction; no decisive sealed study."
     },
     "R8": {
-      "passed": false,
-      "status": "PENDING",
+      "passed": true,
+      "status": "INTEGRATION_TESTED",
       "evidence": [
         "experiments/results/readiness-20261121/clean-package-candidate.json"
       ],
@@ -83,9 +83,9 @@
     }
   },
   "limitations": [
-    "R8 clean package verification pending.",
     "Fixture controls are engineering evidence, not Level A or beneficial learning.",
-    "Two Windows symlink tests skipped; junction tests passed."
+    "Two Windows symlink tests skipped; junction tests passed.",
+    "Clean-package proof is for immutable candidate ZIP; final release must preserve tested runtime bytes."
   ],
   "tests": {
     "passed": 342,
