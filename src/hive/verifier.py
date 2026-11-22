@@ -44,7 +44,7 @@ def _srt_records(text: str, *, canonical=False):
 
 def _task_ok(task):
     try:
-        if (task["category"] not in (*CATEGORIES, "video_captions", "video_clips", "structured_data", "text_classification") or task["split"] not in ("development","validation","holdout")
+        if (task["category"] not in (*CATEGORIES, "video_captions", "video_clips", "structured_data", "text_classification", "code_mission") or task["split"] not in ("development","validation","holdout")
             or not isinstance(task["id"],str) or not isinstance(task["prompt"],str)
             or not isinstance(task["input"],dict) or not isinstance(task["expected"],dict)
             or type(task["critical"]) is not bool or not isinstance(task["allowed_tools"],list)
