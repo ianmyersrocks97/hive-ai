@@ -5,6 +5,30 @@ superseding the 23:40 UTC schedule; that scheduled trigger was deleted.
 The ambition is a framework that can benefit even frontier models. That remains
 an evaluation target, not an established capability claim.
 
+## Latest source hardening
+
+The latest runtime SHA256 is
+`6ee9ae14b32ec6c9972bba693bb45395af5998516c4bc9de19dd5bbb5f550c99`.
+After the real run, Sol found that CLI `resume` could requeue an interrupted
+job before charging reserved execution time. `Store.recover` now debits time,
+clears the reservation and requeues in one transaction, including legacy
+ownerless queued reservations. A live-owned job is left alone. Sol independently
+passed three regressions, including transaction failure and repeated resume.
+The complete suite passed **252 tests, two Windows symlink skips, in 151.39
+seconds** (`integration-tests-final.xml`). No additional real inference ran on
+this hardened source; the measured mission below remains pinned to `28239ab`.
+All **four Tester Army CLI journeys** passed again on this source in 12.09
+seconds (`experiments/results/integration-cli-e2e-final/report.json`). The
+hardening receipt at `experiments/results/integration-smoke/20261121-hardening/verification.json`
+binds those checks, confirms changed-source refusal on the historical store,
+and verifies exact frozen-source replay with the six-call budget unchanged.
+
+`python scripts/replay_integration_export.py` checks all eleven historical jobs
+and 43 exported artifacts offline, reconstructing P1 and its rejection. It prints
+both the original execution identity and the current verifier identity. This is
+evidence replay, not a new model run or independent scientific replication.
+See `INTEGRATION_REVIEW.md` and `reviews/integration-sol-final-20261121.md`.
+
 ## Verified integration startup
 
 - Repository `D:/Repos/hive-ai`, branch `build/working-prototype`, clean source
@@ -34,8 +58,61 @@ an evaluation target, not an established capability claim.
   https://mominc.online/hive/. Existing unrelated `tv/mbs-channels.js` edits in
   that checkout will be preserved. Publishing evidence does not promote policy.
 
-Integration acceptance is pending current-source missions and independent
-reproduction. The historical records below remain attributed to their sources.
+## Executed integration result
+
+Runtime **0.3.0.dev3**, frozen implementation commit
+`28239aba838fa7f6b2d04719ec75d629d1b14308`, runtime SHA256
+`c73866989d9c03253af8eb199b0c93509adbc50b92bcab7e0a29fde15db0d9d2`.
+That frozen-source suite passed **249 tests, two Windows symlink skips**, and
+**four Tester Army CLI journeys**. Earlier failing attempts remain in
+`experiments/results/integration-smoke/20261121-start/`; its suite is `integration-tests-r3.xml`.
+
+The real mission completed eleven jobs through the shared executor. Mission A
+aggregated actual baseline source-file sizes with the deterministic tool and
+passed an independent reduction. Mission B classified three supplied directive
+excerpts with the pinned real local model and matched all independent labels.
+The model's request excludes expected answers. Source inventory and directive
+inputs are development evidence, not unused Level A/B acceptance cases.
+
+Verified feedback changed the candidate's actual choice from the tool to an
+untried local route on a separate inventory task. That candidate returned
+42,073 bytes; the correct total is 41,907. All three fixed controls selected
+the tool and passed. Every classification comparison arm disagreed on d5
+(`limits` versus the independently frozen `routing` label); labels and failures
+remain unchanged. The candidate was **REJECTED** for a critical inventory
+regression. A subsequent, separate inventory task retained the governing tool
+route and passed with 71,415 bytes. This shows a functioning experimental loop,
+not useful learning or frontier-model benefit.
+
+Actual resource use: **six local requests, 147 generated tokens, 768 reserved
+tokens, 18.578 active seconds, eleven cycles**. The six-call allocation is spent;
+no retry, budget refill or automatic production promotion occurred. Two new
+processes replayed the completed report; STOP/resume and restoration of the
+initial/candidate experimental snapshots preserved the governing hash and
+spent zero further requests. Prompt-token usage is not exposed by the adapter.
+
+Evidence:
+
+- `experiments/results/integration-smoke/20261121-run/report.json`
+- `experiments/results/adaptation-demo/20261121-verification/verification.json`
+- `experiments/results/adaptation-demo/20261121-complete-receipts/verification.json`
+  additionally indexes all frozen comparison choices and failure/triage reports;
+  this export repeated the no-spend checks without altering the original batch.
+- The same directory's hash-named artifacts and `events.json`
+- `experiments/results/integration-cli-e2e/report.json`
+
+Terra independently accepted **INTEGRATED_PROTOTYPE_DEMONSTRATED** on the valid
+rejected-candidate path after replaying all eleven jobs and passing sixteen
+focused recovery tests. See `experiments/results/adaptation-demo/20261121-terra/review.md`.
+The scope is the current finite read-only flow. Restoration covered experimental
+candidate state; production-policy rollback was not exercised and governing P0
+never changed. Adaptation remains unvalidated.
+
+Independent acceptance and external-review dispositions are recorded separately;
+the executable report intentionally retains its at-run `FRAMEWORK_WIRED` and
+`independent_acceptance=pending` fields. Never rewrite historical receipts to
+give them a later approval. Level A and Level B remain unaccepted. The historical
+records below remain attributed to their original sources.
 
 # Historical working-prototype audit, 21 November 2026
 

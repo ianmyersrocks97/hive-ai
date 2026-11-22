@@ -61,9 +61,16 @@ def main():
             refs.add(entry["evidence_ref"])
             evidence = store.read_artifact(entry["evidence_ref"])
             refs.add(evidence["decision_ref"])
+            result = store.get_job(entry["job"])["result"]
+            refs.add(result["report_ref"])
+            if result.get("failure"):
+                refs.add(result["failure"]["artifact_ref"])
             feedback = store.get("feedback:" + entry["job"])
             if feedback:
                 refs.add(feedback)
+        for decision in report["comparison_decisions"]:
+            if decision["control"] in ("candidate", "strongest_fixed"):
+                refs.add(store.get("integration_choice:" + decision["control"] + ":" + decision["task_id"]))
         for ref in list(refs):
             record = store.read_artifact(ref)
             if record.get("kind") == "experimental-policy-snapshot-v1":

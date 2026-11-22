@@ -1,6 +1,25 @@
 # HIVE local prototype
 
-Current engineering checkpoint: **v0.3.0.dev2 engineering alpha**. The file-based video mission normalizes captions and produces source-backed clip proposals through the existing durable controller. Objective verification and editorial approval are separate. [Demo](docs/PROTOTYPE_DEMO.md) ? [contract](docs/PROTOTYPE_CONTRACT.md) ? [acceptance gates](docs/PROTOTYPE_ACCEPTANCE.md). Level A and Level B are not yet accepted; editorial acceptance, unused multi-family tasks and adaptive advantage remain open.
+Current engineering checkpoint: **v0.3.0.dev3 integrated framework**. One command connects governed tool/model execution, objective verification, persisted feedback, candidate comparison, a subsequent task and recovery. Both real demonstration missions passed; the candidate lost against the tool and was rejected. [Runbook](docs/HIVE_RUNBOOK.md), [architecture map](docs/INTEGRATION_MAP.md), [measured state](docs/CURRENT_STATE.md), and [unchanged acceptance gates](docs/PROTOTYPE_ACCEPTANCE.md). Level A, Level B and useful adaptive gain remain unaccepted.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+python scripts/replay_integration_export.py
+```
+
+This offline command checks all eleven historical jobs and 43 hashed artifacts
+without a database, model endpoint or new inference. The mission used all six
+authorized local calls on frozen commit `28239ab`. The latest source adds an
+independently reviewed interrupted-time accounting fix; the real run's source
+identity and receipts remain unchanged. Its private completed store requires the
+original source for replay. A fresh real run requires a separate resource
+allocation. The latest suite passes 252 tests (two known Windows skips); see the
+runbook and dated receipts for CLI and independent checks. These checks and the
+development demonstration do not establish frontier gain.
+
+The earlier file-based video mission remains available: [demo](docs/PROTOTYPE_DEMO.md)
+and [contract](docs/PROTOTYPE_CONTRACT.md). Objective verification and editorial
+approval are separate; the historical video alpha is not editorially accepted.
 
 The [v0.3 foundation](docs/V03_FOUNDATION.md) and E0 historical measurements retain their original source identities.
 

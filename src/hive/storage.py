@@ -131,6 +131,19 @@ class Store:
                     self.db.execute("UPDATE jobs SET state='QUEUED',owner=NULL,pid=NULL,generation=generation+1 WHERE id=?", (row['id'],))
                     self.db.execute("INSERT INTO events(job_id,state,detail) VALUES (?,'QUEUED',?)", (row['id'], _json({'recovered':True})))
                     recovered.append(row['id'])
+            # Recovery and its conservative time debit must commit together.
+            # CLI resume also calls this method; requeuing first would otherwise
+            # hide the interrupted reservation from the next executor.
+            inflight = self.get('inflight')
+            interrupted = self.get_job(inflight['job']) if inflight else None
+            # Also settle an orphan left by a pre-fix CLI resume. Conservatively
+            # charge it before any new dispatch can replace that reservation.
+            orphaned = interrupted and interrupted['state'] == 'QUEUED' and interrupted['owner'] is None
+            if inflight and (inflight['job'] in recovered or orphaned):
+                budget = self.get('budget')
+                budget['wall_s'] += inflight['reserved_wall_s']
+                self.set('budget', budget)
+                self.set('inflight', None)
             self.db.execute('COMMIT'); return recovered
         except BaseException:
             self.db.execute('ROLLBACK'); raise

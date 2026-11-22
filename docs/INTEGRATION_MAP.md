@@ -1,7 +1,9 @@
 # HIVE integrated flow
 
-One command composes the existing execution path:
-`python -m hive --store .hive/integration-20261121 integration --manifest experiments/manifests/integration-20261121.json --config configs/integration-20261121.json`.
+The `hive integration --manifest <manifest> --config <config>` command composes
+the existing execution path. The recorded allocation is spent. The default
+public inspection path is `python scripts/replay_integration_export.py`; see
+the runbook before starting a new allocation or replaying a private store.
 
 | Box | Existing/reused implementation | Current integration |
 | --- | --- | --- |
@@ -16,8 +18,21 @@ One command composes the existing execution path:
 | Persistence | `Store`, `Checkpoints`, `integration.py` | Active P0 separate from candidate; reload, explicit experimental snapshot restore, production gates preserved |
 | Operator | Existing CLI plus `integration`, `inspect`, experimental rollback | run/status/inspect/stop/resume/rollback use the existing durable store |
 
-All these boxes are code paths. End-to-end status requires executed receipts,
-not this mapping. No stub model is permitted in the real missions.
+All these boxes are **WORKING in the scoped development flow**, with executed
+receipts in `experiments/results/integration-smoke/20261121-run/report.json` and
+`experiments/results/adaptation-demo/20261121-verification/`. The real missions
+contain no stub model. Independent acceptance is a separate dated decision.
+Production adaptation remains **PARTIAL**: candidate rejection is demonstrated,
+while a beneficial independently approved promotion is not. Arbitrary isolated
+repository execution and remote frontier-model adapters are **MISSING**.
+
+The real model run used frozen commit `28239ab`, runtime SHA256
+`c73866989d9c03253af8eb199b0c93509adbc50b92bcab7e0a29fde15db0d9d2`.
+The latest runtime SHA256
+`6ee9ae14b32ec6c9972bba693bb45395af5998516c4bc9de19dd5bbb5f550c99`
+adds independently checked atomic interrupted-time settlement in `Store.recover`.
+Its 252-test suite passed; no additional real model calls were made. Public
+artifact replay names both source identities instead of changing the old run.
 
 ## Authority and replaceable boundaries
 

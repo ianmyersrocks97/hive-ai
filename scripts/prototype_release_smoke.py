@@ -95,6 +95,10 @@ def main():
     replay = invoke(*integration_command)
     assert replay['replayed'] and replay['additional_model_calls'] == 0
     assert invoke('status')['budget'] == integrated['budget']
+    artifact_replay = subprocess.run([sys.executable, 'scripts/replay_integration_export.py'],
+                                    cwd=source, env=env, capture_output=True, text=True, check=True, timeout=30)
+    replay_receipt = json.loads(artifact_replay.stdout)
+    assert replay_receipt['verified_jobs'] == 11 and replay_receipt['new_model_calls'] == 0
     receipt = {
         'date': datetime.now(timezone.utc).isoformat(), 'status': 'passed',
         'scope': 'deterministic video and integration CLI on extracted ZIP; release QA, not new acceptance or inference',
@@ -110,6 +114,7 @@ def main():
         'resource_use': first['resource_use'], 'budget': video_budget,
         'integration_budget': integrated['budget'],
         'integration_candidate_decision': integrated['candidate_decision'],
+        'historical_artifact_replay': replay_receipt,
         'outputs': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

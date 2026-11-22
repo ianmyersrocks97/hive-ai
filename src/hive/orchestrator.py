@@ -131,14 +131,7 @@ class Executor:
         self.store.close()
 
     def recover(self):
-        recovered = self.store.recover()
-        inflight = self.store.get("inflight")
-        if recovered and inflight:
-            b = self._budget()
-            b["wall_s"] += inflight["reserved_wall_s"]
-            self.store.set("budget", b)
-            self.store.set("inflight", None)
-        return recovered
+        return self.store.recover()
 
     def _budget(self):
         return self.store.get("budget", {"requests": 0, "tokens_reserved": 0, "tokens_actual": 0, "wall_s": 0.0, "cycles": 0})
