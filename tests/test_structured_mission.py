@@ -50,6 +50,7 @@ def test_tool_inventory_emits_exact_downstream_artifacts_and_replays(tmp_path):
     assert result["identity"]["source_group"] == "synthetic-fixture"
     assert result["identity"]["input_sha256"] == _sha(source)
     assert mission_task_hash(manifest) == result["identity"]["task_hash"]
+    assert result["identity"]["evidence_ref"].startswith("artifacts/")
     replay = run_structured_mission(manifest, store)
     assert replay == result
     assert replay["budget"] == result["budget"]

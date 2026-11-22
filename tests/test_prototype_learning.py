@@ -1,5 +1,9 @@
 import hashlib
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -132,3 +136,61 @@ def test_stop_during_first_output_resumes_without_refilling_budget(tmp_path, mon
     assert resumed["budget"]["cycles"] == 4
     assert resumed["budget"]["requests"] == resumed["budget"]["tokens_actual"] == 0
     assert resumed["development"]["job_ids"] == stopped["development"]["job_ids"]
+
+
+def test_real_source_inventory_learning_replays_across_processes_without_extra_spend(tmp_path):
+    repo = Path(__file__).resolve().parents[1]
+    allowed = tmp_path / "real-inputs"
+    allowed.mkdir()
+    source_files = [
+        repo / "src" / "hive" / "structured_data.py",
+        repo / "src" / "hive" / "structured_verifier.py",
+        repo / "src" / "hive" / "data_tasks.py",
+        repo / "src" / "hive" / "prototype_approval.py",
+    ]
+    manifests = []
+    for index, source_file in enumerate(source_files):
+        relative_source = source_file.relative_to(repo).as_posix()
+        rows = [{"id": relative_source, "group": "source", "bytes": len(source_file.read_bytes())}]
+        source_bytes = json.dumps(rows, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        input_path = f"real-source-{index}.json"
+        (allowed / input_path).write_bytes(source_bytes)
+        manifests.append({
+            "version": 1,
+            "id": f"real-source-{index}",
+            "source_group": f"real-source-group-{index}",
+            "allowed_root": str(allowed),
+            "input_path": input_path,
+            "input_sha256": _sha(source_bytes),
+            "source_format": "json",
+            "task_type": "inventory",
+            "schema_id": "grouped_inventory_v1",
+        })
+    plan = {"version": 1, "id": "real-source-tie-learning",
+            "development": manifests[0], "comparison": manifests[1:3],
+            "subsequent": manifests[3]}
+    plan_path = tmp_path / "real-learning-plan.json"
+    plan_path.write_text(json.dumps(plan, sort_keys=True), encoding="utf-8")
+    store_path = tmp_path / "real-store"
+
+    first = run_prototype_learning(plan_path, store_path)
+    assert first["status"] == "REJECTED"
+    assert first["decision"]["accepted"] is False
+    assert first["development"]["status"] == "VERIFIED"
+    assert first["subsequent"]["status"] == "VERIFIED"
+    assert all(row["P0"]["status"] == "VERIFIED" and row["candidate"]["status"] == "VERIFIED"
+               and row["fixed_team"]["status"] == "VERIFIED" for row in first["comparison_detail"])
+    assert first["budget"]["cycles"] == 4
+    assert first["budget"]["requests"] == first["budget"]["tokens_actual"] == 0
+
+    script = ("import json,sys; from pathlib import Path; "
+              f"sys.path.insert(0, {str(repo / 'src')!r}); "
+              "from hive.prototype_learning import run_prototype_learning; "
+              "print(json.dumps(run_prototype_learning(sys.argv[1], sys.argv[2]), sort_keys=True))")
+    environment = os.environ.copy()
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    completed = subprocess.run([sys.executable, "-c", script, str(plan_path), str(store_path)],
+                               cwd=repo, env=environment, capture_output=True, text=True, check=True)
+    replay = json.loads(completed.stdout)
+    assert replay == first
+    assert replay["budget"] == first["budget"]

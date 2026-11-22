@@ -109,7 +109,10 @@ def _evidence_row(store: Store, result: dict, manifest: dict):
             or evidence.get("task", {}).get("source_group") != manifest["source_group"]):
         raise ValueError("structured learning evidence is not bound to its approved source")
     checked = verify(evidence["task"], evidence["result"])
-    if checked != evidence.get("verification") or evidence.get("evidence_ref") != evidence_ref:
+    # inspect_evidence resolves and hashes the immutable artifact using the
+    # job result's evidence_ref. The artifact cannot contain its own ref: that
+    # would make its content hash self-referential.
+    if checked != evidence.get("verification"):
         raise ValueError("structured learning evidence failed independent replay")
     machine = result.get("machine_verdict")
     if (not isinstance(machine, dict) or type(machine.get("valid")) is not bool

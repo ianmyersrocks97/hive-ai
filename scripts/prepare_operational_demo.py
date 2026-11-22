@@ -229,7 +229,9 @@ def prepare(root):
                     {"id": label_data["id"], "manifest_sha256": manifest_fingerprint(label_data)}],
                 "scope": "Prototype development only. No Level A, Level B or policy promotion authorization."}
     write(root / "operator-approval.proposed.json", proposal)
-    index = {"source_revision": BASE, "source_provenance": provenance, "exposed_to_model": False,
+    source_revisions = sorted({item["revision"] for item in provenance})
+    source_revision = source_revisions[0] if len(source_revisions) == 1 else "mixed; see source_provenance"
+    index = {"source_revision": source_revision, "source_provenance": provenance, "exposed_to_model": False,
              "new_model_calls": 0, "classification_verifier_review": "INDEPENDENT_DEVELOPMENT_LABELS_REVIEWED",
              "scope": "First-party derived operational inputs; not an unused independent acceptance corpus",
              "inputs": str(inputs), "proposal": str(root / "operator-approval.proposed.json"),
@@ -244,7 +246,7 @@ def prepare(root):
     write(root / "prototype-demo-manifest.json", index)
     commands = f"""# Prepared prototype operator demonstration
 
-Prepared from public first-party source at `{BASE}`. Four classification sources
+Prepared from public first-party source at `{source_revision}`. Four classification sources
 and four inventory inputs are pairwise distinct within each learning plan.
 Terra independently checked the original six labels; baseline_verify also checked
 the two RUN_HIVE excerpts. This is development review, not research acceptance.

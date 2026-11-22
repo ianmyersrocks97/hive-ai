@@ -503,7 +503,7 @@ def run_structured_mission(manifest_path_or_dict, store_path, *, executor_config
                 policy_sha = config_hash(evidence.get("decision", {}))
                 model_identity = evidence.get("decision", {}).get("model_identity") or {}
                 model, model_digest = model_identity.get("model"), model_identity.get("digest")
-                evidence_identity = evidence.get("evidence_ref")
+                evidence_identity = executor.store.get_job(job_id)["result"]["evidence_ref"]
             result = {"status": status, "job_ids": [job_id] if job_id else [],
                       "named_outputs": names, "named_output_hashes": hashes,
                       "machine_verdict": machine_verdict, "field_verdicts": field_results,
