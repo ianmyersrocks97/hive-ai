@@ -13,6 +13,7 @@ from hive.task_spec import load_tasks
 def test_full_synthetic_campaign_restores_and_is_idempotent(tmp_path, monkeypatch):
     """Harness verification, explicitly not real-model scientific evidence."""
     monkeypatch.setattr("hive.lab.discover", lambda *_: {"available": True, "models": [{"id": "fixture", "digest": "fixture-v1"}]})
+    monkeypatch.setattr("hive.model_registry.discover", lambda *_: {"available": True, "models": [{"id": "fixture", "digest": "fixture-v1"}]})
     real_consume = consume_holdout
     monkeypatch.setattr("hive.lab.consume_holdout", lambda tasks, ref, _: real_consume(tasks, ref, tmp_path / "ledger"))
     def simulated(task, route, config):

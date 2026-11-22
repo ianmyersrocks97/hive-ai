@@ -44,7 +44,7 @@ def _srt_records(text: str, *, canonical=False):
 
 def _task_ok(task):
     try:
-        if (task["category"] not in (*CATEGORIES, "video_captions", "video_clips") or task["split"] not in ("development","validation","holdout")
+        if (task["category"] not in (*CATEGORIES, "video_captions", "video_clips", "structured_data", "text_classification") or task["split"] not in ("development","validation","holdout")
             or not isinstance(task["id"],str) or not isinstance(task["prompt"],str)
             or not isinstance(task["input"],dict) or not isinstance(task["expected"],dict)
             or type(task["critical"]) is not bool or not isinstance(task["allowed_tools"],list)
@@ -52,6 +52,9 @@ def _task_ok(task):
             or not isinstance(task["tool_schemas"],dict)):
             return False
         cat=task["category"]; ev=task["evaluator"]; inp=task["input"]; exp=task["expected"]
+        if cat in ("structured_data", "text_classification"):
+            from hive.data_tasks import task_ok
+            return task_ok(task)
         if cat == "video_captions":
             return ev == "video_captions_v1" and task["split"] == "development" and isinstance(inp.get("source_srt"), str) and set(exp)=={"srt"} and task["allowed_tools"] == ["normalize_srt"] and task["tool_schemas"] == {"normalize_srt": {"srt": "string"}}
         if cat == "video_clips":
@@ -99,7 +102,10 @@ def verify(task: dict, result: dict) -> dict:
         return {"valid":False,"passed":False,"quality":0,"unsupported":0,"reason":"invalid_json","evaluator":EVALUATOR_VERSION}
     passed=False; unsupported=0
     try:
-        if category=="math":
+        if category in ("structured_data", "text_classification"):
+            from hive.data_tasks import verify_output
+            passed = verify_output(task, parsed)
+        elif category=="math":
             passed=set(parsed)=={"answer"} and type(parsed["answer"]) is int and parsed["answer"]==expected["answer"]
         elif category=="code_repair":
             name=parsed.get("patch"); allowed=inp["patches"]

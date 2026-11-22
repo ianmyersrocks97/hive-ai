@@ -21,6 +21,8 @@ def synthetic(monkeypatch):
         return result
 
     monkeypatch.setattr("hive.orchestrator.execute", fake)
+    monkeypatch.setattr("hive.model_registry.discover", lambda *_: {
+        "available": True, "models": [{"id": "synthetic", "digest": "synthetic-v1"}]})
     return calls
 
 
@@ -119,6 +121,8 @@ def test_changed_source_rejected_before_any_new_calls(tmp_path, synthetic, monke
 @pytest.mark.parametrize("invalid_environment", [False, True])
 def test_model_digest_change_fails_before_next_dispatch_and_stays_failed(tmp_path, monkeypatch, invalid_environment):
     calls = []
+    monkeypatch.setattr("hive.model_registry.discover", lambda *_: {
+        "available": True, "models": [{"id": "synthetic", "digest": "synthetic-v1"}]})
     def fake(task, route, config):
         calls.append((task["id"], route))
         result = execute(task, "tool", config)
@@ -212,6 +216,8 @@ def test_crash_during_incumbent_update_rolls_back_and_resumes(tmp_path, monkeypa
             result["output"] = "{}"
         return result
     monkeypatch.setattr("hive.orchestrator.execute", fake)
+    monkeypatch.setattr("hive.model_registry.discover", lambda *_: {
+        "available": True, "models": [{"id": "synthetic", "digest": "synthetic-v1"}]})
     original_set = Store.set
     class SimulatedDeath(BaseException):
         pass

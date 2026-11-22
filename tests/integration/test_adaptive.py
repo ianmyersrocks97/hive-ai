@@ -24,6 +24,8 @@ def synthetic(monkeypatch):
         return result
 
     monkeypatch.setattr("hive.orchestrator.execute", fake_execute)
+    monkeypatch.setattr("hive.model_registry.discover", lambda *_: {
+        "available": True, "models": [{"id": "synthetic", "digest": "synthetic-v1"}]})
     return calls
 
 
@@ -150,6 +152,7 @@ def fake(task, route, config):
         result.update(model=config["model"], model_digest="synthetic-v1", backend="synthetic")
     return result
 orchestrator.execute = fake
+orchestrator.model_registry.discover = lambda *_: {"available": True, "models": [{"id": "synthetic", "digest": "synthetic-v1"}]}
 original = Executor.run_one
 n = [0]
 def crash_after_completed(self):

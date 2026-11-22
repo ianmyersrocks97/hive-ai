@@ -1,4 +1,43 @@
-# Current state ? working-prototype audit, 21 November 2026
+# Current state — integrated framework build, 21 November 2026
+
+Ian authorized immediate execution of `INTEGRATION_DIRECTIVE.md` at 23:38 UTC,
+superseding the 23:40 UTC schedule; that scheduled trigger was deleted.
+The ambition is a framework that can benefit even frontier models. That remains
+an evaluation target, not an established capability claim.
+
+## Verified integration startup
+
+- Repository `D:/Repos/hive-ai`, branch `build/working-prototype`, clean source
+  commit `2347e6add52542ef5516f680ac77b06e10f08ba2` before this build.
+- The live dev2 publication manifest matches that commit and runtime digest
+  `e8dc974bf4e71f44879bd0a5dfe4194f09d97cd29c9c19c77be11a6be0a6631c`.
+- Current baseline: **235 passed, 2 skipped in 92.41 seconds**; receipt
+  `experiments/results/integration-smoke/20261121-start/baseline-tests.xml`.
+  Both skips concern Windows symbolic-link creation. Python 3.11.9.
+- Loopback Ollama is available with installed `myr5-hold-local:latest`, manifest
+  `a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c`.
+  No model was loaded at startup; GPU free memory was 9,778 MiB. No active model
+  is replaced, and no download or external inference endpoint is authorized.
+- New integration mission only: **six local requests, 768 reserved output
+  tokens, 180 active seconds, 24 cycles, 64 MiB artifacts, zero automatic
+  retries**, one local inference globally. Old missions retain their spent
+  budgets. No production policy promotion is authorized.
+- Inputs are a frozen inventory of this repository's baseline source bytes and
+  actual requirements from Ian's supplied directive. Terra independently labeled
+  the excerpts; ambiguous item d1 is preserved but excluded before execution.
+- Sol owns read-only contract review; Luna owns shared governor/CLI integration;
+  Terra owns independent verifier/fault checks; Astra owns mission composition,
+  evidence and publication. Ruflo suggested generic architect/balanced-worker
+  routing; the actual models follow the explicitly named Sol/Luna/Terra roles.
+  Laya was down and its fallback remained advisory.
+- Publication target is `MomInc-MBS/mominc-mbs.github.io`, `main`,
+  https://mominc.online/hive/. Existing unrelated `tv/mbs-channels.js` edits in
+  that checkout will be preserved. Publishing evidence does not promote policy.
+
+Integration acceptance is pending current-source missions and independent
+reproduction. The historical records below remain attributed to their sources.
+
+# Historical working-prototype audit, 21 November 2026
 
 ## New engineering candidate: v0.3.0.dev2
 

@@ -27,20 +27,25 @@ def parser():
     task_input = run.add_mutually_exclusive_group(required=True)
     task_input.add_argument("--task"); task_input.add_argument("--task-file")
     run.add_argument("--config")
-    run.add_argument("--route", choices=["local_direct", "local_tool", "tool"], default="local_direct")
+    run.add_argument("--route", choices=["auto", "local_direct", "local_tool", "tool"], default="auto")
     run.add_argument("--enqueue-only", action="store_true")
     video = sub.add_parser("video", help="Run a bounded, resumable video subtitle and clip mission")
     video.add_argument("--mission", required=True); video.add_argument("--config")
     loop = sub.add_parser("loop"); loop.add_argument("--config"); loop.add_argument("--limit", type=int)
     sub.add_parser("status"); sub.add_parser("stop"); sub.add_parser("resume")
-    review = sub.add_parser("review"); review.add_argument("--run", required=True)
+    review = sub.add_parser("review", aliases=["inspect"]); review.add_argument("--run", required=True)
     compare = sub.add_parser("compare"); compare.add_argument("--a", required=True); compare.add_argument("--b", required=True)
-    rollback = sub.add_parser("rollback"); rollback.add_argument("--checkpoint", required=True)
+    rollback = sub.add_parser("rollback")
+    rollback_target = rollback.add_mutually_exclusive_group(required=True)
+    rollback_target.add_argument("--checkpoint")
+    rollback_target.add_argument("--experimental", metavar="ARTIFACT_REF")
     experiment = sub.add_parser("experiment"); experiment.add_argument("--config"); experiment.add_argument("--output")
     adaptive = sub.add_parser("adaptive", help="Execute bounded, persistent adaptive experiment rounds")
     adaptive.add_argument("--config"); adaptive.add_argument("--output")
     adaptive.add_argument("--rounds", type=int, default=3)
     adaptive.add_argument("--seed", type=int, default=20261121)
+    integration = sub.add_parser("integration", help="Run the bounded governed integration mission")
+    integration.add_argument("--manifest", required=True); integration.add_argument("--config"); integration.add_argument("--output")
     reproduce = sub.add_parser("reproduce"); reproduce.add_argument("--index", required=True)
     return p
 
@@ -78,7 +83,7 @@ def main(argv=None):
                         task = next((t for t in tasks if t["id"] == args.task), None)
                     if task is None:
                         raise ValueError("Unknown development task; run 'hive tasks'. Holdout only runs in preregistered campaigns.")
-                    job_id = executor.enqueue(task, args.route)
+                    job_id = executor.enqueue(task, None if args.route == "auto" else args.route)
                     output = {"queued": job_id} if args.enqueue_only else {"queued": job_id, "results": executor.loop(1)}
                 else:
                     if args.limit is not None and args.limit <= 0:
@@ -93,6 +98,9 @@ def main(argv=None):
             from .adaptive import run_adaptive
             output = run_adaptive(args.store, load_config(args.config), rounds=args.rounds,
                                   seed=args.seed, output_path=args.output)
+        elif args.command == "integration":
+            from .integration import run_integration
+            output = run_integration(args.store, args.manifest, args.config, args.output)
         else:
             store = Store(args.store)
             if args.command == "status":
@@ -115,7 +123,7 @@ def main(argv=None):
                         if job["state"] == "RETRY_READY":
                             store.transition(job["id"], "QUEUED", {"reason": "explicit resume"})
                 output = {"recovered": recovered, "note": "Rerun the original loop/adaptive command with the same config; budgets persist"}
-            elif args.command == "review":
+            elif args.command in ("review", "inspect"):
                 output = inspect_evidence(store, args.run)
             elif args.command == "compare":
                 a, b = inspect_evidence(store, args.a), inspect_evidence(store, args.b)
@@ -127,8 +135,12 @@ def main(argv=None):
                           "utility_delta": a["utility"] - b["utility"], "n": 1, "status": "descriptive only"}
             elif args.command == "rollback":
                 with worker_lock(args.store):
-                    Checkpoints(store).rollback(args.checkpoint)
-                output = {"checkpoint": args.checkpoint, "rolled_back": True}
+                    if args.experimental:
+                        from .integration import restore_experimental
+                        output = restore_experimental(store, args.experimental)
+                    else:
+                        Checkpoints(store).rollback(args.checkpoint)
+                        output = {"checkpoint": args.checkpoint, "rolled_back": True}
             elif args.command == "reproduce":
                 index = store.read_artifact(args.index)
                 for ref in index["refs"]:

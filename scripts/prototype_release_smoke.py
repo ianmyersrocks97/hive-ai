@@ -70,18 +70,46 @@ def main():
     assert before == [(path.read_bytes(), path.stat().st_mtime_ns) for path in files]
     status_after = invoke('status')
     assert status_before['budget'] == status_after['budget']
+    # Exercise the integrated operator path from the same extracted package,
+    # using only deterministic routes. This is release QA, not a new allocation.
+    video_budget = status_after['budget']
+    integration_manifest = json.loads((source / 'experiments/manifests/integration-20261121.json').read_text('utf-8'))
+    integration_manifest['train'] = ['inventory-train']
+    integration_manifest['comparison'] = ['inventory-compare']
+    integration_manifest['subsequent'] = ['inventory-subsequent']
+    names = sum((integration_manifest[key] for key in ('train', 'comparison', 'subsequent')), [])
+    integration_manifest['tasks'] = {
+        name: dict(integration_manifest['tasks'][name], permissions={'version': 1, 'routes': ['tool']})
+        for name in names}
+    integration_path = base / 'integration.json'
+    integration_path.write_text(json.dumps(integration_manifest), encoding='utf-8')
+    store = base / 'integration-store'
+    integration_command = ('integration', '--manifest', str(integration_path), '--config', str(config))
+    integrated = invoke(*integration_command)
+    assert integrated['functional_missions_passed'] is True
+    assert integrated['candidate_decision'] == 'REJECTED'
+    assert integrated['budget']['requests'] == 0
+    restored = invoke('rollback', '--experimental', integrated['initial_snapshot'])
+    assert restored['governing_hash'] == integrated['governing_hash']
+    invoke('rollback', '--experimental', integrated['candidate_snapshot'])
+    replay = invoke(*integration_command)
+    assert replay['replayed'] and replay['additional_model_calls'] == 0
+    assert invoke('status')['budget'] == integrated['budget']
     receipt = {
         'date': datetime.now(timezone.utc).isoformat(), 'status': 'passed',
-        'scope': 'synthetic deterministic CLI on extracted ZIP; not genuine acceptance or inference',
+        'scope': 'deterministic video and integration CLI on extracted ZIP; release QA, not new acceptance or inference',
         'snapshot_source_commit': manifest['source_commit'],
         'zip_sha256': hashlib.sha256(args.zip.read_bytes()).hexdigest(),
         'verified_manifest_files': len(manifest['files']),
         'runtime': first['source']['runtime'],
         'checks': ['all exported file hashes', 'fresh-process CLI execution and replay',
                    'STOP blocks completed output replay', 'resume keeps output bytes and mtimes',
-                   'job identity stable', 'zero model requests', 'budget unchanged on replay'],
+                   'job identity stable', 'zero model requests', 'budget unchanged on replay',
+                   'integrated mission and rejected candidate', 'experimental rollback leaves governing policy unchanged'],
         'model_requests': 0, 'genuine_tasks': 0,
-        'resource_use': first['resource_use'], 'budget': status_after['budget'],
+        'resource_use': first['resource_use'], 'budget': video_budget,
+        'integration_budget': integrated['budget'],
+        'integration_candidate_decision': integrated['candidate_decision'],
         'outputs': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

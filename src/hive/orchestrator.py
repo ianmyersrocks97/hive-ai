@@ -17,8 +17,10 @@ from . import __version__
 from .checkpoint_manager import Checkpoints
 from .experiment_runner import execute
 from .failure_triage import triage
+from .governor import decide as govern, route_scope_reason, task_routes, validate_task
 from .learning_policy import Policy
 from .metric_engine import utility
+from . import model_registry
 from .storage import Store
 from .verifier import verify
 
@@ -34,7 +36,19 @@ DEFAULT_CONFIG = {
 
 
 def config_hash(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    normalized = dict(value) if isinstance(value, dict) else value
+    if isinstance(normalized, dict) and normalized.get("adapter") is not None:
+        adapter = normalized["adapter"]
+        normalized["adapter"] = {"test_adapter": f"{type(adapter).__module__}.{type(adapter).__qualname__}"}
+    return hashlib.sha256(json.dumps(normalized, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+
+def config_record(value):
+    normalized = dict(value)
+    if normalized.get("adapter") is not None:
+        adapter = normalized.pop("adapter")
+        normalized["test_adapter"] = f"{type(adapter).__module__}.{type(adapter).__qualname__}"
+    return normalized
 
 
 def load_config(path=None):
@@ -149,6 +163,74 @@ class Executor:
     def enqueue(self, task, route=None, hypothesis="Verify task with independent evidence", retry_count=0):
         return self.store.enqueue({"task": task, "route": route, "hypothesis": hypothesis, "retry_count": retry_count})
 
+    def _route_checks(self, task, candidates, *, include_identity=True):
+        checks = {}
+        permitted = task_routes(task, self.config.get("allow_fixtures", False))
+        for route in dict.fromkeys(candidates):
+            if route not in permitted:
+                checks[route] = "excluded by task permissions"
+                continue
+            reason = self.barrier(route)
+            if reason:
+                checks[route] = reason
+                continue
+            reason = route_scope_reason(task, route, self.config.get("allow_fixtures", False))
+            if reason:
+                checks[route] = reason
+                continue
+            if route.startswith("local_") and include_identity:
+                adapter = self.config.get("adapter")
+                if adapter is not None:
+                    if not self.config.get("allow_fixtures", False):
+                        checks[route] = "injected adapter is permitted only with allow_fixtures=True"
+                        continue
+                    identity = {"model": self.config["model"],
+                                "digest": f"test-adapter:{type(adapter).__module__}.{type(adapter).__qualname__}",
+                                "kind": "explicit-test-adapter"}
+                elif self.config.get("_expected_model_digest"):
+                    # Internal callers such as resumable video missions discover
+                    # and recheck the manifest immediately before this dispatch.
+                    identity = {"model": self.config["model"],
+                                "digest": self.config["_expected_model_digest"],
+                                "kind": "ollama-manifest"}
+                else:
+                    runtime = model_registry.discover(self.config["endpoint"])
+                    matches = [m for m in runtime.get("models", []) if m.get("id") == self.config["model"] and m.get("digest")]
+                    if not runtime.get("available") or not matches:
+                        checks[route] = "configured local model is unavailable or has no manifest digest"
+                        continue
+                    identity = {"model": self.config["model"], "digest": matches[0]["digest"],
+                                "kind": "ollama-manifest"}
+                pinned = self.store.get("mission_model_identity")
+                expected = self.config.get("_expected_model_digest")
+                if expected and identity["digest"] != expected:
+                    checks[route] = "local model digest differs from configured pin"
+                elif pinned is not None and pinned != identity:
+                    checks[route] = "local model identity differs from mission pin"
+                else:
+                    # Selected identity is persisted before the first reservation.
+                    self._candidate_model_identity = identity
+        return checks
+
+    def _decision(self, task, requested_route, policy):
+        candidates = list(dict.fromkeys(["tool", *self.config.get("routes", [])]))
+        if requested_route is not None and requested_route not in candidates:
+            candidates.append(requested_route)
+        self._candidate_model_identity = None
+        route_checks = self._route_checks(task, candidates) if validate_task(task) is None else {}
+        identity = self._candidate_model_identity
+        policy_hash = config_hash(policy.snapshot())
+        decision = govern(task, candidates=candidates, requested_route=requested_route,
+                          policy=policy, policy_hash=policy_hash,
+                          source_hash=code_version()["source_sha256"],
+                          config_hash=config_hash(self.config), task_hash=config_hash(task),
+                          route_checks=route_checks,
+                          allow_fixtures=self.config.get("allow_fixtures", False),
+                          max_tokens=self.config.get("max_tokens", 128))
+        if decision["selected"] and decision["selected"].startswith("local_") and identity:
+            decision["receipt"]["model_identity"] = identity
+        return decision
+
     def _report(self, job, bundle, decision, failure=None):
         # Public reports contain no holdout prompts, answers or individual failures.
         task = job["spec"]["task"]
@@ -188,18 +270,43 @@ class Executor:
             return None
         spec = job["spec"]
         task = spec.get("task")
-        if not isinstance(task, dict) or task.get("split") not in {"development", "validation", "holdout"} or task.get("category") not in {"math", "code_repair", "tool_routing", "coordination", "hallucination", "adaptation", "video_captions", "video_clips"}:
-            self.store.finish(job["id"], "BLOCKED", {"failure_category": "EVALUATION", "reason": "invalid task contract; correct schema before requeue"}, self.owner, job["generation"])
-            return {"id": job["id"], "passed": False, "failure": "invalid task contract"}
-        policy = Policy(state=self.store.get("policy"), seed=self.config["seed"])
+        candidate_policy = Policy(state=self.store.get("policy"), seed=self.config["seed"])
         champion = Checkpoints(self.store).current()
-        selection_policy = Policy(state=champion["policy"]) if champion else policy
-        route = spec.get("route") or selection_policy.choose(task["category"], self.config["routes"])
-        barrier = self.barrier(route)
-        if barrier:
-            self.store.transition(job["id"], "RETRY_READY", {"reason": barrier}, self.owner, job["generation"])
-            self.store.set("stop_reason", barrier)
-            return None
+        if champion:
+            selection_policy = Policy(state=champion["policy"])
+        else:
+            selection_policy = Policy(state=self.store.get("governing_policy"), seed=self.config["seed"]) if self.store.get("governing_policy") else Policy(mode="fixed", seed=self.config["seed"])
+            self.store.set("governing_policy", selection_policy.snapshot())
+        requested_route = spec.get("route")
+        decision = self._decision(task, requested_route, selection_policy)
+        receipt_ref = self.store.put_artifact(decision["receipt"])
+        if decision["error"]:
+            reason = decision["error"]
+            transient_budget_reasons = ("mission wall-time budget exhausted", "mission cycle budget exhausted",
+                                        "artifact storage budget exhausted", "model request budget exhausted",
+                                        "generated-token reservation budget exhausted")
+            requested = spec.get("route")
+            selected_row = next((row for row in decision["receipt"].get("alternatives", [])
+                                 if row.get("route") == requested), None)
+            route_reasons = selected_row.get("reasons", []) if selected_row else []
+            if requested is not None and route_reasons and all(any(tag in item for tag in transient_budget_reasons) for item in route_reasons):
+                self.store.transition(job["id"], "RETRY_READY", {"reason": "; ".join(route_reasons),
+                                                                  "decision_ref": receipt_ref}, self.owner, job["generation"])
+                self.store.set("stop_reason", "; ".join(route_reasons))
+                return None
+            self.store.finish(job["id"], "BLOCKED", {"failure_category": "GOVERNANCE", "reason": reason,
+                                                        "decision_ref": receipt_ref}, self.owner, job["generation"])
+            self.store.set("stop_reason", reason)
+            return {"id": job["id"], "passed": False, "failure": reason, "decision_ref": receipt_ref}
+        route = decision["selected"]
+        if route.startswith("local_"):
+            identity = getattr(self, "_candidate_model_identity", None)
+            if identity is None:
+                # The eligibility check pinned identity; fail closed if it was lost.
+                self.store.finish(job["id"], "BLOCKED", {"failure_category": "GOVERNANCE", "reason": "missing pinned model identity",
+                                                            "decision_ref": receipt_ref}, self.owner, job["generation"])
+                return {"id": job["id"], "passed": False, "failure": "missing pinned model identity", "decision_ref": receipt_ref}
+            self.store.set("mission_model_identity", identity)
         start = time.monotonic()
         b = self._budget()
         # Reserve before dispatch. Interrupted calls still count against the mission.
@@ -209,6 +316,10 @@ class Executor:
         b["cycles"] += 1
         self.store.set("budget", b)
         run_config = dict(self.config)
+        if route.startswith("local_"):
+            identity = self.store.get("mission_model_identity")
+            if identity["kind"] == "ollama-manifest":
+                run_config["_expected_model_digest"] = identity["digest"]
         remaining_wall = self.config["max_wall_s"] - b["wall_s"]
         run_config["timeout_s"] = min(run_config["timeout_s"], remaining_wall)
         self.store.set("inflight", {"job": job["id"], "reserved_wall_s": run_config["timeout_s"]})
@@ -223,6 +334,21 @@ class Executor:
             result = {"output": "", "latency_s": time.monotonic() - start, "tokens": 0,
                       "model": run_config["model"], "request": {}, "error": f"{type(exc).__name__}: {exc}",
                       "failure_category": "IMPLEMENTATION"}
+        if route.startswith("local_"):
+            identity = self.store.get("mission_model_identity")
+            actual = {"model": result.get("model"), "digest": result.get("model_digest")}
+            if identity["kind"] == "ollama-manifest":
+                matches = actual == {"model": identity["model"], "digest": identity["digest"]}
+            else:
+                pinned = self.store.get("mission_test_result_identity")
+                matches = actual["model"] == identity["model"] and isinstance(actual["digest"], str) and bool(actual["digest"])
+                if matches and pinned is not None:
+                    matches = pinned == actual
+                elif matches:
+                    self.store.set("mission_test_result_identity", actual)
+            if not matches:
+                result.update(output="", error="ENVIRONMENT: local model result identity did not match its mission pin",
+                              failure_category="ENVIRONMENT", tokens=0)
         self.store.transition(job["id"], "VERIFYING", owner=self.owner, generation=job["generation"])
         try:
             verification = verify(task, result)
@@ -244,9 +370,10 @@ class Executor:
             result["tokens"] = min(self.config["max_tokens"], max(0, result.get("tokens", 0))) if type(result.get("tokens")) is int else 0
             result["latency_s"] = time.monotonic() - start
         score = utility(verification["quality"], verification["unsupported"], result.get("latency_s", 0), result.get("tokens", 0))
-        bundle = {"job_id": job["id"], "task": task, "route": route, "config": run_config,
+        bundle = {"job_id": job["id"], "task": task, "route": route, "config": config_record(run_config),
                   "config_hash": config_hash(run_config), "result": result, "verification": verification,
-                  "utility": score, "build": code_version()}
+                  "utility": score, "build": code_version(), "decision_ref": receipt_ref,
+                  "decision": decision["receipt"]}
         ref = self.store.put_artifact(bundle)
         bundle["evidence_ref"] = ref
         self.store.transition(job["id"], "REVIEWING", {"evidence_ref": ref}, self.owner, job["generation"])
@@ -260,11 +387,11 @@ class Executor:
                         environment = {"model": result.get("model"), "digest": result.get("model_digest"), "endpoint": self.config["endpoint"]}
                         previous_environment = self.store.get("learning_environment")
                         if previous_environment is not None and previous_environment != environment:
-                            self.store.set("stale_policy", policy.snapshot())
-                            policy = Policy(seed=self.config["seed"])
+                            self.store.set("stale_policy", candidate_policy.snapshot())
+                            candidate_policy = Policy(seed=self.config["seed"])
                         self.store.set("learning_environment", environment)
-                    policy.observe(task["category"], route, verification["quality"], score, valid=True, split="development")
-                    self.store.set("policy", policy.snapshot())
+                    candidate_policy.observe(task["category"], route, verification["quality"], score, valid=True, split="development")
+                    self.store.set("policy", candidate_policy.snapshot())
                     self.store.set("feedback:" + job["id"], ref)
                 self.store.db.execute("COMMIT")
             except BaseException:
@@ -291,6 +418,12 @@ class Executor:
                 next_spec = dict(next_spec)
                 next_spec.update(task=task, retry_count=spec.get("retry_count", 0) + 1)
                 next_spec["route"] = "tool" if route != "tool" else "local_tool"
+                retry_decision = self._decision(task, next_spec["route"], selection_policy)
+                if retry_decision["error"]:
+                    failure["retry_blocked"] = retry_decision["error"]
+                    failure["retry_decision_ref"] = self.store.put_artifact(retry_decision["receipt"])
+                    next_spec = None
+            if next_spec and spec.get("allow_retry", True) and spec.get("retry_count", 0) < self.config["max_retries"]:
                 next_spec["hypothesis"] = failure.get("next_test_that_discriminates_hypotheses", "Compare independent tool route")
                 failure["next_job_id"] = self.store.enqueue_once("retry:" + job["id"], next_spec)
             failure["artifact_ref"] = self.store.put_artifact(failure)

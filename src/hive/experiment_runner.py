@@ -15,6 +15,10 @@ def _execute_builtin(task, call):
     schemas=task["tool_schemas"]
     if name not in schemas or not isinstance(args,dict): raise ValueError("tool schema missing or arguments malformed")
     category=task["category"]; inp=task["input"]
+    if name=="summarize_inventory":
+        if set(args)!={"rows"} or args["rows"]!=inp["rows"]: raise ValueError("inventory arguments invalid")
+        from hive.data_tasks import summarize_inventory
+        return summarize_inventory(args["rows"])
     if name=="multiply":
         if set(args)!={"a","b"} or any(type(args[k]) is not int for k in args) or args!={"a":inp["a"],"b":inp["b"]}: raise ValueError("multiply arguments invalid")
         return {"answer":args["a"]*args["b"]}
@@ -46,7 +50,8 @@ def _execute_builtin(task, call):
 def _tool_baseline(task):
     """Choose a deterministic baseline call from public task input only."""
     cat=task["category"]; inp=task["input"]
-    if cat=="math": call={"tool":"multiply","arguments":{"a":inp["a"],"b":inp["b"]}}
+    if cat=="structured_data": call={"tool":"summarize_inventory","arguments":{"rows":inp["rows"]}}
+    elif cat=="math": call={"tool":"multiply","arguments":{"a":inp["a"],"b":inp["b"]}}
     elif cat=="code_repair":
         patch=next((name for name,offset in inp["patches"].items() if all(x+offset==y for x,y in zip(inp["fixture_inputs"],inp["fixture_outputs"]))),None)
         call={"tool":"run_patch_fixtures","arguments":{"patch":patch}}

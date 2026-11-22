@@ -16,6 +16,7 @@ def synthetic(task, route, config):
         result.update(model=config['model'], model_digest='synthetic-e2e', backend='synthetic')
     return result
 runtime.execute = synthetic
+runtime.model_registry.discover = lambda *_: {'available': True, 'models': [{'id': 'synthetic-e2e', 'digest': 'synthetic-e2e'}]}
 raise SystemExit(main(sys.argv[1:]))
 `;
 const python = process.env.HIVE_PYTHON || 'python';
