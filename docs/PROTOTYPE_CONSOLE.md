@@ -1,5 +1,11 @@
 # Local prototype console
 
+The final measured v0.4 journey and screenshots are in
+[`build/prototype-v04/public/console/`](../build/prototype-v04/public/console/report.json).
+It uses the frozen `runtime-recovery` source and saved `tool-store-recovery`
+allocation. Follow the [prepared runbook](../build/prototype-v04/public/prepared-runbook.md)
+on Ian's machine; the examples below create a separate, initially empty console.
+
 Run from `D:\Repos\hive-ai`, branch `build/working-prototype`:
 
 ```powershell

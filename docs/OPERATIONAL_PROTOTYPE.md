@@ -27,6 +27,12 @@ STOP preserves spent reservations. Resume completes the same attempt. An interru
 
 ## Run locally
 
+On Ian's measured machine, use the [prepared runbook](../build/prototype-v04/public/prepared-runbook.md)
+to replay `tool-store-recovery` from the retained `runtime-recovery` archive. The
+earlier `tool-store` and `tool-store-fixed` contain preserved failed/interrupted
+attempts and must not be reset or reused with changed source. The commands below
+are for a fresh checkout or extracted source package.
+
 Use Python 3.11+, Git, the existing Docker daemon and the already installed image. No model download is needed. From the source checkout:
 
 ```powershell

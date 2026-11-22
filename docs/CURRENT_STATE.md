@@ -1,4 +1,41 @@
-# Current state - P2 safety follow-through, 21 November 2026
+# Current state - operational workflow, 22 November 2026
+
+**READY_FOR_LIVE_DEMO.** Version **0.4.0.dev1** implements typed structured data,
+isolated Python composition, a bounded feedback candidate loop and an authenticated
+local operator console. The corrected handoff requires separate approval before
+new local inference; **zero new HIVE model calls** were made. P0 remains governing,
+P2 stays quarantined, beneficial learning is unproven and Level A is not accepted.
+
+Measured implementation: `dc8cc2d9b421d680d1052ba4f510027ac5a391ad`; frozen runtime
+SHA-256 `ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055`.
+The archive reports `unversioned`; the later publication commit adds evidence
+and documentation without changing these runtime bytes.
+
+Actual first-party inventory, two Docker transformations, data ? Python ? review
+? report, candidate tie rejection and a distinct subsequent task verified. Every
+command replayed in a fresh process without changing its shared nine-cycle,
+zero-request/token budget. Authenticated Chromium desktop and 390 px mobile checks
+verified active-replay STOP/resume, restart, artifact hashes and health with the
+same budget. This is emulation, not a physical-phone test.
+
+The complete regression counts, commands and limits are recorded in
+[`release-decision.json`](../build/prototype-v04/public/release-decision.json) and
+[`prototype-report.md`](../build/prototype-v04/public/prototype-report.md).
+Final checks: **488 tests passed, three Windows symlink skips; seven serial CLI
+journeys passed without retries; twelve objective tasks and their fresh-process
+equal-budget replays passed**. The objective fixtures remain synthetic evidence.
+Earlier failed source/learning and recovery attempts remain preserved; the
+[scope record](../build/prototype-v04/public/scope-and-readiness.md) distinguishes
+those allocations from the final result. No failed ledger was reset.
+
+The next action is approval of the prepared **24-request / 128-token-per-request /
+3,072-total-token** local demonstration, with one global request, 1,800 active
+seconds, 100 cycles and 64 MiB. Its eight task fingerprints and pinned model digest
+are in the deliberately unapproved proposal. The six-data/six-Python Level A
+campaign and separate >=24-task Level B study retain their existing gates.
+See [the operator guide](OPERATIONAL_PROTOTYPE.md) and [next action](NEXT_WORK_ITEM.md).
+
+## Preserved dev6 state - P2 safety follow-through, 21 November 2026
 
 **P2_SAFETY_VERIFIED_QUARANTINED.** The next genuine acceptance campaign uses
 **six structured-data tasks plus six Python tasks**, as Ian explicitly confirmed.

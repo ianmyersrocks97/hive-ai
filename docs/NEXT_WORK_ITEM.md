@@ -1,4 +1,31 @@
-# Current next work - P2 safety follow-through, 21 November 2026
+# Current next work - bounded operator demonstration, 22 November 2026
+
+The implemented v0.4 workflow is **READY_FOR_LIVE_DEMO**. Its exact frozen source,
+zero-call actual engineering results, console checks and remaining gates are in
+[`prototype-report.md`](../build/prototype-v04/public/prototype-report.md).
+
+The smallest external next action is Ian's separate approval of
+`.hive/prototype-v04-final-inputs/operator-approval.proposed.json`. That proposal
+is still `approved:false`: 24 maximum requests, 128 generated tokens each,
+3,072 total, one global inference request, 1,800 active seconds, 100 cycles and
+64 MiB. It binds eight exact task fingerprints, permitted public development
+inputs, installed local-model digest and the original `live-store` path.
+No new store can replenish this allocation. No model call may occur before approval.
+
+After approval, execute the family demonstrations, model-backed combined mission,
+frozen comparison and distinct subsequent task using the prepared runbook, then
+repeat completed commands in a fresh process and verify unchanged counters.
+Keep failures and rejections visible; do not revise independent labels after
+model exposure. Use STOP immediately for a critical boundary/provenance failure.
+P0 remains governing; any procedure candidate remains experimental.
+
+This is an operator demonstration, not research acceptance. Level A still needs
+six unused independent data sources and six unused Python snapshots, with at
+least ten independently accepted outputs of twelve attempted plus all mechanical
+gates. Level B remains a separate preregistered >=24-task holdout study. Neither
+campaign is implicitly approved by this handoff or by public source publication.
+
+## Preserved dev6 next work - P2 safety follow-through, 21 November 2026
 
 The newer objective-only campaign is authoritative: **six independent
 structured-data tasks and six independent Python `json_function_v1` tasks**.
