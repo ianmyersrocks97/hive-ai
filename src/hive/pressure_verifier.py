@@ -120,6 +120,22 @@ def _verify_behavior(test_id, behavior, root):
                     if evidence['task'] != row['task'] or evidence['result'] != row['result'] or verify(row['task'],row['result']) != row['verification']:
                         raise ValueError('curriculum journal mismatch')
             finally: store.close()
+            probes = arm['metric_probes']
+            for name in ('transfer_before','transfer_after','retention_before','intervening_B','retention_after','retention_negative'):
+                location = root / ('metrics-' + arm['name']) / ('before' if name == 'transfer_before' else 'after')
+                _verify_probe(location, probes[name], name == 'intervening_B')
+            if probes['retention_negative']['verification']['passed']:
+                raise ValueError('retention negative control passed')
+        metrics = behavior['metrics']
+        if metrics['transfer']['status'] != 'SYNTHETIC_MEASURED' or metrics['forgetting']['status'] != 'SYNTHETIC_MEASURED':
+            raise ValueError('missing synthetic transfer or retention metrics')
+        for metric, before, after, delta in (('transfer','transfer_before','transfer_after','delta'),('forgetting','retention_before','retention_after','retention_delta')):
+            rows = {x['curriculum']: x for x in metrics[metric]['rows']}
+            for arm in curricula:
+                row = rows[arm['name']]; p = arm['metric_probes']
+                actual_before = int(p[before]['verification']['passed']); actual_after = int(p[after]['verification']['passed'])
+                if row['before_quality'] != actual_before or row['after_quality'] != actual_after or row[delta] != actual_after-actual_before:
+                    raise ValueError('synthetic metric mismatch')
         ladder = behavior['ladder']
         if any(not verify(ladder[k]['task'],ladder[k]['result'])['passed'] for k in ('L1','L2','L5')) or verify(ladder['L3']['task'],ladder['L3']['result'])['passed'] or ladder['L4']['decision']['selected'] is not None:
             raise ValueError('ladder objective controls mismatch')
@@ -131,6 +147,25 @@ def _verify_behavior(test_id, behavior, root):
         actual = decide(task,candidates=['tool'],requested_route=None,policy=policy,policy_hash=digest(policy.snapshot()),source_hash=code_version()['source_sha256'],config_hash=digest(cfg),task_hash=digest(task),route_checks={},allow_fixtures=True)
         if actual['selected'] is not None or behavior['invalid_decision']['selected'] is not None:
             raise ValueError('invalid challenger accepted')
+        repair = behavior['repair']; failure = repair['failure']
+        _verify_probe(root / 'repair', failure, True)
+        if failure['verification']['passed'] or digest(failure['policy_after']) != digest(repair['candidate_after_failure']):
+            raise ValueError('challenger failure feedback mismatch')
+        siblings = repair['siblings']
+        if len(siblings) != 2 or len({x['task']['id'] for x in siblings}) != 2:
+            raise ValueError('fresh sibling challenges missing')
+        for sibling in siblings:
+            good, bad = sibling['repaired'], sibling['unrepaired']
+            _verify_probe(root / 'repair',good,True); _verify_probe(root / 'unrepaired',bad,False)
+            if good['task'] != sibling['task'] or bad['task'] != sibling['task'] or not good['verification']['passed'] or bad['verification']['passed']:
+                raise ValueError('challenger sibling control mismatch')
+        _verify_probe(root / 'repair',repair['old_regression'],False)
+        if not repair['old_regression']['verification']['passed']:
+            raise ValueError('old challenge regression')
+        negative=behavior['negative_controls']; broken=negative['broken_dependency']
+        if (negative['tool_failure']['decision']['selected'] is not None or
+                verify(broken['task'],broken['stale_parent_result']) != broken['verification'] or broken['verification']['passed']):
+            raise ValueError('challenge negative control mismatch')
     elif test_id == 'H03':
         configs = behavior['configurations']
         if {x['name'] for x in configs} != {'central_fixed','distributed_hybrid','exact_tool_first','selective_verifier','memory_aware','exploratory'}:
@@ -250,4 +285,80 @@ def _verify_probe(path, row, learn):
             v=verify(row['task'], row['result'])
             p.observe(row['task']['category'], evidence['route'], v['quality'], evidence['utility'], valid=v['valid'], split=row['task']['split'])
         if digest(p.snapshot()) != digest(row['policy_after']): raise ValueError('probe policy mismatch')
+    finally: store.close()
+
+
+def verify_development_pressure(report, root):
+    """Independently bind five-arm development evidence and reservations.
+
+    This verifies only engineering behavior, never research or promotion.
+    """
+    from .pressure import validate_development_schedule
+    from .orchestrator import DEFAULT_CONFIG
+    campaign = report['campaign']; store = Store(root)
+    try:
+        if report['research_status'] != 'UNTESTED' or report['protocol'] != 'paired-development-v1':
+            raise ValueError('unsupported development evidence claim')
+        expected = {(arm,phase,task_id) for arm in ARMS for phase in ('train','comparison') for task_id in campaign[phase]}
+        rows = report['observations']; seen = set(); jobs = set()
+        arms = {a['arm']:a for a in report['arm_results']}
+        if set(arms) != set(ARMS) or len(arms) != len(report['arm_results']): raise ValueError('arm set mismatch')
+        for arm in ARMS:
+            policy = Policy(state=campaign['parent_policy'])
+            expected_cycles = 0; expected_requests = 0
+            for phase in ('train','comparison'):
+                for task_id in campaign[phase]:
+                    matches=[r for r in rows if (r['arm'],r['phase'],r['task_id']) == (arm,phase,task_id)]
+                    if len(matches)!=1: raise ValueError('missing or duplicate paired row')
+                    row=matches[0];key=(arm,phase,task_id);seen.add(key);task=campaign['tasks'][task_id]
+                    if row['source_group']!=task['source_group']: raise ValueError('source group mismatch')
+                    routes=(['local_direct','tool'] if arm=='fixed_team' else ['tool'] if arm=='fixed_strongest_tool' else ['local_direct'] if arm=='fixed_specialist' else [None])
+                    if len(row['members'])!=len(routes): raise ValueError('team component mismatch')
+                    for member,requested in zip(row['members'],routes):
+                        jid=member['job_id']
+                        if jid in jobs: raise ValueError('duplicate job reused')
+                        jobs.add(jid);job=store.get_job(jid);evidence=inspect_evidence(store,jid)
+                        if (evidence['job_id']!=jid or evidence['task']!=task or job['spec']['task']!=task or
+                            job['spec']['campaign_arm']!=arm or job['spec']['campaign_phase']!=phase or
+                            job['spec']['route']!=requested or job['result']['evidence_ref']!=member['evidence_ref'] or
+                            evidence['result']!=member['result'] or evidence['route']!=member['route'] or
+                            verify(task,evidence['result'])!=member['verification'] or evidence['verification']!=member['verification']):
+                            raise ValueError('development journal or verifier binding mismatch')
+                        if requested is not None and evidence['route']!=requested: raise ValueError('fixed route mismatch')
+                        learn=arm=='adaptive' and phase=='train'
+                        if job['spec']['learn_feedback'] is not learn or store.get('feedback:'+jid)!=(member['evidence_ref'] if learn else None) or member['feedback_ref'] != store.get('feedback:'+jid):
+                            raise ValueError('feedback eligibility mismatch')
+                        if learn:
+                            v=evidence['verification'];policy.observe(task['category'],evidence['route'],v['quality'],evidence['utility'],valid=v['valid'],split=task['split'])
+                        expected_cycles+=1;expected_requests+=int(evidence['route'].startswith('local_'))
+                    if arm == 'fixed_team':
+                        first, second = row['members']
+                        v1=verify(task,first['result']);v2=verify(task,second['result'])
+                        try: agrees=json.loads(first['result']['output'])==json.loads(second['result']['output'])
+                        except (TypeError,ValueError): agrees=False
+                        good1=bool(v1['valid'] and v1['passed']);good2=bool(v2['valid'] and v2['passed'])
+                        selected=0 if good1 and good2 and agrees else 1 if good2 else None
+                        expected_arbitration={'rule':'verified-agreement-else-verified-tool-else-abstain-v1','agreement':agrees,'specialist_verified':good1,'tool_verified':good2,'selected_member':selected}
+                        if row['arbitration']!=expected_arbitration: raise ValueError('team arbitration mismatch')
+                    else:
+                        selected=0
+                        if row['arbitration'] is not None: raise ValueError('unexpected arbitration')
+                    quality=row['members'][selected]['verification']['quality'] if selected is not None else 0
+                    if row['final_member']!=selected or row['quality']!=quality or row['policy_sha256']!=digest(policy.snapshot()): raise ValueError('development decision mismatch')
+            item=arms[arm];reservation=store.get('paired-reservation:'+arm)
+            if (digest(item['policy_before'])!=digest(campaign['parent_policy']) or digest(item['policy_after'])!=digest(policy.snapshot()) or
+                digest(store.get('paired-policy:'+arm))!=digest(policy.snapshot()) or item['learning_enabled'] != (arm=='adaptive') or
+                item['declared_budget']!=campaign['arm_budget'] or item['reservation']!=reservation or
+                reservation['cycles']!=expected_cycles or reservation['requests']!=expected_requests):
+                raise ValueError('arm policy or resource accounting mismatch')
+            for k,cap in (('cycles','max_cycles'),('requests','max_requests'),('tokens_reserved','max_total_tokens'),('wall_s_reserved','max_wall_s'),('storage_reserved','max_storage_bytes')):
+                if reservation[k]>campaign['arm_budget'][cap]: raise ValueError('arm budget exceeded')
+        if seen!=expected or len(rows)!=len(expected) or store.get('budget')!=report['budget']:
+            raise ValueError('incomplete paired campaign or changed budget')
+        if report['mode']=='synthetic_adapter' and report['actual_inference_calls']!=0: raise ValueError('synthetic run misreports inference')
+        if report['mode']=='real' and report['actual_inference_calls']!=report['budget']['requests']: raise ValueError('real inference count mismatch')
+        if report['mode'] not in ('real','synthetic_adapter'): raise ValueError('invalid development execution mode')
+        return {'integrity':'PASS','observations':len(seen),'research_status':'UNTESTED'}
+    except (KeyError,TypeError,StopIteration,OSError) as exc:
+        raise ValueError('malformed development campaign evidence') from exc
     finally: store.close()

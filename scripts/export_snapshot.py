@@ -34,7 +34,10 @@ PUBLIC_PRESSURE_FILES = frozenset(
     [f'experiments/pressure/fixtures/H{i:02}.json' for i in range(1, 12)] +
     ['experiments/pressure/campaigns/real-development.template.json',
      'experiments/pressure/campaigns/operator-approval.template.json',
-     'experiments/pressure/campaigns/real-preregistration.required.json'])
+     'experiments/pressure/campaigns/real-preregistration.required.json',
+     'experiments/pressure/campaigns/paired-development.example.json',
+     'experiments/pressure/campaigns/paired-config.template.json',
+     'experiments/pressure/campaigns/paired-real.template.json'])
 EXCLUDED_PARTS = frozenset({
     '.git', '.hive', 'node_modules', '__pycache__', '.pytest_cache', '.mypy_cache',
     '.ruff_cache', '.cache', '.hypothesis', '.tox', '.nox', '.venv', 'venv',

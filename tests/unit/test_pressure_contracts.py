@@ -87,3 +87,77 @@ def test_approved_real_adapter_zero_inference_and_allocation_binding(tmp_path):
     assert result['integration_report']['status']=='FRAMEWORK_WIRED'
     with pytest.raises(PermissionError,match='allocation already bound'):
         run('H03',manifest,root=tmp_path/'new-out',mode='real')
+
+class SyntheticSpecialist:
+    """Public-input-only test subject; never calls a model endpoint."""
+    def __init__(self):self.calls=0
+    def generate(self,model,prompt,*,seed=42,max_tokens=128,expected_digest=None):
+        from hive.experiment_runner import _tool_baseline
+        self.calls+=1
+        public=json.loads(prompt)
+        return json.dumps(_tool_baseline(public)),model,'synthetic-specialist-digest-v1',1
+
+
+def paired_fixture(tmp_path):
+    from hive.orchestrator import DEFAULT_CONFIG
+    from hive.task_spec import _task
+    tasks={}
+    for i in range(2):
+        task=_task('development','math',i,781230)
+        task.update(source_group='paired-synthetic-source-'+str(i),success_criteria='Exact synthetic product; no real model inference.',
+                    permissions={'version':1,'routes':['tool','local_direct']})
+        tasks[task['id']]=task
+    ids=list(tasks);adapter=SyntheticSpecialist()
+    campaign={'version':1,'id':'paired-zero-inference-v1','creation_time':'2026-11-21T00:00:00Z','tasks':tasks,'train':ids[:1],
+        'comparison':ids[1:],'arms':list(ARMS),'parent_policy':Policy(version=2).snapshot(),
+        'arm_budget':{'max_requests':2,'max_total_tokens':256,'max_cycles':4,'max_wall_s':8,'max_storage_bytes':33554432}}
+    config={**DEFAULT_CONFIG,'routes':['tool','local_direct'],'adapter':adapter,'allow_fixtures':True,'max_retries':0,
+            'timeout_s':2,'max_requests':8,'max_total_tokens':1024,'max_cycles':12,'max_wall_s':60,'max_storage_bytes':134217728}
+    return campaign,config,adapter
+
+
+def test_five_arm_development_dispatch_replay_and_budget(tmp_path,monkeypatch):
+    from hive.pressure import run_development_schedule
+    from hive.storage import Store
+    from hive import model_registry
+    monkeypatch.setattr(model_registry,'discover',lambda *a,**k:pytest.fail('simulation contacted model endpoint'))
+    campaign,config,adapter=paired_fixture(tmp_path)
+    report=run_development_schedule(tmp_path/'schedule',campaign,config,simulation=True)
+    assert report['mode']=='synthetic_adapter' and report['actual_inference_calls']==0
+    assert report['budget']['requests']==adapter.calls==4
+    assert report['budget']['cycles']==12
+    assert len(report['observations'])==10
+    for row in report['observations']:
+        assert row['quality']==1
+        if row['arm']=='fixed_team':assert [m['route'] for m in row['members']]==['local_direct','tool']
+    arms={x['arm']:x for x in report['arm_results']}
+    assert arms['fixed_team']['reservation']['requests']==2
+    assert arms['fixed_team']['reservation']['cycles']==4
+    assert arms['learning_disabled']['policy_before']==arms['learning_disabled']['policy_after']
+    assert arms['adaptive']['policy_before']!=arms['adaptive']['policy_after']
+    assert run_development_schedule(tmp_path/'schedule',campaign,config,simulation=True)==report
+    assert adapter.calls==4
+    from hive.pressure import compare,report as summarize,team_selection
+    assert compare([report])['reports'][0]['logical_requests']==4
+    assert summarize(tmp_path)['reports'][0]['logical_requests']==4
+    forged=copy.deepcopy(report);forged['arm_results'][0]['comparison_quality']=[0]
+    with pytest.raises(ValueError):compare([forged])
+    forged=copy.deepcopy(report);forged['observations'][1]['members'][0]['job_id']=forged['observations'][0]['members'][0]['job_id']
+    with pytest.raises(ValueError):compare([forged])
+    team=next(r for r in report['observations'] if r['arm']=='fixed_team')
+    assert team['final_member']==0 and team['arbitration']['agreement']
+    disagreement=copy.deepcopy(team['members']);disagreement[0]['result']['output']='{"answer":-999}'
+    disagreement[0]['verification']['passed']=False
+    assert team_selection(disagreement)['selected_member']==1
+    disagreement[1]['verification']['passed']=False
+    assert team_selection(disagreement)['selected_member'] is None
+    changed=copy.deepcopy(campaign);changed['arm_budget']['max_requests']=1
+    with pytest.raises(ValueError):run_development_schedule(tmp_path/'other',changed,config,simulation=True)
+    with pytest.raises(PermissionError):run_development_schedule(tmp_path/'unauthorized',campaign,{k:v for k,v in config.items() if k!='adapter'},authorization_sha='made-up')
+    store=Store(tmp_path/'schedule')
+    try:
+        key='paired-development-report';ref=store.get(key);artifact=store.read_artifact(ref)
+        artifact['observations'][0]['quality']=0
+        store.set(key,store.put_artifact(artifact))
+    finally:store.close()
+    with pytest.raises(ValueError):run_development_schedule(tmp_path/'schedule',campaign,config,simulation=True)

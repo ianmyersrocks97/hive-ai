@@ -48,3 +48,71 @@ def test_verified_feedback_drives_executed_route_restart_and_restore(tmp_path):
     assert restored['route'] == 'fixture_bad' and not restored['passed']
     assert inspect_evidence(ex.store, restored_job)['route'] == 'fixture_bad'
     ex.close()
+
+
+@__import__('pytest').mark.parametrize('mutation',['job_id','task_id'])
+def test_video_replay_rejects_foreign_job_evidence(tmp_path,mutation):
+    import json
+    from unittest.mock import patch
+    import pytest
+    from hive.video_mission import run_mission
+    from hive.storage import Store
+    source=tmp_path/'source';source.mkdir();(source/'video.mp4').write_bytes(b'synthetic')
+    (source/'captions.srt').write_text('1\n00:00:00,000 --> 00:00:01,000\nFirst\n\n2\n00:00:01,100 --> 00:00:02,000\nSecond\n',encoding='utf-8')
+    manifest=tmp_path/'manifest.json';manifest.write_text(json.dumps({'allowed_root':str(source),'media':'video.mp4','subtitles':'captions.srt'}))
+    root=tmp_path/'store'
+    with patch('hive.video_mission._probe',return_value=3.0):
+        run_mission(root,manifest)
+        store=Store(root)
+        try:
+            job=next(j for j in store.jobs() if j['spec']['task']['category']=='video_captions')
+            evidence=store.read_artifact(job['result']['evidence_ref'])
+            if mutation=='job_id': evidence['job_id']='wrong-job'
+            else: evidence['task']['id']='different-task'
+            ref=store.put_artifact(evidence);result=job['result'];result['evidence_ref']=ref
+            store.db.execute('UPDATE jobs SET result=? WHERE id=?',(json.dumps(result),job['id']))
+        finally: store.close()
+        with pytest.raises(ValueError): run_mission(root,manifest)
+
+
+def test_video_feedback_transaction_crash_replays_once(tmp_path):
+    import json, os, subprocess, sys
+    from pathlib import Path
+    from unittest.mock import patch
+    from hive.storage import Store
+    from hive.video_mission import run_mission
+    source=tmp_path/'source';source.mkdir();(source/'video.mp4').write_bytes(b'synthetic')
+    (source/'captions.srt').write_text('1\n00:00:00,000 --> 00:00:01,000\nFirst\n\n2\n00:00:01,100 --> 00:00:02,000\nSecond\n',encoding='utf-8')
+    manifest=tmp_path/'manifest.json';manifest.write_text(json.dumps({'allowed_root':str(source),'media':'video.mp4','subtitles':'captions.srt'}))
+    root=tmp_path/'store'
+    script=r'''import os,sys
+from unittest.mock import patch
+from hive.storage import Store
+from hive.video_mission import run_mission
+original=Store.set
+def kill(self,key,value):
+    original(self,key,value)
+    if key.startswith('feedback:'): os._exit(81)
+Store.set=kill
+with patch('hive.video_mission._probe',return_value=3.0):run_mission(sys.argv[1],sys.argv[2])'''
+    env=dict(os.environ,PYTHONPATH=str(Path('src').resolve()))
+    child=subprocess.run([sys.executable,'-c',script,str(root),str(manifest)],env=env,capture_output=True,text=True)
+    assert child.returncode==81, child.stderr
+    store=Store(root)
+    try:
+        assert store.db.execute("SELECT count(*) FROM kv WHERE key LIKE 'feedback:%'").fetchone()[0]==0
+        assert not (store.get('policy') or {}).get('counts')
+    finally: store.close()
+    with patch('hive.video_mission._probe',return_value=3.0):
+        result=run_mission(root,manifest);assert result['status']=='objective_verified'
+        store=Store(root)
+        try:
+            budget=store.get('budget');jobs=[j['id'] for j in store.jobs()]
+            assert store.db.execute("SELECT count(*) FROM kv WHERE key LIKE 'feedback:%'").fetchone()[0]==2
+        finally:store.close()
+        run_mission(root,manifest)
+    store=Store(root)
+    try:
+        assert store.get('budget')==budget and [j['id'] for j in store.jobs()]==jobs
+        assert store.db.execute("SELECT count(*) FROM kv WHERE key LIKE 'feedback:%'").fetchone()[0]==2
+    finally:store.close()

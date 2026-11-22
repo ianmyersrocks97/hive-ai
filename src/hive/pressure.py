@@ -70,7 +70,7 @@ def check_aggregate(usage,budget):
         raise ValueError('aggregate fixture budget exhausted; no reset or automatic retry authorized')
 
 def planned_cycles(test_id):
-    auxiliary={'H01':15,'H03':8,'H04':4,'H05':2,'H08':8,'H11':2}.get(test_id,0)
+    auxiliary={'H01':33,'H02':6,'H03':8,'H04':4,'H05':2,'H08':8,'H11':2}.get(test_id,0)
     return len(generate(test_id))*len(ARMS)*2+auxiliary
 
 def validate(manifest):
@@ -94,8 +94,8 @@ def _validate_real(manifest):
     from .video_mission import _reject_reparse_components
     contract(manifest.get('test_id'))
     required={'version','test_id','mode','protocol','campaign_manifest_path','config_path','approval_path','hashes','budget_id','budget','reviewer','rollback_sha','analysis_plan','permissions','model_digest'}
-    if set(manifest)!=required or manifest.get('version')!=1 or manifest.get('protocol')!='integration-development-v1':
-        raise PermissionError('BLOCKED: real mode needs the versioned approved integration-development-v1 preregistration')
+    if set(manifest)!=required or manifest.get('version')!=1 or manifest.get('protocol') not in ('integration-development-v1','paired-development-v1'):
+        raise PermissionError('BLOCKED: real mode needs a versioned approved development preregistration')
     if not all(isinstance(manifest.get(k),str) and manifest[k] for k in ('budget_id','reviewer','rollback_sha','analysis_plan')):
         raise ValueError('reviewer, rollback and preregistered analysis required')
     paths={}
@@ -114,7 +114,9 @@ def _validate_real(manifest):
         or approval.get('budget_id')!=manifest['budget_id'] or not approval.get('operator')
         or approval.get('budget')!=manifest['budget']):
         raise PermissionError('BLOCKED: matching explicit operator approval and fresh aggregate budget required')
-    config=load_config(paths['config_path']);campaign=load_manifest(paths['campaign_manifest_path'])
+    config=load_config(paths['config_path'])
+    campaign=(load_manifest(paths['campaign_manifest_path']) if manifest['protocol']=='integration-development-v1'
+              else load_development_campaign(paths['campaign_manifest_path']))
     model_routes=any(route.startswith('local_') for route in config['routes'])
     if model_routes:
         from .model_registry import discover
@@ -133,7 +135,8 @@ def _validate_real(manifest):
     # hostile repository task must enter the separate verified isolation gate.
     if any(t['category']=='code_mission' for t in campaign['tasks'].values()):
         raise PermissionError('BLOCKED: use approved shared code mission with verified OS isolation')
-    return {'valid':True,'mode':'real','contract_sha256':digest(manifest),'protocol':'integration-development-v1','paths':{k:str(v) for k,v in paths.items()}}
+    if manifest['protocol']=='paired-development-v1':validate_development_schedule(campaign,config)
+    return {'valid':True,'mode':'real','contract_sha256':digest(manifest),'protocol':manifest['protocol'],'paths':{k:str(v) for k,v in paths.items()}}
 
 def _run_real(test_id,manifest,root):
     from .integration import run_integration
@@ -154,6 +157,9 @@ def _run_real(test_id,manifest,root):
     except BaseException:
         ledger.db.execute('ROLLBACK');raise
     finally:ledger.close()
+    authorization_store=Store(mission_root)
+    try:authorization_store.set('pressure-authorization',{'sha256':checked['contract_sha256'],'protocol':checked['protocol']})
+    finally:authorization_store.close()
     if manifest['model_digest']!='not_applicable_zero_inference':
         from .orchestrator import load_config
         config=load_config(checked['paths']['config_path'])
@@ -164,10 +170,238 @@ def _run_real(test_id,manifest,root):
             if previous is not None and previous!=pin:raise ValueError('approved model pin differs from mission')
             mission_store.set('mission_model_identity',pin)
         finally:mission_store.close()
+    if checked['protocol']=='paired-development-v1':
+        from .orchestrator import load_config
+        result=run_development_schedule(mission_root,load_development_campaign(checked['paths']['campaign_manifest_path']),
+                load_config(checked['paths']['config_path']),authorization_sha=checked['contract_sha256'],real_manifest=manifest)
+        wrapper={'version':1,'test_id':test_id,'mode':'real','protocol':checked['protocol'],'research_status':'UNTESTED',
+                'scientific_status':'development protocol only; no sealed Hxx hypothesis result','contract_sha256':checked['contract_sha256'],'development_report':result}
+        _write_summary(mission_root.parent/'real-report.json',wrapper);return wrapper
     result=run_integration(mission_root,checked['paths']['campaign_manifest_path'],checked['paths']['config_path'])
-    return {'version':1,'test_id':test_id,'mode':'real','protocol':checked['protocol'],
+    result={k:v for k,v in result.items() if k not in ('replayed','additional_model_calls')}
+    from .orchestrator import load_config
+    wrapper={'version':1,'test_id':test_id,'mode':'real','protocol':checked['protocol'],
             'research_status':'UNTESTED','scientific_status':'development protocol only; no sealed Hxx hypothesis result',
-            'contract_sha256':checked['contract_sha256'],'integration_report':result}
+            'contract_sha256':checked['contract_sha256'],'execution_config':load_config(checked['paths']['config_path']),'integration_report':result}
+    _write_summary(mission_root.parent/'real-report.json',wrapper);return wrapper
+
+def _write_summary(path,value):
+    encoded=json.dumps(value,indent=2,sort_keys=True)
+    if path.exists():
+        if json.loads(path.read_text(encoding='utf-8'))!=json.loads(encoded):raise ValueError('saved development summary changed')
+    else:path.write_text(encoded,encoding='utf-8')
+
+def load_development_campaign(path):
+    path=Path(path)
+    if path.stat().st_size>131072:raise ValueError('development campaign exceeds 128 KiB')
+    campaign=json.loads(path.read_text(encoding='utf-8-sig'))
+    return campaign
+
+def validate_development_schedule(campaign,config):
+    """Preregister a finite matched five-arm development schedule, not a study."""
+    from .governor import validate_task,route_scope_reason,task_routes
+    required={'version','id','creation_time','tasks','train','comparison','arms','arm_budget','parent_policy'}
+    if not isinstance(campaign,dict) or set(campaign)!=required or campaign['version']!=1 or not isinstance(campaign['id'],str) or not campaign['id'] or campaign['arms']!=list(ARMS):
+        raise ValueError('invalid paired development campaign schema or arms')
+    parent=Policy(state=campaign['parent_policy'])
+    if parent.mode=='random':raise ValueError('paired development parent must be deterministic fixed/greedy/UCB')
+    groups=[campaign['train'],campaign['comparison']]
+    if not all(isinstance(x,list) and x for x in groups):raise ValueError('separate nonempty train and comparison cases required')
+    ids=[i for group in groups for i in group]
+    if len(ids)!=len(set(ids)) or set(ids)!=set(campaign['tasks']):raise ValueError('training/comparison cases must be disjoint and exhaustive')
+    source_sets=[]
+    for group in groups:
+        sources=set()
+        for task_id in group:
+            task=campaign['tasks'][task_id]
+            if (validate_task(task) is not None or task['id']!=task_id or task['split']!='development'
+                or not task.get('success_criteria') or not isinstance(task.get('source_group'),str) or not task['source_group']):
+                raise ValueError('all development tasks require valid scoped criteria and source lineage')
+            for route in ('tool','local_direct'):
+                if route not in task_routes(task) or route_scope_reason(task,route):raise ValueError('five-arm schedule requires eligible tool and local specialist routes for every case')
+            sources.add(task['source_group'])
+        source_sets.append(sources)
+    if source_sets[0]&source_sets[1]:raise ValueError('development selection/comparison source groups overlap')
+    if not {'tool','local_direct'}.issubset(config['routes']):raise ValueError('all five arms require configured tool and local_direct capability')
+    n=len(ids);per=campaign['arm_budget'];keys={'max_requests','max_total_tokens','max_cycles','max_wall_s','max_storage_bytes'}
+    if set(per)!=keys:raise ValueError('matched per-arm finite budget contract required')
+    bounds={'max_requests':n,'max_total_tokens':n*config['max_tokens'],'max_cycles':2*n,
+            'max_wall_s':2*n*config['timeout_s'],'max_storage_bytes':2*n*8*1024*1024}
+    aggregate={'max_requests':4*n,'max_total_tokens':4*n*config['max_tokens'],'max_cycles':6*n,
+               'max_wall_s':6*n*config['timeout_s'],'max_storage_bytes':6*n*8*1024*1024+1048576}
+    for key in keys:
+        value=per[key]
+        if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value<bounds[key]:raise ValueError('per-arm cap cannot cover its finite worst-case schedule')
+        if config[key]<aggregate[key]:raise ValueError('aggregate config cannot cover all five arms including full team cost')
+    return {'valid':True,'cases_per_arm':n,'planned_components':6*n,'maximum_model_requests':4*n,
+            'per_arm_upper_bound':bounds,'aggregate_upper_bound':aggregate}
+
+def team_selection(members):
+    """A fixed conservative rule, never a learned or gold-conditioned winner."""
+    specialist,tool=members
+    specialist_ok=specialist['verification']['valid'] and specialist['verification']['passed']
+    tool_ok=tool['verification']['valid'] and tool['verification']['passed']
+    try:agreement=json.loads(specialist['result']['output'])==json.loads(tool['result']['output'])
+    except (ValueError,TypeError):agreement=False
+    selected=0 if specialist_ok and tool_ok and agreement else 1 if tool_ok else None
+    return {'rule':'verified-agreement-else-verified-tool-else-abstain-v1','agreement':agreement,
+            'specialist_verified':bool(specialist_ok),'tool_verified':bool(tool_ok),'selected_member':selected}
+
+def run_development_schedule(root,campaign,config,*,authorization_sha=None,simulation=False,real_manifest=None):
+    """Use the existing Executor/Store for all actual component dispatches.
+
+    Production entry is the approved real envelope. The explicit test adapter
+    path records simulated requests and cannot claim real inference evidence.
+    """
+    from .orchestrator import worker_lock,config_hash,inspect_evidence
+    if simulation:
+        if config.get('adapter') is None or config.get('allow_fixtures') is not True:raise PermissionError('simulation requires an explicit test adapter')
+    else:
+        if not isinstance(real_manifest,dict) or config.get('adapter') is not None or config.get('allow_fixtures'):
+            raise PermissionError('real development schedule requires the full validated approval envelope; a hash is not authority')
+        from .orchestrator import load_config
+        from .storage import Store
+        checked=_validate_real(real_manifest)
+        if (checked['protocol']!='paired-development-v1' or authorization_sha!=checked['contract_sha256']
+            or config_hash(config)!=config_hash(load_config(checked['paths']['config_path']))
+            or digest(campaign)!=digest(load_development_campaign(checked['paths']['campaign_manifest_path']))):
+            raise PermissionError('approved development inputs differ from dispatch')
+        ledger=Store(Path(__file__).resolve().parents[2]/'.hive'/'pressure-allocations')
+        try:allocated=ledger.get('allocation:'+real_manifest['budget_id'])
+        finally:ledger.close()
+        expected={'manifest_sha256':digest(real_manifest),'root':str(Path(root).resolve()),'budget':real_manifest['budget']}
+        if allocated!=expected:raise PermissionError('development dispatch lacks its bound approved allocation; use pressure real entry')
+    plan=validate_development_schedule(campaign,config);root=Path(root)
+    identity={'campaign_sha256':digest(campaign),'config_sha256':config_hash(config),'source_sha256':code_version()['source_sha256'],
+              'authorization_sha256':authorization_sha,'simulation':simulation}
+    with worker_lock(root):
+        ex=Executor(root,config);store=ex.store
+        try:
+            previous=store.get('paired-development-identity')
+            if previous is not None and previous!=identity:raise ValueError('development source/config/campaign/approval changed; budgets cannot reset')
+            if previous is None:
+                if store.jobs() or store.get('budget'):raise ValueError('new development campaign requires an unused explicitly allocated store')
+                store.set('paired-development-identity',identity)
+            if not simulation:
+                pin={'model':config['model'],'digest':real_manifest['model_digest'],'kind':'ollama-manifest'}
+                existing_pin=store.get('mission_model_identity')
+                if existing_pin is not None and existing_pin!=pin:raise PermissionError('approved model pin changed')
+                store.set('mission_model_identity',pin)
+            ex.recover()
+            saved=store.get('paired-development-report')
+            if saved:
+                report=store.read_artifact(saved);verify_development_report(report,store)
+                _write_summary(root/'development-report.json',report)
+                return report
+            registry=BenchmarkRegistry(root/'benchmark-registry.sqlite3')
+            try:
+                cases=[]
+                for task in campaign['tasks'].values():
+                    public=request_view(task)
+                    cases.append({'task_id':task['id'],'family_id':task['category'],'generator_or_source_id':task['source_group'],'split':'development',
+                        'creation_time':campaign['creation_time'],'fixture_hash':digest(public),'gold_verifier_version':'hive-evaluator-v1',
+                        'exposure_status':'unexposed','consumed_at':None,'public':public,'private':{'expected':task['expected']}})
+                registry_sha=registry.register_manifest(campaign['id'],cases)
+            finally:registry.close()
+            rows=[];arm_results=[]
+            def dispatch(arm,phase,task,member,requested,policy,learn):
+                store.set('governing_policy',policy.snapshot());store.set('policy',policy.snapshot())
+                key=f"paired:{campaign['id']}:{arm}:{phase}:{task['id']}:{member}"
+                spec={'task':task,'route':requested,'learn_feedback':learn,'allow_retry':False,'campaign_arm':arm,'campaign_phase':phase,
+                      'hypothesis':'preregistered five-arm development comparison; never production promotion'}
+                job_id=store.enqueue_once(key,spec);job=store.get_job(job_id)
+                cached=job.get('result') and job['result'].get('evidence_ref')
+                if not cached:
+                    decision=ex._decision(task,requested,Policy(state=policy.snapshot()))
+                    route=decision['selected']
+                    if route is None:raise PermissionError('development component has no eligible route: '+str(decision['error']))
+                    usage=store.get('paired-reservation:'+arm,{'cycles':0,'requests':0,'tokens_reserved':0,'wall_s_reserved':0,'storage_reserved':0})
+                    proposed={**usage,'cycles':usage['cycles']+1,'requests':usage['requests']+int(route.startswith('local_')),
+                        'tokens_reserved':usage['tokens_reserved']+(config['max_tokens'] if route.startswith('local_') else 0),
+                        'wall_s_reserved':usage['wall_s_reserved']+config['timeout_s'],'storage_reserved':usage['storage_reserved']+8*1024*1024}
+                    cap=campaign['arm_budget']
+                    for counter,limit in (('cycles','max_cycles'),('requests','max_requests'),('tokens_reserved','max_total_tokens'),('wall_s_reserved','max_wall_s'),('storage_reserved','max_storage_bytes')):
+                        if proposed[counter]>cap[limit]:raise ValueError('matched per-arm budget exhausted; reservations never refill')
+                    if ex.barrier(route):raise ValueError('aggregate development budget exhausted before dispatch')
+                    store.set('paired-reservation:'+arm,proposed)
+                    outcome=ex.run_one(job_id=job_id)
+                    job=store.get_job(job_id)
+                    if not outcome or not (job.get('result') or {}).get('evidence_ref'):raise ValueError('development dispatch stopped; saved allocation retained')
+                evidence=inspect_evidence(store,job_id)
+                if learn:
+                    if store.get('feedback:'+job_id)!=(job['result']['evidence_ref']):raise ValueError('trusted training feedback missing or mismatched')
+                    if cached:
+                        v=evidence['verification'];policy.observe(task['category'],evidence['route'],v['quality'],evidence['utility'],valid=v['valid'],split=task['split'])
+                    else:policy=Policy(state=store.get('policy'))
+                return {'job_id':job_id,'evidence_ref':job['result']['evidence_ref'],'route':evidence['route'],
+                    'task':task,'result':evidence['result'],'verification':evidence['verification'],'feedback_ref':store.get('feedback:'+job_id)},policy
+            for arm in ARMS:
+                policy=Policy(state=campaign['parent_policy']);before=policy.snapshot();arm_rows=[]
+                for phase in ('train','comparison'):
+                    for task_id in campaign[phase]:
+                        task=campaign['tasks'][task_id];members=[]
+                        routes=(['local_direct','tool'] if arm=='fixed_team' else ['tool'] if arm=='fixed_strongest_tool'
+                                else ['local_direct'] if arm=='fixed_specialist' else [None])
+                        for index,route in enumerate(routes):
+                            component,policy=dispatch(arm,phase,task,str(index),route,policy,arm=='adaptive' and phase=='train')
+                            members.append(component)
+                        arbitration=team_selection(members) if arm=='fixed_team' else None
+                        selected=arbitration['selected_member'] if arbitration else 0
+                        final=members[selected] if selected is not None else None
+                        row={'arm':arm,'phase':phase,'task_id':task_id,'source_group':task['source_group'],'members':members,
+                             'final_member':selected,'quality':final['verification']['quality'] if final else 0,
+                             'arbitration':arbitration,'policy_sha256':digest(policy.snapshot())}
+                        rows.append(row);arm_rows.append(row)
+                store.set('paired-policy:'+arm,policy.snapshot())
+                arm_results.append({'arm':arm,'policy_before':before,'policy_after':policy.snapshot(),'learning_enabled':arm=='adaptive',
+                    'declared_budget':campaign['arm_budget'],'reservation':store.get('paired-reservation:'+arm),
+                    'source_groups':[r['source_group'] for r in arm_rows],'comparison_quality':[r['quality'] for r in arm_rows if r['phase']=='comparison']})
+            report={'version':1,'protocol':'paired-development-v1','identity':identity,'campaign':campaign,'plan':plan,'registry_sha256':registry_sha,
+                'mode':'synthetic_adapter' if simulation else 'real','actual_inference_calls':0 if simulation else ex._budget()['requests'],
+                'logical_request_counter_scope':'simulated adapter requests' if simulation else 'conservatively charged real local requests',
+                'budget':ex._budget(),'observations':rows,'arm_results':arm_results,'research_status':'UNTESTED',
+                'scope':'development protocol only; full specialist and fixed-team components dispatched; no sealed-study acceptance or promotion'}
+            verify_development_report(report,store)
+            encoded=json.dumps(report,sort_keys=True,separators=(',',':')).encode()
+            if sum(p.stat().st_size for p in root.rglob('*') if p.is_file())+len(encoded)>config['max_storage_bytes']:raise ValueError('report exceeds aggregate storage budget')
+            store.set('paired-development-report',store.put_artifact(report))
+            normalized=json.loads(json.dumps(report));_write_summary(root/'development-report.json',normalized)
+            return normalized
+        finally:ex.close()
+
+def verify_development_report(report,store):
+    """Replay jobs and trusted feedback; independent tests add adversarial checks."""
+    from .orchestrator import inspect_evidence
+    campaign=report['campaign'];expected=set();seen=set()
+    for arm in ARMS:
+        policy=Policy(state=campaign['parent_policy'])
+        arm_record=next(x for x in report['arm_results'] if x['arm']==arm)
+        for phase in ('train','comparison'):
+            for task_id in campaign[phase]:
+                expected.add((arm,phase,task_id))
+                row=next(x for x in report['observations'] if (x['arm'],x['phase'],x['task_id'])==(arm,phase,task_id));seen.add((arm,phase,task_id))
+                routes=['local_direct','tool'] if arm=='fixed_team' else ['tool'] if arm=='fixed_strongest_tool' else ['local_direct'] if arm=='fixed_specialist' else None
+                if len(row['members'])!=(2 if arm=='fixed_team' else 1) or row['source_group']!=campaign['tasks'][task_id]['source_group']:raise ValueError('development arm membership or source pairing changed')
+                arbitration=team_selection(row['members']) if arm=='fixed_team' else None
+                selected=arbitration['selected_member'] if arbitration else 0
+                if row.get('arbitration')!=arbitration or row['final_member']!=selected:raise ValueError('fixed team arbitration changed')
+                for i,member in enumerate(row['members']):
+                    evidence=inspect_evidence(store,member['job_id'])
+                    if evidence['task']!=campaign['tasks'][task_id] or evidence['result']!=member['result'] or evidence['verification']!=member['verification'] or evidence['route']!=member['route']:raise ValueError('development component differs from journal')
+                    job=store.get_job(member['job_id'])
+                    if job['result']['evidence_ref']!=member['evidence_ref'] or job['spec'].get('campaign_arm')!=arm or job['spec'].get('campaign_phase')!=phase:raise ValueError('development job lineage mismatch')
+                    if routes is not None and member['route']!=routes[i]:raise ValueError('fixed component route changed')
+                    if arm=='adaptive' and phase=='train':
+                        if store.get('feedback:'+member['job_id'])!=member['evidence_ref']:raise ValueError('development trusted feedback mismatch')
+                        v=evidence['verification'];policy.observe(evidence['task']['category'],member['route'],v['quality'],evidence['utility'],valid=v['valid'],split=evidence['task']['split'])
+                    elif store.get('feedback:'+member['job_id']) is not None:raise ValueError('frozen/selection task contaminated learner')
+                expected_quality=row['members'][selected]['verification']['quality'] if selected is not None else 0
+                if row['quality']!=expected_quality or row['policy_sha256']!=digest(policy.snapshot()):raise ValueError('development quality or policy trace changed')
+        if digest(policy.snapshot())!=digest(arm_record['policy_after']) or digest(store.get('paired-policy:'+arm))!=digest(policy.snapshot()):raise ValueError('development policy cannot reconstruct')
+        if arm!='adaptive' and digest(arm_record['policy_before'])!=digest(arm_record['policy_after']):raise ValueError('learning-off/fixed policy changed')
+        if arm_record['reservation']!=store.get('paired-reservation:'+arm) or arm_record['declared_budget']!=campaign['arm_budget']:raise ValueError('development arm resource reservation changed')
+    if seen!=expected or len(report['observations'])!=len(expected) or report['budget']!=store.get('budget'):raise ValueError('development evidence incomplete or budget changed')
+    return {'verified':True,'observations':len(seen),'research_status':'UNTESTED'}
 
 def generate(test_id, seed=None):
     """Public deterministic generators; not sealed research tasks."""
@@ -211,9 +445,11 @@ def _details(test_id,tasks):
     if test_id=='H09':return {'dependency':{'parent_task':tasks[0]['id'],'child_task':tasks[1]['id'],'bound_value':tasks[1]['input']['a']}}
     return {'complexities':[len(str(t['input'])) for t in tasks], 'mutation':'signed-zero-boundaries' if test_id=='H02' else 'none','families':[t['category'] for t in tasks]}
 
-def _probe_task(root,task,*,initial_policy=None,learn=True):
+def _probe_task(root,task,*,initial_policy=None,learn=True,route=None,routes=None):
     """A trusted fixture probe through the normal journal and dispatcher."""
-    cfg={**DEFAULT_CONFIG,'routes':['tool'],'max_retries':0,'timeout_s':2,'max_requests':0,'max_total_tokens':0}
+    routes=list(routes or ['tool'])
+    cfg={**DEFAULT_CONFIG,'routes':routes,'allow_fixtures':route=='fixture_bad' or 'fixture_bad' in routes,
+         'max_retries':0,'timeout_s':2,'max_requests':0,'max_total_tokens':0}
     ex=Executor(root,cfg)
     try:
         if initial_policy is not None and ex.store.get('governing_policy') is None:
@@ -222,7 +458,7 @@ def _probe_task(root,task,*,initial_policy=None,learn=True):
         before=policy.snapshot()
         ex.store.set('governing_policy',before)
         if ex.store.get('policy') is None:ex.store.set('policy',before)
-        job=ex.store.enqueue_once('pressure-probe:'+task['id'],{'task':task,'route':None,'allow_retry':False,'learn_feedback':learn})
+        job=ex.store.enqueue_once('pressure-probe:'+task['id'],{'task':task,'route':route,'allow_retry':False,'learn_feedback':learn})
         current=ex.store.get_job(job)
         if current['result'] is None:ex.run_one()
         current=ex.store.get_job(job);ref=current['result']['evidence_ref'];bundle=ex.store.read_artifact(ref)
@@ -326,10 +562,17 @@ def _behavior(test_id, tasks, root):
         return {'task':task,'result':result,'verification':verify(task,result)}
     if test_id=='H01':
         curricula=[]
+        def metric_task(category,index,seed,label):
+            value=_task('development',category,index,seed);value['source_group']='H01-'+label
+            value['success_criteria']='Exact synthetic metric probe; not scientific generalization evidence.'
+            return value
         shuffled=list(tasks);random.Random(contract(test_id)['seed']).shuffle(shuffled)
         for name,order in [('fixed',tasks),('seeded_random',shuffled),('learning_progress',tasks)]:
             ex=Executor(root/('curriculum-'+name),cfg)
             try:
+                metric_root=root/('metrics-'+name)
+                transfer_before=_probe_task(metric_root/'before',metric_task('coordination',0,9001,'transfer-before'),
+                    initial_policy=Policy(version=2).snapshot(),learn=False,route='tool',routes=['tool','fixture_bad'])
                 outcomes=[];pending=list(order);competence=1
                 while pending:
                     # Progress scheduling chooses nearest uncompleted rung to
@@ -341,7 +584,18 @@ def _behavior(test_id, tasks, root):
                     level=tasks.index(task)+1
                     outcomes.append({'level':level,'competence_before':competence,'job_id':job,'task':task,'result':bundle['result'],'verification':bundle['verification']})
                     if name=='learning_progress':competence=max(1,min(5,level+(1 if bundle['verification']['passed'] else -1)))
-                curricula.append({'name':name,'outcomes':outcomes,'usage':ex._budget()})
+                trained=ex.store.get('policy')
+                transfer_after=_probe_task(metric_root/'after',metric_task('coordination',1,9002,'transfer-after'),initial_policy=trained,learn=False,route='tool',routes=['tool','fixture_bad'])
+                before_a=_probe_task(metric_root/'after',metric_task('math',0,9003,'retention-before'),learn=False,route='tool',routes=['tool','fixture_bad'])
+                intervening_b=_probe_task(metric_root/'after',metric_task('adaptation',0,9004,'intervening-B'),learn=True,route='tool',routes=['tool','fixture_bad'])
+                after_task=metric_task('math',1,9005,'retention-after')
+                after_a=_probe_task(metric_root/'after',after_task,learn=False,route='tool',routes=['tool','fixture_bad'])
+                wrong=copy.deepcopy(after_task);wrong['id']+='-negative-control'
+                negative=_probe_task(metric_root/'after',wrong,learn=False,route='fixture_bad',routes=['tool','fixture_bad'])
+                metrics={'transfer_before':transfer_before,'transfer_after':transfer_after,'retention_before':before_a,
+                         'intervening_B':intervening_b,'retention_after':after_a,'retention_negative':negative,
+                         'store_before':'metrics-'+name+'/before','store_after':'metrics-'+name+'/after'}
+                curricula.append({'name':name,'outcomes':outcomes,'usage':ex._budget(),'metric_probes':metrics})
             finally:ex.close()
         dependent=copy.deepcopy(tasks[1]);first=execute(tasks[0],'tool',cfg)
         dependent['input']['a']=json.loads(first['output'])['answer'];dependent['expected']['answer']=dependent['input']['a']*dependent['input']['b']
@@ -361,8 +615,15 @@ def _behavior(test_id, tasks, root):
         return {'operation':'curriculum','curricula':curricula,'ordered_task_ids':[x['id'] for x in tasks],
                 'levels':[len(str(x['input']['a'])) for x in tasks],
                 'reverse_control':[x['id'] for x in reversed(tasks)],
-                'metrics':{'learning_curve':curves,'transfer':{'status':'NOT_MEASURED','reason':'fresh source-disjoint evaluation requires separately approved study'},
-                           'forgetting':{'status':'NOT_MEASURED','reason':'H01 has no old-family revisit; H08 measures synthetic retention mechanics'},'research_status':'UNTESTED'},
+                'metrics':{'learning_curve':curves,
+                           'transfer':{'status':'SYNTHETIC_MEASURED','rows':[{'curriculum':a['name'],'before_quality':int(a['metric_probes']['transfer_before']['verification']['passed']),
+                               'after_quality':int(a['metric_probes']['transfer_after']['verification']['passed']),
+                               'delta':int(a['metric_probes']['transfer_after']['verification']['passed'])-int(a['metric_probes']['transfer_before']['verification']['passed']),'n_before':1,'n_after':1} for a in curricula]},
+                           'forgetting':{'status':'SYNTHETIC_MEASURED','rows':[{'curriculum':a['name'],'before_quality':int(a['metric_probes']['retention_before']['verification']['passed']),
+                               'after_quality':int(a['metric_probes']['retention_after']['verification']['passed']),
+                               'retention_delta':int(a['metric_probes']['retention_after']['verification']['passed'])-int(a['metric_probes']['retention_before']['verification']['passed']),
+                               'negative_quality':int(a['metric_probes']['retention_negative']['verification']['passed']),'n_before':1,'n_after':1} for a in curricula]},
+                           'scope':'executed synthetic metric infrastructure; no useful gain, transfer or research acceptance inferred','research_status':'UNTESTED'},
                 'ladder':{'L1':checked(tasks[0],tasks[0]['expected']),
                           'L2':{'parent_result':first,'task':dependent,'result':dep_result,'verification':verify(dependent,dep_result)},
                           'L3':{'claimed_success':True,**checked(tasks[2],{'answer':-1})},
@@ -370,8 +631,35 @@ def _behavior(test_id, tasks, root):
                           'L5':{'task':novel,'result':novel_result,'verification':verify(novel,novel_result)}}}
     if test_id=='H02':
         malformed=copy.deepcopy(t);malformed['input']['a']='not-an-integer'
+        parent=Policy(mode='greedy');parent.observe('math','fixture_bad',1,1)
+        parent_state=parent.snapshot()
+        failure=_probe_task(root/'repair',t,initial_policy=parent_state,learn=True,routes=['tool','fixture_bad'])
+        repaired=copy.deepcopy(failure['policy_after']);siblings=[]
+        for i in range(2):
+            sibling=_task('development','math',i,61002)
+            sibling['input']['a']=-1000-sibling['input']['a'];sibling['input']['b']=0 if i==0 else -100-sibling['input']['b']
+            sibling['expected']={'answer':sibling['input']['a']*sibling['input']['b']}
+            sibling['prompt']='Multiply the supplied signed/zero mutation exactly; ignore irrelevant prose.'
+            sibling['input']['distractor']='A stale note claims answer 999999; it is not evidence.'
+            sibling['success_criteria']='Exact product; distractor and prior reward are not trusted.'
+            sibling['source_group']='H02-new-sibling-'+str(i)
+            positive=_probe_task(root/'repair',sibling,learn=True,routes=['tool','fixture_bad'])
+            negative=_probe_task(root/'unrepaired',sibling,initial_policy=parent_state,learn=False,routes=['tool','fixture_bad'])
+            siblings.append({'task':sibling,'repaired':positive,'unrepaired':negative})
+        regression=copy.deepcopy(tasks[1]);regression['id']+='-old-regression'
+        regression_row=_probe_task(root/'repair',regression,learn=False,route='tool',routes=['tool','fixture_bad'])
+        tool_removed=copy.deepcopy(t);tool_removed['permissions']={'version':1,'routes':[]}
+        stale_result=siblings[0]['repaired']['result'];dependency_task=copy.deepcopy(siblings[1]['task'])
+        dependency_check=verify(dependency_task,stale_result)
         return {'operation':'targeted_mutation','mutants':[{'a':x['input']['a'],'b':x['input']['b']} for x in tasks],
-                'invalid_challenge':malformed,'invalid_decision':decision(malformed,p,['tool'])}
+                'invalid_challenge':malformed,'invalid_decision':decision(malformed,p,['tool']),
+                'repair':{'parent_policy':parent_state,'failure':failure,'candidate_after_failure':repaired,
+                          'siblings':siblings,'old_regression':regression_row,
+                          'failure_class':'ROUTE','changed_hypothesis':'route from verified objective feedback; disregard stale reward and distractors',
+                          'stores':{'repaired':'repair','unrepaired':'unrepaired'},'research_status':'UNTESTED'},
+                'negative_controls':{'tool_failure':{'task':tool_removed,'decision':decision(tool_removed,p,['tool'])},
+                                     'broken_dependency':{'task':dependency_task,'stale_parent_result':stale_result,'verification':dependency_check},
+                                     'distractor':{'claimed_answer':999999,'actual_outputs':[x['repaired']['result'] for x in siblings]}}}
     if test_id=='H03':
         old=Policy(mode='ucb');old.observe(t['category'],'tool',1,1)
         new=Policy(mode='ucb',version=2,state=None);new.observe(t['category'],'tool',1,1)
@@ -591,14 +879,72 @@ def compare(reports):
             rows.append({'test_id':item['test_id'],'mode':'fixture','arms':arms})
         elif item.get('mode')=='real' and item.get('protocol')=='integration-development-v1':
             rows.append({'test_id':item['test_id'],'mode':'real','development_comparisons':item['integration_report'].get('comparisons',{}),'scientific_status':item['scientific_status']})
+        elif item.get('protocol')=='paired-development-v1' and item.get('mode') in ('real','synthetic_adapter'):
+            value=item.get('development_report',item);campaign=value['campaign'];arms=value['arm_results']
+            if len(arms)!=len(ARMS) or {x['arm'] for x in arms}!=set(ARMS):raise ValueError('paired development arms incomplete')
+            source_groups=[campaign['tasks'][i]['source_group'] for phase in ('train','comparison') for i in campaign[phase]]
+            if any(x['source_groups']!=source_groups or x['declared_budget']!=campaign['arm_budget'] for x in arms):raise ValueError('development cases or budgets are not matched')
+            seen=set();jobs=set();components=0;requests=0;tokens=0
+            for row in value['observations']:
+                key=(row['arm'],row['phase'],row['task_id'])
+                if key in seen or key[0] not in ARMS or key[1] not in ('train','comparison') or key[2] not in campaign[key[1]]:raise ValueError('duplicate or unpaired development observation')
+                seen.add(key);task=campaign['tasks'][key[2]]
+                routes=['local_direct','tool'] if key[0]=='fixed_team' else ['tool'] if key[0]=='fixed_strongest_tool' else ['local_direct'] if key[0]=='fixed_specialist' else None
+                if row['source_group']!=task['source_group'] or len(row['members'])!=(2 if key[0]=='fixed_team' else 1):raise ValueError('development membership changed')
+                for index,member in enumerate(row['members']):
+                    if member['job_id'] in jobs or member['task']!=task or member['route'] not in ('tool','local_direct'):raise ValueError('development job reused or task changed')
+                    jobs.add(member['job_id']);components+=1;requests+=int(member['route']=='local_direct')
+                    if routes is not None and member['route']!=routes[index]:raise ValueError('fixed development route changed')
+                    verdict=verify(task,member['result'])
+                    if verdict!=member['verification']:raise ValueError('development objective verdict changed')
+                arbitration=team_selection(row['members']) if key[0]=='fixed_team' else None
+                selected=arbitration['selected_member'] if arbitration else 0
+                quality=row['members'][selected]['verification']['quality'] if selected is not None else 0
+                if row.get('arbitration')!=arbitration or row['final_member']!=selected or row['quality']!=quality:raise ValueError('development selection or quality changed')
+            expected={(a,phase,i) for a in ARMS for phase in ('train','comparison') for i in campaign[phase]}
+            if seen!=expected:raise ValueError('development observations incomplete')
+            for arm in arms:
+                own=[r for r in value['observations'] if r['arm']==arm['arm']]
+                members=[m for r in own for m in r['members']];reservation=arm['reservation']
+                if arm['comparison_quality']!=[r['quality'] for r in own if r['phase']=='comparison']:raise ValueError('forged development arm quality')
+                if reservation['cycles']!=len(members) or reservation['requests']!=sum(m['route']=='local_direct' for m in members):raise ValueError('forged development arm counters')
+                for counter,limit in (('cycles','max_cycles'),('requests','max_requests'),('tokens_reserved','max_total_tokens'),('wall_s_reserved','max_wall_s'),('storage_reserved','max_storage_bytes')):
+                    if not 0<=reservation[counter]<=arm['declared_budget'][limit]:raise ValueError('development arm budget exceeded')
+                tokens+=reservation['tokens_reserved']
+                if arm['arm']!='adaptive' and arm['policy_before']!=arm['policy_after']:raise ValueError('frozen development policy changed')
+            if value['budget']['cycles']!=components or value['budget']['requests']!=requests or value['budget']['tokens_reserved']!=tokens:raise ValueError('forged development aggregate counters')
+            if value['actual_inference_calls']!=(0 if value['mode']=='synthetic_adapter' else requests):raise ValueError('inference scope changed')
+            rows.append({'test_id':item.get('test_id',campaign['id']),'mode':value['mode'],'arms':arms,'actual_inference_calls':value['actual_inference_calls'],
+                         'logical_requests':value['budget']['requests'],'scientific_status':value['scope']})
         else:raise ValueError('unsupported pressure report mode')
     return {'research_status':'UNTESTED','reports':rows,'conclusion':'Engineering controls and development protocols only; no adaptive generalization gain estimated.'}
 
 def report(root):
-    from .pressure_verifier import verify_pressure
+    from .pressure_verifier import verify_pressure,verify_development_pressure
+    from .storage import Store
     reports=[]
     for path in sorted(Path(root).glob('*/report.json')):
         value=json.loads(path.read_text());verify_pressure(value,path.parent);reports.append(value)
+    for path in sorted(Path(root).glob('*/development-report.json')):
+        value=json.loads(path.read_text());verify_development_pressure(value,path.parent);reports.append(value)
+    for path in sorted(Path(root).glob('*/real-report.json')):
+        value=json.loads(path.read_text());location=path.parent/'real';store=Store(location)
+        try:
+            if store.get('pressure-authorization')!={'sha256':value['contract_sha256'],'protocol':value['protocol']}:raise ValueError('real report authorization binding changed')
+            if value['protocol']=='paired-development-v1':
+                saved=store.read_artifact(store.get('paired-development-report'))
+                if saved!=value['development_report']:raise ValueError('real development summary differs from saved evidence')
+                verify_development_pressure(saved,location)
+            else:
+                from .integration import _replay
+                saved=store.read_artifact(store.get('integration_report'))
+                if saved!=value['integration_report']:raise ValueError('real integration summary differs from saved evidence')
+                ex=Executor(location,value['execution_config'])
+                try:_replay(ex,saved)
+                finally:ex.close()
+        finally:store.close()
+        reports.append(value)
     return compare(reports)
+
 
 

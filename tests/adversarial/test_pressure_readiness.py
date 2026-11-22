@@ -113,3 +113,55 @@ def test_behavior_evidence_is_bound_to_artifacts(tmp_path, test_id):
     elif test_id == 'H03': forged['details']['configurations'][0]['verification']['passed'] = False
     else: forged['details']['code_missions'][0]['mission_report']['patches'].clear()
     with pytest.raises(ValueError): verify_pressure(forged, tmp_path / test_id)
+
+@pytest.mark.parametrize('test_id', ['H01','H02'])
+def test_curriculum_and_challenger_controls_reject_forgery(tmp_path,test_id):
+    report=run(test_id,root=tmp_path)
+    assert verify_pressure(report,tmp_path/test_id)['integrity']=='PASS'
+    forged=copy.deepcopy(report)
+    if test_id=='H01': forged['details']['metrics']['transfer']['rows'][0]['delta']+=1
+    else: forged['details']['repair']['siblings'][0]['unrepaired']['verification']['passed']=True
+    with pytest.raises(ValueError): verify_pressure(forged,tmp_path/test_id)
+
+
+def test_independent_real_arm_simulation_rejects_forged_lineage_and_budget(tmp_path,monkeypatch):
+    import importlib.util
+    from pathlib import Path
+    from hive import model_registry
+    from hive.pressure import run_development_schedule
+    from hive.pressure_verifier import verify_development_pressure
+    spec=importlib.util.spec_from_file_location('paired_fixture_source',Path(__file__).parents[1]/'unit'/'test_pressure_contracts.py')
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    monkeypatch.setattr(model_registry,'discover',lambda *a,**k:pytest.fail('real endpoint called'))
+    campaign,config,adapter=module.paired_fixture(tmp_path);root=tmp_path/'paired'
+    report=run_development_schedule(root,campaign,config,simulation=True)
+    assert verify_development_pressure(report,root)['integrity']=='PASS'
+    assert report['actual_inference_calls']==0 and adapter.calls==4
+    for mutation in ('job','route','team_cost','feedback','arbitration'):
+        forged=copy.deepcopy(report)
+        if mutation=='job': forged['observations'][0]['members'][0]['job_id']='foreign'
+        elif mutation=='route': forged['observations'][0]['members'][0]['route']='local_direct'
+        elif mutation=='team_cost': next(a for a in forged['arm_results'] if a['arm']=='fixed_team')['reservation']['cycles']=0
+        elif mutation=='feedback': next(r for r in forged['observations'] if r['arm']=='learning_disabled')['members'][0]['feedback_ref']='forged'
+        else: next(r for r in forged['observations'] if r['arm']=='fixed_team')['arbitration']['selected_member']=1
+        with pytest.raises((ValueError,KeyError)): verify_development_pressure(forged,root)
+
+
+def test_fixed_team_disagreement_falls_back_to_verified_tool(tmp_path,monkeypatch):
+    import importlib.util,json
+    from pathlib import Path
+    from hive import model_registry
+    from hive.pressure import run_development_schedule
+    from hive.pressure_verifier import verify_development_pressure
+    spec=importlib.util.spec_from_file_location('paired_fixture_disagreement',Path(__file__).parents[1]/'unit'/'test_pressure_contracts.py')
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    class WrongSpecialist(module.SyntheticSpecialist):
+        def generate(self,model,prompt,**kwargs):
+            self.calls+=1
+            return json.dumps({'answer':-1}),model,'synthetic-specialist-digest-v1',1
+    monkeypatch.setattr(model_registry,'discover',lambda *a,**k:pytest.fail('real endpoint called'))
+    campaign,config,_=module.paired_fixture(tmp_path);config['adapter']=WrongSpecialist();root=tmp_path/'paired'
+    report=run_development_schedule(root,campaign,config,simulation=True)
+    assert verify_development_pressure(report,root)['integrity']=='PASS'
+    teams=[row for row in report['observations'] if row['arm']=='fixed_team']
+    assert all(row['final_member']==1 and row['arbitration']['agreement'] is False and row['quality']==1 for row in teams)

@@ -78,9 +78,13 @@ def prepare(base):
     write(base / 'video.json', {'allowed_root': str(media), 'media': 'synthetic.mp4', 'subtitles': 'source.srt'})
     write(base / 'video-mission.json', {'schema_version': 1, 'id': 'video-demo', 'stages': [
         {'id': 'caption-and-clip', 'family': 'video', 'manifest': str(base / 'video.json'), 'depends_on': [], 'max_retries': 0}]})
+    write(base / 'combined-mission.json', {'schema_version': 1, 'id': 'combined-demo', 'stages': [
+        {'id': 'repair', 'family': 'code', 'manifest': str(base / 'code.json'), 'depends_on': [], 'max_retries': 0},
+        {'id': 'caption-and-clip', 'family': 'video', 'manifest': str(base / 'video.json'), 'depends_on': ['repair'], 'max_retries': 0}]})
     write(base / 'tool-config.json', {'routes': ['tool'], 'max_retries': 0, 'max_cycles': 16,
                                     'max_wall_s': 90, 'max_requests': 1, 'max_total_tokens': 128})
     inputs = {'code': str(base / 'code-mission.json'), 'video': str(base / 'video-mission.json'),
+              'combined': str(base / 'combined-mission.json'),
               'config': str(base / 'tool-config.json'), 'original_source_sha256': sha((source / 'app.py').read_bytes()),
               'source_file': str(source / 'app.py'), 'scope': 'synthetic engineering fixtures; no Level A/B evidence'}
     write(index, inputs)
@@ -114,7 +118,7 @@ def main():
         value = json.loads(result.stdout); record['result'] = value
         return value
     outputs = {}
-    for family in ('video', 'code'):
+    for family in ('video', 'code', 'combined'):
         store = base / (family + '-store')
         command = ('mission', 'run', '--manifest', inputs[family], '--config', inputs['config'])
         first = invoke(store, *command)

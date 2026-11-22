@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 from .adapters.isolation import DockerIsolation, FixtureIsolation, SandboxUnavailable, StopRequested
 from .code_verifier import (MissionValidationError, _git, extract_clean_snapshot,
                             validate_manifest, verify_code_task_output)
-from .orchestrator import DEFAULT_CONFIG, Executor, code_version, config_hash, worker_lock
+from .orchestrator import DEFAULT_CONFIG, Executor, code_version, config_hash, inspect_evidence, worker_lock
 from .storage import Store
 from .verifier import verify
 
@@ -158,11 +158,82 @@ def _write_named_outputs(root: Path, manifest: dict, validated: dict, state: dic
     return reports
 
 
+def _named_output_hashes(outputs: dict) -> dict:
+    hashes = {}
+    for key, value in outputs.items():
+        if isinstance(value, dict):
+            hashes[key] = {name: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                           for name, path in value.items()}
+        else:
+            hashes[key] = hashlib.sha256(Path(value).read_bytes()).hexdigest()
+    return hashes
+
+
+def _validate_named_outputs(root: Path, manifest: dict, state: dict) -> dict:
+    outputs = state.get("named_outputs")
+    hashes = state.get("named_output_hashes")
+    if not outputs:
+        return {}
+    if not isinstance(outputs, dict) or not isinstance(hashes, dict):
+        raise MissionValidationError("saved code mission output receipt is malformed")
+    root = root.resolve(strict=True)
+    base = root / "output" / "code" / manifest["id"]
+    patch_ids = set(state.get("patches", {}))
+    expected_names = {patch_id: {name for name in ("patch.diff", "test-report.json", "verdict.json")}
+                      for patch_id in patch_ids}
+    expected_names["trace.jsonl"] = None
+    if set(outputs) != set(expected_names) or set(hashes) != set(expected_names):
+        raise MissionValidationError("saved code mission output list does not match its patches")
+    validated_hashes = {}
+    for key, names in expected_names.items():
+        files = outputs[key] if names is not None else {"trace.jsonl": outputs[key]}
+        file_hashes = hashes[key] if names is not None else {"trace.jsonl": hashes[key]}
+        if (not isinstance(files, dict) or set(files) != names if names is not None else
+                not isinstance(files, dict) or set(files) != {"trace.jsonl"}):
+            raise MissionValidationError("saved code mission output names are invalid")
+        if not isinstance(file_hashes, dict) or set(file_hashes) != set(files):
+            raise MissionValidationError("saved code mission output hashes are incomplete")
+        checked = {}
+        for name, raw_path in files.items():
+            expected_path = base / key / name if names is not None else base / "trace.jsonl"
+            candidate = Path(raw_path)
+            _reject_store_reparse(candidate)
+            if (not candidate.is_absolute() or os.path.normcase(str(candidate.absolute())) !=
+                    os.path.normcase(str(expected_path.absolute())) or not candidate.is_file()):
+                raise MissionValidationError("saved code mission output path escaped its private store location")
+            try:
+                mode = candidate.lstat().st_mode
+            except OSError as exc:
+                raise MissionValidationError("saved code mission output file is unavailable") from exc
+            if not stat.S_ISREG(mode):
+                raise MissionValidationError("saved code mission output is not a regular file")
+            digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+            if file_hashes[name] != digest:
+                raise MissionValidationError("saved code mission output hash does not reproduce")
+            checked[name] = digest
+        validated_hashes[key] = checked if names is not None else checked["trace.jsonl"]
+    return validated_hashes
+
+
 def _replay_mission(store: Store, state: dict, manifest: dict) -> dict:
     validated = validate_manifest(manifest)
+    _validate_named_outputs(store.root, manifest, state)
     results = {}
     for patch_id, record in state.get("patches", {}).items():
+        patch = next((p for p in validated["patches"] if p["id"] == patch_id), None)
+        if patch is None:
+            raise MissionValidationError("saved code mission references an unknown patch")
+        operation_key = config_hash({"identity": state["identity"], "patch_id": patch["id"],
+                                     "patch_sha256": patch["sha256"]})
+        if record.get("operation_key") != operation_key:
+            raise MissionValidationError("saved code mission operation key does not match its pinned patch")
+        expected_task = _code_task(manifest, patch, operation_key)
         job = store.get_job(record["job_id"])
+        spec = job.get("spec") or {}
+        if (spec.get("task") != expected_task or spec.get("route") != "tool"
+                or spec.get("mission_id") != manifest["id"]
+                or spec.get("operation_key") != operation_key):
+            raise MissionValidationError("saved code mission job does not match its pinned task/operation")
         if job["state"] not in {"BLOCKED", "REJECTED"}:
             results[patch_id] = {"state": job["state"], "job_id": job["id"]}
             continue
@@ -171,11 +242,13 @@ def _replay_mission(store: Store, state: dict, manifest: dict) -> dict:
         if not ref:
             results[patch_id] = {"state": "BLOCKED_SANDBOX", "job_id": job["id"]}
             continue
-        bundle = store.read_artifact(ref)
+        bundle = inspect_evidence(store, job["id"])
+        if (bundle.get("job_id") != job["id"]
+                or bundle.get("task") != expected_task or bundle.get("route") != "tool"):
+            raise MissionValidationError("saved code mission evidence is not bound to its scheduled job")
         replay = verify(bundle["task"], bundle["result"])
         if replay != bundle.get("verification"):
             raise MissionValidationError("saved code mission evidence failed independent replay")
-        patch = next(p for p in validated["patches"] if p["id"] == patch_id)
         output = json.loads(bundle["result"].get("output") or "{}")
         synthetic = output.get("synthetic") is True
         results[patch_id] = {"state": "SYNTHETIC_ONLY" if synthetic and replay.get("passed") else
@@ -254,9 +327,7 @@ def run_code_mission(manifest_path, store_path, *, executor_config=None, isolati
                     outputs = _write_named_outputs(root, manifest, validated, state, executor.store,
                                                    config["max_storage_bytes"])
                     state["named_outputs"] = outputs
-                    state["named_output_hashes"] = {patch_id: {name: hashlib.sha256(Path(path).read_bytes()).hexdigest()
-                                                                    for name, path in files.items()}
-                                                    for patch_id, files in outputs.items() if isinstance(files, dict)}
+                    state["named_output_hashes"] = _named_output_hashes(outputs)
                     executor.store.set(mission_key, state)
                 return _replay_mission(executor.store, state, manifest)
             if not synthetic:
@@ -333,9 +404,7 @@ def run_code_mission(manifest_path, store_path, *, executor_config=None, isolati
             outputs = _write_named_outputs(root, manifest, validated, state, executor.store,
                                            config["max_storage_bytes"])
             state["named_outputs"] = outputs
-            state["named_output_hashes"] = {patch_id: {name: hashlib.sha256(Path(path).read_bytes()).hexdigest()
-                                                            for name, path in files.items()}
-                                            for patch_id, files in outputs.items() if isinstance(files, dict)}
+            state["named_output_hashes"] = _named_output_hashes(outputs)
             executor.store.set(mission_key, state)
             return _replay_mission(executor.store, executor.store.get(mission_key), manifest)
     finally:

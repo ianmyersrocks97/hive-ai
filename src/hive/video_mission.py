@@ -11,7 +11,7 @@ import stat
 import time
 from pathlib import Path
 
-from .orchestrator import Executor, config_hash, code_version, worker_lock
+from .orchestrator import Executor, config_hash, code_version, inspect_evidence, worker_lock
 from .learning_policy import Policy
 from .storage import Store
 
@@ -290,10 +290,20 @@ def _run_mission(store_root, mission_path, config_path=None) -> dict:
                 if not results or results[0]["id"] != job_id:
                     raise RuntimeError("Video task did not complete; mission remains resumable")
         cap_job, clip_job = executor.store.get_job(cap_id), executor.store.get_job(clip_id)
+        if (cap_job.get("spec", {}).get("task") != captions
+                or cap_job.get("spec", {}).get("route") != "tool"
+                or clip_job.get("spec", {}).get("task") != clips
+                or clip_job.get("spec", {}).get("route") != clip_route):
+            raise ValueError("Video mission jobs do not match the reconstructed source tasks and routes")
         if cap_job["state"] != "BLOCKED" or clip_job["state"] != "BLOCKED":
             raise RuntimeError("Video task failed verification; inspect HIVE store")
-        cap_bundle = executor.store.read_artifact(cap_job["result"]["evidence_ref"])
-        clip_bundle = executor.store.read_artifact(clip_job["result"]["evidence_ref"])
+        cap_bundle = inspect_evidence(executor.store, cap_id)
+        clip_bundle = inspect_evidence(executor.store, clip_id)
+        if (cap_bundle.get("job_id") != cap_id or cap_bundle.get("task") != captions
+                or cap_bundle.get("route") != "tool"
+                or clip_bundle.get("job_id") != clip_id or clip_bundle.get("task") != clips
+                or clip_bundle.get("route") != clip_route):
+            raise ValueError("Video evidence is not bound to its reconstructed job/task/route")
         from .verifier import verify
         if (verify(cap_bundle["task"], cap_bundle["result"]) != cap_bundle["verification"] or
             verify(clip_bundle["task"], clip_bundle["result"]) != clip_bundle["verification"] or

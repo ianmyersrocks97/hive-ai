@@ -248,3 +248,94 @@ DockerIsolation().execute(req)'''
         if child.poll() is None: child.kill(); child.wait(timeout=5)
         for name in selected:
             subprocess.run(['docker','rm','--force',name],capture_output=True,timeout=10)
+
+
+def test_code_replay_rejects_other_mission_job(tmp_path,pinned_repo):
+    import copy
+    from hive.code_mission import run_code_mission
+    from hive.code_verifier import MissionValidationError
+    from hive.storage import Store
+    pinned_repo['synthetic_fixture']={'synthetic':True,'id':'fixture','exit_code':0,'results':[{'id':'a','value':4},{'id':'b','value':10}]}
+    other=copy.deepcopy(pinned_repo);other['id']='other-mission';root=tmp_path/'store'
+    first=run_code_mission(pinned_repo,root,isolation=FixtureIsolation())
+    second=run_code_mission(other,root,isolation=FixtureIsolation())
+    store=Store(root)
+    try:
+        state=store.get('mission:'+pinned_repo['id']);state['patches']['p']['job_id']=second['patches']['p']['job_id']
+        store.set('mission:'+pinned_repo['id'],state)
+    finally: store.close()
+    assert first['patches']['p']['job_id'] != second['patches']['p']['job_id']
+    with pytest.raises((MissionValidationError, ValueError)):
+        run_code_mission(pinned_repo,root,isolation=FixtureIsolation())
+
+
+def test_code_replay_rejects_changed_job_spec(tmp_path,pinned_repo):
+    import json
+    from hive.code_mission import run_code_mission
+    from hive.code_verifier import MissionValidationError
+    from hive.storage import Store
+    pinned_repo['synthetic_fixture']={'synthetic':True,'id':'fixture','exit_code':0,'results':[{'id':'a','value':4},{'id':'b','value':10}]}
+    root=tmp_path/'store';report=run_code_mission(pinned_repo,root,isolation=FixtureIsolation());job_id=report['patches']['p']['job_id']
+    store=Store(root)
+    try:
+        job=store.get_job(job_id);spec=job['spec'];spec['task']['id']='different-task'
+        store.db.execute('UPDATE jobs SET spec=? WHERE id=?',(json.dumps(spec),job_id))
+    finally: store.close()
+    with pytest.raises((MissionValidationError,ValueError)):
+        run_code_mission(pinned_repo,root,isolation=FixtureIsolation())
+
+
+@pytest.mark.parametrize('mutation',['verdict','trace','escape'])
+def test_code_replay_rejects_corrupt_named_output(tmp_path,pinned_repo,mutation):
+    from hive.code_mission import run_code_mission
+    from hive.code_verifier import MissionValidationError
+    pinned_repo['synthetic_fixture']={'synthetic':True,'id':'fixture','exit_code':0,'results':[{'id':'a','value':4},{'id':'b','value':10}]}
+    root=tmp_path/'store'; result=run_code_mission(pinned_repo,root,isolation=FixtureIsolation())
+    from pathlib import Path
+    if mutation=='verdict': Path(result['named_outputs']['p']['verdict.json']).write_text('corrupt',encoding='utf-8')
+    elif mutation=='trace': Path(result['named_outputs']['trace.jsonl']).write_text('corrupt',encoding='utf-8')
+    else:
+        from hive.storage import Store
+        store=Store(root)
+        try:
+            state=store.get('mission:'+pinned_repo['id']);state['named_outputs']['p']['verdict.json']=str(tmp_path/'outside.json');store.set('mission:'+pinned_repo['id'],state)
+        finally: store.close()
+    with pytest.raises((MissionValidationError,ValueError,OSError)):
+        run_code_mission(pinned_repo,root,isolation=FixtureIsolation())
+
+
+def test_code_cycle_exhaustion_survives_restart_without_refill(tmp_path,pinned_repo):
+    import copy
+    from hive.code_mission import run_code_mission
+    from hive.orchestrator import DEFAULT_CONFIG
+    pinned_repo['synthetic_fixture']={'synthetic':True,'id':'fixture','exit_code':0,'results':[{'id':'a','value':4},{'id':'b','value':10}]}
+    second=copy.deepcopy(pinned_repo['patches'][0]);second['id']='second';pinned_repo['patches'].append(second)
+    root=tmp_path/'store';config=dict(DEFAULT_CONFIG,max_cycles=1,routes=['tool'])
+    first=run_code_mission(pinned_repo,root,executor_config=config,isolation=FixtureIsolation())
+    assert first['status']=='STOPPED' and first['budget']['cycles']==1
+    again=run_code_mission(pinned_repo,root,executor_config=config,isolation=FixtureIsolation())
+    assert again['status']=='STOPPED' and again['budget']==first['budget']
+    assert again['patches']['second']['state']=='QUEUED'
+    assert again['patches']['p']['verification']['passed']
+
+
+def test_code_repo_gitlink_mount_rejected(tmp_path,pinned_repo):
+    import hashlib
+    from hive.code_verifier import validate_manifest, MissionValidationError
+    repo=pinned_repo['repo']['path']; rev=pinned_repo['repo']['revision']
+    def git(*args): return subprocess.run(['git','-C',repo,*args],check=True,capture_output=True).stdout
+    git('update-index','--add','--cacheinfo','160000',rev,'submodule')
+    git('commit','-qm','add submodule entry')
+    commit=git('rev-parse','HEAD').decode().strip();pinned_repo['repo']['revision']=commit
+    pinned_repo['repo']['source_sha256']=hashlib.sha256(git('archive','--format=tar',commit)).hexdigest()
+    with pytest.raises(MissionValidationError,match='submodule'):
+        validate_manifest(pinned_repo)
+
+
+@pytest.mark.skipif(__import__('os').name!='nt',reason='Windows junction test')
+def test_code_repo_junction_ancestor_rejected(tmp_path,pinned_repo):
+    from hive.code_verifier import validate_manifest, MissionValidationError
+    link=tmp_path/'repo-link';created=subprocess.run(['cmd','/c','mklink','/J',str(link),pinned_repo['repo']['path']],capture_output=True,text=True)
+    if created.returncode: pytest.skip('junction unavailable')
+    pinned_repo['repo']['path']=str(link)
+    with pytest.raises(MissionValidationError): validate_manifest(pinned_repo)
