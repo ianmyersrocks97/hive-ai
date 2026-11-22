@@ -17,12 +17,15 @@ from . import __version__
 from .checkpoint_manager import Checkpoints
 from .experiment_runner import execute
 from .failure_triage import triage
-from .governor import decide as govern, route_scope_reason, task_routes, validate_task, p2_source_context
+from .governor import (P2_EXACT_TOOL_CATEGORIES, decide as govern, route_scope_reason,
+                       task_routes, validate_task, p2_source_context)
 from .learning_policy import Policy
 from .metric_engine import utility
 from . import model_registry
 from .storage import Store
 from .verifier import verify
+from .contracts import (OutcomeFeedbackV1, TaskContractV1, feedback_partition_key,
+                        record_hash)
 
 
 DEFAULT_CONFIG = {
@@ -52,6 +55,21 @@ def config_record(value):
             adapter = normalized.pop(key)
             normalized["test_" + key] = f"{type(adapter).__module__}.{type(adapter).__qualname__}"
     return normalized
+
+
+def recorded_config_hash(value):
+    """Reconstruct a saved config hash without instantiating recorded adapters."""
+    normalized = dict(value)
+    for key in ("adapter", "isolation_adapter"):
+        saved = "test_" + key
+        if saved in normalized:
+            name = normalized.pop(saved)
+            if key in normalized or not isinstance(name, str) or not name.strip():
+                raise ValueError("ambiguous recorded adapter identity")
+            normalized[key] = {"test_adapter": name}
+        elif normalized.get(key) is not None:
+            raise ValueError("unserialized adapter in recorded config")
+    return record_hash(normalized)
 
 
 def load_config(path=None):
@@ -217,8 +235,35 @@ class Executor:
         if requested_route is not None and requested_route not in candidates:
             candidates.append(requested_route)
         self._candidate_model_identity = None
-        route_checks = self._route_checks(task, candidates) if validate_task(task) is None else {}
-        if policy.version == 3 and validate_task(task) is None:
+        task_valid = validate_task(task) is None
+        exact_v4 = policy.version == 4 and task_valid and task.get("category") in P2_EXACT_TOOL_CATEGORIES
+        # Governance hard-excludes model routes. Avoid probing availability
+        # for routes the v4 contract cannot select.
+        checked_candidates = ([route for route in candidates if route == "tool"] if exact_v4 else candidates)
+        route_checks = self._route_checks(task, checked_candidates) if task_valid else {}
+        task_contract = None
+        partition_keys = {}
+        runtime_source_hash = code_version()["source_sha256"]
+        if policy.version == 4 and task_valid:
+            try:
+                source_context = p2_source_context(task)
+                task_contract = TaskContractV1.from_task(task, self.config,
+                    permitted_routes=task_routes(task, self.config.get("allow_fixtures", False)),
+                    source_context=source_context, exact_tool_required=task.get("category") in P2_EXACT_TOOL_CATEGORIES).to_record()
+                for candidate in candidates:
+                    if candidate not in task_contract["permitted_routes"]:
+                        continue
+                    if exact_v4 and candidate != "tool":
+                        continue
+                    if route_checks.get(candidate) or route_scope_reason(task, candidate, self.config.get("allow_fixtures", False)):
+                        continue
+                    identity = self._candidate_model_identity if candidate.startswith("local_") else None
+                    partition_keys[candidate] = feedback_partition_key(task_contract, candidate,
+                        model_identity=identity, runtime_source_hash=runtime_source_hash)
+            except (OSError, TypeError, ValueError, KeyError) as exc:
+                task_contract = None
+                route_checks = {route: "P2 v4 contract unavailable: " + type(exc).__name__ for route in candidates}
+        if policy.version in (3, 4) and task_valid:
             # P2 requires a present evaluator and a fail-closed invalid-output
             # canary before dispatch. This is availability, not a quality score.
             try:
@@ -233,11 +278,13 @@ class Executor:
         policy_hash = config_hash(policy.snapshot())
         decision = govern(task, candidates=candidates, requested_route=requested_route,
                           policy=policy, policy_hash=policy_hash,
-                          source_hash=code_version()["source_sha256"],
+                          source_hash=runtime_source_hash,
                           config_hash=config_hash(self.config), task_hash=config_hash(task),
                           route_checks=route_checks,
                           allow_fixtures=self.config.get("allow_fixtures", False),
-                          max_tokens=self.config.get("max_tokens", 128))
+                          max_tokens=self.config.get("max_tokens", 128),
+                          task_contract=task_contract if policy.version == 4 else None,
+                          partition_keys=partition_keys if policy.version == 4 else None)
         if decision["selected"] and decision["selected"].startswith("local_") and identity:
             decision["receipt"]["model_identity"] = identity
         return decision
@@ -265,6 +312,65 @@ class Executor:
         (reports / f"{job['id']}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         return ref
 
+    def _resume_verified_feedback(self, job):
+        """Finish a v4 observation persisted before a crash, without redispatch."""
+        feedback_ref = self.store.get("feedback:" + job["id"])
+        if not feedback_ref:
+            return None
+        try:
+            feedback = self.store.read_artifact(feedback_ref)
+        except (TypeError, ValueError, OSError) as exc:
+            failure = {"failure_category": "GOVERNANCE", "reason": "saved feedback recovery rejected: " + str(exc)}
+            self.store.finish(job["id"], "BLOCKED", failure, self.owner, job["generation"])
+            return {"id": job["id"], "passed": False, "failure": failure["reason"]}
+        if feedback.get("schema_version") != 1 or "task_contract_hash" not in feedback:
+            return None  # Preserve legacy recovery behavior.
+        ref = feedback.get("evidence_ref")
+        try:
+            bundle = inspect_evidence(self.store, job["id"], _resume_ref=ref)
+            if bundle["build"]["source_sha256"] != code_version()["source_sha256"]:
+                raise ValueError("saved v4 feedback belongs to a different runtime")
+        except (KeyError, TypeError, ValueError, OSError) as exc:
+            failure = {"failure_category": "GOVERNANCE", "reason": "saved feedback recovery rejected: " + str(exc)}
+            self.store.finish(job["id"], "BLOCKED", failure, self.owner, job["generation"])
+            return {"id": job["id"], "passed": False, "failure": failure["reason"]}
+        # Recovery already charges the interrupted wall reservation. Settle
+        # known actual tokens once; cycles/requests were reserved before dispatch.
+        settled_key = "execution_cost_settled:" + job["id"]
+        if not self.store.get(settled_key):
+            self.store.db.execute("BEGIN IMMEDIATE")
+            try:
+                budget = self._budget()
+                budget["tokens_actual"] += feedback["charged_cost"]["actual_tokens"]
+                self.store.set("budget", budget)
+                self.store.set(settled_key, True)
+                self.store.db.execute("COMMIT")
+            except BaseException:
+                self.store.db.execute("ROLLBACK")
+                raise
+        self.store.transition(job["id"], "VERIFYING", {"policy_version": 4,
+            "decision_ref": bundle["decision_ref"]}, self.owner, job["generation"])
+        self.store.transition(job["id"], "REVIEWING", {"evidence_ref": ref,
+            "reused_verified_feedback": True}, self.owner, job["generation"])
+        passed = bundle["verification"]["passed"]
+        failure = None if passed else {"classification": feedback.get("failure_category"),
+            "reason": bundle["verification"]["reason"], "artifact_refs": [ref], "next_spec": None}
+        report_ref = self._report(job, {**bundle, "evidence_ref": ref}, "QUARANTINE" if passed else "REJECT", failure)
+        result = {"evidence_ref": ref, "report_ref": report_ref, "feedback_ref": feedback_ref,
+            "passed": passed, "valid": bundle["verification"]["valid"], "failure": failure,
+            "reused_verified_feedback": True}
+        current = Checkpoints(self.store).current()
+        if (not passed and bundle["verification"]["valid"] and job["spec"]["task"].get("critical")
+                and not job["spec"].get("route") and current
+                and config_hash(current["policy"]) == bundle["decision"]["policy_hash"]):
+            previous = self.store.get("previous_checkpoint")
+            if previous:
+                Checkpoints(self.store).rollback(previous)
+                result["automatic_rollback"] = previous
+        self.store.finish(job["id"], "BLOCKED" if passed else "REJECTED", result, self.owner, job["generation"])
+        return {"id": job["id"], "route": bundle["route"], "passed": passed,
+                "evidence_ref": ref, "failure": failure, "reused_verified_feedback": True}
+
     def run_one(self, job_id=None):
         # Runtime-only plumbing (sandbox adapter, store root, cancellation path)
         # is not a budget/config change between code and video stages.
@@ -284,17 +390,37 @@ class Executor:
         if job is None:
             self.store.set("stop_reason", "no eligible work")
             return None
+        recovered_feedback = self._resume_verified_feedback(job)
+        if recovered_feedback is not None:
+            return recovered_feedback
         spec = job["spec"]
         task = spec.get("task")
-        candidate_policy = Policy(state=self.store.get("policy"), seed=self.config["seed"])
+        candidate_snapshot = self.store.get("policy")
         champion = Checkpoints(self.store).current()
         if champion:
             selection_policy = Policy(state=champion["policy"])
         else:
-            selection_policy = Policy(state=self.store.get("governing_policy"), seed=self.config["seed"]) if self.store.get("governing_policy") else Policy(mode="fixed", seed=self.config["seed"])
-            self.store.set("governing_policy", selection_policy.snapshot())
+            governing_snapshot = self.store.get("governing_policy")
+            if governing_snapshot is None:
+                governing_snapshot = Policy(mode="fixed", seed=self.config["seed"]).snapshot()
+                self.store.set("governing_policy", governing_snapshot)
+            selection_policy = Policy(state=governing_snapshot)
+        if selection_policy.version == 4 and (candidate_snapshot is None or candidate_snapshot.get("version") != 4):
+            candidate_policy = Policy(mode=selection_policy.mode, seed=selection_policy.seed, version=4,
+                                      memory_enabled=selection_policy.memory_enabled)
+        elif selection_policy.version != 4 and candidate_snapshot and candidate_snapshot.get("version") == 4:
+            # A rollback must not feed unpartitioned legacy observations into v4.
+            self.store.set("quarantined_v4_candidate", candidate_snapshot)
+            candidate_policy = Policy(seed=self.config["seed"], version=selection_policy.version)
+        else:
+            candidate_policy = Policy(state=candidate_snapshot, seed=self.config["seed"]) if candidate_snapshot else Policy(seed=self.config["seed"])
         requested_route = spec.get("route")
         decision = self._decision(task, requested_route, selection_policy)
+        if selection_policy.version == 4:
+            decision["receipt"]["candidate_memory_enabled"] = candidate_policy.memory_enabled
+            decision["receipt"]["feedback_eligible_if_valid"] = bool(
+                isinstance(task, dict) and task.get("split") == "development" and spec.get("learn_feedback", True)
+                and selection_policy.memory_enabled and candidate_policy.memory_enabled)
         receipt_ref = self.store.put_artifact(decision["receipt"])
         if decision["error"]:
             reason = decision["error"]
@@ -367,7 +493,7 @@ class Executor:
             if not matches:
                 result.update(output="", error="ENVIRONMENT: local model result identity did not match its mission pin",
                               failure_category="ENVIRONMENT", tokens=0)
-        provenance = {"policy_version": 3, "decision_ref": receipt_ref} if selection_policy.version == 3 else None
+        provenance = {"policy_version": selection_policy.version, "decision_ref": receipt_ref} if selection_policy.version in (3, 4) else None
         self.store.transition(job["id"], "VERIFYING", detail=provenance, owner=self.owner, generation=job["generation"])
         try:
             verification = verify(task, result)
@@ -393,11 +519,64 @@ class Executor:
                   "config_hash": config_hash(run_config), "result": result, "verification": verification,
                   "utility": score, "build": code_version(), "decision_ref": receipt_ref,
                   "decision": decision["receipt"]}
+        if selection_policy.version == 4:
+            bundle["mission_config"] = config_record(self.config)
         ref = self.store.put_artifact(bundle)
         bundle["evidence_ref"] = ref
         self.store.transition(job["id"], "REVIEWING", {"evidence_ref": ref}, self.owner, job["generation"])
         # Verified outcome does not itself promote a policy.
-        if task["split"] == "development" and verification["valid"] and spec.get("learn_feedback", True):
+        if selection_policy.version == 4 and task["split"] == "development":
+            receipt = decision["receipt"]
+            contract = receipt.get("task_contract")
+            contract_digest = receipt.get("task_contract_hash")
+            if not isinstance(contract, dict) or record_hash(contract) != contract_digest:
+                raise ValueError("P2 v4 task contract changed before feedback")
+            partition_key = receipt.get("partition_keys", {}).get(route)
+            feedback_eligible = bool(verification["valid"] and receipt["feedback_eligible_if_valid"])
+            charged_cost = {"reserved_requests": int(route.startswith("local_")),
+                "reserved_tokens": self.config["max_tokens"] if route.startswith("local_") else 0,
+                "actual_tokens": max(0, result.get("tokens", 0)),
+                "cycles": 1, "elapsed_s": max(0.0, time.monotonic() - start)}
+            feedback = OutcomeFeedbackV1(task_contract_hash=contract_digest, job_id=job["id"],
+                evidence_ref=ref, decision_ref=receipt_ref, partition_key=partition_key or "ineligible-no-partition",
+                route=route, split=task["split"], valid=verification["valid"], passed=verification["passed"],
+                quality=verification["quality"], feedback_eligible=feedback_eligible,
+                charged_cost=charged_cost, failure_category=(None if verification["passed"] else
+                    result.get("failure_category") or ("EVALUATION" if not verification["valid"] else
+                    "MODEL" if route.startswith("local_") else "IMPLEMENTATION")))
+            feedback_record = feedback.to_record()
+            feedback_ref = self.store.put_artifact(feedback_record)
+            if feedback_eligible:
+                candidate_policy.observe(task["category"], route, verification["quality"], score,
+                    valid=True, split="development", partition_key=partition_key)
+            skill_key = f"route_skill:{partition_key}:{task['category']}:{route}" if partition_key else None
+            skill_ref = None
+            if feedback_eligible and skill_key:
+                prior_skill_ref = self.store.get(skill_key)
+                prior_skill = self.store.read_artifact(prior_skill_ref) if prior_skill_ref else None
+                supporting = list(prior_skill.get("supporting_feedback_refs", [])) if prior_skill else []
+                supporting.append(feedback_ref)
+                skill_record = {"schema_version": 1, "partition_key": partition_key,
+                    "category": task["category"], "route": route,
+                    "verified_stats": candidate_policy.partitions[partition_key][task["category"]][route],
+                    "permission_hash": contract["permission_hash"], "verifier_id": contract["verifier_id"],
+                    "model_identity": decision["receipt"].get("model_identity") if route.startswith("local_") else None,
+                    "tool_runtime_source_hash": decision["receipt"]["source_hash"] if route == "tool" else None,
+                    "supporting_feedback_refs": supporting}
+                skill_ref = self.store.put_artifact(skill_record)
+            self.store.db.execute("BEGIN IMMEDIATE")
+            try:
+                if not self.store.get("feedback:" + job["id"]):
+                    self.store.set("policy", candidate_policy.snapshot())
+                    self.store.set("feedback:" + job["id"], feedback_ref)
+                    if feedback_eligible and skill_key:
+                        self.store.set(skill_key, skill_ref)
+            except BaseException:
+                self.store.db.execute("ROLLBACK")
+                raise
+            else:
+                self.store.db.execute("COMMIT")
+        elif task["split"] == "development" and verification["valid"] and spec.get("learn_feedback", True):
             # Atomic idempotent feedback prevents a crash replay counting twice.
             self.store.db.execute("BEGIN IMMEDIATE")
             try:
@@ -407,7 +586,9 @@ class Executor:
                         previous_environment = self.store.get("learning_environment")
                         if previous_environment is not None and previous_environment != environment:
                             self.store.set("stale_policy", candidate_policy.snapshot())
-                            candidate_policy = Policy(seed=self.config["seed"])
+                            candidate_policy = (Policy(seed=self.config["seed"], version=4,
+                                memory_enabled=candidate_policy.memory_enabled) if candidate_policy.version == 4
+                                else Policy(seed=self.config["seed"]))
                         self.store.set("learning_environment", environment)
                     candidate_policy.observe(task["category"], route, verification["quality"], score, valid=True, split="development")
                     self.store.set("policy", candidate_policy.snapshot())
@@ -423,6 +604,8 @@ class Executor:
         try:
             self.store.set("budget", b)
             self.store.set("inflight", None)
+            if selection_policy.version == 4:
+                self.store.set("execution_cost_settled:" + job["id"], True)
             self.store.db.execute("COMMIT")
         except BaseException:
             self.store.db.execute("ROLLBACK")
@@ -493,10 +676,10 @@ class Executor:
         return results
 
 
-def inspect_evidence(store, job_id, allow_holdout=False):
+def inspect_evidence(store, job_id, allow_holdout=False, *, _resume_ref=None):
     job = store.get_job(job_id)
     result = job.get("result") or {}
-    ref = result.get("evidence_ref")
+    ref = _resume_ref or result.get("evidence_ref")
     if not ref:
         raise ValueError("Job has no completed evidence")
     evidence = store.read_artifact(ref)
@@ -505,10 +688,15 @@ def inspect_evidence(store, job_id, allow_holdout=False):
     recorded = store.db.execute("SELECT detail FROM events WHERE job_id=? AND state='VERIFYING' ORDER BY seq DESC LIMIT 1",
                                 (job_id,)).fetchone()
     provenance = json.loads(recorded[0]) if recorded and recorded[0] else {}
-    is_p2 = provenance.get("policy_version") == 3 or evidence.get("decision", {}).get("policy_version") == 3
+    recorded_policy_version = provenance.get("policy_version")
+    decision_policy_version = evidence.get("decision", {}).get("policy_version")
+    decision_copy = evidence.get("decision", {})
+    is_p2 = (recorded_policy_version in (3, 4) or decision_policy_version in (3, 4)
+             or "route_attribution" in decision_copy or "route_source" in decision_copy)
     if is_p2:
         decision = store.read_artifact(evidence.get("decision_ref"))
-        if (provenance.get("policy_version") != 3 or decision.get("policy_version") != 3
+        if (recorded_policy_version not in (3, 4) or decision.get("policy_version") != recorded_policy_version
+                or decision_policy_version != recorded_policy_version
                 or provenance.get("decision_ref") != evidence.get("decision_ref")
                 or decision != evidence["decision"] or evidence["job_id"] != job_id
                 or evidence["task"] != job["spec"]["task"]
@@ -517,6 +705,34 @@ def inspect_evidence(store, job_id, allow_holdout=False):
                 or decision.get("selected_route") != evidence["route"]
                 or evidence["route"] not in decision.get("eligible_routes", [])):
             raise ValueError("P2 decision receipt does not bind saved execution")
+        if (recorded_policy_version == 4
+                and evidence["task"].get("category") in P2_EXACT_TOOL_CATEGORIES
+                and (evidence["route"] != "tool" or any(route.startswith("local_") for route in decision.get("eligible_routes", [])))):
+            raise ValueError("P2 v4 exact category receipt violates tool-or-abstain contract")
+        if recorded_policy_version == 4:
+            try:
+                saved_config = evidence["mission_config"]
+                budget_config = {key: value for key, value in saved_config.items()
+                                 if not key.startswith("_") and key != "test_isolation_adapter"
+                                 and key != "isolation_adapter"}
+                if (recorded_config_hash(saved_config) != decision["config_hash"]
+                        or recorded_config_hash(budget_config) != store.get("mission_config_hash")
+                        or recorded_config_hash(evidence["config"]) != evidence["config_hash"]):
+                    raise ValueError("P2 v4 mission/effective configuration binding differs")
+                rebuilt = TaskContractV1.from_task(evidence["task"], saved_config,
+                    permitted_routes=task_routes(evidence["task"], saved_config.get("allow_fixtures", False)),
+                    source_context=p2_source_context(evidence["task"]),
+                    exact_tool_required=evidence["task"].get("category") in P2_EXACT_TOOL_CATEGORIES).to_record()
+                if (decision.get("task_contract") != rebuilt
+                        or decision.get("task_contract_hash") != record_hash(rebuilt)):
+                    raise ValueError("P2 v4 task contract does not reproduce")
+                route_identity = decision.get("model_identity") if evidence["route"].startswith("local_") else None
+                expected_partition = feedback_partition_key(rebuilt, evidence["route"],
+                    model_identity=route_identity, runtime_source_hash=evidence["build"]["source_sha256"])
+                if decision.get("partition_keys", {}).get(evidence["route"]) != expected_partition:
+                    raise ValueError("P2 v4 feedback partition does not reproduce")
+            except (KeyError, TypeError, ValueError, OSError) as exc:
+                raise ValueError(f"P2 v4 contract replay failed: {exc}") from exc
         attribution = decision.get("route_attribution", {})
         if (attribution.get("source_context") != p2_source_context(evidence["task"])
                 or any(attribution.get(key) != decision.get(key) for key in
@@ -527,4 +743,33 @@ def inspect_evidence(store, job_id, allow_holdout=False):
     checked = verify(evidence["task"], evidence["result"])
     if checked != evidence["verification"]:
         raise ValueError("Recorded evaluator evidence does not reproduce")
+    if recorded_policy_version == 4 and evidence["task"]["split"] == "development":
+        try:
+            feedback = store.read_artifact(store.get("feedback:" + job_id))
+            record = dict(feedback)
+            if record.pop("schema_version", None) != 1:
+                raise ValueError("unknown feedback schema")
+            OutcomeFeedbackV1(**record)
+            expected = {"job_id": job_id, "evidence_ref": ref,
+                "decision_ref": evidence["decision_ref"], "task_contract_hash": decision["task_contract_hash"],
+                "partition_key": expected_partition, "route": evidence["route"], "split": "development",
+                "valid": checked["valid"], "passed": checked["passed"], "quality": checked["quality"]}
+            if any(feedback.get(key) != value for key, value in expected.items()):
+                raise ValueError("feedback does not bind the independently verified outcome")
+            if any(type(decision.get(key)) is not bool for key in
+                   ("memory_enabled", "candidate_memory_enabled", "feedback_eligible_if_valid")):
+                raise ValueError("feedback learning gates were not pinned")
+            permitted_feedback = bool(job["spec"].get("learn_feedback", True)
+                and decision["memory_enabled"] and decision["candidate_memory_enabled"])
+            if (decision["feedback_eligible_if_valid"] != permitted_feedback
+                    or feedback["feedback_eligible"] != bool(checked["valid"] and permitted_feedback)):
+                raise ValueError("feedback violates its learning eligibility gates")
+            costs = feedback["charged_cost"]
+            expected_costs = {"reserved_requests": int(evidence["route"].startswith("local_")),
+                "reserved_tokens": saved_config["max_tokens"] if evidence["route"].startswith("local_") else 0,
+                "actual_tokens": evidence["result"]["tokens"], "cycles": 1}
+            if any(costs.get(key) != value for key, value in expected_costs.items()):
+                raise ValueError("feedback resource charges differ from execution")
+        except (KeyError, TypeError, ValueError, OSError) as exc:
+            raise ValueError(f"P2 v4 feedback replay failed: {exc}") from exc
     return evidence

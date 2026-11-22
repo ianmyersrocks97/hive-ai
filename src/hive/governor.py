@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from .verifier import _task_ok
+from .contracts import PolicyDecisionV1, record_hash
 
 
 POLICY_VERSION = "hive-governor-p0-v1"
@@ -81,9 +82,13 @@ def route_scope_reason(task, route, allow_fixtures=False):
     return None
 
 
-def prior_summary(policy, category, route):
+def prior_summary(policy, category, route, partition_key=None):
     """Expose observations only; an unseen route has no estimated score."""
-    bucket = getattr(policy, "counts", {}).get(category, {}).get(route)
+    if getattr(policy, "version", None) == 4:
+        bucket = (getattr(policy, "partitions", {}).get(partition_key, {}).get(category, {}).get(route)
+                  if getattr(policy, "memory_enabled", False) and partition_key else None)
+    else:
+        bucket = getattr(policy, "counts", {}).get(category, {}).get(route)
     if not bucket or not bucket.get("n"):
         return {"observations": 0, "quality_rate": None, "mean_utility": None}
     n = bucket["n"]
@@ -92,7 +97,8 @@ def prior_summary(policy, category, route):
 
 
 def decide(task, *, candidates, requested_route, policy, policy_hash, source_hash,
-           config_hash, task_hash, route_checks, allow_fixtures=False, max_tokens=128):
+           config_hash, task_hash, route_checks, allow_fixtures=False, max_tokens=128,
+           task_contract=None, partition_keys=None):
     """Filter every route through hard gates before applying fixed ordering."""
     error = validate_task(task)
     if error:
@@ -102,10 +108,25 @@ def decide(task, *, candidates, requested_route, policy, policy_hash, source_has
                             "policy_hash": policy_hash, "requested_route": requested_route,
                             "baseline_score_version": BASELINE_SCORE_VERSION,
                             "error": error, "alternatives": []}}
+    if getattr(policy, "version", None) == 4 and not isinstance(task_contract, dict):
+        error = "P2 v4 task contract unavailable"
+        return {"eligible": [], "selected": None, "error": error,
+                "receipt": {"version": POLICY_VERSION, "policy_version": 4,
+                    "task_hash": task_hash, "config_hash": config_hash, "source_hash": source_hash,
+                    "policy_hash": policy_hash, "requested_route": requested_route,
+                    "eligible_routes": [], "selected_route": None, "route_source": "abstention",
+                    "route_attribution": {"source": "abstention", "category": task["category"],
+                        "eligible_routes": [], "selected_route": None, "task_hash": task_hash,
+                        "source_hash": source_hash, "config_hash": config_hash, "policy_hash": policy_hash},
+                    "alternatives": [], "error": error}}
     permissions = task_routes(task, allow_fixtures)
     alternatives = []
     for route in dict.fromkeys(candidates):
         reasons = []
+        if (getattr(policy, "version", None) == 4
+                and task["category"] in P2_EXACT_TOOL_CATEGORIES
+                and route != "tool"):
+            reasons.append("P2 v4 exact categories require the deterministic tool; model routes are ineligible")
         if route not in permissions:
             reasons.append("excluded by task permissions" if task.get("permissions") is not None else "route not in supported task route set")
         scope = route_scope_reason(task, route, allow_fixtures)
@@ -118,7 +139,8 @@ def decide(task, *, candidates, requested_route, policy, policy_hash, source_has
         cost_penalty = 0.25 * reserved_tokens / 128
         baseline_score = 0.5 - cost_penalty
         alternatives.append({"route": route, "eligible": not reasons, "reasons": reasons,
-                             "prior": prior_summary(policy, task["category"], route),
+                             "prior": prior_summary(policy, task["category"], route,
+                                                    (partition_keys or {}).get(route)),
                              "baseline_score": {"version": BASELINE_SCORE_VERSION, "score": baseline_score,
                                                 "success_prior": 0.5, "reserved_tokens": reserved_tokens,
                                                 "cost_penalty": cost_penalty, "latency_prior": None,
@@ -128,32 +150,34 @@ def decide(task, *, candidates, requested_route, policy, policy_hash, source_has
         if not any(x["route"] == requested_route for x in alternatives):
             alternatives.append({"route": requested_route, "eligible": False,
                                  "reasons": ["route was not a governance candidate"],
-                                 "prior": prior_summary(policy, task["category"], requested_route)})
+                                 "prior": prior_summary(policy, task["category"], requested_route,
+                                                        (partition_keys or {}).get(requested_route))})
     else:
         eligible_rows = [x for x in alternatives if x["eligible"]]
         eligible = [x["route"] for x in eligible_rows]
         if getattr(policy, "mode", None) == "fixed":
             eligible = [x["route"] for x in sorted(eligible_rows, key=lambda row: row["baseline_score"]["score"], reverse=True)]
-        selected = policy.choose(task["category"], eligible) if eligible else None
+        selected = (policy.choose(task["category"], eligible, partition_keys=partition_keys)
+                    if getattr(policy, "version", None) == 4 else policy.choose(task["category"], eligible)) if eligible else None
     # Attribute the actual decision after hard eligibility gates. The source
     # hash already binds the executor build; the receipt also carries category,
     # policy identity and the eligible routes that constrained the choice.
     if requested_route is not None:
         route_source = "explicit_request"
-    elif (getattr(policy, "version", None) == 3 and selected == "tool"
+    elif (getattr(policy, "version", None) in (3, 4) and selected == "tool"
           and task["category"] in P2_EXACT_TOOL_CATEGORIES):
         route_source = "p2_exact_tool_preference"
     elif selected is not None:
         route_source = "policy_selection"
     else:
         route_source = "abstention"
-    receipt = {"version": POLICY_VERSION, "baseline_score_version": BASELINE_SCORE_VERSION, "task_hash": task_hash,
+    receipt: PolicyDecisionV1 = {"version": POLICY_VERSION, "baseline_score_version": BASELINE_SCORE_VERSION, "task_hash": task_hash,
                "config_hash": config_hash, "source_hash": source_hash,
                "policy_hash": policy_hash, "requested_route": requested_route,
                "eligible_routes": [x["route"] for x in alternatives if x["eligible"]],
                "selected_route": selected, "alternatives": alternatives}
-    if getattr(policy, "version", None) == 3:
-        receipt.update({"policy_version": 3, "route_source": route_source,
+    if getattr(policy, "version", None) in (3, 4):
+        receipt.update({"policy_version": policy.version, "route_source": route_source,
                         "route_attribution": {"source": route_source, "category": task["category"],
                                               "eligible_routes": [x["route"] for x in alternatives if x["eligible"]],
                                               "selected_route": selected, "task_hash": task_hash,
@@ -163,6 +187,17 @@ def decide(task, *, candidates, requested_route, policy, policy_hash, source_has
             receipt["route_attribution"]["source_context"] = p2_source_context(task)
         except (OSError, ValueError, TypeError):
             receipt["route_attribution"]["source_context"] = None
+    if getattr(policy, "version", None) == 4:
+        receipt["memory_enabled"] = policy.memory_enabled
+        receipt["task_contract"] = task_contract
+        receipt["task_contract_hash"] = record_hash(task_contract)
+        receipt["partition_keys"] = dict(partition_keys or {})
+        receipt["confidence_provenance"] = {route: policy.confidence_provenance(
+            task["category"], route, (partition_keys or {}).get(route)) for route in receipt["eligible_routes"]}
+        receipt["estimated_resources"] = {row["route"]: {
+            "reserved_requests": int(row["route"].startswith("local_")),
+            "reserved_tokens": row.get("baseline_score", {}).get("reserved_tokens", 0),
+            "reserved_cycles": 1} for row in alternatives if row.get("eligible")}
     if requested_route is not None and selected is None:
         receipt["error"] = "explicit route is not eligible"
     elif requested_route is None and selected is None:
