@@ -276,8 +276,17 @@ def run_mission_manifest(manifest_path, store_path, config_path=None, *, isolati
                         "state": "RUNNING", "stages": {}, "event_refs": [], "created": time.time()}
             store.set(key, previous)
             _event(store, key, {"event": "MISSION_ACCEPTED", "identity": identity, "manifest_ref": manifest_ref})
+        cancel_file = root / (normalized["id"] + ".CANCEL")
+        if previous["state"] == "STOPPED" and not (root / "STOP").exists() and not cancel_file.exists():
+            # Cached terminal stages do not enter the new-attempt branch below.
+            # Clearing STOP resumes the parent so their validated replay can
+            # complete it without creating another attempt or spending budget.
+            previous["state"] = "RUNNING"
+            store.set(key, previous)
+            _event(store, key, {"event": "MISSION_RESUMED"})
         by_id = {row["id"]: row for row in normalized["stages"]}
-        order = _topological(normalized["stages"])
+        # Cancellation is durable; deleting its signal file is not a resume.
+        order = [] if previous["state"] == "CANCELLED" else _topological(normalized["stages"])
         for stage_id in order:
             if (root / "STOP").exists():
                 previous = store.get(key)
@@ -285,7 +294,6 @@ def run_mission_manifest(manifest_path, store_path, config_path=None, *, isolati
                 store.set(key, previous)
                 _event(store, key, {"event": "MISSION_STOPPED", "stage_id": stage_id})
                 break
-            cancel_file = root / (normalized["id"] + ".CANCEL")
             if cancel_file.exists():
                 previous = store.get(key)
                 previous["state"] = "CANCELLED"
@@ -383,7 +391,11 @@ def run_mission_manifest(manifest_path, store_path, config_path=None, *, isolati
 
         current = store.get(key)
         all_states = [item.get("state") for item in current["stages"].values()]
-        if current["state"] not in {"STOPPED", "CANCELLED"}:
+        if current["state"] == "CANCELLED" or cancel_file.exists():
+            current["state"] = "CANCELLED"
+        elif (root / "STOP").exists():
+            current["state"] = "STOPPED"
+        elif current["state"] not in {"STOPPED", "CANCELLED"}:
             if any(state in {"FAILED", "BLOCKED_SANDBOX", "BLOCKED_DEPENDENCY", "REVIEW_PENDING"} for state in all_states):
                 current["state"] = "FAILED"
             elif all(stage_id in current["stages"] and current["stages"][stage_id].get("state") in
@@ -392,7 +404,7 @@ def run_mission_manifest(manifest_path, store_path, config_path=None, *, isolati
                 current["state"] = "COMPLETED"
             else:
                 current["state"] = "RUNNING"
-            store.set(key, current)
+        store.set(key, current)
         _event(store, key, {"event": "MISSION_STATE", "state": current["state"]})
         return {"mission_id": current["id"], "status": current["state"],
                 "stages": current["stages"], "manifest_ref": current["manifest_ref"],

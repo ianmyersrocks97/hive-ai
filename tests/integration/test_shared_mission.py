@@ -60,6 +60,24 @@ def test_shared_barrier_blocks_dispatch(tmp_path,pinned_repo,barrier,status):
     finally: store.close()
 
 
+def test_cancelled_dag_does_not_run_pending_stage_after_signal_removed(tmp_path,pinned_repo):
+    import hive.mission as mission
+    path=dag(tmp_path,pinned_repo);root=tmp_path/'store'
+    original=mission._run_stage
+    def cancel_after_code(stage,*args):
+        result=original(stage,*args)
+        (root/'independent-dag.CANCEL').touch()
+        return result
+    with patch('hive.mission._run_stage',side_effect=cancel_after_code):
+        cancelled=run_mission_manifest(path,root,isolation=FixtureIsolation())
+    assert cancelled['status']=='CANCELLED' and set(cancelled['stages'])=={'code'}
+    (root/'independent-dag.CANCEL').unlink()
+    with patch('hive.mission._run_stage',side_effect=AssertionError('Cancelled stage dispatched')) as runner:
+        replay=run_mission_manifest(path,root,isolation=FixtureIsolation())
+    assert runner.call_count==0 and replay['status']=='CANCELLED'
+    assert replay['stages']==cancelled['stages'] and replay['budget']==cancelled['budget']
+
+
 def test_dag_running_stage_recovers_without_extra_dispatch(tmp_path,pinned_repo):
     path=dag(tmp_path,pinned_repo);root=tmp_path/'store'
     with patch('hive.video_mission._probe',return_value=3.0):

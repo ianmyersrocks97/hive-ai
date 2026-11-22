@@ -1,8 +1,8 @@
 ﻿$ErrorActionPreference = 'Stop'
 $project = 'D:/Repos/hive-ai'
-$runtime = Join-Path $project 'build/prototype-v04/runtime-final'
+$runtime = Join-Path $project 'build/prototype-v04/runtime-recovery'
 $out = Join-Path $project 'build/prototype-v04/public/final-verification'
-$work = Join-Path $project '.hive/prototype-v04-repaired-final-objective'
+$work = Join-Path $project '.hive/prototype-v04-recovery-final-objective'
 if (!(Test-Path (Join-Path $runtime 'src/hive/__init__.py'))) { throw 'Frozen runtime extraction missing' }
 if (Test-Path $work) { throw 'Final objective work directory must be fresh' }
 if (!(Test-Path (Join-Path $runtime 'node_modules'))) { New-Item -ItemType Junction -Path (Join-Path $runtime 'node_modules') -Target (Join-Path $project 'node_modules') | Out-Null }
@@ -24,4 +24,5 @@ try {
  $dataExit = $LASTEXITCODE; Set-Content -Encoding ASCII "$out/replay-data.exit" $dataExit
  Write-Output "pytest=$pytestExit e2e=$e2eExit objective=$objectiveExit replay=$replayExit replay_data=$dataExit"
 } finally { Pop-Location }
+
 

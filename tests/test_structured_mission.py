@@ -283,3 +283,46 @@ def test_saved_verdict_tamper_cannot_upgrade_independent_evidence(tmp_path):
         assert store.get("budget") == before
     finally:
         store.close()
+
+
+@pytest.mark.parametrize("signal,stage_id", [("STOP", "data"), ("STOP", "report"), ("CANCEL", "report")])
+def test_completed_dag_replay_honors_interrupt_and_resumes_without_spend(tmp_path, monkeypatch, signal, stage_id):
+    import hive.mission as mission
+    from hive.orchestrator import Executor
+    source = Path(mission.__file__).read_bytes()
+    allowed = tmp_path / "inputs"
+    allowed.mkdir()
+    raw = json.dumps([{"id": "src/hive/mission.py", "group": "source", "bytes": len(source)}]).encode()
+    (allowed / "source.json").write_bytes(raw)
+    child = {"version": 1, "id": "cached-source", "source_group": "actual-source-metadata",
+             "allowed_root": str(allowed), "input_path": "source.json", "input_sha256": _sha(raw),
+             "source_format": "json", "task_type": "inventory", "schema_id": "grouped_inventory_v1"}
+    manifest = {"schema_version": 1, "id": "cached-dag", "require_real_verification": True, "stages": [
+        {"id": "data", "family": "structured_data", "manifest": child},
+        {"id": "review", "family": "review", "depends_on": ["data"]},
+        {"id": "report", "family": "report", "depends_on": ["review"]}]}
+    root = tmp_path / "store"
+    completed = mission.run_mission_manifest(manifest, root)
+    assert completed["status"] == "COMPLETED"
+    assert completed["budget"]["cycles"] == 1 and completed["budget"]["requests"] == 0
+    original = mission._run_stage
+    signal_file = root / ("STOP" if signal == "STOP" else manifest["id"] + ".CANCEL")
+    def interrupt_after_replay(stage, *args):
+        result = original(stage, *args)
+        if stage["id"] == stage_id:
+            signal_file.touch()
+        return result
+    def refuse_dispatch(*args, **kwargs):
+        raise AssertionError("Completed replay must not dispatch again")
+    monkeypatch.setattr(Executor, "run_one", refuse_dispatch)
+    monkeypatch.setattr(mission, "_run_stage", interrupt_after_replay)
+    interrupted = mission.run_mission_manifest(manifest, root)
+    assert interrupted["status"] == ("STOPPED" if signal == "STOP" else "CANCELLED")
+    assert interrupted["stages"] == completed["stages"]
+    assert interrupted["budget"] == completed["budget"]
+    signal_file.unlink()
+    monkeypatch.setattr(mission, "_run_stage", original)
+    resumed = mission.run_mission_manifest(manifest, root)
+    assert resumed["status"] == ("COMPLETED" if signal == "STOP" else "CANCELLED")
+    assert resumed["stages"] == completed["stages"]
+    assert resumed["budget"] == completed["budget"]
