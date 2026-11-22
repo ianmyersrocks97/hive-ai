@@ -116,6 +116,7 @@ def main():
             write(base / 'commands.json', records)
             raise RuntimeError(result.stderr)
         value = json.loads(result.stdout); record['result'] = value
+        write(base / 'commands.json', records)
         return value
     outputs = {}
     for family in ('video', 'code', 'combined'):

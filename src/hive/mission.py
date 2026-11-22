@@ -197,23 +197,38 @@ def run_mission_manifest(manifest_path, store_path, config_path=None, *, isolati
             if terminal:
                 # Re-enter the underlying engine so it validates its durable
                 # receipt/source identity before the DAG accepts a cached result.
+                # The engine may report the current shared-store budget, which
+                # includes later stages; keep the completed stage receipt frozen.
                 stage = by_id[stage_id]
                 try:
+                    finish_ref = stage_state.get("finish_event_ref")
+                    if not isinstance(finish_ref, str):
+                        raise MissionManifestError("cached stage has no immutable finish receipt")
+                    frozen_event = store.read_artifact(finish_ref)
+                    if (frozen_event.get("event") != "STAGE_FINISHED"
+                            or frozen_event.get("stage_id") != stage_id
+                            or frozen_event.get("state") != stage_state.get("state")
+                            or frozen_event.get("result") != stage_state.get("result")):
+                        raise MissionManifestError("cached stage receipt does not match its immutable finish event")
                     if stage["family"] == "code":
                         from .code_mission import run_code_mission
                         code_config = dict(config or {})
                         code_config["_cancel_file"] = str(root / (normalized["id"] + ".CANCEL"))
                         result = run_code_mission(stage["manifest"], root, executor_config=code_config, isolation=isolation)
-                        stage_state["state"] = result.get("status", "FAILED")
+                        replayed_state = result.get("status", "FAILED")
                     else:
                         from .video_mission import run_mission as run_video_mission
                         temp_manifest = _video_input(root, normalized["id"], stage_id, stage["manifest"])
                         result = run_video_mission(root, temp_manifest, config_path) if config_path else run_video_mission(root, temp_manifest)
-                        stage_state["state"] = "OBJECTIVE_VERIFIED_REVIEW_PENDING" if result.get("status") == "objective_verified" else "FAILED"
-                    stage_state["result"] = result
-                    stage_state.setdefault("finished", time.time())
-                    current["stages"][stage_id] = stage_state
-                    store.set(key, current)
+                        replayed_state = "OBJECTIVE_VERIFIED_REVIEW_PENDING" if result.get("status") == "objective_verified" else "FAILED"
+                    if replayed_state != stage_state.get("state"):
+                        raise MissionManifestError("cached stage replay disagrees with its frozen terminal state")
+                    def stable_result(value):
+                        stable = dict(value)
+                        stable.pop("budget", None)
+                        return stable
+                    if stable_result(result) != stable_result(stage_state["result"]):
+                        raise MissionManifestError("cached stage replay disagrees with its frozen completion receipt")
                 except Exception as exc:
                     raise MissionManifestError(f"cached stage replay failed validation: {type(exc).__name__}: {exc}") from exc
                 continue
@@ -256,8 +271,11 @@ def run_mission_manifest(manifest_path, store_path, config_path=None, *, isolati
                     current = store.get(key)
                     current["stages"][stage_id] = stage_state
                     store.set(key, current)
-                    _event(store, key, {"event": "STAGE_FINISHED", "stage_id": stage_id,
-                                        "state": stage_status, "result": result})
+                    finish_ref = _event(store, key, {"event": "STAGE_FINISHED", "stage_id": stage_id,
+                                                      "state": stage_status, "result": result})
+                    current = store.get(key)
+                    current["stages"][stage_id]["finish_event_ref"] = finish_ref
+                    store.set(key, current)
                     break
                 except Exception as exc:
                     stage_state.update(state="RETRY_READY", attempts=attempts,

@@ -33,6 +33,7 @@ def test_shared_dag_both_families_and_replay(tmp_path, pinned_repo):
         assert first['stages']['video']['state']=='OBJECTIVE_VERIFIED_REVIEW_PENDING'
         second=run_mission_manifest(path,root,isolation=FixtureIsolation())
     assert first['budget']==second['budget']
+    assert first['stages']==second['stages']
     assert first['stages']['code']['result']['patches']==second['stages']['code']['result']['patches']
     assert first['stages']['video']['result']['captions']==second['stages']['video']['result']['captions']
 
@@ -86,3 +87,29 @@ def test_dag_replay_rejects_corrupt_video_output(tmp_path,pinned_repo):
         assert first['status']=='COMPLETED'
         Path(first['stages']['video']['result']['captions']).write_text('corrupt',encoding='utf-8')
         with pytest.raises(MissionManifestError): run_mission_manifest(path,root,isolation=FixtureIsolation())
+
+
+def test_dag_replay_rejects_corrupt_code_output(tmp_path,pinned_repo):
+    from hive.mission import MissionManifestError
+    path=dag(tmp_path,pinned_repo);root=tmp_path/'store'
+    with patch('hive.video_mission._probe',return_value=3.0):
+        first=run_mission_manifest(path,root,isolation=FixtureIsolation())
+        assert first['status']=='COMPLETED'
+        output=first['stages']['code']['result']['named_outputs']['p']['verdict.json']
+        Path(output).write_text('corrupt',encoding='utf-8')
+        with pytest.raises(MissionManifestError):run_mission_manifest(path,root,isolation=FixtureIsolation())
+
+
+def test_dag_replay_rejects_changed_cached_stage_receipt(tmp_path,pinned_repo):
+    from hive.mission import MissionManifestError
+    path=dag(tmp_path,pinned_repo);root=tmp_path/'store'
+    with patch('hive.video_mission._probe',return_value=3.0):
+        first=run_mission_manifest(path,root,isolation=FixtureIsolation())
+        assert first['status']=='COMPLETED'
+        store=Store(root)
+        try:
+            state=store.get('mission_dag:independent-dag')
+            state['stages']['code']['result']['patches']['p']['verification']['passed']=False
+            store.set('mission_dag:independent-dag',state)
+        finally: store.close()
+        with pytest.raises(MissionManifestError):run_mission_manifest(path,root,isolation=FixtureIsolation())
