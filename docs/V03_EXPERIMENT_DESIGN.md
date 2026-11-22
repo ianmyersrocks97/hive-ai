@@ -1,5 +1,12 @@
 # HIVE v0.3 E1 experimental design — draft
 
+Current readiness integration: the executable pressure fixtures and real
+development adapter are infrastructure, not execution of this E1/E2 study.
+`../experiments/plans/readiness-level-b.json` records the unapproved handoff.
+The source inventory, final sample size, independent evaluator, aggregate model
+allocation and chronological waves still need their own freeze and authorization.
+The mathematical gates below remain unchanged; Level B is UNTESTED.
+
 Prepared 2026-11-21 by Sol against `D:/Repos/hive-ai`, branch `build/v0.3`,
 parent `eeec514` (v0.2.1). The executable source identity must be pinned again
 after implementation. Companion machine-readable plan:

@@ -1,6 +1,20 @@
 # HIVE local prototype
 
-Current engineering checkpoint: **v0.3.0.dev3 integrated framework**. One command connects governed tool/model execution, objective verification, persisted feedback, candidate comparison, a subsequent task and recovery. Both real demonstration missions passed; the candidate lost against the tool and was rejected. [Runbook](docs/HIVE_RUNBOOK.md), [architecture map](docs/INTEGRATION_MAP.md), [measured state](docs/CURRENT_STATE.md), and [unchanged acceptance gates](docs/PROTOTYPE_ACCEPTANCE.md). Level A, Level B and useful adaptive gain remain unaccepted.
+Current engineering checkpoint: **v0.3.0.dev4 readiness build**. The shared mission CLI runs video and isolated Python code work through the existing Executor and Store. H01–H11 have executable, independently checked pressure fixtures; the durable build queue, health diagnostics and operator demo are included. Read the [measured readiness verdict](build/readiness-report.md), [current operator commands](docs/RUN_HIVE.md), [measured state](docs/CURRENT_STATE.md), and [unchanged acceptance gates](docs/PROTOTYPE_ACCEPTANCE.md). Level A and Level B remain unaccepted; fixture passes do not prove useful learning.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+python -m hive doctor --offline
+python -m hive --store .hive/smoke pressure run --test H01 --mode fixture
+# Needs FFmpeg, Git and the pinned Docker image; zero model calls:
+python scripts/readiness_demo.py --work .hive/operator-demo
+```
+
+The preserved **dev3 historical integration** connected governed tool/model
+execution, objective verification, persisted feedback, candidate comparison,
+a subsequent task and recovery. Its candidate lost against the tool and was
+rejected. The [historical runbook](docs/HIVE_RUNBOOK.md) and
+[architecture map](docs/INTEGRATION_MAP.md) retain that run's exact source identity.
 
 ```powershell
 $env:PYTHONPATH = "$PWD\src"
@@ -13,8 +27,8 @@ authorized local calls on frozen commit `28239ab`. The latest source adds an
 independently reviewed interrupted-time accounting fix; the real run's source
 identity and receipts remain unchanged. Its private completed store requires the
 original source for replay. A fresh real run requires a separate resource
-allocation. The latest suite passes 252 tests (two known Windows skips); see the
-runbook and dated receipts for CLI and independent checks. These checks and the
+allocation. The dev3 suite passed 252 tests (two known Windows skips); the current
+readiness report records the new frozen-source suite. These checks and the
 development demonstration do not establish frontier gain.
 
 The earlier file-based video mission remains available: [demo](docs/PROTOTYPE_DEMO.md)
@@ -62,7 +76,9 @@ hive --store .hive/my-task compare --a <job-id> --b <same-task-job-id>
 
 Supported finite task/evaluator types: arithmetic, predefined code-patch fixtures,
 tool routing, coordination, evidence/abstention, and constant-rule adaptation.
-Code repair is a bounded fixture laboratory, not arbitrary repo editing. User task
+The finite code-repair fixture laboratory is preserved. The separate isolated
+code mission adds pinned snapshots, allowlisted patches and host-verified Python
+function results; it is not arbitrary repo editing. User task
 JSON must state success criteria before execution. Model output cannot invoke
 shell commands, arbitrary code, network services, or file writes.
 

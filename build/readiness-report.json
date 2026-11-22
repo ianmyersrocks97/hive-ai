@@ -1,0 +1,482 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-22T02:23:17.905665+00:00",
+  "status": "NOT_READY",
+  "measured_runtime": {
+    "version": "0.3.0.dev4",
+    "commit": "b66efb0ba074bf8c6f6a8c0f0bc4761aa3e65739",
+    "source_sha256": "e711d1c3e7eb4dbd23b95f3027f5d97627b1f6880a2c252e2cefea8c522e817b"
+  },
+  "packaging_changes_after_runtime_freeze": [
+    "Documentation and receipts",
+    "Bounded CLI journey output capture; assertions unchanged",
+    "Offline exported adapter-config hash reconstruction; runtime unchanged"
+  ],
+  "checkout": "D:/Repos/hive-ai",
+  "branch": "build/working-prototype",
+  "baseline_commit": "6a044bb7adb5f8a082a5d298148461031fd9b506",
+  "config_file_sha256": {
+    "configs/adaptive.json": "8da1ba33e5935c3a07ab045daee511c67a2993a42a262fc991040d75dae60845",
+    "configs/integration-20261121.json": "b53b3347f219f5430afdb71aebf45f282df3ecde79a4c0c22bd9e14ad5f742d7",
+    "configs/local.json": "8537705697732817faebd0c673c4b5eac1cf66b9295b0f2731b6d21215675628",
+    "configs/prototype-mission.example.json": "6707acdeb0d0e06c738db159d6ba03bafca86eb8e81d3937cf8b68341f95f652",
+    "configs/prototype-video.json": "2e6e86d79ce31823a3261494abcc334ac3afadac6f67d4b170b6deedf3fa1e48",
+    "configs/v03-e0.json": "a6b62c579ac230cbe7cd144f571dfea4cb66a26e879c8dd2804fbb27622d4427"
+  },
+  "verifier_sha256": {
+    "verifier.py": "1ee3853546b98d31337be7aeb5d5d0af5bb565ad34ca1ee361a84965f0886bce",
+    "code_verifier.py": "9865b125bf1927208f8d22478a9be2e4f2eb63664988240636b47e2f435aeb82",
+    "pressure_verifier.py": "0406d15005109e912caf6642955370f611e1ae2d14e7d9a0a718c17ce42c539c"
+  },
+  "model": {
+    "id": "myr5-hold-local:latest",
+    "digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+    "endpoint": "http://127.0.0.1:11434",
+    "available_at_audit": true,
+    "running_at_audit": []
+  },
+  "gates": {
+    "R1": {
+      "passed": true,
+      "status": "INTEGRATION_TESTED",
+      "scope": "Actual source/model/config/verifier health and permission/budget distinction; no inference authorization.",
+      "evidence": [
+        "experiments/results/readiness-20261121/doctor-final.json"
+      ],
+      "independent_assessment": "experiments/results/readiness-20261121/terra-final-verdict.json",
+      "independent_gate": {
+        "passed": true,
+        "status": "INTEGRATION_TESTED",
+        "evidence": [
+          "experiments/results/readiness-20261121/doctor-final.json",
+          "experiments/results/readiness-20261121/final-tests.xml"
+        ],
+        "scope": "Accurate source, endpoint, verifier, permissions and budget health."
+      }
+    },
+    "R2": {
+      "passed": true,
+      "status": "INTEGRATION_TESTED",
+      "scope": "One Store and budget for actual Docker code plus video; separate and combined CLI replay; editorial pending.",
+      "evidence": [
+        "experiments/results/readiness-20261121/operator-demo.json",
+        "experiments/results/readiness-20261121/operator-commands.json"
+      ],
+      "independent_assessment": "experiments/results/readiness-20261121/terra-final-verdict.json",
+      "independent_gate": {
+        "passed": true,
+        "status": "INTEGRATION_TESTED",
+        "evidence": [
+          "experiments/results/readiness-20261121/operator-demo.json",
+          "experiments/results/readiness-20261121/final-tests.xml"
+        ],
+        "scope": "Shared Store real Docker code and video demo; editorial pending."
+      }
+    },
+    "R3": {
+      "passed": true,
+      "status": "INTEGRATION_TESTED",
+      "scope": "Historical real feedback changed a distinct later executed development route; failed candidate rejected. Independent reconstruction/reload plus synthetic executed restore; no gain claim.",
+      "evidence": [
+        "experiments/results/readiness-20261121/terra-r3-historical-reconstruction.json",
+        "experiments/results/readiness-20261121/final-tests.xml"
+      ],
+      "independent_assessment": "experiments/results/readiness-20261121/terra-final-verdict.json",
+      "independent_gate": {
+        "passed": true,
+        "status": "INTEGRATION_TESTED",
+        "evidence": [
+          "experiments/results/readiness-20261121/terra-r3-historical-reconstruction.json",
+          "experiments/results/readiness-20261121/historical-replay-final.json",
+          "experiments/results/readiness-20261121/final-tests.xml"
+        ],
+        "scope": "Historical executed candidate route, independent feedback reconstruction and synthetic restore."
+      }
+    },
+    "R4": {
+      "passed": true,
+      "status": "INTEGRATION_TESTED",
+      "scope": "Both-family fault matrix, immutable replay, bounded Docker worker controls and safe stops; code learning disabled.",
+      "evidence": [
+        "experiments/results/readiness-20261121/terra-r4-matrix.md",
+        "experiments/results/readiness-20261121/final-tests.xml",
+        "experiments/results/readiness-20261121/terra-docker-controls.json",
+        "experiments/results/readiness-20261121/terra-docker-timeout.json"
+      ],
+      "independent_assessment": "experiments/results/readiness-20261121/terra-final-verdict.json",
+      "independent_gate": {
+        "passed": true,
+        "status": "INTEGRATION_TESTED",
+        "evidence": [
+          "experiments/results/readiness-20261121/terra-r4-matrix.md",
+          "experiments/results/readiness-20261121/terra-docker-controls.json",
+          "experiments/results/readiness-20261121/terra-docker-timeout.json",
+          "experiments/results/readiness-20261121/final-tests.xml"
+        ],
+        "scope": "Both-family applicable fault tests; code learning disabled."
+      }
+    },
+    "R5": {
+      "passed": true,
+      "status": "INTEGRATION_TESTED",
+      "scope": "All eleven finite synthetic scenarios, independent positive/negative checks, named mechanisms and public CLI replay; research untested.",
+      "evidence": [
+        "experiments/results/readiness-20261121/pressure-summary.json",
+        "experiments/results/readiness-20261121/cli-commands.json",
+        "experiments/results/readiness-20261121/final-tests.xml"
+      ],
+      "independent_assessment": "experiments/results/readiness-20261121/terra-final-verdict.json",
+      "independent_gate": {
+        "passed": true,
+        "status": "INTEGRATION_TESTED",
+        "evidence": [
+          "experiments/results/readiness-20261121/pressure-summary.json",
+          "experiments/results/readiness-20261121/cli-commands.json",
+          "experiments/results/readiness-20261121/final-tests.xml"
+        ],
+        "scope": "H01-H11 executable synthetic smoke with independent checks; no research result."
+      }
+    },
+    "R6": {
+      "passed": true,
+      "status": "INTEGRATION_TESTED",
+      "scope": "Five actual development control configurations over tool/local routes, matched caps/grouping and fixed team arbitration; tested using fake specialist, not model performance.",
+      "evidence": [
+        "experiments/results/readiness-20261121/final-tests.xml",
+        "experiments/results/readiness-20261121/terra-final-verdict.md"
+      ],
+      "independent_assessment": "experiments/results/readiness-20261121/terra-final-verdict.json",
+      "independent_gate": {
+        "passed": true,
+        "status": "INTEGRATION_TESTED",
+        "evidence": [
+          "experiments/results/readiness-20261121/cli-commands.json",
+          "experiments/results/readiness-20261121/final-tests.xml"
+        ],
+        "scope": "Five paired development arms and team arbitration tested with fake specialist; no model performance claim."
+      }
+    },
+    "R7": {
+      "passed": true,
+      "status": "INTEGRATION_TESTED",
+      "scope": "Registry/exposure controls plus protected code-worker files; no sealed decisive study or external evaluator host claimed.",
+      "evidence": [
+        "experiments/results/readiness-20261121/final-tests.xml",
+        "experiments/results/readiness-20261121/terra-final-verdict.md"
+      ],
+      "independent_assessment": "experiments/results/readiness-20261121/terra-final-verdict.json",
+      "independent_gate": {
+        "passed": true,
+        "status": "INTEGRATION_TESTED",
+        "evidence": [
+          "experiments/results/readiness-20261121/terra-r4-matrix.md",
+          "experiments/results/readiness-20261121/final-tests.xml"
+        ],
+        "scope": "Registry/exposure boundaries and curated worker extraction; no decisive sealed study."
+      }
+    },
+    "R8": {
+      "passed": false,
+      "status": "PRESENT_UNVERIFIED",
+      "scope": "Clean exported source and offline evidence replay with no private SQLite stores or unintended calls.",
+      "evidence": [
+        "experiments/results/readiness-20261121/clean-package-candidate.json"
+      ],
+      "independent_assessment": "experiments/results/readiness-20261121/terra-final-verdict.json",
+      "independent_gate": {
+        "passed": false,
+        "status": "PENDING",
+        "evidence": [
+          "experiments/results/readiness-20261121/clean-package-candidate.json"
+        ],
+        "scope": "Clean package replay and fresh fixtures with no private store or unintended calls."
+      }
+    }
+  },
+  "tests": {
+    "pytest": {
+      "passed": 342,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 2,
+      "seconds": 730.331,
+      "by_suite": {
+        "adversarial": {
+          "passed": 117,
+          "skipped": 1
+        },
+        "integration": {
+          "passed": 48
+        },
+        "regression": {
+          "passed": 3
+        },
+        "unit": {
+          "passed": 174,
+          "skipped": 1
+        }
+      },
+      "skip_reasons": [
+        {
+          "test": "tests.adversarial.test_video_integrity::test_path_escape_and_symlink_rejected",
+          "reason": "OS does not allow creating symlinks"
+        },
+        {
+          "test": "tests.unit.test_export_snapshot::test_tracked_source_symlink_cannot_copy_an_external_secret",
+          "reason": "creating symlinks is unavailable in this Windows session"
+        }
+      ],
+      "receipt": "experiments/results/readiness-20261121/final-tests.xml",
+      "command": "python -m pytest -q --junitxml=experiments/results/readiness-20261121/final-tests.xml"
+    },
+    "e2e": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 116.681,
+      "receipt": "experiments/results/readiness-20261121/e2e/report.json",
+      "runner": "Tester Army e2e 0.21.1",
+      "command": "npx e2e run --output experiments/results/readiness-20261121/e2e --no-cache",
+      "physical_phone": false,
+      "harness_correction": "experiments/results/readiness-20261121/e2e-harness-correction.json"
+    }
+  },
+  "pressure_scenarios": [
+    {
+      "test_id": "H01",
+      "name": "Moving Frontier",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 25,
+      "negative_rejected": 25,
+      "aggregate_cycles": 83,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H01.json"
+    },
+    {
+      "test_id": "H02",
+      "name": "Adversarial Challenger",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 10,
+      "negative_rejected": 10,
+      "aggregate_cycles": 26,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H02.json"
+    },
+    {
+      "test_id": "H03",
+      "name": "Evolution Tournament",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 10,
+      "negative_rejected": 10,
+      "aggregate_cycles": 28,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H03.json"
+    },
+    {
+      "test_id": "H04",
+      "name": "Amputation",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 5,
+      "negative_rejected": 5,
+      "aggregate_cycles": 14,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H04.json"
+    },
+    {
+      "test_id": "H05",
+      "name": "Contaminated Knowledge",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 5,
+      "negative_rejected": 5,
+      "aggregate_cycles": 12,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H05.json"
+    },
+    {
+      "test_id": "H06",
+      "name": "Resource Famine",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 5,
+      "negative_rejected": 5,
+      "aggregate_cycles": 10,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H06.json"
+    },
+    {
+      "test_id": "H07",
+      "name": "Split Brain",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 5,
+      "negative_rejected": 5,
+      "aggregate_cycles": 10,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H07.json"
+    },
+    {
+      "test_id": "H08",
+      "name": "Forgetting Cycle",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 20,
+      "negative_rejected": 20,
+      "aggregate_cycles": 48,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H08.json"
+    },
+    {
+      "test_id": "H09",
+      "name": "Novel Recombination",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 10,
+      "negative_rejected": 10,
+      "aggregate_cycles": 20,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H09.json"
+    },
+    {
+      "test_id": "H10",
+      "name": "False Reward Trap",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 5,
+      "negative_rejected": 5,
+      "aggregate_cycles": 10,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H10.json"
+    },
+    {
+      "test_id": "H11",
+      "name": "Real-Work Gauntlet",
+      "status": "INTEGRATION_TESTED",
+      "mode": "fixture",
+      "positive_verified": 25,
+      "negative_rejected": 25,
+      "aggregate_cycles": 52,
+      "new_model_calls": 0,
+      "research_status": "UNTESTED",
+      "receipt": "experiments/results/readiness-20261121/H11.json"
+    }
+  ],
+  "new_real_model_calls": 0,
+  "historical_replay": {
+    "status": "passed",
+    "verified_jobs": 11,
+    "verified_artifacts": 43,
+    "candidate_reconstructed": true,
+    "candidate_decision": "REJECTED",
+    "new_model_calls": 0,
+    "historical_runtime_source_sha256": "c73866989d9c03253af8eb199b0c93509adbc50b92bcab7e0a29fde15db0d9d2",
+    "replayer_runtime_source_sha256": "e711d1c3e7eb4dbd23b95f3027f5d97627b1f6880a2c252e2cefea8c522e817b",
+    "scope": "offline artifact consistency and verifier replay; no fresh inference or private store"
+  },
+  "operator_demo": {
+    "families": [
+      "video",
+      "code",
+      "combined"
+    ],
+    "status": "COMPLETED",
+    "editorial_status": "needs_operator_review",
+    "original_source_unchanged": true,
+    "six_jobs": "separate video2/code1 and combined3; synthetic inputs with actual Docker execution",
+    "receipt": "experiments/results/readiness-20261121/operator-demo.json"
+  },
+  "approval": {
+    "engineering_authorized": true,
+    "new_model_calls_authorized": 0,
+    "remaining_new_model_calls": 0,
+    "old_allocations": "spent; not renewed",
+    "old_ledgers_at_start": {
+      "integration-20261121": {
+        "cycles": 11,
+        "requests": 6,
+        "tokens_actual": 147,
+        "tokens_reserved": 768,
+        "wall_s": 18.57799999997951
+      },
+      "adaptive-v02-20261121": {
+        "cycles": 36,
+        "requests": 30,
+        "tokens_actual": 1013,
+        "tokens_reserved": 3840,
+        "wall_s": 23.450999999884516
+      }
+    },
+    "old_ledgers_unchanged": true,
+    "final_ledger_receipt": "experiments/results/readiness-20261121/budget-final.json",
+    "production_promotion_authorized": false,
+    "policy_deployed": false,
+    "resource_measurement": "actual requests/tokens/wall counters; CPU/GPU utilization unknown"
+  },
+  "level_a": {
+    "status": "NOT_ACCEPTED",
+    "attempted": 0,
+    "accepted": 0,
+    "required": 12,
+    "threshold": 10,
+    "required_sources": "6 independent unused approved video sources and 6 independent code snapshots",
+    "editorial_reviews": "not supplied"
+  },
+  "level_b": {
+    "status": "UNTESTED",
+    "approved_calls": 0,
+    "gain_claim": false,
+    "requirement": "separate preregistered source-disjoint sealed matched study, strict quality gain, retention and uncertainty"
+  },
+  "limitations": [
+    "Narrow Python json_function_v1 protocol, not arbitrary repository commands/languages.",
+    "Fixture specialist/team arms are proxies; paired real adapter dispatch tested with fake specialist, zero endpoint inference.",
+    "Historical real candidate failed exact addition; no beneficial learning or production promotion.",
+    "Local operator filesystem is approval/evaluator trust root; no remote attestation.",
+    "Death between terminal stage write and finish-ref linking fails closed and requires journal reconciliation.",
+    "Windows symlink creation unavailable; real junction tests passed. No physical-phone check."
+  ],
+  "blockers": [
+    {
+      "gate": "R8",
+      "kind": "engineering validation pending",
+      "action": "Extract candidate package and run offline replay plus fresh mission/fixture checks."
+    },
+    {
+      "gate": "A",
+      "kind": "external inputs/approval",
+      "file": "experiments/plans/readiness-level-a.json",
+      "action": "Supply six unused video source scopes and six independent code snapshots, evaluators/editorial reviewer and finite per-task/aggregate allocations."
+    },
+    {
+      "gate": "B",
+      "kind": "separate research authorization",
+      "file": "experiments/plans/readiness-level-b.json",
+      "action": "After Level A, freeze independent sealed study and separately approve resources; no calls now."
+    }
+  ],
+  "commands": {
+    "regression": "python -m pytest -q --junitxml=experiments/results/readiness-20261121/final-tests.xml",
+    "e2e": "npx e2e run --output experiments/results/readiness-20261121/e2e --no-cache",
+    "operator": "python scripts/readiness_demo.py --work .hive/readiness-demo-final-5",
+    "pressure_receipts": "experiments/results/readiness-20261121/cli-commands.json",
+    "portable_replay": "python scripts/replay_readiness_exports.py"
+  },
+  "independent_assessment": "experiments/results/readiness-20261121/terra-final-verdict.md",
+  "clean_package": {
+    "status": "PENDING"
+  }
+}

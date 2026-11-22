@@ -1,4 +1,49 @@
-# Next bounded work
+# Next bounded work — v0.3.0.dev4
+
+The measured current verdict is in `build/readiness-report.json`; exact commands
+are in `docs/RUN_HIVE.md`. Shared code/video execution, narrow Docker isolation,
+H01–H11 engineering smoke and the durable queue now exist. The sections below
+the historical divider preserve the dev3 next-work record.
+
+The smallest external dependency is an approved inventory of **six independent
+video sources and six independent code snapshots**. Complete
+`experiments/plans/readiness-level-a.json` with local paths, immutable hashes,
+scopes, independent evaluators, editorial reviewer and explicit per-task plus
+aggregate resource allocations. Generated demo sources, the earlier edited
+video and previously exposed development inputs cannot count as new sources.
+No fresh acceptance task has run. Acceptance requires at least 10 independently
+accepted outputs from 12 attempted genuine tasks, plus every mechanical gate.
+
+The code adapter currently supports the trusted `json_function_v1` Python
+protocol. A genuine task needing another language/test runner first needs a
+reviewed narrow adapter and equivalent negatives, not a host-shell fallback.
+The pressure real adapter wires paired tool, specialist, fixed team,
+learning-disabled and adaptive development controls through the existing
+Executor. Full scientific campaigns need frozen task-specific inputs,
+model/team configurations, independent sealed evaluation and separately
+approved resources. Fixture specialist/team arms remain proxies, and the new
+real dispatch plumbing was tested with a fake adapter using zero inference.
+
+Historical R3 feedback changed a later executed experimental route; that
+candidate failed and the tool incumbent was retained. Current restart/restore
+tests support the mechanism. A route change does not establish useful gain.
+The optional exact-tool preference is a candidate, not a production promotion.
+
+Level B remains separately gated by `experiments/plans/readiness-level-b.json`:
+at least 24 matched unused holdout tasks, strongest applicable fixed and
+learning-disabled controls, strict quality gain, no critical regression,
+chronological retention, uncertainty and explicit operator approval. Cost-only
+noninferiority is not an approved substitute. Old 30-call and six-call allocations
+remain spent; creating a directory or budget ID does not refill them.
+
+The queue manifest is `experiments/manifests/readiness-build-queue.json`.
+Acceptance-input blockers do not stop other authorized engineering/publication.
+After two unchanged failures, record independent diagnosis and a changed
+falsifiable hypothesis. The queue never clears STOP or grants mission authority.
+
+---
+
+# Historical dev3 next-work record (superseded by the current section)
 
 Date: 2026-11-21 Las Vegas. Target `D:/Repos/hive-ai`, `build/working-prototype`.
 The integrated development mission is complete; its six-call allocation is

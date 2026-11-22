@@ -1,4 +1,48 @@
-# Current state — integrated framework build, 21 November 2026
+# Current state - test-readiness build, 21 November 2026
+
+**NOT_READY**. The shared video and isolated Python code controller, all eleven
+pressure fixtures, independent fault checks and reproducible public evidence are
+implemented. This campaign used **zero new model calls**. Level A remains
+**not accepted: 0 attempted, 0 accepted**. Level B is **UNTESTED**. No policy or
+model weights were promoted.
+
+| Reproducible item | Observed value | Command or receipt |
+|---|---|---|
+| Actual checkout | `D:/Repos/hive-ai`, `build/working-prototype` | `git status --short`; `git rev-parse HEAD` |
+| Frozen measured runtime | `0.3.0.dev4`, commit `b66efb0ba074bf8c6f6a8c0f0bc4761aa3e65739` | `experiments/results/readiness-20261121/doctor-final.json` |
+| Runtime source SHA-256 | `e711d1c3e7eb4dbd23b95f3027f5d97627b1f6880a2c252e2cefea8c522e817b` | `python -m hive doctor --offline` |
+| Baseline | `6a044bb7adb5f8a082a5d298148461031fd9b506`; 252 passed, 2 explained skips | `build/readiness-baseline.json` |
+| Frozen source tests | 342 passed, 2 skipped, 0 failed | `experiments/results/readiness-20261121/final-tests.xml` |
+| Tester Army journeys | 7 passed | `experiments/results/readiness-20261121/e2e/report.json` |
+| Operator workflow | Video, real Docker code and combined DAG complete; fresh-process replay unchanged | `experiments/results/readiness-20261121/operator-demo.json` |
+| Pressure CLI | 11 fixtures, 38 public commands, 0 model calls | `experiments/results/readiness-20261121/cli-commands.json` |
+| Prior allocations | 30 and 6 calls remain spent; ledgers unchanged | `experiments/results/readiness-20261121/budget-final.json` |
+| Exact gate verdicts | R1-R8 with independent assessment | `build/readiness-report.json`; `build/coverage-matrix.csv` |
+
+The measured runtime was frozen before tests. Later packaging commits add
+documentation, receipts, a bounded CLI-test output buffer and offline replay helper
+correction with the same runtime bytes; `SNAPSHOT_MANIFEST.json`
+names the packaged commit. The live publication target is
+https://mominc.online/hive/notes/READINESS/; its external publication manifest
+records the deployed snapshot and ZIP hash.
+
+Docker enforcement was checked with the digest-pinned Linux image. The adapter
+supports narrow Python function tasks, not arbitrary repository commands or
+languages. Paired real development arms were exercised with a fake specialist;
+fixture/team passes do not measure model quality. Historical real feedback
+changed a later executed route, but that candidate failed and P0 was retained.
+No beneficial transfer or Disney/AWS replication is claimed. CPU/GPU utilization
+is unknown; no physical-phone check is claimed. A crash between terminal stage
+persistence and finish-ref linking stops safely and needs journal reconciliation.
+
+`docs/RUN_HIVE.md` has exact commands and prerequisites. `docs/NEXT_WORK_ITEM.md`
+and `experiments/plans/readiness-level-a.json` identify the external next action:
+six unused approved video sources and six independent code snapshots, bounded
+permissions/resources, independent evaluators and editorial decisions. Level B
+requires a separate approved sealed study. The supplied primary directive and
+research documents are retained with their attribution and original limits.
+
+# Historical state — integrated framework build, 21 November 2026
 
 Ian authorized immediate execution of `INTEGRATION_DIRECTIVE.md` at 23:38 UTC,
 superseding the 23:40 UTC schedule; that scheduled trigger was deleted.

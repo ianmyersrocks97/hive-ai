@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
-from hive.orchestrator import code_version, config_hash
+from hive.orchestrator import code_version
 from hive.pressure import compare
 from hive.verifier import verify
 
@@ -20,6 +20,26 @@ def read(relative):
     if not path.is_relative_to(ROOT) or not path.is_file():
         raise ValueError('missing or out-of-scope public evidence: ' + relative)
     return path.read_bytes()
+
+
+def recorded_config_hash(value):
+    """Reconstruct Executor's hash input from its JSON-only config record.
+
+    config_record names an adapter class; config_hash originally hashes that
+    class name under the original adapter key. Never import or instantiate it.
+    """
+    normalized = dict(value)
+    for key in ('adapter', 'isolation_adapter'):
+        recorded = 'test_' + key
+        if recorded in normalized:
+            name = normalized.pop(recorded)
+            if key in normalized or not isinstance(name, str) or not name.strip():
+                raise ValueError('ambiguous or invalid recorded adapter identity')
+            normalized[key] = {'test_adapter': name}
+        elif normalized.get(key) is not None:
+            raise ValueError('unserialized adapter in public config record')
+    raw = json.dumps(normalized, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    return hashlib.sha256(raw).hexdigest()
 
 
 def main():
@@ -44,7 +64,7 @@ def main():
         if bundle['job_id'] != job['job_id'] or bundle['task'] != job['spec']['task']:
             raise ValueError('operator job/task binding mismatch')
         if (bundle['route'] != job['route'] or bundle['route'] != job['spec']['route']
-                or config_hash(bundle['config']) != bundle['config_hash']):
+                or recorded_config_hash(bundle['config']) != bundle['config_hash']):
             raise ValueError('operator route/config mismatch')
         if verify(bundle['task'], bundle['result']) != bundle['verification']:
             raise ValueError('operator objective result does not reproduce')

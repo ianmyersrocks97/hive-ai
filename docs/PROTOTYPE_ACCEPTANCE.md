@@ -1,5 +1,26 @@
 # Prototype acceptance inventory
 
+## Current test-readiness campaign extension
+
+The 21 November one-shot directive adds a distinct R1–R8 engineering readiness
+gate. See `TEST_READINESS_DIRECTIVE.md` and the reproducible
+`../build/readiness-report.json`; historical counts below retain their original
+scope. Synthetic executable pressure fixtures establish neither Level A nor B.
+
+Level A now explicitly requires six independent approved unused video sources
+and six independent code repository snapshots (12 tasks, at least 10 independently
+accepted). Operator-pending media remains unaccepted. The unapproved inventory
+shell is `../experiments/plans/readiness-level-a.json`; it contains no fabricated
+tasks or acceptance total. The B shell is `../experiments/plans/readiness-level-b.json`.
+No new inference budget, model-weight training or production promotion is granted.
+
+The code mission's narrow objective protocol must keep expected answers outside
+the isolated worker and independently check returned values. A container exit
+code or printed claim that tests passed cannot certify correctness. Arbitrary
+repository test execution without an independent objective protocol is unconfirmed.
+
+## Historical inventory
+
 Decision dated 2026-11-21: **engineering alpha; Level A and Level B not accepted**.
 Audit target: `D:\Repos\hive-ai`, branch `build/working-prototype`, starting
 commit `caf9ace`. Current release identity and executed checks belong in

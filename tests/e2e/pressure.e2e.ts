@@ -8,7 +8,7 @@ const python = process.env.HIVE_PYTHON || 'python';
 const env = { ...process.env, PYTHONPATH: resolve('src') };
 function hive(store: string, ...args: string[]) {
   return JSON.parse(execFileSync(python, ['-m', 'hive', '--store', store, ...args], {
-    env, encoding: 'utf8', timeout: 90000,
+    env, encoding: 'utf8', timeout: 90000, maxBuffer: 32 * 1024 * 1024,
   }));
 }
 
