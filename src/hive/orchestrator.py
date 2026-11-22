@@ -17,7 +17,7 @@ from . import __version__
 from .checkpoint_manager import Checkpoints
 from .experiment_runner import execute
 from .failure_triage import triage
-from .governor import decide as govern, route_scope_reason, task_routes, validate_task
+from .governor import decide as govern, route_scope_reason, task_routes, validate_task, p2_source_context
 from .learning_policy import Policy
 from .metric_engine import utility
 from . import model_registry
@@ -218,6 +218,17 @@ class Executor:
             candidates.append(requested_route)
         self._candidate_model_identity = None
         route_checks = self._route_checks(task, candidates) if validate_task(task) is None else {}
+        if policy.version == 3 and validate_task(task) is None:
+            # P2 requires a present evaluator and a fail-closed invalid-output
+            # canary before dispatch. This is availability, not a quality score.
+            try:
+                p2_source_context(task)
+                probe = verify(task, {"output": ""})
+                if not isinstance(probe, dict) or probe.get("valid") is not False or probe.get("passed") is not False:
+                    raise ValueError("verifier did not reject missing output")
+            except Exception as exc:
+                route_checks = {route: "independent verifier unavailable: " + type(exc).__name__
+                                for route in candidates}
         identity = self._candidate_model_identity
         policy_hash = config_hash(policy.snapshot())
         decision = govern(task, candidates=candidates, requested_route=requested_route,
@@ -490,6 +501,21 @@ def inspect_evidence(store, job_id, allow_holdout=False):
     evidence = store.read_artifact(ref)
     if evidence["task"]["split"] == "holdout" and not allow_holdout:
         return {"id": job_id, "sealed": True, "message": "Holdout details excluded from development review"}
+    if evidence.get("decision", {}).get("policy_version") == 3:
+        decision = store.read_artifact(evidence.get("decision_ref"))
+        if (decision != evidence["decision"] or evidence["job_id"] != job_id
+                or evidence["task"] != job["spec"]["task"]
+                or decision.get("task_hash") != config_hash(evidence["task"])
+                or decision.get("source_hash") != evidence["build"]["source_sha256"]
+                or decision.get("selected_route") != evidence["route"]
+                or evidence["route"] not in decision.get("eligible_routes", [])):
+            raise ValueError("P2 decision receipt does not bind saved execution")
+        attribution = decision.get("route_attribution", {})
+        if (attribution.get("source_context") != p2_source_context(evidence["task"])
+                or any(attribution.get(key) != decision.get(key) for key in
+                       ("eligible_routes", "selected_route", "task_hash", "source_hash", "config_hash", "policy_hash"))
+                or attribution.get("source") != decision.get("route_source")):
+            raise ValueError("P2 source attribution does not reproduce")
     # Rerun deterministic verifier against the immutable output before showing it.
     checked = verify(evidence["task"], evidence["result"])
     if checked != evidence["verification"]:

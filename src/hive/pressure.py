@@ -537,7 +537,10 @@ def _code_gauntlet(root):
             {'id':'code','family':'code','manifest':manifest,'depends_on':[],'max_retries':0}]}
         dag_path=location/'mission.json';dag_path.write_text(json.dumps(dag),encoding='utf-8')
         shared=run_mission_manifest(dag_path,location/'store',isolation=FixtureIsolation())
-        output=shared['stages']['code']['result']
+        stage=shared['stages']['code']
+        if 'result' not in stage:
+            raise ValueError('H11 code mission failed: '+json.dumps(stage,sort_keys=True))
+        output=stage['result']
         runs.append({'control':control,'manifest':manifest,'mission_report':output,'store':'code-'+control+'/store',
                      'shared_mission':shared,'entrypoint':'hive.mission.run_mission_manifest','execution':'synthetic-only; no repository code executed'})
     return runs

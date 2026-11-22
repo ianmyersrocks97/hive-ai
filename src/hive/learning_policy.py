@@ -12,7 +12,7 @@ class Policy:
             mode = state['mode']
             seed = state['seed']
             version = state.get('version', 1)
-        if type(version) is not int or version not in (1, 2):
+        if type(version) is not int or version not in (1, 2, 3):
             raise ValueError('unsupported policy version')
         self.version = version
         if mode not in self.MODES:
@@ -31,12 +31,11 @@ class Policy:
         if not options or any(not isinstance(r, str) or not r for r in options):
             raise ValueError('nonempty feasible routes required')
         options = list(dict.fromkeys(options))
-        # Version 1 remains reproducible for historical missions. Version 2
-        # protects exact built-in work; the governor has already checked tool
-        # scope, permissions, verifier and resource eligibility.
+        # Versions 1 and 2 retain their historical semantics. Version 3 is the
+        # quarantined P2 candidate; governor eligibility is applied first.
         exact_categories = {'math', 'structured_data', 'tool_routing', 'coordination',
                             'hallucination', 'adaptation', 'code_repair', 'video_captions'}
-        if self.version == 2 and category in exact_categories and 'tool' in options:
+        if self.version in (2, 3) and category in exact_categories and 'tool' in options:
             return 'tool'
         if self.mode == 'fixed':
             return options[0]

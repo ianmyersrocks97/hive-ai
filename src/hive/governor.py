@@ -1,6 +1,10 @@
 """Eligibility-first route governance for the bounded executor."""
 from __future__ import annotations
 
+import hashlib
+import json
+from pathlib import Path
+
 from .verifier import _task_ok
 
 
@@ -8,6 +12,24 @@ POLICY_VERSION = "hive-governor-p0-v1"
 TASK_PERMISSION_VERSION = 1
 ROUTES = ("tool", "local_direct", "local_tool")
 BASELINE_SCORE_VERSION = "fixed-prior-cost-v1"
+P2_EXACT_TOOL_CATEGORIES = frozenset({"math", "structured_data", "tool_routing", "coordination",
+                                     "hallucination", "adaptation", "code_repair", "video_captions"})
+
+
+def p2_source_context(task):
+    """Bind task input and evaluator bytes; a declared group is not a freshness attestation."""
+    package = Path(__file__).parent
+    names = ["verifier.py", "task_spec.py"]
+    if task["category"] in ("structured_data", "text_classification"):
+        names.append("data_tasks.py")
+    elif task["category"] == "code_mission":
+        names.append("code_verifier.py")
+    return {"declared_source_group": task.get("source_group"),
+            "input_sha256": hashlib.sha256(json.dumps(task["input"], sort_keys=True,
+                separators=(",", ":"), allow_nan=False).encode()).hexdigest(),
+            "evaluator": task["evaluator"],
+            "verifier_sha256": {name: hashlib.sha256((package / name).read_bytes()).hexdigest()
+                                for name in names}}
 
 
 def validate_task(task):
@@ -113,11 +135,34 @@ def decide(task, *, candidates, requested_route, policy, policy_hash, source_has
         if getattr(policy, "mode", None) == "fixed":
             eligible = [x["route"] for x in sorted(eligible_rows, key=lambda row: row["baseline_score"]["score"], reverse=True)]
         selected = policy.choose(task["category"], eligible) if eligible else None
+    # Attribute the actual decision after hard eligibility gates. The source
+    # hash already binds the executor build; the receipt also carries category,
+    # policy identity and the eligible routes that constrained the choice.
+    if requested_route is not None:
+        route_source = "explicit_request"
+    elif (getattr(policy, "version", None) == 3 and selected == "tool"
+          and task["category"] in P2_EXACT_TOOL_CATEGORIES):
+        route_source = "p2_exact_tool_preference"
+    elif selected is not None:
+        route_source = "policy_selection"
+    else:
+        route_source = "abstention"
     receipt = {"version": POLICY_VERSION, "baseline_score_version": BASELINE_SCORE_VERSION, "task_hash": task_hash,
                "config_hash": config_hash, "source_hash": source_hash,
                "policy_hash": policy_hash, "requested_route": requested_route,
                "eligible_routes": [x["route"] for x in alternatives if x["eligible"]],
                "selected_route": selected, "alternatives": alternatives}
+    if getattr(policy, "version", None) == 3:
+        receipt.update({"policy_version": 3, "route_source": route_source,
+                        "route_attribution": {"source": route_source, "category": task["category"],
+                                              "eligible_routes": [x["route"] for x in alternatives if x["eligible"]],
+                                              "selected_route": selected, "task_hash": task_hash,
+                                              "source_hash": source_hash, "config_hash": config_hash,
+                                              "policy_hash": policy_hash}})
+        try:
+            receipt["route_attribution"]["source_context"] = p2_source_context(task)
+        except (OSError, ValueError, TypeError):
+            receipt["route_attribution"]["source_context"] = None
     if requested_route is not None and selected is None:
         receipt["error"] = "explicit route is not eligible"
     elif requested_route is None and selected is None:

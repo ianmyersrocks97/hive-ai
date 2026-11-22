@@ -151,6 +151,7 @@ def run_mission_manifest(manifest_path, store_path, config_path=None, *, isolati
     config = load_config(config_path) if config_path else None
     root = Path(store_path).absolute()
     _reject_reparse(root)
+    root = root.resolve()
     root.mkdir(parents=True, exist_ok=True)
     store = Store(root)
     key = "mission_dag:" + normalized["id"]

@@ -288,6 +288,7 @@ def run_code_mission(manifest_path, store_path, *, executor_config=None, isolati
 
     root = Path(store_path).absolute()
     _reject_store_reparse(root)
+    root = root.resolve()
     root.mkdir(parents=True, exist_ok=True)
     config = dict(DEFAULT_CONFIG)
     if executor_config is not None:
