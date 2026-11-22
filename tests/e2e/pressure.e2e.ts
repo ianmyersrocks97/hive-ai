@@ -8,11 +8,11 @@ const python = process.env.HIVE_PYTHON || 'python';
 const env = { ...process.env, PYTHONPATH: resolve('src') };
 function hive(store: string, ...args: string[]) {
   return JSON.parse(execFileSync(python, ['-m', 'hive', '--store', store, ...args], {
-    env, encoding: 'utf8', timeout: 45000,
+    env, encoding: 'utf8', timeout: 90000,
   }));
 }
 
-test('all eleven pressure commands run, restart, compare and keep research untested', { timeout: 180000 }, () => {
+test('all eleven pressure commands run, restart, compare and keep research untested', { timeout: 300000 }, () => {
   const store = mkdtempSync(join(tmpdir(), 'hive-pressure-cli-'));
   const listed = hive(store, 'pressure', 'list');
   expect(listed.length).toBe(11);

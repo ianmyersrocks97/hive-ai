@@ -32,6 +32,7 @@ def repository(tmp_path):
         'e2e.config.mts': b'export default {};\n',
         'experiments/pressure/fixtures/H01.json': b'{"synthetic":true}\n',
         'experiments/pressure/campaigns/operator-approval.template.json': b'{"approved":false}\n',
+        'experiments/pressure/campaigns/actual-approval.json': b'{"approved":true,"private":true}\n',
         '.env.example': b'API_KEY=replace-me\n',
         '.gitignore': b'__pycache__/\n',
         '.gitattributes': b'*.py -text\n',
@@ -81,7 +82,8 @@ def test_export_includes_only_tracked_public_files_and_hashes_exact_bytes(reposi
                 'src/hive/example.py', 'tests/unit/test_example.py', 'scripts/example.py',
                 'configs/local.json', 'docs/state.md', 'benchmarks/development/example.json',
                 'experiments/results/report.json', 'experiments/manifests/run.json',
-                'experiments/plans/draft.json'}
+                'experiments/plans/draft.json', 'experiments/pressure/fixtures/H01.json',
+                'experiments/pressure/campaigns/operator-approval.template.json'}
     assert set(manifest['files']) == expected
     assert json.loads((destination / exporter.MANIFEST_NAME).read_bytes()) == manifest
     with zipfile.ZipFile(archive_path) as archive:
@@ -157,7 +159,7 @@ def test_cli_exports_snapshot_and_reports_commit(repository, tmp_path):
     result = json.loads(result.stdout)
     assert result['source_commit'] == git(repository, 'rev-parse', 'HEAD').decode().strip()
     assert result['tracked_dirty'] is False
-    assert result['files'] == 17
+    assert result['files'] == 19
 
 
 def test_empty_existing_destination_is_allowed(repository, tmp_path):

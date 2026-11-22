@@ -4,7 +4,7 @@ import hashlib
 import random
 from typing import Any
 
-CATEGORIES = ("math", "code_repair", "tool_routing", "coordination", "hallucination", "adaptation", "code_mission")
+CATEGORIES = ("math", "code_repair", "tool_routing", "coordination", "hallucination", "adaptation")
 SPLITS = ("development", "validation", "holdout")
 EVALUATOR_VERSION = "hive-evaluator-v1"
 _SALTS = {"development":"dev-v1", "validation":"val-v1", "holdout":"hold-v1"}

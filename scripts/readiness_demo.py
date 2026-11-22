@@ -50,6 +50,7 @@ def prepare(base):
         return subprocess.run(['git', '-C', str(source), *args], env=env, check=True,
                               capture_output=True, timeout=20).stdout
     git('init', '-q'); git('config', 'core.hooksPath', str(source / '.git' / 'disabled-hooks'))
+    git('config', 'core.autocrlf', 'false')
     git('config', 'commit.gpgsign', 'false'); git('config', 'user.name', 'HIVE synthetic fixture')
     git('config', 'user.email', 'fixture@example.invalid'); git('add', '.')
     git('commit', '-qm', 'Frozen synthetic development fixture')
@@ -80,7 +81,7 @@ def prepare(base):
     write(base / 'tool-config.json', {'routes': ['tool'], 'max_retries': 0, 'max_cycles': 16,
                                     'max_wall_s': 90, 'max_requests': 1, 'max_total_tokens': 128})
     inputs = {'code': str(base / 'code-mission.json'), 'video': str(base / 'video-mission.json'),
-              'config': str(base / 'tool-config.json'), 'original_source_sha256': sha(before.encode()),
+              'config': str(base / 'tool-config.json'), 'original_source_sha256': sha((source / 'app.py').read_bytes()),
               'source_file': str(source / 'app.py'), 'scope': 'synthetic engineering fixtures; no Level A/B evidence'}
     write(index, inputs)
     return inputs
