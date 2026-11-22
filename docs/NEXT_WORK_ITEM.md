@@ -1,4 +1,29 @@
-# Next bounded work — v0.3.0.dev4
+# Current next work - objective testing revision, 21 November 2026
+
+Ian redirected the new campaign to outcomes that can be judged automatically.
+Use six isolated Python `json_function_v1` tasks and six exact structured-data
+tasks. Video/editorial review no longer gates the new campaign. The previous
+video+code plan below and published dev4 evidence remain historical.
+
+`OBJECTIVE_TESTING.md` documents the immediate zero-inference synthetic smoke.
+`LEVEL_A_OPERATOR_INTAKE.md` separates it from genuine acceptance: generated
+fixtures are not twelve unused real tasks and cannot establish learning gain.
+P2 is opt-in and quarantined. Existing allocations remain spent; no inference,
+sealed study or promotion was newly approved by this change of test scope.
+
+The current comparison has six exact-answer ties against the strongest tool;
+retain P0. The next discriminating hypothesis is whether eligibility-first
+abstention prevents unsafe model substitution when the exact tool or its
+verifier is unavailable. Continue on development-only negative controls; do
+not call a tie useful learning. A genuine quality study needs fresh source
+groups, a frozen independent evaluator and a concrete new capped allocation.
+Sol reviews policy counterexamples; Terra checks outputs, isolation and replay.
+Ian remains the source/allocation and promotion approver, with no visual review
+duty for this revised campaign.
+
+---
+
+# Historical next work — v0.3.0.dev4
 
 The measured current verdict is in `build/readiness-report.json`; exact commands
 are in `docs/RUN_HIVE.md`. Shared code/video execution, narrow Docker isolation,

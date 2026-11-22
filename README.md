@@ -1,13 +1,15 @@
 # HIVE local prototype
 
-Current engineering checkpoint: **v0.3.0.dev4 readiness build**. The shared mission CLI runs video and isolated Python code work through the existing Executor and Store. H01–H11 have executable, independently checked pressure fixtures; the durable build queue, health diagnostics and operator demo are included. Read the [measured readiness verdict](build/readiness-report.md), [current operator commands](docs/RUN_HIVE.md), [measured state](docs/CURRENT_STATE.md), and [unchanged acceptance gates](docs/PROTOTYPE_ACCEPTANCE.md). Level A and Level B remain unaccepted; fixture passes do not prove useful learning.
+Current engineering checkpoint: **v0.3.0.dev5 objective-testing supplement**. Ian switched the next campaign from visual/editorial scoring to exact Python and structured-data checks. The [objective runner](docs/OBJECTIVE_TESTING.md) exercises six Docker Python functions and six data tasks with fixed synthetic inputs and zero model calls. The [P2 policy](docs/P2_EXACT_TOOL.md) remains opt-in and quarantined; no useful-learning gain is claimed. Read the [measured state](docs/CURRENT_STATE.md) and [current decision](experiments/results/next-loop-20261121/decision.md).
+
+The immutable **dev4 readiness baseline** remains available with its original video/code fixtures, [readiness verdict](build/readiness-report.md) and [operator commands](docs/RUN_HIVE.md). Level A and Level B remain unaccepted. Public synthetic fixtures do not substitute for approved unused acceptance inputs.
 
 ```powershell
 $env:PYTHONPATH = "$PWD\src"
 python -m hive doctor --offline
 python -m hive --store .hive/smoke pressure run --test H01 --mode fixture
-# Needs FFmpeg, Git and the pinned Docker image; zero model calls:
-python scripts/readiness_demo.py --work .hive/operator-demo
+# Needs Git and the pinned Docker image; zero model calls:
+python scripts/objective_smoke.py --work .hive/objective-smoke
 ```
 
 The preserved **dev3 historical integration** connected governed tool/model
