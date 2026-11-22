@@ -4,6 +4,8 @@ The current scope is **six independent structured-data source groups and six
 independent Python `json_function_v1` snapshots**. Ian confirmed this objective-only
 scope again in the 21 November handoff follow-through. Historical video evidence
 remains historical. No visual or editorial review is required for this campaign.
+The attachment is preserved verbatim in `NEW_BUILD_PATH_20261121.md`; its older
+video/code acceptance wording is superseded by Ian's explicit scope confirmation.
 
 **NOT_ACCEPTED: zero genuine attempts, zero accepted.** The executable inventory
 is `experiments/plans/readiness-level-a.json`; all twelve positions remain empty.

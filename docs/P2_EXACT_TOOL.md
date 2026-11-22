@@ -31,6 +31,13 @@ frozen in its snapshot and prevents memory influence and updates. No private
 agent memory is imported. Exact source matching is conservative isolation,
 not evidence of transfer to new sources.
 
+Supported snapshots always contain the memory flag. A manually incomplete v4
+state currently defaults a missing flag to enabled; strict rejection of that
+malformed trusted-state input remains a hardening gap. Approved hashed snapshots
+cannot lose the flag without changing identity. Feedback elapsed time includes
+verification/artifact work and is recorded diagnostic data, not independently
+reproduced proof of a deadline or the separate wall-budget accounting.
+
 Updates remain in the experimental candidate snapshot. They do not change the
 frozen governing snapshot or its next decision. Existing checkpoint, comparison
 and human promotion gates remain responsible for any later adoption. This

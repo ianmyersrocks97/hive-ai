@@ -1,4 +1,43 @@
-# Current next work - objective testing revision, 21 November 2026
+# Current next work - P2 safety follow-through, 21 November 2026
+
+The newer objective-only campaign is authoritative: **six independent
+structured-data tasks and six independent Python `json_function_v1` tasks**.
+Ian explicitly confirmed this choice over the attached older video/code wording.
+The real acceptance inventory still has zero approved tasks and zero new calls.
+
+P2 v4 now requires an eligible exact tool or abstention. The frozen six-task
+development comparison tied the strongest tool; its safety repairs are not
+useful-learning evidence. The candidate remains quarantined and P0 stays the
+default. Independent review repaired feedback/configuration replay, stale v4
+candidate rollback and interrupted feedback completion. The current run's
+receipts are in `experiments/results/handoff-followthrough-20261121/`.
+
+The next externally blocked action is concrete: supply and approve twelve
+unused source groups/snapshots with permitted use, immutable input hashes,
+exposure attestations, independently held exact verifiers and per-task plus
+aggregate resource caps. `LEVEL_A_ACCEPTANCE.md` and
+`LEVEL_A_OPERATOR_INTAKE.md` list those fields. No editorial review is required.
+This confirmation of scope did not approve sources, inference or promotion.
+
+The next quality hypothesis is whether a frozen, explicitly scoped experience
+policy can improve new-source classification against the strongest unchanged
+specialist with equal total resources. Current exact-source partitions do not
+establish cross-source transfer. Freeze the compatibility rule, independent
+evaluation and gain/retention thresholds on development material before any
+sealed study. The specialist/team arms require a separate finite allocation;
+neither synthetic scores nor lower cost can substitute for quality improvement.
+
+The durable engineering queue uses
+`experiments/manifests/handoff-build-queue.json`, with its final state in the
+current evidence directory. STOP and spent budgets remain intact. A crash after
+feedback can reuse its verified output while resources remain; if a cap is
+exhausted the job stays queued pending operator reconciliation, without a
+counter reset or a new dispatch. The broader Level B study remains untested and
+separately gated by `LEVEL_B_LEARNING_STUDY.md`.
+
+---
+
+# Previous next work - objective testing revision, 21 November 2026
 
 Ian redirected the new campaign to outcomes that can be judged automatically.
 Use six isolated Python `json_function_v1` tasks and six exact structured-data

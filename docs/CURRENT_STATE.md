@@ -1,4 +1,55 @@
-# Current state - objective-testing supplement, 21 November 2026
+# Current state - P2 safety follow-through, 21 November 2026
+
+**P2_SAFETY_VERIFIED_QUARANTINED.** The next genuine acceptance campaign uses
+**six structured-data tasks plus six Python tasks**, as Ian explicitly confirmed.
+The attached older video/code wording is preserved in `NEW_BUILD_PATH_20261121.md`
+and is superseded for prospective acceptance.
+
+Frozen measured runtime: **0.3.0.dev6**, commit `f3d7e556ea41076e1138761d72df06b5ce3e0f65`,
+source SHA-256 `0d97faae0caae31f3918296dccaa21be5ba0ba7a1cec0c8ca5f880001d17320e`. P2 v4 is opt-in and quarantined; the default remains P0.
+Exact categories require a permitted verifiable tool or abstention. Contracts
+bind source, permissions, verifier identities and finite resources. Verified
+feedback is partitioned and cannot silently promote the governing policy.
+
+Terra independently verified the clean frozen ZIP: 448 tests passed, 2 explained Windows symlink skips and zero failures; seven CLI journeys passed. The twelve public objective tasks passed exact checks and fresh-process unchanged-budget replay.
+Six Python functions actually executed in pinned Docker; six data tasks used the
+tool Executor. These fixed synthetic examples test the pipeline, not autonomous
+problem solving or unused-source acceptance. Terra's detailed independent
+review and its limits are recorded in
+`experiments/results/handoff-followthrough-20261121/terra-final/verdict.json`.
+
+The negative comparison contains 40 decisions across ten conditions and four
+arms, with 14 actual rejected dispatches. The matched comparison executed six
+identical data tasks in each of three arms (strongest tool, learning disabled,
+P2 v4): all eighteen passed, **quality delta zero**, candidate gain rejected.
+All eighteen jobs and 64 hashed files replay offline. Model-specialist and team
+quality comparisons remain blocked by zero new allocation.
+
+Review found and repaired feedback/config rebinding, stale v4 candidate versus
+legacy rollback, and interrupted verified-feedback completion. Original failures
+remain published. Recovery retains STOP and resource barriers; an interrupted
+job at an exhausted cap remains queued for operator reconciliation. Independent
+historical skill-aggregate reconstruction and cross-source transfer are unproven.
+
+Baseline reproduction passed 362 tests with two known skips. Its first concurrent
+CLI run passed six of seven, with one 20-second timeout; the single serial retry
+passed. Both receipts are retained. The final candidate journeys ran serially.
+
+**Zero new HIVE model calls.** The old 30-call and six-call ledgers remain spent
+and unchanged. Review-agent work is separate from HIVE inference. CPU/GPU use
+and separate controller/verifier overhead remain unmeasured.
+**Level A: NOT_ACCEPTED, zero genuine attempts, zero accepted. Level B: UNTESTED.
+No policy promotion.** Twelve approved unused sources, protected independent
+verifiers and source-specific caps are still required; see `LEVEL_A_ACCEPTANCE.md`
+and `NEXT_WORK_ITEM.md`. Public development examples cannot fill the inventory.
+
+The public canonical pointer at https://mominc.online/hive/CURRENT_RELEASE.json
+preserves frozen dev4 and dev5 and names dev6 under `latest_verified` after
+publication. Its external manifest records the distinct packaging commit and ZIP
+hash. The final live receipt and queue state are external sidecars, so this source
+snapshot does not claim completion of its own later publication.
+
+# Historical state - objective-testing supplement, 21 November 2026
 
 The next campaign uses exact Python and structured-data outcomes following Ian's request to switch away from ocular/video judgments. The public fixtures are an immediate development pipeline check, not a replacement genuine acceptance corpus. The immutable dev4 baseline and all historical video evidence remain preserved.
 
