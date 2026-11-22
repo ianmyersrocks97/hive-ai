@@ -41,7 +41,7 @@ def test_unavailable_verifier_blocks_before_dispatch_or_reservation(tmp_path, mo
     ex.close()
 
 
-@pytest.mark.parametrize('mutation', ['corrupt', 'missing', 'mismatched', 'source_context'])
+@pytest.mark.parametrize('mutation', ['corrupt', 'missing', 'mismatched', 'source_context', 'downgrade', 'strip_all'])
 def test_saved_p2_receipt_rejects_corruption_and_rebinding(tmp_path, mutation):
     ex, task = prepared(tmp_path)
     job = ex.enqueue(task)
@@ -58,8 +58,13 @@ def test_saved_p2_receipt_rejects_corruption_and_rebinding(tmp_path, mutation):
         changed = copy.deepcopy(forged['decision'])
         if mutation == 'mismatched':
             changed['selected_route'] = 'local_direct'
-        else:
+        elif mutation == 'source_context':
             changed['route_attribution']['source_context']['input_sha256'] = '0' * 64
+        elif mutation == 'downgrade':
+            changed.pop('policy_version')
+        else:
+            for key in ('policy_version', 'route_attribution', 'route_source'):
+                changed.pop(key)
         forged['decision'] = changed
         forged['decision_ref'] = ex.store.put_artifact(changed)
         result = ex.store.get_job(job)['result']

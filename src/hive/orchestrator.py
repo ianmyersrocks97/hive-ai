@@ -367,7 +367,8 @@ class Executor:
             if not matches:
                 result.update(output="", error="ENVIRONMENT: local model result identity did not match its mission pin",
                               failure_category="ENVIRONMENT", tokens=0)
-        self.store.transition(job["id"], "VERIFYING", owner=self.owner, generation=job["generation"])
+        provenance = {"policy_version": 3, "decision_ref": receipt_ref} if selection_policy.version == 3 else None
+        self.store.transition(job["id"], "VERIFYING", detail=provenance, owner=self.owner, generation=job["generation"])
         try:
             verification = verify(task, result)
             if (not isinstance(verification, dict) or type(verification.get("valid")) is not bool
@@ -501,9 +502,15 @@ def inspect_evidence(store, job_id, allow_holdout=False):
     evidence = store.read_artifact(ref)
     if evidence["task"]["split"] == "holdout" and not allow_holdout:
         return {"id": job_id, "sealed": True, "message": "Holdout details excluded from development review"}
-    if evidence.get("decision", {}).get("policy_version") == 3:
+    recorded = store.db.execute("SELECT detail FROM events WHERE job_id=? AND state='VERIFYING' ORDER BY seq DESC LIMIT 1",
+                                (job_id,)).fetchone()
+    provenance = json.loads(recorded[0]) if recorded and recorded[0] else {}
+    is_p2 = provenance.get("policy_version") == 3 or evidence.get("decision", {}).get("policy_version") == 3
+    if is_p2:
         decision = store.read_artifact(evidence.get("decision_ref"))
-        if (decision != evidence["decision"] or evidence["job_id"] != job_id
+        if (provenance.get("policy_version") != 3 or decision.get("policy_version") != 3
+                or provenance.get("decision_ref") != evidence.get("decision_ref")
+                or decision != evidence["decision"] or evidence["job_id"] != job_id
                 or evidence["task"] != job["spec"]["task"]
                 or decision.get("task_hash") != config_hash(evidence["task"])
                 or decision.get("source_hash") != evidence["build"]["source_sha256"]
