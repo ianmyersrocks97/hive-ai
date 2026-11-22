@@ -30,6 +30,8 @@ def repository(tmp_path):
         'pyproject.toml': b'[project]\nname = "hive-test"\n',
         'package.json': b'{}\n',
         'e2e.config.mts': b'export default {};\n',
+        'experiments/pressure/fixtures/H01.json': b'{"synthetic":true}\n',
+        'experiments/pressure/campaigns/operator-approval.template.json': b'{"approved":false}\n',
         '.env.example': b'API_KEY=replace-me\n',
         '.gitignore': b'__pycache__/\n',
         '.gitattributes': b'*.py -text\n',

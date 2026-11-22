@@ -8,13 +8,18 @@ from hive.adapters.ollama import OllamaAdapter, make_payload
 def _json(obj): return json.dumps(obj,separators=(",",":"),ensure_ascii=False)
 
 
-def _execute_builtin(task, call):
+def _execute_builtin(task, call, config=None):
     if not isinstance(call,dict) or set(call)!={"tool","arguments"}: raise ValueError("malformed tool call")
     name,args=call["tool"],call["arguments"]
     if name not in task["allowed_tools"]: raise PermissionError("tool not allowlisted")
     schemas=task["tool_schemas"]
     if name not in schemas or not isinstance(args,dict): raise ValueError("tool schema missing or arguments malformed")
     category=task["category"]; inp=task["input"]
+    if name=="isolated_code":
+        if category!="code_mission" or set(args)!={"manifest_id","patch_id"} or args!={"manifest_id":inp["manifest"]["id"],"patch_id":inp["patch_id"]}:
+            raise PermissionError("isolated code action is outside the manifest task scope")
+        from hive.code_mission import execute_code_task
+        return execute_code_task(task, config or {})
     if name=="summarize_inventory":
         if set(args)!={"rows"} or args["rows"]!=inp["rows"]: raise ValueError("inventory arguments invalid")
         from hive.data_tasks import summarize_inventory
@@ -47,7 +52,7 @@ def _execute_builtin(task, call):
     raise PermissionError("tool has no built-in implementation")
 
 
-def _tool_baseline(task):
+def _tool_baseline(task, config=None):
     """Choose a deterministic baseline call from public task input only."""
     cat=task["category"]; inp=task["input"]
     if cat=="structured_data": call={"tool":"summarize_inventory","arguments":{"rows":inp["rows"]}}
@@ -66,8 +71,10 @@ def _tool_baseline(task):
     elif cat=="video_clips":
         cues=inp["cues"]
         return {"cue_ids": [cues[0]["id"], cues[-1]["id"]]}
+    elif cat=="code_mission":
+        call={"tool":"isolated_code","arguments":{"manifest_id":inp["manifest"]["id"],"patch_id":inp["patch_id"]}}
     else: raise ValueError(f"unsupported category: {cat}")
-    return _execute_builtin(task,call)
+    return _execute_builtin(task,call,config)
 
 
 def execute(task:dict,route:str,config:dict)->dict:
@@ -76,7 +83,7 @@ def execute(task:dict,route:str,config:dict)->dict:
         max_tokens=int(config.get("max_tokens",128))
         if route in ("local_direct","local_tool") and not 1<=max_tokens<=128: raise ValueError("max_tokens must be between 1 and 128")
         if route=="tool":
-            output=_json(_tool_baseline(task)); model="deterministic-tool"; digest="builtin-v1"
+            output=_json(_tool_baseline(task,config)); model="deterministic-tool"; digest="builtin-v1"
         elif route=="fixture_bad":
             if not config.get("allow_fixtures",False): raise ValueError("fixture_bad requires allow_fixtures=True")
             output='{"answer":"deliberately-wrong"}'; model="fixture-bad"; digest="fixture-v1"
@@ -115,9 +122,15 @@ def execute(task:dict,route:str,config:dict)->dict:
     except _EnvironmentError as exc:
         error=f"ENVIRONMENT: {exc}"; failure="ENVIRONMENT"; output=""
     except Exception as exc:
-        error=f"{type(exc).__name__}: {exc}"
-        failure="IMPLEMENTATION"
-        output=""
+        from hive.adapters.isolation import SandboxUnavailable, StopRequested
+        if isinstance(exc, SandboxUnavailable):
+            error=f"SANDBOX: {exc}"; failure="SANDBOX"; output=""
+        elif isinstance(exc, StopRequested):
+            error=f"STOP: {exc}"; failure="STOP"; output=""
+        else:
+            error=f"{type(exc).__name__}: {exc}"
+            failure="IMPLEMENTATION"
+            output=""
     return {"output":output,"raw_model_output":raw_model_output,"latency_s":max(0.0,time.monotonic()-start),"tokens":int(tokens),"model":model,"model_digest":digest,"backend":backend,"request":request,"error":error,"failure_category":failure}
 
 

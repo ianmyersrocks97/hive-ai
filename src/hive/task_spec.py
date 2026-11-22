@@ -4,7 +4,7 @@ import hashlib
 import random
 from typing import Any
 
-CATEGORIES = ("math", "code_repair", "tool_routing", "coordination", "hallucination", "adaptation")
+CATEGORIES = ("math", "code_repair", "tool_routing", "coordination", "hallucination", "adaptation", "code_mission")
 SPLITS = ("development", "validation", "holdout")
 EVALUATOR_VERSION = "hive-evaluator-v1"
 _SALTS = {"development":"dev-v1", "validation":"val-v1", "holdout":"hold-v1"}
@@ -74,4 +74,10 @@ def load_tasks(split: str, seed: int=42, count_per_category: int=4) -> list[dict
 
 def request_view(task: dict[str,Any]) -> dict[str,Any]:
     """Policy-visible payload. Excludes ID, split, expected, and evaluator oracle."""
+    if task["category"] == "code_mission":
+        return {"category": "code_mission", "prompt": "Repository code execution is restricted to the manifest-pinned deterministic sandbox route.",
+                "input": {"manifest_id": task["input"]["manifest"]["id"],
+                          "source_sha256": task["input"]["manifest"]["repo"]["source_sha256"],
+                          "patch_id": task["input"]["patch_id"]},
+                "allowed_tools": list(task["allowed_tools"]), "tool_schemas": task["tool_schemas"]}
     return {"category":task["category"],"prompt":task["prompt"],"input":task["input"],"allowed_tools":list(task["allowed_tools"]),"tool_schemas":task["tool_schemas"]}

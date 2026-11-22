@@ -76,11 +76,14 @@ class Store:
         except BaseException:
             self.db.execute('ROLLBACK'); raise
         return job_id
-    def claim(self, owner):
+    def claim(self, owner, job_id=None):
         if not owner: raise ValueError('owner required')
         self.db.execute('BEGIN IMMEDIATE')
         try:
-            row = self.db.execute("SELECT id FROM jobs WHERE state='QUEUED' ORDER BY rowid LIMIT 1").fetchone()
+            if job_id is None:
+                row = self.db.execute("SELECT id FROM jobs WHERE state='QUEUED' ORDER BY rowid LIMIT 1").fetchone()
+            else:
+                row = self.db.execute("SELECT id FROM jobs WHERE state='QUEUED' AND id=?", (job_id,)).fetchone()
             if row is None:
                 self.db.execute('COMMIT'); return None
             self.db.execute("UPDATE jobs SET state='RUNNING',owner=?,generation=generation+1,pid=? WHERE id=?", (owner, os.getpid(), row['id']))

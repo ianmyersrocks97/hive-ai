@@ -52,6 +52,15 @@ def _task_ok(task):
             or not isinstance(task["tool_schemas"],dict)):
             return False
         cat=task["category"]; ev=task["evaluator"]; inp=task["input"]; exp=task["expected"]
+        if cat == "code_mission":
+            manifest = inp.get("manifest")
+            return (ev == "code_mission_v1" and task["split"] == "development" and exp == {}
+                    and set(inp) == {"manifest", "patch_id", "operation_key"}
+                    and isinstance(manifest, dict) and isinstance(manifest.get("id"), str)
+                    and isinstance(inp.get("patch_id"), str) and isinstance(inp.get("operation_key"), str)
+                    and task["allowed_tools"] == ["isolated_code"]
+                    and task["tool_schemas"] == {"isolated_code": {"manifest_id": "string", "patch_id": "string"}}
+                    and task.get("permissions") == {"version": 1, "routes": ["tool"]})
         if cat in ("structured_data", "text_classification"):
             from hive.data_tasks import task_ok
             return task_ok(task)
@@ -151,6 +160,9 @@ def verify(task: dict, result: dict) -> dict:
             allowed={cue["id"]: cue for cue in inp["cues"]}
             passed=(set(parsed)=={"cue_ids"} and isinstance(ids,list) and len(ids)==2 and
                     all(isinstance(i,str) and i in allowed for i in ids) and len(set(ids))==2)
+        elif category == "code_mission":
+            from hive.code_verifier import verify_code_task_output
+            return verify_code_task_output(output, task)
     except (KeyError,TypeError,ValueError):
         return {"valid":False,"passed":False,"quality":0,"unsupported":unsupported,"reason":"malformed_task_or_missing_evidence","evaluator":EVALUATOR_VERSION}
     # JSON of any shape is an observed model attempt. Exact key sets stop extra claims.

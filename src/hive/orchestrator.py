@@ -37,17 +37,20 @@ DEFAULT_CONFIG = {
 
 def config_hash(value):
     normalized = dict(value) if isinstance(value, dict) else value
-    if isinstance(normalized, dict) and normalized.get("adapter") is not None:
-        adapter = normalized["adapter"]
-        normalized["adapter"] = {"test_adapter": f"{type(adapter).__module__}.{type(adapter).__qualname__}"}
+    if isinstance(normalized, dict):
+        for key in ("adapter", "isolation_adapter"):
+            if normalized.get(key) is not None:
+                adapter = normalized[key]
+                normalized[key] = {"test_adapter": f"{type(adapter).__module__}.{type(adapter).__qualname__}"}
     return hashlib.sha256(json.dumps(normalized, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
 
 
 def config_record(value):
     normalized = dict(value)
-    if normalized.get("adapter") is not None:
-        adapter = normalized.pop("adapter")
-        normalized["test_adapter"] = f"{type(adapter).__module__}.{type(adapter).__qualname__}"
+    for key in ("adapter", "isolation_adapter"):
+        if normalized.get(key) is not None:
+            adapter = normalized.pop(key)
+            normalized["test_" + key] = f"{type(adapter).__module__}.{type(adapter).__qualname__}"
     return normalized
 
 
@@ -80,8 +83,12 @@ def load_config(path=None):
 def code_version():
     repo = Path(__file__).resolve().parents[2]
     try:
+        git_root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=repo,
+                                           text=True, stderr=subprocess.DEVNULL).strip()
+        if Path(git_root).resolve() != repo:
+            raise ValueError("Extracted snapshot is not its parent Git repository")
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True, stderr=subprocess.DEVNULL).strip()
-    except (OSError, subprocess.CalledProcessError):
+    except (OSError, subprocess.CalledProcessError, ValueError):
         commit = "unversioned"
     digest = hashlib.sha256()
     for path in sorted(Path(__file__).parent.rglob("*.py")):
@@ -247,17 +254,22 @@ class Executor:
         (reports / f"{job['id']}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         return ref
 
-    def run_one(self):
+    def run_one(self, job_id=None):
+        # Runtime-only plumbing (sandbox adapter, store root, cancellation path)
+        # is not a budget/config change between code and video stages.
+        budget_config = {key: value for key, value in self.config.items()
+                         if not key.startswith("_") and key != "isolation_adapter"}
+        budget_config_hash = config_hash(budget_config)
         configured = self.store.get("mission_config_hash")
-        if configured is not None and configured != config_hash(self.config):
+        if configured is not None and configured != budget_config_hash:
             raise ValueError("Mission configuration is immutable; existing budgets cannot be reset by changing config")
         if configured is None:
-            self.store.set("mission_config_hash", config_hash(self.config))
+            self.store.set("mission_config_hash", budget_config_hash)
         barrier = self.barrier()
         if barrier:
             self.store.set("stop_reason", barrier)
             return None
-        job = self.store.claim(self.owner)
+        job = self.store.claim(self.owner, job_id=job_id)
         if job is None:
             self.store.set("stop_reason", "no eligible work")
             return None
@@ -315,6 +327,8 @@ class Executor:
                 run_config["_expected_model_digest"] = identity["digest"]
         remaining_wall = self.config["max_wall_s"] - b["wall_s"]
         run_config["timeout_s"] = min(run_config["timeout_s"], remaining_wall)
+        if task.get("category") == "code_mission":
+            run_config["timeout_s"] = min(run_config["timeout_s"], task["input"]["manifest"]["limits"]["timeout_s"])
         self.store.set("inflight", {"job": job["id"], "reserved_wall_s": run_config["timeout_s"]})
         try:
             if route.startswith("local_"):
@@ -404,7 +418,13 @@ class Executor:
         failure = None
         if not verification["passed"]:
             category = result.get("failure_category") or ("MODEL" if verification["valid"] else "EVALUATION")
-            failure = triage(job, category, verification["reason"], [ref])
+            if task.get("category") == "code_mission" and category == "STOP":
+                # Operator cancellation is terminal for this dispatch and must
+                # never enter generic failure triage/retry synthesis.
+                failure = {"classification": "STOP", "reason": "isolated execution stopped by operator",
+                           "artifact_refs": [ref], "next_spec": None}
+            else:
+                failure = triage(job, category, verification["reason"], [ref])
             # Holdout diagnostics are never sent into candidate generation or retries.
             next_spec = failure.get("next_spec") if task["split"] == "development" else None
             if next_spec and spec.get("allow_retry", True) and spec.get("retry_count", 0) < self.config["max_retries"]:
@@ -429,7 +449,12 @@ class Executor:
                 Checkpoints(self.store).rollback(previous_checkpoint)
                 result_record["automatic_rollback"] = previous_checkpoint
         # The job was reviewed; successful individual observations stay experimental.
-        self.store.finish(job["id"], "REJECTED" if not verification["passed"] else "BLOCKED", result_record, self.owner, job["generation"])
+        terminal = "BLOCKED" if verification["passed"] else "REJECTED"
+        if task.get("category") == "code_mission" and result.get("failure_category") == "SANDBOX":
+            terminal = "BLOCKED"
+        elif task.get("category") == "code_mission" and result.get("failure_category") == "STOP":
+            terminal = "RETRY_READY"
+        self.store.finish(job["id"], terminal, result_record, self.owner, job["generation"])
         return {"id": job["id"], "route": route, "passed": verification["passed"], "evidence_ref": ref, "failure": failure}
 
     def loop(self, limit=None):

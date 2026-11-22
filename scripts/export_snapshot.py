@@ -24,7 +24,17 @@ ROOT_FILES = frozenset({
 })
 PUBLIC_PREFIXES = ('src/', 'tests/', 'scripts/', 'configs/', 'docs/',
                    'benchmarks/', 'experiments/results/', 'experiments/manifests/',
-                   'experiments/plans/')
+                   'experiments/plans/', 'experiments/pressure/contracts/',
+                   'experiments/pressure/fixtures/dev/', 'experiments/pressure/generators/',
+                   'experiments/pressure/arms/')
+PUBLIC_BUILD_FILES = frozenset({'build/readiness-baseline.json', 'build/readiness-report.json',
+                              'build/readiness-report.md', 'build/coverage-matrix.csv',
+                              'build/evidence-index.json', 'build/one-shot-integration-diff.md'})
+PUBLIC_PRESSURE_FILES = frozenset(
+    [f'experiments/pressure/fixtures/H{i:02}.json' for i in range(1, 12)] +
+    ['experiments/pressure/campaigns/real-development.template.json',
+     'experiments/pressure/campaigns/operator-approval.template.json',
+     'experiments/pressure/campaigns/real-preregistration.required.json'])
 EXCLUDED_PARTS = frozenset({
     '.git', '.hive', 'node_modules', '__pycache__', '.pytest_cache', '.mypy_cache',
     '.ruff_cache', '.cache', '.hypothesis', '.tox', '.nox', '.venv', 'venv',
@@ -55,7 +65,8 @@ def _public(path):
             name in {'secrets.json', 'secret.json', 'credentials.json', 'credentials',
                      'id_rsa', 'id_ed25519', 'id_ecdsa'}):
         return False
-    return path in ROOT_FILES or path.startswith(PUBLIC_PREFIXES)
+    return (path in ROOT_FILES or path in PUBLIC_BUILD_FILES or path in PUBLIC_PRESSURE_FILES
+            or path.startswith(PUBLIC_PREFIXES))
 
 
 def export_snapshot(repository, destination, zip_path):

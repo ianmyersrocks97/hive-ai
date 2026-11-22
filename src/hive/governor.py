@@ -38,6 +38,8 @@ def route_scope_reason(task, route, allow_fixtures=False):
         return None if allow_fixtures else "fixture route is disabled"
     if route not in ROUTES:
         return "unsupported route"
+    if task.get('category') == 'code_mission' and route != 'tool':
+        return 'isolated code mission accepts only its scoped deterministic adapter'
     if task.get("category") == "text_classification" and route != "local_direct":
         return "task has no deterministic built-in tool for this route"
     if route == "local_tool" and not task.get("allowed_tools"):
@@ -47,6 +49,7 @@ def route_scope_reason(task, route, allow_fixtures=False):
         "coordination": "partition_tasks", "hallucination": "lookup_record",
         "adaptation": "infer_constant", "video_captions": "normalize_srt",
         "structured_data": "summarize_inventory",
+        "code_mission": "isolated_code",
     }
     required_tool = tools_by_category.get(task.get("category"))
     if route in ("tool", "local_tool") and required_tool and required_tool not in task.get("allowed_tools", []):

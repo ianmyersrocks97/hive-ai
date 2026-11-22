@@ -3,14 +3,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import platform
 import sys
 from collections import Counter
 from pathlib import Path
 
 from .checkpoint_manager import Checkpoints
 from .learning_policy import Policy
-from .model_registry import discover
 from .orchestrator import Executor, code_version, config_hash, inspect_evidence, load_config, worker_lock
 from .storage import Store, _alive
 from .task_spec import load_tasks
@@ -22,6 +20,7 @@ def parser():
     p.add_argument("--store", default=".hive", help="Durable local state directory")
     sub = p.add_subparsers(dest="command", required=True)
     doctor = sub.add_parser("doctor"); doctor.add_argument("--config")
+    doctor.add_argument("--offline", action="store_true", help="Do not contact endpoints or sandbox daemon")
     tasks = sub.add_parser("tasks"); tasks.add_argument("--seed", type=int, default=42)
     run = sub.add_parser("run")
     task_input = run.add_mutually_exclusive_group(required=True)
@@ -46,6 +45,32 @@ def parser():
     adaptive.add_argument("--seed", type=int, default=20261121)
     integration = sub.add_parser("integration", help="Run the bounded governed integration mission")
     integration.add_argument("--manifest", required=True); integration.add_argument("--config"); integration.add_argument("--output")
+    mission = sub.add_parser("mission", help="Run a governed video or isolated code mission")
+    mission_commands = mission.add_subparsers(dest="mission_command", required=True)
+    mission_run = mission_commands.add_parser("run")
+    mission_run.add_argument("--manifest", required=True)
+    mission_run.add_argument("--config")
+    pressure = sub.add_parser("pressure", help="H01-H11 engineering pressure fixtures and evidence")
+    pressure_commands = pressure.add_subparsers(dest="pressure_command", required=True)
+    pressure_commands.add_parser("list")
+    pressure_validate = pressure_commands.add_parser("validate")
+    pressure_validate.add_argument("--manifest", required=True)
+    pressure_run = pressure_commands.add_parser("run")
+    pressure_run.add_argument("--test", required=True)
+    pressure_run.add_argument("--manifest")
+    pressure_run.add_argument("--mode", choices=("fixture", "real"), default="fixture")
+    pressure_run.add_argument("--output")
+    pressure_compare = pressure_commands.add_parser("compare")
+    pressure_compare.add_argument("--reports", nargs="+", required=True)
+    pressure_compare.add_argument("--output")
+    pressure_report = pressure_commands.add_parser("report")
+    pressure_report.add_argument("--root")
+    pressure_report.add_argument("--output")
+    queue = sub.add_parser("queue", help="Inspect the durable authorized engineering backlog")
+    queue_commands = queue.add_subparsers(dest="queue_command", required=True)
+    queue_commands.add_parser("status")
+    queue_init = queue_commands.add_parser("init")
+    queue_init.add_argument("--manifest", required=True)
     reproduce = sub.add_parser("reproduce"); reproduce.add_argument("--index", required=True)
     return p
 
@@ -56,8 +81,8 @@ def main(argv=None):
     try:
         if args.command == "doctor":
             config = load_config(args.config)
-            output = {"runtime": discover(config["endpoint"]), "python": sys.version, "platform": platform.platform(),
-                      "build": code_version(), "config_hash": config_hash(config), "budgets": config}
+            from .diagnostics import doctor
+            output = doctor(config, args.store, offline=args.offline)
         elif args.command == "tasks":
             output = [{"id": t["id"], "category": t["category"]} for t in load_tasks("development", args.seed)]
         elif args.command == "video":
@@ -101,6 +126,31 @@ def main(argv=None):
         elif args.command == "integration":
             from .integration import run_integration
             output = run_integration(args.store, args.manifest, args.config, args.output)
+        elif args.command == "mission":
+            from .mission import run_mission_manifest
+            output = run_mission_manifest(args.manifest, args.store, config_path=args.config)
+        elif args.command == "queue":
+            from .work_queue import BuildQueue
+            store = Store(args.store)
+            queue = BuildQueue(store)
+            output = (queue.initialize(json.loads(Path(args.manifest).read_text(encoding="utf-8-sig")))
+                      if args.queue_command == "init" else queue.status())
+        elif args.command == "pressure":
+            from . import pressure
+            if args.pressure_command == "list":
+                output = pressure.list_tests()
+            elif args.pressure_command == "validate":
+                output = pressure.validate(json.loads(Path(args.manifest).read_text(encoding="utf-8-sig")))
+            elif args.pressure_command == "run":
+                manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8-sig")) if args.manifest else None
+                output = pressure.run(args.test, manifest, root=args.store, mode=args.mode)
+            elif args.pressure_command == "compare":
+                output = pressure.compare([json.loads(Path(path).read_text(encoding="utf-8-sig")) for path in args.reports])
+            else:
+                output = pressure.report(args.root or args.store)
+            if getattr(args, "output", None):
+                from .integration import _write_report
+                _write_report(args.output, output)
         else:
             store = Store(args.store)
             if args.command == "status":
