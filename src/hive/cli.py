@@ -8,9 +8,12 @@ from collections import Counter
 from pathlib import Path
 
 from .checkpoint_manager import Checkpoints
+from .context_policy import ContextPolicy, DispatchBlocked
 from .learning_policy import Policy
+from .memory_store import MemoryStore
 from .orchestrator import Executor, code_version, config_hash, inspect_evidence, load_config, worker_lock
 from .storage import Store, _alive
+from .task_packet import TaskPacketCompiler
 from .task_spec import load_tasks
 from .verifier import verify
 
@@ -84,6 +87,12 @@ def parser():
     queue_init = queue_commands.add_parser("init")
     queue_init.add_argument("--manifest", required=True)
     reproduce = sub.add_parser("reproduce"); reproduce.add_argument("--index", required=True)
+    context = sub.add_parser("context", help="Context governance report and controls")
+    context_commands = context.add_subparsers(dest="context_command", required=True)
+    context_report = context_commands.add_parser("report")
+    context_stop = context_commands.add_parser("emergency-stop")
+    context_stop.add_argument("--reason", default="operator emergency stop")
+    context_clear = context_commands.add_parser("clear-emergency-stop")
     return p
 
 
@@ -136,8 +145,34 @@ def main(argv=None):
                         task = next((t for t in tasks if t["id"] == args.task), None)
                     if task is None:
                         raise ValueError("Unknown development task; run 'hive tasks'. Holdout only runs in preregistered campaigns.")
+                    policy = ContextPolicy(store_root=Path(args.store))
+                    model_name = config.get("model", "local-tool")
+                    if model_name not in policy.models:
+                        resolved = policy.model_for_endpoint(config.get("endpoint", ""))
+                        if resolved is not None:
+                            model_name = resolved.name
+                    model = policy.model(model_name)
+                    prompt_text = task.get("prompt", "") or ""
+                    if not isinstance(prompt_text, str):
+                        prompt_text = json.dumps(prompt_text)
+                    input_text = task.get("input", "") or ""
+                    if not isinstance(input_text, str):
+                        input_text = json.dumps(input_text)
+                    requested_tokens = len((prompt_text + input_text).encode("utf-8")) // 4 + 1
+                    gate = policy.preflight(
+                        task_id=task["id"],
+                        model_name=model_name,
+                        nested_depth=0,
+                        requested_tokens=requested_tokens,
+                        dry_run=policy.dry_run,
+                    )
+                    if not gate["eligible"]:
+                        raise DispatchBlocked(
+                            f"preflight gate blocked dispatch for {task['id']}: "
+                            + "; ".join(gate["reasons"])
+                        )
                     job_id = executor.enqueue(task, None if args.route == "auto" else args.route)
-                    output = {"queued": job_id} if args.enqueue_only else {"queued": job_id, "results": executor.loop(1)}
+                    output = {"queued": job_id, "preflight": gate} if args.enqueue_only else {"queued": job_id, "preflight": gate, "results": executor.loop(1)}
                 else:
                     if args.limit is not None and args.limit <= 0:
                         raise ValueError("limit must be positive")
@@ -235,6 +270,16 @@ def main(argv=None):
                 if config_hash(Policy(state=state).snapshot()) != index["candidate_hash"]:
                     raise ValueError("Restored policy differs")
                 output = {"verified_artifacts": len(index["refs"]), "policy_restored": True}
+            elif args.command == "context":
+                policy = ContextPolicy(store_root=Path(args.store))
+                if args.context_command == "report":
+                    output = policy.snapshot()
+                elif args.context_command == "emergency-stop":
+                    policy.request_emergency_stop(args.reason)
+                    output = {"emergency_stop": True, "reason": args.reason}
+                elif args.context_command == "clear-emergency-stop":
+                    policy.clear_emergency_stop()
+                    output = {"emergency_stop": False, "cleared": True}
         print(json.dumps(output, indent=2, allow_nan=False))
         return 0
     except (ValueError, KeyError, OSError, RuntimeError) as exc:

@@ -22,6 +22,15 @@
   preserve deterministic regression checks and record report/trace paths.
 - Private agent memories and Ian's shared brain remain separate. Workers receive
   only the task's explicit context and do not import private memories.
+- Context governance is enforced centrally via `configs/agent_context_policy.yaml`
+  (policy_version 1). Every autonomous dispatch passes the preflight gate in
+  `src/hive/context_policy.py` before execution; budgets are cumulative across
+  nested agents and fail-closed on exhaustion. Use `hive context report` to
+  inspect the policy snapshot and `hive context emergency-stop` / `clear-emergency-stop`
+  to control the runtime stop flag. Context packets are compiled by
+  `src/hive/task_packet.py` with deduplication, relevance filtering, tool-result
+  spillover, and a hard token cap. Durable verified memory lives in
+  `src/hive/memory_store.py` (verified writes only, append-only audit).
 - Ian requests live repository updates after completed HIVE changes, progress
   milestones and experiments. Publish verified source snapshots, evidence,
   decisions, limitations and next actions to MomInc-MBS/mominc-mbs.github.io main,
