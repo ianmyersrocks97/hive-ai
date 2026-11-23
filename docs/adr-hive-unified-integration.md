@@ -31,8 +31,8 @@ Status key: **UNIT_TESTED** = test file exists, no production caller. **INTEGRAT
 | `repo_intel.py` | Standalone, git CLI only | **UNIT_TESTED** | `b5a025c` | `resolve_ref` `:60` (https-only remote, `:71`), `RepoTreeIndex` `:93`, `ContentCache` `:134`, `SelectiveFetcher.fetch` `:232`, git blob-sha verification `:261-268`. No importer in `src/`. Test: `tests/test_repo_intel.py`. |
 | `ooda.py` | `Store` (new tables `ooda_experiments`, `ooda_steps`) | **UNIT_TESTED** | `21c3e96` | `OODAController` `:72`, state set `:19-32`, `LEGAL` `:35-46`, `REQUIRE_REFS` `:48`, `advance` `:148`. No importer in `src/`. Test: `tests/test_ooda.py`. |
 | `checkpoint_manager.py` (promote gate) | `review_gate.evaluate` (`review_gate.py:45`) | **PARTIAL**: rollback INTEGRATION_TESTED, promote NOT_WIRED | `9c6c331`, `32afa0e` | `promote` `:28` requires `review:<id>` = `PROMOTE` (`:22-24`, `:30`). `rollback` `:42` requires prior promotion (`:25-27`, `:44`). Rollback called from `orchestrator.py:371,659`, `cli.py:264`, `console.py:364`. `promote()` has no caller in `src/` (grep: none). Tests exist at `tests/test_dispatch_gate.py:174-204`. |
-| `adapters/runanywhere.py` | `integrations/sources.lock.json` (entry `:88`) | **UNIT_TESTED, OFF** | `caa0ebe` | Env flag `HIVE_ENABLE_RUNANYWHERE` `:15`. `status()` returns the literal `"state": "TESTED_OFF"` `:37`. `run()` raises `RuntimeError` when disabled `:44-45`, and `NotImplementedError` when enabled `:46-48`. `TESTED_OFF` is a hardcoded string, not test evidence. Test: `tests/test_optional_adapters.py`. Not imported by `adapters/__init__.py`, which exports only Ollama. |
-| `adapters/obscura.py` | `integrations/sources.lock.json` (entry `:108`) | **UNIT_TESTED, OFF** | `caa0ebe` | Env flag `HIVE_ENABLE_OBSCURA` `:15`. Constraints string `:17-20` (read-only, no stealth/evasion, SSRF and prompt-injection tests required before enablement). Same `TESTED_OFF` literal `:41`, same disabled/`NotImplementedError` shape `:49-53`. Test: `tests/test_optional_adapters.py`. |
+| `adapters/runanywhere.py` | `integrations/sources.lock.json` (entry `:88`) | **UNIT_TESTED, OFF** | `caa0ebe` | Env flag `HIVE_ENABLE_RUNANYWHERE` `:15`. `status()` returns the literal `"state": "OFF"` `:37`. `run()` raises `RuntimeError` when disabled `:44-45`, and `NotImplementedError` when enabled `:46-48`. Label changed to `OFF` in `25f19b2` so it does not claim test evidence. Test: `tests/test_optional_adapters.py`. Not imported by `adapters/__init__.py`, which exports only Ollama. |
+| `adapters/obscura.py` | `integrations/sources.lock.json` (entry `:108`) | **UNIT_TESTED, OFF** | `caa0ebe` | Env flag `HIVE_ENABLE_OBSCURA` `:15`. Constraints string `:17-20` (read-only, no stealth/evasion, SSRF and prompt-injection tests required before enablement). Same `OFF` literal `:41`, same disabled/`NotImplementedError` shape `:49-53`. Test: `tests/test_optional_adapters.py`. |
 
 ### Upstream patterns
 
@@ -55,7 +55,7 @@ Notes:
 - **El Remoto is GPL-3.0: pattern only, no code copy.** `repo_intel.py` is written from HIVE's own design. Its docstring names no upstream code. Lock note: "GPL-3.0: pattern only, no code copy" (`sources.lock.json:165`).
 - **RunAnywhere is NOASSERTION, and Qwen has no SPDX.** Both need a license review gate before any adapter code or weights move in. RunAnywhere's adapter stays OFF (`runanywhere.py:37`, `:44-48`). Qwen is architecture-reference only. Lock note: "check Qwen Community License" (`:186`). **PROPOSED:** no code or weights from either until a written license review is recorded.
 - **Jev is also NOASSERTION** (`sources.lock.json:10`), which the handoff did not flag. Lock note: third-party study, not Jev's official runtime (`:24`). Treated as pattern-only.
-- **Obscura and RunAnywhere are TESTED_OFF.** The label is code-declared (`obscura.py:41`, `runanywhere.py:37`). It is a gate, not a verified pilot. No adapter performs a browse or an inference.
+- **Obscura and RunAnywhere are OFF.** The label is code-declared (`obscura.py:41`, `runanywhere.py:37`). It is a gate, not a verified pilot. No adapter performs a browse or an inference.
 - **All nine are UNREVIEWED** (`review_status`). The lock records GitHub API lookups by the conductor (`verified_by`, `:189`). Live API calls were not repeated in this task.
 
 ### Alternatives rejected
@@ -84,3 +84,12 @@ Notes:
 
 - Not run: pytest, `hive doctor`, any model call, any adapter enablement.
 - Static evidence only: the test files and names cited above exist (`tests/test_dispatch_gate.py`, `test_decision_gateway.py`, `test_roles.py`, `test_run_state.py`, `test_repo_intel.py`, `test_ooda.py`, `test_usage_ledger.py`, `test_optional_adapters.py`). Their pass status is not confirmed here.
+
+## Update after 25f19b2 (conductor, 2026-11-22)
+
+- Open item 2: **resolved in part.** `RunStates` is now recorded through the `Executor` job lifecycle, with effect receipts around local dispatch. `RoleRegistry` is checked in `DispatchGate.begin` (the builder role holds `model_dispatch`). The OODA controller still has no production driver.
+- Open item 3: **resolved.** `max_wall_seconds` is enforced in `advance()` with an injectable clock, and expiry records INCONCLUSIVE with reason `wall_clock`.
+- Open item 5: **resolved.** Any request that reached the transport now records usage before the error propagates.
+- Open item 6: **confirmed intentional.** There is no production promotion path; tests assert that no `src/` code promotes the governing checkpoint. P2 stays quarantined.
+- Open items 1, 4 and 7: still open.
+- Verification: the full suite passed at `32afa0e` (661 passed, 3 skipped) and at `25f19b2` (689 passed, 3 skipped, 0 failed).
