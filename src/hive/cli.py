@@ -94,6 +94,7 @@ def parser():
     ooda_run.add_argument("--report-dir", help="Write receipt.json and REPORT.md here")
     ooda_verify = ooda_commands.add_parser("verify", help="Recompute every hash link of a finished experiment (no network)")
     ooda_verify.add_argument("--experiment-id", required=True)
+    ooda_verify.add_argument("--manifest", help="Anchor the check: the operator's manifest file must equal the frozen manifest and the frozen allowlist must be the canonical one")
     reproduce = sub.add_parser("reproduce"); reproduce.add_argument("--index", required=True)
     context = sub.add_parser("context", help="Context governance report and controls")
     context_commands = context.add_subparsers(dest="context_command", required=True)
@@ -219,7 +220,7 @@ def main(argv=None):
             from .experiment_driver import DEFAULT_ALLOWLIST, ExperimentDriver
             driver = ExperimentDriver(args.store, allowlist_path=getattr(args, "allowlist", None) or DEFAULT_ALLOWLIST)
             if args.ooda_command == "verify":
-                output = driver.verify(args.experiment_id)
+                output = driver.verify(args.experiment_id, manifest=args.manifest)
                 print(json.dumps(output, indent=2, allow_nan=False))
                 return 0 if output["ok"] else 1
             output = driver.run(args.manifest, report_dir=args.report_dir)

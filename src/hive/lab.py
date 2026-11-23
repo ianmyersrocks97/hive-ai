@@ -96,7 +96,7 @@ def run_campaign(root, config, output_path=None):
             previous = store.get("campaign")
             if previous and previous["state"] == "FINISHED":
                 return store.read_artifact(previous["report_ref"])
-            if not previous and any(j["state"] == "QUEUED" for j in store.jobs()):
+            if not previous and any(j["state"] == "QUEUED" and j["spec"].get("kind") is None for j in store.jobs()):  # typed side-jobs (ooda_experiment) are not the shared queue
                 raise ValueError("Drain existing queue before starting a comparison")
             manifest = store.read_artifact(previous["manifest_ref"]) if previous else {
                 "version": 1, "created": time.time(), "build": code_version(), "config": config,

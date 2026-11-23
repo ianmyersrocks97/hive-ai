@@ -12,10 +12,8 @@ content is rejected. State lives in the Store's own SQLite; there is no new sche
 """
 from __future__ import annotations
 
-import csv
 import hashlib
 import inspect
-import io
 import json
 import os
 import re
@@ -24,9 +22,10 @@ import time
 from pathlib import Path
 from urllib.parse import urlparse
 
-from . import experiment_verify
+from . import experiment_tool, experiment_verify
 from .context_policy import ContextPolicy
 from .decision_gateway import DecisionGateway
+from .experiment_tool import csv_profile_v1
 from .ooda import (ACCEPT, ACT, CHECKPOINT, CREATED, DECIDE, INCONCLUSIVE, OBSERVE, ORIENT,
                    REJECT, VERIFY, OODAController, OODAError)
 from .orchestrator import worker_lock
@@ -60,9 +59,9 @@ class PermanentFetchError(Exception):
 # ---- the only network-touching code ---------------------------------------------------------
 
 class GitTransport:
-    """Fetch one pinned commit (trees + blobs <= max_blob_bytes) over https into a local bare repo.
+    """Fetch one pinned commit's trees plus ONLY the wanted blob over https into a local bare repo (two counted requests).
 
-    `calls` counts real network requests; a repo that already holds the commit costs zero.
+    `calls` counts real network requests; a repo that already holds the commit and blob costs zero.
     Flags: https only, no redirects, no credential helpers/prompts, no lazy (hidden) fetches.
     """
     name = "git-https"
@@ -91,28 +90,81 @@ class GitTransport:
         return self._run(cmd + list(args), capture_output=True, text=True, env=self.clean_env(), timeout=self.timeout)
 
     def has(self, commit, repo_dir) -> bool:
-        """True when the repo already holds the commit, i.e. fetch() would cost zero network."""
+        """True when the repo already holds the commit, i.e. the commit step would cost zero network."""
         return Path(repo_dir, "objects").is_dir() and self._git(repo_dir, "cat-file", "-e", commit + "^{commit}").returncode == 0
 
-    def fetch(self, url, commit, repo_dir, max_blob_bytes):
-        if not url.startswith("https://") or not _HEX40.fullmatch(commit):
-            raise PermanentFetchError("transport accepts only https URLs and full commit SHAs")
-        repo = Path(repo_dir)
-        repo.mkdir(parents=True, exist_ok=True)
-        if self._git(repo, "cat-file", "-e", commit + "^{commit}").returncode == 0:
-            return 0
-        if not (repo / "objects").is_dir():
-            self._run(["git", "init", "--bare", "-q", "--template=", str(repo)], check=True, capture_output=True, timeout=30, env=self.clean_env())
+    # Repo-local git config is trusted input to a network fetch (a URL-scoped http.<url>.sslVerify beats our -c flag; url.*.insteadOf
+    # reroutes the endpoint), so only the keys `git init --bare` and a partial fetch write are accepted. Deliberately NOT all of core.*
+    # (core.gitProxy/sshCommand/fsmonitor/pager/hooksPath execute programs).
+    _LOCAL_CONFIG_OK = re.compile(r"core\.(repositoryformatversion|filemode|bare|symlinks|ignorecase|logallrefupdates|precomposeunicode)"
+                                  r"|remote\..+\.(promisor|partialclonefilter)", re.I)
+
+    def local_config_violations(self, repo) -> list:
+        proc = self._git(repo, "config", "--local", "--name-only", "--list")
+        if proc.returncode != 0:
+            return ["<repo config unreadable>"]
+        return [k for k in (proc.stdout or "").splitlines() if k.strip() and not self._LOCAL_CONFIG_OK.fullmatch(k.strip())]
+
+    def _network(self, repo, before_call, cap, *args):
+        """ONE counted network request. `before_call` runs first (the driver makes the count durable before the request exists)."""
+        if before_call:
+            before_call()
         self.calls += 1
         try:
-            proc = self._git(repo, "fetch", "--depth=1", "--no-tags", f"--filter=blob:limit={int(max_blob_bytes)}", "--", url, commit,
-                             network=True)
+            proc = self._git(repo, "fetch", "--no-tags", *args, network=True)
         except subprocess.TimeoutExpired as exc:
             raise TransientFetchError(f"git fetch timed out after {exc.timeout}s") from exc
         if proc.returncode != 0:
             err = (proc.stderr or "").strip().replace("\n", " ")[:300]
             raise (PermanentFetchError if any(m in err.lower() for m in self.PERMANENT) else TransientFetchError)(err or "git fetch failed")
-        return 1
+        got = sum(p.stat().st_size for p in (Path(repo) / "objects").rglob("*") if p.is_file())
+        if got > cap:  # post-hoc: git cannot be told to abort mid-transfer; fail closed and never read it
+            raise PermanentFetchError(f"fetched object data {got} B exceeds cap {cap} B")
+
+    def fetch(self, url, commit, repo_dir, max_blob_bytes, path=None, before_call=None, max_pack_bytes=None, expect_blob=None):
+        """Trees-only commit fetch (--filter=blob:none), then ONE explicit counted fetch of just the path's blob oid (resolved
+        locally from the tree). Returns the number of network requests made (0 = everything already local)."""
+        if not url.startswith("https://") or not _HEX40.fullmatch(commit):
+            raise PermanentFetchError("transport accepts only https URLs and full commit SHAs")
+        if path is not None:
+            try:
+                _validate_path(path)
+            except RepoIntelError as exc:
+                raise PermanentFetchError(f"unsafe path: {exc}") from exc
+        repo = Path(repo_dir)
+        repo.mkdir(parents=True, exist_ok=True)
+        cap = max_pack_bytes if max_pack_bytes is not None else int(max_blob_bytes) + 65536
+        have_commit = self._git(repo, "cat-file", "-e", commit + "^{commit}").returncode == 0
+        if not (repo / "objects").is_dir():
+            self._run(["git", "init", "--bare", "-q", "--template=", str(repo)], check=True, capture_output=True, timeout=30, env=self.clean_env())
+        oid = None
+        if have_commit and path is not None:
+            oid = self._blob_oid(repo, commit, path)
+        if have_commit and (path is None or oid is None or self._has_object(repo, oid)):
+            return 0
+        bad = self.local_config_violations(repo)  # before ANY network request
+        if bad:
+            raise PermanentFetchError("repo-local git config not allowlisted (refusing to fetch): " + ", ".join(bad[:5]))
+        n = 0
+        if not have_commit:
+            self._network(repo, before_call, cap, "--depth=1", "--filter=blob:none", "--", url, commit)
+            n += 1
+            if path is not None:
+                oid = self._blob_oid(repo, commit, path)
+        if path is not None and oid is not None and not self._has_object(repo, oid):
+            if expect_blob is not None and oid != expect_blob:
+                raise PermanentFetchError(f"tree blob oid {oid} != frozen expectation {expect_blob}; blob not fetched")
+            self._network(repo, before_call, cap, "--", url, oid)
+            n += 1
+        return n
+
+    def _has_object(self, repo, oid) -> bool:
+        return self._git(repo, "cat-file", "-e", oid).returncode == 0
+
+    def _blob_oid(self, repo, commit, path):
+        out = (self._git(repo, "ls-tree", commit, "--", path).stdout or "").strip()
+        parts = out.split(None, 3)  # "<mode> <type> <oid> TAB <path>"
+        return parts[2] if len(parts) == 4 and parts[1] == "blob" and _HEX40.fullmatch(parts[2]) else None
 
 
 # ---- manifest / allowlist --------------------------------------------------------------------
@@ -167,13 +219,7 @@ def validate_manifest(m, allow: dict) -> dict:
     return m
 
 
-# ---- deterministic tool (author side; verifier lives in experiment_verify and shares no code) --
-
-def csv_profile_v1(text: str) -> dict:
-    rows = list(csv.reader(io.StringIO(text, newline="")))
-    body = rows[1:]
-    return {"header": rows[0] if rows else [], "rows": len(body), "widths": sorted({len(r) for r in body}), "chars": len(text)}
-
+# ---- deterministic tool (author side: experiment_tool.csv_profile_v1; verifier lives in experiment_verify and shares no code) --
 
 TOOLS = {TOOL_NAME: csv_profile_v1}
 
@@ -188,6 +234,11 @@ def git_blob_sha(raw: bytes) -> str:
 
 def _src_sha(fn) -> str | None:
     return _sha(inspect.getsource(fn).encode()) if fn else None
+
+
+def _module_sha(mod) -> str:
+    """sha256 of the module file's full bytes (the freeze must cover the whole verifier/tool file, not one function)."""
+    return _sha(Path(mod.__file__).read_bytes())
 
 
 # ---- diagnosis ---------------------------------------------------------------------------------
@@ -250,10 +301,12 @@ class ExperimentDriver:
             for k, v in saved.items():
                 os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
 
-    def verify(self, experiment_id) -> dict:
+    def verify(self, experiment_id, manifest=None, canonical_allowlist=DEFAULT_ALLOWLIST) -> dict:
+        """Without `manifest` this proves internal consistency only (`anchored: false`). With the operator's own manifest file it
+        also requires validate_manifest(file) == the frozen manifest and the frozen allowlist hash == the canonical allowlist's."""
         store = Store(self.root)
         try:
-            return self._verify_evidence(store, experiment_id)
+            return self._verify_evidence(store, experiment_id, manifest, canonical_allowlist)
         finally:
             store.close()
 
@@ -267,7 +320,8 @@ class ExperimentDriver:
     def _frozen(self, m, allow):
         vfn = experiment_verify.VERIFIERS.get(m["verifier"])
         return {"schema": SCHEMA, "manifest": m, "allowlist_sha256": _sha(allow), "tool_source_sha256": _src_sha(TOOLS[m["tool"]]),
-                "verifier": m["verifier"], "verifier_source_sha256": _src_sha(vfn), "injection_patterns_sha256": _sha(list(INJECTION_PATTERNS)),
+                "tool_module_sha256": _module_sha(experiment_tool), "verifier": m["verifier"], "verifier_source_sha256": _src_sha(vfn),
+                "verifier_module_sha256": _module_sha(experiment_verify), "injection_patterns_sha256": _sha(list(INJECTION_PATTERNS)),
                 "transport": self.transport.name, "model_dispatch": "none: no approval covers a new model call"}
 
     def _run(self, store, m, allow, report_dir):
@@ -280,6 +334,7 @@ class ExperimentDriver:
         if prev is not None and prev != frozen_ref:
             raise ExperimentError("frozen inputs/checks changed since registration; refusing to run a different experiment under this id")
         ctx = dict(store=store, ooda=ooda, rs=rs, policy=policy, m=m, exp=exp, lim=lim, frozen_ref=frozen_ref,
+                   calls0=getattr(self.transport, "calls", 0), ledger0=self._consumption(store, policy)["ledger_lines"],
                    repo_dir=self.workdir / exp / "repo", cache_dir=self.workdir / exp / "cache")
         if not self._exists(ooda, exp):  # register: OODA row, then freeze + consumption baseline, queue job, ADMITTED
             ooda.create(exp, m["hypothesis"], "P0 governing route; deterministic tool only; no model dispatch",
@@ -428,7 +483,8 @@ class ExperimentDriver:
             text = raw.decode("utf-8")
             ref = self._put(ctx, "observation", {"source": m["source"], "blob_sha": git_blob_sha(raw), "sha256": _sha(raw), "bytes": len(raw),
                                                  "text": text, "via": "repo_intel.SelectiveFetcher", "transport": self.transport.name,
-                                                 "attempts": store.get(f"exp:{exp}:attempts")["n"]})
+                                                 "attempts": store.get(f"exp:{exp}:attempts")["n"],
+                                                 **({"proxy": True} if getattr(self.transport, "proxy", None) else {})})  # HIVE_GIT_PROXY is an ambient knob: record its use
             rs.effect_receipt(exp, eff, ref.split("/")[1][:-5])
             self._rs_checkpoint(ctx, "observe")
             return self._adv(ctx, ORIENT, {"refs": [ref], "observation_ref": ref, "net_calls": self._net(store, exp)})
@@ -452,11 +508,11 @@ class ExperimentDriver:
                 self._stop_check(ctx)  # STOP also halts the retry sequence (job stays retryable)
             att["n"] += 1
             store.set(key, att)
-            has = getattr(self.transport, "has", None)
-            if has is None or not has(s["commit"], ctx["repo_dir"]):  # durable BEFORE the call: a hard kill can only over-count, never hide a request
+            def before_call():  # durable BEFORE each real request: a hard kill can only over-count, never hide a request
                 store.set(f"exp:{exp}:net_calls", self._net(store, exp) + 1)
             try:
-                self.transport.fetch(s["url"], s["commit"], ctx["repo_dir"], lim["max_bytes"])
+                self.transport.fetch(s["url"], s["commit"], ctx["repo_dir"], lim["max_bytes"], path=s["path"], before_call=before_call,
+                                     max_pack_bytes=lim["max_bytes"] + 65536 + 512 * lim["max_files"], expect_blob=m["expected"]["blob_sha"])
             except TransientFetchError as exc:
                 att["errors"].append(str(exc)[:200])
                 store.set(key, att)
@@ -642,26 +698,32 @@ class ExperimentDriver:
                 job = store.claim(f"exp-{os.getpid()}", job["id"])
                 ctx.update(job=job, owner=job["owner"], gen=job["generation"])
             out = self._finalize(ctx, report_dir)
-            out["replay"] = {"finalized_after_crash": True, "network_calls_this_invocation": 0, "model_dispatches_this_invocation": 0}
+            out["replay"] = {"finalized_after_crash": True, **self._measured(ctx)}
             return out
         receipt = store.read_artifact(rref)
-        now = self._consumption(store, ctx["policy"])
         evidence = self._verify_evidence(store, exp)
-        zero = {"network_calls_this_invocation": 0, "model_dispatches_this_invocation": 0}
+        now = self._consumption(store, ctx["policy"])
+        zero = self._measured(ctx, now)
         if not evidence["ok"]:  # a receipt that does not match the hash-linked chain + re-run verifier is never replayed as a verdict
             return {"status": "EVIDENCE_INVALID", "experiment_id": exp, "receipt_ref": rref, "replay": {**zero, "evidence": evidence},
                     "note": "Stored receipt does not verify against the OODA chain / frozen verifier re-run; verdict withheld."}
         return {"status": receipt["verdict"], "experiment_id": exp, "receipt_ref": rref, "receipt": receipt,
                 "replay": {**zero, "consumption_unchanged_vs_receipt": now == receipt["consumption_after"], "evidence": evidence}}
 
-    def _verify_evidence(self, store, exp) -> dict:
+    def _measured(self, ctx, now=None) -> dict:
+        """This invocation's effects, observed (transport call delta; usage-ledger line delta), not asserted."""
+        now = now or self._consumption(ctx["store"], ctx["policy"])
+        return {"network_calls_this_invocation": getattr(self.transport, "calls", 0) - ctx["calls0"],
+                "model_dispatches_this_invocation": now["ledger_lines"] - ctx["ledger0"]}
+
+    def _verify_evidence(self, store, exp, manifest=None, canonical_allowlist=DEFAULT_ALLOWLIST) -> dict:
         """Recompute every hash link AND bind the receipt to the chain: verdict, artifact refs, frozen inputs, run-state,
         then re-run the frozen independent verifier on the stored source bytes. Any mismatch fails."""
         checks = {}
         rref = store.get(f"exp:{exp}:receipt")
         checks["receipt_present"] = rref is not None
         if rref is None:
-            return {"ok": False, "checks": checks}
+            return {"ok": False, "anchored": False, "checks": checks}
         try:
             r = store.read_artifact(rref)  # digest verified on read
             body = {k: v for k, v in r.items() if k != "receipt_body_sha256"}
@@ -681,11 +743,28 @@ class ExperimentDriver:
             checks["run_state_chain"] = True
             checks["no_unknown_effects"] = not r["run_state"]["effects_unknown"]
             checks.update(self._bind_to_chain(store, exp, r, ooda.get(exp), rs_now))
+            if manifest is not None:
+                checks.update(self._anchor(store, exp, manifest, canonical_allowlist))
         except Exception as exc:  # malformed/forged artifacts must fail closed, never raise out of verify
             checks.setdefault("run_state_chain", False)
             checks["evidence_well_formed"] = False
             checks["error"] = f"{type(exc).__name__}: {str(exc)[:120]}"
-        return {"ok": "error" not in checks and all(v is True for k, v in checks.items() if k != "error"), "checks": checks}
+        anchored = manifest is not None and checks.get("anchor_manifest_matches_frozen") is True and checks.get("anchor_allowlist_is_canonical") is True
+        return {"ok": "error" not in checks and all(v is True for k, v in checks.items() if k != "error"), "anchored": anchored, "checks": checks}
+
+    @staticmethod
+    def _anchor(store, exp, manifest, canonical_allowlist) -> dict:
+        """Tie the store to something OUTSIDE it: the operator's manifest file and the canonical allowlist file."""
+        out = {"anchor_manifest_matches_frozen": False, "anchor_allowlist_is_canonical": False}
+        frozen = store.read_artifact(store.get(f"exp:{exp}:frozen"))
+        canon = load_allowlist(canonical_allowlist)
+        out["anchor_allowlist_is_canonical"] = frozen["allowlist_sha256"] == _sha(canon)
+        mf = manifest if isinstance(manifest, dict) else json.loads(Path(manifest).read_text(encoding="utf-8-sig"))
+        try:
+            out["anchor_manifest_matches_frozen"] = validate_manifest(mf, canon) == frozen["manifest"]
+        except ExperimentError:
+            pass
+        return out
 
     def _bind_to_chain(self, store, exp, r, g, rs_now) -> dict:
         """The receipt is only a summary: every claim in it is re-derived from the chain, run-state and a verifier re-run."""
@@ -703,6 +782,9 @@ class ExperimentDriver:
         frozen = store.read_artifact(frozen_ref)
         m = frozen["manifest"]
         out["source_matches_frozen"] = r["source"] == {**m["source"], "expected": m["expected"]}
+        for key, mod in (("verifier_module_sha256", experiment_verify), ("tool_module_sha256", experiment_tool)):
+            if key in frozen:  # stores frozen before slice-D hardening carry only function-source hashes
+                out[key.replace("_sha256", "_is_frozen_one")] = frozen[key] == _module_sha(mod)
         if term in (ACCEPT, REJECT):  # independent re-verification of the stored source bytes (pure; zero network, zero model)
             fn = experiment_verify.VERIFIERS.get(frozen["verifier"])
             obs = store.read_artifact(refs["observation_ref"])

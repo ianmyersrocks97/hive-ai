@@ -44,11 +44,13 @@ class FakeTransport:
         return (repo / "objects").is_dir() and subprocess.run(["git", f"--git-dir={repo}", "cat-file", "-e", commit + "^{commit}"],
                                                               capture_output=True).returncode == 0
 
-    def fetch(self, url, commit, repo_dir, max_blob_bytes):
+    def fetch(self, url, commit, repo_dir, max_blob_bytes, path=None, before_call=None, max_pack_bytes=None, expect_blob=None):
         repo = Path(repo_dir)
         repo.mkdir(parents=True, exist_ok=True)
         if self.has(commit, repo):
             return 0
+        if before_call:
+            before_call()  # the driver makes the request count durable here, before the request exists
         self.calls += 1
         if self.call_log:
             with open(self.call_log, "a") as f:

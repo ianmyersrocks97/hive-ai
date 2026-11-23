@@ -309,7 +309,7 @@ def _run_adaptive_locked(root, config, *, rounds=3, seed=20261121, output_path=N
             state = previous
         else:
             # Do not silently consume unrelated work from the mission queue.
-            if any(j["state"] in {"QUEUED", "RUNNING", "VERIFYING", "REVIEWING"} for j in store.jobs()):
+            if any(j["state"] in {"QUEUED", "RUNNING", "VERIFYING", "REVIEWING"} and j["spec"].get("kind") is None for j in store.jobs()):  # typed side-jobs (ooda_experiment) are not mission work
                 raise ValueError("Drain existing mission work before starting adaptive evaluation")
             manifest_ref = store.put_artifact(manifest)
             state = {"manifest_ref": manifest_ref, "manifest_hash": manifest_hash,

@@ -1,0 +1,207 @@
+{
+  "control_network_blocked_by_HIVE_GIT_PROXY": true,
+  "phase1_failpath_real_fetch_then_STOP": {
+    "status": "STOPPED",
+    "stage": "ORIENT",
+    "net_calls": 2,
+    "transport_calls": 2
+  },
+  "phase2_rerun_under_STOP_network_blocked": {
+    "exit": 3,
+    "status": "STOPPED",
+    "net_calls": 2
+  },
+  "phase3_resume_clears_STOP": {
+    "exit": 0,
+    "keys": [
+      "note",
+      "recovered"
+    ]
+  },
+  "phase3_restart_network_blocked": {
+    "exit": 1,
+    "status": "REJECT",
+    "failure_class": "VERIFICATION_FAILED",
+    "net_calls": 2,
+    "fetch_attempts": 1,
+    "model_dispatches": 0,
+    "consumption_unchanged": true,
+    "effects_unknown": [],
+    "receipt_ref": "artifacts/7dadf5d0c1e3d8bb69dfa8683afe2a11a5e7f86ec67455752be991b418059071.json",
+    "replay": null,
+    "evidence_ok": null
+  },
+  "phase4_replay_network_blocked": {
+    "exit": 1,
+    "status": "REJECT",
+    "failure_class": "VERIFICATION_FAILED",
+    "net_calls": 2,
+    "fetch_attempts": 1,
+    "model_dispatches": 0,
+    "consumption_unchanged": true,
+    "effects_unknown": [],
+    "receipt_ref": "artifacts/7dadf5d0c1e3d8bb69dfa8683afe2a11a5e7f86ec67455752be991b418059071.json",
+    "replay": {
+      "network_calls_this_invocation": 0,
+      "model_dispatches_this_invocation": 0,
+      "consumption_unchanged_vs_receipt": true
+    },
+    "evidence_ok": true,
+    "same_receipt": true
+  },
+  "phase5_pass_real_fetch": {
+    "exit": 0,
+    "status": "ACCEPT",
+    "failure_class": null,
+    "net_calls": 2,
+    "fetch_attempts": 1,
+    "model_dispatches": 0,
+    "consumption_unchanged": true,
+    "effects_unknown": [],
+    "receipt_ref": "artifacts/570ab212d373a2a59cd804d302d5e7ef6b4197cef3428289486babb6f6d3e4d3.json",
+    "replay": null,
+    "evidence_ok": null
+  },
+  "phase6_pass_replay_network_blocked": {
+    "exit": 0,
+    "status": "ACCEPT",
+    "failure_class": null,
+    "net_calls": 2,
+    "fetch_attempts": 1,
+    "model_dispatches": 0,
+    "consumption_unchanged": true,
+    "effects_unknown": [],
+    "receipt_ref": "artifacts/570ab212d373a2a59cd804d302d5e7ef6b4197cef3428289486babb6f6d3e4d3.json",
+    "replay": {
+      "network_calls_this_invocation": 0,
+      "model_dispatches_this_invocation": 0,
+      "consumption_unchanged_vs_receipt": true
+    },
+    "evidence_ok": true,
+    "same_receipt": true
+  },
+  "verify_unanchored": {
+    "exp-country-list-0c1a9b9": {
+      "ok": true,
+      "anchored": false
+    },
+    "exp-failpath-02b3e31": {
+      "ok": true,
+      "anchored": false
+    }
+  },
+  "verify_anchored": {
+    "exp-country-list-0c1a9b9": {
+      "exit": 0,
+      "ok": true,
+      "anchored": true,
+      "all_checks": {
+        "receipt_present": true,
+        "receipt_body_hash": true,
+        "artifacts_hash_ok": true,
+        "ooda_chain": true,
+        "ooda_tail_matches_receipt": true,
+        "run_state_chain": true,
+        "no_unknown_effects": true,
+        "verdict_matches_chain": true,
+        "run_state_matches_verdict": true,
+        "artifact_refs_match_chain": true,
+        "frozen_ref_bound": true,
+        "diagnosis_matches_chain": true,
+        "source_matches_frozen": true,
+        "verifier_module_is_frozen_one": true,
+        "tool_module_is_frozen_one": true,
+        "verifier_is_frozen_one": true,
+        "source_bytes_match_expected": true,
+        "verifier_rerun_matches": true,
+        "anchor_manifest_matches_frozen": true,
+        "anchor_allowlist_is_canonical": true
+      }
+    },
+    "exp-failpath-02b3e31": {
+      "exit": 0,
+      "ok": true,
+      "anchored": true,
+      "all_checks": {
+        "receipt_present": true,
+        "receipt_body_hash": true,
+        "artifacts_hash_ok": true,
+        "ooda_chain": true,
+        "ooda_tail_matches_receipt": true,
+        "run_state_chain": true,
+        "no_unknown_effects": true,
+        "verdict_matches_chain": true,
+        "run_state_matches_verdict": true,
+        "artifact_refs_match_chain": true,
+        "frozen_ref_bound": true,
+        "diagnosis_matches_chain": true,
+        "source_matches_frozen": true,
+        "verifier_module_is_frozen_one": true,
+        "tool_module_is_frozen_one": true,
+        "verifier_is_frozen_one": true,
+        "source_bytes_match_expected": true,
+        "verifier_rerun_matches": true,
+        "anchor_manifest_matches_frozen": true,
+        "anchor_allowlist_is_canonical": true
+      }
+    }
+  },
+  "verify_weakened_manifest_control": {
+    "exit": 1,
+    "ok": false,
+    "anchored": false,
+    "failed_checks": [
+      "anchor_manifest_matches_frozen"
+    ]
+  },
+  "hostile_local_config": {
+    "refused": true,
+    "calls": 0,
+    "message": "repo-local git config not allowlisted (refusing to fetch): http.https://github.com/.sslverify, url.https://evil.example/.insteadof"
+  },
+  "forged_receipt_copy_verify": {
+    "exit": 1,
+    "ok": false,
+    "anchored": true,
+    "failed_checks": [
+      "verdict_matches_chain",
+      "artifact_refs_match_chain",
+      "diagnosis_matches_chain"
+    ]
+  },
+  "old_D_run2_store_copy_verify": {
+    "exp-country-list-0c1a9b9": {
+      "ok": true,
+      "anchored": false
+    },
+    "exp-failpath-02b3e31": {
+      "ok": true,
+      "anchored": false
+    }
+  },
+  "fetched_bytes_before_D_run2": {
+    "exp-country-list-0c1a9b9": {
+      "object_files": 4,
+      "pack_bytes": 5870,
+      "all_object_bytes": 7186
+    },
+    "exp-failpath-02b3e31": {
+      "object_files": 4,
+      "pack_bytes": 4346,
+      "all_object_bytes": 5630
+    }
+  },
+  "fetched_bytes_after_D_run3": {
+    "exp-country-list-0c1a9b9": {
+      "object_files": 8,
+      "pack_bytes": 2751,
+      "all_object_bytes": 5095
+    },
+    "exp-failpath-02b3e31": {
+      "object_files": 8,
+      "pack_bytes": 2967,
+      "all_object_bytes": 5311
+    }
+  },
+  "ledger_file_exists": false
+}

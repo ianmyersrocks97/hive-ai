@@ -274,6 +274,8 @@ def test_git_transport_flags_and_error_classification(tmp_path):
     def run(cmd, **kw):
         seen.append(cmd)
         is_fetch = "fetch" in cmd
+        if "config" in cmd:
+            return subprocess.CompletedProcess(cmd, 0, "core.bare\n", "")  # clean repo-local config
         return subprocess.CompletedProcess(cmd, 128 if is_fetch else 1, "", "fatal: couldn't find remote ref" if is_fetch else "")
     t = GitTransport(run=run)
     (tmp_path / "r" / "objects").mkdir(parents=True)
@@ -281,13 +283,13 @@ def test_git_transport_flags_and_error_classification(tmp_path):
         t.fetch(URL, "a" * 40, tmp_path / "r", 4096)
     fetch = next(c for c in seen if "fetch" in c)
     assert "protocol.allow=never" in fetch and "protocol.https.allow=always" in fetch and "http.followRedirects=false" in fetch
-    assert fetch[-3:] == ["--", URL, "a" * 40] and any(a.startswith("--filter=blob:limit=") for a in fetch) and "--depth=1" in fetch
+    assert fetch[-3:] == ["--", URL, "a" * 40] and "--filter=blob:none" in fetch and not any("blob:limit" in a for a in fetch) and "--depth=1" in fetch
     with pytest.raises(PermanentFetchError):
         t.fetch("http://x/y", "a" * 40, tmp_path / "r", 4096)
     with pytest.raises(PermanentFetchError):
         t.fetch(URL, "main", tmp_path / "r", 4096)
     t2 = GitTransport(run=lambda cmd, **kw: subprocess.CompletedProcess(
-        cmd, 128 if "fetch" in cmd else 1, "", "fatal: unable to access: Could not resolve host"))
+        cmd, 128 if "fetch" in cmd else (0 if "config" in cmd else 1), "", "fatal: unable to access: Could not resolve host"))
     with pytest.raises(TransientFetchError):
         t2.fetch(URL, "a" * 40, tmp_path / "r", 4096)
     assert t.calls == 1 and t2.calls == 1
