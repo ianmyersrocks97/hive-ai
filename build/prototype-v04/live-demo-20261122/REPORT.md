@@ -28,3 +28,8 @@ Not shown: beneficial learning (R1), Level A (R2), any promotion.
 - Compounding budget: "max" — read as the full approved allocation per phase; anything beyond needs a new approval file.
 - Public benchmark: "yes" — choice delegated to the overseer (must be attemptable by the local model).
 - Name: no answer; kept as HIVE.
+
+## Release label (23 Nov 2026)
+
+**OPERATIONAL_PROTOTYPE_DEMONSTRATED**: independent review `build/v04x/A_LIVEDEMO_REVIEW.md` (no FAIL items) plus owner attestation `build/v04x/A_OWNER_ATTESTATION.md` (approval sha256 `d50981bb…`).
+Limits stay attached: no beneficial learning (candidate equalled P0), live schema recovery not exercised, Level A NOT_ACCEPTED, Level B UNTESTED, no promotion, the subsequent answer stays FAILED, sandbox enforcement unverified, classification items positionally confounded.
