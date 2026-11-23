@@ -58,7 +58,7 @@ def test_usage_recorded_measured_from_response_counts(tmp_path):
     calls = []
     with patch("hive.model_registry.discover", return_value=CATALOG):
         _adapter(DispatchGate(tmp_path), calls).generate(MODEL, "{}", max_tokens=16)
-    entries = [json.loads(line) for line in (tmp_path / LEDGER_NAME).read_text().splitlines()]
+    entries = _entries(tmp_path)
     assert len(calls) == 1 and len(entries) == 1
     assert entries[0]["measured"] is True and entries[0]["source"] == "ollama_response"
     assert entries[0]["fresh_input_tokens"] == 11 and entries[0]["output_tokens"] == 5
@@ -70,7 +70,7 @@ def test_usage_estimated_when_prompt_count_missing(tmp_path):
     transport = lambda url, payload, timeout: _response()  # noqa: E731 - no prompt_eval_count
     with patch("hive.model_registry.discover", return_value=CATALOG):
         OllamaAdapter(transport=transport, gate=DispatchGate(tmp_path)).generate(MODEL, "x" * 40)
-    entry = json.loads((tmp_path / LEDGER_NAME).read_text().splitlines()[0])
+    entry = _entries(tmp_path)[0]
     assert entry["measured"] is False and entry["source"] == "estimate" and entry["fresh_input_tokens"] == 11
 
 
@@ -222,7 +222,8 @@ def test_rollback_to_previously_promoted_works_but_unpromoted_refused(tmp_path):
 
 def _entries(root):
     path = Path(root) / LEDGER_NAME
-    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    rows = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    return [r for r in rows if r.get("kind") not in ("reservation", "release")]  # usage records only
 
 
 @pytest.mark.parametrize("bad", [
@@ -315,7 +316,9 @@ def test_role_without_model_dispatch_is_denied_before_preflight(tmp_path, role):
     gate = DispatchGate(tmp_path)
     with pytest.raises(DispatchBlocked, match="may not dispatch a model"):
         gate.begin(task_id="t", model=MODEL, endpoint="http://127.0.0.1:11434", prompt="{}", max_tokens=8, role=role)
-    assert gate._policy is None and not (tmp_path / LEDGER_NAME).exists()  # denied before policy/ledger even load
+    assert not (tmp_path / LEDGER_NAME).exists()  # denied before any preflight/reservation/usage record
+    (row,) = [json.loads(x) for x in (tmp_path / "model-route-log.jsonl").read_text().splitlines()]
+    assert row["reason_codes"][0] == "ROLE_DENIED" and row["executed_model"] is None  # shadow log only
 
 
 def test_role_deny_blocks_adapter_request_and_records_nothing(tmp_path):

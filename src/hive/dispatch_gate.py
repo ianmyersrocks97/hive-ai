@@ -15,6 +15,7 @@ import uuid
 from pathlib import Path
 
 from .context_policy import POLICY_PATH, ContextPolicy, DispatchBlocked
+from .model_route import shadow_route
 from .roles import RoleRegistry
 from .usage_ledger import UsageLedger, UsageRecord
 
@@ -42,7 +43,6 @@ class DispatchGate:
         self.policy_path = Path(policy_path) if policy_path else None
         self.run_id = run_id or "run-" + uuid.uuid4().hex[:12]
         self._policy = self._ledger = None
-        self._seeded = False
 
     def _ensure(self):
         if self._policy is None:
@@ -67,26 +67,58 @@ class DispatchGate:
             raise DispatchBlocked(f"role {role!r} may not dispatch a model for {task_id}: {reason}")
 
     def begin(self, *, task_id, model, endpoint, prompt, max_tokens, role="builder"):
-        """Role-check then preflight a real dispatch. Raises DispatchBlocked; returns a ticket."""
+        """Gate a real dispatch (``_begin``), then log what MODEL_ROUTE would have chosen (shadow: never alters it)."""
+        try:
+            ticket = self._begin(task_id=task_id, model=model, endpoint=endpoint, prompt=prompt,
+                                 max_tokens=max_tokens, role=role)
+        except DispatchBlocked as exc:
+            self._shadow(task_id, model, prompt, blocked=str(exc))
+            raise
+        ticket["route_shadow"] = self._shadow(task_id, ticket["model"], prompt, reservation_id=ticket["reservation_id"])
+        return ticket
+
+    def _shadow(self, task_id, requested, prompt, **kw):
+        try:
+            policy, _ = self._ensure()
+            return shadow_route(policy=policy, store_root=self.store_root, run_id=self.run_id, task_id=task_id,
+                                requested=requested, prompt=prompt, est_in=estimate_tokens(prompt), **kw)
+        except Exception:  # shadow routing must never affect dispatch
+            return None
+
+    def _begin(self, *, task_id, model, endpoint, prompt, max_tokens, role="builder"):
+        """Role-check, then atomically (ledger lock) re-sync budget from the shared ledger, preflight and reserve.
+
+        Budget is cumulative across processes: spend and unsettled reservations of every writer are replayed
+        into the policy under the cross-process lock, so two simultaneous dispatchers cannot both pass a
+        ceiling only one fits under. Lock failure fails closed. Raises DispatchBlocked; returns a ticket.
+        """
         self._check_role(role, task_id)
-        policy, ledger = self._ensure()
-        name = self._model_name(policy, model, endpoint)
-        if not self._seeded and name in policy.models:
-            # Budgets are cumulative across processes: replay prior ledger spend once.
-            totals = ledger.totals()
-            spent = totals["usd_measured"] + totals["usd_estimated"]
-            if spent or totals["output_tokens"] or totals["fresh_input_tokens"]:
-                policy.record_usage(model_name=name, input_tokens=totals["fresh_input_tokens"],
-                                    output_tokens=totals["output_tokens"],
-                                    cached_input_tokens=totals["cached_read_tokens"], cost_usd=spent, requests=0)
-            self._seeded = True
-        est_in = estimate_tokens(prompt)
-        estimated = policy.models[name].cost_usd(est_in, max_tokens) if name in policy.models else None
-        gate = policy.preflight(task_id=task_id, model_name=name, requested_tokens=est_in,
-                                estimated_cost_usd=estimated)
-        if not gate["eligible"]:
-            raise DispatchBlocked(f"preflight gate blocked dispatch for {task_id}: " + "; ".join(gate["reasons"]))
-        return {"task_id": task_id, "model": name, "est_in": est_in, "start": time.monotonic()}
+        try:
+            policy, ledger = self._ensure()
+            name = self._model_name(policy, model, endpoint)
+            est_in = estimate_tokens(prompt)
+            estimated = policy.models[name].cost_usd(est_in, max_tokens) if name in policy.models else None
+            with ledger.locked():
+                policy.reset_budget_state()
+                if name in policy.models:
+                    totals = ledger.totals()
+                    spent = totals["usd_measured"] + totals["usd_estimated"] + ledger.outstanding_reserved_usd()
+                    if spent or totals["output_tokens"] or totals["fresh_input_tokens"]:
+                        policy.record_usage(model_name=name, input_tokens=totals["fresh_input_tokens"],
+                                            output_tokens=totals["output_tokens"],
+                                            cached_input_tokens=totals["cached_read_tokens"], cost_usd=spent, requests=0)
+                gate = policy.preflight(task_id=task_id, model_name=name, requested_tokens=est_in,
+                                        estimated_cost_usd=estimated)
+                if not gate["eligible"]:
+                    raise DispatchBlocked(f"preflight gate blocked dispatch for {task_id}: " + "; ".join(gate["reasons"]))
+                rid = ledger.reserve(self.run_id, task_id, name, estimated or 0.0)
+        except (OSError, TimeoutError) as exc:  # ledger lock/IO unavailable: never dispatch unaccounted
+            raise DispatchBlocked(f"usage ledger unavailable for {task_id}: {type(exc).__name__}: {exc}") from exc
+        return {"task_id": task_id, "model": name, "est_in": est_in, "start": time.monotonic(), "reservation_id": rid}
+
+    def abort(self, ticket):
+        """The request never left the process: void its reservation."""
+        self._ensure()[1].release(ticket["reservation_id"])
 
     def finish(self, ticket, response):
         """Record usage after a completed call. Measured iff Ollama reported both counts."""
@@ -99,7 +131,7 @@ class DispatchGate:
                           fresh_input_tokens=fresh, cached_read_tokens=0, cache_write_tokens=0, output_tokens=out,
                           wall_seconds=time.monotonic() - ticket["start"], measured=measured,
                           source="ollama_response" if measured else "estimate")
-        ledger.record(rec)
+        ledger.record(rec, reservation_id=ticket.get("reservation_id"))
         policy.record_usage(model_name=ticket["model"], input_tokens=fresh, output_tokens=out,
                             cost_usd=ledger.cost_usd(rec))
 

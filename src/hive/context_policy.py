@@ -218,6 +218,10 @@ class ContextPolicy:
             state["daily_cached_tokens"] += cached_tokens
             state["last_updated"] = time.time()
 
+    def reset_budget_state(self) -> None:
+        with self._lock:
+            self._budget_state = self._default_budget_state()
+
     def reset_task_budget(self) -> None:
         with self._lock:
             for key in ("task_usd", "task_requests", "task_tokens", "task_cached_tokens"):

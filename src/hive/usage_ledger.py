@@ -9,11 +9,13 @@ separately.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
 import threading
 import time
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -45,6 +47,8 @@ class UsageLedger:
         self._lock = threading.RLock()
         self.lock_path = self.path.with_name(self.path.name + ".lock")
         self.lock_fd: int | None = None
+        self._depth = 0
+        self.lock_timeout_s = 10.0
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
     # ---- cost computation -------------------------------------------------
@@ -72,14 +76,24 @@ class UsageLedger:
         with self.path.open("rb") as handle:
             return [line for line in handle.readlines() if line.strip()]
 
-    def _prev_sha(self) -> str:
+    def _tail(self) -> tuple[str, int]:
+        """(sha256 of the last line, line count); caller holds the cross-process lock."""
         lines = self._read_lines()
-        if not lines:
-            return ""
-        return hashlib.sha256(lines[-1]).hexdigest()
+        return (hashlib.sha256(lines[-1]).hexdigest() if lines else ""), len(lines)
 
-    def record(self, rec: UsageRecord) -> None:
-        """Append a record to the ledger, chaining on the previous line."""
+    def append(self, entry: dict[str, Any]) -> None:
+        """Append one hash-chained, sequenced JSON line under the cross-process lock."""
+        with self.locked():
+            prev, count = self._tail()
+            entry["prev_sha256"], entry["seq"] = prev, count
+            line = (json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+            with self.path.open("ab") as handle:
+                handle.write(line)
+                handle.flush()
+                os.fsync(handle.fileno())
+
+    def record(self, rec: UsageRecord, reservation_id: str | None = None) -> None:
+        """Append a record to the ledger, chaining on the previous line. Settles ``reservation_id`` if given."""
         cost = self.cost_usd(rec)
         entry: dict[str, Any] = {
             "run_id": rec.run_id,
@@ -95,68 +109,87 @@ class UsageLedger:
             "source": rec.source,
             "cost_usd": cost,
         }
-        # ponytail: cross-process exclusive file lock + in-process RLock around
-        # read previous line hash + append so concurrent processes cannot fork
-        # the hash chain.
+        if reservation_id:
+            entry["reservation_id"] = reservation_id
+        self.append(entry)
+
+    def reserve(self, run_id: str, task_id: str, model: str, est_cost_usd: float) -> str:
+        """Append an allocation record (estimated cost held against the budget until settled by ``record``).
+
+        Call inside ``locked()`` together with the budget check so check+allocate is one atomic step.
+        An interrupted request never settles, so its reservation stays counted (conservative, never refunded).
+        """
+        rid = uuid.uuid4().hex
+        self.append({"kind": "reservation", "reservation_id": rid, "run_id": run_id, "task_id": task_id,
+                      "model": model, "cost_usd": float(est_cost_usd)})
+        return rid
+
+    def release(self, reservation_id: str) -> None:
+        """Void a reservation whose request never left the process (nothing was spent)."""
+        self.append({"kind": "release", "reservation_id": reservation_id})
+
+    def outstanding_reserved_usd(self) -> float:
+        """Estimated cost of reservations with no settling usage record."""
+        recs = self._iter_all()
+        settled = {r["reservation_id"] for r in recs if r.get("kind") != "reservation" and r.get("reservation_id")}  # usage or release
+        return sum(r["cost_usd"] for r in recs if r.get("kind") == "reservation" and r["reservation_id"] not in settled)
+
+    @contextlib.contextmanager
+    def locked(self):
+        """Re-entrant cross-process exclusive lock; raises (never proceeds unlocked) on any lock error."""
         with self._lock:
-            self._acquire_lock()
+            if self._depth == 0:
+                self._acquire_lock()
+            self._depth += 1
             try:
-                entry["prev_sha256"] = self._prev_sha()
-                line = (json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
-                with self.path.open("ab") as handle:
-                    handle.write(line)
+                yield
             finally:
-                self._release_lock()
+                self._depth -= 1
+                if self._depth == 0:
+                    self._release_lock()
 
     def _acquire_lock(self) -> None:
-        if self.lock_fd is not None:
-            return
-        if os.name == "nt":
-            self._acquire_windows_lock()
-        else:
-            self._acquire_posix_lock()
-
-    def _release_lock(self) -> None:
-        if self.lock_fd is None:
-            return
-        if os.name == "nt":
-            import msvcrt
-
-            msvcrt.locking(self.lock_fd, msvcrt.LK_UNLCK, 1)
-        else:
-            import fcntl
-
-            fcntl.flock(self.lock_fd, fcntl.LOCK_UN)
-        os.close(self.lock_fd)
-        self.lock_fd = None
-
-    def _acquire_windows_lock(self) -> None:
-        import msvcrt
-
-        self.lock_fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o644)
-        deadline = time.time() + 10
+        fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o644)
+        deadline = time.monotonic() + self.lock_timeout_s
         while True:
             try:
-                msvcrt.locking(self.lock_fd, msvcrt.LK_LOCK, 1)
+                if os.name == "nt":
+                    import msvcrt
+
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.lock_fd = fd
                 return
             except OSError:
-                if time.time() >= deadline:
-                    os.close(self.lock_fd)
-                    self.lock_fd = None
-                    raise TimeoutError(f"timed out waiting for lock on {self.lock_path}")
+                if time.monotonic() >= deadline:
+                    os.close(fd)
+                    raise TimeoutError(f"timed out waiting for lock on {self.lock_path}") from None
                 time.sleep(0.01)
 
-    def _acquire_posix_lock(self) -> None:
-        import fcntl
+    def _release_lock(self) -> None:
+        fd, self.lock_fd = self.lock_fd, None
+        if fd is None:
+            return
+        try:
+            if os.name == "nt":
+                import msvcrt
 
-        self.lock_fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o644)
-        fcntl.flock(self.lock_fd, fcntl.LOCK_EX)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+    def _iter_all(self) -> list[dict[str, Any]]:
+        return [json.loads(line.decode("utf-8")) for line in self._read_lines()]
 
     def _iter_records(self) -> list[dict[str, Any]]:
-        records: list[dict[str, Any]] = []
-        for line in self._read_lines():
-            records.append(json.loads(line.decode("utf-8")))
-        return records
+        return [r for r in self._iter_all() if r.get("kind") not in ("reservation", "release")]
 
     # ---- totals -----------------------------------------------------------
 
@@ -210,12 +243,12 @@ class UsageLedger:
         """Return True iff every line's prev_sha256 matches the prior line's sha256."""
         lines = self._read_lines()
         prev = ""
-        for line in lines:
+        for n, line in enumerate(lines):
             try:
                 entry = json.loads(line.decode("utf-8"))
             except (json.JSONDecodeError, UnicodeDecodeError):
                 return False
-            if entry.get("prev_sha256") != prev:
+            if entry.get("prev_sha256") != prev or entry.get("seq", n) != n:
                 return False
             prev = hashlib.sha256(line).hexdigest()
         return True

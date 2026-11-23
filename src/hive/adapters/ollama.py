@@ -49,12 +49,16 @@ class OllamaAdapter:
     def generate(self,model:str,prompt:str,*,seed=42,max_tokens=128,expected_digest=None)->tuple[str,str,str|None,int]:
         payload=make_payload(model,prompt,seed=seed,max_tokens=max_tokens)
         ticket=self.gate.begin(task_id=self.task_id,model=model,endpoint=self.endpoint,prompt=prompt,max_tokens=int(max_tokens)) if self.gate else None  # raises DispatchBlocked
-        from hive.model_registry import discover
-        catalog=discover(self.endpoint)
-        if not catalog.get("available"): raise RuntimeError("model catalog unavailable for digest verification")
-        record=next((item for item in catalog.get("models",[]) if item.get("id")==model),None)
-        if not record or not record.get("digest"): raise RuntimeError("requested model ID has no discovered manifest digest")
-        if expected_digest is not None and record["digest"] != expected_digest: raise RuntimeError("model manifest digest changed since mission intake")
+        try:  # nothing has left the process yet: a failure here voids the reservation
+            from hive.model_registry import discover
+            catalog=discover(self.endpoint)
+            if not catalog.get("available"): raise RuntimeError("model catalog unavailable for digest verification")
+            record=next((item for item in catalog.get("models",[]) if item.get("id")==model),None)
+            if not record or not record.get("digest"): raise RuntimeError("requested model ID has no discovered manifest digest")
+            if expected_digest is not None and record["digest"] != expected_digest: raise RuntimeError("model manifest digest changed since mission intake")
+        except BaseException:
+            if ticket: self.gate.abort(ticket)
+            raise
         data=None
         try:  # past this point a request reached the transport: tokens may be spent even if validation fails
             data=self.transport(self.endpoint+"/api/chat",payload,self.timeout_s)
