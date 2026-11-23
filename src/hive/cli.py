@@ -95,6 +95,10 @@ def parser():
     ooda_verify = ooda_commands.add_parser("verify", help="Recompute every hash link of a finished experiment (no network)")
     ooda_verify.add_argument("--experiment-id", required=True)
     ooda_verify.add_argument("--manifest", help="Anchor the check: the operator's manifest file must equal the frozen manifest and the frozen allowlist must be the canonical one")
+    ooda_cmp = ooda_commands.add_parser("compare", help="Slice E: preregistered P0/baseline/learning-off/candidate comparison (tool-only; writes <out>/receipt.json + REPORT.md)")
+    ooda_cmp.add_argument("--plan", required=True)
+    ooda_cmp.add_argument("--out", required=True)
+    ooda_cmp.add_argument("--allowlist", help="Override the frozen source allowlist")
     reproduce = sub.add_parser("reproduce"); reproduce.add_argument("--index", required=True)
     context = sub.add_parser("context", help="Context governance report and controls")
     context_commands = context.add_subparsers(dest="context_command", required=True)
@@ -218,6 +222,12 @@ def main(argv=None):
                       if args.queue_command == "init" else queue.status())
         elif args.command == "ooda":
             from .experiment_driver import DEFAULT_ALLOWLIST, ExperimentDriver
+            if args.ooda_command == "compare":
+                from .experiment_compare import run_compare
+                r = run_compare(args.plan, args.out, allowlist=getattr(args, "allowlist", None) or DEFAULT_ALLOWLIST)
+                print(json.dumps({"compare_id": r["compare_id"], "decisions": {c["candidate"]: c["decision"] for c in r["candidates"]},
+                                  "strongest_baseline": r["strongest_baseline"], "requests": r["requests"], "result_sha256": r["result_sha256"]}, indent=2))
+                return 0
             driver = ExperimentDriver(args.store, allowlist_path=getattr(args, "allowlist", None) or DEFAULT_ALLOWLIST)
             if args.ooda_command == "verify":
                 output = driver.verify(args.experiment_id, manifest=args.manifest)

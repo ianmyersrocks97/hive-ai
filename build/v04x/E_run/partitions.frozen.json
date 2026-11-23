@@ -1,0 +1,143 @@
+{
+  "schema": "hive-ooda-compare-v1",
+  "partitions": {
+    "earlier_tasks": [
+      {
+        "id": "real-pass-0c1a9b9",
+        "kind": "REAL_PINNED",
+        "base": "pass",
+        "mutation": null,
+        "sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "bytes": 4048
+      }
+    ],
+    "development": [
+      {
+        "id": "real-fail-02b3e31",
+        "kind": "REAL_PINNED",
+        "base": "fail",
+        "mutation": null,
+        "sha256": "07f1554a1c284ba927309ec02d5bdd1c3f14d30122b7c2c7c6c2813b94a76293",
+        "bytes": 4048
+      },
+      {
+        "id": "eng-dev-1",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 101,
+          "count": 1
+        },
+        "sha256": "4f89312780a9edb59f6b6511695374b42fc7e96f2aecc1893921810bd1f8e93a",
+        "bytes": 4054
+      },
+      {
+        "id": "eng-dev-2",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 102,
+          "count": 3
+        },
+        "sha256": "38b11e47c4a9efe898e84aac465addcfdb52016c29f6e30a77b71b8eff30fd0e",
+        "bytes": 4063
+      }
+    ],
+    "test": [
+      {
+        "id": "eng-test-1",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 201,
+          "count": 2
+        },
+        "sha256": "d0c8530f3c0e8b147e17a003e675d2da4af8abdc94fe4ce92ed2096577f1d736",
+        "bytes": 4056
+      },
+      {
+        "id": "eng-test-2",
+        "kind": "ENGINEERED",
+        "base": "fail",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 202,
+          "count": 2
+        },
+        "sha256": "47c74e2a5ab64695268b8cabc9a503f20f8f1014fb8f9766874bb5558b30f417",
+        "bytes": 4057
+      },
+      {
+        "id": "eng-test-3",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_compliant_article",
+          "seed": 203,
+          "count": 2
+        },
+        "sha256": "66537b5d56b856a7aeb0ba1b8221280a37c188cbba546e8f48fec2216cd3a431",
+        "bytes": 4057
+      },
+      {
+        "id": "eng-test-4",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_duplicate_key",
+          "seed": 204
+        },
+        "sha256": "37ab2b971d60918e3cf0ceec0f27fbf9e2b5f7459986ecf68edd6955617a1914",
+        "bytes": 4048
+      }
+    ],
+    "next_source": [
+      {
+        "id": "eng-next-1",
+        "kind": "ENGINEERED",
+        "base": "fail",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 301,
+          "count": 4
+        },
+        "sha256": "392dfc44c4ced34c374d5893a0226635c5be72bf2364b5465c60e79bcd20a463",
+        "bytes": 4066
+      },
+      {
+        "id": "eng-next-2",
+        "kind": "ENGINEERED",
+        "base": "fail",
+        "mutation": {
+          "op": "inject_duplicate_key",
+          "seed": 302
+        },
+        "sha256": "858724c860d040a38b608836bb112550dec75d5e06784729e09e76c10143aa31",
+        "bytes": 4048
+      },
+      {
+        "id": "eng-next-3",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 303,
+          "count": 5
+        },
+        "sha256": "f19f6c5833fb756d42684c378de9c87b21536e9df45ed64f904cd23d377d6665",
+        "bytes": 4073
+      }
+    ]
+  },
+  "partition_sha256": {
+    "earlier_tasks": "ebb2a292044abdd495b11ed6e2579814960dff1a7f211ea88bf2200b9435a036",
+    "development": "ab44e8aa1a636a8f6faec088a795c3350621b79d05a016ca5367b1ffd9df65a4",
+    "test": "44294ff439d6ade70d1a3a20a39492a1fdf1ab4af8719bbcf57dc20d55935966",
+    "next_source": "73cd340e9c485fde54dc5a4379e4da16169849948fc2e13c491a200ef86fa3ee"
+  },
+  "freeze_sha256": "811e63a77b13fbd0c5f6e66d3c7f0c890b057780a6d360ae4fec9ef363e87330",
+  "note": "ENGINEERED variants are seeded mutations of the two pinned sources; they are NOT unseen research data and NOT Level A."
+}

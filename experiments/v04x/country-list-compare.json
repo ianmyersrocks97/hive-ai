@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "compare_id": "cmp-country-list-repair-E1",
+  "note": "Preregistered before the first run. Real inputs: the two pinned country-list commits. Variants are ENGINEERED seeded mutations of those bases (not unseen, not Level A).",
+  "manifests": {
+    "pass": "country-list-pass.json",
+    "fail": "country-list-failpath.json"
+  },
+  "candidate_source": "fail",
+  "baselines": [
+    "tool_profile_only",
+    "tool_scrub_delete",
+    "tool_scrub_lowercase"
+  ],
+  "strongest_baseline_rule": "most frozen-verifier passes over development+test+next_source, then fewest cells changed, then plan order",
+  "partitions": {
+    "earlier_tasks": [
+      {
+        "id": "real-pass-0c1a9b9",
+        "kind": "REAL_PINNED",
+        "base": "pass"
+      }
+    ],
+    "development": [
+      {
+        "id": "real-fail-02b3e31",
+        "kind": "REAL_PINNED",
+        "base": "fail"
+      },
+      {
+        "id": "eng-dev-1",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 101,
+          "count": 1
+        }
+      },
+      {
+        "id": "eng-dev-2",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 102,
+          "count": 3
+        }
+      }
+    ],
+    "test": [
+      {
+        "id": "eng-test-1",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 201,
+          "count": 2
+        }
+      },
+      {
+        "id": "eng-test-2",
+        "kind": "ENGINEERED",
+        "base": "fail",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 202,
+          "count": 2
+        }
+      },
+      {
+        "id": "eng-test-3",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_compliant_article",
+          "seed": 203,
+          "count": 2
+        }
+      },
+      {
+        "id": "eng-test-4",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_duplicate_key",
+          "seed": 204
+        }
+      }
+    ],
+    "next_source": [
+      {
+        "id": "eng-next-1",
+        "kind": "ENGINEERED",
+        "base": "fail",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 301,
+          "count": 4
+        }
+      },
+      {
+        "id": "eng-next-2",
+        "kind": "ENGINEERED",
+        "base": "fail",
+        "mutation": {
+          "op": "inject_duplicate_key",
+          "seed": 302
+        }
+      },
+      {
+        "id": "eng-next-3",
+        "kind": "ENGINEERED",
+        "base": "pass",
+        "mutation": {
+          "op": "inject_article",
+          "seed": 303,
+          "count": 5
+        }
+      }
+    ]
+  }
+}
