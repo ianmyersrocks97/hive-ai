@@ -542,10 +542,11 @@ class Executor:
         effect_id = f"{job['id']}:g{job['generation']}:model_dispatch"
         try:
             if route.startswith("local_"):
-                # Intent is durable before the request; no receipt after a crash = unknown effect on resume.
-                self.runs.effect_begin(job["id"], effect_id)
                 # One GPU inference across HIVE stores, not merely one per queue.
                 with worker_lock(Path(tempfile.gettempdir()) / "hive-local-inference"), use_gate(self.gate):
+                    # Intent is durable before the request (but after the shared GPU-lock wait, so a kill while
+                    # queued is not mistaken for a sent request); no receipt after a crash = unknown effect on resume.
+                    self.runs.effect_begin(job["id"], effect_id)
                     result = execute(task, route, run_config)
             else:
                 result = execute(task, route, run_config)
