@@ -194,3 +194,51 @@ def test_real_source_inventory_learning_replays_across_processes_without_extra_s
     replay = json.loads(completed.stdout)
     assert replay == first
     assert replay["budget"] == first["budget"]
+
+
+def _classification(root, mission_id, group, n):
+    source = f"id,text\n{n},item {n}\n".encode("utf-8")
+    oracle = json.dumps({"labels": {str(n): "billing"}}).encode("utf-8")
+    (root / f"{mission_id}.csv").write_bytes(source)
+    (root / f"{mission_id}.json").write_bytes(oracle)
+    return {"version": 1, "id": mission_id, "source_group": group, "allowed_root": str(root),
+            "input_path": f"{mission_id}.csv", "input_sha256": _sha(source), "source_format": "csv",
+            "task_type": "classification", "schema_id": "independent_labels_v1", "labels": ["billing", "shipping"],
+            "oracle_path": f"{mission_id}.json", "oracle_sha256": _sha(oracle)}
+
+
+def test_recovery_wins_comparison_then_fails_subsequent_reports_executed_not_selected(tmp_path, monkeypatch):
+    """Diverging branch of the rollback report: the recovery procedure RAN the subsequent task and failed it;
+    the future selection reverts to baseline. The report must not imply baseline produced that result."""
+    import hive.prototype_learning as pl
+
+    allowed = tmp_path / "allowed"
+    allowed.mkdir()
+    plan = {"version": 1, "id": "recovery-then-fail", "development": _classification(allowed, "dev-cls", "g-dev", 1),
+            "comparison": [_classification(allowed, "cmp-a", "g-a", 2), _classification(allowed, "cmp-b", "g-b", 3)],
+            "subsequent": _classification(allowed, "sub-cls", "g-sub", 4)}
+    subsequent_id = plan["subsequent"]["id"]
+
+    def fake_run(manifest, store_path, config):
+        recovery = manifest.get("procedure") == "labels_json_recovery_v1"
+        ok = recovery and not manifest["id"].startswith(subsequent_id)  # recovery fixes comparisons, fails the subsequent task
+        return {"status": "VERIFIED" if ok else "FAILED", "synthetic": False, "job_ids": [f"job-{manifest['id']}"],
+                "identity": {"config_hash": "same-caps"}, "named_output_hashes": {},
+                "machine_verdict": {"valid": True, "passed": ok}, "schema_verdict": {"shape_valid": ok}}
+
+    def fake_row(store, result, manifest):
+        return {"task_id": manifest["input_sha256"], "passed": result["status"] == "VERIFIED", "valid": True}
+
+    monkeypatch.setattr(pl, "_run_one", fake_run)
+    monkeypatch.setattr(pl, "_evidence_row", fake_row)
+    monkeypatch.setattr(pl, "assess_candidate", lambda base, cand: {"accepted": True, "valid": True, "reasons": []})
+
+    report = run_prototype_learning(plan, tmp_path / "store")
+
+    assert report["candidate_procedure"] == "labels_json_recovery_v1"
+    assert report["executed_subsequent_procedure"] == "labels_json_recovery_v1"  # what actually produced the result
+    assert report["selected_procedure_for_future"] == report["selected_procedure"] == "baseline_v1"
+    assert report["executed_subsequent_procedure"] != report["selected_procedure_for_future"]
+    assert report["subsequent_task_id"] != subsequent_id and report["subsequent"]["status"] == "FAILED"
+    assert report["status"] == "REJECTED" and report["decision"]["accepted"] is False
+    assert "experimental procedure failed the separately approved subsequent mission" in report["decision"]["reasons"]

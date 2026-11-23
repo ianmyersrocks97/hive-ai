@@ -509,6 +509,16 @@ class Executor:
                                                             "decision_ref": receipt_ref}, self.owner, job["generation"])
                 return {"id": job["id"], "passed": False, "failure": "missing pinned model identity", "decision_ref": receipt_ref}
             self.store.set("mission_model_identity", identity)
+            # At-most-once: an earlier generation's dispatch with no receipt may already have reached the model
+            # (crash between transport and finish). Never auto-retry it; the operator reconciles (re-enqueue = new request).
+            prior = [e for e in self.runs.resume(job["id"])["effects_unknown"] if e.endswith(":model_dispatch")]
+            if prior:
+                reason = f"NEEDS_RECONCILIATION: prior model dispatch {prior[0]} has no receipt; not re-dispatched"
+                self.store.finish(job["id"], "BLOCKED", {"failure_category": "GOVERNANCE", "reason": reason,
+                                                            "needs_reconciliation": prior, "decision_ref": receipt_ref},
+                                  self.owner, job["generation"])
+                self.store.set("stop_reason", reason)
+                return {"id": job["id"], "passed": False, "failure": reason, "decision_ref": receipt_ref}
         start = time.monotonic()
         b = self._budget()
         # Reserve before dispatch. Interrupted calls still count against the mission.
