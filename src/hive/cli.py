@@ -93,6 +93,9 @@ def parser():
     context_stop = context_commands.add_parser("emergency-stop")
     context_stop.add_argument("--reason", default="operator emergency stop")
     context_clear = context_commands.add_parser("clear-emergency-stop")
+    context_decide = context_commands.add_parser("decide", help="Deterministic governance decision (no model calls)")
+    context_decide.add_argument("--kind", required=True)
+    context_decide.add_argument("--json", dest="payload", default="{}", help="Decision payload as a JSON object")
     return p
 
 
@@ -280,6 +283,12 @@ def main(argv=None):
                 elif args.context_command == "clear-emergency-stop":
                     policy.clear_emergency_stop()
                     output = {"emergency_stop": False, "cleared": True}
+                elif args.context_command == "decide":
+                    from .decision_gateway import decide
+                    payload = json.loads(args.payload)
+                    if not isinstance(payload, dict):
+                        raise ValueError("--json must be a JSON object")
+                    output = decide({**payload, "kind": args.kind}, policy).as_dict()
         print(json.dumps(output, indent=2, allow_nan=False))
         return 0
     except (ValueError, KeyError, OSError, RuntimeError) as exc:
