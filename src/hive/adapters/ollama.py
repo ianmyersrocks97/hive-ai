@@ -55,13 +55,18 @@ class OllamaAdapter:
         record=next((item for item in catalog.get("models",[]) if item.get("id")==model),None)
         if not record or not record.get("digest"): raise RuntimeError("requested model ID has no discovered manifest digest")
         if expected_digest is not None and record["digest"] != expected_digest: raise RuntimeError("model manifest digest changed since mission intake")
-        data=self.transport(self.endpoint+"/api/chat",payload,self.timeout_s)
-        if not isinstance(data,dict) or not isinstance(data.get("message"),dict): raise RuntimeError("malformed Ollama response")
-        content=data["message"].get("content")
-        if not isinstance(content,str) or len(content.encode("utf-8"))>MAX_BODY_BYTES: raise RuntimeError("model output exceeded size cap")
-        actual=data.get("model")
-        if not isinstance(actual,str) or actual!=model: raise RuntimeError("Ollama returned a different model ID than requested")
-        count=data.get("eval_count")
-        if type(count) is not int or count<0: raise RuntimeError("Ollama generated-token count missing or invalid")
+        data=None
+        try:  # past this point a request reached the transport: tokens may be spent even if validation fails
+            data=self.transport(self.endpoint+"/api/chat",payload,self.timeout_s)
+            if not isinstance(data,dict) or not isinstance(data.get("message"),dict): raise RuntimeError("malformed Ollama response")
+            content=data["message"].get("content")
+            if not isinstance(content,str) or len(content.encode("utf-8"))>MAX_BODY_BYTES: raise RuntimeError("model output exceeded size cap")
+            actual=data.get("model")
+            if not isinstance(actual,str) or actual!=model: raise RuntimeError("Ollama returned a different model ID than requested")
+            count=data.get("eval_count")
+            if type(count) is not int or count<0: raise RuntimeError("Ollama generated-token count missing or invalid")
+        except BaseException:
+            if ticket: self.gate.finish(ticket,data if isinstance(data,dict) else {})  # measured if both counts valid, else estimate
+            raise
         if ticket: self.gate.finish(ticket,data)
         return content,actual,record["digest"],count

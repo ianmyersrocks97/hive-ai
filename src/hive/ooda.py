@@ -70,8 +70,9 @@ def _step(row):
 
 
 class OODAController:
-    def __init__(self, store):
+    def __init__(self, store, clock=time.time):
         self.db = store.db
+        self.clock = clock  # seconds since epoch; injectable so wall-clock limits are testable
         self.db.execute('''CREATE TABLE IF NOT EXISTS ooda_experiments (
             experiment_id TEXT PRIMARY KEY, hypothesis TEXT NOT NULL,
             baseline_ref TEXT NOT NULL, max_steps INTEGER NOT NULL,
@@ -123,7 +124,7 @@ class OODAController:
                    (state, verdict, reason, self._now(), experiment_id))
 
     def _now(self):
-        return str(int(time.time() * 1000))
+        return str(int(self.clock() * 1000))
 
     def create(self, experiment_id, hypothesis, baseline_ref, limits):
         _check_id(experiment_id, 'experiment_id')
@@ -165,15 +166,19 @@ class OODAController:
             if to_state not in LEGAL[cur]:
                 raise OODAError(f'{cur} -> {to_state} not allowed')
             step = (last['step'] + 1) if last else 1
-            if step > exp['max_steps']:
+            # Wall clock runs from create. A finished verdict may still be checkpointed late, never overridden.
+            wall_over = ((self.clock() * 1000 - int(exp['created_at'])) / 1000 > exp['max_wall_seconds']
+                         and not (to_state == CHECKPOINT and cur in (ACCEPT, REJECT, INCONCLUSIVE)))
+            reason = 'budget' if step > exp['max_steps'] else 'wall_clock' if wall_over else None
+            if reason:
                 # budget exhausted: commit INCONCLUSIVE then CHECKPOINT, then raise
                 self._record_step(db, experiment_id, step, 'inconclusive:' + str(step),
-                                  cur, INCONCLUSIVE, _json({'reason': 'budget'}))
-                self._set_state(db, experiment_id, INCONCLUSIVE, 'budget', INCONCLUSIVE)
+                                  cur, INCONCLUSIVE, _json({'reason': reason}))
+                self._set_state(db, experiment_id, INCONCLUSIVE, reason, INCONCLUSIVE)
                 step2 = step + 1
                 self._record_step(db, experiment_id, step2, 'checkpoint:' + str(step2),
-                                  INCONCLUSIVE, CHECKPOINT, _json({'reason': 'budget'}))
-                self._set_state(db, experiment_id, CHECKPOINT, 'budget', INCONCLUSIVE)
+                                  INCONCLUSIVE, CHECKPOINT, _json({'reason': reason}))
+                self._set_state(db, experiment_id, CHECKPOINT, reason, INCONCLUSIVE)
                 raise_after = True
             else:
                 if to_state in REQUIRE_REFS:
@@ -195,7 +200,7 @@ class OODAController:
                 return {'experiment_id': experiment_id, 'step': step, 'from_state': cur,
                         'to_state': to_state, 'payload': evidence}
         if raise_after:
-            raise OODAError(f'{experiment_id} step budget exceeded')
+            raise OODAError(f'{experiment_id} {"wall clock" if reason == "wall_clock" else "step"} budget exceeded')
 
     def get(self, experiment_id):
         row = self.db.execute(

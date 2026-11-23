@@ -22,6 +22,7 @@ from .failure_triage import triage
 from .governor import (P2_EXACT_TOOL_CATEGORIES, decide as govern, route_scope_reason,
                        task_routes, validate_task, p2_source_context)
 from .learning_policy import Policy
+from .run_state import RunStates
 from .metric_engine import utility
 from . import model_registry
 from .storage import Store
@@ -154,6 +155,7 @@ class Executor:
         self.owner = f"worker-{os.getpid()}"
         self.stopping = False
         self.gate = DispatchGate(self.root)  # lazy: policy/ledger load only on the first real model dispatch
+        self.runs = RunStates(self.store)  # durable run state per job, in the same SQLite file
 
     def close(self):
         self.store.close()
@@ -374,6 +376,52 @@ class Executor:
         return {"id": job["id"], "route": bundle["route"], "passed": passed,
                 "evidence_ref": ref, "failure": failure, "reused_verified_feedback": True}
 
+    # ---- RunStates mapping (observability + crash-resume ledger; never changes a job outcome) ----
+    # Store job state   -> run state
+    #   claim (RUNNING) -> ADMITTED, RUNNING   (re-claim after recovery/pause: PAUSED -> RUNNING)
+    #   execute done    -> CHECKPOINTED, VERIFYING (VERIFYING mirrors the job's VERIFYING)
+    #   REVIEWING->BLOCKED/REJECTED, verification passed  -> ACCEPTED (verified; NOT a policy promotion)
+    #   REVIEWING->REJECTED, verification failed          -> REJECTED
+    #   BLOCKED, not passed (governance / preflight / sandbox / bad saved feedback) -> FAILED with reason
+    #   RETRY_READY (transient budget wait or operator STOP) -> PAUSED, resumable by the next claim
+    # Event ids are "<job>:g<generation>:<step>", so a replay of the same claim is idempotent.
+    def _rs(self, job, to_state, step, payload=None):
+        return self.runs.transition(job["id"], to_state, f"{job['id']}:g{job['generation']}:{step}", payload)
+
+    def _rs_state(self, job):
+        try:
+            return self.runs.resume(job["id"])["state"]
+        except KeyError:
+            return None
+
+    def _admit(self, job):
+        state = self._rs_state(job)
+        if state is None:
+            self._rs(job, "ADMITTED", "admitted", {"owner": self.owner})
+        elif state in ("RUNNING", "CHECKPOINTED", "VERIFYING"):  # previous worker died mid-run
+            self._rs(job, "PAUSED", "recovered", {"reason": "worker lost; recovered"})
+        self._rs(job, "RUNNING", "running")
+
+    def _settle(self, job, outcome):
+        stored = self.store.get_job(job["id"])
+        state, result = stored["state"], stored["result"] or {}
+        passed = bool(outcome and outcome.get("passed"))
+        if state == "RETRY_READY":
+            detail = stored["history"][-1].get("detail") or {}
+            reason = detail.get("reason") or (result.get("failure") or {}).get("classification") or "retry ready"
+            return self._rs(job, "PAUSED", "paused", {"job_state": state, "reason": str(reason)})
+        if passed or state == "REJECTED":
+            if self._rs_state(job) == "RUNNING":  # reused-feedback path never re-executed
+                self._rs(job, "CHECKPOINTED", "checkpointed", {"reused_verified_feedback": True})
+            if self._rs_state(job) == "CHECKPOINTED":
+                self._rs(job, "VERIFYING", "verifying", {"reused_verified_feedback": True})
+            return self._rs(job, "ACCEPTED" if passed else "REJECTED", "settled",
+                            {"job_state": state, "evidence_ref": result.get("evidence_ref")})
+        failure = result.get("failure")
+        reason = result.get("reason") or (failure.get("failure_category") if isinstance(failure, dict) else None) or state
+        return self._rs(job, "FAILED", "failed", {"job_state": state, "failure_category": result.get("failure_category"),
+                                                  "reason": str(reason)})
+
     def run_one(self, job_id=None):
         # Runtime-only plumbing (sandbox adapter, store root, cancellation path)
         # is not a budget/config change between code and video stages.
@@ -393,6 +441,15 @@ class Executor:
         if job is None:
             self.store.set("stop_reason", "no eligible work")
             return None
+        self._admit(job)
+        outcome = self._run_claimed(job)
+        self._settle(job, outcome)
+        # Run-state events add WAL pages, and the storage budget counts the -wal file; fold it back each job
+        # so the ledger does not eat the mission's artifact-storage allowance (pressure H03 caps it at 1 MiB).
+        self.store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        return outcome
+
+    def _run_claimed(self, job):
         recovered_feedback = self._resume_verified_feedback(job)
         if recovered_feedback is not None:
             return recovered_feedback
@@ -470,14 +527,19 @@ class Executor:
         if task.get("category") == "code_mission":
             run_config["timeout_s"] = min(run_config["timeout_s"], task["input"]["manifest"]["limits"]["timeout_s"])
         self.store.set("inflight", {"job": job["id"], "reserved_wall_s": run_config["timeout_s"]})
+        effect_id = f"{job['id']}:g{job['generation']}:model_dispatch"
         try:
             if route.startswith("local_"):
+                # Intent is durable before the request; no receipt after a crash = unknown effect on resume.
+                self.runs.effect_begin(job["id"], effect_id)
                 # One GPU inference across HIVE stores, not merely one per queue.
                 with worker_lock(Path(tempfile.gettempdir()) / "hive-local-inference"), use_gate(self.gate):
                     result = execute(task, route, run_config)
             else:
                 result = execute(task, route, run_config)
         except DispatchBlocked as exc:
+            # Refused before any request left: the effect is resolved (it did not happen), not unknown.
+            self.runs.effect_receipt(job["id"], effect_id, "blocked:" + hashlib.sha256(str(exc).encode()).hexdigest())
             # Preflight refused before any model request: release the reservation and block the job.
             b = self._budget()
             b["requests"] -= 1
@@ -494,6 +556,10 @@ class Executor:
                       "model": run_config["model"], "request": {}, "error": f"{type(exc).__name__}: {exc}",
                       "failure_category": "IMPLEMENTATION"}
         if route.startswith("local_"):
+            # Completed, possibly with an error result: the outcome is known, so receipt it.
+            self.runs.effect_receipt(job["id"], effect_id, hashlib.sha256(repr((
+                result.get("model"), result.get("tokens"), result.get("error"),
+                hashlib.sha256(str(result.get("output")).encode()).hexdigest())).encode()).hexdigest())  # repr: never raises on odd results
             identity = self.store.get("mission_model_identity")
             actual = {"model": result.get("model"), "digest": result.get("model_digest")}
             if identity["kind"] == "ollama-manifest":
@@ -509,6 +575,9 @@ class Executor:
                 result.update(output="", error="ENVIRONMENT: local model result identity did not match its mission pin",
                               failure_category="ENVIRONMENT", tokens=0)
         provenance = {"policy_version": selection_policy.version, "decision_ref": receipt_ref} if selection_policy.version in (3, 4) else None
+        self._rs(job, "CHECKPOINTED", "checkpointed", {"route": route, "tokens": result.get("tokens")
+                 if type(result.get("tokens")) is int else None, "errored": bool(result.get("error"))})
+        self._rs(job, "VERIFYING", "verifying")
         self.store.transition(job["id"], "VERIFYING", detail=provenance, owner=self.owner, generation=job["generation"])
         try:
             verification = verify(task, result)

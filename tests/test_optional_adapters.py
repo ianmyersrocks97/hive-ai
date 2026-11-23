@@ -25,7 +25,7 @@ def test_disabled_by_default(monkeypatch, module, env, project):
     st = module.status()
     assert module.ENABLED_ENV == env
     assert st["enabled"] is False
-    assert st["state"] == "TESTED_OFF"
+    assert st["state"] == "OFF"  # label must not claim test evidence
     assert st["reason"] == "pilot not approved; license/hardware gate pending"
 
 

@@ -181,3 +181,67 @@ def test_accept_requires_named_verifier(tmp_path):
         c.advance("e1", s, {"refs": ["r"]})
     with pytest.raises(ValueError):
         c.advance("e1", "ACCEPT", {"refs": ["r"], "verifier_verdict": "pass", "author": "alice"})
+
+
+class FakeClock:
+    def __init__(self, t=1_000_000.0):
+        self.t = t
+
+    def __call__(self):
+        return self.t
+
+
+@pytest.fixture
+def clocked(root):
+    store = Store(root)
+    clock = FakeClock()
+    yield OODAController(store, clock=clock), clock
+    store.close()
+
+
+def test_wall_clock_exceeded_records_inconclusive_checkpoint(clocked):
+    oda, clock = clocked
+    oda.create('w1', 'h', 'b', {'max_steps': 10, 'max_wall_seconds': 60})
+    oda.advance('w1', 'OBSERVE', make_evidence(['r']))
+    clock.t += 59.9  # still inside the window: allowed
+    oda.advance('w1', 'ORIENT', make_evidence(['r']))
+    clock.t += 0.2  # 60.1s since create
+    with pytest.raises(OODAError, match='wall clock'):
+        oda.advance('w1', 'DECIDE', make_evidence(['r']))
+    info = oda.get('w1')
+    assert info['state'] == 'CHECKPOINT' and info['verdict'] == 'INCONCLUSIVE' and info['reason'] == 'wall_clock'
+    assert [s['to_state'] for s in info['steps']] == ['OBSERVE', 'ORIENT', 'INCONCLUSIVE', 'CHECKPOINT']
+    assert info['steps'][-1]['payload'] == {'reason': 'wall_clock'}
+    assert oda.verify_chain('w1') is True
+    with pytest.raises(OODAError, match='terminal'):
+        oda.advance('w1', 'DECIDE', make_evidence(['r']))
+
+
+def test_wall_clock_boundary_is_not_exceeded_at_exactly_the_limit(clocked):
+    oda, clock = clocked
+    oda.create('w2', 'h', 'b', {'max_steps': 10, 'max_wall_seconds': 60})
+    clock.t += 60.0
+    oda.advance('w2', 'OBSERVE', make_evidence(['r']))
+    assert oda.get('w2')['state'] == 'OBSERVE'
+
+
+def test_late_checkpoint_keeps_an_earned_verdict(clocked):
+    oda, clock = clocked
+    oda.create('w3', 'h', 'b', {'max_steps': 10, 'max_wall_seconds': 60})
+    for s in ('OBSERVE', 'ORIENT', 'DECIDE', 'ACT', 'VERIFY'):
+        oda.advance('w3', s, make_evidence(['r']))
+    oda.advance('w3', 'REJECT', make_evidence(['r']))
+    clock.t += 3600
+    oda.advance('w3', 'CHECKPOINT', make_evidence(['r']))
+    info = oda.get('w3')
+    assert info['state'] == 'CHECKPOINT' and info['verdict'] == 'REJECT' and info['reason'] is None
+
+
+def test_step_budget_still_reported_as_budget_when_both_limits_hit(clocked):
+    oda, clock = clocked
+    oda.create('w4', 'h', 'b', {'max_steps': 1, 'max_wall_seconds': 1})
+    oda.advance('w4', 'OBSERVE', make_evidence(['r']))
+    clock.t += 5
+    with pytest.raises(OODAError, match='step budget'):
+        oda.advance('w4', 'ORIENT', make_evidence(['r']))
+    assert oda.get('w4')['reason'] == 'budget'

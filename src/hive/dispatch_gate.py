@@ -15,9 +15,14 @@ import uuid
 from pathlib import Path
 
 from .context_policy import POLICY_PATH, ContextPolicy, DispatchBlocked
+from .roles import RoleRegistry
 from .usage_ledger import UsageLedger, UsageRecord
 
 LEDGER_NAME = "usage-ledger.jsonl"
+ROLES_PATH = Path(__file__).resolve().parents[2] / "configs" / "roles.yaml"
+DISPATCH_TOOL = "model_dispatch"
+# Dispatch has no workspace path; the role's tool grant is the control, so check against the governing config path.
+DISPATCH_PATH = "configs/agent_context_policy.yaml"
 
 
 def _policy_path() -> Path:
@@ -31,8 +36,9 @@ def estimate_tokens(text: str) -> int:
 
 
 class DispatchGate:
-    def __init__(self, store_root, policy_path=None, run_id=None):
+    def __init__(self, store_root, policy_path=None, run_id=None, roles=None):
         self.store_root = Path(store_root)
+        self._roles = roles  # RoleRegistry; loaded lazily from configs/roles.yaml when None
         self.policy_path = Path(policy_path) if policy_path else None
         self.run_id = run_id or "run-" + uuid.uuid4().hex[:12]
         self._policy = self._ledger = None
@@ -50,8 +56,19 @@ class DispatchGate:
         spec = policy.model_for_endpoint(endpoint)
         return spec.name if spec else model  # unknown name -> preflight blocks it
 
-    def begin(self, *, task_id, model, endpoint, prompt, max_tokens):
-        """Preflight a real dispatch. Raises DispatchBlocked; returns a ticket."""
+    def _check_role(self, role, task_id):
+        try:
+            if self._roles is None:
+                self._roles = RoleRegistry.load(ROLES_PATH)
+            allowed, reason = self._roles.check(role, DISPATCH_TOOL, DISPATCH_PATH)
+        except Exception as exc:  # unreadable/invalid role config: fail closed
+            raise DispatchBlocked(f"role check unavailable for {task_id}: {type(exc).__name__}: {exc}") from exc
+        if not allowed:
+            raise DispatchBlocked(f"role {role!r} may not dispatch a model for {task_id}: {reason}")
+
+    def begin(self, *, task_id, model, endpoint, prompt, max_tokens, role="builder"):
+        """Role-check then preflight a real dispatch. Raises DispatchBlocked; returns a ticket."""
+        self._check_role(role, task_id)
         policy, ledger = self._ensure()
         name = self._model_name(policy, model, endpoint)
         if not self._seeded and name in policy.models:

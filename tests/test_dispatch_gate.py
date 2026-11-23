@@ -216,3 +216,124 @@ def test_rollback_to_previously_promoted_works_but_unpromoted_refused(tmp_path):
         assert store.get("current_checkpoint") == first
     finally:
         store.close()
+
+
+# ---- ledger gap: a request that reached the transport is always recorded ------
+
+def _entries(root):
+    path = Path(root) / LEDGER_NAME
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+@pytest.mark.parametrize("bad", [
+    {"model": "other:1", "message": {"content": "{}"}, "eval_count": 5, "prompt_eval_count": 8},  # wrong model id
+    {"model": MODEL, "message": {"content": "{}"}, "eval_count": -1, "prompt_eval_count": 8},     # bad eval_count
+    {"model": MODEL, "message": {"content": "{}"}, "prompt_eval_count": 8},                       # missing eval_count
+    {"model": MODEL, "message": "nope", "eval_count": 5},                                          # malformed message
+])
+def test_validation_failure_after_transport_still_records_usage(tmp_path, bad):
+    adapter = OllamaAdapter(transport=lambda *a: bad, gate=DispatchGate(tmp_path), task_id="t-bad")
+    with patch("hive.model_registry.discover", return_value=CATALOG), pytest.raises(RuntimeError):
+        adapter.generate(MODEL, "x" * 40)
+    (entry,) = _entries(tmp_path)
+    assert entry["task_id"] == "t-bad" and entry["model"] == LOCAL
+    if bad.get("prompt_eval_count") == 8 and bad.get("eval_count") == 5:
+        assert entry["measured"] is True and entry["fresh_input_tokens"] == 8  # counts present -> measured
+    else:
+        assert entry["measured"] is False and entry["source"] == "estimate" and entry["fresh_input_tokens"] == 11
+    assert _ledger(tmp_path).verify_chain()
+
+
+def test_transport_exception_records_estimate(tmp_path):
+    def boom(*a):
+        raise TimeoutError("socket timeout")
+    adapter = OllamaAdapter(transport=boom, gate=DispatchGate(tmp_path))
+    with patch("hive.model_registry.discover", return_value=CATALOG), pytest.raises(TimeoutError):
+        adapter.generate(MODEL, "x" * 40)
+    (entry,) = _entries(tmp_path)
+    assert entry["measured"] is False and entry["source"] == "estimate" and entry["output_tokens"] == 0
+
+
+def test_pre_transport_failure_records_nothing(tmp_path):
+    calls = []
+    adapter = OllamaAdapter(transport=lambda *a: calls.append(a), gate=DispatchGate(tmp_path))
+    with patch("hive.model_registry.discover", return_value={"available": False}), pytest.raises(RuntimeError):
+        adapter.generate(MODEL, "{}")  # catalog check fails before the request leaves
+    with patch("hive.model_registry.discover", return_value=CATALOG), pytest.raises(RuntimeError, match="no discovered"):
+        adapter.generate("unlisted:1", "{}")  # preflight passes, but no manifest digest: stops before the request
+    assert calls == [] and _entries(tmp_path) == []
+
+
+def test_preflight_block_records_nothing_even_with_transport_set(tmp_path):
+    (tmp_path / "STOP").write_text("stop\n")
+    calls = []
+    adapter = OllamaAdapter(transport=lambda *a: calls.append(a), gate=DispatchGate(tmp_path))
+    with patch("hive.model_registry.discover", return_value=CATALOG), pytest.raises(DispatchBlocked):
+        adapter.generate(MODEL, "{}")
+    assert calls == [] and _entries(tmp_path) == []
+
+
+# ---- promotion is intentionally impossible in production today ---------------
+
+def test_no_production_code_promotes_or_switches_the_governing_checkpoint():
+    """P2 stays quarantined: only checkpoint_manager may move current_checkpoint, and nothing calls promote().
+
+    If you add a real promotion path, route it through Checkpoints.record_review + promote and update this test.
+    """
+    import re
+    src = Path(__file__).resolve().parents[1] / "src" / "hive"
+    pattern = re.compile(r"\.promote\(|\._switch\(|\.set\(\s*['\"](?:current|previous)_checkpoint['\"]")
+    offenders = [f"{p.name}:{n}" for p in src.rglob("*.py") if p.name != "checkpoint_manager.py"
+                 for n, line in enumerate(p.read_text(encoding="utf-8-sig").splitlines(), 1) if pattern.search(line)]
+    assert offenders == []
+
+
+def test_lab_style_unapproved_checkpoint_cannot_be_promoted_even_with_passing_review(tmp_path):
+    store = Store(tmp_path)
+    try:
+        cp = Checkpoints(store)
+        ref = cp.save({"v": 1}, {"decision": "QUARANTINE"}, approved=False)  # what lab.py saves
+        with pytest.raises(ValueError, match="not approved"):
+            cp.record_review(ref, _evidence())
+        with pytest.raises(ValueError, match="not approved"):
+            cp.promote(ref)
+        assert store.get("current_checkpoint") is None
+    finally:
+        store.close()
+
+
+# ---- role scope: only a role granted model_dispatch may start a real request --
+
+def test_builder_may_dispatch_by_default(tmp_path):
+    ticket = DispatchGate(tmp_path).begin(task_id="t", model=MODEL, endpoint="http://127.0.0.1:11434",
+                                          prompt="{}", max_tokens=8)
+    assert ticket["model"] == LOCAL
+
+
+@pytest.mark.parametrize("role", ["reviewer", "research", "diagnostic", "verifier", "nobody", None])
+def test_role_without_model_dispatch_is_denied_before_preflight(tmp_path, role):
+    gate = DispatchGate(tmp_path)
+    with pytest.raises(DispatchBlocked, match="may not dispatch a model"):
+        gate.begin(task_id="t", model=MODEL, endpoint="http://127.0.0.1:11434", prompt="{}", max_tokens=8, role=role)
+    assert gate._policy is None and not (tmp_path / LEDGER_NAME).exists()  # denied before policy/ledger even load
+
+
+def test_role_deny_blocks_adapter_request_and_records_nothing(tmp_path):
+    calls = []
+
+    class ReviewerGate(DispatchGate):
+        def begin(self, **kw):
+            return super().begin(**kw, role="reviewer")
+
+    adapter = OllamaAdapter(transport=lambda *a: calls.append(a), gate=ReviewerGate(tmp_path))
+    with patch("hive.model_registry.discover", return_value=CATALOG), pytest.raises(DispatchBlocked):
+        adapter.generate(MODEL, "{}")
+    assert calls == [] and _entries(tmp_path) == []
+
+
+def test_unreadable_role_config_fails_closed(tmp_path):
+    from hive import dispatch_gate
+    with patch.object(dispatch_gate, "ROLES_PATH", tmp_path / "missing.yaml"):
+        with pytest.raises(DispatchBlocked, match="role check unavailable"):
+            DispatchGate(tmp_path).begin(task_id="t", model=MODEL, endpoint="http://127.0.0.1:11434",
+                                         prompt="{}", max_tokens=8)

@@ -34,7 +34,7 @@ def status() -> dict:
     return {
         "adapter": ADAPTER,
         "enabled": _enabled(),
-        "state": "TESTED_OFF",
+        "state": "OFF",
         "license": _license(),
         "reason": "pilot not approved; license/hardware gate pending",
     }
