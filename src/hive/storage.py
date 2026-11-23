@@ -81,7 +81,8 @@ class Store:
         self.db.execute('BEGIN IMMEDIATE')
         try:
             if job_id is None:
-                row = self.db.execute("SELECT id FROM jobs WHERE state='QUEUED' ORDER BY rowid LIMIT 1").fetchone()
+                # Typed side-jobs (spec.kind, e.g. ooda_experiment) are claimed only by id, never by the shared worker loop.
+                row = self.db.execute("SELECT id FROM jobs WHERE state='QUEUED' AND json_extract(spec,'$.kind') IS NULL ORDER BY rowid LIMIT 1").fetchone()
             else:
                 row = self.db.execute("SELECT id FROM jobs WHERE state='QUEUED' AND id=?", (job_id,)).fetchone()
             if row is None:

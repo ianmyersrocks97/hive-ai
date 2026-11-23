@@ -68,16 +68,31 @@ class GitTransport:
     name = "git-https"
     PERMANENT = ("not our ref", "couldn't find remote ref", "repository not found", "does not appear to be a git repository", "not found")
 
-    def __init__(self, timeout=90, run=subprocess.run):
+    _ENV_KEEP = ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "TEMP", "TMP")  # minimum a git process needs (Windows ones are absent elsewhere)
+
+    def __init__(self, timeout=90, run=subprocess.run, proxy=None):
         self.timeout, self._run, self.calls = timeout, run, 0
+        self.proxy = proxy or os.environ.get("HIVE_GIT_PROXY")  # the ONLY proxy source: ambient HTTPS_PROXY/ALL_PROXY are ignored
+
+    @staticmethod
+    def clean_env() -> dict:
+        """Explicit minimal env: no GIT_* / proxy / SSL passthrough, no system or global git config, no prompts."""
+        env = {k: os.environ[k] for k in GitTransport._ENV_KEEP if k in os.environ}
+        env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1")
+        return env
 
     def _git(self, repo, *args, network=False):
-        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1", "GIT_ASKPASS": "echo"}
         cmd = ["git", f"--git-dir={repo}"]  # explicit: never discover a parent repository
         if network:
             cmd += ["-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "-c", "http.followRedirects=false",
-                    "-c", "credential.helper="]
-        return self._run(cmd + list(args), capture_output=True, text=True, env=env, timeout=self.timeout)
+                    "-c", "credential.helper=", "-c", "http.sslVerify=true", "-c", "core.hooksPath=" + os.devnull]
+            if self.proxy:
+                cmd += ["-c", "http.proxy=" + self.proxy]
+        return self._run(cmd + list(args), capture_output=True, text=True, env=self.clean_env(), timeout=self.timeout)
+
+    def has(self, commit, repo_dir) -> bool:
+        """True when the repo already holds the commit, i.e. fetch() would cost zero network."""
+        return Path(repo_dir, "objects").is_dir() and self._git(repo_dir, "cat-file", "-e", commit + "^{commit}").returncode == 0
 
     def fetch(self, url, commit, repo_dir, max_blob_bytes):
         if not url.startswith("https://") or not _HEX40.fullmatch(commit):
@@ -87,7 +102,7 @@ class GitTransport:
         if self._git(repo, "cat-file", "-e", commit + "^{commit}").returncode == 0:
             return 0
         if not (repo / "objects").is_dir():
-            self._run(["git", "init", "--bare", "-q", str(repo)], check=True, capture_output=True, timeout=30)
+            self._run(["git", "init", "--bare", "-q", "--template=", str(repo)], check=True, capture_output=True, timeout=30, env=self.clean_env())
         self.calls += 1
         try:
             proc = self._git(repo, "fetch", "--depth=1", "--no-tags", f"--filter=blob:limit={int(max_blob_bytes)}", "--", url, commit,
@@ -116,7 +131,7 @@ def validate_manifest(m, allow: dict) -> dict:
         if not cond:
             raise ExperimentError(msg)
     need(isinstance(m, dict) and m.get("version") == 1, "manifest version 1 required")
-    need(re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", str(m.get("experiment_id", ""))), "experiment_id must match [A-Za-z0-9_.-]{1,80}")
+    need(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", str(m.get("experiment_id", ""))), "experiment_id must match [A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
     need(isinstance(m.get("hypothesis"), str) and m["hypothesis"].strip(), "hypothesis required")
     s, e, lim, chk = (m.get(k) for k in ("source", "expected", "limits", "checks"))
     need(all(isinstance(x, dict) for x in (s, e, lim, chk)), "source/expected/limits/checks objects required")
@@ -219,9 +234,11 @@ class ExperimentDriver:
         allow = load_allowlist(self.allowlist_path)
         m = validate_manifest(manifest, allow)
         self.workdir.mkdir(parents=True, exist_ok=True)
-        guard = {"GIT_CEILING_DIRECTORIES": str(self.workdir.resolve()), "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"}
-        saved = {k: os.environ.get(k) for k in guard}
-        os.environ.update(guard)  # repo_intel's git calls must neither discover a parent repo nor lazily hit the network
+        guard = {**GitTransport.clean_env(), "GIT_CEILING_DIRECTORIES": str(self.workdir.resolve())}
+        saved = {k: os.environ.get(k) for k in set(guard) | {k for k in os.environ if k.startswith("GIT_")}}
+        for k in saved:
+            os.environ.pop(k, None)  # hostile GIT_CONFIG_*/GIT_SSL_NO_VERIFY must not reach repo_intel's git calls either
+        os.environ.update(guard)  # ...which must neither discover a parent repo nor lazily hit the network
         try:
             with worker_lock(self.root):
                 store = Store(self.root)
@@ -431,9 +448,13 @@ class ExperimentDriver:
         while True:
             if att["n"] >= lim["max_attempts"]:
                 return ("OBSERVATION_TRANSIENT_EXHAUSTED", {"attempts": att["n"], "errors": att["errors"]}), None
+            if att["n"]:
+                self._stop_check(ctx)  # STOP also halts the retry sequence (job stays retryable)
             att["n"] += 1
             store.set(key, att)
-            n0 = self.transport.calls
+            has = getattr(self.transport, "has", None)
+            if has is None or not has(s["commit"], ctx["repo_dir"]):  # durable BEFORE the call: a hard kill can only over-count, never hide a request
+                store.set(f"exp:{exp}:net_calls", self._net(store, exp) + 1)
             try:
                 self.transport.fetch(s["url"], s["commit"], ctx["repo_dir"], lim["max_bytes"])
             except TransientFetchError as exc:
@@ -444,8 +465,6 @@ class ExperimentDriver:
                 continue
             except PermanentFetchError as exc:
                 return ("OBSERVATION_PERMANENT", {"error": str(exc)[:300]}), None
-            finally:
-                store.set(f"exp:{exp}:net_calls", self._net(store, exp) + self.transport.calls - n0)
             break
         return self._read_blob(ctx)
 
@@ -462,6 +481,8 @@ class ExperimentDriver:
         if git_blob_sha(raw) != e["blob_sha"] or _sha(raw) != e["sha256"] or len(raw) != e["bytes"]:
             return ("OBSERVATION_INTEGRITY", {"expected": {"blob_sha": e["blob_sha"], "sha256": e["sha256"], "bytes": e["bytes"]},
                                               "got": {"blob_sha": git_blob_sha(raw), "sha256": _sha(raw), "bytes": len(raw)}}), None
+        if b"\0" in raw:  # repo_intel only scans the first 8000 bytes
+            return ("SOURCE_POLICY", {"reason": "binary: NUL byte in content"}), None
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
@@ -563,14 +584,18 @@ class ExperimentDriver:
             self._write_report(Path(report_dir), receipt, rref)
         return out
 
+    @staticmethod
+    def _chain_refs(g) -> dict:
+        refs = {}
+        for s in g["steps"]:
+            for k in ("preflight_ref", "observation_ref", "orientation_ref", "decision_ref", "act_ref", "verification_ref", "diagnosis_ref"):
+                if k in s["payload"]:
+                    refs[k] = s["payload"][k]
+        return refs
+
     def _build_receipt(self, ctx, g, verdict):
         store, exp = ctx["store"], ctx["exp"]
-        refs, fail = {}, None
-        for s in g["steps"]:
-            p = s["payload"]
-            for k in ("preflight_ref", "observation_ref", "orientation_ref", "decision_ref", "act_ref", "verification_ref", "diagnosis_ref"):
-                if k in p:
-                    refs[k] = p[k]
+        refs, fail = self._chain_refs(g), None
         if "diagnosis_ref" in refs:
             fail = store.read_artifact(refs["diagnosis_ref"])
         rs = ctx["rs"].resume(exp)
@@ -621,39 +646,76 @@ class ExperimentDriver:
             return out
         receipt = store.read_artifact(rref)
         now = self._consumption(store, ctx["policy"])
+        evidence = self._verify_evidence(store, exp)
+        zero = {"network_calls_this_invocation": 0, "model_dispatches_this_invocation": 0}
+        if not evidence["ok"]:  # a receipt that does not match the hash-linked chain + re-run verifier is never replayed as a verdict
+            return {"status": "EVIDENCE_INVALID", "experiment_id": exp, "receipt_ref": rref, "replay": {**zero, "evidence": evidence},
+                    "note": "Stored receipt does not verify against the OODA chain / frozen verifier re-run; verdict withheld."}
         return {"status": receipt["verdict"], "experiment_id": exp, "receipt_ref": rref, "receipt": receipt,
-                "replay": {"network_calls_this_invocation": 0, "model_dispatches_this_invocation": 0,
-                           "consumption_unchanged_vs_receipt": now == receipt["consumption_after"],
-                           "evidence": self._verify_evidence(store, exp)}}
+                "replay": {**zero, "consumption_unchanged_vs_receipt": now == receipt["consumption_after"], "evidence": evidence}}
 
     def _verify_evidence(self, store, exp) -> dict:
-        """Recompute every hash link: receipt body, artifacts, OODA chain, run-state chain, tail digest."""
+        """Recompute every hash link AND bind the receipt to the chain: verdict, artifact refs, frozen inputs, run-state,
+        then re-run the frozen independent verifier on the stored source bytes. Any mismatch fails."""
         checks = {}
         rref = store.get(f"exp:{exp}:receipt")
         checks["receipt_present"] = rref is not None
         if rref is None:
             return {"ok": False, "checks": checks}
-        r = store.read_artifact(rref)  # digest verified on read
-        body = {k: v for k, v in r.items() if k != "receipt_body_sha256"}
-        checks["receipt_body_hash"] = _sha(body) == r["receipt_body_sha256"]
-        ok_art = True
-        for ref in list(r["artifacts"].values()) + [r["frozen_ref"]]:
-            try:
-                store.read_artifact(ref)
-            except (ValueError, OSError):
-                ok_art = False
-        checks["artifacts_hash_ok"] = ok_art
-        ooda = OODAController(store)
-        checks["ooda_chain"] = ooda.verify_chain(exp)
-        tail = store.db.execute("SELECT digest FROM ooda_steps WHERE experiment_id=? ORDER BY step DESC LIMIT 1", (exp,)).fetchone()
-        checks["ooda_tail_matches_receipt"] = bool(tail) and tail[0] == r["ooda"]["tail_digest"]
         try:
-            RunStates(store).resume(exp)
+            r = store.read_artifact(rref)  # digest verified on read
+            body = {k: v for k, v in r.items() if k != "receipt_body_sha256"}
+            checks["receipt_body_hash"] = _sha(body) == r["receipt_body_sha256"]
+            ok_art = True
+            for ref in list(r["artifacts"].values()) + [r["frozen_ref"]]:
+                try:
+                    store.read_artifact(ref)
+                except (ValueError, OSError):
+                    ok_art = False
+            checks["artifacts_hash_ok"] = ok_art
+            ooda = OODAController(store)
+            checks["ooda_chain"] = ooda.verify_chain(exp)
+            tail = store.db.execute("SELECT digest FROM ooda_steps WHERE experiment_id=? ORDER BY step DESC LIMIT 1", (exp,)).fetchone()
+            checks["ooda_tail_matches_receipt"] = bool(tail) and tail[0] == r["ooda"]["tail_digest"]
+            rs_now = RunStates(store).resume(exp)
             checks["run_state_chain"] = True
-        except Exception:
-            checks["run_state_chain"] = False
-        checks["no_unknown_effects"] = not r["run_state"]["effects_unknown"]
-        return {"ok": all(checks.values()), "checks": checks}
+            checks["no_unknown_effects"] = not r["run_state"]["effects_unknown"]
+            checks.update(self._bind_to_chain(store, exp, r, ooda.get(exp), rs_now))
+        except Exception as exc:  # malformed/forged artifacts must fail closed, never raise out of verify
+            checks.setdefault("run_state_chain", False)
+            checks["evidence_well_formed"] = False
+            checks["error"] = f"{type(exc).__name__}: {str(exc)[:120]}"
+        return {"ok": "error" not in checks and all(v is True for k, v in checks.items() if k != "error"), "checks": checks}
+
+    def _bind_to_chain(self, store, exp, r, g, rs_now) -> dict:
+        """The receipt is only a summary: every claim in it is re-derived from the chain, run-state and a verifier re-run."""
+        steps = g["steps"]
+        term = next((s["to_state"] for s in reversed(steps) if s["to_state"] in (ACCEPT, REJECT, INCONCLUSIVE)), None)
+        refs = self._chain_refs(g)
+        frozen_ref = store.get(f"exp:{exp}:frozen")
+        first = next((s["payload"].get("frozen_ref") for s in steps if s["to_state"] == OBSERVE), None)
+        out = {"verdict_matches_chain": term is not None and r["verdict"] == term == g["verdict"],
+               "run_state_matches_verdict": r["run_state"]["state"] == rs_now["state"] == {ACCEPT: "ACCEPTED", REJECT: "REJECTED", INCONCLUSIVE: "FAILED"}.get(term),
+               "artifact_refs_match_chain": r["artifacts"] == refs,
+               "frozen_ref_bound": r["frozen_ref"] == frozen_ref == first}
+        fail = store.read_artifact(refs["diagnosis_ref"]) if "diagnosis_ref" in refs else None
+        out["diagnosis_matches_chain"] = r["diagnosis"] == fail and r["failure_class"] == (fail["class"] if fail else None)
+        frozen = store.read_artifact(frozen_ref)
+        m = frozen["manifest"]
+        out["source_matches_frozen"] = r["source"] == {**m["source"], "expected": m["expected"]}
+        if term in (ACCEPT, REJECT):  # independent re-verification of the stored source bytes (pure; zero network, zero model)
+            fn = experiment_verify.VERIFIERS.get(frozen["verifier"])
+            obs = store.read_artifact(refs["observation_ref"])
+            raw = obs["text"].encode("utf-8")
+            res = fn(raw, m["checks"], store.read_artifact(refs["act_ref"])["profile"], m["expected"]) if fn else None
+            stored = store.read_artifact(refs["verification_ref"]) if "verification_ref" in refs else None
+            out["verifier_is_frozen_one"] = fn is not None and _src_sha(fn) == frozen["verifier_source_sha256"]
+            out["source_bytes_match_expected"] = (git_blob_sha(raw), _sha(raw), len(raw)) == (m["expected"]["blob_sha"], m["expected"]["sha256"], m["expected"]["bytes"])
+            out["verifier_rerun_matches"] = bool(res and stored and res["verdict"] == stored["verdict"] and res["failures"] == stored["failures"]
+                                                 and res["verdict"] == ("pass" if term == ACCEPT else "fail"))
+        elif "verification_ref" in refs:  # INCONCLUSIVE never carries a verification
+            out["verifier_rerun_matches"] = False
+        return out
 
 
 class _Blocked(Exception):

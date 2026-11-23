@@ -218,8 +218,9 @@ import sys, os, json
 sys.path.insert(0, sys.argv[7])
 from exp_fakes import FakeTransport, manifest
 from hive.experiment_driver import ExperimentDriver
-fx = json.loads(sys.argv[1]); die = sys.argv[2] == 'die'
-t = FakeTransport(fx, on_fetch=(lambda: os._exit(9)) if die else None, call_log=sys.argv[3])
+fx = json.loads(sys.argv[1]); mode = sys.argv[2]
+t = FakeTransport(fx, on_fetch=(lambda: os._exit(9)) if mode == 'die' else None,
+                  before_fetch=(lambda: os._exit(9)) if mode == 'early' else None, call_log=sys.argv[3])
 d = ExperimentDriver(sys.argv[4], allowlist_path=sys.argv[5], transport=t, workdir=sys.argv[6], sleep=lambda s: None)
 out = d.run(manifest(fx))
 print(json.dumps({'status': out['status'], 'calls': t.calls}))
@@ -243,6 +244,27 @@ def test_hard_kill_mid_fetch_then_restart_resumes_without_duplicate_fetch(env):
     res = json.loads(live.stdout.strip().splitlines()[-1])
     assert res["status"] == "ACCEPT" and res["calls"] == 0  # objects already local: no second network fetch
     assert log.read_text().count("fetch") == 1
+    assert env.drv().verify("exp-1")["ok"]
+    s = Store(env.root)
+    receipt = s.read_artifact(s.get("exp:exp-1:receipt"))
+    s.close()
+    assert receipt["net_calls"] == log.read_text().count("fetch") == 1  # the killed request was counted BEFORE it was made
+
+
+def test_hard_kill_during_transfer_counts_the_retry_honestly(env):
+    """Process dies with the request in flight (nothing landed): the restart really fetches again; receipt must say 2."""
+    log = env.tmp / "calls.log"
+
+    def args(mode):
+        return [sys.executable, "-c", KILL_SCRIPT, json.dumps(env.fx), mode, str(log), str(env.root), str(env.al),
+                str(env.tmp / "work"), str(Path(__file__).parent)]
+    assert subprocess.run(args("early"), capture_output=True, text=True).returncode == 9
+    live = subprocess.run(args("ok"), capture_output=True, text=True)
+    assert live.returncode == 0, live.stderr
+    s = Store(env.root)
+    receipt = s.read_artifact(s.get("exp:exp-1:receipt"))
+    s.close()
+    assert log.read_text().count("fetch") == 2 == receipt["net_calls"] and receipt["fetch_attempts"] == 2
     assert env.drv().verify("exp-1")["ok"]
 
 

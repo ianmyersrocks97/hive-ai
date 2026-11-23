@@ -1,0 +1,141 @@
+{
+  "control_network_blocked_by_HIVE_GIT_PROXY": true,
+  "phase1_failpath_real_fetch_then_STOP": {
+    "status": "STOPPED",
+    "stage": "ORIENT",
+    "net_calls": 1,
+    "transport_calls": 1
+  },
+  "phase2_rerun_under_STOP_network_blocked": {
+    "exit": 3,
+    "status": "STOPPED",
+    "net_calls": 1
+  },
+  "phase3_resume_clears_STOP": {
+    "exit": 0,
+    "keys": [
+      "note",
+      "recovered"
+    ]
+  },
+  "phase3_restart_network_blocked": {
+    "exit": 1,
+    "status": "REJECT",
+    "failure_class": "VERIFICATION_FAILED",
+    "net_calls": 1,
+    "fetch_attempts": 1,
+    "model_dispatches": 0,
+    "consumption_unchanged": true,
+    "effects_unknown": [],
+    "receipt_ref": "artifacts/85fd6e10d37afac4b558e076607d23a316298e04f247ad63f3cf4a75e38a0f01.json",
+    "replay": null,
+    "evidence_ok": null
+  },
+  "phase4_replay_network_blocked": {
+    "exit": 1,
+    "status": "REJECT",
+    "failure_class": "VERIFICATION_FAILED",
+    "net_calls": 1,
+    "fetch_attempts": 1,
+    "model_dispatches": 0,
+    "consumption_unchanged": true,
+    "effects_unknown": [],
+    "receipt_ref": "artifacts/85fd6e10d37afac4b558e076607d23a316298e04f247ad63f3cf4a75e38a0f01.json",
+    "replay": {
+      "network_calls_this_invocation": 0,
+      "model_dispatches_this_invocation": 0,
+      "consumption_unchanged_vs_receipt": true
+    },
+    "evidence_ok": true,
+    "same_receipt": true
+  },
+  "phase5_pass_real_fetch_under_hostile_env": {
+    "exit": 0,
+    "status": "ACCEPT",
+    "failure_class": null,
+    "net_calls": 1,
+    "fetch_attempts": 1,
+    "model_dispatches": 0,
+    "consumption_unchanged": true,
+    "effects_unknown": [],
+    "receipt_ref": "artifacts/21b79fe9024f53944877b89a32150d228864f87c60fd99d5cd3fc9ad90fe2ae5.json",
+    "replay": null,
+    "evidence_ok": null
+  },
+  "phase6_pass_replay_network_blocked": {
+    "exit": 0,
+    "status": "ACCEPT",
+    "failure_class": null,
+    "net_calls": 1,
+    "fetch_attempts": 1,
+    "model_dispatches": 0,
+    "consumption_unchanged": true,
+    "effects_unknown": [],
+    "receipt_ref": "artifacts/21b79fe9024f53944877b89a32150d228864f87c60fd99d5cd3fc9ad90fe2ae5.json",
+    "replay": {
+      "network_calls_this_invocation": 0,
+      "model_dispatches_this_invocation": 0,
+      "consumption_unchanged_vs_receipt": true
+    },
+    "evidence_ok": true,
+    "same_receipt": true
+  },
+  "verify": {
+    "exp-country-list-0c1a9b9": {
+      "ok": true,
+      "checks": {
+        "receipt_present": true,
+        "receipt_body_hash": true,
+        "artifacts_hash_ok": true,
+        "ooda_chain": true,
+        "ooda_tail_matches_receipt": true,
+        "run_state_chain": true,
+        "no_unknown_effects": true,
+        "verdict_matches_chain": true,
+        "run_state_matches_verdict": true,
+        "artifact_refs_match_chain": true,
+        "frozen_ref_bound": true,
+        "diagnosis_matches_chain": true,
+        "source_matches_frozen": true,
+        "verifier_is_frozen_one": true,
+        "source_bytes_match_expected": true,
+        "verifier_rerun_matches": true
+      }
+    },
+    "exp-failpath-02b3e31": {
+      "ok": true,
+      "checks": {
+        "receipt_present": true,
+        "receipt_body_hash": true,
+        "artifacts_hash_ok": true,
+        "ooda_chain": true,
+        "ooda_tail_matches_receipt": true,
+        "run_state_chain": true,
+        "no_unknown_effects": true,
+        "verdict_matches_chain": true,
+        "run_state_matches_verdict": true,
+        "artifact_refs_match_chain": true,
+        "frozen_ref_bound": true,
+        "diagnosis_matches_chain": true,
+        "source_matches_frozen": true,
+        "verifier_is_frozen_one": true,
+        "source_bytes_match_expected": true,
+        "verifier_rerun_matches": true
+      }
+    }
+  },
+  "verify_ok": {
+    "exp-country-list-0c1a9b9": true,
+    "exp-failpath-02b3e31": true
+  },
+  "forged_receipt_copy_verify": {
+    "exit": 1,
+    "ok": false,
+    "failed_checks": [
+      "verdict_matches_chain",
+      "artifact_refs_match_chain",
+      "diagnosis_matches_chain"
+    ]
+  },
+  "ledger_file_exists": false
+}

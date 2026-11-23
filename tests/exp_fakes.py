@@ -35,20 +35,26 @@ class FakeTransport:
     """Counts every 'network' fetch (also in a file, so counts survive a hard process kill)."""
     name = "fake"
 
-    def __init__(self, fixture, fail_times=0, permanent=False, on_fetch=None, call_log=None):
+    def __init__(self, fixture, fail_times=0, permanent=False, on_fetch=None, call_log=None, before_fetch=None):
         self.fixture, self.fail_times, self.permanent, self.on_fetch = fixture, fail_times, permanent, on_fetch
-        self.calls, self.call_log = 0, call_log
+        self.calls, self.call_log, self.before_fetch = 0, call_log, before_fetch
+
+    def has(self, commit, repo_dir):
+        repo = Path(repo_dir)
+        return (repo / "objects").is_dir() and subprocess.run(["git", f"--git-dir={repo}", "cat-file", "-e", commit + "^{commit}"],
+                                                              capture_output=True).returncode == 0
 
     def fetch(self, url, commit, repo_dir, max_blob_bytes):
         repo = Path(repo_dir)
         repo.mkdir(parents=True, exist_ok=True)
-        if (repo / "objects").is_dir() and subprocess.run(["git", f"--git-dir={repo}", "cat-file", "-e", commit + "^{commit}"],
-                                                          capture_output=True).returncode == 0:
+        if self.has(commit, repo):
             return 0
         self.calls += 1
         if self.call_log:
             with open(self.call_log, "a") as f:
                 f.write("fetch\n")
+        if self.before_fetch:
+            self.before_fetch()  # request in flight, nothing landed yet
         if self.permanent:
             raise PermanentFetchError("not our ref")
         if self.fail_times > 0:
