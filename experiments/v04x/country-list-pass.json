@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "experiment_id": "exp-country-list-0c1a9b9",
+  "hypothesis": "The pinned data.csv has the frozen header, 249 rows, unique 2-letter ISO codes, no empty cells and no capitalised parenthetical article.",
+  "source": {
+    "source_id": "datasets-country-list",
+    "url": "https://github.com/datasets/country-list",
+    "commit": "0c1a9b92ab08d49c2e5151e83184357e3cdd5e9a",
+    "path": "data.csv"
+  },
+  "expected": {
+    "blob_sha": "0cf2e657adab2155b99a8d0b65ec27c1cfe929fe",
+    "sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+    "bytes": 4048
+  },
+  "tool": "csv_profile_v1",
+  "verifier": "csv_profile_v1",
+  "checks": {
+    "format": "csv",
+    "header": [
+      "Name",
+      "Code"
+    ],
+    "rows": 249,
+    "unique": "Code",
+    "key_pattern": "[A-Z]{2}",
+    "forbid_pattern": "\\((The|A|An)\\)"
+  },
+  "limits": {
+    "max_bytes": 65536,
+    "max_files": 64,
+    "max_attempts": 3,
+    "max_steps": 16,
+    "max_wall_seconds": 3600
+  }
+}

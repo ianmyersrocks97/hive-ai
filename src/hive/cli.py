@@ -86,6 +86,14 @@ def parser():
     queue_commands.add_parser("status")
     queue_init = queue_commands.add_parser("init")
     queue_init.add_argument("--manifest", required=True)
+    ooda = sub.add_parser("ooda", help="Durable OODA experiment on a pinned allowlisted Git source (tool-only, zero model calls)")
+    ooda_commands = ooda.add_subparsers(dest="ooda_command", required=True)
+    ooda_run = ooda_commands.add_parser("run", help="Run or resume/replay one experiment from a frozen manifest")
+    ooda_run.add_argument("--manifest", required=True)
+    ooda_run.add_argument("--allowlist", help="Override the frozen source allowlist (default configs/experiment_sources.allowlist.json)")
+    ooda_run.add_argument("--report-dir", help="Write receipt.json and REPORT.md here")
+    ooda_verify = ooda_commands.add_parser("verify", help="Recompute every hash link of a finished experiment (no network)")
+    ooda_verify.add_argument("--experiment-id", required=True)
     reproduce = sub.add_parser("reproduce"); reproduce.add_argument("--index", required=True)
     context = sub.add_parser("context", help="Context governance report and controls")
     context_commands = context.add_subparsers(dest="context_command", required=True)
@@ -207,6 +215,16 @@ def main(argv=None):
             queue = BuildQueue(store)
             output = (queue.initialize(json.loads(Path(args.manifest).read_text(encoding="utf-8-sig")))
                       if args.queue_command == "init" else queue.status())
+        elif args.command == "ooda":
+            from .experiment_driver import DEFAULT_ALLOWLIST, ExperimentDriver
+            driver = ExperimentDriver(args.store, allowlist_path=getattr(args, "allowlist", None) or DEFAULT_ALLOWLIST)
+            if args.ooda_command == "verify":
+                output = driver.verify(args.experiment_id)
+                print(json.dumps(output, indent=2, allow_nan=False))
+                return 0 if output["ok"] else 1
+            output = driver.run(args.manifest, report_dir=args.report_dir)
+            print(json.dumps(output, indent=2, allow_nan=False))
+            return {"ACCEPT": 0, "STOPPED": 3, "BLOCKED_PREFLIGHT": 3}.get(output["status"], 1)
         elif args.command == "pressure":
             from . import pressure
             if args.pressure_command == "list":

@@ -1,0 +1,56 @@
+{
+  "control_network_blocked": true,
+  "phase1_real_fetch_then_STOP": {
+    "error": "  File \"<string>\", line 10\n    (store / 'STOP').write_text('operator STOP while the stage was in flight\n                                ^\nSyntaxError: unterminated string literal (detected at line 10)\n"
+  },
+  "phase2_rerun_under_STOP_blocked_network": {
+    "exit": 1,
+    "status": "INCONCLUSIVE",
+    "net_calls": null
+  },
+  "phase3_resume_clears_STOP": {
+    "exit": 0,
+    "keys": [
+      "note",
+      "recovered"
+    ]
+  },
+  "phase3_restart_blocked_network": {
+    "exit": 1,
+    "status": "INCONCLUSIVE",
+    "failure_class": "OBSERVATION_TRANSIENT_EXHAUSTED",
+    "net_calls": 3,
+    "fetch_attempts": 3,
+    "model_dispatches": 0,
+    "consumption_unchanged": true,
+    "effects_unknown": [],
+    "receipt_ref": "artifacts/c7cfb216750669f74cfda3de04bf024bd30692a00baad0ffcbe876ed8af89e6a.json"
+  },
+  "phase4_replay_blocked_network": {
+    "exit": 1,
+    "same_receipt": true,
+    "replay": {
+      "network_calls_this_invocation": 0,
+      "model_dispatches_this_invocation": 0,
+      "consumption_unchanged_vs_receipt": true
+    },
+    "evidence_ok": true
+  },
+  "phase5_pass_experiment_replay_blocked_network": {
+    "exit": 0,
+    "status": "ACCEPT",
+    "replay": {
+      "network_calls_this_invocation": 0,
+      "model_dispatches_this_invocation": 0,
+      "consumption_unchanged_vs_receipt": true
+    },
+    "evidence_ok": true,
+    "net_calls_in_receipt": 1
+  },
+  "verify": {
+    "exp-country-list-0c1a9b9": true,
+    "exp-country-list-02b3e31-failpath": true,
+    "exp-country-list-02b3e31": true
+  },
+  "ledger_file_exists": false
+}

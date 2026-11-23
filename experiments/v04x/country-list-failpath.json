@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "experiment_id": "exp-failpath-02b3e31",
+  "hypothesis": "Same frozen checks against the EARLIER real commit of the same file; expected to fail the style check (a real upstream difference, not a seeded fixture).",
+  "source": {
+    "source_id": "datasets-country-list",
+    "url": "https://github.com/datasets/country-list",
+    "commit": "02b3e31c3eeb355933ae351d1e7c7cdd0e0e9b84",
+    "path": "data.csv"
+  },
+  "expected": {
+    "blob_sha": "b8adfe384e6944a213afbd5c40a1ee2f64f801e4",
+    "sha256": "07f1554a1c284ba927309ec02d5bdd1c3f14d30122b7c2c7c6c2813b94a76293",
+    "bytes": 4048
+  },
+  "tool": "csv_profile_v1",
+  "verifier": "csv_profile_v1",
+  "checks": {
+    "format": "csv",
+    "header": [
+      "Name",
+      "Code"
+    ],
+    "rows": 249,
+    "unique": "Code",
+    "key_pattern": "[A-Z]{2}",
+    "forbid_pattern": "\\((The|A|An)\\)"
+  },
+  "limits": {
+    "max_bytes": 65536,
+    "max_files": 64,
+    "max_attempts": 3,
+    "max_steps": 16,
+    "max_wall_seconds": 3600
+  }
+}

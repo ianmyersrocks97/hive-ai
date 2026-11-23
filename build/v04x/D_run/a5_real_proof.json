@@ -1,0 +1,59 @@
+{
+  "control_network_blocked": true,
+  "phase1_real_fetch_then_STOP": {
+    "status": "STOPPED",
+    "stage": "ORIENT",
+    "net_calls": 1,
+    "transport_calls": 1
+  },
+  "phase2_rerun_under_STOP_blocked_network": {
+    "exit": 3,
+    "status": "STOPPED",
+    "net_calls": 1
+  },
+  "phase3_resume_clears_STOP": {
+    "exit": 0,
+    "keys": [
+      "note",
+      "recovered"
+    ]
+  },
+  "phase3_restart_blocked_network": {
+    "exit": 1,
+    "status": "REJECT",
+    "failure_class": "VERIFICATION_FAILED",
+    "net_calls": 1,
+    "fetch_attempts": 1,
+    "model_dispatches": 0,
+    "consumption_unchanged": true,
+    "effects_unknown": [],
+    "receipt_ref": "artifacts/3fb539c5d2af2dbb74e15137455df855ff3c80de732ea56c1614c68532fbec8d.json"
+  },
+  "phase4_replay_blocked_network": {
+    "exit": 1,
+    "same_receipt": true,
+    "replay": {
+      "network_calls_this_invocation": 0,
+      "model_dispatches_this_invocation": 0,
+      "consumption_unchanged_vs_receipt": true
+    },
+    "evidence_ok": true
+  },
+  "phase5_pass_experiment_replay_blocked_network": {
+    "exit": 0,
+    "status": "ACCEPT",
+    "replay": {
+      "network_calls_this_invocation": 0,
+      "model_dispatches_this_invocation": 0,
+      "consumption_unchanged_vs_receipt": true
+    },
+    "evidence_ok": true,
+    "net_calls_in_receipt": 1
+  },
+  "verify": {
+    "exp-country-list-0c1a9b9": true,
+    "exp-failpath-02b3e31": true,
+    "exp-country-list-02b3e31": true
+  },
+  "ledger_file_exists": false
+}

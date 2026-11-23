@@ -35,10 +35,11 @@ TERMINAL = frozenset({CHECKPOINT})
 LEGAL = {
     None: {CREATED},
     CREATED: {OBSERVE},
-    OBSERVE: {ORIENT},
-    ORIENT: {DECIDE},
-    DECIDE: {ACT},
-    ACT: {VERIFY},
+    # Any in-flight phase may end INCONCLUSIVE (observation/decision/act failed before a verifier could run).
+    OBSERVE: {ORIENT, INCONCLUSIVE},
+    ORIENT: {DECIDE, INCONCLUSIVE},
+    DECIDE: {ACT, INCONCLUSIVE},
+    ACT: {VERIFY, INCONCLUSIVE},
     VERIFY: {ACCEPT, REJECT, INCONCLUSIVE},
     ACCEPT: {CHECKPOINT},
     REJECT: {CHECKPOINT},
