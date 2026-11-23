@@ -11,6 +11,7 @@ and written to partitions.frozen.json BEFORE any arm runs. Variants are ENGINEER
 """
 from __future__ import annotations
 
+import copy
 import csv
 import hashlib
 import io
@@ -26,7 +27,7 @@ from typing import Callable
 from . import experiment_tool, experiment_verify
 from .experiment_driver import DEFAULT_ALLOWLIST, ExperimentDriver, ExperimentError, _sha
 from .metric_engine import paired_summary
-from .repo_intel import ContentCache, SelectiveFetcher
+from .storage import Store
 from .review_gate import evaluate as review_gate_evaluate
 
 SCHEMA = "hive-ooda-compare-v1"
@@ -131,14 +132,14 @@ class _Scorer:
     def score(self, item, proc, label):
         t0 = time.perf_counter_ns()
         try:
-            out = proc(item["text"], item["checks"])
+            out = proc(item["text"], copy.deepcopy(item["checks"]))  # an arm cannot mutate evaluator state
             err = None
         except Exception as exc:  # a crashing candidate is a failed arm, never a crash of the evaluator
             out, err = None, f"{type(exc).__name__}: {exc}"[:200]
         ns = time.perf_counter_ns() - t0
         if out is None or not isinstance(out, str):
             return {"passed": False, "out_sha256": None, "failures": [err or "arm returned no text"], "cells_changed": None, "runtime_ns": ns}
-        key = (item["sha256"], _h(out.encode()))  # de-duplicate identical executions (same input + same output)
+        key = (item["sha256"], _h(out.encode()), _sha([item["checks"], item["expected"], item["verifier"]]))  # de-duplicate identical executions (same input + same output)
         if key in self.cache:
             self.hits += 1
             res = self.cache[key]
@@ -170,8 +171,12 @@ def _load_items(plan, plan_dir, driver, out):
         if not r:
             raise ExperimentError(f"base experiment {m['experiment_id']} did not finish: {res.get('status')}")
         s, repo = m["source"], driver.workdir / m["experiment_id"] / "repo"
-        raw = SelectiveFetcher(str(repo), ContentCache(driver.workdir / m["experiment_id"] / "cache"), max_bytes=m["limits"]["max_bytes"],
-                               allowed_globs=(s["path"],)).fetch(s["commit"], s["path"])
+        # Zero git/network here: reuse the observation the hermetic driver fetched and stored (FINAL_REVIEW #1).
+        st = Store(driver.root)
+        try:
+            raw = st.read_artifact(r["artifacts"]["observation_ref"])["text"].encode("utf-8")
+        finally:
+            st.close()
         if _h(raw) != m["expected"]["sha256"]:
             raise ExperimentError(f"base {key}: fetched bytes differ from frozen sha256")
         bases[key] = {"m": m, "text": raw.decode("utf-8"), "driver_verdict": res["status"], "receipt": r}
@@ -202,12 +207,18 @@ def _load_items(plan, plan_dir, driver, out):
     return bases, fetch, parts
 
 
-def _freeze(parts, out):
+def _freeze(parts, out, plan_sha256):
     desc = {p: [{k: it[k] for k in ("id", "kind", "base", "mutation", "sha256", "bytes")} for it in items] for p, items in parts.items()}
     hashes = {p: _sha(d) for p, d in desc.items()}
-    frozen = {"schema": SCHEMA, "partitions": desc, "partition_sha256": hashes, "freeze_sha256": _sha(hashes),
+    frozen = {"schema": SCHEMA, "plan_sha256": plan_sha256, "partitions": desc, "partition_sha256": hashes, "freeze_sha256": _sha(hashes),
               "note": "ENGINEERED variants are seeded mutations of the two pinned sources; they are NOT unseen research data and NOT Level A."}
-    (out / "partitions.frozen.json").write_text(json.dumps(frozen, indent=2, ensure_ascii=False), encoding="utf-8")
+    prev = out / "partitions.frozen.json"
+    if prev.exists():
+        old = json.loads(prev.read_text(encoding="utf-8"))
+        if (old.get("freeze_sha256"), old.get("plan_sha256")) != (frozen["freeze_sha256"], plan_sha256):
+            raise ExperimentError("partitions.frozen.json exists with a different plan or partitions; use a new --out (preregistration is immutable)")
+        return old
+    prev.write_text(json.dumps(frozen, indent=2, ensure_ascii=False), encoding="utf-8")
     return frozen
 
 
@@ -227,7 +238,7 @@ def run_compare(plan_path, out_dir, *, allowlist=DEFAULT_ALLOWLIST, transport=No
     guard0 = _guarded_files(plan_path, plan, out)
     driver = ExperimentDriver(out / "store", allowlist_path=allowlist, transport=transport)
     bases, fetch, parts = _load_items(plan, plan_dir, driver, out)
-    frozen = _freeze(parts, out)  # <- partitions + hashes are on disk before any arm executes
+    frozen = _freeze(parts, out, _h(plan_path.read_bytes()))  # <- partitions + hashes are on disk before any arm executes
     items = {i["id"]: i for p in parts.values() for i in p}
     all_items = [i for p in STEPS for i in parts[p]]
     p0_desc = {"procedure": "identity (incumbent P0: observe + csv_profile_v1 tool + frozen verifier, no repair)",
@@ -277,15 +288,16 @@ def run_compare(plan_path, out_dir, *, allowlist=DEFAULT_ALLOWLIST, transport=No
             beats = gain > 0 and not loses and sum(cq) > sum(pq) and sum(cq) > sum(lq)
             gate = review_gate_evaluate({
                 "provenance_valid": bool(c.provenance.get("diagnosis_sha256")) and bool(c.parent_hash),
-                "critical_passed": all(r["failures"] is not None for r in res.values()), "reviewer_independent": None,  # not yet established (None = missing evidence -> QUARANTINE, not a failure)
-                "holdout_locked": True, "holdout_unused_for_learning": c.provenance.get("experiment_id") in
-                {bases[plan["candidate_source"]]["m"]["experiment_id"]}, "no_regression": True, "within_budget": True,
+                "critical_passed": all(res[i["id"]]["passed"] for i in parts["earlier_tasks"]), "reviewer_independent": None,  # not yet established (None = missing evidence -> QUARANTINE, not a failure)
+                "holdout_locked": True, "holdout_unused_for_learning": not any(i["base"] == plan["candidate_source"] for i in held), "no_regression": True, "within_budget": True,
                 "fresh_process_reproduced": None, "ablation_passed": sum(cq) > sum(lq), "author_id": c.id, "reviewer_id": None,
                 "paired_summary": ps})
             rec.update(held_out_passes={"candidate": sum(cq), "strongest_baseline": sum(bq), "P0": sum(pq), "learning_off": sum(lq), "n": len(held)},
                        paired_vs_strongest=ps, losses_vs_strongest=loses, review_gate=gate,
-                       decision="QUARANTINE_FOR_REVIEW" if beats else "REJECT_NO_GAIN",
-                       reason=("beats strongest baseline on held-out items (tiny n); still quarantined, needs independent reviewer + owner"
+                       decision=("REJECT_GATE" if beats and gate["decision"] == "REJECT" else "QUARANTINE_FOR_REVIEW" if beats else "REJECT_NO_GAIN"),
+                       reason=(f"beats strongest baseline on held-out items (tiny n) but the review gate rejects the evidence: {gate['reasons']}; negative result kept"
+                               if beats and gate["decision"] == "REJECT" else
+                               "beats strongest baseline on held-out items (tiny n); still quarantined, needs independent reviewer + owner"
                                if beats else f"does not strictly beat strongest baseline '{strongest}' (gain {gain:+.0f}, losses {len(loses)}); tie/worse = reject, negative result kept"))
             if gate["decision"] == "PROMOTE":  # impossible by construction here; belt and braces against any auto-promotion
                 rec["review_gate"] = {**gate, "decision": "QUARANTINE", "reasons": ["automatic promotion is not permitted in this run"]}

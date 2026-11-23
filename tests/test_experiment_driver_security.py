@@ -80,7 +80,8 @@ def test_hostile_repo_local_config_is_refused_before_any_network(tmp_path, key, 
 def test_config_git_itself_writes_is_accepted(tmp_path):
     repo = _bare(tmp_path, ("remote.https://example.test/fixture/repo.promisor", "true"),
                  ("remote.https://example.test/fixture/repo.partialclonefilter", "blob:none"))
-    assert GitTransport().local_config_violations(repo) == []
+    assert GitTransport().local_config_violations(repo, "https://example.test/fixture/repo") == []
+    assert GitTransport().local_config_violations(repo, "https://other.test/r") != []  # FINAL_REVIEW #6: promisor only for the exact URL
 
 
 # ---- D #5: fetch only the needed blob ---------------------------------------------------------------
@@ -115,7 +116,7 @@ class _FakeGit:
         if "ls-tree" in cmd:
             return ok(f"100644 blob {self.oid}\tdata.csv\n") if "tree" in self.local else no
         if "config" in cmd:
-            return ok("core.bare\nremote.u.promisor\n")
+            return ok(f"core.bare\nremote.{URL}.promisor\n")
         return ok()
 
 
@@ -245,3 +246,13 @@ def test_verify_and_rerun_notice_a_changed_verifier_module(env, monkeypatch):
     assert not v["ok"] and v["checks"]["verifier_module_is_frozen_one"] is False and v["checks"]["tool_module_is_frozen_one"] is False
     with pytest.raises(ExperimentError, match="frozen"):
         env.drv().run(manifest(env.fx))
+
+
+def test_local_read_refuses_hostile_repo_config_sq6(tmp_path):
+    """SQ-6 lifted: replay/restart local reads get the same repo-config guard as a network fetch."""
+    from hive.experiment_driver import ExperimentDriver
+    repo = _bare(tmp_path, ("url.https://evil.example/.insteadOf", URL))
+    d = ExperimentDriver(tmp_path / "store", transport=GitTransport())
+    m = {"source": {"url": URL, "commit": "a" * 40, "path": "data.csv"}, "expected": {}}
+    verdict, raw = d._read_blob({"m": m, "lim": {"max_files": 64, "max_bytes": 65536}, "repo_dir": repo, "cache_dir": tmp_path / "c"})
+    assert verdict[0] == "SOURCE_POLICY" and "not allowlisted" in verdict[1]["reason"] and raw is None

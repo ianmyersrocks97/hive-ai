@@ -1,0 +1,79 @@
+[
+  {
+    "candidate": "C1-lowercase-forbidden-article",
+    "rule": "lowercase matches of \\((The|A|An)\\)",
+    "provenance": {
+      "source": "driver diagnosis",
+      "failure_class": "VERIFICATION_FAILED",
+      "experiment_id": "exp-failpath-02b3e31",
+      "diagnosis_sha256": "71327c7368036bd460e592ebd5016bd5bbba920af659d5c4911bb9a9c49814f7",
+      "cells_changed_claimed": 1
+    },
+    "parent_hash": "fbd1e52cab94438b49dceb13975470334d1aaf2e53bf6e419a0c389c2c2ac65e",
+    "candidate_hash": "63f9a87596870aa4ff19f1876458c6e9006c738811febd2e1e748f2e9e2b1bef",
+    "steps": [
+      {
+        "step": "earlier_tasks",
+        "items": 1,
+        "regressions_vs_P0": [],
+        "ok": true
+      },
+      {
+        "step": "development",
+        "items": 3,
+        "regressions_vs_P0": [],
+        "ok": true
+      },
+      {
+        "step": "test",
+        "items": 4,
+        "regressions_vs_P0": [],
+        "ok": true
+      },
+      {
+        "step": "next_source",
+        "items": 3,
+        "regressions_vs_P0": [],
+        "ok": true
+      }
+    ],
+    "aborted_at": null,
+    "state": "QUARANTINED",
+    "promoted": false,
+    "identical_output_to": [
+      "tool_scrub_lowercase"
+    ],
+    "held_out_passes": {
+      "candidate": 5.0,
+      "strongest_baseline": 5.0,
+      "P0": 1.0,
+      "learning_off": 1.0,
+      "n": 7
+    },
+    "paired_vs_strongest": {
+      "n": 7,
+      "delta": 0.0,
+      "variance": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "effect_size": null,
+      "method": "paired-percentile-bootstrap-95-v1",
+      "bootstrap_samples": 4000,
+      "seed": 42
+    },
+    "losses_vs_strongest": [],
+    "review_gate": {
+      "decision": "REJECT",
+      "reasons": [
+        "holdout_unused_for_learning failed",
+        "paired quality improvement not established",
+        "reviewer_independent requires explicit true evidence",
+        "fresh_process_reproduced requires explicit true evidence",
+        "author_id and reviewer_id required",
+        "at least 24 matched held-out tasks required"
+      ]
+    },
+    "decision": "REJECT_NO_GAIN",
+    "reason": "does not strictly beat strongest baseline 'tool_scrub_delete' (gain +0, losses 0); tie/worse = reject, negative result kept"
+  }
+]

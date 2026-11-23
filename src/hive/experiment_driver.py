@@ -97,13 +97,16 @@ class GitTransport:
     # reroutes the endpoint), so only the keys `git init --bare` and a partial fetch write are accepted. Deliberately NOT all of core.*
     # (core.gitProxy/sshCommand/fsmonitor/pager/hooksPath execute programs).
     _LOCAL_CONFIG_OK = re.compile(r"core\.(repositoryformatversion|filemode|bare|symlinks|ignorecase|logallrefupdates|precomposeunicode)"
-                                  r"|remote\..+\.(promisor|partialclonefilter)", re.I)
+                                  , re.I)
 
-    def local_config_violations(self, repo) -> list:
+    def local_config_violations(self, repo, url=None) -> list:
+        """Keys outside the allowlist. Promisor keys are accepted only for the exact allowlisted fetch URL (FINAL_REVIEW #6)."""
         proc = self._git(repo, "config", "--local", "--name-only", "--list")
         if proc.returncode != 0:
             return ["<repo config unreadable>"]
-        return [k for k in (proc.stdout or "").splitlines() if k.strip() and not self._LOCAL_CONFIG_OK.fullmatch(k.strip())]
+        ok_remote = {f"remote.{url}.{k}".lower() for k in ("promisor", "partialclonefilter")} if url else set()
+        return [k for k in (proc.stdout or "").splitlines()
+                if k.strip() and not self._LOCAL_CONFIG_OK.fullmatch(k.strip()) and k.strip().lower() not in ok_remote]
 
     def _network(self, repo, before_call, cap, *args):
         """ONE counted network request. `before_call` runs first (the driver makes the count durable before the request exists)."""
@@ -142,7 +145,7 @@ class GitTransport:
             oid = self._blob_oid(repo, commit, path)
         if have_commit and (path is None or oid is None or self._has_object(repo, oid)):
             return 0
-        bad = self.local_config_violations(repo)  # before ANY network request
+        bad = self.local_config_violations(repo, url)  # before ANY network request
         if bad:
             raise PermanentFetchError("repo-local git config not allowlisted (refusing to fetch): " + ", ".join(bad[:5]))
         n = 0
@@ -526,6 +529,10 @@ class ExperimentDriver:
 
     def _read_blob(self, ctx):
         m, lim, s, e = ctx["m"], ctx["lim"], ctx["m"]["source"], ctx["m"]["expected"]
+        tr = self.transport if isinstance(self.transport, GitTransport) else None
+        bad = tr.local_config_violations(ctx["repo_dir"], s["url"]) if tr and (Path(ctx["repo_dir"]) / "config").exists() else []
+        if bad:  # SQ-6: local reads (replay/restart) get the same repo-config guard as network fetches
+            return ("SOURCE_POLICY", {"reason": f"repo-local git config not allowlisted: {bad[:5]}"}), None
         try:
             files = RepoTreeIndex(str(ctx["repo_dir"]), s["commit"]).list()
             if len(files) > lim["max_files"]:

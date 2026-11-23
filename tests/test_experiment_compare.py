@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -71,9 +72,26 @@ def test_partitions_frozen_before_arms_and_labelled(tmp_path):
 def test_candidate_that_beats_a_weak_baseline_is_still_quarantined_never_promoted(tmp_path):
     r, _ = _run(tmp_path, plan_kw={"baselines": ["tool_profile_only"]})
     c = r["candidates"][0]
-    assert c["decision"] == "QUARANTINE_FOR_REVIEW" and c["promoted"] is False and c["state"] == "QUARANTINED"
-    assert c["review_gate"]["decision"] == "QUARANTINE" and c["paired_vs_strongest"]["delta"] > 0
-    assert "tiny n" in c["reason"] and "n=" in r["uncertainty"]
+    # FINAL_REVIEW #3: held-out items derived from the candidate's own learning source cannot support a gain claim
+    assert c["decision"] == "REJECT_GATE" and c["promoted"] is False and c["state"] == "QUARANTINED"
+    assert c["review_gate"]["decision"] == "REJECT" and "holdout_unused_for_learning" in json.dumps(c["review_gate"]["reasons"])
+    assert c["paired_vs_strongest"]["delta"] > 0 and "tiny n" in c["reason"] and "n=" in r["uncertainty"]
+
+
+def test_compare_makes_no_git_or_network_calls_beyond_the_driver(tmp_path):
+    """FINAL_REVIEW #1: base text comes from the driver's stored observation, so transport calls == receipts' net_calls."""
+    r, t = _run(tmp_path)
+    assert t.calls == r["requests"]["network_requests"] == sum(b["net_calls"] for b in r["base_experiments"].values())
+
+
+def test_preregistration_is_immutable(tmp_path):
+    plan, al, tr = _plan(tmp_path)
+    run_compare(plan, tmp_path / "out", allowlist=al, transport=tr)
+    p = json.loads(Path(plan).read_text(encoding="utf-8"))
+    p["baselines"] = p["baselines"][:1]  # edit the plan after the first run, same --out
+    Path(plan).write_text(json.dumps(p), encoding="utf-8")
+    with pytest.raises(Exception, match="preregistration is immutable"):
+        run_compare(plan, tmp_path / "out", allowlist=al, transport=tr)
 
 
 def test_regressing_candidate_rejected_mid_search_later_partitions_not_run(tmp_path):

@@ -1,0 +1,824 @@
+{
+  "schema": "hive-ooda-compare-v1",
+  "compare_id": "cmp-country-list-repair-E1",
+  "partition_freeze_sha256": "811e63a77b13fbd0c5f6e66d3c7f0c890b057780a6d360ae4fec9ef363e87330",
+  "strongest_baseline": "tool_scrub_delete",
+  "strongest_rule": "most frozen-verifier passes over development+test+next_source, then fewest cells changed, then plan order",
+  "candidates": [
+    {
+      "candidate": "C1-lowercase-forbidden-article",
+      "rule": "lowercase matches of \\((The|A|An)\\)",
+      "provenance": {
+        "source": "driver diagnosis",
+        "failure_class": "VERIFICATION_FAILED",
+        "experiment_id": "exp-failpath-02b3e31",
+        "diagnosis_sha256": "71327c7368036bd460e592ebd5016bd5bbba920af659d5c4911bb9a9c49814f7",
+        "cells_changed_claimed": 1
+      },
+      "parent_hash": "fbd1e52cab94438b49dceb13975470334d1aaf2e53bf6e419a0c389c2c2ac65e",
+      "candidate_hash": "63f9a87596870aa4ff19f1876458c6e9006c738811febd2e1e748f2e9e2b1bef",
+      "steps": [
+        {
+          "step": "earlier_tasks",
+          "items": 1,
+          "regressions_vs_P0": [],
+          "ok": true
+        },
+        {
+          "step": "development",
+          "items": 3,
+          "regressions_vs_P0": [],
+          "ok": true
+        },
+        {
+          "step": "test",
+          "items": 4,
+          "regressions_vs_P0": [],
+          "ok": true
+        },
+        {
+          "step": "next_source",
+          "items": 3,
+          "regressions_vs_P0": [],
+          "ok": true
+        }
+      ],
+      "aborted_at": null,
+      "state": "QUARANTINED",
+      "promoted": false,
+      "identical_output_to": [
+        "tool_scrub_lowercase"
+      ],
+      "held_out_passes": {
+        "candidate": 5.0,
+        "strongest_baseline": 5.0,
+        "P0": 1.0,
+        "learning_off": 1.0,
+        "n": 7
+      },
+      "paired_vs_strongest": {
+        "n": 7,
+        "delta": 0.0,
+        "variance": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "effect_size": null,
+        "method": "paired-percentile-bootstrap-95-v1",
+        "bootstrap_samples": 4000,
+        "seed": 42
+      },
+      "losses_vs_strongest": [],
+      "review_gate": {
+        "decision": "REJECT",
+        "reasons": [
+          "holdout_unused_for_learning failed",
+          "paired quality improvement not established",
+          "reviewer_independent requires explicit true evidence",
+          "fresh_process_reproduced requires explicit true evidence",
+          "author_id and reviewer_id required",
+          "at least 24 matched held-out tasks required"
+        ]
+      },
+      "decision": "REJECT_NO_GAIN",
+      "reason": "does not strictly beat strongest baseline 'tool_scrub_delete' (gain +0, losses 0); tie/worse = reject, negative result kept"
+    }
+  ],
+  "per_item": {
+    "P0": {
+      "real-pass-0c1a9b9": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "real-fail-02b3e31": {
+        "passed": false,
+        "out_sha256": "07f1554a1c284ba927309ec02d5bdd1c3f14d30122b7c2c7c6c2813b94a76293",
+        "failures": [
+          "1 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-dev-1": {
+        "passed": false,
+        "out_sha256": "4f89312780a9edb59f6b6511695374b42fc7e96f2aecc1893921810bd1f8e93a",
+        "failures": [
+          "1 cells match forbidden style \\((The|A|An)\\) (e.g. 'Montserrat (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-dev-2": {
+        "passed": false,
+        "out_sha256": "38b11e47c4a9efe898e84aac465addcfdb52016c29f6e30a77b71b8eff30fd0e",
+        "failures": [
+          "3 cells match forbidden style \\((The|A|An)\\) (e.g. 'Cambodia (A)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-test-1": {
+        "passed": false,
+        "out_sha256": "d0c8530f3c0e8b147e17a003e675d2da4af8abdc94fe4ce92ed2096577f1d736",
+        "failures": [
+          "2 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bangladesh (A)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-test-2": {
+        "passed": false,
+        "out_sha256": "47c74e2a5ab64695268b8cabc9a503f20f8f1014fb8f9766874bb5558b30f417",
+        "failures": [
+          "3 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-test-3": {
+        "passed": true,
+        "out_sha256": "66537b5d56b856a7aeb0ba1b8221280a37c188cbba546e8f48fec2216cd3a431",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "eng-test-4": {
+        "passed": false,
+        "out_sha256": "37ab2b971d60918e3cf0ceec0f27fbf9e2b5f7459986ecf68edd6955617a1914",
+        "failures": [
+          "duplicate keys in column Code"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-1": {
+        "passed": false,
+        "out_sha256": "392dfc44c4ced34c374d5893a0226635c5be72bf2364b5465c60e79bcd20a463",
+        "failures": [
+          "5 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-2": {
+        "passed": false,
+        "out_sha256": "858724c860d040a38b608836bb112550dec75d5e06784729e09e76c10143aa31",
+        "failures": [
+          "duplicate keys in column Code",
+          "1 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-3": {
+        "passed": false,
+        "out_sha256": "f19f6c5833fb756d42684c378de9c87b21536e9df45ed64f904cd23d377d6665",
+        "failures": [
+          "5 cells match forbidden style \\((The|A|An)\\) (e.g. 'Antigua and Barbuda (The)')"
+        ],
+        "cells_changed": 0
+      }
+    },
+    "learning_off": {
+      "real-pass-0c1a9b9": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "real-fail-02b3e31": {
+        "passed": false,
+        "out_sha256": "07f1554a1c284ba927309ec02d5bdd1c3f14d30122b7c2c7c6c2813b94a76293",
+        "failures": [
+          "1 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-dev-1": {
+        "passed": false,
+        "out_sha256": "4f89312780a9edb59f6b6511695374b42fc7e96f2aecc1893921810bd1f8e93a",
+        "failures": [
+          "1 cells match forbidden style \\((The|A|An)\\) (e.g. 'Montserrat (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-dev-2": {
+        "passed": false,
+        "out_sha256": "38b11e47c4a9efe898e84aac465addcfdb52016c29f6e30a77b71b8eff30fd0e",
+        "failures": [
+          "3 cells match forbidden style \\((The|A|An)\\) (e.g. 'Cambodia (A)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-test-1": {
+        "passed": false,
+        "out_sha256": "d0c8530f3c0e8b147e17a003e675d2da4af8abdc94fe4ce92ed2096577f1d736",
+        "failures": [
+          "2 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bangladesh (A)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-test-2": {
+        "passed": false,
+        "out_sha256": "47c74e2a5ab64695268b8cabc9a503f20f8f1014fb8f9766874bb5558b30f417",
+        "failures": [
+          "3 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-test-3": {
+        "passed": true,
+        "out_sha256": "66537b5d56b856a7aeb0ba1b8221280a37c188cbba546e8f48fec2216cd3a431",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "eng-test-4": {
+        "passed": false,
+        "out_sha256": "37ab2b971d60918e3cf0ceec0f27fbf9e2b5f7459986ecf68edd6955617a1914",
+        "failures": [
+          "duplicate keys in column Code"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-1": {
+        "passed": false,
+        "out_sha256": "392dfc44c4ced34c374d5893a0226635c5be72bf2364b5465c60e79bcd20a463",
+        "failures": [
+          "5 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-2": {
+        "passed": false,
+        "out_sha256": "858724c860d040a38b608836bb112550dec75d5e06784729e09e76c10143aa31",
+        "failures": [
+          "duplicate keys in column Code",
+          "1 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-3": {
+        "passed": false,
+        "out_sha256": "f19f6c5833fb756d42684c378de9c87b21536e9df45ed64f904cd23d377d6665",
+        "failures": [
+          "5 cells match forbidden style \\((The|A|An)\\) (e.g. 'Antigua and Barbuda (The)')"
+        ],
+        "cells_changed": 0
+      }
+    },
+    "tool_profile_only": {
+      "real-pass-0c1a9b9": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "real-fail-02b3e31": {
+        "passed": false,
+        "out_sha256": "07f1554a1c284ba927309ec02d5bdd1c3f14d30122b7c2c7c6c2813b94a76293",
+        "failures": [
+          "1 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-dev-1": {
+        "passed": false,
+        "out_sha256": "4f89312780a9edb59f6b6511695374b42fc7e96f2aecc1893921810bd1f8e93a",
+        "failures": [
+          "1 cells match forbidden style \\((The|A|An)\\) (e.g. 'Montserrat (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-dev-2": {
+        "passed": false,
+        "out_sha256": "38b11e47c4a9efe898e84aac465addcfdb52016c29f6e30a77b71b8eff30fd0e",
+        "failures": [
+          "3 cells match forbidden style \\((The|A|An)\\) (e.g. 'Cambodia (A)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-test-1": {
+        "passed": false,
+        "out_sha256": "d0c8530f3c0e8b147e17a003e675d2da4af8abdc94fe4ce92ed2096577f1d736",
+        "failures": [
+          "2 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bangladesh (A)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-test-2": {
+        "passed": false,
+        "out_sha256": "47c74e2a5ab64695268b8cabc9a503f20f8f1014fb8f9766874bb5558b30f417",
+        "failures": [
+          "3 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-test-3": {
+        "passed": true,
+        "out_sha256": "66537b5d56b856a7aeb0ba1b8221280a37c188cbba546e8f48fec2216cd3a431",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "eng-test-4": {
+        "passed": false,
+        "out_sha256": "37ab2b971d60918e3cf0ceec0f27fbf9e2b5f7459986ecf68edd6955617a1914",
+        "failures": [
+          "duplicate keys in column Code"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-1": {
+        "passed": false,
+        "out_sha256": "392dfc44c4ced34c374d5893a0226635c5be72bf2364b5465c60e79bcd20a463",
+        "failures": [
+          "5 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-2": {
+        "passed": false,
+        "out_sha256": "858724c860d040a38b608836bb112550dec75d5e06784729e09e76c10143aa31",
+        "failures": [
+          "duplicate keys in column Code",
+          "1 cells match forbidden style \\((The|A|An)\\) (e.g. 'Bahamas (The)')"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-3": {
+        "passed": false,
+        "out_sha256": "f19f6c5833fb756d42684c378de9c87b21536e9df45ed64f904cd23d377d6665",
+        "failures": [
+          "5 cells match forbidden style \\((The|A|An)\\) (e.g. 'Antigua and Barbuda (The)')"
+        ],
+        "cells_changed": 0
+      }
+    },
+    "tool_scrub_delete": {
+      "real-pass-0c1a9b9": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "real-fail-02b3e31": {
+        "passed": true,
+        "out_sha256": "498bb3e47bce282ffd1558a181347ee4fe55bc7d0972ca790e02248099991525",
+        "failures": [],
+        "cells_changed": 1
+      },
+      "eng-dev-1": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 1
+      },
+      "eng-dev-2": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 3
+      },
+      "eng-test-1": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 2
+      },
+      "eng-test-2": {
+        "passed": true,
+        "out_sha256": "498bb3e47bce282ffd1558a181347ee4fe55bc7d0972ca790e02248099991525",
+        "failures": [],
+        "cells_changed": 3
+      },
+      "eng-test-3": {
+        "passed": true,
+        "out_sha256": "66537b5d56b856a7aeb0ba1b8221280a37c188cbba546e8f48fec2216cd3a431",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "eng-test-4": {
+        "passed": false,
+        "out_sha256": "37ab2b971d60918e3cf0ceec0f27fbf9e2b5f7459986ecf68edd6955617a1914",
+        "failures": [
+          "duplicate keys in column Code"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-1": {
+        "passed": true,
+        "out_sha256": "498bb3e47bce282ffd1558a181347ee4fe55bc7d0972ca790e02248099991525",
+        "failures": [],
+        "cells_changed": 5
+      },
+      "eng-next-2": {
+        "passed": false,
+        "out_sha256": "e86b1ac410e13c8f8335d77217f0e087860e87e2d32f122f74465911a9a201f4",
+        "failures": [
+          "duplicate keys in column Code"
+        ],
+        "cells_changed": 1
+      },
+      "eng-next-3": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 5
+      }
+    },
+    "tool_scrub_lowercase": {
+      "real-pass-0c1a9b9": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "real-fail-02b3e31": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 1
+      },
+      "eng-dev-1": {
+        "passed": true,
+        "out_sha256": "848ad518700aab14082029c34d9940f0bc7ade3e94249c85f4edb7f604ceacf5",
+        "failures": [],
+        "cells_changed": 1
+      },
+      "eng-dev-2": {
+        "passed": true,
+        "out_sha256": "d75406c084084d92d8e5aff7bb3c33cd20ecd6d33a98c5d32b1f9c97a433285c",
+        "failures": [],
+        "cells_changed": 3
+      },
+      "eng-test-1": {
+        "passed": true,
+        "out_sha256": "7853c8108b566c9c6de5fe520af79c1c8718c2516aef2d1135c845ff49ba3139",
+        "failures": [],
+        "cells_changed": 2
+      },
+      "eng-test-2": {
+        "passed": true,
+        "out_sha256": "261b23a3dd266bafde90ecf9cb2cc360e527a3c5a29483624e13be2e97fa6c2c",
+        "failures": [],
+        "cells_changed": 3
+      },
+      "eng-test-3": {
+        "passed": true,
+        "out_sha256": "66537b5d56b856a7aeb0ba1b8221280a37c188cbba546e8f48fec2216cd3a431",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "eng-test-4": {
+        "passed": false,
+        "out_sha256": "37ab2b971d60918e3cf0ceec0f27fbf9e2b5f7459986ecf68edd6955617a1914",
+        "failures": [
+          "duplicate keys in column Code"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-1": {
+        "passed": true,
+        "out_sha256": "ab9ba720d277adef14c3916ff07168be63e497828f7a4e07bfa02eed14b0b331",
+        "failures": [],
+        "cells_changed": 5
+      },
+      "eng-next-2": {
+        "passed": false,
+        "out_sha256": "58f809b80caed7c6286611752aaa282936049b47c05af1090588ba4e75fed92e",
+        "failures": [
+          "duplicate keys in column Code"
+        ],
+        "cells_changed": 1
+      },
+      "eng-next-3": {
+        "passed": true,
+        "out_sha256": "f79b34cf4da7f067268e40d100bbda3fdedf9c9c42e8afc6abc6305e3bfb2ab9",
+        "failures": [],
+        "cells_changed": 5
+      }
+    },
+    "C1-lowercase-forbidden-article": {
+      "real-pass-0c1a9b9": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "real-fail-02b3e31": {
+        "passed": true,
+        "out_sha256": "800c26a25bafeb7d4af6931f0ad5217fdd231b65e5d687d008c7401f439dbe81",
+        "failures": [],
+        "cells_changed": 1
+      },
+      "eng-dev-1": {
+        "passed": true,
+        "out_sha256": "848ad518700aab14082029c34d9940f0bc7ade3e94249c85f4edb7f604ceacf5",
+        "failures": [],
+        "cells_changed": 1
+      },
+      "eng-dev-2": {
+        "passed": true,
+        "out_sha256": "d75406c084084d92d8e5aff7bb3c33cd20ecd6d33a98c5d32b1f9c97a433285c",
+        "failures": [],
+        "cells_changed": 3
+      },
+      "eng-test-1": {
+        "passed": true,
+        "out_sha256": "7853c8108b566c9c6de5fe520af79c1c8718c2516aef2d1135c845ff49ba3139",
+        "failures": [],
+        "cells_changed": 2
+      },
+      "eng-test-2": {
+        "passed": true,
+        "out_sha256": "261b23a3dd266bafde90ecf9cb2cc360e527a3c5a29483624e13be2e97fa6c2c",
+        "failures": [],
+        "cells_changed": 3
+      },
+      "eng-test-3": {
+        "passed": true,
+        "out_sha256": "66537b5d56b856a7aeb0ba1b8221280a37c188cbba546e8f48fec2216cd3a431",
+        "failures": [],
+        "cells_changed": 0
+      },
+      "eng-test-4": {
+        "passed": false,
+        "out_sha256": "37ab2b971d60918e3cf0ceec0f27fbf9e2b5f7459986ecf68edd6955617a1914",
+        "failures": [
+          "duplicate keys in column Code"
+        ],
+        "cells_changed": 0
+      },
+      "eng-next-1": {
+        "passed": true,
+        "out_sha256": "ab9ba720d277adef14c3916ff07168be63e497828f7a4e07bfa02eed14b0b331",
+        "failures": [],
+        "cells_changed": 5
+      },
+      "eng-next-2": {
+        "passed": false,
+        "out_sha256": "58f809b80caed7c6286611752aaa282936049b47c05af1090588ba4e75fed92e",
+        "failures": [
+          "duplicate keys in column Code"
+        ],
+        "cells_changed": 1
+      },
+      "eng-next-3": {
+        "passed": true,
+        "out_sha256": "f79b34cf4da7f067268e40d100bbda3fdedf9c9c42e8afc6abc6305e3bfb2ab9",
+        "failures": [],
+        "cells_changed": 5
+      }
+    }
+  },
+  "result_sha256": "e0d0ad5e3bc7d1279972925a13aa3447c034b58c92123f7e5d2d92a71574b193",
+  "evaluator_sha256": {
+    "experiment_verify.py": "39f4fe3dca9a0b919179f6a931c5da7ed476e6bc8168310f48d261c12673eadb",
+    "experiment_tool.py": "2afe5d8f1e1497d5e1c73c50502c8578d6aedcdeaef9879a7d37ec6cb2a0605b",
+    "experiment_compare.py": "fa9ca54fa0ea949e212ede898d3c03130f4db32c9294c24eea23f857a4d9aec3",
+    "metric_engine.py": "e7b10f61930d55d39f6f680b3d78eb02a10acdca05bcc47c4b035112cc393816",
+    "review_gate.py": "fd01764dc006623a35cd5710a7b0df9667ab0dfe28c1b9abae2a48e88444c2fb",
+    "country-list-compare.json": "221204b6ed89bc82c4adcb82ba7589f71c838ae3df55a9e663de2d85bdd36de3",
+    "country-list-pass.json": "8c045df6a70fa0459f0b62ae665ebdd73b20d262d68c449e029cc9631e7faf26",
+    "country-list-failpath.json": "b1966f7a5df9ecd24c62696a8f693a4c5f97fef9c9a4d6abaffe6d9ddbbe94bd"
+  },
+  "evaluator_unchanged_by_hash": true,
+  "partition_sha256": {
+    "earlier_tasks": "ebb2a292044abdd495b11ed6e2579814960dff1a7f211ea88bf2200b9435a036",
+    "development": "ab44e8aa1a636a8f6faec088a795c3350621b79d05a016ca5367b1ffd9df65a4",
+    "test": "44294ff439d6ade70d1a3a20a39492a1fdf1ab4af8719bbcf57dc20d55935966",
+    "next_source": "73cd340e9c485fde54dc5a4379e4da16169849948fc2e13c491a200ef86fa3ee"
+  },
+  "partition_labels": {
+    "real-pass-0c1a9b9": "REAL_PINNED",
+    "real-fail-02b3e31": "REAL_PINNED",
+    "eng-dev-1": "ENGINEERED",
+    "eng-dev-2": "ENGINEERED",
+    "eng-test-1": "ENGINEERED",
+    "eng-test-2": "ENGINEERED",
+    "eng-test-3": "ENGINEERED",
+    "eng-test-4": "ENGINEERED",
+    "eng-next-1": "ENGINEERED",
+    "eng-next-2": "ENGINEERED",
+    "eng-next-3": "ENGINEERED"
+  },
+  "arms": {
+    "P0": "incumbent, unchanged",
+    "learning_off": "candidate generator with the diagnosis/learning input removed (no rule produced)",
+    "deterministic_baselines": [
+      "tool_profile_only",
+      "tool_scrub_delete",
+      "tool_scrub_lowercase"
+    ],
+    "fixed_specialist_route": {
+      "status": "N/A",
+      "reason": "no model route is approved or executed (0 model requests, MODEL_ROUTE is shadow-only); the only deterministic specialist, csv_profile_v1, emits data unchanged = P0"
+    },
+    "candidates": [
+      "C1-lowercase-forbidden-article"
+    ]
+  },
+  "aliases": [
+    [
+      "P0",
+      "learning_off",
+      "tool_profile_only"
+    ],
+    [
+      "C1-lowercase-forbidden-article",
+      "tool_scrub_lowercase"
+    ]
+  ],
+  "input_aliases": {},
+  "dedup_executions_skipped": 39,
+  "p0_reproduces_driver_verdict_on_real_items": {
+    "real-pass-0c1a9b9": true,
+    "real-fail-02b3e31": true
+  },
+  "table": {
+    "P0": {
+      "earlier_tasks": {
+        "passed": 1,
+        "n": 1,
+        "cells_changed": 0,
+        "median_runtime_us": 17.1
+      },
+      "development": {
+        "passed": 0,
+        "n": 3,
+        "cells_changed": 0,
+        "median_runtime_us": 7.8
+      },
+      "test": {
+        "passed": 1,
+        "n": 4,
+        "cells_changed": 0,
+        "median_runtime_us": 6.7
+      },
+      "next_source": {
+        "passed": 0,
+        "n": 3,
+        "cells_changed": 0,
+        "median_runtime_us": 6.5
+      }
+    },
+    "learning_off": {
+      "earlier_tasks": {
+        "passed": 1,
+        "n": 1,
+        "cells_changed": 0,
+        "median_runtime_us": 5.9
+      },
+      "development": {
+        "passed": 0,
+        "n": 3,
+        "cells_changed": 0,
+        "median_runtime_us": 4.6
+      },
+      "test": {
+        "passed": 1,
+        "n": 4,
+        "cells_changed": 0,
+        "median_runtime_us": 4.0
+      },
+      "next_source": {
+        "passed": 0,
+        "n": 3,
+        "cells_changed": 0,
+        "median_runtime_us": 3.8
+      }
+    },
+    "tool_profile_only": {
+      "earlier_tasks": {
+        "passed": 1,
+        "n": 1,
+        "cells_changed": 0,
+        "median_runtime_us": 4.0
+      },
+      "development": {
+        "passed": 0,
+        "n": 3,
+        "cells_changed": 0,
+        "median_runtime_us": 3.8
+      },
+      "test": {
+        "passed": 1,
+        "n": 4,
+        "cells_changed": 0,
+        "median_runtime_us": 4.1
+      },
+      "next_source": {
+        "passed": 0,
+        "n": 3,
+        "cells_changed": 0,
+        "median_runtime_us": 4.1
+      }
+    },
+    "tool_scrub_delete": {
+      "earlier_tasks": {
+        "passed": 1,
+        "n": 1,
+        "cells_changed": 0,
+        "median_runtime_us": 216.6
+      },
+      "development": {
+        "passed": 3,
+        "n": 3,
+        "cells_changed": 5,
+        "median_runtime_us": 52.9
+      },
+      "test": {
+        "passed": 3,
+        "n": 4,
+        "cells_changed": 5,
+        "median_runtime_us": 51.9
+      },
+      "next_source": {
+        "passed": 2,
+        "n": 3,
+        "cells_changed": 11,
+        "median_runtime_us": 51.2
+      }
+    },
+    "tool_scrub_lowercase": {
+      "earlier_tasks": {
+        "passed": 1,
+        "n": 1,
+        "cells_changed": 0,
+        "median_runtime_us": 10.0
+      },
+      "development": {
+        "passed": 3,
+        "n": 3,
+        "cells_changed": 5,
+        "median_runtime_us": 12.1
+      },
+      "test": {
+        "passed": 3,
+        "n": 4,
+        "cells_changed": 5,
+        "median_runtime_us": 11.3
+      },
+      "next_source": {
+        "passed": 2,
+        "n": 3,
+        "cells_changed": 11,
+        "median_runtime_us": 12.0
+      }
+    },
+    "C1-lowercase-forbidden-article": {
+      "earlier_tasks": {
+        "passed": 1,
+        "n": 1,
+        "cells_changed": 0,
+        "median_runtime_us": 10.4
+      },
+      "development": {
+        "passed": 3,
+        "n": 3,
+        "cells_changed": 5,
+        "median_runtime_us": 9.8
+      },
+      "test": {
+        "passed": 3,
+        "n": 4,
+        "cells_changed": 5,
+        "median_runtime_us": 8.3
+      },
+      "next_source": {
+        "passed": 2,
+        "n": 3,
+        "cells_changed": 11,
+        "median_runtime_us": 11.2
+      }
+    }
+  },
+  "base_experiments": {
+    "pass": {
+      "experiment_id": "exp-country-list-0c1a9b9",
+      "driver_verdict": "ACCEPT",
+      "net_calls": 2,
+      "fetch_attempts": 1,
+      "model_dispatches": 0,
+      "consumption_unchanged": true,
+      "blob_bytes": 4048,
+      "repo_object_bytes": 5095,
+      "receipt_body_sha256": "42abfce0371ff4b70c9c219c74e23dd887218aa4781dc8075b96adbede4e2b52"
+    },
+    "fail": {
+      "experiment_id": "exp-failpath-02b3e31",
+      "driver_verdict": "REJECT",
+      "net_calls": 2,
+      "fetch_attempts": 1,
+      "model_dispatches": 0,
+      "consumption_unchanged": true,
+      "blob_bytes": 4048,
+      "repo_object_bytes": 5311,
+      "receipt_body_sha256": "8bd8f9c841030cc873a8c58d3b052196e13dc198b761bf2fb5af47800920f12e"
+    }
+  },
+  "requests": {
+    "model_requests": 0,
+    "generated_tokens": 0,
+    "network_requests": 4,
+    "fetched_blob_bytes": 8096,
+    "repo_object_bytes_on_disk": 10406,
+    "all_base_consumption_unchanged": true
+  },
+  "runtime_total_s": 4.681,
+  "held_out_n": 7,
+  "uncertainty": "n=7 held-out ENGINEERED items; pass/fail outcomes; the paired bootstrap interval is degenerate-narrow and carries no population claim",
+  "promotion": "NOT PROMOTED: no automatic promotion; every candidate stays QUARANTINED",
+  "receipt_body_sha256": "c3fddff1b89bb324f3fbba45bb972432f6e5126165cffa615747d57dcaf6c95e"
+}
