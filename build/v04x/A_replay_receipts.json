@@ -1,0 +1,1229 @@
+{
+ "guard": "A_guarded_replay.py: socket connect/connect_ex/create_connection/getaddrinfo raise; OllamaAdapter.generate raises; Popen logged",
+ "source": "git show dc8cc2d:src/hive/** extracted (LF) -> code_version() = {'version':'0.4.0.dev1','commit':'unversioned','source_sha256':'ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055'}",
+ "commands": [
+  {
+   "id": "X1",
+   "command": "data development-mission.json",
+   "exit_code": 0,
+   "socket_attempts": 0,
+   "model_attempts": 0,
+   "subprocess_programs": [
+    "git"
+   ],
+   "stdout_sha256": "64a4bcd2f3854e97414e88423590226f26e795c52fa0b415065a8a52319546ac",
+   "stdout": {
+    "budget": {
+     "cycles": 1,
+     "requests": 1,
+     "tokens_actual": 15,
+     "tokens_reserved": 128,
+     "wall_s": 9.125
+    },
+    "failure_reason": null,
+    "field_verdicts": {
+     "labels": {
+      "P2": true,
+      "scope": true
+     },
+     "source_schema": true
+    },
+    "identity": {
+     "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+     "evidence_ref": "artifacts/1562e90cdb6898d9f38d2c8139d51a0bc342a87bafb342acecf73f3f7c3f8076.json",
+     "input_sha256": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+     "mission_id": "prototype-development",
+     "mission_identity": "c166be33647b3222907abf597276c0eba6ce88220ada786e49b7b19e16b764f0",
+     "model": "myr5-hold-local:latest",
+     "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+     "oracle_sha256": "c0e4d85d75eca61f91bf4296027e0d12946dd92a4223e2d98b19f7e7330296f2",
+     "policy_sha256": "59ea43e402b97f65a2925a8991797635afd83f20d702adc275f92ac36539ae37",
+     "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+     "runtime": {
+      "commit": "unversioned",
+      "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+      "version": "0.4.0.dev1"
+     },
+     "source_group": "public-dev6-README.md",
+     "source_sha256": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+     "task_hash": "9c392dd1722117445cd601e482b83a1cac951ec8ae20c9e80fc270d20bd652f4",
+     "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+    },
+    "job_ids": [
+     "39206dba3ec14e05800a126e70571579"
+    ],
+    "machine_verdict": {
+     "evaluator": "hive-evaluator-v1",
+     "evidence_ref": "artifacts/1562e90cdb6898d9f38d2c8139d51a0bc342a87bafb342acecf73f3f7c3f8076.json",
+     "passed": true,
+     "reason": "passed",
+     "valid": true
+    },
+    "named_output_hashes": {
+     "data.json": "8b37e390dc45f4da8ad8214cc33d2ddfc6d6c9664a8e6c321a5f2ba8a1bf3300",
+     "source": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+     "trace.jsonl": "fb7f85c9a598bf50e0fd7109a487076bf75def37a5323304c385aa43b8e96b95",
+     "verdict.json": "324d86c7e5ccbc2afab8ecd16c320b715842f6170b58be979ff01f92040d911d"
+    },
+    "named_outputs": {
+     "data.json": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\structured\\prototype-development\\data.json",
+     "source": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\structured\\prototype-development\\source.json",
+     "trace.jsonl": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\structured\\prototype-development\\trace.jsonl",
+     "verdict.json": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\structured\\prototype-development\\verdict.json"
+    },
+    "reviewer_state": "independent_oracle_verified",
+    "schema_verdict": {
+     "reason": "shape_valid",
+     "shape_valid": true,
+     "valid_json_object": true
+    },
+    "status": "VERIFIED",
+    "synthetic": false
+   }
+  },
+  {
+   "id": "X2",
+   "command": "mission run python-label-standalone.json",
+   "exit_code": 0,
+   "socket_attempts": 0,
+   "model_attempts": 0,
+   "subprocess_programs": [
+    "git"
+   ],
+   "stdout_sha256": "b2ad4e76fb192cb15a1a8371769097ba06dd9ab292aa240a2733b21d47091777",
+   "stdout": {
+    "mission_id": "prototype-label-python-standalone",
+    "status": "COMPLETED",
+    "stages": {
+     "code": {
+      "attempts": 1,
+      "finish_event_ref": "artifacts/7180289c2a4ea7b9a18a2b72a5041e1ed60a95a244092577724d5380aedf4db1.json",
+      "finished": 1795404318.4755876,
+      "result": {
+       "budget": {
+        "cycles": 2,
+        "requests": 1,
+        "tokens_actual": 15,
+        "tokens_reserved": 128,
+        "wall_s": 10.5
+       },
+       "event_refs": [
+        "artifacts/3defe22c766abfcc6ccd643021999ec2c8dd7529ce412c0b557a01a86db0bf71.json",
+        "artifacts/135738dd473eefa8fcf89b3306093efc631ae39ccd6eb92bb97a68c48256b36a.json"
+       ],
+       "manifest_ref": "artifacts/29e854504f5b289411929ac507d989135657d7c25db9310789cf27ea0026d964.json",
+       "mission_id": "prototype-label-python",
+       "named_output_hashes": {
+        "sorted-label-counts": {
+         "patch.diff": "0acdf8c0d0266b7ce07424d0b273d759a928dc0bad93b0c161f26137dceb9bb2",
+         "test-report.json": "b4b957172ad680ae81ff86b5643227b7e8c70021b110ca62fdc2e6e47a3e48be",
+         "verdict.json": "0332500e011a6eddee45b83745d43b4714fa41613cbfa4e6a7bdfec481b986c9"
+        },
+        "trace.jsonl": "c32a16698be0917345045f46c7b2663b35f18114180fa820227e0764541bdd46"
+       },
+       "named_outputs": {
+        "sorted-label-counts": {
+         "patch.diff": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\code\\prototype-label-python\\sorted-label-counts\\patch.diff",
+         "test-report.json": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\code\\prototype-label-python\\sorted-label-counts\\test-report.json",
+         "verdict.json": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\code\\prototype-label-python\\sorted-label-counts\\verdict.json"
+        },
+        "trace.jsonl": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\code\\prototype-label-python\\trace.jsonl"
+       },
+       "patches": {
+        "sorted-label-counts": {
+         "evidence_ref": "artifacts/e1e5a4dbdc9efdfc327697cb564f6b7586ea40e9ab3f2d65b7cde89b116f1d48.json",
+         "job_id": "42eab403ae1e42908129772863c4d6dc",
+         "operation_key": "5785dc5d5d68b520373e773dc99e83dea28039704c5ef5349f928f3b59eeb108",
+         "patch_sha256": "72ca64aaa7931d627faf5e24a1e2f279949deb309d22e80ff679ccd0882a8299",
+         "state": "VERIFIED",
+         "verification": {
+          "cases_checked": 3,
+          "evaluator": "json-function-v1",
+          "passed": true,
+          "quality": 1,
+          "reason": "objective_cases_passed",
+          "suite_sha256": "e9a166a36ae5dc707e0a1f2506fd0276faa56d0bcd5c69b76c1f5e8fb6b7c078",
+          "synthetic": false,
+          "unsupported": 0,
+          "valid": true
+         }
+        }
+       },
+       "runtime": {
+        "commit": "unversioned",
+        "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+        "version": "0.4.0.dev1"
+       },
+       "source_sha256": "3d234a83491492fa9e2598c276a146b6a1b3b7690809fb3b64218293aca5f184",
+       "status": "VERIFIED",
+       "synthetic": false
+      },
+      "started": 1795404315.4649582,
+      "state": "VERIFIED"
+     }
+    },
+    "manifest_ref": "artifacts/98e881da63ffe94cf542f685e52172d10ccbc821fc32e422a42cd31bf68cad14.json",
+    "event_refs": [
+     "artifacts/5e686111a9a86d6b09bfbb9626b5631a65a76bcde87bb44f06579d6c7734762a.json",
+     "artifacts/7256de2b91f36d86290c4acde6db989cf1ec7036f19fa9757b724e8af38f2370.json",
+     "artifacts/7180289c2a4ea7b9a18a2b72a5041e1ed60a95a244092577724d5380aedf4db1.json",
+     "artifacts/2bd6e33648a6cca45014c4d82ec0a7e4319cffb72ff1d341acb11eac7576fe1d.json"
+    ],
+    "budget": {
+     "cycles": 7,
+     "requests": 5,
+     "tokens_actual": 73,
+     "tokens_reserved": 640,
+     "wall_s": 13.875
+    }
+   }
+  },
+  {
+   "id": "X3",
+   "command": "mission run model-combined-mission.json",
+   "exit_code": 0,
+   "socket_attempts": 0,
+   "model_attempts": 0,
+   "subprocess_programs": [
+    "git"
+   ],
+   "stdout_sha256": "eb500b899d7627399ef7b9259cd8560be58088e58efa118c5a68c2c33e13fc24",
+   "stdout": {
+    "mission_id": "prototype-model-combined",
+    "status": "COMPLETED",
+    "stages": {
+     "data": {
+      "attempts": 1,
+      "finish_event_ref": "artifacts/f8ea8e1f7f6065026af864a1a7d19d9072f4fa95758c62a480e96f076819a3f7.json",
+      "finished": 1795404320.5204713,
+      "result": {
+       "budget": {
+        "cycles": 3,
+        "requests": 2,
+        "tokens_actual": 30,
+        "tokens_reserved": 256,
+        "wall_s": 11.233999999938533
+       },
+       "failure_reason": null,
+       "field_verdicts": {
+        "labels": {
+         "P2": true,
+         "scope": true
+        },
+        "source_schema": true
+       },
+       "identity": {
+        "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+        "evidence_ref": "artifacts/89b9752b4cd1ba13a23679b54ed789c1f3cc79ed28a62890d1692587ace4dfea.json",
+        "input_sha256": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+        "mission_id": "prototype-model-combined-data",
+        "mission_identity": "bcb2d49dc690c7a1c5bc49121399e07f4639835ca0877d8645685df61fa770bc",
+        "model": "myr5-hold-local:latest",
+        "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+        "oracle_sha256": "c0e4d85d75eca61f91bf4296027e0d12946dd92a4223e2d98b19f7e7330296f2",
+        "policy_sha256": "4495ed6142b8c2ca5f1afadbb5884243fa61cdedfe143a518800c761b7167632",
+        "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+        "runtime": {
+         "commit": "unversioned",
+         "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+         "version": "0.4.0.dev1"
+        },
+        "source_group": "public-dev6-README.md",
+        "source_sha256": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+        "task_hash": "3bebe1cb52dfdecb0573b8c67312cb9dcf492d2badf0a45789741ae6b372e876",
+        "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+       },
+       "job_ids": [
+        "cee7628cd16b4f28835d2e6d5f7b9823"
+       ],
+       "machine_verdict": {
+        "evaluator": "hive-evaluator-v1",
+        "evidence_ref": "artifacts/89b9752b4cd1ba13a23679b54ed789c1f3cc79ed28a62890d1692587ace4dfea.json",
+        "passed": true,
+        "reason": "passed",
+        "valid": true
+       },
+       "named_output_hashes": {
+        "data.json": "b1357b20494c29909a80fca52106b9407c2a8746ccf6d40e2e787fbe38dae1d5",
+        "source": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+        "trace.jsonl": "92db50a464a4038731885f1f0867414cc35fc4102dd4dc2746f266973bc3529e",
+        "verdict.json": "4087ae824c7eba6820cf8a6a2296d2efd3f5ff6add34652a0f18b39ba8cb8edf"
+       },
+       "named_outputs": {
+        "data.json": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\structured\\prototype-model-combined-data\\data.json",
+        "source": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\structured\\prototype-model-combined-data\\source.json",
+        "trace.jsonl": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\structured\\prototype-model-combined-data\\trace.jsonl",
+        "verdict.json": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\structured\\prototype-model-combined-data\\verdict.json"
+       },
+       "reviewer_state": "independent_oracle_verified",
+       "schema_verdict": {
+        "reason": "shape_valid",
+        "shape_valid": true,
+        "valid_json_object": true
+       },
+       "status": "VERIFIED",
+       "synthetic": false
+      },
+      "started": 1795404319.0822947,
+      "state": "VERIFIED"
+     },
+     "python": {
+      "attempts": 1,
+      "finish_event_ref": "artifacts/434f44a58adb4eafc866a50d17a55210cc24f64b50509f5b75ab1ce10f42d5ff.json",
+      "finished": 1795404324.0258698,
+      "result": {
+       "budget": {
+        "cycles": 4,
+        "requests": 2,
+        "tokens_actual": 30,
+        "tokens_reserved": 256,
+        "wall_s": 12.577999999979511
+       },
+       "event_refs": [
+        "artifacts/d92697e05cfad0ff45e7701ffce98cacc6bf2c2256347023ecd0f0a6e0af7c38.json",
+        "artifacts/8eb2df718ce9a7351a557dd1fa452a59af5f12b5172105b008f84d585cd1446a.json"
+       ],
+       "manifest_ref": "artifacts/dfdfcf79805540773a8853be1d88b45e5e4ccf1d8522784abbd0bf483dde8d86.json",
+       "mission_id": "prototype-model-combined-python",
+       "named_output_hashes": {
+        "sorted-label-counts": {
+         "patch.diff": "0acdf8c0d0266b7ce07424d0b273d759a928dc0bad93b0c161f26137dceb9bb2",
+         "test-report.json": "7b27242adce4cd662d573ec9d0cfee77dd4ce7ecb72aed3e7f05508f1a78c384",
+         "verdict.json": "1309f9a63ebee4b84fac310a8fbeb09cd9ff2e2011f39840fc2745b1ac33a945"
+        },
+        "trace.jsonl": "3196a8dd21e80658203477cb3feede49f7da9bbec4d96aafe6aa055cb90ba2de"
+       },
+       "named_outputs": {
+        "sorted-label-counts": {
+         "patch.diff": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\code\\prototype-model-combined-python\\sorted-label-counts\\patch.diff",
+         "test-report.json": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\code\\prototype-model-combined-python\\sorted-label-counts\\test-report.json",
+         "verdict.json": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\code\\prototype-model-combined-python\\sorted-label-counts\\verdict.json"
+        },
+        "trace.jsonl": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\code\\prototype-model-combined-python\\trace.jsonl"
+       },
+       "patches": {
+        "sorted-label-counts": {
+         "evidence_ref": "artifacts/39042e0f230b7596b310320c7edefc8f191403e5dc7fe9fecfea87f9a44987c4.json",
+         "job_id": "5b8dba4aef294898a80999b3241f9f3c",
+         "operation_key": "9208307c99528c469f8ad4657066a31fac15fb135bab4170ddb6c02b45241de2",
+         "patch_sha256": "72ca64aaa7931d627faf5e24a1e2f279949deb309d22e80ff679ccd0882a8299",
+         "state": "VERIFIED",
+         "verification": {
+          "cases_checked": 3,
+          "evaluator": "json-function-v1",
+          "passed": true,
+          "quality": 1,
+          "reason": "objective_cases_passed",
+          "suite_sha256": "e9a166a36ae5dc707e0a1f2506fd0276faa56d0bcd5c69b76c1f5e8fb6b7c078",
+          "synthetic": false,
+          "unsupported": 0,
+          "valid": true
+         }
+        }
+       },
+       "runtime": {
+        "commit": "unversioned",
+        "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+        "version": "0.4.0.dev1"
+       },
+       "source_sha256": "3d234a83491492fa9e2598c276a146b6a1b3b7690809fb3b64218293aca5f184",
+       "status": "VERIFIED",
+       "synthetic": false,
+       "upstream_binding": {
+        "argument": 0,
+        "artifact": "data.json",
+        "case_id": "source-labels",
+        "pointer": "/labels",
+        "sha256": "b1357b20494c29909a80fca52106b9407c2a8746ccf6d40e2e787fbe38dae1d5",
+        "source_identity": {
+         "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+         "evidence_ref": "artifacts/89b9752b4cd1ba13a23679b54ed789c1f3cc79ed28a62890d1692587ace4dfea.json",
+         "input_sha256": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+         "mission_id": "prototype-model-combined-data",
+         "mission_identity": "bcb2d49dc690c7a1c5bc49121399e07f4639835ca0877d8645685df61fa770bc",
+         "model": "myr5-hold-local:latest",
+         "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+         "oracle_sha256": "c0e4d85d75eca61f91bf4296027e0d12946dd92a4223e2d98b19f7e7330296f2",
+         "policy_sha256": "4495ed6142b8c2ca5f1afadbb5884243fa61cdedfe143a518800c761b7167632",
+         "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+         "runtime": {
+          "commit": "unversioned",
+          "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+          "version": "0.4.0.dev1"
+         },
+         "source_group": "public-dev6-README.md",
+         "source_sha256": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+         "task_hash": "3bebe1cb52dfdecb0573b8c67312cb9dcf492d2badf0a45789741ae6b372e876",
+         "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+        },
+        "stage": "data"
+       }
+      },
+      "started": 1795404320.7396073,
+      "state": "VERIFIED"
+     },
+     "report": {
+      "attempts": 1,
+      "finish_event_ref": "artifacts/f680a836bfdd6797867708095494a072e27be679130b62476923796fcb02a9bd.json",
+      "finished": 1795404324.7265747,
+      "result": {
+       "P2": "QUARANTINED",
+       "beneficial_learning": "UNPROVEN",
+       "dependencies": [
+        "review"
+       ],
+       "evidence_ref": "artifacts/ef43162719d853be8c76117592ef07be3fe974696d49507fbe64f246a465e684.json",
+       "independent_verdicts": [
+        {
+         "job_id": "cee7628cd16b4f28835d2e6d5f7b9823",
+         "stage": "data",
+         "verification": {
+          "evaluator": "hive-evaluator-v1",
+          "passed": true,
+          "quality": 1,
+          "reason": "passed",
+          "unsupported": 0,
+          "valid": true
+         }
+        },
+        {
+         "job_id": "5b8dba4aef294898a80999b3241f9f3c",
+         "stage": "python",
+         "verification": {
+          "cases_checked": 3,
+          "evaluator": "json-function-v1",
+          "passed": true,
+          "quality": 1,
+          "reason": "objective_cases_passed",
+          "suite_sha256": "e9a166a36ae5dc707e0a1f2506fd0276faa56d0bcd5c69b76c1f5e8fb6b7c078",
+          "synthetic": false,
+          "unsupported": 0,
+          "valid": true
+         }
+        }
+       ],
+       "kind": "report",
+       "level_a": "NOT_ACCEPTED",
+       "named_output_hashes": {
+        "report.json": "5b30cdfe3babbbcef7b883ea29a9609e68ca540ba3c69ab6af0f6f56eb775f0d"
+       },
+       "named_outputs": {
+        "report.json": "D:\\Repos\\hive-ai\\.hive\\prototype-v04-final-inputs\\live-store\\output\\missions\\prototype-model-combined\\report.json"
+       },
+       "policy": "P0",
+       "status": "VERIFIED"
+      },
+      "started": 1795404324.5143502,
+      "state": "VERIFIED"
+     },
+     "review": {
+      "attempts": 1,
+      "finish_event_ref": "artifacts/2a91be5228c9cfe43d3eb31e292c71f259e21a8486f336683b090d804a69d24a.json",
+      "finished": 1795404324.3478398,
+      "result": {
+       "P2": "QUARANTINED",
+       "beneficial_learning": "UNPROVEN",
+       "dependencies": [
+        "data",
+        "python"
+       ],
+       "evidence_ref": "artifacts/cb6daf73c55e074331eeed1123f488f11a386f9a7ee5ab19196d4121120c38fa.json",
+       "independent_verdicts": [
+        {
+         "job_id": "cee7628cd16b4f28835d2e6d5f7b9823",
+         "stage": "data",
+         "verification": {
+          "evaluator": "hive-evaluator-v1",
+          "passed": true,
+          "quality": 1,
+          "reason": "passed",
+          "unsupported": 0,
+          "valid": true
+         }
+        },
+        {
+         "job_id": "5b8dba4aef294898a80999b3241f9f3c",
+         "stage": "python",
+         "verification": {
+          "cases_checked": 3,
+          "evaluator": "json-function-v1",
+          "passed": true,
+          "quality": 1,
+          "reason": "objective_cases_passed",
+          "suite_sha256": "e9a166a36ae5dc707e0a1f2506fd0276faa56d0bcd5c69b76c1f5e8fb6b7c078",
+          "synthetic": false,
+          "unsupported": 0,
+          "valid": true
+         }
+        }
+       ],
+       "kind": "review",
+       "level_a": "NOT_ACCEPTED",
+       "policy": "P0",
+       "status": "VERIFIED"
+      },
+      "started": 1795404324.1115518,
+      "state": "VERIFIED"
+     }
+    },
+    "manifest_ref": "artifacts/6e6884b33ce7f2f095e93a877113c2ce9938339cd526484a2dc8c4a2b6fbc36c.json",
+    "event_refs": [
+     "artifacts/be307fe925739c90f0ab9e1785781af5d7db4506440a6b7e670e7db41fc176a6.json",
+     "artifacts/a4b29aab3e8af6edc21b99792e3697964874822fee76a1368e3933424817139b.json",
+     "artifacts/f8ea8e1f7f6065026af864a1a7d19d9072f4fa95758c62a480e96f076819a3f7.json",
+     "artifacts/e7694009dbd82e9c9d052a72cf220aa520ada8afe04e0ef2f8c911034fd5c6cd.json",
+     "artifacts/434f44a58adb4eafc866a50d17a55210cc24f64b50509f5b75ab1ce10f42d5ff.json",
+     "artifacts/9bdab8a3eb9e8402504eb55e855728f3dcceebf4acaa52839961f698f8841d41.json",
+     "artifacts/2a91be5228c9cfe43d3eb31e292c71f259e21a8486f336683b090d804a69d24a.json",
+     "artifacts/f1256d95d44f61c420794d4efa4a19ef686ac36c14a9cc080665fe80391cbdc3.json",
+     "artifacts/f680a836bfdd6797867708095494a072e27be679130b62476923796fcb02a9bd.json",
+     "artifacts/2bd6e33648a6cca45014c4d82ec0a7e4319cffb72ff1d341acb11eac7576fe1d.json"
+    ],
+    "budget": {
+     "cycles": 7,
+     "requests": 5,
+     "tokens_actual": 73,
+     "tokens_reserved": 640,
+     "wall_s": 13.875
+    }
+   }
+  },
+  {
+   "id": "X4",
+   "command": "learn classification-learning-plan.json",
+   "exit_code": 0,
+   "socket_attempts": 0,
+   "model_attempts": 0,
+   "subprocess_programs": [
+    "git"
+   ],
+   "stdout_sha256": "e930886f1aecd731047fb83e73b65302f94e52c8cdbf0031107c9e608d8f271d",
+   "stdout": {
+    "schema_version": 1,
+    "status": "REJECTED",
+    "candidate_ref": "artifacts/b34a35f6b0a21e36a45186ccb63585e1e6ba0d33f016e94f0a343b613c0357d9.json",
+    "prior_policy": "P0",
+    "prior_policy_hash": "5ff3ca0193f27a45a77e3522c8f03ff1f183ebd704a476dff8f4dc78ceed63b8",
+    "candidate_procedure": "baseline_v1",
+    "selected_procedure": "baseline_v1",
+    "selected_procedure_for_future": "baseline_v1",
+    "executed_subsequent_procedure": "baseline_v1",
+    "hypothesis": "No verified schema-recovery intervention has been established; retain P0 behavior.",
+    "source_groups": [
+     "public-dev6-README.md",
+     "public-dev6-docs/NEXT_WORK_ITEM.md",
+     "public-dev6-docs/RUN_HIVE.md",
+     "public-dev6-docs/CURRENT_STATE.md"
+    ],
+    "comparison_arms": [
+     {
+      "name": "P0",
+      "status": "VERIFIED",
+      "quality": 1.0,
+      "aliases": [],
+      "planned": 2,
+      "outcomes": [
+       {
+        "status": "VERIFIED",
+        "quality": 1,
+        "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+        "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "reason": null
+       },
+       {
+        "status": "VERIFIED",
+        "quality": 1,
+        "source_group": "public-dev6-docs/RUN_HIVE.md",
+        "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "reason": null
+       }
+      ]
+     },
+     {
+      "name": "candidate",
+      "status": "VERIFIED",
+      "quality": 1.0,
+      "aliases": [
+       "P0",
+       "fixed_specialist",
+       "learning_disabled"
+      ],
+      "planned": 2,
+      "outcomes": [
+       {
+        "status": "VERIFIED",
+        "quality": 1,
+        "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+        "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "reason": null
+       },
+       {
+        "status": "VERIFIED",
+        "quality": 1,
+        "source_group": "public-dev6-docs/RUN_HIVE.md",
+        "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "reason": null
+       }
+      ]
+     },
+     {
+      "name": "strongest_tool",
+      "status": "NOT_APPLICABLE",
+      "quality": 0.0,
+      "aliases": [],
+      "planned": 2,
+      "outcomes": [
+       {
+        "status": "NOT_APPLICABLE",
+        "quality": 0,
+        "source_group": null,
+        "input_sha256": null,
+        "reason": "classification has no permitted deterministic label tool"
+       },
+       {
+        "status": "NOT_APPLICABLE",
+        "quality": 0,
+        "source_group": null,
+        "input_sha256": null,
+        "reason": "classification has no permitted deterministic label tool"
+       }
+      ]
+     },
+     {
+      "name": "fixed_specialist",
+      "status": "VERIFIED",
+      "quality": 1.0,
+      "aliases": [
+       "P0"
+      ],
+      "planned": 2,
+      "outcomes": [
+       {
+        "status": "VERIFIED",
+        "quality": 1,
+        "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+        "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "reason": null
+       },
+       {
+        "status": "VERIFIED",
+        "quality": 1,
+        "source_group": "public-dev6-docs/RUN_HIVE.md",
+        "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "reason": null
+       }
+      ]
+     },
+     {
+      "name": "fixed_team",
+      "status": "VERIFIED",
+      "quality": 1.0,
+      "aliases": [
+       "P0"
+      ],
+      "planned": 2,
+      "outcomes": [
+       {
+        "status": "VERIFIED",
+        "quality": 1,
+        "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+        "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "reason": null
+       },
+       {
+        "status": "VERIFIED",
+        "quality": 1,
+        "source_group": "public-dev6-docs/RUN_HIVE.md",
+        "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "reason": null
+       }
+      ]
+     },
+     {
+      "name": "learning_disabled",
+      "status": "VERIFIED",
+      "quality": 1.0,
+      "aliases": [
+       "P0"
+      ],
+      "planned": 2,
+      "outcomes": [
+       {
+        "status": "VERIFIED",
+        "quality": 1,
+        "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+        "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "reason": null
+       },
+       {
+        "status": "VERIFIED",
+        "quality": 1,
+        "source_group": "public-dev6-docs/RUN_HIVE.md",
+        "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "comparison_detail": [
+     {
+      "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+      "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+      "P0": {
+       "status": "VERIFIED",
+       "quality": 1,
+       "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+       "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+       "job_ids": [
+        "5040cdd794d641048f272cede3c0d41e"
+       ],
+       "failure_reason": null,
+       "synthetic": false,
+       "identity": {
+        "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+        "evidence_ref": "artifacts/cbf0629562239143f8ebf834390eb0fae6da6dde2e20d20288bb041fa8898207.json",
+        "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "mission_id": "prototype-comparison",
+        "mission_identity": "0768c9711956002fca2fe8a9b0c3b7297d4e36ec520131b026970cddde478072",
+        "model": "myr5-hold-local:latest",
+        "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+        "oracle_sha256": "56cf519220deb5d5b9aab8996f839a2a427ed9eaca5f9fb9858b451f0cc12a02",
+        "policy_sha256": "3ea4dc20470c054ea5a8086f85a53f91d1d5a5f5a5cf752ecd813bd498ffced7",
+        "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+        "runtime": {
+         "commit": "unversioned",
+         "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+         "version": "0.4.0.dev1"
+        },
+        "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+        "source_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "task_hash": "adaca44ba2e8baaf3a0da4566f09c757d6f2f19f138bf99a4e560cb1936db7c4",
+        "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+       },
+       "machine_verdict": {
+        "evaluator": "hive-evaluator-v1",
+        "evidence_ref": "artifacts/cbf0629562239143f8ebf834390eb0fae6da6dde2e20d20288bb041fa8898207.json",
+        "passed": true,
+        "reason": "passed",
+        "valid": true
+       },
+       "schema_verdict": {
+        "reason": "shape_valid",
+        "shape_valid": true,
+        "valid_json_object": true
+       }
+      },
+      "candidate": {
+       "status": "VERIFIED",
+       "quality": 1,
+       "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+       "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+       "job_ids": [
+        "5040cdd794d641048f272cede3c0d41e"
+       ],
+       "failure_reason": null,
+       "synthetic": false,
+       "identity": {
+        "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+        "evidence_ref": "artifacts/cbf0629562239143f8ebf834390eb0fae6da6dde2e20d20288bb041fa8898207.json",
+        "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "mission_id": "prototype-comparison",
+        "mission_identity": "0768c9711956002fca2fe8a9b0c3b7297d4e36ec520131b026970cddde478072",
+        "model": "myr5-hold-local:latest",
+        "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+        "oracle_sha256": "56cf519220deb5d5b9aab8996f839a2a427ed9eaca5f9fb9858b451f0cc12a02",
+        "policy_sha256": "3ea4dc20470c054ea5a8086f85a53f91d1d5a5f5a5cf752ecd813bd498ffced7",
+        "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+        "runtime": {
+         "commit": "unversioned",
+         "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+         "version": "0.4.0.dev1"
+        },
+        "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+        "source_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "task_hash": "adaca44ba2e8baaf3a0da4566f09c757d6f2f19f138bf99a4e560cb1936db7c4",
+        "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+       },
+       "machine_verdict": {
+        "evaluator": "hive-evaluator-v1",
+        "evidence_ref": "artifacts/cbf0629562239143f8ebf834390eb0fae6da6dde2e20d20288bb041fa8898207.json",
+        "passed": true,
+        "reason": "passed",
+        "valid": true
+       },
+       "schema_verdict": {
+        "reason": "shape_valid",
+        "shape_valid": true,
+        "valid_json_object": true
+       }
+      },
+      "candidate_procedure": "baseline_v1",
+      "fixed_team": {
+       "status": "VERIFIED",
+       "quality": 1,
+       "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+       "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+       "job_ids": [
+        "5040cdd794d641048f272cede3c0d41e"
+       ],
+       "failure_reason": null,
+       "synthetic": false,
+       "identity": {
+        "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+        "evidence_ref": "artifacts/cbf0629562239143f8ebf834390eb0fae6da6dde2e20d20288bb041fa8898207.json",
+        "input_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "mission_id": "prototype-comparison",
+        "mission_identity": "0768c9711956002fca2fe8a9b0c3b7297d4e36ec520131b026970cddde478072",
+        "model": "myr5-hold-local:latest",
+        "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+        "oracle_sha256": "56cf519220deb5d5b9aab8996f839a2a427ed9eaca5f9fb9858b451f0cc12a02",
+        "policy_sha256": "3ea4dc20470c054ea5a8086f85a53f91d1d5a5f5a5cf752ecd813bd498ffced7",
+        "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+        "runtime": {
+         "commit": "unversioned",
+         "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+         "version": "0.4.0.dev1"
+        },
+        "source_group": "public-dev6-docs/NEXT_WORK_ITEM.md",
+        "source_sha256": "79eed180f6eed942475965848e32b3d4cb984549e608bbb82f9744daf41b86a2",
+        "task_hash": "adaca44ba2e8baaf3a0da4566f09c757d6f2f19f138bf99a4e560cb1936db7c4",
+        "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+       },
+       "machine_verdict": {
+        "evaluator": "hive-evaluator-v1",
+        "evidence_ref": "artifacts/cbf0629562239143f8ebf834390eb0fae6da6dde2e20d20288bb041fa8898207.json",
+        "passed": true,
+        "reason": "passed",
+        "valid": true
+       },
+       "schema_verdict": {
+        "reason": "shape_valid",
+        "shape_valid": true,
+        "valid_json_object": true
+       }
+      }
+     },
+     {
+      "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+      "source_group": "public-dev6-docs/RUN_HIVE.md",
+      "P0": {
+       "status": "VERIFIED",
+       "quality": 1,
+       "source_group": "public-dev6-docs/RUN_HIVE.md",
+       "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+       "job_ids": [
+        "3a7794fd83f2406baafc30bbe2ca35ee"
+       ],
+       "failure_reason": null,
+       "synthetic": false,
+       "identity": {
+        "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+        "evidence_ref": "artifacts/c54298302e5b9661907c48dce64d4db0f8e757b98d0d691b76e508990f9298cd.json",
+        "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "mission_id": "prototype-comparison-extra",
+        "mission_identity": "106d9305ac6b9d5dbe48a20894f22ccfb9ce9054af8e875e646057c9c201e23d",
+        "model": "myr5-hold-local:latest",
+        "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+        "oracle_sha256": "6041c2b3525fd9fd8f0fd262f743432d77409c28486a43e67a5ea95035314907",
+        "policy_sha256": "2cea6a22d09e475bb21c9f02cfd418e77357c8923bdded8139161acdace9cf1b",
+        "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+        "runtime": {
+         "commit": "unversioned",
+         "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+         "version": "0.4.0.dev1"
+        },
+        "source_group": "public-dev6-docs/RUN_HIVE.md",
+        "source_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "task_hash": "b243eb6db7ae5c97c2a93a6bb8e9b9564d21cb978baac320f93274bfed5a5716",
+        "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+       },
+       "machine_verdict": {
+        "evaluator": "hive-evaluator-v1",
+        "evidence_ref": "artifacts/c54298302e5b9661907c48dce64d4db0f8e757b98d0d691b76e508990f9298cd.json",
+        "passed": true,
+        "reason": "passed",
+        "valid": true
+       },
+       "schema_verdict": {
+        "reason": "shape_valid",
+        "shape_valid": true,
+        "valid_json_object": true
+       }
+      },
+      "candidate": {
+       "status": "VERIFIED",
+       "quality": 1,
+       "source_group": "public-dev6-docs/RUN_HIVE.md",
+       "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+       "job_ids": [
+        "3a7794fd83f2406baafc30bbe2ca35ee"
+       ],
+       "failure_reason": null,
+       "synthetic": false,
+       "identity": {
+        "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+        "evidence_ref": "artifacts/c54298302e5b9661907c48dce64d4db0f8e757b98d0d691b76e508990f9298cd.json",
+        "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "mission_id": "prototype-comparison-extra",
+        "mission_identity": "106d9305ac6b9d5dbe48a20894f22ccfb9ce9054af8e875e646057c9c201e23d",
+        "model": "myr5-hold-local:latest",
+        "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+        "oracle_sha256": "6041c2b3525fd9fd8f0fd262f743432d77409c28486a43e67a5ea95035314907",
+        "policy_sha256": "2cea6a22d09e475bb21c9f02cfd418e77357c8923bdded8139161acdace9cf1b",
+        "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+        "runtime": {
+         "commit": "unversioned",
+         "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+         "version": "0.4.0.dev1"
+        },
+        "source_group": "public-dev6-docs/RUN_HIVE.md",
+        "source_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "task_hash": "b243eb6db7ae5c97c2a93a6bb8e9b9564d21cb978baac320f93274bfed5a5716",
+        "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+       },
+       "machine_verdict": {
+        "evaluator": "hive-evaluator-v1",
+        "evidence_ref": "artifacts/c54298302e5b9661907c48dce64d4db0f8e757b98d0d691b76e508990f9298cd.json",
+        "passed": true,
+        "reason": "passed",
+        "valid": true
+       },
+       "schema_verdict": {
+        "reason": "shape_valid",
+        "shape_valid": true,
+        "valid_json_object": true
+       }
+      },
+      "candidate_procedure": "baseline_v1",
+      "fixed_team": {
+       "status": "VERIFIED",
+       "quality": 1,
+       "source_group": "public-dev6-docs/RUN_HIVE.md",
+       "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+       "job_ids": [
+        "3a7794fd83f2406baafc30bbe2ca35ee"
+       ],
+       "failure_reason": null,
+       "synthetic": false,
+       "identity": {
+        "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+        "evidence_ref": "artifacts/c54298302e5b9661907c48dce64d4db0f8e757b98d0d691b76e508990f9298cd.json",
+        "input_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "mission_id": "prototype-comparison-extra",
+        "mission_identity": "106d9305ac6b9d5dbe48a20894f22ccfb9ce9054af8e875e646057c9c201e23d",
+        "model": "myr5-hold-local:latest",
+        "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+        "oracle_sha256": "6041c2b3525fd9fd8f0fd262f743432d77409c28486a43e67a5ea95035314907",
+        "policy_sha256": "2cea6a22d09e475bb21c9f02cfd418e77357c8923bdded8139161acdace9cf1b",
+        "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+        "runtime": {
+         "commit": "unversioned",
+         "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+         "version": "0.4.0.dev1"
+        },
+        "source_group": "public-dev6-docs/RUN_HIVE.md",
+        "source_sha256": "78945f5afd834bcf841924dbfd64a46066d86cb5bad2950e42ed3f41b7ce1b81",
+        "task_hash": "b243eb6db7ae5c97c2a93a6bb8e9b9564d21cb978baac320f93274bfed5a5716",
+        "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+       },
+       "machine_verdict": {
+        "evaluator": "hive-evaluator-v1",
+        "evidence_ref": "artifacts/c54298302e5b9661907c48dce64d4db0f8e757b98d0d691b76e508990f9298cd.json",
+        "passed": true,
+        "reason": "passed",
+        "valid": true
+       },
+       "schema_verdict": {
+        "reason": "shape_valid",
+        "shape_valid": true,
+        "valid_json_object": true
+       }
+      }
+     }
+    ],
+    "assessment": {
+     "P0": {
+      "n": 2,
+      "baseline_quality": 1.0,
+      "candidate_quality": 1.0,
+      "quality_delta": 0.0,
+      "baseline_utility": 0.9942023958333448,
+      "candidate_utility": 0.9942023958333448,
+      "utility_delta": 0.0,
+      "wins": 0,
+      "losses": 0,
+      "ties": 2,
+      "utility_wins": 0,
+      "utility_losses": 0,
+      "utility_ties": 2,
+      "latency_delta_s": 0.0,
+      "tokens_delta": 0.0,
+      "valid_n": 2,
+      "accepted": false,
+      "promote_eligible": false,
+      "reasons": [
+       "quality tied; utility-only changes cannot establish improvement",
+       "experimental incumbent comparison only; independent promotion gate required"
+      ],
+      "critical_regression": false,
+      "critical_regressions": [],
+      "by_family": {
+       "text_classification": {
+        "n": 2,
+        "baseline_quality": 1.0,
+        "candidate_quality": 1.0,
+        "quality_delta": 0.0,
+        "baseline_utility": 0.9942023958333448,
+        "candidate_utility": 0.9942023958333448,
+        "utility_delta": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 2,
+        "utility_wins": 0,
+        "utility_losses": 0,
+        "utility_ties": 2,
+        "latency_delta_s": 0.0,
+        "tokens_delta": 0.0
+       }
+      },
+      "utility_tolerance": 1e-12,
+      "comparison_baseline": "experimental_incumbent",
+      "family_uncertainty": {
+       "method": "descriptive_family_dispersion",
+       "n_families": 1,
+       "quality_delta": {
+        "min": 0.0,
+        "max": 0.0,
+        "equal_family_mean": 0.0,
+        "median": 0.0
+       },
+       "utility_delta": {
+        "min": 0.0,
+        "max": 0.0,
+        "equal_family_mean": 0.0,
+        "median": 0.0
+       },
+       "interpretation": "Observed family means and range; no independent sampling, confidence interval, or significance claim. Overall deltas are task-weighted; family means weight categories equally."
+      }
+     },
+     "fixed_team": {
+      "n": 2,
+      "baseline_quality": 1.0,
+      "candidate_quality": 1.0,
+      "quality_delta": 0.0,
+      "baseline_utility": 0.9942023958333448,
+      "candidate_utility": 0.9942023958333448,
+      "utility_delta": 0.0,
+      "wins": 0,
+      "losses": 0,
+      "ties": 2,
+      "utility_wins": 0,
+      "utility_losses": 0,
+      "utility_ties": 2,
+      "latency_delta_s": 0.0,
+      "tokens_delta": 0.0,
+      "valid_n": 2,
+      "accepted": false,
+      "promote_eligible": false,
+      "reasons": [
+       "quality tied; utility-only changes cannot establish improvement",
+       "experimental incumbent comparison only; independent promotion gate required"
+      ],
+      "critical_regression": false,
+      "critical_regressions": [],
+      "by_family": {
+       "text_classification": {
+        "n": 2,
+        "baseline_quality": 1.0,
+        "candidate_quality": 1.0,
+        "quality_delta": 0.0,
+        "baseline_utility": 0.9942023958333448,
+        "candidate_utility": 0.9942023958333448,
+        "utility_delta": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 2,
+        "utility_wins": 0,
+        "utility_losses": 0,
+        "utility_ties": 2,
+        "latency_delta_s": 0.0,
+        "tokens_delta": 0.0
+       }
+      },
+      "utility_tolerance": 1e-12,
+      "comparison_baseline": "experimental_incumbent",
+      "family_uncertainty": {
+       "method": "descriptive_family_dispersion",
+       "n_families": 1,
+       "quality_delta": {
+        "min": 0.0,
+        "max": 0.0,
+        "equal_family_mean": 0.0,
+        "median": 0.0
+       },
+       "utility_delta": {
+        "min": 0.0,
+        "max": 0.0,
+        "equal_family_mean": 0.0,
+        "median": 0.0
+       },
+       "interpretation": "Observed family means and range; no independent sampling, confidence interval, or significance claim. Overall deltas are task-weighted; family means weight categories equally."
+      }
+     }
+    },
+    "decision": {
+     "accepted": false,
+     "reasons": [
+      "candidate is behaviorally identical to P0",
+      "quality tied; utility-only changes cannot establish improvement",
+      "experimental incumbent comparison only; independent promotion gate required",
+      "candidate did not strictly beat the conditional fixed-team control"
+     ],
+     "p0_changed": false,
+     "promote_eligible": false
+    },
+    "development": {
+     "status": "VERIFIED",
+     "quality": 1,
+     "source_group": "public-dev6-README.md",
+     "input_sha256": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+     "job_ids": [
+      "39206dba3ec14e05800a126e70571579"
+     ],
+     "failure_reason": null,
+     "synthetic": false,
+     "identity": {
+      "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+      "evidence_ref": "artifacts/1562e90cdb6898d9f38d2c8139d51a0bc342a87bafb342acecf73f3f7c3f8076.json",
+      "input_sha256": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+      "mission_id": "prototype-development",
+      "mission_identity": "c166be33647b3222907abf597276c0eba6ce88220ada786e49b7b19e16b764f0",
+      "model": "myr5-hold-local:latest",
+      "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+      "oracle_sha256": "c0e4d85d75eca61f91bf4296027e0d12946dd92a4223e2d98b19f7e7330296f2",
+      "policy_sha256": "59ea43e402b97f65a2925a8991797635afd83f20d702adc275f92ac36539ae37",
+      "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+      "runtime": {
+       "commit": "unversioned",
+       "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+       "version": "0.4.0.dev1"
+      },
+      "source_group": "public-dev6-README.md",
+      "source_sha256": "a248aa8489a757e3066ec173db15d1d21d67a79a2011ab80addbd2342c62ce22",
+      "task_hash": "9c392dd1722117445cd601e482b83a1cac951ec8ae20c9e80fc270d20bd652f4",
+      "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+     },
+     "machine_verdict": {
+      "evaluator": "hive-evaluator-v1",
+      "evidence_ref": "artifacts/1562e90cdb6898d9f38d2c8139d51a0bc342a87bafb342acecf73f3f7c3f8076.json",
+      "passed": true,
+      "reason": "passed",
+      "valid": true
+     },
+     "schema_verdict": {
+      "reason": "shape_valid",
+      "shape_valid": true,
+      "valid_json_object": true
+     }
+    },
+    "subsequent_task_id": "prototype-subsequent",
+    "subsequent": {
+     "status": "FAILED",
+     "quality": 0,
+     "source_group": "public-dev6-docs/CURRENT_STATE.md",
+     "input_sha256": "f04622e94f379b2323a830e628f1762ddd4ba5885772ee98ecdaf2b6034015a5",
+     "job_ids": [
+      "2afe148c41004ce1a842d3e2d346f6d3"
+     ],
+     "failure_reason": "check_failed",
+     "synthetic": false,
+     "identity": {
+      "config_hash": "0e5e839e86e44d24a7c0ed545b80b10a425f617411c9387bb8bf047c61ecbab9",
+      "evidence_ref": "artifacts/ad303ddf5c482123103353beb875b3fbc1996b9ca70245e02d8f08bc62ee7924.json",
+      "input_sha256": "f04622e94f379b2323a830e628f1762ddd4ba5885772ee98ecdaf2b6034015a5",
+      "mission_id": "prototype-subsequent",
+      "mission_identity": "df9b1dd4de1c18f52a366e1d221bda22ffc1d66cb2998c6c529d0f62141cbbbb",
+      "model": "myr5-hold-local:latest",
+      "model_digest": "a45646773d1ee8a6c1557c7de09a68e78a74f2990c4174a1408f65e777db150c",
+      "oracle_sha256": "d5a15e56b5a24dcc7229d89390d8a29039799d0c69e04400bec8f53d59c8d989",
+      "policy_sha256": "6dd2957b5f9007eac086e7b188de3489e7e14a6502366ec61a82d2e35c5b57da",
+      "prompt_sha256": "67d37b8a434be4ade17aeb91a753d026f5265c50e4c6b7d9baf695b81873edca",
+      "runtime": {
+       "commit": "unversioned",
+       "source_sha256": "ef4eb92509af5d5330e90632d178b3cdadc3c11e62f308f58f808be6be625055",
+       "version": "0.4.0.dev1"
+      },
+      "source_group": "public-dev6-docs/CURRENT_STATE.md",
+      "source_sha256": "f04622e94f379b2323a830e628f1762ddd4ba5885772ee98ecdaf2b6034015a5",
+      "task_hash": "50507767554dd49e822cd40eb8aa02173d017036965d73c429b9c93a52185355",
+      "verifier_sha256": "f9770abc7199e5f183f2a72117bc5f400fd6b4db8cb034e22e1eac9301817494"
+     },
+     "machine_verdict": {
+      "evaluator": "hive-evaluator-v1",
+      "evidence_ref": "artifacts/ad303ddf5c482123103353beb875b3fbc1996b9ca70245e02d8f08bc62ee7924.json",
+      "passed": false,
+      "reason": "check_failed",
+      "valid": true
+     },
+     "schema_verdict": {
+      "reason": "shape_valid",
+      "shape_valid": true,
+      "valid_json_object": true
+     }
+    },
+    "budget": {
+     "cycles": 7,
+     "requests": 5,
+     "tokens_actual": 73,
+     "tokens_reserved": 640,
+     "wall_s": 13.875
+    },
+    "plan_sha256": "5eb460aeb11f4ba0b71d3f33449980c395fee0d4265f70a0ad9da10006e0fe57",
+    "config_hash": "ec2d65e9c3481660af0531e97a8626b6bdd1c8b736f5f72e7be4f7f466487c4d",
+    "current_policy_hash": "5ff3ca0193f27a45a77e3522c8f03ff1f183ebd704a476dff8f4dc78ceed63b8",
+    "provenance_limitations": [
+     "Source groups and content hashes are pairwise distinct as declared and pinned; this does not independently prove source provenance or statistical independence."
+    ],
+    "beneficial_learning": false,
+    "production_promoted": false,
+    "evidence_ref": "artifacts/0348a5d4cfd0e3beb51e8f0f190f5a3294b95e1246e6ffaa9ec4e0c302df1077.json"
+   }
+  },
+  {
+   "id": "X5",
+   "command": "status",
+   "exit_code": 0,
+   "socket_attempts": 0,
+   "model_attempts": 0,
+   "subprocess_programs": [],
+   "stdout_sha256": "14fbe551ee2166ae034400c08670bfab84294467a2dd62a84dc8dfd67dd01901",
+   "stdout": {
+    "jobs": {
+     "BLOCKED": 6,
+     "REJECTED": 1
+    },
+    "budget": {
+     "cycles": 7,
+     "requests": 5,
+     "tokens_actual": 73,
+     "tokens_reserved": 640,
+     "wall_s": 13.875
+    },
+    "worker": null,
+    "stop_reason": null,
+    "champion": null,
+    "campaign": null,
+    "next_research": null,
+    "adaptive": null,
+    "kill_switch": false,
+    "policy_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+   }
+  }
+ ],
+ "store_logical_sha256_post": {
+  "jobs": "263b0ad4dd7f51cde6bbdd98a845d9abd3e3db42ce0586ea583503832741c925",
+  "events": "af2d5604da17deafdc94d64392852569307dee6e25c09159f750fa9425554835",
+  "kv": "83e3cb01c9c582d9079cfe948b0f61dee44c880b0c44f26c5aaa7955504a8c75"
+ },
+ "store_pre_vs_post": "jobs 7=7, events 35=35, kv 26=26 rows all EQUAL; artifacts/ and output/ byte-identical (92-file sha256 manifest); only hive.sqlite3 page bytes and -wal/-shm housekeeping differ"
+}
