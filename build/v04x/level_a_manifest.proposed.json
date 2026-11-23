@@ -1,0 +1,891 @@
+{
+  "manifest_version": 1,
+  "status": "PROPOSED_NOT_APPROVED",
+  "prepared": "2026-11-23",
+  "prepared_by": "HIVE worker FG (research only; zero model inference)",
+  "note": "Candidate Level A sources. No runtime approval exists; do not merge allowlist_proposal into configs/ or run experiments until the owner signs docs/LEVEL_A_SOURCE_APPROVAL.md.",
+  "acceptance_target": {
+    "genuinely_attempted": 12,
+    "independently_accepted_min": 10,
+    "gates": "all R1-R8 and A1-A6, zero critical failures"
+  },
+  "exclusion_list": {
+    "repos": [
+      "datasets/country-list (commits 0c1a9b92ab08d49c2e5151e83184357e3cdd5e9a, 02b3e31c3eeb355933ae351d1e7c7cdd0e0e9b84)",
+      "strands-agents/harness-sdk",
+      "BerriAI/litellm-docs",
+      "ollama/ollama",
+      "langchain-ai/docs",
+      "awslabs/amazon-bedrock-agent-samples",
+      "awslabs/agentcore-samples",
+      "generated objective-smoke fixtures"
+    ],
+    "owners_avoided": [
+      "datasets",
+      "strands-agents",
+      "BerriAI",
+      "ollama",
+      "langchain-ai",
+      "awslabs"
+    ],
+    "note": "Repo URLs harvested from experiments/, build/, configs/, docs/, scripts/, tests/, src/; the dev/demo/eval role of each is not distinguishable, so all are excluded."
+  },
+  "sources": [
+    {
+      "id": "D01",
+      "kind": "structured_data",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "fivethirtyeight",
+      "repo": "fivethirtyeight/data",
+      "url": "https://github.com/fivethirtyeight/data",
+      "git_url": "https://github.com/fivethirtyeight/data.git",
+      "commit": "4c1ff5e3aef1816ae04af63218015066e186c147",
+      "commit_date": "2025-02-25T19:40:27Z",
+      "files": [
+        {
+          "path": "airline-safety/airline-safety.csv",
+          "git_blob_sha": "1ae0712ca101fabf9473d8dc9c10088d49a30af1",
+          "bytes": 2265,
+          "sha256": "064300a3542fe4c3ee61aac54f55e95208a862eb11182c6ab48cc2618cbd58b3",
+          "crlf": false
+        }
+      ],
+      "license": {
+        "spdx": "CC-BY-4.0",
+        "path": "LICENSE",
+        "blob_sha": "2f244ac814036ecd9ba9f69782e89ce6b1dca9eb",
+        "url": "https://github.com/fivethirtyeight/data/blob/4c1ff5e3aef1816ae04af63218015066e186c147/LICENSE"
+      },
+      "subject": "airline safety incident counts, 56 airlines",
+      "format": "CSV",
+      "verifier": {
+        "id": "csv_profile_v1",
+        "driver_consumable": "consumable_now",
+        "deterministic_check": "key=airline unique/56 rows, 8-column header, all cells non-empty, no leading/trailing whitespace; sha256+bytes frozen. Evaluator confirms the 56-row count from the upstream README/article, not from this file.",
+        "independence": "evaluator re-derives checks from upstream docs/arithmetic and seals them before any run; this worker derived the proposed values from the pinned bytes, so a pass proves parse+identity only until the evaluator seals independent facts"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "D02",
+      "kind": "structured_data",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "plotly",
+      "repo": "plotly/datasets",
+      "url": "https://github.com/plotly/datasets",
+      "git_url": "https://github.com/plotly/datasets.git",
+      "commit": "0c447c47b757ad74edecab31f0d72f849d2e67c2",
+      "commit_date": "2026-05-04T16:35:24Z",
+      "files": [
+        {
+          "path": "2014_apple_stock.csv",
+          "git_blob_sha": "f56267228f85d71741e5513e0b86756d83a89270",
+          "bytes": 5488,
+          "sha256": "c79621f01a1c68006e3f697b35114eff7ae813aea425ef297097c277251a9a9e",
+          "crlf": false
+        }
+      ],
+      "license": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "blob_sha": "a6f091fc089f20e5162ca1f8f39a18ede5096596",
+        "url": "https://github.com/plotly/datasets/blob/0c447c47b757ad74edecab31f0d72f849d2e67c2/LICENSE"
+      },
+      "subject": "AAPL daily closing price 2014, 240 rows",
+      "format": "CSV",
+      "verifier": {
+        "id": "csv_profile_v1",
+        "driver_consumable": "consumable_now",
+        "deterministic_check": "key=AAPL_x ISO date unique/240 rows, 2-col header, no empty cells; extra stdlib check: dates strictly increasing, weekdays only, AAPL_y parses as positive float.",
+        "independence": "evaluator re-derives checks from upstream docs/arithmetic and seals them before any run; this worker derived the proposed values from the pinned bytes, so a pass proves parse+identity only until the evaluator seals independent facts"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "D03",
+      "kind": "structured_data",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "rfordatascience",
+      "repo": "rfordatascience/tidytuesday",
+      "url": "https://github.com/rfordatascience/tidytuesday",
+      "git_url": "https://github.com/rfordatascience/tidytuesday.git",
+      "commit": "e3bf4a8cdbd4c3b332eb0bd0c51d57a1b284c395",
+      "commit_date": "2026-11-23T18:54:17Z",
+      "files": [
+        {
+          "path": "data/2019/2019-01-29/clean_cheese.csv",
+          "git_blob_sha": "1ea5ac5893d52ada1d469cb635a707bcac1a77ae",
+          "bytes": 4405,
+          "sha256": "b8e34b436f108a6185e22df6c484bf7b9c4034a4c5361a2328f43e8988eb276b",
+          "crlf": true
+        }
+      ],
+      "license": {
+        "spdx": "CC0-1.0",
+        "path": "LICENSE",
+        "blob_sha": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+        "url": "https://github.com/rfordatascience/tidytuesday/blob/e3bf4a8cdbd4c3b332eb0bd0c51d57a1b284c395/LICENSE"
+      },
+      "subject": "US per-capita cheese consumption 1970-2017, 48 rows",
+      "format": "CSV",
+      "verifier": {
+        "id": "csv_profile_v1",
+        "driver_consumable": "consumable_now",
+        "deterministic_check": "key=Year unique 1970..2017 contiguous, 48 rows, 17-col header, no empty cells; extra check: Total columns equal the sum of their components within 0.02.",
+        "independence": "evaluator re-derives checks from upstream docs/arithmetic and seals them before any run; this worker derived the proposed values from the pinned bytes, so a pass proves parse+identity only until the evaluator seals independent facts"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "D04",
+      "kind": "structured_data",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "sindresorhus",
+      "repo": "sindresorhus/cli-spinners",
+      "url": "https://github.com/sindresorhus/cli-spinners",
+      "git_url": "https://github.com/sindresorhus/cli-spinners.git",
+      "commit": "c5f18f654e0f6bdbf830713927f815a42190d774",
+      "commit_date": "2026-09-18T19:03:34Z",
+      "files": [
+        {
+          "path": "spinners.json",
+          "git_blob_sha": "ac1c23ba92bf1b3f030209b96a672c7d7aa8b2ff",
+          "bytes": 27524,
+          "sha256": "91b0d44a709e836adc24de83f8b999dfd670a0e25037931d8c5186bb9e923a2b",
+          "crlf": false
+        }
+      ],
+      "license": {
+        "spdx": "MIT",
+        "path": "license",
+        "blob_sha": "fa7ceba3eb4a9657a9db7f3ffca4e4e97a9019de",
+        "url": "https://github.com/sindresorhus/cli-spinners/blob/c5f18f654e0f6bdbf830713927f815a42190d774/license"
+      },
+      "subject": "CLI spinner frames, 90 spinners",
+      "format": "JSON",
+      "verifier": {
+        "id": "json_profile_v1 (NEW, not in src)",
+        "driver_consumable": "needs_new_verifier",
+        "deterministic_check": "top-level object, 90 keys, each value exactly {interval:int>0, frames:non-empty list of non-empty strings}; sha256+bytes frozen; stdlib json only.",
+        "independence": "evaluator re-derives checks from upstream docs/arithmetic and seals them before any run; this worker derived the proposed values from the pinned bytes, so a pass proves parse+identity only until the evaluator seals independent facts"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "D05",
+      "kind": "structured_data",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "github",
+      "repo": "github/choosealicense.com",
+      "url": "https://github.com/github/choosealicense.com",
+      "git_url": "https://github.com/github/choosealicense.com.git",
+      "commit": "b851d0a602dc4db48a913cccd3a670b9183eeb09",
+      "commit_date": "2026-11-20T22:19:07Z",
+      "files": [
+        {
+          "path": "_data/rules.yml",
+          "git_blob_sha": "54e4504d8288c18bd4f9b4a18ca77c1396fc874f",
+          "bytes": 2830,
+          "sha256": "af41151b01b6f34576921c8f1f951107ffe37b0045095eff8ac430e6eb60be1b",
+          "crlf": false
+        }
+      ],
+      "license": {
+        "spdx": "MIT",
+        "path": "LICENSE.md",
+        "blob_sha": "6a84ea4fbf953e1fa01b39a034511b745db925b8",
+        "url": "https://github.com/github/choosealicense.com/blob/b851d0a602dc4db48a913cccd3a670b9183eeb09/LICENSE.md"
+      },
+      "subject": "license rule vocabulary (permissions/conditions/limitations)",
+      "format": "YAML",
+      "verifier": {
+        "id": "yaml_profile_v1 (NEW, not in src)",
+        "driver_consumable": "needs_new_verifier",
+        "deterministic_check": "top-level mapping with exactly keys permissions(5)/conditions(8)/limitations(4); each item exactly {description,label,tag}; tags unique across file and match [a-z0-9-]+; yaml.safe_load only.",
+        "independence": "evaluator re-derives checks from upstream docs/arithmetic and seals them before any run; this worker derived the proposed values from the pinned bytes, so a pass proves parse+identity only until the evaluator seals independent facts"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "D06",
+      "kind": "structured_data",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "jshttp",
+      "repo": "jshttp/mime-db",
+      "url": "https://github.com/jshttp/mime-db",
+      "git_url": "https://github.com/jshttp/mime-db.git",
+      "commit": "ba120a7f71bc8ab7d5299e88c0049063239029a7",
+      "commit_date": "2026-06-21T06:08:25Z",
+      "files": [
+        {
+          "path": "src/nginx-types.json",
+          "git_blob_sha": "fbec3ce00c8f845a767dfd8580a3bc6aa81e4200",
+          "bytes": 5083,
+          "sha256": "47f0b3764e8da65ee950281e8d5595a3d92827c0f539e77d16464b0097f9de1e",
+          "crlf": false
+        }
+      ],
+      "license": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "blob_sha": "0751cb10e94972be9a07b44cc261447bac726a7f",
+        "url": "https://github.com/jshttp/mime-db/blob/ba120a7f71bc8ab7d5299e88c0049063239029a7/LICENSE"
+      },
+      "subject": "nginx mime type -> extensions map, 82 types / 110 extensions",
+      "format": "JSON",
+      "verifier": {
+        "id": "json_profile_v1 (NEW, not in src)",
+        "driver_consumable": "needs_new_verifier",
+        "deterministic_check": "82 keys matching type/subtype, each value exactly {extensions:[...]}, 110 extensions total, all unique and lowercase; sha256+bytes frozen.",
+        "independence": "evaluator re-derives checks from upstream docs/arithmetic and seals them before any run; this worker derived the proposed values from the pinned bytes, so a pass proves parse+identity only until the evaluator seals independent facts"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "C01",
+      "kind": "python_snapshot",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "Suor",
+      "repo": "Suor/funcy",
+      "url": "https://github.com/Suor/funcy",
+      "git_url": "https://github.com/Suor/funcy.git",
+      "commit": "a876c7e1cf11e7c746e91fce4632ebfa93865428",
+      "commit_date": "2026-10-26T08:13:48Z",
+      "files": [
+        {
+          "path": "funcy/strings.py",
+          "git_blob_sha": "de98fbe571382d6dc7f4a4847af6ff670678a0c2",
+          "bytes": 2463,
+          "sha256": "20a6e850f4d1305452461a46a06fedf44b7a4b162995771e1938319434085745",
+          "crlf": false
+        },
+        {
+          "path": "funcy/primitives.py",
+          "git_blob_sha": "42f65ed2766068b350f3218671dac11335a1d293",
+          "bytes": 408,
+          "sha256": "67dd4be73f3063797d0dac6934427aa5030448514134a34a08c6a5c37a96c9df",
+          "crlf": false
+        },
+        {
+          "path": "tests/test_strings.py",
+          "git_blob_sha": "59a588e3d2a9de45be11186f9f4ef134a62424b0",
+          "bytes": 1032,
+          "sha256": "4ce203e5e6f402b6ed1d583830890d6f15c48a88ff8ec4a6cc7eea5ea200f9f9",
+          "crlf": false
+        }
+      ],
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "path": "LICENSE",
+        "blob_sha": "fb0bfd47e06ec972182b8b2aff31e8e9341d4035",
+        "url": "https://github.com/Suor/funcy/blob/a876c7e1cf11e7c746e91fce4632ebfa93865428/LICENSE"
+      },
+      "subject": "funcy string helpers (re_find/re_all/re_test/str_join/cut_prefix/cut_suffix)",
+      "format": "python",
+      "contract": "json_function_v1 (adapter + closure files needed)",
+      "closure_files": [
+        "funcy/strings.py",
+        "funcy/primitives.py"
+      ],
+      "public_sanity_tests": [
+        "tests/test_strings.py"
+      ],
+      "verifier": {
+        "id": "json_function_v1 host-side oracle",
+        "driver_consumable": "needs_code_mission_wiring",
+        "deterministic_check": "Private seeded vectors (>=60 cases/function) from an evaluator-owned reference built on stdlib re and str.removeprefix/removesuffix/join; upstream tests/test_strings.py at the same SHA is a public sanity gate for the oracle only.",
+        "independence": "oracle and vectors authored by the evaluator outside the candidate workspace; never shown to model workers"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "C02",
+      "kind": "python_snapshot",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "keon",
+      "repo": "keon/algorithms",
+      "url": "https://github.com/keon/algorithms",
+      "git_url": "https://github.com/keon/algorithms.git",
+      "commit": "bd1d152f9ec7331c69be662831610b003b10fc7a",
+      "commit_date": "2026-09-25T06:08:05Z",
+      "files": [
+        {
+          "path": "algorithms/string/caesar_cipher.py",
+          "git_blob_sha": "767251c92d70972af28015357928065f5f926c3a",
+          "bytes": 1015,
+          "sha256": "0c02080ec1b3e1da2a934a989afc962c20a753a299d56cddc52b19c7f91ac504",
+          "crlf": false
+        }
+      ],
+      "license": {
+        "spdx": "MIT",
+        "path": "LICENSE",
+        "blob_sha": "76e14882e47d16548334bcdc1e116c239ec6ffb7",
+        "url": "https://github.com/keon/algorithms/blob/bd1d152f9ec7331c69be662831610b003b10fc7a/LICENSE"
+      },
+      "subject": "caesar_cipher(text, shift)",
+      "format": "python",
+      "contract": "json_function_v1 (adapter + closure files needed)",
+      "closure_files": [
+        "algorithms/string/caesar_cipher.py"
+      ],
+      "public_sanity_tests": [],
+      "verifier": {
+        "id": "json_function_v1 host-side oracle",
+        "driver_consumable": "needs_code_mission_wiring",
+        "deterministic_check": "Private seeded vectors incl. negative, >26 and zero shifts and non-letters; oracle = str.translate with a maketrans table (shift mod 26), independent of the upstream loop; plus round-trip cipher(cipher(x,s),-s)==x.",
+        "independence": "oracle and vectors authored by the evaluator outside the candidate workspace; never shown to model workers"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "C03",
+      "kind": "python_snapshot",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "pallets",
+      "repo": "pallets/itsdangerous",
+      "url": "https://github.com/pallets/itsdangerous",
+      "git_url": "https://github.com/pallets/itsdangerous.git",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "commit_date": "2025-06-14T20:35:42Z",
+      "files": [
+        {
+          "path": "src/itsdangerous/encoding.py",
+          "git_blob_sha": "f5ca80f905c9bb29b993c437a89174e668704658",
+          "bytes": 1409,
+          "sha256": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+          "crlf": false
+        },
+        {
+          "path": "src/itsdangerous/exc.py",
+          "git_blob_sha": "a75adcd52762458db556111d8b90415e75df7277",
+          "bytes": 3201,
+          "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+          "crlf": false
+        },
+        {
+          "path": "tests/test_itsdangerous/test_encoding.py",
+          "git_blob_sha": "268367e6b10b33c846beb6c60eeae64ce1c3072d",
+          "bytes": 1004,
+          "sha256": "af71dbee0825fc8ae947b6c789b05f2331afe60efae2aee5145727446385c3f0",
+          "crlf": false
+        }
+      ],
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "path": "LICENSE.txt",
+        "blob_sha": "7b190ca6712aa09eede3e6de79f68d7fa29072da",
+        "url": "https://github.com/pallets/itsdangerous/blob/672971d66a2ef9f85151e53283113f33d642dabd/LICENSE.txt"
+      },
+      "subject": "itsdangerous base64_encode/base64_decode/int_to_bytes/bytes_to_int",
+      "format": "python",
+      "contract": "json_function_v1 (adapter + closure files needed)",
+      "closure_files": [
+        "src/itsdangerous/encoding.py",
+        "src/itsdangerous/exc.py"
+      ],
+      "public_sanity_tests": [
+        "tests/test_itsdangerous/test_encoding.py"
+      ],
+      "verifier": {
+        "id": "json_function_v1 host-side oracle",
+        "driver_consumable": "needs_code_mission_wiring",
+        "deterministic_check": "Oracle = stdlib base64.urlsafe_b64encode(...).rstrip(b'=') and int.to_bytes; invalid input must raise BadData (mapped to JSON {error:BadData}); bytes carried as hex in the JSON adapter.",
+        "independence": "oracle and vectors authored by the evaluator outside the candidate workspace; never shown to model workers"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "C04",
+      "kind": "python_snapshot",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "python-validators",
+      "repo": "python-validators/validators",
+      "url": "https://github.com/python-validators/validators",
+      "git_url": "https://github.com/python-validators/validators.git",
+      "commit": "22786cc6e7283a0fa452c179797e447f798db9f0",
+      "commit_date": "2026-10-22T15:44:23Z",
+      "files": [
+        {
+          "path": "src/validators/mac_address.py",
+          "git_blob_sha": "0173d9e802859eee2cf2edc13e846fb081a8c517",
+          "bytes": 1000,
+          "sha256": "f352ee5a2f51c942fc21d5b84c9e8a4fde3d9201bbb3b468807d480a6bbe1c9b",
+          "crlf": false
+        },
+        {
+          "path": "src/validators/utils.py",
+          "git_blob_sha": "77937f681b73bec896b8a2d8faa0b4de2e78f965",
+          "bytes": 3083,
+          "sha256": "d1d7b675542cc191d0fdcc6a32a40182f5ec8816203f5a216104b5a23cb19918",
+          "crlf": false
+        },
+        {
+          "path": "tests/test_mac_address.py",
+          "git_blob_sha": "71b6c0413c1e65cc6f1cb5a1dddbb6f36b8fa8e1",
+          "bytes": 820,
+          "sha256": "b08fdbf44209c81526478e3fd20d9699270f2d1292a245d32341085979d9865a",
+          "crlf": false
+        }
+      ],
+      "license": {
+        "spdx": "MIT",
+        "path": "LICENSE.txt",
+        "blob_sha": "1c6c28f4a63fdd1b3d1ffb898ddfe6e905dc7438",
+        "url": "https://github.com/python-validators/validators/blob/22786cc6e7283a0fa452c179797e447f798db9f0/LICENSE.txt"
+      },
+      "subject": "validators.mac_address(value)",
+      "format": "python",
+      "contract": "json_function_v1 (adapter + closure files needed)",
+      "closure_files": [
+        "src/validators/mac_address.py",
+        "src/validators/utils.py"
+      ],
+      "public_sanity_tests": [
+        "tests/test_mac_address.py"
+      ],
+      "verifier": {
+        "id": "json_function_v1 host-side oracle",
+        "driver_consumable": "needs_code_mission_wiring",
+        "deterministic_check": "Oracle = hand-written parser (one consistent ':' or '-' separator, 6 groups of exactly 2 hex digits); upstream tests/test_mac_address.py at same SHA is a public sanity gate; adapter maps ValidationError->false, True->true.",
+        "independence": "oracle and vectors authored by the evaluator outside the candidate workspace; never shown to model workers"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "C05",
+      "kind": "python_snapshot",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "python-humanize",
+      "repo": "python-humanize/humanize",
+      "url": "https://github.com/python-humanize/humanize",
+      "git_url": "https://github.com/python-humanize/humanize.git",
+      "commit": "a95004512dde4e8f0269946bb4af754382347441",
+      "commit_date": "2026-11-12T12:21:16Z",
+      "files": [
+        {
+          "path": "src/humanize/filesize.py",
+          "git_blob_sha": "386752b227ed3524eaab881cc50a351bee83e03c",
+          "bytes": 3000,
+          "sha256": "f402b006fa15c56679b076e2e48010c512c937c6ecd8923ae511198ce5ab92f1",
+          "crlf": false
+        },
+        {
+          "path": "src/humanize/i18n.py",
+          "git_blob_sha": "8422e9d60e0d2dbd7becb67c240f1de9b3f8f9ed",
+          "bytes": 5583,
+          "sha256": "d25d0989ea16974e1505fdc2d4ab5294941640cf4ae85102edfc6dfd34488be6",
+          "crlf": false
+        },
+        {
+          "path": "tests/test_filesize.py",
+          "git_blob_sha": "645751b9fbb3a41d1a32924ca58cd73887fac24a",
+          "bytes": 3893,
+          "sha256": "95a7bc63d8100bc8b7a19dce3dbf298b07bef75ffd30c79fd22078d33a9357aa",
+          "crlf": false
+        }
+      ],
+      "license": {
+        "spdx": "MIT",
+        "path": "LICENCE",
+        "blob_sha": "e0687959f9e19e8bee8783424885bca65477fa28",
+        "url": "https://github.com/python-humanize/humanize/blob/a95004512dde4e8f0269946bb4af754382347441/LICENCE"
+      },
+      "subject": "humanize.filesize.naturalsize(value, binary, gnu, format)",
+      "format": "python",
+      "contract": "json_function_v1 (adapter + closure files needed)",
+      "closure_files": [
+        "src/humanize/filesize.py",
+        "src/humanize/i18n.py"
+      ],
+      "public_sanity_tests": [
+        "tests/test_filesize.py"
+      ],
+      "verifier": {
+        "id": "json_function_v1 host-side oracle",
+        "driver_consumable": "needs_code_mission_wiring",
+        "deterministic_check": "Oracle = independent arithmetic over powers of 1000/1024 with the documented suffix tables (default locale, no translation); private seeded vectors incl. 0, 1, 999, 1000, 1024, negatives, gnu/binary flags.",
+        "independence": "oracle and vectors authored by the evaluator outside the candidate workspace; never shown to model workers"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    },
+    {
+      "id": "C06",
+      "kind": "python_snapshot",
+      "status": "PROPOSED_NOT_APPROVED",
+      "owner": "TheAlgorithms",
+      "repo": "TheAlgorithms/Python",
+      "url": "https://github.com/TheAlgorithms/Python",
+      "git_url": "https://github.com/TheAlgorithms/Python.git",
+      "commit": "30507bbe41397065728167fb09aa820f9fce8dc7",
+      "commit_date": "2026-11-11T19:38:38Z",
+      "files": [
+        {
+          "path": "conversions/roman_numerals.py",
+          "git_blob_sha": "7764ee0d8de5d418366920c5ac64c21451b349c1",
+          "bytes": 2718,
+          "sha256": "f302c343c6ef21de5ae0e7188cf69004141c31a1241fc93a326f579cb210f73b",
+          "crlf": true
+        }
+      ],
+      "license": {
+        "spdx": "MIT",
+        "path": "LICENSE.md",
+        "blob_sha": "de631c3ef33374d91a78dca3a656806e4e3bb890",
+        "url": "https://github.com/TheAlgorithms/Python/blob/30507bbe41397065728167fb09aa820f9fce8dc7/LICENSE.md"
+      },
+      "subject": "roman_to_int / int_to_roman",
+      "format": "python",
+      "contract": "json_function_v1 (adapter + closure files needed)",
+      "closure_files": [
+        "conversions/roman_numerals.py"
+      ],
+      "public_sanity_tests": [],
+      "verifier": {
+        "id": "json_function_v1 host-side oracle",
+        "driver_consumable": "needs_code_mission_wiring",
+        "deterministic_check": "Oracle = independent subtractive-table implementation; exhaustive 1..3999 round-trip; out-of-range ints must raise ValueError (mapped to JSON {error:ValueError}).",
+        "independence": "oracle and vectors authored by the evaluator outside the candidate workspace; never shown to model workers"
+      },
+      "first_seen_check": {
+        "method": "hive-ai repo text scan (excl .git/tar/sqlite) for owner/repo, full commit SHA, blob SHA and sha256 of every file; owner also checked against used-owner list",
+        "result": "absent",
+        "scan_summary": "scanned 55,408 text files under D:/Repos/hive-ai on 2026-11-23: 0 hits for any repo, commit SHA, blob SHA or sha256 of these sources; 12 distinct owners, 0 overlap with used owners",
+        "limit": "external/pretraining exposure of these public files is UNKNOWN and is not claimed absent"
+      },
+      "contamination_overlap_check": {
+        "vs_exclusion_list": "no repo or owner overlap with datasets/*, strands-agents/*, BerriAI/*, ollama/*, langchain-ai/*, awslabs/*",
+        "topic_overlap": "none with country-list (ISO country names)",
+        "same_source_group_as_other_slot": false
+      }
+    }
+  ],
+  "driver_experiments_proposed": [
+    {
+      "version": 1,
+      "experiment_id": "exp-data-4c1ff5e",
+      "hypothesis": "PROPOSED: pinned file satisfies the frozen csv_profile_v1 checks.",
+      "source": {
+        "source_id": "fivethirtyeight-data",
+        "url": "https://github.com/fivethirtyeight/data",
+        "commit": "4c1ff5e3aef1816ae04af63218015066e186c147",
+        "path": "airline-safety/airline-safety.csv"
+      },
+      "expected": {
+        "blob_sha": "1ae0712ca101fabf9473d8dc9c10088d49a30af1",
+        "sha256": "064300a3542fe4c3ee61aac54f55e95208a862eb11182c6ab48cc2618cbd58b3",
+        "bytes": 2265
+      },
+      "tool": "csv_profile_v1",
+      "verifier": "csv_profile_v1",
+      "checks": {
+        "format": "csv",
+        "header": [
+          "airline",
+          "avail_seat_km_per_week",
+          "incidents_85_99",
+          "fatal_accidents_85_99",
+          "fatalities_85_99",
+          "incidents_00_14",
+          "fatal_accidents_00_14",
+          "fatalities_00_14"
+        ],
+        "rows": 56,
+        "unique": "airline",
+        "key_pattern": ".+",
+        "forbid_pattern": "^\\s|\\s$"
+      },
+      "limits": {
+        "max_bytes": 65536,
+        "max_files": 64,
+        "max_attempts": 3,
+        "max_steps": 16,
+        "max_wall_seconds": 3600
+      },
+      "_slot": "D01"
+    },
+    {
+      "version": 1,
+      "experiment_id": "exp-datasets-0c447c4",
+      "hypothesis": "PROPOSED: pinned file satisfies the frozen csv_profile_v1 checks.",
+      "source": {
+        "source_id": "plotly-datasets",
+        "url": "https://github.com/plotly/datasets",
+        "commit": "0c447c47b757ad74edecab31f0d72f849d2e67c2",
+        "path": "2014_apple_stock.csv"
+      },
+      "expected": {
+        "blob_sha": "f56267228f85d71741e5513e0b86756d83a89270",
+        "sha256": "c79621f01a1c68006e3f697b35114eff7ae813aea425ef297097c277251a9a9e",
+        "bytes": 5488
+      },
+      "tool": "csv_profile_v1",
+      "verifier": "csv_profile_v1",
+      "checks": {
+        "format": "csv",
+        "header": [
+          "AAPL_x",
+          "AAPL_y"
+        ],
+        "rows": 240,
+        "unique": "AAPL_x",
+        "key_pattern": "2014-\\d{2}-\\d{2}",
+        "forbid_pattern": "^\\s|\\s$"
+      },
+      "limits": {
+        "max_bytes": 65536,
+        "max_files": 64,
+        "max_attempts": 3,
+        "max_steps": 16,
+        "max_wall_seconds": 3600
+      },
+      "_slot": "D02"
+    },
+    {
+      "version": 1,
+      "experiment_id": "exp-tidytuesday-e3bf4a8",
+      "hypothesis": "PROPOSED: pinned file satisfies the frozen csv_profile_v1 checks.",
+      "source": {
+        "source_id": "rfordatascience-tidytuesday",
+        "url": "https://github.com/rfordatascience/tidytuesday",
+        "commit": "e3bf4a8cdbd4c3b332eb0bd0c51d57a1b284c395",
+        "path": "data/2019/2019-01-29/clean_cheese.csv"
+      },
+      "expected": {
+        "blob_sha": "1ea5ac5893d52ada1d469cb635a707bcac1a77ae",
+        "sha256": "b8e34b436f108a6185e22df6c484bf7b9c4034a4c5361a2328f43e8988eb276b",
+        "bytes": 4405
+      },
+      "tool": "csv_profile_v1",
+      "verifier": "csv_profile_v1",
+      "checks": {
+        "format": "csv",
+        "header": [
+          "Year",
+          "Cheddar",
+          "American Other",
+          "Mozzarella",
+          "Italian other",
+          "Swiss",
+          "Brick",
+          "Muenster",
+          "Cream and Neufchatel",
+          "Blue",
+          "Other Dairy Cheese",
+          "Processed Cheese",
+          "Foods and spreads",
+          "Total American Chese",
+          "Total Italian Cheese",
+          "Total Natural Cheese",
+          "Total Processed Cheese Products"
+        ],
+        "rows": 48,
+        "unique": "Year",
+        "key_pattern": "\\d{4}",
+        "forbid_pattern": "^\\s|\\s$"
+      },
+      "limits": {
+        "max_bytes": 65536,
+        "max_files": 64,
+        "max_attempts": 3,
+        "max_steps": 16,
+        "max_wall_seconds": 3600
+      },
+      "_slot": "D03"
+    }
+  ],
+  "allowlist_proposal": {
+    "version": 1,
+    "note": "PROPOSED ONLY. Same schema as configs/experiment_sources.allowlist.json; the six Python snapshots need the code-mission path, not this allowlist.",
+    "sources": [
+      {
+        "source_id": "fivethirtyeight-data",
+        "url": "https://github.com/fivethirtyeight/data",
+        "license": "CC-BY-4.0 (https://github.com/fivethirtyeight/data/blob/4c1ff5e3aef1816ae04af63218015066e186c147/LICENSE)",
+        "commits": [
+          "4c1ff5e3aef1816ae04af63218015066e186c147"
+        ],
+        "paths": [
+          "airline-safety/airline-safety.csv"
+        ],
+        "max_blob_bytes": 65536,
+        "max_files": 64
+      },
+      {
+        "source_id": "plotly-datasets",
+        "url": "https://github.com/plotly/datasets",
+        "license": "MIT (https://github.com/plotly/datasets/blob/0c447c47b757ad74edecab31f0d72f849d2e67c2/LICENSE)",
+        "commits": [
+          "0c447c47b757ad74edecab31f0d72f849d2e67c2"
+        ],
+        "paths": [
+          "2014_apple_stock.csv"
+        ],
+        "max_blob_bytes": 65536,
+        "max_files": 64
+      },
+      {
+        "source_id": "rfordatascience-tidytuesday",
+        "url": "https://github.com/rfordatascience/tidytuesday",
+        "license": "CC0-1.0 (https://github.com/rfordatascience/tidytuesday/blob/e3bf4a8cdbd4c3b332eb0bd0c51d57a1b284c395/LICENSE)",
+        "commits": [
+          "e3bf4a8cdbd4c3b332eb0bd0c51d57a1b284c395"
+        ],
+        "paths": [
+          "data/2019/2019-01-29/clean_cheese.csv"
+        ],
+        "max_blob_bytes": 65536,
+        "max_files": 64
+      },
+      {
+        "source_id": "sindresorhus-cli-spinners",
+        "url": "https://github.com/sindresorhus/cli-spinners",
+        "license": "MIT (https://github.com/sindresorhus/cli-spinners/blob/c5f18f654e0f6bdbf830713927f815a42190d774/license)",
+        "commits": [
+          "c5f18f654e0f6bdbf830713927f815a42190d774"
+        ],
+        "paths": [
+          "spinners.json"
+        ],
+        "max_blob_bytes": 65536,
+        "max_files": 64
+      },
+      {
+        "source_id": "github-choosealicense.com",
+        "url": "https://github.com/github/choosealicense.com",
+        "license": "MIT (https://github.com/github/choosealicense.com/blob/b851d0a602dc4db48a913cccd3a670b9183eeb09/LICENSE.md)",
+        "commits": [
+          "b851d0a602dc4db48a913cccd3a670b9183eeb09"
+        ],
+        "paths": [
+          "_data/rules.yml"
+        ],
+        "max_blob_bytes": 65536,
+        "max_files": 64
+      },
+      {
+        "source_id": "jshttp-mime-db",
+        "url": "https://github.com/jshttp/mime-db",
+        "license": "MIT (https://github.com/jshttp/mime-db/blob/ba120a7f71bc8ab7d5299e88c0049063239029a7/LICENSE)",
+        "commits": [
+          "ba120a7f71bc8ab7d5299e88c0049063239029a7"
+        ],
+        "paths": [
+          "src/nginx-types.json"
+        ],
+        "max_blob_bytes": 65536,
+        "max_files": 64
+      }
+    ]
+  }
+}
