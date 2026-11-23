@@ -84,8 +84,9 @@ def shadow_route(*, policy, store_root, run_id, task_id, requested, prompt, est_
         if rec["mode"] != "shadow":
             rec["reason_codes"].append("SWITCH_TOGGLE_NOT_EXECUTED")  # recognised, but no build executes a switch
         if blocked is not None:  # the executed route was refused before any request: nothing to route
-            rec["order"].append("role" if blocked.startswith("role") else "preflight")
-            rec["reason_codes"].append("ROLE_DENIED" if blocked.startswith("role") else "DISPATCH_BLOCKED")
+            denied = "may not dispatch" in blocked  # "role check unavailable" is a config failure, not a denial
+            rec["order"].append("role" if denied else "preflight")
+            rec["reason_codes"].append("ROLE_DENIED" if denied else "DISPATCH_BLOCKED")
             rec["evidence"].append(blocked[:300])
         else:
             _route(policy, cfg, root, rec, task_id, requested, est_in, log)

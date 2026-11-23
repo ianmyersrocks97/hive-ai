@@ -84,6 +84,11 @@ class UsageLedger:
     def append(self, entry: dict[str, Any]) -> None:
         """Append one hash-chained, sequenced JSON line under the cross-process lock."""
         with self.locked():
+            if self.path.exists() and self.path.stat().st_size:
+                with self.path.open("rb") as handle:
+                    handle.seek(-1, os.SEEK_END)
+                    if handle.read(1) != b"\n":  # torn tail from a crashed write: never glue onto it
+                        raise ValueError(f"usage ledger {self.path} has a torn last line; operator repair required")
             prev, count = self._tail()
             entry["prev_sha256"], entry["seq"] = prev, count
             line = (json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")

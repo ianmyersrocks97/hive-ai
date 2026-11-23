@@ -340,3 +340,31 @@ def test_unreadable_role_config_fails_closed(tmp_path):
         with pytest.raises(DispatchBlocked, match="role check unavailable"):
             DispatchGate(tmp_path).begin(task_id="t", model=MODEL, endpoint="http://127.0.0.1:11434",
                                          prompt="{}", max_tokens=8)
+
+
+def test_reservation_is_upper_bound_when_usage_beats_estimate(tmp_path):
+    """BC_REVIEW #1: two admitted dispatches whose real usage exceeds the bytes/4 estimate must not overdraw."""
+    policy = _paid_policy(tmp_path, run_usd=0.01)
+    prompt = "x" * 3000
+    tickets = []
+    for _ in range(2):
+        try:
+            tickets.append(DispatchGate(tmp_path, policy_path=policy).begin(
+                task_id="t-1", model=MODEL, endpoint="http://127.0.0.1:11434", prompt=prompt, max_tokens=16))
+        except DispatchBlocked:
+            pass
+    for ticket in tickets:  # Ollama reports one token per byte: worse than the old estimate
+        DispatchGate(tmp_path, policy_path=policy).finish(ticket, {"prompt_eval_count": 3000, "eval_count": 16})
+    ledger = _ledger(tmp_path)
+    spent = sum(e["cost_usd"] for e in _entries(tmp_path))
+    assert len(tickets) == 1 and 0 < spent <= 0.01 and ledger.verify_chain()
+
+
+def test_torn_ledger_tail_blocks_as_dispatch_blocked(tmp_path):
+    """BC_REVIEW #2: a crashed half-written line is never glued onto; dispatch fails closed as DispatchBlocked."""
+    (tmp_path / LEDGER_NAME).write_bytes(b'{"run_id":"r","task')
+    calls = []
+    with patch("hive.model_registry.discover", return_value=CATALOG):
+        with pytest.raises(DispatchBlocked):
+            _adapter(DispatchGate(tmp_path), calls).generate(MODEL, "{}")
+    assert calls == [] and (tmp_path / LEDGER_NAME).read_bytes() == b'{"run_id":"r","task'

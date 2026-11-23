@@ -98,6 +98,14 @@ class DispatchGate:
             name = self._model_name(policy, model, endpoint)
             est_in = estimate_tokens(prompt)
             estimated = policy.models[name].cost_usd(est_in, max_tokens) if name in policy.models else None
+            # Reserve an upper bound priced with the ledger's own table: UTF-8 bytes >= BPE tokens, plus chat-template
+            # margin, plus the full output cap. Actual settled spend can then never exceed what was reserved.
+            bound = 0.0 if name not in ledger.pricing else ledger.cost_usd(UsageRecord(run_id=self.run_id, parent_run_id=None, task_id=task_id, model=name,
+                                                fresh_input_tokens=len(prompt.encode("utf-8")) + PROMPT_TOKEN_MARGIN,
+                                                cached_read_tokens=0, cache_write_tokens=0, output_tokens=int(max_tokens),
+                                                wall_seconds=0.0, measured=False, source="reservation_bound"))
+            if estimated is not None or bound:
+                estimated = max(estimated or 0.0, bound)
             with ledger.locked():
                 policy.reset_budget_state()
                 if name in policy.models:
@@ -112,7 +120,7 @@ class DispatchGate:
                 if not gate["eligible"]:
                     raise DispatchBlocked(f"preflight gate blocked dispatch for {task_id}: " + "; ".join(gate["reasons"]))
                 rid = ledger.reserve(self.run_id, task_id, name, estimated or 0.0)
-        except (OSError, TimeoutError) as exc:  # ledger lock/IO unavailable: never dispatch unaccounted
+        except (OSError, TimeoutError, ValueError) as exc:  # ledger lock/IO unavailable or torn/corrupt: never dispatch unaccounted
             raise DispatchBlocked(f"usage ledger unavailable for {task_id}: {type(exc).__name__}: {exc}") from exc
         return {"task_id": task_id, "model": name, "est_in": est_in, "start": time.monotonic(), "reservation_id": rid}
 
@@ -134,6 +142,9 @@ class DispatchGate:
         ledger.record(rec, reservation_id=ticket.get("reservation_id"))
         policy.record_usage(model_name=ticket["model"], input_tokens=fresh, output_tokens=out,
                             cost_usd=ledger.cost_usd(rec))
+
+
+PROMPT_TOKEN_MARGIN = 256  # ponytail: fixed chat-template allowance; measure per model if templates grow
 
 
 _ACTIVE: contextvars.ContextVar = contextvars.ContextVar("hive_dispatch_gate", default=None)
