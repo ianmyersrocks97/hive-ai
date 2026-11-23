@@ -40,13 +40,15 @@ def post_json(url:str,payload:dict,timeout_s:float)->dict:
 
 
 class OllamaAdapter:
-    def __init__(self,endpoint="http://127.0.0.1:11434",timeout_s=120,transport=None):
+    def __init__(self,endpoint="http://127.0.0.1:11434",timeout_s=120,transport=None,gate=None,task_id="adhoc"):
+        self.gate=gate; self.task_id=task_id  # DispatchGate: preflight before, usage ledger after every real request
         self.endpoint=_loopback(endpoint); self.timeout_s=float(timeout_s)
         if not 0<self.timeout_s<=120: raise ValueError("timeout must be between 0 and 120 seconds")
         self.transport=transport or post_json
 
     def generate(self,model:str,prompt:str,*,seed=42,max_tokens=128,expected_digest=None)->tuple[str,str,str|None,int]:
         payload=make_payload(model,prompt,seed=seed,max_tokens=max_tokens)
+        ticket=self.gate.begin(task_id=self.task_id,model=model,endpoint=self.endpoint,prompt=prompt,max_tokens=int(max_tokens)) if self.gate else None  # raises DispatchBlocked
         from hive.model_registry import discover
         catalog=discover(self.endpoint)
         if not catalog.get("available"): raise RuntimeError("model catalog unavailable for digest verification")
@@ -61,4 +63,5 @@ class OllamaAdapter:
         if not isinstance(actual,str) or actual!=model: raise RuntimeError("Ollama returned a different model ID than requested")
         count=data.get("eval_count")
         if type(count) is not int or count<0: raise RuntimeError("Ollama generated-token count missing or invalid")
+        if ticket: self.gate.finish(ticket,data)
         return content,actual,record["digest"],count

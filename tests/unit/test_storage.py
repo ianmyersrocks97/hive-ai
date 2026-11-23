@@ -4,6 +4,14 @@ from hive.storage import Store
 from hive.checkpoint_manager import Checkpoints
 from hive.failure_triage import triage
 
+def _promote_reviewed(checkpoints, ref):
+    from hive.review_gate import REQUIRED_FLAGS
+    from hive.metric_engine import paired_summary
+    checkpoints.record_review(ref, {**dict.fromkeys(REQUIRED_FLAGS, True), "author_id": "builder", "reviewer_id": "independent",
+                                    "paired_summary": paired_summary([1] * 24, [0] * 24)})
+    checkpoints.promote(ref)
+
+
 def test_artifacts_and_checkpoints(tmp_path):
     store = Store(tmp_path)
     ref = store.put_artifact({'x': 1})
@@ -11,9 +19,9 @@ def test_artifacts_and_checkpoints(tmp_path):
     with pytest.raises(ValueError): store.read_artifact('../escape')
     cp = Checkpoints(store)
     unapproved = cp.save({'v': 1}, {}, False)
-    with pytest.raises(ValueError): cp.promote(unapproved)
+    with pytest.raises(ValueError): _promote_reviewed(cp, unapproved)
     approved = cp.save({'v': 2}, {'test': True}, True)
-    cp.promote(approved)
+    _promote_reviewed(cp, approved)
     assert cp.current()['policy'] == {'v': 2}
     (tmp_path / approved).write_text('{}')
     with pytest.raises(ValueError): cp.current()

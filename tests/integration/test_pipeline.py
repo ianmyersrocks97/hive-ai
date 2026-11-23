@@ -16,6 +16,13 @@ from hive.task_spec import load_tasks
 def cfg(**kwargs):
     return dict(DEFAULT_CONFIG, **kwargs)
 
+def _promote_reviewed(checkpoints, ref):
+    from hive.review_gate import REQUIRED_FLAGS
+    from hive.metric_engine import paired_summary
+    checkpoints.record_review(ref, {**dict.fromkeys(REQUIRED_FLAGS, True), "author_id": "builder", "reviewer_id": "independent",
+                                    "paired_summary": paired_summary([1] * 24, [0] * 24)})
+    checkpoints.promote(ref)
+
 
 def test_false_completion_queues_repair_and_survives_new_executor(tmp_path):
     config = cfg(allow_fixtures=True)
@@ -91,8 +98,8 @@ def test_approved_policy_drives_route_and_regression_rolls_back(tmp_path):
     checkpoints = Checkpoints(ex.store)
     first = checkpoints.save(good.snapshot(), {"synthetic_test_approval": True}, approved=True)
     second = checkpoints.save(bad.snapshot(), {"synthetic_test_approval": True}, approved=True)
-    checkpoints.promote(first)
-    checkpoints.promote(second)
+    _promote_reviewed(checkpoints, first)
+    _promote_reviewed(checkpoints, second)
     job = ex.enqueue(load_tasks("development")[0])
     outcome = ex.loop(1)[0]
     assert outcome["route"] == "fixture_bad" and outcome["passed"] is False

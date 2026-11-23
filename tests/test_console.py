@@ -174,13 +174,20 @@ def test_approved_rollback_only_and_budget_preserved(console_server):
     with server.console.store() as store:
         rejected = Checkpoints(store).save({"version": 1}, [], approved=False)
         approved = Checkpoints(store).save({"version": 1}, [], approved=True)
+        unpromoted = Checkpoints(store).save({"version": 2}, [], approved=True)
+        from hive.review_gate import REQUIRED_FLAGS
+        from hive.metric_engine import paired_summary
+        Checkpoints(store).record_review(approved, {**dict.fromkeys(REQUIRED_FLAGS, True), "author_id": "builder", "reviewer_id": "independent",
+                                                    "paired_summary": paired_summary([1] * 24, [0] * 24)})
+        Checkpoints(store).promote(approved)
         store.set("budget", {"requests": 0, "cycles": 7})
     assert request(server, "POST", "/api/control", {"action": "rollback", "checkpoint": rejected})[0] == 400
+    assert request(server, "POST", "/api/control", {"action": "rollback", "checkpoint": unpromoted})[0] == 400
     assert request(server, "POST", "/api/control", {"action": "rollback", "checkpoint": approved})[0] == 200
     state = server.console.status()
     assert state["current_checkpoint"] == approved
     assert state["budget"] == {"requests": 0, "cycles": 7}
-    assert state["approved_checkpoints"] == [approved]
+    assert sorted(state["approved_checkpoints"]) == sorted([approved, unpromoted])
 
 
 def test_combined_form_builds_registered_dag_without_serving_verifier(console_server):

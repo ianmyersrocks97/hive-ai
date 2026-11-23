@@ -15,6 +15,8 @@ from pathlib import Path
 
 from . import __version__
 from .checkpoint_manager import Checkpoints
+from .context_policy import DispatchBlocked
+from .dispatch_gate import DispatchGate, use_gate
 from .experiment_runner import execute
 from .failure_triage import triage
 from .governor import (P2_EXACT_TOOL_CATEGORIES, decide as govern, route_scope_reason,
@@ -151,6 +153,7 @@ class Executor:
         self.config = dict(DEFAULT_CONFIG if config is None else config)
         self.owner = f"worker-{os.getpid()}"
         self.stopping = False
+        self.gate = DispatchGate(self.root)  # lazy: policy/ledger load only on the first real model dispatch
 
     def close(self):
         self.store.close()
@@ -470,10 +473,22 @@ class Executor:
         try:
             if route.startswith("local_"):
                 # One GPU inference across HIVE stores, not merely one per queue.
-                with worker_lock(Path(tempfile.gettempdir()) / "hive-local-inference"):
+                with worker_lock(Path(tempfile.gettempdir()) / "hive-local-inference"), use_gate(self.gate):
                     result = execute(task, route, run_config)
             else:
                 result = execute(task, route, run_config)
+        except DispatchBlocked as exc:
+            # Preflight refused before any model request: release the reservation and block the job.
+            b = self._budget()
+            b["requests"] -= 1
+            b["tokens_reserved"] -= self.config["max_tokens"]
+            b["cycles"] -= 1
+            self.store.set("budget", b)
+            self.store.set("inflight", None)
+            self.store.set("stop_reason", str(exc))
+            self.store.finish(job["id"], "BLOCKED", {"failure_category": "GOVERNANCE", "reason": str(exc),
+                                                        "decision_ref": receipt_ref}, self.owner, job["generation"])
+            return {"id": job["id"], "passed": False, "failure": str(exc), "decision_ref": receipt_ref}
         except Exception as exc:
             result = {"output": "", "latency_s": time.monotonic() - start, "tokens": 0,
                       "model": run_config["model"], "request": {}, "error": f"{type(exc).__name__}: {exc}",

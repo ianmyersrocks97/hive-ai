@@ -3,6 +3,8 @@ from __future__ import annotations
 import json,time
 from hive.task_spec import request_view
 from hive.adapters.ollama import OllamaAdapter, make_payload
+from hive.context_policy import DispatchBlocked
+from hive.dispatch_gate import DispatchGate, active_gate
 
 
 def _json(obj): return json.dumps(obj,separators=(",",":"),ensure_ascii=False)
@@ -92,13 +94,17 @@ def execute(task:dict,route:str,config:dict)->dict:
             if route=="local_tool": visible={**visible,"instruction":"Return only a JSON tool call with exactly tool and arguments, following one listed tool schema."}
             user_prompt=_json(visible)
             request=make_payload(model,user_prompt,seed=int(config.get("seed",42)),max_tokens=max_tokens)
-            adapter=config.get("adapter") or OllamaAdapter(config.get("endpoint","http://127.0.0.1:11434"),float(config.get("timeout_s",120)))
+            adapter=config.get("adapter"); gate=active_gate()
+            # Real Ollama requests are always gated (default store .hive); duck-typed injected test adapters make no real request.
+            if adapter is None: adapter=OllamaAdapter(config.get("endpoint","http://127.0.0.1:11434"),float(config.get("timeout_s",120)),gate=gate or DispatchGate(".hive"),task_id=task["id"])
+            elif isinstance(adapter,OllamaAdapter) and adapter.gate is None and gate is not None: adapter=OllamaAdapter(adapter.endpoint,adapter.timeout_s,adapter.transport,gate=gate,task_id=task["id"])
             try:
                 expected_digest=config.get("_expected_model_digest")
                 if expected_digest is None:
                     generated=adapter.generate(model,user_prompt,seed=int(config.get("seed",42)),max_tokens=max_tokens)
                 else:
                     generated=adapter.generate(model,user_prompt,seed=int(config.get("seed",42)),max_tokens=max_tokens,expected_digest=expected_digest)
+            except DispatchBlocked: raise
             except Exception as exc: raise _EnvironmentError(str(exc)) from exc
             if len(generated)!=4: raise RuntimeError("adapter omitted manifest digest or generated token count")
             raw_model_output,actual_model,digest,tokens=generated
@@ -117,6 +123,8 @@ def execute(task:dict,route:str,config:dict)->dict:
                 output=_json(computed)
             else: output=raw_model_output
         else: raise ValueError(f"unknown route: {route}")
+    except DispatchBlocked:
+        raise  # fail closed: a blocked dispatch is governance, never a model/implementation result
     except _ModelOutputError as exc:
         error=f"MODEL: {exc}"; failure="MODEL"; output=""
     except _EnvironmentError as exc:

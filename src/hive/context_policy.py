@@ -108,6 +108,7 @@ class ContextPolicy:
         self.memory_cfg = self._raw.get("memory", {}) or {}
         self.routing_cfg = self._raw.get("routing", {}) or {}
         self.telemetry_cfg = self._raw.get("telemetry", {}) or {}
+        self.pricing = self._raw.get("pricing", {}) or {}  # per-1M-token map consumed by UsageLedger
         self.models: dict[str, ModelSpec] = {}
         for name, entry in (self._raw.get("models", {}) or {}).items():
             self.models[name] = ModelSpec(name, entry)
@@ -350,7 +351,8 @@ class ContextPolicy:
             ceilings = self._ceilings()
             exhausted = (
                 state["run_usd"] >= ceilings["run_usd"]
-                or state["run_requests"] >= int(self.context_cfg.get("max_task_packet_tokens", 6000))
+                # Was keyed off max_task_packet_tokens (a token cap); same 6000 default, correct key.
+                or state["run_requests"] >= int(self.budget_cfg.get("max_run_requests", 6000))
             )
             if exhausted and self.emergency_stop:
                 self.request_emergency_stop("run budget exhausted")

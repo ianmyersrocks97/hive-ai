@@ -10,6 +10,13 @@ from hive.learning_policy import Policy
 from hive.orchestrator import DEFAULT_CONFIG, Executor, config_hash, inspect_evidence
 from hive.task_spec import load_tasks
 
+def _promote_reviewed(checkpoints, ref):
+    from hive.review_gate import REQUIRED_FLAGS
+    from hive.metric_engine import paired_summary
+    checkpoints.record_review(ref, {**dict.fromkeys(REQUIRED_FLAGS, True), "author_id": "builder", "reviewer_id": "independent",
+                                    "paired_summary": paired_summary([1] * 24, [0] * 24)})
+    checkpoints.promote(ref)
+
 
 def test_verified_feedback_drives_executed_route_restart_and_restore(tmp_path):
     config = dict(DEFAULT_CONFIG, allow_fixtures=True, routes=['fixture_bad', 'tool'], max_retries=0)
@@ -20,7 +27,7 @@ def test_verified_feedback_drives_executed_route_restart_and_restore(tmp_path):
     parent.observe('math', 'fixture_bad', 1, 1)
     checkpoints = Checkpoints(ex.store)
     parent_ref = checkpoints.save(parent.snapshot(), {'test_only': True}, approved=True)
-    checkpoints.promote(parent_ref)
+    _promote_reviewed(checkpoints, parent_ref)
     before_job = ex.enqueue(tasks[0])
     before = ex.loop(1)[0]
     assert before['route'] == 'fixture_bad' and not before['passed']
@@ -30,7 +37,7 @@ def test_verified_feedback_drives_executed_route_restart_and_restore(tmp_path):
     candidate = ex.store.get('policy')
     assert candidate['counts']['math']['fixture_bad']['n'] == 1
     candidate_ref = checkpoints.save(candidate, {'test_only': True, 'feedback_job': before_job}, approved=True)
-    checkpoints.promote(candidate_ref)
+    _promote_reviewed(checkpoints, candidate_ref)
     after_job = ex.enqueue(tasks[1])
     after = ex.loop(1)[0]
     assert after['route'] == 'tool' and after['passed']

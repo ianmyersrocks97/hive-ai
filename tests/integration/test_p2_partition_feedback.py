@@ -36,6 +36,13 @@ def _run(ex, task):
         outcome["decision_ref"] = evidence["decision_ref"]
     return job, outcome
 
+def _promote_reviewed(checkpoints, ref):
+    from hive.review_gate import REQUIRED_FLAGS
+    from hive.metric_engine import paired_summary
+    checkpoints.record_review(ref, {**dict.fromkeys(REQUIRED_FLAGS, True), "author_id": "builder", "reviewer_id": "independent",
+                                    "paired_summary": paired_summary([1] * 24, [0] * 24)})
+    checkpoints.promote(ref)
+
 
 def test_partition_keys_isolate_source_and_permission_contracts(tmp_path):
     ex, _ = _executor(tmp_path)
@@ -281,8 +288,8 @@ def test_recovered_critical_rejection_retains_checkpoint_rollback(tmp_path, monk
         checkpoints = Checkpoints(ex.store)
         previous = checkpoints.save(Policy(mode="fixed").snapshot(), {"fixture": True}, approved=True)
         candidate = checkpoints.save(Policy(mode="fixed", version=4).snapshot(), {"fixture": True}, approved=True)
-        checkpoints.promote(previous)
-        checkpoints.promote(candidate)
+        _promote_reviewed(checkpoints, previous)
+        _promote_reviewed(checkpoints, candidate)
         task = make_task(157)
         task["critical"] = True
         job = ex.store.enqueue({"task": task, "route": None, "allow_retry": False})
