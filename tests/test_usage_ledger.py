@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -134,4 +137,34 @@ def test_empty_ledger_zeros(tmp_path: Path) -> None:
     assert totals["output_tokens"] == 0
     assert totals["usd_measured"] == pytest.approx(0.0)
     assert totals["usd_estimated"] == pytest.approx(0.0)
+    assert ledger.verify_chain() is True
+
+
+def test_concurrent_processes_chain(tmp_path: Path) -> None:
+    ledger_path = tmp_path / "ledger.jsonl"
+    src_root = Path(__file__).resolve().parents[1] / "src"
+
+    code = (
+        "import sys, os\n"
+        "sys.path.insert(0, os.environ['PYTHONPATH'])\n"
+        "from hive.usage_ledger import UsageLedger, UsageRecord\n"
+        "pricing = {'gpt-4': {'fresh_input': 30.0, 'cached_read': 2.5, 'cache_write': 4.0, 'output': 60.0}}\n"
+        "ledger = UsageLedger(os.environ['LEDGER_PATH'], pricing)\n"
+        "for i in range(25):\n"
+        "    ledger.record(UsageRecord(run_id='r', parent_run_id=None, task_id='t', model='gpt-4',\n"
+        "      fresh_input_tokens=1000, cached_read_tokens=0, cache_write_tokens=0, output_tokens=0,\n"
+        "      wall_seconds=0.0, measured=True, source='x'))\n"
+    )
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(src_root)
+    env["LEDGER_PATH"] = str(ledger_path)
+
+    procs = [subprocess.Popen([sys.executable, "-c", code], env=env) for _ in range(4)]
+    for proc in procs:
+        proc.wait()
+
+    lines = ledger_path.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 100
+
+    ledger = UsageLedger(ledger_path, PRICING)
     assert ledger.verify_chain() is True

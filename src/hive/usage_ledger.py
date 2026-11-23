@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -41,6 +43,8 @@ class UsageLedger:
         self.path = Path(path)
         self.pricing = pricing
         self._lock = threading.RLock()
+        self.lock_path = self.path.with_name(self.path.name + ".lock")
+        self.lock_fd: int | None = None
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
     # ---- cost computation -------------------------------------------------
@@ -91,12 +95,62 @@ class UsageLedger:
             "source": rec.source,
             "cost_usd": cost,
         }
-        # ponytail: in-process lock only; cross-process writers need a file lock.
+        # ponytail: cross-process exclusive file lock + in-process RLock around
+        # read previous line hash + append so concurrent processes cannot fork
+        # the hash chain.
         with self._lock:
-            entry["prev_sha256"] = self._prev_sha()
-            line = (json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
-            with self.path.open("ab") as handle:
-                handle.write(line)
+            self._acquire_lock()
+            try:
+                entry["prev_sha256"] = self._prev_sha()
+                line = (json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+                with self.path.open("ab") as handle:
+                    handle.write(line)
+            finally:
+                self._release_lock()
+
+    def _acquire_lock(self) -> None:
+        if self.lock_fd is not None:
+            return
+        if os.name == "nt":
+            self._acquire_windows_lock()
+        else:
+            self._acquire_posix_lock()
+
+    def _release_lock(self) -> None:
+        if self.lock_fd is None:
+            return
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(self.lock_fd, msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(self.lock_fd, fcntl.LOCK_UN)
+        os.close(self.lock_fd)
+        self.lock_fd = None
+
+    def _acquire_windows_lock(self) -> None:
+        import msvcrt
+
+        self.lock_fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o644)
+        deadline = time.time() + 10
+        while True:
+            try:
+                msvcrt.locking(self.lock_fd, msvcrt.LK_LOCK, 1)
+                return
+            except OSError:
+                if time.time() >= deadline:
+                    os.close(self.lock_fd)
+                    self.lock_fd = None
+                    raise TimeoutError(f"timed out waiting for lock on {self.lock_path}")
+                time.sleep(0.01)
+
+    def _acquire_posix_lock(self) -> None:
+        import fcntl
+
+        self.lock_fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o644)
+        fcntl.flock(self.lock_fd, fcntl.LOCK_EX)
 
     def _iter_records(self) -> list[dict[str, Any]]:
         records: list[dict[str, Any]] = []
