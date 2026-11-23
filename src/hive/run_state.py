@@ -151,4 +151,5 @@ class RunStates:
             prev, state = r['digest'], r['to_state']
         return {'run_id': run_id, 'state': state, 'cursor': rows[-1]['seq'], 'terminal': state in TERMINAL,
                 'effects_done': [e['effect_id'] for e in effects if e['digest'] is not None],
-                'effects_unknown': [e['effect_id'] for e in effects if e['digest'] is None]}
+                'effects_unknown': [e['effect_id'] for e in effects if e['digest'] is None],
+                'effect_digests': {e['effect_id']: e['digest'] for e in effects}}

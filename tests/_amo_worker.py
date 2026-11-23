@@ -1,6 +1,6 @@
 """Subprocess worker for the at-most-once dispatch test: a fake Ollama transport that counts calls in a file.
 
-usage: _amo_worker.py ROOT COUNTER MODE   (MODE: die = hard-exit after the request left, ok = answer normally)
+usage: _amo_worker.py ROOT COUNTER MODE   (MODE: die = hard-exit after the request left, die_after_receipt = hard-exit after its receipt, ok = answer normally)
 """
 from __future__ import annotations
 
@@ -27,6 +27,13 @@ def main(root, counter, mode):
         if mode == "die":
             os._exit(3)  # request sent, no response, no finish
         return {"model": MODEL, "message": {"content": '{"answer": 1}'}, "eval_count": 5}
+
+    if mode == "die_after_receipt":  # the request completed and was receipted, then the worker died before finish
+        receipt = ex.runs.effect_receipt
+        def receipt_then_die(*args, **kwargs):
+            receipt(*args, **kwargs)
+            os._exit(4)
+        ex.runs.effect_receipt = receipt_then_die
 
     ex.recover()
     with patch("hive.model_registry.discover", return_value=CATALOG), patch("hive.adapters.ollama.post_json", side_effect=transport):

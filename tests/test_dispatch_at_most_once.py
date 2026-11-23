@@ -71,3 +71,20 @@ def test_resolved_earlier_dispatch_does_not_block_a_normal_retry(tmp_path):
         assert info["effects_unknown"] == [] and f"{job}:g2:model_dispatch" in info["effects_done"]
     finally:
         ex.close()
+
+
+def test_crash_after_receipt_before_finish_is_never_redispatched(tmp_path):
+    """R_REVIEW #1: the receipt is durable but finish never ran; recovery must still not call the model again."""
+    root, counter = tmp_path / "store", tmp_path / "calls.txt"
+    ex = Executor(root, dict(DEFAULT_CONFIG, routes=["local_direct"], max_retries=0))
+    job = ex.enqueue(load_tasks("development")[0], "local_direct")
+    ex.close()
+
+    dead = _run(root, counter, "die_after_receipt")
+    assert dead.returncode == 4 and _calls(counter) == 1
+
+    live = _run(root, counter, "ok")
+    assert live.returncode == 0, live.stderr
+    out = json.loads(live.stdout.strip().splitlines()[-1])
+    assert _calls(counter) == 1
+    assert out["job"] == job and "NEEDS_RECONCILIATION" in out["out"]["failure"]

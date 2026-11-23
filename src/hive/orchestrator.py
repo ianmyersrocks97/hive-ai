@@ -509,9 +509,11 @@ class Executor:
                                                             "decision_ref": receipt_ref}, self.owner, job["generation"])
                 return {"id": job["id"], "passed": False, "failure": "missing pinned model identity", "decision_ref": receipt_ref}
             self.store.set("mission_model_identity", identity)
-            # At-most-once: an earlier generation's dispatch with no receipt may already have reached the model
-            # (crash between transport and finish). Never auto-retry it; the operator reconciles (re-enqueue = new request).
-            prior = [e for e in self.runs.resume(job["id"])["effects_unknown"] if e.endswith(":model_dispatch")]
+            # At-most-once: an earlier generation's dispatch that was not refused pre-transport may already have
+            # reached the model (crash before or after its receipt, before finish). Same-job re-dispatch only happens
+            # via crash recovery (retries are new jobs), so never auto-retry it; the operator reconciles.
+            digests = self.runs.resume(job["id"])["effect_digests"]
+            prior = [e for e, d in digests.items() if e.endswith(":model_dispatch") and not (d or "").startswith("blocked:")]
             if prior:
                 reason = f"NEEDS_RECONCILIATION: prior model dispatch {prior[0]} has no receipt; not re-dispatched"
                 self.store.finish(job["id"], "BLOCKED", {"failure_category": "GOVERNANCE", "reason": reason,
