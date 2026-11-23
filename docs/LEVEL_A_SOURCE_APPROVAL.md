@@ -48,3 +48,14 @@ I approve exactly this manifest (SHA-256 above) with **Option A** / **Option A +
 Owner: ____________________  Date: ____________
 
 Signing this file is not itself a runtime approval: the real local approval artifact must still be created from it.
+
+## Owner decision (recorded 23 Nov 2026)
+
+Ian, in T3 chat: **"Approve Option A only, under the specified manifest and existing resource limits."**
+
+- Decision: **YES, Option A only** (tool-only: 0 model calls, $0 paid inference, 0 generated tokens). Option B is **not** approved.
+- Manifest: `build/v04x/level_a_manifest.proposed.json`, SHA-256 `1125b03286e0ae5b903f2e98876d5b1965ed0c9510c8b92defc892140db65b06`.
+- Limits: exactly those in "Runtime budget requested", Option A. No other source, revision or limit is covered.
+- Separation: Level A acceptance runs use their own store (`.hive/level-a/`) and report (`build/level-a/`), and are never mixed with the evolutionary development campaign or its candidates.
+- Local runtime approval artifact: `.hive/level-a/owner-approval.json` (gitignored), binding this manifest hash.
+
