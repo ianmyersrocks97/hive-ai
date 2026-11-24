@@ -1,0 +1,110 @@
+{
+ "all_ok": true,
+ "docker_runs_total": 11,
+ "integrity": {
+  "forged_select_refused": "select refused: receipt is not the recorded ACCEPTED evidence",
+  "forged_self_consistent_verify_problems": [],
+  "select_rejected_variant_refused": "select refused: candidate not ACCEPTED",
+  "stale_problems": [
+   "stale policy_sha"
+  ],
+  "stale_select_refused": "select refused: ['stale policy_sha']",
+  "tampered_problems": [
+   "receipt_sha mismatch (tampered)",
+   "pass_count mismatch"
+  ],
+  "tampered_select_refused": "select refused: ['receipt_sha mismatch (tampered)', 'pass_count mismatch']"
+ },
+ "lineage_problems_at_select": [],
+ "restart": {
+  "control_receipt_problems": [],
+  "manifest_sha_ok": true,
+  "new_process": true,
+  "parent_pid": 42268,
+  "pid": 29508,
+  "pins_intact": true,
+  "resolved_nominee": true,
+  "selected": "f96171a2157449cf0bc776546836fd3c7a0d670760e70328989bc18ce3081c7e",
+  "selected_receipt_problems": [],
+  "source_matches_steps": true,
+  "verify_selected_problems": []
+ },
+ "reuse": {
+  "control_pass": 4,
+  "mcnemar": {
+   "b": 16,
+   "c": 0,
+   "p_one_sided": 1.52587890625e-05
+  },
+  "n": 20,
+  "nominee_pass": 20,
+  "pass": true,
+  "per_category": {
+   "control": {
+    "1": [
+     0,
+     8
+    ],
+    "2": [
+     0,
+     16
+    ],
+    "3": [
+     0,
+     16
+    ],
+    "4": [
+     0,
+     8
+    ],
+    "5": [
+     0,
+     16
+    ],
+    "clean": [
+     4,
+     4
+    ]
+   },
+   "nominee": {
+    "1": [
+     8,
+     8
+    ],
+    "2": [
+     16,
+     16
+    ],
+    "3": [
+     16,
+     16
+    ],
+    "4": [
+     8,
+     8
+    ],
+    "5": [
+     16,
+     16
+    ],
+    "clean": [
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "rollback": {
+  "history": [
+   "select",
+   "rollback"
+  ],
+  "resolves_to_W_strict": true,
+  "three_case_outputs_equal_control": true,
+  "three_case_pass": 2,
+  "verify_selected_problems": []
+ },
+ "rollback_event": "artifacts/01f54cd5fd5a5656ff2f621c98d62a41cd075aab640eac6c576059d7a05b1dc2.json",
+ "root_is_parent": true,
+ "select_event": "artifacts/8bc63b4b2740ddcf215b6dfde11bb1a15abc17cc131adebf53d4b09d4e50ff6d.json"
+}
