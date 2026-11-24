@@ -1,0 +1,286 @@
+{
+ "crash_recovery": {
+  "download_status": 200,
+  "downloaded_sha256": "8b4d31c47130a7996dfaa80083082adfa5394a07ab60d0adda365488d30d5ca3",
+  "executions_delta": 1,
+  "matches_powershell_reference": true,
+  "resubmitted_state": "VERIFIED",
+  "rows": 41,
+  "state_after_restart": "INTERRUPTED",
+  "state_when_killed": "RUNNING"
+ },
+ "final_counters": {
+  "container_runs": 7,
+  "executions": 6,
+  "model_calls": 0,
+  "proposal_calls": 0,
+  "refusals": 1,
+  "replays": 1
+ },
+ "fresh_conversion": {
+  "capability": "row-convert-v1",
+  "counters_after": {
+   "container_runs": 1,
+   "executions": 1,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 0,
+   "replays": 0
+  },
+  "counters_before": {
+   "container_runs": 0,
+   "executions": 0,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 0,
+   "replays": 0
+  },
+  "download_status": 200,
+  "downloaded_sha256": "5607fd1f85040119c8f6b6956d98d7afdab531b62c3a4f7783d8a787ae43104e",
+  "genome": "5ac1c9374e276bfc20f63038cde83cbdf13e82cd76544e528a5e0064eee2df52",
+  "http": 202,
+  "matches_powershell_reference": true,
+  "rows": 68,
+  "selected_by": "import",
+  "state": "VERIFIED",
+  "summary": {
+   "rows": 68,
+   "verdict": "Converted 68 rows to canonical JSON"
+  },
+  "task_id": "t-98d091838aceec23310c",
+  "usage": {
+   "container_runs": 1,
+   "execution_wall_s": 4.0,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "verify_wall_s": 0.219
+  },
+  "verification": {
+   "evaluator": "evaluator/m2/oracle.py",
+   "expected_sha256": "d8eb0ab43febf0d3fff0c6011e606b688b7f30e84f9420b39aec969bfc1df3b4",
+   "pin": "0c580b0eb1f541cf0ab99daac869c589503aa18fff84e32c2372cff09c377c7c",
+   "process": "separate python -I",
+   "verdict": "PASS",
+   "wall_s": 0.219
+  }
+ },
+ "mixed_batch": {
+  "groups_match_powershell_reference_over_accepted_files": true,
+  "no_row_salvage": true,
+  "quarantined_exactly_derived_file": true,
+  "state": "VERIFIED",
+  "summary": {
+   "accepted": 3,
+   "files": [
+    {
+     "file": "docs-inventory.csv",
+     "reason": null,
+     "sha256": "1a52c083e84a72d5c97a6dc85606cca646697282e7f469403b88b0e0b7d58005",
+     "status": "accepted"
+    },
+    {
+     "file": "DERIVED-defect-configs-inventory.csv",
+     "reason": "bytes must be a canonical nonnegative decimal integer",
+     "sha256": "4bd60846d719c63c579eab437dad6f97ad73f5b14df5a0a5a5d6293f6f233d76",
+     "status": "quarantined"
+    },
+    {
+     "file": "scripts-inventory.json",
+     "reason": null,
+     "sha256": "646a2a809b0f7b40c19e43c18fd1c3f79a1bc632e829b3ec08cedaaafe822df2",
+     "status": "accepted"
+    },
+    {
+     "file": "evaluator-inventory.csv",
+     "reason": null,
+     "sha256": "aeb62b72e5f0c487b92913856424f5f6d50512e2188e2e91e629f04b9be87a9e",
+     "status": "accepted"
+    }
+   ],
+   "groups": 7,
+   "quarantined": 1,
+   "verdict": "Merged 3 of 4 files; quarantined 1"
+  },
+  "task_id": "t-291bffed5f812d64b595",
+  "verification": {
+   "evaluator": "evaluator/m2/oracle.py",
+   "expected_sha256": "30462e9c295a2890b3c63bc8eb294ca8e6a76e7e1a920f502b10edc8d684c345",
+   "pin": "0c580b0eb1f541cf0ab99daac869c589503aa18fff84e32c2372cff09c377c7c",
+   "process": "separate python -I",
+   "verdict": "PASS",
+   "wall_s": 0.187
+  }
+ },
+ "readiness": {
+  "evaluator": {
+   "path": "evaluator/m2/oracle.py",
+   "pin": "0c580b0eb1f541cf0ab99daac869c589503aa18fff84e32c2372cff09c377c7c",
+   "ready": true
+  },
+  "executor": {
+   "backend": "docker",
+   "image": "python:3.11-slim@sha256:07d4824036af",
+   "ready": true
+  },
+  "model": {
+   "note": "retained deterministic workflows run with 0 model calls; no model is loaded",
+   "required": false
+  },
+  "resources": {
+   "disk_free_gb": 52.1
+  },
+  "runtime_commit": "1799c58c95ae669a03c867a1566ba651a44f826c",
+  "stop": false,
+  "store": "D:\\Repos\\hive-ai\\.hive\\operator-demo"
+ },
+ "restart_distinct_input": {
+  "counters_after": {
+   "container_runs": 6,
+   "executions": 5,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 0,
+   "replays": 0
+  },
+  "counters_before": {
+   "container_runs": 5,
+   "executions": 4,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 0,
+   "replays": 0
+  },
+  "download_status": 200,
+  "downloaded_sha256": "1266fe1df94b66d0d665188309c50da24d3cd09f73ebfb99e173abd4ebaec0b0",
+  "executions_delta": 1,
+  "genome": "5ac1c9374e276bfc20f63038cde83cbdf13e82cd76544e528a5e0064eee2df52",
+  "matches_powershell_reference": true,
+  "mode": "retained_capability_reuse",
+  "new_server_pid": 62856,
+  "proposal_or_model_calls": 0,
+  "rows": 14,
+  "selected_by": "import",
+  "state": "VERIFIED",
+  "verification": "PASS"
+ },
+ "rollback": {
+  "after_reselect": {
+   "state": "VERIFIED",
+   "verification": "PASS"
+  },
+  "after_rollback": {
+   "container_runs_delta": 0,
+   "reason": "selected version 214bf17e956c (parse_whole+aggregate) has no accepted evidence for convert; it cannot perform this operation (selected by rollback)",
+   "state": "NO_ELIGIBLE_CAPABILITY"
+  },
+  "registry_history": [
+   {
+    "target": "5ac1c9374e276bfc20f63038cde83cbdf13e82cd76544e528a5e0064eee2df52",
+    "type": "import"
+   },
+   {
+    "target": "214bf17e956c4d1bfb31d78b1900e593d0e57ceef53144fc7a3fd0b3f33081c7",
+    "type": "rollback"
+   },
+   {
+    "target": "5ac1c9374e276bfc20f63038cde83cbdf13e82cd76544e528a5e0064eee2df52",
+    "type": "select"
+   }
+  ],
+  "reselect_http": 200,
+  "rollback_http": 200
+ },
+ "saved_result_replay": {
+  "counters_after": {
+   "container_runs": 6,
+   "executions": 5,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 0,
+   "replays": 1
+  },
+  "counters_before": {
+   "container_runs": 6,
+   "executions": 5,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 0,
+   "replays": 0
+  },
+  "executions_unchanged": true,
+  "log_tail": {
+   "at": "2026-11-24T22:17:47+00:00",
+   "mode": "saved_result_replay",
+   "op": "convert",
+   "state": "VERIFIED",
+   "task_id": "t-98d091838aceec23310c"
+  },
+  "replays_delta": 1,
+  "same_artifacts": true,
+  "same_task_as_fresh": true,
+  "task_id": "t-98d091838aceec23310c"
+ },
+ "servers": [
+  {
+   "server_pid": 20988,
+   "startup": [
+    "{\"import\": {\"convert\": \"imported\", \"merge\": \"imported\"}}",
+    "HIVE console listening at http://127.0.0.1:8781/",
+    "Open this authenticated local URL: http://127.0.0.1:8781/#token=mNEym8JBplpD0PhpkC28GTwc1hrpvJIwBcbuvPUVjnk"
+   ]
+  },
+  {
+   "server_pid": 62856,
+   "startup": [
+    "{\"import\": {\"convert\": \"already imported\", \"merge\": \"already imported\"}}",
+    "HIVE console listening at http://127.0.0.1:8781/",
+    "Open this authenticated local URL: http://127.0.0.1:8781/#token=-zjlc_eli9OQ-PLV9Jf_jhZCSWqrpRlKm0t_TCmA7g0"
+   ]
+  }
+ ],
+ "stop_resume": {
+  "after_resume": {
+   "executions": 3,
+   "same_task_id": true,
+   "stages": [
+    "intake",
+    "selected",
+    "executing",
+    "executed",
+    "verified",
+    "done"
+   ],
+   "state": "VERIFIED"
+  },
+  "download_status": 200,
+  "downloaded_sha256": "d44da0914b5c4eb151e7654c092ad6b3a98c0ad6753f4629a1342ab918b86a3e",
+  "matches_powershell_reference": true,
+  "rows": 19,
+  "while_stopped": {
+   "executions": 2,
+   "state": "STOPPED"
+  }
+ },
+ "unsupported": {
+  "bom": [
+   400,
+   {
+    "error": "BOM-docs-inventory.csv: UTF-8 byte-order mark is not supported; save as UTF-8 without BOM"
+   }
+  ],
+  "counters": {
+   "container_runs": 2,
+   "executions": 2,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 0,
+   "replays": 0
+  },
+  "merge_one_file": [
+   400,
+   {
+    "error": "merge needs 2 to 20 file(s), got 1"
+   }
+  ]
+ }
+}

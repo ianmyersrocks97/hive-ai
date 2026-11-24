@@ -124,6 +124,9 @@ class Console:
             if old is not None and old != identity:
                 raise ValueError("this store is bound to its original console allocation; caps cannot be replaced")
             store.set("console_allocation", identity)
+        from . import operator_runtime
+        self.op = operator_runtime
+        operator_runtime.recover(self.root)
 
     def store(self):
         # New connection in the requesting thread, never a shared SQLite connection.
@@ -350,6 +353,56 @@ class Console:
                 record.update(state="FAILED", error=_safe_error(exc))
                 store.set(key, record)
 
+    # ---- Operator Prototype: retained capabilities through the registry, container executor and independent oracle
+    def op_status(self):
+        st = self.op.status(self.root)
+        st.update(readiness=self.op.readiness(self.root), contract=self.op.contract(),
+                  active=bool(self.thread and self.thread.is_alive()), active_task=self.active_id)
+        return st
+
+    def op_submit(self, request):
+        if not isinstance(request, dict) or set(request) - {"op", "sources"}:
+            raise ValueError("unsupported submission fields")
+        op, paths = request.get("op"), request.get("sources")
+        if op not in self.op.load_policy()["operations"]:
+            raise ValueError("choose a supported operation")
+        if not isinstance(paths, list) or not 1 <= len(paths) <= 20 or len(set(paths)) != len(paths):
+            raise ValueError("select 1 to 20 distinct permitted files")
+        listed = {row["path"] for row in self.sources() if row["kind"] == "source"}
+        files = []
+        for raw in paths:
+            path = _under(self.allowed_root, raw)
+            if path.relative_to(self.allowed_root).as_posix() not in listed:
+                raise ValueError("select a listed permitted CSV/JSON file")
+            files.append((path.name, _bounded_read(path)))
+        self.op.intake_check(op, files)  # Refused is a ValueError with an operator-readable reason
+        tid = self.op.task_id(op, files)
+        with self.lock:
+            if self.thread and self.thread.is_alive():
+                raise ValueError("one task is already active")
+            self.active_id = tid
+            self.thread = threading.Thread(target=self._op_run, args=(op, files), name="hive-operator-task", daemon=True)
+            self.thread.start()
+        return {"task_id": tid, "state": "SUBMITTED"}
+
+    def _op_run(self, op, files):
+        try:
+            self.op.run_task(self.root, op, files)
+        except Exception as exc:  # recorded in the task log by run_task where it can be; never crash the server
+            with self.store() as store:
+                log = store.get("operator/log", [])
+                log.append({"task_id": self.active_id, "op": op, "mode": "error", "state": "FAILED", "reason": _safe_error(exc)})
+                store.set("operator/log", log[-500:])
+
+    def op_control(self, action, op):
+        if action not in {"rollback", "reselect", "revoke"} or op not in self.op.load_policy()["operations"]:
+            raise ValueError("unknown operator control")
+        with self.lock:
+            if self.thread and self.thread.is_alive():
+                raise ValueError("wait for the active task to finish")
+            with self.store() as store:
+                return {"event": getattr(self.op, action)(store, op), "action": action, "op": op}
+
     def control(self, action, checkpoint=None):
         if action in {"stop", "pause"}:
             (self.root / "STOP").write_text("Operator console " + action + "\n", encoding="utf-8")
@@ -436,6 +489,7 @@ class Console:
 
     def artifact(self, ref):
         allowed = [artifact for mission in self.status()["missions"] for artifact in mission["artifacts"] if artifact["ref"] == ref]
+        allowed += [a for task in self.op.status(self.root)["tasks"] for a in task.get("artifacts", []) if a["ref"] == ref]
         if not allowed:
             raise ValueError("artifact is not an allowlisted generated output")
         path = _under(self.root / "output", str(self.root / ref))
@@ -539,6 +593,8 @@ def create_console_server(store_path, *, allowed_root, host="127.0.0.1", port=87
                     return self.reply(200, console.health())
                 if parsed.path == "/api/sources":
                     return self.reply(200, {"sources": console.sources()})
+                if parsed.path == "/api/operator":
+                    return self.reply(200, console.op_status())
                 if parsed.path == "/api/oracles":
                     return self.reply(200, {"oracles": console.oracles()})
                 if parsed.path == "/api/artifact":
@@ -570,13 +626,25 @@ def create_console_server(store_path, *, allowed_root, host="127.0.0.1", port=87
                     return self.reply(200, {"id": work["id"], "tasks": tasks, "approved": False})
                 if self.path == "/api/submit":
                     return self.reply(202, console.submit(value))
+                if self.path == "/api/operator/submit":
+                    return self.reply(202, console.op_submit(value))
+                if self.path == "/api/operator/control" and set(value) <= {"action", "op"}:
+                    return self.reply(200, console.op_control(value.get("action"), value.get("op")))
                 if self.path == "/api/control" and set(value) <= {"action", "checkpoint"}:
                     return self.reply(200, console.control(value.get("action"), value.get("checkpoint")))
                 self.reply(404, {"error": "unknown endpoint"})
             except (ValueError, OSError, KeyError, TypeError) as exc:
                 self.reply(400, {"error": _safe_error(exc)})
 
-    server = ThreadingHTTPServer((host, port), Handler)
+    class ExclusiveServer(ThreadingHTTPServer):
+        allow_reuse_address = False  # Windows SO_REUSEADDR would let two servers share the port
+        def server_bind(self):
+            import socket
+            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            super().server_bind()
+
+    server = ExclusiveServer((host, port), Handler)
     server.daemon_threads = True
     server.timeout = 1
     server.console = console
@@ -584,12 +652,15 @@ def create_console_server(store_path, *, allowed_root, host="127.0.0.1", port=87
     return server
 
 
-def serve_console(store_path, *, allowed_root, host="127.0.0.1", port=8765, approval_path=None):
+def serve_console(store_path, *, allowed_root, host="127.0.0.1", port=8765, approval_path=None, open_browser=True):
     """Serve until interrupted. Only a local browser receives the random session token."""
     import webbrowser
     server = create_console_server(store_path, allowed_root=allowed_root, host=host, port=port, approval_path=approval_path)
-    print(f"HIVE console listening at http://127.0.0.1:{server.server_port}/ (opening authenticated local browser)")
-    webbrowser.open(server.browser_url)
+    print(f"HIVE console listening at http://127.0.0.1:{server.server_port}/", flush=True)
+    if open_browser:
+        webbrowser.open(server.browser_url)
+    else:
+        print("Open this authenticated local URL: " + server.browser_url, flush=True)
     try:
         server.serve_forever(poll_interval=0.2)
     except KeyboardInterrupt:

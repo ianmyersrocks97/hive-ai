@@ -43,6 +43,19 @@ def parser():
     console.add_argument("--allowed-root", required=True)
     console.add_argument("--port", type=int, default=8765)
     console.add_argument("--approval")
+    op = sub.add_parser("operator", help="Operator Prototype: retained M2 capabilities on owner inputs (zero model calls)")
+    op_cmd = op.add_subparsers(dest="op_command", required=True)
+    op_launch = op_cmd.add_parser("launch", help="Import the accepted capabilities (idempotent) and open the console")
+    op_launch.add_argument("--allowed-root", required=True); op_launch.add_argument("--port", type=int, default=8765)
+    op_launch.add_argument("--no-browser", action="store_true")
+    op_cmd.add_parser("import"); op_cmd.add_parser("status"); op_cmd.add_parser("readiness"); op_cmd.add_parser("export-bundle")
+    op_run = op_cmd.add_parser("run"); op_run.add_argument("op", choices=["convert", "merge"]); op_run.add_argument("sources", nargs="+")
+    op_run.add_argument("--allowed-root", required=True)
+    for name in ("rollback", "reselect", "revoke"):
+        op_cmd.add_parser(name).add_argument("op", choices=["convert", "merge"])
+    op_snap = op_cmd.add_parser("snapshot-dir", help="Preparation adapter inventory-snapshot-v1: folder -> id,group,bytes CSV")
+    op_snap.add_argument("directory"); op_snap.add_argument("--out", required=True); op_snap.add_argument("--group-by", choices=["top", "ext"], default="top")
+    op_snap.add_argument("--format", choices=["csv", "json"], default="csv")
     loop = sub.add_parser("loop"); loop.add_argument("--config"); loop.add_argument("--limit", type=int)
     sub.add_parser("status"); sub.add_parser("stop"); sub.add_parser("resume")
     review = sub.add_parser("review", aliases=["inspect"]); review.add_argument("--run", required=True)
@@ -135,6 +148,35 @@ def main(argv=None):
             from .console import serve_console
             serve_console(args.store, allowed_root=args.allowed_root, port=args.port, approval_path=args.approval)
             return 0
+        elif args.command == "operator":
+            from . import operator_runtime as O
+            c = args.op_command
+            if c == "launch":
+                from .console import serve_console
+                s = Store(args.store); print(json.dumps({"import": O.import_bundle(s)})); s.close()
+                serve_console(args.store, allowed_root=args.allowed_root, port=args.port, open_browser=not args.no_browser)
+                return 0
+            if c == "export-bundle":
+                output = O.export_bundle()
+            elif c in ("import", "rollback", "reselect", "revoke"):
+                s = Store(args.store)
+                try:
+                    output = O.import_bundle(s) if c == "import" else {"event": getattr(O, c)(s, args.op)}
+                finally:
+                    s.close()
+            elif c == "status":
+                output = O.status(args.store)
+            elif c == "readiness":
+                output = O.readiness(args.store)
+            elif c == "snapshot-dir":
+                data = O.snapshot_dir(args.directory, args.group_by, args.format)
+                Path(args.out).write_bytes(data)
+                output = {"adapter": O.ADAPTER, "out": args.out, "format": args.format, "sha256": O._sha(data)}
+            else:
+                from .console import _under
+                root = Path(args.allowed_root).resolve(strict=True)
+                files = [(p.name, p.read_bytes()) for p in (_under(root, x) for x in args.sources)]
+                output = O.run_task(args.store, args.op, files)
         elif args.command == "learn":
             from .prototype_learning import prepare_prototype_learning, run_prototype_learning
             from .prototype_approval import load_prototype_config
