@@ -197,3 +197,18 @@ def test_rerun_replays_with_same_result_hash_and_no_new_requests(tmp_path):
     n = tr.calls
     r2 = run_compare(tmp_path / "plan.json", tmp_path / "out", allowlist=tmp_path / "allow.json", transport=tr)
     assert tr.calls == n and r2["result_sha256"] == r1["result_sha256"]
+
+
+def test_lineage_hook_registers_idempotent_and_receipt_unchanged(tmp_path):
+    from hive import lineage as L
+    from hive.storage import Store
+    plan, al, tr = _plan(tmp_path)
+    base = run_compare(plan, tmp_path / "plain", allowlist=al, transport=tr)
+    s = Store(tmp_path / "ls")
+    r1 = run_compare(plan, tmp_path / "o1", allowlist=al, transport=tr, lineage_store=s)
+    r2 = run_compare(plan, tmp_path / "o2", allowlist=al, transport=tr, lineage_store=s)  # rerun, same store
+    assert r1["result_sha256"] == r2["result_sha256"] == base["result_sha256"]
+    l1, l2 = (json.loads((tmp_path / o / "lineage.json").read_text()) for o in ("o1", "o2"))
+    assert l1 == l2 and l1["candidates"]
+    for e in l1["candidates"].values():
+        assert L.verify_lineage(s, e["lineage_hash"]) == [] and L.children_of(s, l1["p0"]) == [e["lineage_hash"]]

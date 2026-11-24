@@ -313,7 +313,7 @@ def _summ(res_by_item, items):
             "median_runtime_us": round(statistics.median(ns) / 1000, 1) if ns else None}
 
 
-def run_compare(plan_path, out_dir, *, allowlist=DEFAULT_ALLOWLIST, transport=None, extra_candidates=()) -> dict:
+def run_compare(plan_path, out_dir, *, allowlist=DEFAULT_ALLOWLIST, transport=None, extra_candidates=(), lineage_store=None) -> dict:
     t_start = time.perf_counter()
     plan_path, out = Path(plan_path), Path(out_dir)
     plan_dir = plan_path.parent
@@ -426,7 +426,21 @@ def run_compare(plan_path, out_dir, *, allowlist=DEFAULT_ALLOWLIST, transport=No
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2, ensure_ascii=False), encoding="utf-8")
     (out / "candidates.json").write_text(json.dumps([{k: v for k, v in c.items() if k != "outputs"} for c in cand_out], indent=2), encoding="utf-8")
     (out / "REPORT.md").write_text(_report(receipt, cand_out, parts), encoding="utf-8")
+    if lineage_store is not None:  # separate file + store; the receipt and its result_sha256 are never touched
+        _register_lineage(lineage_store, out, p0_desc, cands, cand_out, _sha(guard0))
     return receipt
+
+
+def _register_lineage(store, out, p0_desc, cands, cand_out, ev_sha):
+    from . import lineage
+    p0 = lineage.register(store, "identity", [], {}, ev_sha, {"root": "P0", "p0": p0_desc})
+    entries = {}
+    for c, rec in zip(cands, cand_out):
+        h = lineage.register(store, c.apply, [p0], {"class": "data_rule", "improver_version": "1"}, ev_sha,
+                             {**c.provenance, "candidate": c.id, "compare_candidate_hash": rec["candidate_hash"]})
+        lineage.record_result(store, h, "ACCEPTED" if rec["decision"] == "QUARANTINE_FOR_REVIEW" else "REJECTED", rec.get("held_out_passes"))
+        entries[c.id] = {"lineage_hash": h, "candidate_hash": rec["candidate_hash"], "decision": rec["decision"]}
+    (out / "lineage.json").write_text(json.dumps({"p0": p0, "evaluator_sha256": ev_sha, "candidates": entries}, indent=2), encoding="utf-8")
 
 
 def q_for(res, items):

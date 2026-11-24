@@ -224,7 +224,7 @@ def main(argv=None):
             from .experiment_driver import DEFAULT_ALLOWLIST, ExperimentDriver
             if args.ooda_command == "compare":
                 from .experiment_compare import run_compare
-                r = run_compare(args.plan, args.out, allowlist=getattr(args, "allowlist", None) or DEFAULT_ALLOWLIST)
+                r = run_compare(args.plan, args.out, allowlist=getattr(args, "allowlist", None) or DEFAULT_ALLOWLIST, lineage_store=Store(args.store))
                 print(json.dumps({"compare_id": r["compare_id"], "decisions": {c["candidate"]: c["decision"] for c in r["candidates"]},
                                   "strongest_baseline": r["strongest_baseline"], "requests": r["requests"], "result_sha256": r["result_sha256"]}, indent=2))
                 return 0
