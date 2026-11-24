@@ -18,7 +18,7 @@
   - compounding: `docs/COMPOUNDING_PROTOCOL.md`
   - security: `docs/SECURITY_QUARANTINE.md`
   - context accounting: `configs/agent_context_policy.yaml` plus `scripts/agent_usage_tally.py`
-- **BLOCKED (owner): the master evolution and constraint-transcendence handoffs that define D1–D11 are not in this repo.** No copy was found on this PC: `D:/site-work`, `D:/Research`, `D:/MOM Rig`, `D:/outputs` and the T3 attachments were searched for "MAP-Elites". D1–D6 are known only from the patch's own table. **D7–D11 are unresolved and must not be inferred.** Ian needs to supply the master document or its location.
+- **RESOLVED 23 Nov (was BLOCKED): D1–D11 imported in `docs/DECISIONS_D1_D11.md` (vector `D1=D D2=C D3=C D4=E D5=A D6=B D7=B D8=C D9=C D10=C D11=C`, with phase crosswalk and M0 legal surface). Historical note follows.** ~~The master evolution and constraint-transcendence handoffs that define D1–D11 are not in this repo.** No copy was found on this PC: `D:/site-work`, `D:/Research`, `D:/MOM Rig`, `D:/outputs` and the T3 attachments were searched for "MAP-Elites". D1–D6 are known only from the patch's own table. **D7–D11 are unresolved and must not be inferred.** Ian needs to supply the master document or its location.~~
 - **No candidate registry or lineage store exists.** The candidate records in `experiment_compare.py` (`parent_hash`, `candidate_hash`, provenance) and the `mission.py` and `pressure*.py` provenance fields are the nearest existing interfaces.
 
 ## 2. Patch items → status
@@ -70,5 +70,10 @@ Task packet for one Sonnet worker, under 8k input tokens:
   - **Must not appear:** Level A manifest internals beyond source names, and any private evaluator material.
 
 ## 6. Open owner decisions
-1. Supply the master evolution and transcendence handoff, which defines D7–D11.
+1. ~~Supply D7–D11~~ RESOLVED (`DECISIONS_D1_D11.md`).
 2. Whether to raise the $120 hard ceiling for the next campaign. Spent so far: $40.14 list-equivalent.
+
+## 7. Active queue after Gate A (23 Nov, supplement handoff)
+1. **Gate B + C, M0:** a declarative workflow candidate goes through the container backend, then independent oracle, lineage, experimental selection, restart, a distinct-task reuse, and rollback, producing a receipt bundle in `build/m0/`. Policy: `configs/m0_campaign_policy.json`.
+2. **Gate D, M1 protocol:** source-partitioned dev/selection/final data, private oracles, frozen baselines, and a decision rule. It can run in parallel because its file scope is disjoint.
+3. Gate E (M1 bounded search) comes after both. M2 needs a separate inference authorisation.
