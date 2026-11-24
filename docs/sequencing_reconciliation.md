@@ -59,6 +59,13 @@ Task packet for one Sonnet worker, under 8k input tokens:
   - **Store:** `.hive/level-a/` only.
   - **Must not touch** `experiment_compare.py` or any evolutionary artifact. Tool-only (Option A).
 
+## 4b. Sensory / embodied research branch (added 23 Nov, owner handoffs)
+- **Sources:** `docs/research/HEXE_EMBODIED_EXPLORATION_HANDOFF_20261123.md` (G01 ELEGOO rover, A01 Ruko drone, P0–P7) and `docs/research/SENSORY_GROUNDING_RESEARCH_PLAN_20261123.md` (room cameras/mics/sensors, datasets, small predictive models). Both are research plans, not inspections of this repo.
+- **Shared foundation (one lane, not two):** a single episode/session format plus deterministic replay serves both plans (HEXE §4 event schema = sensory §6 stream metadata). Build it once, under new files only (`src/hive/sensing/`, `tests/test_sensing_*.py`).
+- **Now (parallel to FR-2, disjoint files, tool-only):** HEXE P0+P1 in software only — device manifest, adapter protocol (`discover/health/observe/capabilities/request_action/stop/replay`), mock G01 adapter whose `request_action` is hard-disabled, event schema with missing-data masks and clock fields, immutable raw-episode writer, deterministic replay. No hardware, no flashing, no motion, no model calls.
+- **Waits on Ian (physical):** G01 serial read-only capture (cable + wheels-up), A01 label photos, room sensor purchases (sensory §13). P3 motion and any aerial work need a separate owner approval.
+- **Deferred:** training (HEXE §7, sensory §2.2) waits on ≥ P1 replay gate plus P4 evolutionary evidence per the master patch.
+
 ## 5. Queued (standing instruction, no decision needed)
 - **Public site:** AGENTS.md requires publishing verified milestones to `mominc.online/hive/`, so this is first in the next session, before FR-2.
   - **Source:** MomInc-MBS/mominc-mbs.github.io main.
