@@ -20,7 +20,7 @@ BUNDLE_PATH = ROOT / "build" / "operator" / "capabilities_m2.json"
 BUNDLE_SCHEMA = "hive-operator-capability-bundle-v1"
 SCOPE = "trusted_local_experiment"
 MAX_FILE = 2 * 1024 * 1024
-TERMINAL = {"VERIFIED", "REJECTED", "VERIFICATION_FAILED", "REVIEW_PENDING"}
+TERMINAL = {"VERIFIED", "REJECTED"}  # only these replay; failures/pending re-run on resubmission
 
 
 class Refused(ValueError):
@@ -150,10 +150,18 @@ def export_bundle(evidence_dir=None, out=BUNDLE_PATH):
 def _reg(op): return "operator/registry/" + op
 
 
+class _txn:
+    """BEGIN IMMEDIATE around a read-modify-write so concurrent processes (CLI + console) cannot orphan chain events."""
+    def __init__(self, store): self.db = store.db
+    def __enter__(self): self.db.execute("BEGIN IMMEDIATE")
+    def __exit__(self, et, *_): self.db.execute("ROLLBACK" if et else "COMMIT")
+
+
 def _event(store, op, typ, target, **extra):
-    prev = store.get(_reg(op))
-    ref = store.put_artifact({"kind": "operator_registry_event", "op": op, "type": typ, "target": target, "at": _now(), "prev": prev, **extra})
-    store.set(_reg(op), ref)
+    with _txn(store):
+        prev = store.get(_reg(op))
+        ref = store.put_artifact({"kind": "operator_registry_event", "op": op, "type": typ, "target": target, "at": _now(), "prev": prev, **extra})
+        store.set(_reg(op), ref)
     return ref
 
 
@@ -172,18 +180,21 @@ def import_bundle(store, path=BUNDLE_PATH):
     b = json.loads(raw)
     if b.get("schema") != BUNDLE_SCHEMA:
         raise Refused("not a HIVE operator capability bundle")
+    for op, cap in b["capabilities"].items():  # validate everything before writing anything
+        spec = pol["operations"].get(op)
+        if not spec or spec["accepted"] != {"genome": cap["genome"], "receipt_sha": cap["receipt_sha"]}:
+            raise Refused(f"{op}: bundle capability does not match the accepted pins in operator_policy.json")
     for ref, val in b["artifacts"].items():
-        if store.put_artifact(val) != ref:
+        if "artifacts/" + _sha(_json(val).encode("utf-8")) + ".json" != ref:
             raise Refused(f"bundle artifact {ref} does not match its content hash")
+    for val in b["artifacts"].values():
+        store.put_artifact(val)
     for ref, val in b["artifacts"].items():
         if isinstance(val, dict) and val.get("kind") == "genome":
             store.set("lineage/genome/" + ref[len("artifacts/"):-len(".json")], ref)
     done = {}
     for op, cap in sorted(b["capabilities"].items()):
-        spec = pol["operations"].get(op)
-        if not spec or spec["accepted"] != {"genome": cap["genome"], "receipt_sha": cap["receipt_sha"]}:
-            raise Refused(f"{op}: bundle capability does not match the accepted pins in operator_policy.json")
-        if any(e["type"] == "import" and e["target"] == cap["genome"] for e in history(store, op)):
+        if any(e["type"] == "import" and e["target"] == cap["genome"] and e.get("receipt_sha") == cap["receipt_sha"] for e in history(store, op)):
             done[op] = "already imported"
             continue
         _event(store, op, "import", cap["genome"], capability=cap["capability"], effect=cap["effect"], receipt_ref=cap["receipt_ref"],
@@ -222,7 +233,8 @@ def resolve(store, op):
         steps = W.steps_of(store, h)
     except (KeyError, ValueError) as e:
         raise Refused(f"selected version {h[:12]} is missing or damaged: {e}") from None
-    entry = next((e for e in hist if e["type"] == "import" and e["target"] == h), None)
+    imports = [e for e in hist if e["type"] == "import" and e["target"] == h]
+    entry = next((e for e in reversed(imports) if e.get("receipt_sha") == spec["accepted"]["receipt_sha"]), imports[-1] if imports else None)
     if entry is None:
         raise Refused(f"selected version {h[:12]} ({'+'.join(steps)}) has no accepted evidence for {op}; "
                       f"it cannot perform this operation (selected by {cur['type']})")
@@ -249,10 +261,18 @@ def resolve(store, op):
 def rollback(store, op, why="operator rollback"):
     """Select the permitted previous version (the one selected before the current one; else the M2 baseline)."""
     hist = history(store, op)
-    sel = [e["target"] for e in hist if e["type"] in ("import", "select", "rollback")]
+    sel = [e for e in hist if e["type"] in ("import", "select", "rollback")]
     if not sel:
         raise Refused("nothing to roll back")
-    prev = next((t for t in reversed(sel) if t != sel[-1]), load_policy()["baseline_genome"])
+    # Distinct forward versions in order (import/select), and how many rollbacks follow the last forward event.
+    # Each rollback steps one further back; past the first version it lands on the M2 baseline (never forward).
+    forward = []
+    for e in sel:
+        if e["type"] != "rollback" and (not forward or forward[-1] != e["target"]):
+            forward.append(e["target"])
+    trailing = next((i for i, e in enumerate(reversed(sel)) if e["type"] != "rollback"), len(sel))
+    back = trailing + 1
+    prev = forward[-1 - back] if back < len(forward) else load_policy()["baseline_genome"]
     if store.get("lineage/genome/" + prev) is None:
         raise Refused("rollback target is not in the store")
     return _event(store, op, "rollback", prev, why=why)
@@ -303,7 +323,10 @@ def independent_verify(op, files, output, pol=None):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         job = Path(tmp) / "job.json"
         job.write_text(json.dumps({"op": op, "files": files, "output": output}), encoding="utf-8")
-        p = subprocess.run([sys.executable, "-I", "-c", _VERIFY, str(path), str(job)], capture_output=True, text=True, timeout=60, cwd=tmp)
+        try:
+            p = subprocess.run([sys.executable, "-I", "-c", _VERIFY, str(path), str(job)], capture_output=True, text=True, timeout=60, cwd=tmp)
+        except (subprocess.TimeoutExpired, OSError) as e:
+            return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process did not complete: {type(e).__name__}")
     try:
         return dict(ident, **json.loads(p.stdout.strip().splitlines()[-1]))
     except (ValueError, IndexError):
@@ -315,19 +338,42 @@ def _counters(store): return store.get("operator/counters", {"executions": 0, "c
 
 
 def _bump(store, **kw):
-    c = _counters(store)
-    for k, v in kw.items():
-        c[k] = c.get(k, 0) + v
-    store.set("operator/counters", c)
+    with _txn(store):
+        c = _counters(store)
+        for k, v in kw.items():
+            c[k] = c.get(k, 0) + v
+        store.set("operator/counters", c)
 
 
 def _log(store, entry):
-    log = store.get("operator/log", [])
-    log.append(dict(entry, at=_now()))
-    store.set("operator/log", log[-500:])
+    with _txn(store):
+        log = store.get("operator/log", [])
+        log.append(dict(entry, at=_now()))
+        store.set("operator/log", log[-500:])
+
+
+def note_refusal(store_root, op, reason):
+    """Count and log an intake refusal raised before run_task (console/CLI pre-checks)."""
+    s = Store(store_root)
+    try:
+        _bump(s, refusals=1)
+        _log(s, {"task_id": None, "op": str(op)[:40], "mode": "refused", "state": "UNSUPPORTED", "reason": str(reason)[:300]})
+    finally:
+        s.close()
+
+
+def _replayable(store, op, saved):
+    """Replay only while the saved result's capability is still the eligible one and the evaluator pin is unchanged
+    (a revoke, rollback, re-pin or evaluator change forces a fresh run through resolve())."""
+    try:
+        cap = resolve(store, op)
+    except Refused:
+        return False
+    return cap["genome"] == saved.get("capability", {}).get("genome") and saved.get("verification", {}).get("pin") == evaluator_pin()
 
 
 def task_id(op, files):
+    """Identity = operation + ordered (file name, sha256). Batch order is part of the task (it fixes quarantine indexes)."""
     return "t-" + _sha(_json({"op": op, "inputs": [{"name": Path(n).name, "sha256": _sha(d)} for n, d in files]}))[:20]
 
 
@@ -358,7 +404,7 @@ def run_task(store_root, op, files, *, stop_path=None):
         tid = task_id(op, files)
         key = "operator/task/" + tid
         saved = s.get(key)
-        if saved and saved["state"] in TERMINAL:
+        if saved and saved["state"] in TERMINAL and _replayable(s, op, saved):
             _bump(s, replays=1)
             _log(s, {"task_id": tid, "op": op, "mode": "saved_result_replay", "state": saved["state"]})
             return dict(saved, mode="saved_result_replay", replayed_at=_now())
@@ -372,7 +418,9 @@ def run_task(store_root, op, files, *, stop_path=None):
         for n, d in files:
             ref = s.put_artifact({"kind": "operator_input", "name": Path(n).name, "b64": base64.b64encode(d).decode()})
             inputs.append({"name": Path(n).name, "format": _fmt(n), "bytes": len(d), "sha256": _sha(d), "input_ref": ref})
-        rec = {"task_id": tid, "op": op, "inputs": inputs, "state": "RUNNING", "stages": [], "submitted_at": _now(), "mode": "retained_capability_reuse"}
+        prior = [{k: saved.get(k) for k in ("state", "submitted_at", "reason")}] + saved.get("prior_attempts", [])[:9] if saved else []
+        rec = {"task_id": tid, "op": op, "inputs": inputs, "state": "RUNNING", "stages": [], "submitted_at": _now(), "mode": "retained_capability_reuse",
+               "pid": os.getpid(), "prior_attempts": prior}
         _stage(s, key, rec, "intake", detail="immutable input copies stored")
         if stop_path.exists():
             rec["state"] = "STOPPED"
@@ -407,6 +455,11 @@ def run_task(store_root, op, files, *, stop_path=None):
         exec_s = round(time.monotonic() - t0, 3)
         _bump(s, executions=1)
         _stage(s, key, rec, "executed", wall_s=exec_s, output_sha256=_sha(out))
+        if stop_path.exists():  # STOP arrived during the bounded container run: discard, export nothing
+            rec["state"] = "STOPPED"
+            _stage(s, key, rec, "stopped_after_execution", detail="STOP set during execution; output discarded, nothing exported")
+            _log(s, {"task_id": tid, "op": op, "mode": "stopped", "state": "STOPPED"})
+            return rec
         t1 = time.monotonic()
         ver = independent_verify(op, texts, out, pol)
         ver["wall_s"] = round(time.monotonic() - t1, 3)
@@ -423,26 +476,32 @@ def run_task(store_root, op, files, *, stop_path=None):
 
 def _finish(store_root, tid, op, inputs, files, out, ver):
     """Readable verdict + exported outputs. Only PASS-verified outputs are exported as results."""
-    res, outdir, exported = json.loads(out), store_root / "output" / "operator" / tid, {}
+    outdir, exported = store_root / "output" / "operator" / tid, {}
     passed = ver["verdict"] == "PASS"
-    if "error" in res:
-        state = "REJECTED" if passed else ("VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING")
+    if not passed:  # never parse or describe unverified output as a result
+        state = "VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING"
+        summary = {"verdict": "Independent check " + ver["verdict"] + "; output withheld" + (f" ({ver['reason']})" if ver.get("reason") else "")}
+        res = None
+    else:
+        res = json.loads(out)
+    if res is None:
+        pass
+    elif "error" in res:
+        state = "REJECTED"
         why = explain_rejection(*files[0]) if op == "convert" else None
         summary = {"verdict": "Whole input rejected" + (f": {why}" if why else ""), "accepted": 0, "quarantined": len(inputs)}
     elif op == "convert":
-        state = "VERIFIED" if passed else ("VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING")
+        state = "VERIFIED"
         rows = json.loads(res["converted"])
         summary = {"verdict": f"Converted {len(rows)} rows to canonical JSON", "rows": len(rows)}
-        if passed:
-            exported["converted.json"] = res["converted"].encode("utf-8")
+        exported["converted.json"] = res["converted"].encode("utf-8")
     else:
-        state = "VERIFIED" if passed else ("VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING")
+        state = "VERIFIED"
         q = {x["index"]: x["reason"] for x in res["quarantined"]}
         files_report = [{"file": i["name"], "sha256": i["sha256"], "status": "quarantined" if n in q else "accepted", "reason": q.get(n)} for n, i in enumerate(inputs)]
         summary = {"verdict": f"Merged {len(inputs) - len(q)} of {len(inputs)} files; quarantined {len(q)}", "accepted": len(inputs) - len(q),
                    "quarantined": len(q), "files": files_report, "groups": len(res["groups"])}
-        if passed:
-            exported["merged.json"] = json.dumps({"groups": res["groups"], "files": files_report}, sort_keys=True, indent=1).encode("utf-8")
+        exported["merged.json"] = json.dumps({"groups": res["groups"], "files": files_report}, sort_keys=True, indent=1).encode("utf-8")
     report = {"task_id": tid, "op": op, "state": state, "summary": summary, "inputs": [{k: i[k] for k in ("name", "format", "bytes", "sha256")} for i in inputs],
               "output_sha256": _sha(out), "verification": {k: ver.get(k) for k in ("verdict", "evaluator", "pin", "expected_sha256", "reason")}}
     exported["report.json"] = json.dumps(report, sort_keys=True, indent=1).encode("utf-8")
@@ -453,6 +512,19 @@ def _finish(store_root, tid, op, inputs, files, out, ver):
     return {"state": state, "summary": summary, "raw_output_sha256": _sha(out), "artifacts": artifacts}
 
 
+def task_artifact(store_root, ref):
+    """Allowlisted artifact lookup by the task id inside the ref (output/operator/<task>/<name>)."""
+    parts = ref.split("/") if isinstance(ref, str) else []
+    if len(parts) != 4 or parts[:2] != ["output", "operator"]:
+        return None
+    s = Store(store_root)
+    try:
+        rec = s.get("operator/task/" + parts[2]) or {}
+    finally:
+        s.close()
+    return next((a for a in rec.get("artifacts", []) if a["ref"] == ref), None)
+
+
 def recover(store_root):
     """After a crash: RUNNING tasks become INTERRUPTED (resubmitting the same inputs re-executes; no model, no side effects)."""
     s = Store(store_root)
@@ -460,7 +532,10 @@ def recover(store_root):
         n = 0
         for row in s.db.execute("SELECT key FROM kv WHERE key LIKE 'operator/task/%'").fetchall():
             rec = s.get(row["key"])
-            if rec.get("state") == "RUNNING":
+            from .storage import _alive
+            pid = rec.get("pid")
+            owned_elsewhere = isinstance(pid, int) and pid != os.getpid() and _alive(pid)  # another live process is running it
+            if rec.get("state") == "RUNNING" and not owned_elsewhere:
                 rec["state"] = "INTERRUPTED"
                 rec["stages"].append({"stage": "interrupted", "at": _now(), "detail": "process ended before completion; resubmit to execute"})
                 s.set(row["key"], rec)

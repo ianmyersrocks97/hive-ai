@@ -52,7 +52,7 @@ class Server:
             if m:
                 self.token = m.group(1)
                 break
-        log.append({"server_pid": self.p.pid, "startup": [l.strip() for l in self.lines]})
+        log.append({"server_pid": self.p.pid, "startup": [re.sub(r"#token=\S+", "#token=<redacted>", l.strip()) for l in self.lines]})
 
     def call(self, path, body=None):
         req = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", data=None if body is None else json.dumps(body).encode(),
@@ -88,6 +88,7 @@ def main():
     for p in (store,):
         if p.exists(): shutil.rmtree(p)
     inputs.mkdir(parents=True, exist_ok=True); out.mkdir(parents=True, exist_ok=True)
+    (inputs / "notes.txt").write_text("not a supported input\n", encoding="utf-8")
     J, refs, provenance = {}, {}, {}
 
     # ---- engineering preparation: real folder snapshots + independent PowerShell references
@@ -137,11 +138,14 @@ def main():
     J["mixed_batch"] = {"task_id": t2["task_id"], "state": t2["state"], "summary": t2["summary"], "verification": t2["verification"],
                         "groups_match_powershell_reference_over_accepted_files": merged["groups"] == want,
                         "quarantined_exactly_derived_file": [f["file"] for f in merged["files"] if f["status"] == "quarantined"] == ["DERIVED-defect-configs-inventory.csv"],
-                        "no_row_salvage": all(not f["file"].startswith("DERIVED") or f["status"] == "quarantined" for f in merged["files"])}
+                        }
 
     # 3. unsupported inputs: precise refusal, nothing fabricated
     J["unsupported"] = {"bom": s1.call("/api/operator/submit", {"op": "convert", "sources": ["BOM-docs-inventory.csv"]}),
                         "merge_one_file": s1.call("/api/operator/submit", {"op": "merge", "sources": ["docs-inventory.csv"]}),
+                        "unknown_operation": s1.call("/api/operator/submit", {"op": "dedupe", "sources": ["docs-inventory.csv"]}),
+                        "outside_allowed_root": s1.call("/api/operator/submit", {"op": "convert", "sources": [str(ROOT / "README.md")]}),
+                        "unlisted_file_type": s1.call("/api/operator/submit", {"op": "convert", "sources": ["notes.txt"]}),
                         "counters": s1.call("/api/operator")[1]["counters"]}
 
     # 4. STOP and resume: nothing executes while stopped; resubmission executes once
@@ -205,18 +209,29 @@ def main():
                      "container_runs_delta": s["counters"]["container_runs"] - c_before["container_runs"]},
                      "reselect_http": rs[0], "after_reselect": {"state": trs["state"], "verification": trs["verification"]["verdict"]},
                      "registry_history": [{k: e[k] for k in ("type", "target")} for e in s3["capabilities"]["convert"]["history"]]}
-    J["final_counters"] = s3["counters"]
+    # 9. revoke (end to end): the earlier verified merge is NOT replayed; nothing executes
+    c_before = s3["counters"]
+    rv = s2.call("/api/operator/control", {"action": "revoke", "op": "merge"})
+    st, r = s2.call("/api/operator/submit", {"op": "merge", "sources": batch})
+    trv, s4 = s2.wait(r["task_id"], prior=t2)
+    J["revoke"] = {"revoke_http": rv[0], "same_task_as_mixed_batch": r["task_id"] == t2["task_id"], "state": trv["state"], "reason": trv.get("reason"),
+                   "mode": trv.get("mode"), "prior_attempt_state": (trv.get("prior_attempts") or [{}])[0].get("state"),
+                   "executions_delta": s4["counters"]["executions"] - c_before["executions"],
+                   "container_runs_delta": s4["counters"]["container_runs"] - c_before["container_runs"]}
+    J["final_counters"] = s4["counters"]
     s2.kill()
     J["servers"] = log
     (out / "journeys.json").write_text(json.dumps(J, indent=1, sort_keys=True, default=str), encoding="utf-8")
     checks = {
         "fresh_conversion": J["fresh_conversion"]["state"] == "VERIFIED" and J["fresh_conversion"]["matches_powershell_reference"],
         "mixed_batch": J["mixed_batch"]["state"] == "VERIFIED" and J["mixed_batch"]["groups_match_powershell_reference_over_accepted_files"] and J["mixed_batch"]["quarantined_exactly_derived_file"],
-        "unsupported": J["unsupported"]["bom"][0] == 400 and J["unsupported"]["merge_one_file"][0] == 400,
+        "unsupported": all(J["unsupported"][k][0] == 400 for k in ("bom", "merge_one_file", "unknown_operation", "outside_allowed_root", "unlisted_file_type"))
+                       and J["unsupported"]["counters"]["executions"] == J["fresh_conversion"]["counters_after"]["executions"] + 1,
         "stop_resume": J["stop_resume"]["while_stopped"]["state"] == "STOPPED" and J["stop_resume"]["after_resume"]["state"] == "VERIFIED",
-        "crash_recovery": J["crash_recovery"]["state_after_restart"] in ("INTERRUPTED", "VERIFIED") and J["crash_recovery"]["resubmitted_state"] == "VERIFIED",
+        "crash_recovery": J["crash_recovery"]["state_when_killed"] == "RUNNING" and J["crash_recovery"]["state_after_restart"] == "INTERRUPTED" and J["crash_recovery"]["resubmitted_state"] == "VERIFIED",
         "restart_distinct_input": J["restart_distinct_input"]["state"] == "VERIFIED" and J["restart_distinct_input"]["executions_delta"] == 1 and J["restart_distinct_input"]["proposal_or_model_calls"] == 0 and J["restart_distinct_input"]["matches_powershell_reference"],
         "saved_result_replay": J["saved_result_replay"]["executions_unchanged"] and J["saved_result_replay"]["replays_delta"] == 1 and J["saved_result_replay"]["same_artifacts"],
+        "revoke_blocks_replay": J["revoke"]["state"] == "NO_ELIGIBLE_CAPABILITY" and J["revoke"]["mode"] != "saved_result_replay" and J["revoke"]["executions_delta"] == 0 and J["revoke"]["container_runs_delta"] == 0,
         "rollback": J["rollback"]["after_rollback"]["state"] == "NO_ELIGIBLE_CAPABILITY" and J["rollback"]["after_rollback"]["container_runs_delta"] == 0 and J["rollback"]["after_reselect"]["state"] == "VERIFIED",
     }
     (out / "checks.json").write_text(json.dumps(checks, indent=1), encoding="utf-8")

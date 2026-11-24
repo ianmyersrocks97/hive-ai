@@ -173,9 +173,9 @@ def main(argv=None):
                 Path(args.out).write_bytes(data)
                 output = {"adapter": O.ADAPTER, "out": args.out, "format": args.format, "sha256": O._sha(data)}
             else:
-                from .console import _under
+                from .console import _bounded_read, _under
                 root = Path(args.allowed_root).resolve(strict=True)
-                files = [(p.name, p.read_bytes()) for p in (_under(root, x) for x in args.sources)]
+                files = [(p.name, _bounded_read(p)) for p in (_under(root, x) for x in args.sources)]
                 output = O.run_task(args.store, args.op, files)
         elif args.command == "learn":
             from .prototype_learning import prepare_prototype_learning, run_prototype_learning

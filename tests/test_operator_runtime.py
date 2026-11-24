@@ -163,10 +163,66 @@ def test_stop_then_recover(root, runs):
     assert _state(root)["state"] == "VERIFIED" and len(runs) == 1
 
 
-def test_verifier_disagreement_not_exported(root, monkeypatch):
-    monkeypatch.setattr(EC, "run_isolated", lambda *a, **k: json.dumps({"converted": "[]", "quarantined": []}))
+@pytest.mark.parametrize("raw", [json.dumps({"converted": "[]", "quarantined": []}), "not json", json.dumps("str"), json.dumps({"converted": "garbage"})])
+def test_verifier_disagreement_not_exported(root, monkeypatch, raw):
+    monkeypatch.setattr(EC, "run_isolated", lambda *a, **k: raw)
     r = _state(root)
     assert r["state"] == "VERIFICATION_FAILED" and [a["name"] for a in r["artifacts"]] == ["report.json"]
+    assert "withheld" in r["summary"]["verdict"]
+
+
+def test_failed_verification_is_not_replayed(root, runs, monkeypatch):
+    monkeypatch.setattr(O, "evaluator_pin", lambda pol=None: "0" * 64)  # evaluator differs from its pin -> UNVERIFIABLE
+    assert _state(root)["state"] == "REVIEW_PENDING"
+    monkeypatch.undo()
+    monkeypatch.setattr(EC, "run_isolated", runs_fake := (lambda src, text, checks, timeout=None, max_out=None, *, backend, operator_class: (lambda ns: (exec(src, ns), ns["apply"](text, checks))[1])({})))
+    r = _state(root)
+    assert r["state"] == "VERIFIED" and r["mode"] == "retained_capability_reuse"
+
+
+def test_verifier_timeout_is_unverifiable(root, runs, monkeypatch):
+    import subprocess
+    def boom(*a, **k): raise subprocess.TimeoutExpired("x", 60)
+    monkeypatch.setattr(O.subprocess, "run", boom)
+    r = _state(root)
+    assert r["state"] == "REVIEW_PENDING" and r["verification"]["verdict"] == "UNVERIFIABLE"
+
+
+def test_replay_refused_after_revoke(root, runs):
+    assert _state(root)["state"] == "VERIFIED"
+    s = Store(root); O.revoke(s, "convert"); s.close()
+    r = _state(root)
+    assert r["state"] == "NO_ELIGIBLE_CAPABILITY" and r.get("mode") != "saved_result_replay" and len(runs) == 1
+    assert r["prior_attempts"][0]["state"] == "VERIFIED"
+
+
+def test_stop_during_execution_discards_output(root, monkeypatch):
+    def fake(src, text, checks, timeout=None, max_out=None, *, backend, operator_class):
+        (root / "STOP").write_text("x")
+        ns = {}; exec(src, ns); return ns["apply"](text, checks)
+    monkeypatch.setattr(EC, "run_isolated", fake)
+    r = _state(root)
+    assert r["state"] == "STOPPED" and r["stages"][-1]["stage"] == "stopped_after_execution" and "artifacts" not in r
+
+
+def test_two_rollbacks_do_not_roll_forward(root, runs):
+    s = Store(root)
+    O.rollback(s, "convert"); O.rollback(s, "convert")
+    assert O.resolve_target(s, "convert") == O.load_policy()["baseline_genome"]
+    s.close()
+
+
+def test_recover_skips_task_owned_by_live_process(root, runs):
+    import os, subprocess, sys
+    p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    try:
+        s = Store(root)
+        tid = O.task_id("convert", [("good.csv", GOOD)])
+        s.set("operator/task/" + tid, {"task_id": tid, "state": "RUNNING", "pid": p.pid, "stages": [], "submitted_at": "x"}); s.close()
+        assert O.recover(root) == 0
+    finally:
+        p.kill(); p.wait()
+    assert O.recover(root) == 1
 
 
 def test_snapshot_adapter(tmp_path):

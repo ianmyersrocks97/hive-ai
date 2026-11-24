@@ -356,7 +356,11 @@ class Console:
     # ---- Operator Prototype: retained capabilities through the registry, container executor and independent oracle
     def op_status(self):
         st = self.op.status(self.root)
-        st.update(readiness=self.op.readiness(self.root), contract=self.op.contract(),
+        import time
+        cached = getattr(self, "_readiness", None)
+        if not cached or time.monotonic() - cached[0] > 30:  # readiness spawns git/docker; poll at most every 30 s
+            cached = self._readiness = (time.monotonic(), self.op.readiness(self.root))
+        st.update(readiness=cached[1], contract=self.op.contract(),
                   active=bool(self.thread and self.thread.is_alive()), active_task=self.active_id)
         return st
 
@@ -365,6 +369,7 @@ class Console:
             raise ValueError("unsupported submission fields")
         op, paths = request.get("op"), request.get("sources")
         if op not in self.op.load_policy()["operations"]:
+            self.op.note_refusal(self.root, op, "unsupported operation")
             raise ValueError("choose a supported operation")
         if not isinstance(paths, list) or not 1 <= len(paths) <= 20 or len(set(paths)) != len(paths):
             raise ValueError("select 1 to 20 distinct permitted files")
@@ -375,7 +380,11 @@ class Console:
             if path.relative_to(self.allowed_root).as_posix() not in listed:
                 raise ValueError("select a listed permitted CSV/JSON file")
             files.append((path.name, _bounded_read(path)))
-        self.op.intake_check(op, files)  # Refused is a ValueError with an operator-readable reason
+        try:
+            self.op.intake_check(op, files)  # Refused is a ValueError with an operator-readable reason
+        except self.op.Refused as exc:
+            self.op.note_refusal(self.root, op, exc)
+            raise
         tid = self.op.task_id(op, files)
         with self.lock:
             if self.thread and self.thread.is_alive():
@@ -489,7 +498,8 @@ class Console:
 
     def artifact(self, ref):
         allowed = [artifact for mission in self.status()["missions"] for artifact in mission["artifacts"] if artifact["ref"] == ref]
-        allowed += [a for task in self.op.status(self.root)["tasks"] for a in task.get("artifacts", []) if a["ref"] == ref]
+        hit = self.op.task_artifact(self.root, ref)
+        allowed += [hit] if hit else []
         if not allowed:
             raise ValueError("artifact is not an allowlisted generated output")
         path = _under(self.root / "output", str(self.root / ref))
