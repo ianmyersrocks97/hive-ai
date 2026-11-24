@@ -11,10 +11,17 @@ import pytest
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 EV = os.path.join(ROOT, "evaluator", "m2")
 sys.path.insert(0, EV)
+# evaluator/m1 uses the same bare module names; load M2's copies fresh, then restore whatever was cached.
+_NAMES = ("fixtures", "gen_private", "gen_public", "oracle")
+_saved = {n: sys.modules.pop(n) for n in _NAMES if n in sys.modules}
 import fixtures  # noqa: E402
 import gen_private  # noqa: E402
 import gen_public  # noqa: E402
 import oracle  # noqa: E402
+for _n in _NAMES:
+    sys.modules.pop(_n, None)
+sys.modules.update(_saved)
+sys.path.remove(EV)
 
 PUB = os.path.join(ROOT, "build", "m2", "data")
 PRIV = os.path.join(ROOT, ".hive", "m2-private")

@@ -316,6 +316,9 @@ def test_stub_end_to_end(tmp_path, monkeypatch):
     data = tmp_path / "data"; data.mkdir(); write_data(data)
     replies = {"R": [["identity"], "I have no idea", ["aggregate", "parse_whole"], ["parse_whole", "to_json"]],
                "C": [["each(split_rows)", "each(parse_whole)", "aggregate"], ["each(parse_whole)", "aggregate"]]}
+    real_store = ROOT / "build" / "m2" / "store"
+    snap = lambda: sorted((str(p), p.stat().st_size, p.stat().st_mtime_ns) for p in real_store.rglob("*")) if real_store.exists() else None
+    before = snap()
     srv, url = STUB.serve_thread(replies)
     pol = patch_policy(monkeypatch, proposals_per_campaign=4)
     pol["decision"] = {**pol["decision"], "reuse_min_pass": 5, "b_reuse_min_pass": 5}
@@ -335,7 +338,7 @@ def test_stub_end_to_end(tmp_path, monkeypatch):
         assert tr[0]["dev_pass"] == 0 and tr[1]["steps"] is None and "type error" in tr[2]["outcome"] and tr[3]["dev_pass"] == 6
         calls = [json.loads(l) for l in (out / "model_calls.jsonl").read_text().splitlines()]
         assert sum(c["kind"] == "smoke" for c in calls) == 2 and sum(c["kind"] == "proposal" for c in calls) == 16
-        assert not (ROOT / "build" / "m2" / "store").exists()                                                       # stub records never enter the M2-2 store
+        assert snap() == before                                                                                     # stub records never enter the M2-2 store
         a4 = m.arm4(); assert set(a4) == {"R", "C"} and a4["R"]["type_legal"]["legal_draws"] == 20
         fin = m.final_effect("R"); assert fin["outcome"] == "ACCEPTED" and fin["passes"]["nominee"] == 6 and fin["passes"]["arm1_W_strict"] == 0 and fin["passes"]["arm2_disabled"] == 0
         assert fin["decision"]["p_one_sided"] == 1 / 64 and all(v["ok"] for v in fin["cross_checks"].values()) or "other_effect_nominee" not in fin["cross_checks"]
