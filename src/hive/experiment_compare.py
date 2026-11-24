@@ -14,12 +14,19 @@ from __future__ import annotations
 import copy
 import csv
 import hashlib
+import inspect
 import io
 import json
+import os
 import random
 import re
 import statistics
+import subprocess
+import sys
+import tempfile
+import textwrap
 import time
+from functools import partial
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -85,10 +92,87 @@ def scrub_delete(text, checks):
 BASELINES: dict[str, Callable] = {"tool_profile_only": identity, "tool_scrub_delete": scrub_delete, "tool_scrub_lowercase": scrub_lowercase}
 
 
+# FR-2: candidates are SOURCE TEXT defining `apply(text, checks) -> str`. They run in a separate `python -I` process (its own process
+# tree: Job Object on Windows, process group on POSIX) that reads (source, text, checks copy) from a file and writes only output text to
+# a file; there are no pipes a grandchild could hold open. Scoring/verifier/collateral/dedup stay in the parent.
+_RUNNER = ("import sys,json\n"
+           "d=json.load(open(sys.argv[1],encoding='utf-8'));sys.stdout=sys.stderr=open(__import__('os').devnull,'w')\n"
+           "g={'__name__':'candidate'};exec(compile(d['source'],'candidate','exec'),g)\n"
+           "o=json.dumps({'out':g['apply'](d['text'],d['checks'])})\n"
+           "open(sys.argv[2],'w',encoding='utf-8').write(o)\n")
+TIMEOUT_S, MAX_OUT = 10, 1 << 20
+
+
+def _new_job():
+    """Windows: Job Object that kills every process in it when its handle closes (stdlib ctypes). Returns (assign, close) or None."""
+    import ctypes
+    from ctypes import wintypes as w
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateJobObjectW.restype = w.HANDLE
+    k.CreateJobObjectW.argtypes = [ctypes.c_void_p, w.LPCWSTR]
+    k.SetInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD]
+    k.AssignProcessToJobObject.argtypes = [w.HANDLE, w.HANDLE]
+    k.CloseHandle.argtypes = [w.HANDLE]
+
+    class Basic(ctypes.Structure):
+        _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64), ("LimitFlags", w.DWORD), ("c", ctypes.c_size_t), ("d", ctypes.c_size_t),
+                    ("e", w.DWORD), ("f", ctypes.c_size_t), ("g", w.DWORD), ("h", w.DWORD)]
+
+    class Ext(ctypes.Structure):
+        _fields_ = [("Basic", Basic), ("io", ctypes.c_uint64 * 6), ("p", ctypes.c_size_t), ("j", ctypes.c_size_t), ("pk", ctypes.c_size_t), ("pj", ctypes.c_size_t)]
+
+    job = k.CreateJobObjectW(None, None)
+    info = Ext()
+    info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    if not job or not k.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):
+        raise OSError("cannot create job object")
+    return (lambda p: k.AssignProcessToJobObject(job, int(p._handle))), (lambda: k.CloseHandle(job))
+
+
+def run_isolated(source: str, text: str, checks: dict, timeout=TIMEOUT_S, max_out=MAX_OUT) -> str:
+    env = {k: os.environ[k] for k in ("SYSTEMROOT",) if k in os.environ}  # minimal env (Windows needs SYSTEMROOT)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as cwd:
+        inp, outp = os.path.join(cwd, "in.json"), os.path.join(cwd, "out.json")
+        Path(inp).write_text(json.dumps({"source": source, "text": text, "checks": checks}), encoding="utf-8")
+        win = os.name == "nt"
+        job = _new_job() if win else None
+        p = subprocess.Popen([sys.executable, "-I", "-c", _RUNNER, inp, outp], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, env=env, cwd=cwd, start_new_session=not win)
+        try:
+            if job:
+                job[0](p)
+            try:
+                p.wait(timeout)
+            except subprocess.TimeoutExpired:
+                raise RuntimeError(f"candidate timed out after {timeout}s") from None
+        finally:  # kill the whole tree whatever happened: no orphan may outlive the arm
+            if job:
+                p.kill()
+                job[1]()
+            else:
+                try:
+                    os.killpg(p.pid, 9)
+                except OSError:
+                    pass
+            p.wait()
+        if p.returncode != 0:
+            raise RuntimeError(f"candidate process failed (exit {p.returncode})")
+        if os.path.getsize(outp) > max_out + 64:  # JSON escaping adds a little; cap is on the order of max_out bytes
+            raise RuntimeError(f"candidate output exceeds {max_out} bytes")
+        out = json.loads(Path(outp).read_text(encoding="utf-8")).get("out")
+        if not isinstance(out, str):
+            raise RuntimeError("candidate returned non-text")
+        return out
+
+
+def _scrub_lowercase_source():
+    return "import re\n" + textwrap.dedent(inspect.getsource(scrub_lowercase)).replace("def scrub_lowercase", "def apply")
+
+
 @dataclass
 class Candidate:
     id: str
-    apply: Callable
+    apply: str  # source text defining apply(text, checks); executed only by run_isolated
     rule: str
     provenance: dict
     parent_hash: str
@@ -104,7 +188,7 @@ def make_candidate(diagnosis: dict | None, p0_hash: str, learning: bool = True) 
     pre = "lowercase matches of "
     if rep.get("status") != "PROPOSED_QUARANTINED_NOT_APPLIED" or not str(rep.get("rule", "")).startswith(pre):
         raise ExperimentError("diagnosis repair is not an unapplied quarantined lowercase rule; refusing to interpret it")
-    return Candidate("C1-lowercase-forbidden-article", scrub_lowercase, rep["rule"],
+    return Candidate("C1-lowercase-forbidden-article", _scrub_lowercase_source(), rep["rule"],
                      {"source": "driver diagnosis", "failure_class": diagnosis["class"], "experiment_id": diagnosis["experiment_id"],
                       "diagnosis_sha256": _sha(diagnosis), "cells_changed_claimed": rep["cells_changed"]}, p0_hash)
 
@@ -248,7 +332,7 @@ def run_compare(plan_path, out_dir, *, allowlist=DEFAULT_ALLOWLIST, transport=No
     cands = [c for c in (make_candidate(cand_src, p0_hash),) if c] + list(extra_candidates)
     scorer = _Scorer()
     # fixed arms run on every item (no abort): P0, learning-disabled control, each deterministic baseline
-    arm_procs = {"P0": identity, "learning_off": (make_candidate(cand_src, p0_hash, learning=False) or Candidate("x", identity, "", {}, "")).apply,
+    arm_procs = {"P0": identity, "learning_off": identity,
                  **{n: BASELINES[n] for n in plan["baselines"]}}
     results = {a: {i["id"]: scorer.score(i, p, a) for i in all_items} for a, p in arm_procs.items()}
     # P0 must reproduce the driver's own verdict on the real sources (same frozen verifier)
@@ -265,7 +349,7 @@ def run_compare(plan_path, out_dir, *, allowlist=DEFAULT_ALLOWLIST, transport=No
         res, steps, seen, aborted = {}, [], [], None
         for part in STEPS:
             for it in parts[part]:
-                res[it["id"]] = scorer.score(it, c.apply, c.id)
+                res[it["id"]] = scorer.score(it, partial(run_isolated, c.apply), c.id)
             seen += parts[part]
             reg = [it["id"] for it in seen if res[it["id"]]["passed"] < results["P0"][it["id"]]["passed"]]
             steps.append({"step": part, "items": len(parts[part]), "regressions_vs_P0": reg, "ok": not reg})
