@@ -25,8 +25,9 @@ class PolicyViolation(ValueError):
 
 def _sha(s): return hashlib.sha256(s if isinstance(s, bytes) else s.encode()).hexdigest()
 def load_policy(): return json.loads(POLICY_PATH.read_text(encoding="utf-8"))
-def policy_sha(): return _sha(POLICY_PATH.read_bytes())
-def protocol_sha(): return _sha(PROTOCOL_PATH.read_bytes())
+def _pin(path): return _sha(path.read_bytes().replace(b"\r\n", b"\n"))  # EOL-independent: a CRLF checkout pins the same as the LF blob
+def policy_sha(): return _pin(POLICY_PATH)
+def protocol_sha(): return _pin(PROTOCOL_PATH)
 def manifest_sha(): return _sha(MANIFEST_PATH.read_bytes())
 def canonical_digest(steps): return _sha(_json(steps))
 def inventory(): return V.inventory()

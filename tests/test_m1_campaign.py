@@ -104,3 +104,10 @@ def test_search_final_lifecycle_fixture(camp, monkeypatch):
     lc = m.lifecycle(fixture)
     assert lc["all_ok"], lc
     assert lc["restart"]["new_process"] and lc["rollback"]["history"] == ["select", "rollback"]
+
+
+def test_policy_pin_is_eol_independent(tmp_path):
+    """A CRLF checkout of the policy must pin the same sha as the LF blob (M1 report open item)."""
+    lf = W.POLICY_PATH.read_bytes().replace(b"\r\n", b"\n")
+    crlf = tmp_path / "p.json"; crlf.write_bytes(lf.replace(b"\n", b"\r\n"))
+    assert W._pin(crlf) == W._sha(lf) == W.policy_sha()
