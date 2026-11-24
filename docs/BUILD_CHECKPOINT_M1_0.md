@@ -18,3 +18,25 @@
 - **Context-ceiling overrun (recorded, not excluded):** reviewer packets read about 225–325k cached tokens against the master's 1,500-token reviewer input ceiling. The mandatory system context alone exceeds that ceiling. Later packets should hand reviewers excerpts, not whole files.
 - **Open findings:** unchanged from M0 (SQ-1..5, SQ-7, SQ-8, BC-4..6, BC-8a/b/c, FR-3..7; A1 flake not root-caused). Trust limit unchanged: an unkeyed store writer can forge records (SQ-1). M1 runs as a trusted-local experiment.
 - **Next single action:** packet M1-1E. A separate evaluator worker authors the F-final/F-reuse generators (G4–G6) and the independent oracle and validation fixtures, per protocol §4 and §6, in a private area. M1-1A (the views module, `each` and pins) can run concurrently on disjoint files. Search stays gated until both are pinned in `build/m1/evaluation_manifest.json`.
+
+## Update: M1-1E + M1-1A done (24 Nov 2026): evaluation pinned
+
+- **Evaluator (M1-1E, separate Sonnet worker; read nothing under `src/hive/`):**
+  - Code: `evaluator/m1/oracle.py` (stdlib only), `gen_public.py` and `fixtures.py`; 15 hand-checked fixtures plus 5 wrong outputs, all of which were rejected.
+  - Public data: F-dev 24 CSV (6 clean / 18 defective) and F-sel 20 JSON (4 / 16), in `build/m1/data/`.
+  - Private data: F-final 60 (30 CSV / 30 JSON, 12 / 48) and F-reuse 20 (10 / 10, 4 / 16), in gitignored `.hive/m1-private/`, committed here by hash only.
+  - Every case was admitted only after the generator record and an independent re-derivation agreed. No oracle failures and no blocking ambiguity (`build/m1/EVALUATOR_NOTES.md`).
+- **Views (M1-1A, separate Sonnet worker; read nothing under `.hive/`, `evaluator/` or `build/m1/`):**
+  - Code: `src/hive/m1_views.py` and `src/hive/m1_workflow.py`.
+  - Type checker: 3 of the 584 lists are legal and 581 are refused. Unknown, depth-4 and duplicate lists are refused.
+  - Equivalence checks pass, and Docker smoke tests ran for all 3 workflows (container output = in-process output).
+  - Conductor-reviewed: no task logic in the views.
+- **Tests run (conductor, this revision):** `tests/test_m1_views.py`, `tests/test_m1_oracle.py`, `tests/test_m0_workflow.py`: **40 passed**. The full suite was not run (not required at this gate).
+- **Pre-search interface cross-check (F-dev only, logged in `exposure.jsonl`):** `W_strict` 6/24, `[identity,parse_whole,aggregate]` 6/24, `[split_rows,each(parse_whole),aggregate]` 24/24. No candidate has touched F-sel, F-final or F-reuse.
+- **Manifest:** `build/m1/evaluation_manifest.json` pins:
+  - the protocol and policy blobs;
+  - the inventory and adapter hashes, and the 3 workflow digests;
+  - the image `python:3.11-slim@sha256:07d48240…`;
+  - the evaluator file and partition hashes, counts, custodian, access controls (trust assumption: same OS user, so the conductor can read private files) and retry rule.
+- **Cost (measured, list):** evaluator $0.66 + views $0.61 + conductor about $0.85, so about **$2.12**, within the $10 reserved for M1-1E + M1-1A. Cumulative is about **$60.8 of $120**.
+- **Next single action:** M1-2. Run the bounded search: arm 5 is enumeration (3 proposals) and arm 4 is 20 random draws. Evaluate on F-dev and F-sel through the container, append to `build/m1/candidate_attempts.jsonl`, and lock one nominee by the §7 rule. Then M1-3: the evaluator scores the nominee and arms 1–3 on F-final once.

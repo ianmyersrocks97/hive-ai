@@ -1,0 +1,184 @@
+{
+ "schema": "hive-m1-evaluation-manifest-v1",
+ "protocol": {
+  "id": "m1-row-reconcile-v1",
+  "path": "docs/M1_PROTOCOL.md",
+  "commit": "af4b8d62b9b98d5f8d45742d248e23bb5db48598",
+  "blob_sha256": "6517f2e66615976ac2057faa3f44492ec543e638db9a9d63b9a97adec0106a26"
+ },
+ "policy": {
+  "path": "configs/m1_campaign_policy.json",
+  "blob_sha256": "4e3370d71f1f6de34782da687dc74b4e9ea325aaaaf8de45d857b1a3e8dc2215"
+ },
+ "runtime_base": "6f676126410a2e0eb7b666f22a4aa094d919a5a2",
+ "environment": {
+  "backend": "container",
+  "image": {
+   "reference": "python:3.11-slim",
+   "digest": "sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535"
+  },
+  "per_run_timeout_s": 120
+ },
+ "inventory": {
+  "identity": {
+   "pin": "f5fd176abcffc85d5689deb723ff4310ae585995430af94bebb1bcdc690c85c1",
+   "wraps": {}
+  },
+  "parse_whole": {
+   "pin": "5fcfb16ef9569855b424c991467c653be32166cbd1886fe16740f9ea13e5cb24",
+   "wraps": {
+    "parse_source": "2c62cd0e03f52e00d53c5cdf563dd4202c7b610e2e5d1ca06835e243fc252e11",
+    "_json_bytes": "f592fa059e07fea47b022269d80f975f7a542432b73e936e83207004837680bc",
+    "_csv_rows": "83c3dc576bc7868d32834e7208cd8b6503b2bb8563bbf59a15e42f914edf545f",
+    "_unique_object": "3ce05e5b391277d876e45fa8fe3946f460d63aa2250fb06f9b418b3af5a066fa"
+   }
+  },
+  "split_rows": {
+   "pin": "bce9b3a410e6a3317d3f86f04313c2e602efd28bd80580afad925242cb3630b1",
+   "wraps": {
+    "_csv_rows": "83c3dc576bc7868d32834e7208cd8b6503b2bb8563bbf59a15e42f914edf545f",
+    "_json_bytes": "f592fa059e07fea47b022269d80f975f7a542432b73e936e83207004837680bc",
+    "_unique_object": "3ce05e5b391277d876e45fa8fe3946f460d63aa2250fb06f9b418b3af5a066fa"
+   }
+  },
+  "aggregate": {
+   "pin": "d3ce1a7f9f54623fa33c32a30cad574a2d847a17df0ae05af7a617e7b156f100",
+   "wraps": {
+    "inventory_result": "627ce1119d37e5915ae0fec8cc08d54a31e204cb9ea342567fb6724f114788bf"
+   }
+  },
+  "each": {
+   "pin": "ca90cd257b4b841f8f9737b2394e2e184631a040547b47e0df8b50fcfe21dcc0",
+   "wraps": {}
+  }
+ },
+ "adapter_files": {
+  "src/hive/m1_views.py": "0d7a041fd50c8d72b06124b733abcb24433c300e8837105c8cc879b628d22967",
+  "src/hive/m1_workflow.py": "321e2d47cdfc6fe2731d38ff312aa03b32dd5bf6695353dc5301c684b8962636"
+ },
+ "legal_workflows": [
+  {
+   "steps": [
+    "parse_whole",
+    "aggregate"
+   ],
+   "digest": "0b599899636472715b80981544103129ab430abe2ae1cbe0c5f21f8b18600997"
+  },
+  {
+   "steps": [
+    "identity",
+    "parse_whole",
+    "aggregate"
+   ],
+   "digest": "412128de3151f923ee28f908f8333b54eb24eb89406ba640334bdcd1ad90ac19"
+  },
+  {
+   "steps": [
+    "split_rows",
+    "each(parse_whole)",
+    "aggregate"
+   ],
+   "digest": "1b9892c5903004f21d34006713909ca6ba8558cfd7343ee7532c69dcce7e93cb"
+  }
+ ],
+ "baselines": {
+  "arm1_W_strict": [
+   "parse_whole",
+   "aggregate"
+  ],
+  "arm3_candidates": [
+   [
+    "parse_whole",
+    "aggregate"
+   ],
+   [
+    "identity",
+    "parse_whole",
+    "aggregate"
+   ]
+  ],
+  "arm4_seed": 20261123
+ },
+ "evaluator": {
+  "files": {
+   "evaluator/m1/oracle.py": "d1537d109be1299ec036dc0301120d2f7c459829f867f0f2ddebb25f84b324da",
+   "evaluator/m1/gen_public.py": "2490b5ba66916f74e2c24c7a302c4150328a8ab89324ebdfd3e7ac37f0154b92",
+   "evaluator/m1/fixtures.py": "25a2dd963d13dc46f8bfe0e91615a0989a0b059d7ef2259dcfc59b2fad0c226a",
+   "gen_private.py (.hive/m1-private)": "c78d3406a7444346505aa1bbe42966bfeed8f337b31142a58b7861da6394ef25"
+  },
+  "partitions": {
+   "F-dev": {
+    "sha256": "11ec745450f66fe5a3bee6fc07e2a17b9a275f800b4bddc7e9dc669267422152",
+    "cases": 24,
+    "csv": 24,
+    "json": 0,
+    "clean": 6,
+    "defective_files": 18,
+    "defective_rows": 91,
+    "category_rows": {
+     "2": 18,
+     "3": 18,
+     "4": 37,
+     "5": 18
+    },
+    "seed": 710001
+   },
+   "F-sel": {
+    "sha256": "2fb863067d7eb3f2d35a329a9bc6017fe0c0ad9b3470517178bcc27ce17c97b9",
+    "cases": 20,
+    "csv": 0,
+    "json": 20,
+    "clean": 4,
+    "defective_files": 16,
+    "defective_rows": 70,
+    "category_rows": {
+     "1": 28,
+     "2": 14,
+     "3": 14,
+     "5": 14
+    },
+    "seed": 710002
+   },
+   "F-final": {
+    "sha256": "bbc881eadb22bf54e83fc49f55efe2d4b49ebd6708819c74d01949f1d9b2de61",
+    "cases": 60,
+    "csv": 30,
+    "json": 30,
+    "clean": 12,
+    "defective_files": 48,
+    "defective_rows": 297,
+    "category_rows": {
+     "1": 69,
+     "2": 59,
+     "3": 59,
+     "4": 51,
+     "5": 59
+    }
+   },
+   "F-reuse": {
+    "sha256": "3fac6317769935fb66a44feab8aca1d9b015ba70e5d8221e158b8751d8711c85",
+    "cases": 20,
+    "csv": 10,
+    "json": 10,
+    "clean": 4,
+    "defective_files": 16,
+    "defective_rows": 307,
+    "category_rows": {
+     "1": 63,
+     "2": 62,
+     "3": 62,
+     "4": 59,
+     "5": 61
+    }
+   }
+  },
+  "private_seeds": "not disclosed; stored only in .hive/m1-private/seeds.json",
+  "independence": "oracle.py uses stdlib only and was written from M1_PROTOCOL section 2 alone; no src/hive file was read."
+ },
+ "custodian": "independent evaluator worker (Sonnet 5.5, packet M1-1E); private area .hive/m1-private/",
+ "access_controls": "F-final/F-reuse files, seeds and gen_private.py live in .hive/m1-private/, which is gitignored and a plain local directory under the same OS user as every other agent. There is no OS-level isolation or encryption; the guarantee is procedural plus the sha256 commitments and exposure log. Trust assumption: the conductor can read the private files. F-sel is in build/m1/data and readable; it is score-only by protocol and the proposer is a deterministic enumerator. Public data seeds are only for F-dev/F-sel.",
+ "retries": "infra-only, identical bytes, <=2 per case (protocol \u00a77)",
+ "pre_search_checks": [
+  "conductor interface cross-check on F-dev only: W_strict 6/24, [identity,parse_whole,aggregate] 6/24, [split_rows,each(parse_whole),aggregate] 24/24; F-sel/F-final/F-reuse not executed by any candidate"
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "packet": "M1-1E",
+ "head": "6f67612",
+ "files": {
+  "evaluator/m1/oracle.py": "d1537d109be1299ec036dc0301120d2f7c459829f867f0f2ddebb25f84b324da",
+  "evaluator/m1/gen_public.py": "2490b5ba66916f74e2c24c7a302c4150328a8ab89324ebdfd3e7ac37f0154b92",
+  "evaluator/m1/fixtures.py": "25a2dd963d13dc46f8bfe0e91615a0989a0b059d7ef2259dcfc59b2fad0c226a",
+  "gen_private.py (.hive/m1-private)": "c78d3406a7444346505aa1bbe42966bfeed8f337b31142a58b7861da6394ef25"
+ },
+ "partitions": {
+  "F-dev": {
+   "sha256": "11ec745450f66fe5a3bee6fc07e2a17b9a275f800b4bddc7e9dc669267422152",
+   "cases": 24,
+   "csv": 24,
+   "json": 0,
+   "clean": 6,
+   "defective_files": 18,
+   "defective_rows": 91,
+   "category_rows": {
+    "2": 18,
+    "3": 18,
+    "4": 37,
+    "5": 18
+   },
+   "seed": 710001
+  },
+  "F-sel": {
+   "sha256": "2fb863067d7eb3f2d35a329a9bc6017fe0c0ad9b3470517178bcc27ce17c97b9",
+   "cases": 20,
+   "csv": 0,
+   "json": 20,
+   "clean": 4,
+   "defective_files": 16,
+   "defective_rows": 70,
+   "category_rows": {
+    "1": 28,
+    "2": 14,
+    "3": 14,
+    "5": 14
+   },
+   "seed": 710002
+  },
+  "F-final": {
+   "sha256": "bbc881eadb22bf54e83fc49f55efe2d4b49ebd6708819c74d01949f1d9b2de61",
+   "cases": 60,
+   "csv": 30,
+   "json": 30,
+   "clean": 12,
+   "defective_files": 48,
+   "defective_rows": 297,
+   "category_rows": {
+    "1": 69,
+    "2": 59,
+    "3": 59,
+    "4": 51,
+    "5": 59
+   }
+  },
+  "F-reuse": {
+   "sha256": "3fac6317769935fb66a44feab8aca1d9b015ba70e5d8221e158b8751d8711c85",
+   "cases": 20,
+   "csv": 10,
+   "json": 10,
+   "clean": 4,
+   "defective_files": 16,
+   "defective_rows": 307,
+   "category_rows": {
+    "1": 63,
+    "2": 62,
+    "3": 62,
+    "4": 59,
+    "5": 61
+   }
+  }
+ },
+ "private_seeds": "not disclosed; stored only in .hive/m1-private/seeds.json",
+ "access_controls": "F-final/F-reuse files, seeds and gen_private.py live in .hive/m1-private/, which is gitignored and a plain local directory under the same OS user as every other agent. There is no OS-level isolation or encryption; the guarantee is procedural plus the sha256 commitments and exposure log. Trust assumption: the conductor can read the private files. F-sel is in build/m1/data and readable; it is score-only by protocol and the proposer is a deterministic enumerator. Public data seeds are only for F-dev/F-sel.",
+ "independence": "oracle.py uses stdlib only and was written from M1_PROTOCOL section 2 alone; no src/hive file was read."
+}
