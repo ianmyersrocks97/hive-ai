@@ -123,4 +123,5 @@ def canonical_output(steps, src):
 
 def container_apply(steps, text):
     env = json.loads(text)
-    return canonical_output(steps, make_source(env["format"], base64.b64decode(env["source_b64"])))
+    one = lambda e: canonical_output(steps, make_source(e["format"], base64.b64decode(e["source_b64"])))
+    return json.dumps([one(e) for e in env]) if isinstance(env, list) else one(env)  # list envelope = batch: JSON list of canonical outputs
