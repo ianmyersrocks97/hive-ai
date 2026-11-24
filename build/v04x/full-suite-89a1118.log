@@ -1,0 +1,91 @@
+..........................F............................................. [  8%]
+................................s....................................... [ 17%]
+.................................................................s...... [ 26%]
+........................................................................ [ 34%]
+........................................................................ [ 43%]
+........................................................................ [ 52%]
+........................................................................ [ 61%]
+........................................................................ [ 69%]
+....................................................................s... [ 78%]
+........................................................................ [ 87%]
+........................................................................ [ 96%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_______ test_code_stop_inflight_kills_worker_and_does_not_fake_success ________
+
+tmp_path = WindowsPath('D:/tmp/fullG/test_code_stop_inflight_kills_0')
+pinned_repo = {'schema_version': 1, 'id': 'adversarial-fixture', 'repo': {'path': 'D:\\tmp\\fullG\\test_code_stop_inflight_kills_0\\...4e7f29b975bdd59c800df7bb2f52043157e79f709a032872037b33fcb', 'protocol': 'json_function_v1', 'module': 'app', ...}, ...}
+
+    def test_code_stop_inflight_kills_worker_and_does_not_fake_success(tmp_path, pinned_repo):
+        import hashlib, json, os, sys, time
+        from pathlib import Path
+        from hive.storage import Store
+        from hive.code_mission import run_code_mission
+        candidate = 'import time\ndef double(x):\n time.sleep(30)\n return x*2\n'
+        pinned_repo['patches'][0].update(content=candidate, sha256=hashlib.sha256(candidate.encode()).hexdigest())
+        pinned_repo['limits']['timeout_s'] = 30
+        manifest = tmp_path / 'manifest.json'; manifest.write_text(json.dumps(pinned_repo),encoding='utf-8')
+        root = tmp_path / 'store'
+        env = dict(os.environ, PYTHONPATH=str(Path('src').resolve()))
+        script = 'import sys;from hive.code_mission import run_code_mission;run_code_mission(sys.argv[1],sys.argv[2])'
+        child = subprocess.Popen([sys.executable,'-c',script,str(manifest),str(root)], env=env, stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+        try:
+            deadline = time.monotonic() + 20
+            while time.monotonic() < deadline:
+                if (root/'hive.sqlite3').exists():
+                    store=Store(root)
+                    try: inflight=store.get('inflight')
+                    finally: store.close()
+                    if inflight: break
+                if child.poll() is not None: pytest.fail('mission ended before dispatch: '+child.stderr.read())
+                time.sleep(.1)
+            else: pytest.fail('mission did not dispatch before deadline')
+            (root/'STOP').write_text('stop')
+>           stdout, stderr = child.communicate(timeout=20)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\adversarial\test_code_isolation.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: 1 args: ['C:\\Users\\ianmy\\AppData\\Local\\Programs\\Py...>
+input = None, endtime = 1060902.171, orig_timeout = 20
+
+    def _communicate(self, input, endtime, orig_timeout):
+        # Start reader threads feeding into a list hanging off of this
+        # object, unless they've already been started.
+        if self.stdout and not hasattr(self, "_stdout_buff"):
+            self._stdout_buff = []
+            self.stdout_thread = \
+                    threading.Thread(target=self._readerthread,
+                                     args=(self.stdout, self._stdout_buff))
+            self.stdout_thread.daemon = True
+            self.stdout_thread.start()
+        if self.stderr and not hasattr(self, "_stderr_buff"):
+            self._stderr_buff = []
+            self.stderr_thread = \
+                    threading.Thread(target=self._readerthread,
+                                     args=(self.stderr, self._stderr_buff))
+            self.stderr_thread.daemon = True
+            self.stderr_thread.start()
+    
+        if self.stdin:
+            self._stdin_write(input)
+    
+        # Wait for the reader threads, or time out.  If we time out, the
+        # threads remain reading and the fds left open in case the user
+        # calls communicate again.
+        if self.stdout is not None:
+            self.stdout_thread.join(self._remaining_time(endtime))
+            if self.stdout_thread.is_alive():
+>               raise TimeoutExpired(self.args, orig_timeout)
+E               subprocess.TimeoutExpired: Command '['C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-c', 'import sys;from hive.code_mission import run_code_mission;run_code_mission(sys.argv[1],sys.argv[2])', 'D:\\tmp\\fullG\\test_code_stop_inflight_kills_0\\manifest.json', 'D:\\tmp\\fullG\\test_code_stop_inflight_kills_0\\store']' timed out after 20 seconds
+
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\subprocess.py:1630: TimeoutExpired
+=========================== short test summary info ===========================
+FAILED tests/adversarial/test_code_isolation.py::test_code_stop_inflight_kills_worker_and_does_not_fake_success
+1 failed, 821 passed, 3 skipped in 3227.01s (0:53:47)
+EXIT 1
