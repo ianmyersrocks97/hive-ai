@@ -1,0 +1,1046 @@
+{
+ "C": {
+  "all_1110": {
+   "draws": [
+    {
+     "dev_pass": null,
+     "draw": 1,
+     "hit_90": false,
+     "refusal": "type error at 'split_rows': expected Source, have List[Source]",
+     "steps": [
+      "split_rows",
+      "to_json",
+      "to_json"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 2,
+     "hit_90": false,
+     "refusal": "workflow ends in List[Source], must end in Report",
+     "steps": [
+      "each(split_rows)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 3,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have List[Source]",
+     "steps": [
+      "each(aggregate)",
+      "parse_whole"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 4,
+     "hit_90": false,
+     "refusal": "type error at 'parse_whole': expected Source, have List[Source]",
+     "steps": [
+      "parse_whole",
+      "each(split_rows)",
+      "split_rows"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 5,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have List[Source]",
+     "steps": [
+      "each(aggregate)",
+      "to_json",
+      "split_rows"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 6,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have List[Source]",
+     "steps": [
+      "each(aggregate)",
+      "each(to_json)",
+      "split_rows"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 7,
+     "hit_90": false,
+     "refusal": "type error at 'split_rows': expected Source, have List[Source]",
+     "steps": [
+      "split_rows",
+      "split_rows",
+      "aggregate"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 8,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have List[Source]",
+     "steps": [
+      "each(split_rows)",
+      "each(aggregate)",
+      "each(split_rows)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 9,
+     "hit_90": false,
+     "refusal": "type error at 'each(to_json)': expected List[List[Row]], have List[Source]",
+     "steps": [
+      "each(split_rows)",
+      "each(identity)",
+      "each(to_json)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 10,
+     "hit_90": false,
+     "refusal": "type error at 'aggregate': expected List[Row], have List[Source]",
+     "steps": [
+      "aggregate",
+      "each(to_json)",
+      "to_json"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 11,
+     "hit_90": false,
+     "refusal": "type error at 'identity': expected Source, have List[Source]",
+     "steps": [
+      "identity",
+      "to_json",
+      "each(identity)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 12,
+     "hit_90": false,
+     "refusal": "type error at 'split_rows': expected Source, have List[Source]",
+     "steps": [
+      "split_rows"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 13,
+     "hit_90": false,
+     "refusal": "type error at 'identity': expected Source, have List[Source]",
+     "steps": [
+      "identity",
+      "identity",
+      "each(aggregate)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 14,
+     "hit_90": false,
+     "refusal": "type error at 'parse_whole': expected Source, have List[Source]",
+     "steps": [
+      "parse_whole",
+      "each(aggregate)",
+      "identity"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 15,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have List[Source]",
+     "steps": [
+      "each(aggregate)",
+      "parse_whole",
+      "each(split_rows)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 16,
+     "hit_90": false,
+     "refusal": "type error at 'to_json': expected List[Row], have List[Source]",
+     "steps": [
+      "to_json",
+      "each(aggregate)",
+      "each(parse_whole)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 17,
+     "hit_90": false,
+     "refusal": "type error at 'to_json': expected List[Row], have List[Source]",
+     "steps": [
+      "to_json",
+      "each(identity)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 18,
+     "hit_90": false,
+     "refusal": "type error at 'parse_whole': expected Source, have List[Row]",
+     "steps": [
+      "each(parse_whole)",
+      "parse_whole",
+      "parse_whole"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 19,
+     "hit_90": false,
+     "refusal": "type error at 'to_json': expected List[Row], have List[Source]",
+     "steps": [
+      "to_json",
+      "identity",
+      "aggregate"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 20,
+     "hit_90": false,
+     "refusal": "type error at 'identity': expected Source, have List[Source]",
+     "steps": [
+      "identity",
+      "aggregate",
+      "each(aggregate)"
+     ],
+     "type_checks": false
+    }
+   ],
+   "first_hit_at": null,
+   "legal_draws": 0,
+   "universe": 1110
+  },
+  "type_legal": {
+   "draws": [
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "c03ea4ca0660abe71df83f1f250ffd89f699033bd8253f3d16af8022964457c1",
+     "draw": 1,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "ba60a4e3d0283e154bbae3461fa384be8142a0e56a0ad0d17eb8248139618669",
+     "draw": 2,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "each(split_rows)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "c03ea4ca0660abe71df83f1f250ffd89f699033bd8253f3d16af8022964457c1",
+     "draw": 3,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "c03ea4ca0660abe71df83f1f250ffd89f699033bd8253f3d16af8022964457c1",
+     "draw": 4,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "ba60a4e3d0283e154bbae3461fa384be8142a0e56a0ad0d17eb8248139618669",
+     "draw": 5,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "each(split_rows)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "ba60a4e3d0283e154bbae3461fa384be8142a0e56a0ad0d17eb8248139618669",
+     "draw": 6,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "each(split_rows)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "c03ea4ca0660abe71df83f1f250ffd89f699033bd8253f3d16af8022964457c1",
+     "draw": 7,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "ba60a4e3d0283e154bbae3461fa384be8142a0e56a0ad0d17eb8248139618669",
+     "draw": 8,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "each(split_rows)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "83a3ce36e58e2f4d5f2425b91347f368576debcc439a3837b8af7d757363aabe",
+     "draw": 9,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(identity)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "83a3ce36e58e2f4d5f2425b91347f368576debcc439a3837b8af7d757363aabe",
+     "draw": 10,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(identity)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "c03ea4ca0660abe71df83f1f250ffd89f699033bd8253f3d16af8022964457c1",
+     "draw": 11,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "83a3ce36e58e2f4d5f2425b91347f368576debcc439a3837b8af7d757363aabe",
+     "draw": 12,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(identity)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "83a3ce36e58e2f4d5f2425b91347f368576debcc439a3837b8af7d757363aabe",
+     "draw": 13,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(identity)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "ba60a4e3d0283e154bbae3461fa384be8142a0e56a0ad0d17eb8248139618669",
+     "draw": 14,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "each(split_rows)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "c03ea4ca0660abe71df83f1f250ffd89f699033bd8253f3d16af8022964457c1",
+     "draw": 15,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "c03ea4ca0660abe71df83f1f250ffd89f699033bd8253f3d16af8022964457c1",
+     "draw": 16,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "ba60a4e3d0283e154bbae3461fa384be8142a0e56a0ad0d17eb8248139618669",
+     "draw": 17,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "each(split_rows)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "c03ea4ca0660abe71df83f1f250ffd89f699033bd8253f3d16af8022964457c1",
+     "draw": 18,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "ba60a4e3d0283e154bbae3461fa384be8142a0e56a0ad0d17eb8248139618669",
+     "draw": 19,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "each(split_rows)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "ba60a4e3d0283e154bbae3461fa384be8142a0e56a0ad0d17eb8248139618669",
+     "draw": 20,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "each(split_rows)",
+      "each(parse_whole)",
+      "aggregate"
+     ],
+     "type_checks": true
+    }
+   ],
+   "first_hit_at": 1,
+   "legal_draws": 20,
+   "universe": 3
+  }
+ },
+ "R": {
+  "all_1110": {
+   "draws": [
+    {
+     "dev_pass": null,
+     "draw": 1,
+     "hit_90": false,
+     "refusal": "type error at 'to_json': expected List[Row], have List[Source]",
+     "steps": [
+      "split_rows",
+      "to_json",
+      "to_json"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 2,
+     "hit_90": false,
+     "refusal": "type error at 'each(split_rows)': expected List[Source], have Source",
+     "steps": [
+      "each(split_rows)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 3,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have Source",
+     "steps": [
+      "each(aggregate)",
+      "parse_whole"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 4,
+     "hit_90": false,
+     "refusal": "type error at 'each(split_rows)': expected List[Source], have List[Row]",
+     "steps": [
+      "parse_whole",
+      "each(split_rows)",
+      "split_rows"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 5,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have Source",
+     "steps": [
+      "each(aggregate)",
+      "to_json",
+      "split_rows"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 6,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have Source",
+     "steps": [
+      "each(aggregate)",
+      "each(to_json)",
+      "split_rows"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 7,
+     "hit_90": false,
+     "refusal": "type error at 'split_rows': expected Source, have List[Source]",
+     "steps": [
+      "split_rows",
+      "split_rows",
+      "aggregate"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 8,
+     "hit_90": false,
+     "refusal": "type error at 'each(split_rows)': expected List[Source], have Source",
+     "steps": [
+      "each(split_rows)",
+      "each(aggregate)",
+      "each(split_rows)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 9,
+     "hit_90": false,
+     "refusal": "type error at 'each(split_rows)': expected List[Source], have Source",
+     "steps": [
+      "each(split_rows)",
+      "each(identity)",
+      "each(to_json)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 10,
+     "hit_90": false,
+     "refusal": "type error at 'aggregate': expected List[Row], have Source",
+     "steps": [
+      "aggregate",
+      "each(to_json)",
+      "to_json"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 11,
+     "hit_90": false,
+     "refusal": "type error at 'to_json': expected List[Row], have Source",
+     "steps": [
+      "identity",
+      "to_json",
+      "each(identity)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 12,
+     "hit_90": false,
+     "refusal": "workflow ends in List[Source], must end in Source",
+     "steps": [
+      "split_rows"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 13,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have Source",
+     "steps": [
+      "identity",
+      "identity",
+      "each(aggregate)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 14,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have List[Row]",
+     "steps": [
+      "parse_whole",
+      "each(aggregate)",
+      "identity"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 15,
+     "hit_90": false,
+     "refusal": "type error at 'each(aggregate)': expected List[List[Row]], have Source",
+     "steps": [
+      "each(aggregate)",
+      "parse_whole",
+      "each(split_rows)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 16,
+     "hit_90": false,
+     "refusal": "type error at 'to_json': expected List[Row], have Source",
+     "steps": [
+      "to_json",
+      "each(aggregate)",
+      "each(parse_whole)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 17,
+     "hit_90": false,
+     "refusal": "type error at 'to_json': expected List[Row], have Source",
+     "steps": [
+      "to_json",
+      "each(identity)"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 18,
+     "hit_90": false,
+     "refusal": "type error at 'each(parse_whole)': expected List[Source], have Source",
+     "steps": [
+      "each(parse_whole)",
+      "parse_whole",
+      "parse_whole"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 19,
+     "hit_90": false,
+     "refusal": "type error at 'to_json': expected List[Row], have Source",
+     "steps": [
+      "to_json",
+      "identity",
+      "aggregate"
+     ],
+     "type_checks": false
+    },
+    {
+     "dev_pass": null,
+     "draw": 20,
+     "hit_90": false,
+     "refusal": "type error at 'aggregate': expected List[Row], have Source",
+     "steps": [
+      "identity",
+      "aggregate",
+      "each(aggregate)"
+     ],
+     "type_checks": false
+    }
+   ],
+   "first_hit_at": null,
+   "legal_draws": 0,
+   "universe": 1110
+  },
+  "type_legal": {
+   "draws": [
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "521cfbe4695c7cbd9a547e0c854fb5cdcd58b9e04afe221800fee9338c6d2e02",
+     "draw": 1,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "split_rows",
+      "each(parse_whole)",
+      "to_json"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 0,
+     "digest": "84735e4aef88a425b0a81e4cb6a0f15ce37bb203e76949ca8055a417b0fc2c67",
+     "draw": 2,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "identity",
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "1a9600680d877d550781503b06167b6c96ee01ce1c3e20ec0bce12e2f68f8b93",
+     "draw": 3,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "parse_whole",
+      "to_json",
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 0,
+     "digest": "3b995965e09e00254710db6c4419b67d1d2fdf2cf89a79617d5ef12db933f57f",
+     "draw": 4,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 0,
+     "digest": "3b995965e09e00254710db6c4419b67d1d2fdf2cf89a79617d5ef12db933f57f",
+     "draw": 5,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "1a9600680d877d550781503b06167b6c96ee01ce1c3e20ec0bce12e2f68f8b93",
+     "draw": 6,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "parse_whole",
+      "to_json",
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "521cfbe4695c7cbd9a547e0c854fb5cdcd58b9e04afe221800fee9338c6d2e02",
+     "draw": 7,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "split_rows",
+      "each(parse_whole)",
+      "to_json"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "1a9600680d877d550781503b06167b6c96ee01ce1c3e20ec0bce12e2f68f8b93",
+     "draw": 8,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "parse_whole",
+      "to_json",
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 0,
+     "digest": "84735e4aef88a425b0a81e4cb6a0f15ce37bb203e76949ca8055a417b0fc2c67",
+     "draw": 9,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "identity",
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "717a92bdaad83f95e8c8fbc931556f9fa65aa39e30345289ab65e13814342adc",
+     "draw": 10,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "identity",
+      "parse_whole",
+      "to_json"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 0,
+     "digest": "8d765e9618ed4f26dcf3687db00616cca1b5dbbd923840cdd8afea7e8ecdcc28",
+     "draw": 11,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "identity",
+      "identity",
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 0,
+     "digest": "8d765e9618ed4f26dcf3687db00616cca1b5dbbd923840cdd8afea7e8ecdcc28",
+     "draw": 12,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "identity",
+      "identity",
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 0,
+     "digest": "84735e4aef88a425b0a81e4cb6a0f15ce37bb203e76949ca8055a417b0fc2c67",
+     "draw": 13,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "identity",
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "521cfbe4695c7cbd9a547e0c854fb5cdcd58b9e04afe221800fee9338c6d2e02",
+     "draw": 14,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "split_rows",
+      "each(parse_whole)",
+      "to_json"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 0,
+     "digest": "8d765e9618ed4f26dcf3687db00616cca1b5dbbd923840cdd8afea7e8ecdcc28",
+     "draw": 15,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "identity",
+      "identity",
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 0,
+     "digest": "8d765e9618ed4f26dcf3687db00616cca1b5dbbd923840cdd8afea7e8ecdcc28",
+     "draw": 16,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "identity",
+      "identity",
+      "identity"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "521cfbe4695c7cbd9a547e0c854fb5cdcd58b9e04afe221800fee9338c6d2e02",
+     "draw": 17,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "split_rows",
+      "each(parse_whole)",
+      "to_json"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 12,
+     "digest": "521cfbe4695c7cbd9a547e0c854fb5cdcd58b9e04afe221800fee9338c6d2e02",
+     "draw": 18,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "split_rows",
+      "each(parse_whole)",
+      "to_json"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 24,
+     "digest": "717a92bdaad83f95e8c8fbc931556f9fa65aa39e30345289ab65e13814342adc",
+     "draw": 19,
+     "hit_90": true,
+     "refusal": null,
+     "steps": [
+      "identity",
+      "parse_whole",
+      "to_json"
+     ],
+     "type_checks": true
+    },
+    {
+     "dev_n": 24,
+     "dev_pass": 0,
+     "digest": "84735e4aef88a425b0a81e4cb6a0f15ce37bb203e76949ca8055a417b0fc2c67",
+     "draw": 20,
+     "hit_90": false,
+     "refusal": null,
+     "steps": [
+      "identity",
+      "identity"
+     ],
+     "type_checks": true
+    }
+   ],
+   "first_hit_at": 3,
+   "legal_draws": 20,
+   "universe": 7
+  }
+ }
+}
