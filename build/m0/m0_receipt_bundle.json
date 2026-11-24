@@ -1,0 +1,122 @@
+{
+ "counts": {
+  "docker_runs": 4,
+  "model_calls": 0,
+  "network_calls": 0,
+  "proposals": 5,
+  "refused": 3,
+  "wall_s": 6.5
+ },
+ "failing_oracle": "a4d572a70af119a1541d2d5e7c77960e04e29eefddac3b04b66327a45dd69e74",
+ "fr9_label_backend": "container",
+ "label": "M0 DEMONSTRATED MECHANISM - not discovery, not benefit",
+ "lineage_verify": [],
+ "negative_evidence": {
+  "refusals": {
+   "duplicate": {
+    "reason": "duplicate digest ea7916171ad6",
+    "ref": "artifacts/7237d77188a1a244c06a04d9b8cb37bebad75bf06fdff58b9b5fb8377402c389.json"
+   },
+   "four_steps": {
+    "reason": "steps must be a list of 1..3",
+    "ref": "artifacts/38ef3072182d1f2e6dfc8d4fe1d5757d888830401d2b602686f156c0695c0e56.json"
+   },
+   "unknown_primitive": {
+    "reason": "unknown primitive 'rm_rf'",
+    "ref": "artifacts/9d2f7646476873d604499b692494388cf328bc567f952a1fd380fd1ffe703029.json"
+   }
+  },
+  "select_failing_refused": true,
+  "stale_problems": [
+   "receipt_sha mismatch (tampered)",
+   "stale oracle_sha"
+  ],
+  "tampered_problems": [
+   "receipt_sha mismatch (tampered)",
+   "verdict does not follow output_sha"
+  ]
+ },
+ "p0": "862f34e940f12c7403a24dcfcf77133dbf503c1588bc4c0e97441738c2b7f1c2",
+ "pins": {
+  "inventory": {
+   "identity": "8fe7695824e386a78baf58ac9f109c9197f0acc0a2ec9ecda9c60450a37524e9",
+   "scrub_delete": "14bbbe3592ec02431489a593f7d927c898a90f2e16a4029db09371814a34a16f",
+   "scrub_lowercase": "53ed8c209c583f83e3eb47518ed210d749581637cb4e4f3ebfc7a3dadc4d981c"
+  },
+  "oracle_sha": "f880bd9941c1b997a58e8ab131c1c1bd8b8eeda13cca445934f0e88f4552a913",
+  "policy_sha256": "c6bcefc31fde35d42710d8faea14bb1a0d06c02fb8bdb388d6c4cb4d514db0c6",
+  "protocol_sha": "9fdea93d46ccd16daec837a599f521e831f56a6e48f7bdc453596307ba31c555"
+ },
+ "receipts": {
+  "T1_failing": {
+   "candidate_hash": "a4d572a70af119a1541d2d5e7c77960e04e29eefddac3b04b66327a45dd69e74",
+   "input_sha": "c26351f2a6478301b12876f3febb6382d31e31d2b5ac07c7572b62a46b30a124",
+   "kind": "m0_receipt",
+   "oracle_sha": "f880bd9941c1b997a58e8ab131c1c1bd8b8eeda13cca445934f0e88f4552a913",
+   "output_sha": "db4a719bb1b8f43814ffb20e9415ebdfa157ae606238adf9ea921ce1890a338a",
+   "parent_hash": "862f34e940f12c7403a24dcfcf77133dbf503c1588bc4c0e97441738c2b7f1c2",
+   "protocol_sha": "9fdea93d46ccd16daec837a599f521e831f56a6e48f7bdc453596307ba31c555",
+   "receipt_sha": "a461d8ad660623856fbe240ed3cfe86d950c6e53f88e1dfb91a4345edebc4a03",
+   "task": "T1",
+   "verdict": "FAIL"
+  },
+  "T1_valid": {
+   "candidate_hash": "5e9a68911d72a2b1057f8f01846fef7741ace6775b0548f576b8702b184827c1",
+   "input_sha": "c26351f2a6478301b12876f3febb6382d31e31d2b5ac07c7572b62a46b30a124",
+   "kind": "m0_receipt",
+   "oracle_sha": "f880bd9941c1b997a58e8ab131c1c1bd8b8eeda13cca445934f0e88f4552a913",
+   "output_sha": "7a838b99608fe2e83c025534ee2b84145c61ef09d0cf527658448dca97510e40",
+   "parent_hash": "862f34e940f12c7403a24dcfcf77133dbf503c1588bc4c0e97441738c2b7f1c2",
+   "protocol_sha": "9fdea93d46ccd16daec837a599f521e831f56a6e48f7bdc453596307ba31c555",
+   "receipt_sha": "40385460ddb148f34bf7d8db2078d3982f714d7ae1eb974449e0cda95f151607",
+   "task": "T1",
+   "verdict": "PASS"
+  },
+  "T2_after_restart": {
+   "candidate_hash": "5e9a68911d72a2b1057f8f01846fef7741ace6775b0548f576b8702b184827c1",
+   "input_sha": "35efa27b7c261cbbdac80a44e9b0b692b751d7b4cafa3958f2a7217aeb6952a8",
+   "kind": "m0_receipt",
+   "oracle_sha": "f880bd9941c1b997a58e8ab131c1c1bd8b8eeda13cca445934f0e88f4552a913",
+   "output_sha": "25552a39a428d1f52c087ee20188144252b52b1b1dfab9eeff96d7efd834b44f",
+   "parent_hash": "862f34e940f12c7403a24dcfcf77133dbf503c1588bc4c0e97441738c2b7f1c2",
+   "protocol_sha": "9fdea93d46ccd16daec837a599f521e831f56a6e48f7bdc453596307ba31c555",
+   "receipt_sha": "899066aed495d1152738deb52ab7b9df698845fa13362c4bd56e0d1a813bf376",
+   "task": "T2",
+   "verdict": "PASS"
+  },
+  "T2_p0_after_rollback": {
+   "candidate_hash": "862f34e940f12c7403a24dcfcf77133dbf503c1588bc4c0e97441738c2b7f1c2",
+   "input_sha": "35efa27b7c261cbbdac80a44e9b0b692b751d7b4cafa3958f2a7217aeb6952a8",
+   "kind": "m0_receipt",
+   "oracle_sha": "f880bd9941c1b997a58e8ab131c1c1bd8b8eeda13cca445934f0e88f4552a913",
+   "output_sha": "35efa27b7c261cbbdac80a44e9b0b692b751d7b4cafa3958f2a7217aeb6952a8",
+   "parent_hash": null,
+   "protocol_sha": "9fdea93d46ccd16daec837a599f521e831f56a6e48f7bdc453596307ba31c555",
+   "receipt_sha": "884f26877afd590d5d8c780693bb12c610e1b0f95e3babc62b0f8d801a834c3a",
+   "task": "T2",
+   "verdict": "FAIL"
+  }
+ },
+ "restart": {
+  "lineage_problems": [],
+  "new_pid": 60992,
+  "parent_pid": 60548,
+  "pins_intact": true
+ },
+ "selection_events": {
+  "history_len": 2,
+  "resolves_to_p0": true,
+  "rollback": "artifacts/5aa1db716f6ee8a485ed3f34bc17f1aed28400c1101154efe6937d9b889b8038.json",
+  "select": "artifacts/bd45ff560a182424f30de99a6b3fba597c39dd0ea6f0197c5aa2c40173e74141.json"
+ },
+ "states": {
+  "failing": "REJECTED",
+  "p0": "ADMITTED",
+  "valid": "ACCEPTED"
+ },
+ "valid": "5e9a68911d72a2b1057f8f01846fef7741ace6775b0548f576b8702b184827c1",
+ "valid_steps": [
+  "scrub_delete",
+  "scrub_lowercase"
+ ]
+}
