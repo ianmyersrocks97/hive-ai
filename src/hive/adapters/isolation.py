@@ -16,6 +16,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+# Pinned sandbox image (verified by DockerIsolation.inspect; never pulled).
+PINNED_IMAGE = {"reference": "python:3.11-slim", "digest": "sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535"}
+
+
 class SandboxUnavailable(RuntimeError):
     """The requested isolated execution controls could not be proved."""
 

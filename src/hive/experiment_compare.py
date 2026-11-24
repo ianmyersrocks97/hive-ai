@@ -129,7 +129,47 @@ def _new_job():
     return (lambda p: k.AssignProcessToJobObject(job, int(p._handle))), (lambda: k.CloseHandle(job))
 
 
-def run_isolated(source: str, text: str, checks: dict, timeout=TIMEOUT_S, max_out=MAX_OUT) -> str:
+# Container transport: the JSON result goes to a dup of fd 1 (made before the candidate can silence stdout); the parent reads it
+# through DockerIsolation's stdout cap. No writable mount exists, so there is no host disk/symlink channel.
+_CRUNNER = _RUNNER.replace("sys.stdout=sys.stderr=", "w=__import__('os').fdopen(__import__('os').dup(1),'w',encoding='utf-8');sys.stdout=sys.stderr=", 1)
+_CRUNNER = _CRUNNER.replace("open(sys.argv[2],'w',encoding='utf-8').write(o)", "w.write(o);w.flush()")
+
+
+def _run_container(source, text, checks, timeout, max_out):
+    """FR-8: DockerIsolation (no network, ro root, cap-drop ALL, pids/mem limits, non-root); only in.json is mounted (ro).
+    No hive package inside. Fails closed (SandboxUnavailable)."""
+    from .adapters.isolation import DockerIsolation, PINNED_IMAGE
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        (Path(tmp) / "in.json").write_text(json.dumps({"source": source, "text": text, "checks": checks}), encoding="utf-8")
+        cap = max_out + 64
+        res = DockerIsolation().execute({
+            "repo_copy": tmp, "image": PINNED_IMAGE,
+            "limits": {"memory_mb": 128, "cpu_count": 1, "pids": 32, "timeout_s": timeout, "output_bytes": cap},
+            "command": ["python", "-I", "-c", _CRUNNER, "/work/in.json"]})
+        stdout = res.receipt["stdout"]
+        if len(stdout) >= cap:
+            raise RuntimeError(f"candidate output exceeds {max_out} bytes")
+        if res.receipt["timed_out_or_output_capped"]:
+            raise RuntimeError(f"candidate timed out after {timeout}s")
+        if res.state != "passed":
+            raise RuntimeError(f"candidate process failed (exit {res.receipt['exit_code']})")
+        try:
+            out = json.loads(stdout).get("out")
+        except ValueError:
+            raise RuntimeError("candidate output is not valid JSON") from None
+        if not isinstance(out, str):
+            raise RuntimeError("candidate returned non-text")
+        return out
+
+
+def run_isolated(source: str, text: str, checks: dict, timeout=TIMEOUT_S, max_out=MAX_OUT, *, backend="process", operator_class="data_rule") -> str:
+    from .lineage import CONTAINER_OPERATORS
+    if operator_class in CONTAINER_OPERATORS and backend != "container":
+        raise RuntimeError(f"operator class {operator_class!r} must run with backend='container' (FR-8); refusing {backend!r}")
+    if backend == "container":
+        return _run_container(source, text, checks, timeout, max_out)
+    if backend != "process":
+        raise ValueError(f"unknown backend {backend!r}")
     env = {k: os.environ[k] for k in ("SYSTEMROOT",) if k in os.environ}  # minimal env (Windows needs SYSTEMROOT)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as cwd:
         inp, outp = os.path.join(cwd, "in.json"), os.path.join(cwd, "out.json")
@@ -176,8 +216,18 @@ class Candidate:
     rule: str
     provenance: dict
     parent_hash: str
+    operator_class: str = "data_rule"  # generated/code classes are forced onto the container backend (see run_isolated)
     status: str = "QUARANTINED"
     record: dict = field(default_factory=dict)
+
+    @property
+    def backend(self):
+        # FR-9: the class is caller-declared, so the process backend is earned by source identity, not by label.
+        return "process" if self.operator_class == "data_rule" and self.apply in _builtin_sources() else "container"
+
+
+def _builtin_sources():
+    return {_scrub_lowercase_source()}
 
 
 def make_candidate(diagnosis: dict | None, p0_hash: str, learning: bool = True) -> Candidate | None:
@@ -349,7 +399,7 @@ def run_compare(plan_path, out_dir, *, allowlist=DEFAULT_ALLOWLIST, transport=No
         res, steps, seen, aborted = {}, [], [], None
         for part in STEPS:
             for it in parts[part]:
-                res[it["id"]] = scorer.score(it, partial(run_isolated, c.apply), c.id)
+                res[it["id"]] = scorer.score(it, partial(run_isolated, c.apply, backend=c.backend, operator_class=c.operator_class), c.id)
             seen += parts[part]
             reg = [it["id"] for it in seen if res[it["id"]]["passed"] < results["P0"][it["id"]]["passed"]]
             steps.append({"step": part, "items": len(parts[part]), "regressions_vs_P0": reg, "ok": not reg})
@@ -436,8 +486,8 @@ def _register_lineage(store, out, p0_desc, cands, cand_out, ev_sha):
     p0 = lineage.register(store, "identity", [], {}, ev_sha, {"root": "P0", "p0": p0_desc})
     entries = {}
     for c, rec in zip(cands, cand_out):
-        h = lineage.register(store, c.apply, [p0], {"class": "data_rule", "improver_version": "1"}, ev_sha,
-                             {**c.provenance, "candidate": c.id, "compare_candidate_hash": rec["candidate_hash"]})
+        h = lineage.register(store, c.apply, [p0], {"class": c.operator_class, "improver_version": "1"}, ev_sha,
+                             {**c.provenance, "candidate": c.id, "compare_candidate_hash": rec["candidate_hash"]}, backend=c.backend)
         lineage.record_result(store, h, "ACCEPTED" if rec["decision"] == "QUARANTINE_FOR_REVIEW" else "REJECTED", rec.get("held_out_passes"))
         entries[c.id] = {"lineage_hash": h, "candidate_hash": rec["candidate_hash"], "decision": rec["decision"]}
     (out / "lineage.json").write_text(json.dumps({"p0": p0, "evaluator_sha256": ev_sha, "candidates": entries}, indent=2), encoding="utf-8")

@@ -5,8 +5,9 @@ import hashlib
 from .run_state import RunStates, STATES
 from .storage import _json
 
-# D7-D11 (mutation scope) are BLOCKED(owner). generated/code operators stay refused until FR-8 (sandbox) is lifted.
+# D7-D11 (mutation scope) are BLOCKED(owner). generated/code operators need backend="container" (FR-8 sandbox).
 OPERATORS = frozenset({"data_rule"})
+CONTAINER_OPERATORS = frozenset({"generated", "code"})  # FR-8 lifted: allowed only when the caller declares backend="container"
 RESULTS = frozenset({"ACCEPTED", "REJECTED", "FAILED"})  # evidence only; no PROMOTED
 _PRE = {"ACCEPTED": ("RUNNING", "CHECKPOINTED", "VERIFYING"), "REJECTED": ("RUNNING", "CHECKPOINTED", "VERIFYING"), "FAILED": ()}
 
@@ -15,18 +16,21 @@ def _hash(rec): return hashlib.sha256(_json(rec).encode()).hexdigest()
 def _ref(h): return f"artifacts/{h}.json"
 
 
-def register(store, body, parent_hashes, operator, evaluator_sha256, provenance):
+def register(store, body, parent_hashes, operator, evaluator_sha256, provenance, backend="process"):
     parents = sorted(set(parent_hashes))
     if not parents:
         if provenance.get("root") != "P0": raise ValueError("lineage root must be P0 (provenance.root == 'P0')")
         operator = {"class": "P0"}
     else:
-        if operator.get("class") not in OPERATORS:
+        if backend == "container" and operator.get("class") in CONTAINER_OPERATORS:
+            from .adapters.isolation import DockerIsolation, PINNED_IMAGE
+            DockerIsolation().inspect(PINNED_IMAGE)  # fail closed (SandboxUnavailable) if Docker/image digest cannot be proved
+        elif operator.get("class") not in OPERATORS:
             raise ValueError(f"operator class {operator.get('class')!r} refused: only {sorted(OPERATORS)} until FR-8 sandbox is lifted and D7-D11 define scope")
         for p in parents:
             if store.get("lineage/genome/" + p) is None: raise ValueError(f"unknown parent {p}")
     rec = {"kind": "genome", "parent_hashes": parents, "body_ref": store.put_artifact({"text": body}),
-           "operator": operator, "evaluator_sha256": evaluator_sha256, "provenance": provenance}
+           "operator": operator, "backend": backend, "evaluator_sha256": evaluator_sha256, "provenance": provenance}
     h = _hash(rec)
     assert store.put_artifact(rec) == _ref(h)
     store.set("lineage/genome/" + h, _ref(h))
