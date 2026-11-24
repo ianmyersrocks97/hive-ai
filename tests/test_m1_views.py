@@ -99,13 +99,14 @@ def test_pins():
 def test_propose_refusals_before_execution(tmp_path):
     from hive.storage import Store
     s = Store(tmp_path)
+    runs0 = W.STATS["docker_runs"]  # process-global counter; other tests in the same run may have executed
     try:
         p = W.register_w_strict(s)
         assert W.propose(s, p, ["identity"])[0] == "refused"
         assert W.propose(s, p, ["rm_rf"])[0] == "refused"
         assert W.propose(s, p, W3[1])[0] == "registered"
         assert W.propose(s, p, W3[1])[0] == "refused"  # duplicate digest
-        assert W.STATS["docker_runs"] == 0
+        assert W.STATS["docker_runs"] == runs0
     finally:
         s.close()
 

@@ -40,3 +40,15 @@
   - the evaluator file and partition hashes, counts, custodian, access controls (trust assumption: same OS user, so the conductor can read private files) and retry rule.
 - **Cost (measured, list):** evaluator $0.66 + views $0.61 + conductor about $0.85, so about **$2.12**, within the $10 reserved for M1-1E + M1-1A. Cumulative is about **$60.8 of $120**.
 - **Next single action:** M1-2. Run the bounded search: arm 5 is enumeration (3 proposals) and arm 4 is 20 random draws. Evaluate on F-dev and F-sel through the container, append to `build/m1/candidate_attempts.jsonl`, and lock one nominee by the §7 rule. Then M1-3: the evaluator scores the nominee and arms 1–3 on F-final once.
+
+## Update: M1 ACCEPTED (24 Nov 2026)
+
+- **Outcome:** M1 is ACCEPTED, so local "P4 core proven" is now valid. The full report is `docs/M1_REPORT.md`.
+- **Search** (at `d4252a8`): 3 legal variants were evaluated. The nominee `[split_rows, each(parse_whole), aggregate]` was locked before F-final was opened.
+- **F-final:** 60/60, against 12/60 for `W_strict`; McNemar p = 3.6e-15.
+- **F-reuse after restart:** 20/20, against 4/20; p = 1.5e-5.
+- **Lifecycle:** rollback to `W_strict`, and all integrity checks passed (`all_ok`).
+- **Reviewer:** the designated independent Opus reviewer ruled ACCEPTED, pending the cost record (now added) and the regression gate (passed: 900 passed, 3 skipped, plus 1 test-isolation fault that was fixed and rerun).
+- **Cost:** M1 total is about $9.42 against a $24 cap; cumulative is about $64.0 of $120. Runtime: 0 model calls, 0 network calls, 11 container runs.
+- **Publication:** unchanged (PR #58 / `e3fcce6`). The owner said not to publish for now.
+- **Next single action:** fix the policy-pin line-ending fragility, then freeze the M2 protocol (an actual fixed-weight local-model campaign showing repurposing plus composition).
