@@ -526,16 +526,16 @@ def task_artifact(store_root, ref):
 
 
 def recover(store_root):
-    """After a crash: RUNNING tasks become INTERRUPTED (resubmitting the same inputs re-executes; no model, no side effects)."""
+    """After a crash: RUNNING tasks and goals become INTERRUPTED (resubmitting the same inputs re-executes; no model, no side effects)."""
     s = Store(store_root)
     try:
         n = 0
-        for row in s.db.execute("SELECT key FROM kv WHERE key LIKE 'operator/task/%'").fetchall():
+        from .storage import _alive
+        for row in s.db.execute("SELECT key FROM kv WHERE key LIKE 'operator/task/%' OR key LIKE 'operator/goal/%'").fetchall():
             rec = s.get(row["key"])
-            from .storage import _alive
             pid = rec.get("pid")
             owned_elsewhere = isinstance(pid, int) and pid != os.getpid() and _alive(pid)  # another live process is running it
-            if rec.get("state") == "RUNNING" and not owned_elsewhere:
+            if rec.get("state") in ("RUNNING", "PLANNING") and not owned_elsewhere:
                 rec["state"] = "INTERRUPTED"
                 rec["stages"].append({"stage": "interrupted", "at": _now(), "detail": "process ended before completion; resubmit to execute"})
                 s.set(row["key"], rec)

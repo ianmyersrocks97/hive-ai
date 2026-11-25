@@ -360,6 +360,9 @@ class Console:
         cached = getattr(self, "_readiness", None)
         if not cached or time.monotonic() - cached[0] > 30:  # readiness spawns git/docker; poll at most every 30 s
             cached = self._readiness = (time.monotonic(), self.op.readiness(self.root))
+        from . import goal_runner
+        with self.store() as store:
+            st["goals"] = goal_runner.goals(store)
         st.update(readiness=cached[1], contract=self.op.contract(),
                   active=bool(self.thread and self.thread.is_alive()), active_task=self.active_id)
         return st
@@ -393,6 +396,34 @@ class Console:
             self.thread = threading.Thread(target=self._op_run, args=(op, files), name="hive-operator-task", daemon=True)
             self.thread.start()
         return {"task_id": tid, "state": "SUBMITTED"}
+
+    def op_goal(self, request):
+        """A goal enters the same single-task slot as op_submit; the plan comes from registered capabilities."""
+        if not isinstance(request, dict) or set(request) - {"goal", "sources", "deliverable", "budget"}:
+            raise ValueError("unsupported goal fields")
+        from . import goal_runner
+        listed = {row["path"] for row in self.sources() if row["kind"] == "source"}
+        contract, inputs = goal_runner.prepare(self.root, self.allowed_root, request.get("goal"), request.get("sources"),
+                                               request.get("deliverable") or None, request.get("budget"), listed)
+        if contract.get("state") == "NEEDS_CLARIFICATION":
+            return contract
+        with self.lock:
+            if self.thread and self.thread.is_alive():
+                raise ValueError("one task is already active")
+            self.active_id = contract["contract_id"]
+            self.thread = threading.Thread(target=self._goal_run, args=(contract, inputs), name="hive-operator-goal", daemon=True)
+            self.thread.start()
+        return {"goal_id": contract["contract_id"], "state": "SUBMITTED"}
+
+    def _goal_run(self, contract, inputs):
+        from . import goal_runner
+        try:
+            goal_runner.run_goal(self.root, contract, inputs)
+        except Exception as exc:
+            with self.store() as store:
+                log = store.get("operator/log", [])
+                log.append({"task_id": self.active_id, "op": "goal", "mode": "error", "state": "FAILED", "reason": _safe_error(exc)})
+                store.set("operator/log", log[-500:])
 
     def _op_run(self, op, files):
         try:
@@ -638,6 +669,8 @@ def create_console_server(store_path, *, allowed_root, host="127.0.0.1", port=87
                     return self.reply(202, console.submit(value))
                 if self.path == "/api/operator/submit":
                     return self.reply(202, console.op_submit(value))
+                if self.path == "/api/operator/goal":
+                    return self.reply(202, console.op_goal(value))
                 if self.path == "/api/operator/control" and set(value) <= {"action", "op"}:
                     return self.reply(200, console.op_control(value.get("action"), value.get("op")))
                 if self.path == "/api/control" and set(value) <= {"action", "checkpoint"}:

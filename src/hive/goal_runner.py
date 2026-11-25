@@ -1,0 +1,375 @@
+"""Goal -> validated task contract -> typed plan from registered capabilities -> step-by-step execution through run_task.
+
+Deterministic only (parser deterministic-v1): zero model calls. Instructions are read from the goal text alone, never from
+input file contents. The explicit-operation interface in operator_runtime is unchanged and is what every registry step uses."""
+from __future__ import annotations
+
+import json, os, re, time
+from collections import deque
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import operator_runtime as O
+from .operator_runtime import Refused, _json, _now, _sha, _txn
+from .storage import Store
+
+TYPES_PATH = O.ROOT / "configs" / "capability_types.json"
+CONTRACT_SCHEMA, PLAN_SCHEMA = "hive-task-contract-v1", "hive-typed-plan-v1"
+PARSER = "deterministic-v1"
+KEYWORDS = [("canonical_rows", r"convert|canonical|normali[sz]"),
+            ("group_summary", r"merge|combine|summar|per group|total"),
+            ("inventory_diff", r"compare|diff|reconcil|changes between|added|removed")]
+NAME = re.compile(r"[A-Za-z0-9._ -]{1,128}")
+STEP_OK = "VERIFIED"
+
+
+def types(): return json.loads(TYPES_PATH.read_text(encoding="utf-8"))
+
+
+def _sub(T, t, want):
+    while t:
+        if t == want:
+            return True
+        t = T["types"][t]["subtype_of"]
+    return False
+
+
+# ---------------------------------------------------------------- C1 contract
+def load_inputs(allowed_root, sources, listed=None):
+    """Relative paths under the allowed root -> [(name, 'file'|'folder', bytes|path)]. Raises ValueError/Refused."""
+    from .console import _bounded_read, _under
+    root = Path(allowed_root).resolve(strict=True)
+    if not isinstance(sources, list) or not 1 <= len(sources) <= 20 or len(set(map(str, sources))) != len(sources):
+        raise Refused("select 1 to 20 distinct permitted files or folders")
+    out = []
+    for raw in sources:
+        try:
+            p = _under(root, raw, file=False)
+        except OSError:
+            raise Refused("source not found under the permitted folder") from None
+        rel = p.relative_to(root)
+        if any(part.startswith(".") for part in rel.parts):
+            raise Refused("hidden paths are not permitted")
+        if p.is_dir():
+            out.append((p.name, "folder", p))
+        else:
+            if listed is not None and rel.as_posix() not in listed:
+                raise Refused("select a listed permitted CSV/JSON file")
+            out.append((p.name, "file", _bounded_read(p)))
+    return out
+
+
+def make_contract(goal_text, inputs, *, deliverable=None, budget=None):
+    """Normalise a goal into a versioned contract, or a NEEDS_CLARIFICATION dict. Raises Refused for malformed input."""
+    T = types()
+    if not isinstance(goal_text, str) or not goal_text.strip() or len(goal_text) > 2000:
+        raise Refused("a goal of 1 to 2000 characters is required")
+    if deliverable is not None and deliverable not in T["deliverables"]:
+        raise Refused(f"unsupported deliverable {str(deliverable)[:40]!r}; supported: {', '.join(T['deliverables'])}")
+    if deliverable is None:
+        hits = [d for d, rx in KEYWORDS if re.search(rx, goal_text.lower())]
+        if len(hits) != 1:
+            return {"state": "NEEDS_CLARIFICATION", "reason": "goal matched " + (", ".join(hits) if hits else "no deliverable"),
+                    "supported_deliverables": {d: T["types"][d]["description"] for d in T["deliverables"]}}
+        deliverable = hits[0]
+    if not isinstance(inputs, (list, tuple)) or not 1 <= len(inputs) <= 20:
+        raise Refused("1 to 20 inputs are required")
+    pol, total, ins = O.load_policy(), 0, []
+    for name, kind, data in inputs:
+        if not isinstance(name, str) or not NAME.fullmatch(name):
+            raise Refused(f"bad input name {str(name)[:40]!r}")
+        if kind == "folder":
+            data = O.snapshot_dir(data)  # may raise Refused (empty/too large); hash of the snapshot taken at intake
+        elif kind == "file":
+            if not isinstance(data, bytes):
+                raise Refused(f"{name}: file content required")
+            O._fmt(name)
+            if len(data) > O.MAX_FILE:
+                raise Refused(f"{name}: exceeds the 2 MiB limit")
+        else:
+            raise Refused(f"bad input kind {str(kind)[:20]!r}")
+        total += len(data)
+        ins.append({"name": name, "type": "folder" if kind == "folder" else "inventory_file", "sha256": _sha(data), "bytes": len(data)})
+    if total > pol["max_total_bytes"]:
+        raise Refused("inputs exceed 2 MiB in total")
+    dflt, b = T["default_budget"], dict(T["default_budget"])
+    for k, v in (budget or {}).items():
+        if k not in dflt or not isinstance(v, int) or isinstance(v, bool) or not 0 <= v <= dflt[k]:
+            raise Refused(f"budget {k!r} may only be lowered (0..{dflt.get(k)})")
+        b[k] = v
+    core = {"schema": CONTRACT_SCHEMA, "goal_text": goal_text, "goal_sha256": _sha(goal_text), "deliverable": deliverable,
+            "output_schema": {"type": deliverable, "description": T["types"][deliverable]["description"]}, "inputs": ins,
+            "success_criteria": ["every registry step independently verified PASS by its pinned oracle", "deliverable type matches",
+                                 "no model calls"],
+            "allowed_operations": sorted(T["capabilities"]),
+            "permissions": {"network": False, "model_calls": 0, "side_effects": "write verified outputs under store output/ only"},
+            "budget": b, "parser": PARSER}
+    now = datetime.now(timezone.utc)
+    return dict(core, contract_id="g-" + _sha(_json(core))[:20], created_at=now.isoformat(timespec="seconds"),
+                deadline=(now + timedelta(seconds=b["wall_s"])).isoformat(timespec="seconds"))
+
+
+def prepare(store_root, allowed_root, goal, sources, deliverable=None, budget=None, listed=None):
+    """load_inputs + make_contract; a malformed submission is counted as a refusal before anything runs."""
+    try:
+        inputs = load_inputs(allowed_root, sources, listed)
+        return make_contract(goal, inputs, deliverable=deliverable, budget=budget), inputs
+    except ValueError as e:
+        O.note_refusal(store_root, "goal", e)
+        raise
+
+
+# ---------------------------------------------------------------- C2 planner
+def eligible_caps(store):
+    """(eligible {op: type row + genome}, excluded [{op, reason}]). Registry ops must resolve() OK right now."""
+    ok, ex = {}, []
+    for op, c in types()["capabilities"].items():
+        if c["kind"] == "registry":
+            try:
+                ok[op] = dict(c, genome=O.resolve(store, op)["genome"])
+            except Refused as e:
+                ex.append({"op": op, "reason": str(e)})
+        else:
+            ok[op] = dict(c)
+    return ok, ex
+
+
+def plan_goal(store, contract):
+    """Bounded BFS (fewest steps, op-name tie-break) from the input types to a single item of the deliverable type that
+    consumes every input. steps == [] means no plan."""
+    T, (ok, ex) = types(), eligible_caps(store)
+    goal, maxs = contract["deliverable"], contract["budget"]["max_steps"]
+    start = tuple((i["type"], f"input:{n}") for n, i in enumerate(contract["inputs"]))
+    steps = []
+    queue = deque([(start, ())])
+    while queue:
+        items, path = queue.popleft()
+        if path and len(items) == 1 and items[0][0] == goal:
+            steps = list(path)
+            break
+        if len(path) >= maxs:
+            continue
+        for op in sorted(ok):
+            c = ok[op]
+            lo, hi = c["arity"]
+            match = [x for x in items if _sub(T, x[0], c["in"])]
+            take = match[:1] if hi == 1 else match[:hi]  # ponytail: arity-1 ops take the first match; symmetric orders are not explored
+            if len(take) < lo:
+                continue
+            sid = f"s{len(path) + 1}"
+            step = {"step_id": sid, "op": op, "kind": c["kind"], "capability": op, "inputs": [x[1] for x in take],
+                    "expected_output": c["out"], "verifier": c["verifier"],
+                    "allowance": {"container_runs": 1 if c["kind"] == "registry" else 0, "timeout_s": O.load_policy()["container_timeout_s"]},
+                    "after": [x[1][5:] for x in take if x[1].startswith("step:")]}
+            step.update({"genome": c["genome"]} if c["kind"] == "registry" else {"adapter": c["adapter"]})
+            queue.append((tuple(x for x in items if x not in take) + ((c["out"], "step:" + sid),), path + (step,)))
+    return {"schema": PLAN_SCHEMA, "steps": steps, "excluded": ex}
+
+
+def validate_plan(store, contract, plan):
+    """Independent re-check of a plan (not of the search). Returns a list of problems; empty means valid."""
+    T, (ok, _) = types(), eligible_caps(store)
+    steps = plan.get("steps") or []
+    if not steps:
+        return ["empty plan"]
+    by = {s["step_id"]: s for s in steps if isinstance(s, dict) and "step_id" in s}
+    order = {s["step_id"]: n for n, s in enumerate(steps)}
+    if len(by) != len(steps) or len(order) != len(steps):
+        return ["duplicate or missing step ids"]
+    if len(steps) > contract["budget"]["max_steps"]:
+        return [f"{len(steps)} steps exceeds the budget of {contract['budget']['max_steps']}"]
+    done, consumed = {}, []
+
+    def ref_type(ref, path):
+        kind, _, k = str(ref).partition(":")
+        if kind == "input" and k.isdigit() and int(k) < len(contract["inputs"]):
+            return contract["inputs"][int(k)]["type"]
+        if kind == "step" and k in by:
+            return check(k, path)
+        raise ValueError(f"unknown reference {ref!r}")
+
+    def check(sid, path=()):
+        if sid in path:
+            raise ValueError(f"cycle through {sid}")
+        if sid in done:
+            return done[sid]
+        s, c = by[sid], T["capabilities"].get(by[sid].get("op"))
+        if c is None:
+            raise ValueError(f"{sid}: unknown capability {s.get('op')!r}")
+        if s["op"] not in ok:
+            raise ValueError(f"{sid}: capability {s['op']} is not eligible (revoked, damaged or unpinned)")
+        if c["kind"] == "registry" and s.get("genome") != ok[s["op"]]["genome"]:
+            raise ValueError(f"{sid}: plan genome is not the currently eligible one")
+        lo, hi = c["arity"]
+        if not lo <= len(s["inputs"]) <= hi:
+            raise ValueError(f"{sid}: {s['op']} takes {lo} to {hi} inputs, got {len(s['inputs'])}")
+        for dep in s.get("after", []):
+            if dep not in by:
+                raise ValueError(f"{sid}: unknown dependency {dep!r}")
+            check(dep, path + (sid,))
+        for ref in s["inputs"]:
+            t = ref_type(ref, path + (sid,))
+            if not _sub(T, t, c["in"]):
+                raise ValueError(f"{sid}: {t} is not accepted as {c['in']}")
+            if str(ref).startswith("step:") and order[ref[5:]] >= order[sid]:
+                raise ValueError(f"{sid}: depends on a later step")
+            consumed.append(ref)
+        done[sid] = c["out"]
+        if s.get("expected_output") != c["out"]:
+            raise ValueError(f"{sid}: expected_output does not match the type table")
+        return c["out"]
+
+    try:
+        for sid in by:
+            check(sid)
+        if len(set(consumed)) != len(consumed):
+            raise ValueError("an input or step output is used twice")
+        left = [("input:%d" % n) for n in range(len(contract["inputs"]))] + ["step:" + s for s in by]
+        left = [r for r in left if r not in consumed]
+        if len(left) != 1:
+            raise ValueError(f"plan leaves {len(left)} unconsumed items; exactly one deliverable is required")
+        if (done[left[0][5:]] if left[0].startswith("step:") else contract["inputs"][int(left[0][6:])]["type"]) != contract["deliverable"]:
+            raise ValueError("final output type does not match the deliverable")
+    except (ValueError, KeyError, TypeError) as e:
+        return [str(e)]
+    return []
+
+
+def record_gap(store, contract, plan):
+    """Open (or re-hit) the typed gap for C3. Discovery is NOT started here."""
+    ins = sorted(i["type"] for i in contract["inputs"])
+    key = "operator/gap/" + _sha(_json([contract["deliverable"], ins]))[:16]
+    ok, _ = eligible_caps(store)
+    with _txn(store):
+        g = store.get(key) or {"unmet_type": contract["deliverable"], "desired_behavior": contract["output_schema"]["description"],
+                               "input_types": ins, "goal_ids": [], "count": 0, "allowed_tools": ["registry capabilities", "builtin adapters"],
+                               "success_criteria": contract["success_criteria"], "status": "OPEN", "discovery": "not started (C3)"}
+        g["capability_inventory"] = {"eligible": {op: {"in": c["in"], "out": c["out"], "arity": c["arity"], "kind": c["kind"]} for op, c in ok.items()},
+                                     "excluded": plan.get("excluded", [])}
+        g["count"] += 1
+        if contract["contract_id"] not in g["goal_ids"]:
+            g["goal_ids"].append(contract["contract_id"])
+        store.set(key, g)
+    return key
+
+
+# ---------------------------------------------------------------- execution
+def _step_snapshot(store_root, contract, inputs, step, rec):
+    n = int(step["inputs"][0][6:])
+    try:
+        data = O.snapshot_dir(inputs[n][2])
+        if _sha(data) != contract["inputs"][n]["sha256"]:
+            raise Refused("folder content changed since the contract was made")
+        O.intake_check("convert", [(step["step_id"] + ".csv", data)])
+        bad = O.explain_rejection(step["step_id"] + ".csv", data)
+        if bad:
+            raise Refused(bad)
+    except (Refused, OSError) as e:
+        rec.update(state="REFUSED", reason=str(e)[:300], verdict="FAIL")
+        return None
+    name = step["step_id"] + ".csv"
+    O._write(Path(store_root) / "output" / "goal" / contract["contract_id"] / name, data)
+    rec.update(state=STEP_OK, verdict="PASS", mode="builtin_adapter", artifacts=[{"name": name, "ref": f"output/goal/{contract['contract_id']}/{name}", "sha256": _sha(data)}])
+    return name, data
+
+
+def run_goal(store_root, contract, inputs, *, stop_path=None):
+    """Persist contract, plan, execute. inputs = the same [(name, kind, bytes|path)] the contract was made from."""
+    store_root = Path(store_root)
+    stop_path = Path(stop_path or store_root / "STOP")
+    gid, key = contract["contract_id"], "operator/goal/" + contract["contract_id"]
+    for (name, kind, data), want in zip(inputs, contract["inputs"]):  # file bytes must be the ones the contract hashed
+        if kind == "file" and _sha(data) != want["sha256"]:
+            raise Refused(f"{name}: content differs from the contract")
+    s = Store(store_root)
+    try:
+        saved = s.get(key)
+        prior = [{k: saved.get(k) for k in ("state", "submitted_at", "reason")}] + saved.get("prior_attempts", [])[:9] if saved else []
+        ref = s.put_artifact(contract)
+        rec = {"goal_id": gid, "contract_ref": ref, "state": "PLANNING", "plan": None, "steps": [], "reason": None, "stages": [],
+               "submitted_at": _now(), "pid": os.getpid(), "prior_attempts": prior, "gap_ref": None, "replayed_steps": 0}
+        O._stage(s, key, rec, "contract_persisted", contract_ref=ref)
+        c0, t0 = O._counters(s), time.monotonic()
+        plan = plan_goal(s, contract)
+        problems = validate_plan(s, contract, plan) if plan["steps"] else ["no typed plan from the eligible capabilities"]
+        rec["plan"] = plan
+        if problems:
+            rec.update(state="UNRESOLVED", reason="; ".join(problems)[:400], gap_ref=record_gap(s, contract, plan))
+            O._stage(s, key, rec, "unresolved", reason=rec["reason"], gap=rec["gap_ref"])
+            return rec
+        rec["state"] = "RUNNING"
+        O._stage(s, key, rec, "planned", steps=[x["op"] for x in plan["steps"]])
+        vals, b = {}, contract["budget"]
+        for i, step in enumerate(plan["steps"]):
+            c = O._counters(s)
+            if stop_path.exists():
+                rec.update(state="STOPPED", reason="STOP is set; nothing further ran")
+                break
+            if i >= b["max_steps"] or time.monotonic() - t0 > b["wall_s"] or (step["kind"] == "registry" and c["container_runs"] - c0["container_runs"] >= b["container_runs"]):
+                # ponytail: the container budget is checked before the step, so a would-be replay is also held back
+                rec.update(state="BUDGET_EXHAUSTED", reason=f"budget exhausted before step {step['step_id']}")
+                break
+            sr = {"step_id": step["step_id"], "op": step["op"], "kind": step["kind"], "task_id": None, "mode": None,
+                  "genome": step.get("genome"), "adapter": step.get("adapter"), "state": None, "verdict": None, "reason": None, "artifacts": []}
+            rec["steps"].append(sr)
+            O._stage(s, key, rec, "step_start", step=step["step_id"])
+            out = None
+            try:
+                if step["kind"] == "builtin_adapter":
+                    out = _step_snapshot(store_root, contract, inputs, step, sr)
+                else:
+                    files = []
+                    for r in step["inputs"]:
+                        files.append(vals[r] if r.startswith("step:") else (inputs[int(r[6:])][0], inputs[int(r[6:])][2]))
+                    t = O.run_task(store_root, step["op"], files, stop_path=stop_path)
+                    sr.update(task_id=t["task_id"], mode=t["mode"], state=t["state"], verdict=(t.get("verification") or {}).get("verdict"),
+                              reason=t.get("reason") or (t.get("summary") or {}).get("verdict"), artifacts=t.get("artifacts", []))
+                    a = next((x for x in sr["artifacts"] if x["name"] != "report.json"), None)
+                    if sr["state"] == STEP_OK and a:
+                        out = (step["step_id"] + Path(a["name"]).suffix, (store_root / a["ref"]).read_bytes())
+                    if t["mode"] == "saved_result_replay":
+                        rec["replayed_steps"] += 1
+            except (Refused, OSError, ValueError) as e:
+                sr.update(state="REFUSED", reason=str(e)[:300])
+            except Exception as e:  # never leave a RUNNING goal behind
+                sr.update(state="ERROR", reason=f"{type(e).__name__}: {str(e)[:200]}")
+            O._stage(s, key, rec, "step_done", step=step["step_id"], state=sr["state"])
+            if sr["state"] != STEP_OK or out is None:
+                last = i == len(plan["steps"]) - 1
+                rec.update(state="STOPPED" if sr["state"] == "STOPPED" else "REJECTED" if sr["state"] == "REJECTED" and last else "STEP_FAILED",
+                           reason=f"step {step['step_id']} ({step['op']}): {sr['state']}" + (f" - {sr['reason']}" if sr["reason"] else ""))
+                break
+            vals["step:" + step["step_id"]] = out
+        else:
+            regs = [x for x in rec["steps"] if x["kind"] == "registry"]
+            rec.update(state="VERIFIED", deliverable=rec["steps"][-1]["artifacts"],
+                       mode="saved_result_replay" if regs and rec["replayed_steps"] == len(regs) else "executed")
+        c1 = O._counters(s)
+        rec["usage"] = {"container_runs": c1["container_runs"] - c0["container_runs"], "model_calls": c1["model_calls"] - c0["model_calls"],
+                        "proposal_calls": c1["proposal_calls"] - c0["proposal_calls"]}
+        if rec["usage"]["model_calls"] or rec["usage"]["proposal_calls"]:  # contract permits 0; never report success past it
+            rec.update(state="POLICY_VIOLATION", reason="a model/proposal call was counted during a zero-model goal", deliverable=[])
+        rec["completed_at"] = _now()
+        O._stage(s, key, rec, "done", state=rec["state"])
+        O._log(s, {"task_id": gid, "op": "goal", "mode": rec.get("mode") or "goal", "state": rec["state"], "reason": rec["reason"]})
+        return rec
+    finally:
+        s.close()
+
+
+def goals(store):
+    """Latest 50 goal summaries for the console."""
+    rows = [store.get(r["key"]) for r in store.db.execute("SELECT key FROM kv WHERE key LIKE 'operator/goal/%'").fetchall()]
+    rows.sort(key=lambda g: g.get("submitted_at", ""), reverse=True)
+    out = []
+    for g in rows[:50]:
+        try:
+            c = store.read_artifact(g["contract_ref"])
+        except (OSError, ValueError, KeyError):
+            c = {}
+        out.append({"goal_id": g["goal_id"], "state": g["state"], "goal_text": c.get("goal_text"), "deliverable": c.get("deliverable"),
+                    "inputs": [i["name"] for i in c.get("inputs", [])], "plan": [x["op"] + "(" + ",".join(x["inputs"]) + ")" for x in (g.get("plan") or {}).get("steps", [])],
+                    "excluded": (g.get("plan") or {}).get("excluded", []), "steps": g.get("steps", []), "reason": g.get("reason"),
+                    "gap_ref": g.get("gap_ref"), "mode": g.get("mode"), "replayed_steps": g.get("replayed_steps"),
+                    "deliverable_artifacts": g.get("deliverable", []), "usage": g.get("usage"), "contract_ref": g["contract_ref"]})
+    return out

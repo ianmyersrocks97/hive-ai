@@ -1,0 +1,23 @@
+{
+ "schema": "hive-capability-types-v1",
+ "note": "Type signatures for typed planning. Not a pin and not policy: eligibility still comes from operator_policy.json via resolve().",
+ "max_steps": 6,
+ "default_budget": {"max_steps": 6, "container_runs": 6, "wall_s": 600},
+ "types": {
+  "folder": {"description": "A directory under the allowed root (snapshotted by an adapter before use).", "subtype_of": null},
+  "inventory_file": {"description": ".csv/.json file with columns id,group,bytes (the operator CONTRACT).", "subtype_of": null},
+  "canonical_rows": {"description": "JSON array of {id,group,bytes} rows sorted by key (convert output).", "subtype_of": "inventory_file"},
+  "group_summary": {"description": "Per-group count and bytes over accepted inventory files, plus the quarantine list (merged.json).", "subtype_of": null},
+  "inventory_diff": {"description": "Rows added, removed and changed between two inventories. No capability produces it yet (C3 gap).", "subtype_of": null}
+ },
+ "deliverables": ["canonical_rows", "group_summary", "inventory_diff"],
+ "capabilities": {
+  "convert": {"kind": "registry", "in": "inventory_file", "arity": [1, 1], "out": "canonical_rows",
+              "verifier": "evaluator/m2/oracle.py (independent oracle, separate process)"},
+  "merge": {"kind": "registry", "in": "inventory_file", "arity": [2, 20], "out": "group_summary",
+            "verifier": "evaluator/m2/oracle.py (independent oracle, separate process)"},
+  "snapshot": {"kind": "builtin_adapter", "adapter": "inventory-snapshot-v1", "in": "folder", "arity": [1, 1], "out": "inventory_file",
+               "label": "engineering adapter (operator_runtime.snapshot_dir), not a learned capability",
+               "verifier": "type check: intake_check + structured_verifier.parse_source in INVENTORY_SCHEMA"}
+ }
+}

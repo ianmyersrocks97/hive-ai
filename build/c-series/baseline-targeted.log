@@ -1,0 +1,63 @@
+﻿..................................sF.F.................................. [ 35%]
+........................................................................ [ 71%]
+...........................................s.s...........                [100%]
+================================== FAILURES ===================================
+_____ test_real_exact_inventory_http_artifacts_and_restart_zero_requests ______
+
+console_server = <hive.console.create_console_server.<locals>.ExclusiveServer object at 0x000001BD238E0D90>
+
+    def test_real_exact_inventory_http_artifacts_and_restart_zero_requests(console_server):
+        """Actual existing Executor/tool/verifier, no adapter mocks and no model endpoint."""
+        server = console_server
+        source = server.console.allowed_root / "inventory.csv"
+        source.write_text("id,group,bytes\na,hardware,12\nb,hardware,7\nc,software,3\n", encoding="utf-8")
+        source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+        assert request(server, "POST", "/api/submit", submission())[0] == 202
+>       wait_worker(server)
+
+tests\test_console.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+server = <hive.console.create_console_server.<locals>.ExclusiveServer object at 0x000001BD238E0D90>
+
+    def wait_worker(server):
+        server.console.thread.join(3)
+>       assert not server.console.thread.is_alive()
+E       assert not True
+E        +  where True = is_alive()
+E        +    where is_alive = <Thread(hive-console-mission, started daemon 39076)>.is_alive
+E        +      where <Thread(hive-console-mission, started daemon 39076)> = <hive.console.Console object at 0x000001BD238E0650>.thread
+E        +        where <hive.console.Console object at 0x000001BD238E0650> = <hive.console.create_console_server.<locals>.ExclusiveServer object at 0x000001BD238E0D90>.console
+
+tests\test_console.py:54: AssertionError
+_____ test_classification_pending_and_oracle_without_approval_fail_closed _____
+
+console_server = <hive.console.create_console_server.<locals>.ExclusiveServer object at 0x000001BD23851490>
+
+    def test_classification_pending_and_oracle_without_approval_fail_closed(console_server):
+        server = console_server
+        (server.console.allowed_root / "classification.json").write_text('[{"id":"a","text":"A public sentence"}]')
+        data = submission(id="classify-pending", family="classification", source="classification.json",
+                          schema_id="independent_labels_v1", labels=["yes", "no"], route="local_direct")
+        assert request(server, "POST", "/api/submit", data)[0] == 202
+>       wait_worker(server)
+
+tests\test_console.py:271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+server = <hive.console.create_console_server.<locals>.ExclusiveServer object at 0x000001BD23851490>
+
+    def wait_worker(server):
+        server.console.thread.join(3)
+>       assert not server.console.thread.is_alive()
+E       assert not True
+E        +  where True = is_alive()
+E        +    where is_alive = <Thread(hive-console-mission, started daemon 51156)>.is_alive
+E        +      where <Thread(hive-console-mission, started daemon 51156)> = <hive.console.Console object at 0x000001BD238E0C90>.thread
+E        +        where <hive.console.Console object at 0x000001BD238E0C90> = <hive.console.create_console_server.<locals>.ExclusiveServer object at 0x000001BD23851490>.console
+
+tests\test_console.py:54: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_console.py::test_real_exact_inventory_http_artifacts_and_restart_zero_requests
+FAILED tests/test_console.py::test_classification_pending_and_oracle_without_approval_fail_closed
+2 failed, 196 passed, 3 skipped in 153.56s (0:02:33)

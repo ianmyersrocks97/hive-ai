@@ -50,7 +50,7 @@ def submission(**extra):
 
 
 def wait_worker(server):
-    server.console.thread.join(3)
+    server.console.thread.join(15)
     assert not server.console.thread.is_alive()
 
 

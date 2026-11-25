@@ -51,6 +51,9 @@ def parser():
     op_cmd.add_parser("import"); op_cmd.add_parser("status"); op_cmd.add_parser("readiness"); op_cmd.add_parser("export-bundle")
     op_run = op_cmd.add_parser("run"); op_run.add_argument("op", choices=["convert", "merge"]); op_run.add_argument("sources", nargs="+")
     op_run.add_argument("--allowed-root", required=True)
+    op_goal = op_cmd.add_parser("goal", help="Submit a goal; a typed plan is built from registered capabilities and executed")
+    op_goal.add_argument("text"); op_goal.add_argument("sources", nargs="+"); op_goal.add_argument("--allowed-root", required=True)
+    op_goal.add_argument("--deliverable", choices=["canonical_rows", "group_summary", "inventory_diff"])
     for name in ("rollback", "reselect", "revoke"):
         op_cmd.add_parser(name).add_argument("op", choices=["convert", "merge"])
     op_snap = op_cmd.add_parser("snapshot-dir", help="Preparation adapter inventory-snapshot-v1: folder -> id,group,bytes CSV")
@@ -168,6 +171,10 @@ def main(argv=None):
                 output = O.status(args.store)
             elif c == "readiness":
                 output = O.readiness(args.store)
+            elif c == "goal":
+                from . import goal_runner as G
+                contract, inputs = G.prepare(args.store, args.allowed_root, args.text, args.sources, args.deliverable)
+                output = contract if contract.get("state") == "NEEDS_CLARIFICATION" else G.run_goal(args.store, contract, inputs)
             elif c == "snapshot-dir":
                 data = O.snapshot_dir(args.directory, args.group_by, args.format)
                 Path(args.out).write_bytes(data)
