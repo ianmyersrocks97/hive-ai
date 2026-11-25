@@ -59,7 +59,7 @@ def load_inputs(allowed_root, sources, listed=None):
     return out
 
 
-def make_contract(goal_text, inputs, *, deliverable=None, budget=None):
+def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_discovery=False):
     """Normalise a goal into a versioned contract, or a NEEDS_CLARIFICATION dict. Raises Refused for malformed input."""
     T = types()
     if not isinstance(goal_text, str) or not goal_text.strip() or len(goal_text) > 2000:
@@ -102,18 +102,18 @@ def make_contract(goal_text, inputs, *, deliverable=None, budget=None):
             "success_criteria": ["every registry step independently verified PASS by its pinned oracle", "deliverable type matches",
                                  "no model calls"],
             "allowed_operations": sorted(T["capabilities"]),
-            "permissions": {"network": False, "model_calls": 0, "side_effects": "write verified outputs under store output/ only"},
+            "permissions": {"network": False, "model_calls": 0, "discovery": bool(allow_discovery), "side_effects": "write verified outputs under store output/ only"},
             "budget": b, "parser": PARSER}
     now = datetime.now(timezone.utc)
     return dict(core, contract_id="g-" + _sha(_json(core))[:20], created_at=now.isoformat(timespec="seconds"),
                 deadline=(now + timedelta(seconds=b["wall_s"])).isoformat(timespec="seconds"))
 
 
-def prepare(store_root, allowed_root, goal, sources, deliverable=None, budget=None, listed=None):
+def prepare(store_root, allowed_root, goal, sources, deliverable=None, budget=None, listed=None, allow_discovery=False):
     """load_inputs + make_contract; a malformed submission is counted as a refusal before anything runs."""
     try:
         inputs = load_inputs(allowed_root, sources, listed)
-        return make_contract(goal, inputs, deliverable=deliverable, budget=budget), inputs
+        return make_contract(goal, inputs, deliverable=deliverable, budget=budget, allow_discovery=allow_discovery), inputs
     except ValueError as e:
         O.note_refusal(store_root, "goal", e)
         raise
@@ -235,15 +235,40 @@ def validate_plan(store, contract, plan):
     return []
 
 
-def record_gap(store, contract, plan):
-    """Open (or re-hit) the typed gap for C3. Discovery is NOT started here."""
+def missing_step(store, contract):
+    """C3: the smallest typed step that is missing, or None. Only when no eligible capability produces the deliverable at all.
+    Each input is normalised as far as eligible single-input capabilities go (greedy, op-name order, no type revisited); if every
+    input ends at the same type T the gap is (T, arity=#inputs, ordered, out=deliverable) and the normalising steps are the partial plan."""
+    T, (ok, _) = types(), eligible_caps(store)
+    if any(c["out"] == contract["deliverable"] for c in ok.values()):
+        return None
+    ends, partial = [], []
+    for n, i in enumerate(contract["inputs"]):
+        t, ref, seen = i["type"], f"input:{n}", {i["type"]}
+        while True:
+            op = next((o for o in sorted(ok) if ok[o]["arity"] == [1, 1] and _sub(T, t, ok[o]["in"]) and ok[o]["out"] not in seen), None)
+            if op is None:
+                break
+            partial.append({"step_id": f"s{len(partial) + 1}", "op": op, "inputs": [ref], "expected_output": ok[op]["out"]})
+            t, ref = ok[op]["out"], "step:" + partial[-1]["step_id"]
+            seen.add(t)
+        ends.append(t)
+    if len(set(ends)) != 1:
+        return None
+    return {"in": ends[0], "arity": len(ends), "ordered": True, "out": contract["deliverable"]}, partial
+
+
+def record_gap(store, contract, plan, missing=None):
+    """Open (or re-hit) the typed gap for C3. Discovery is NOT started here. `missing` = missing_step() result or None."""
     ins = sorted(i["type"] for i in contract["inputs"])
-    key = "operator/gap/" + _sha(_json([contract["deliverable"], ins]))[:16]
+    key = "operator/gap/" + _sha(_json([contract["deliverable"], ins] + ([missing[0]] if missing else [])))[:16]
     ok, _ = eligible_caps(store)
     with _txn(store):
         g = store.get(key) or {"unmet_type": contract["deliverable"], "desired_behavior": contract["output_schema"]["description"],
                                "input_types": ins, "goal_ids": [], "count": 0, "allowed_tools": ["registry capabilities", "builtin adapters"],
                                "success_criteria": contract["success_criteria"], "status": "OPEN", "discovery": "not started (C3)"}
+        if missing:
+            g["missing_step"], g["partial_plan"] = missing
         g["capability_inventory"] = {"eligible": {op: {"in": c["in"], "out": c["out"], "arity": c["arity"], "kind": c["kind"]} for op, c in ok.items()},
                                      "excluded": plan.get("excluded", [])}
         g["count"] += 1
@@ -294,7 +319,16 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
         problems = validate_plan(s, contract, plan) if plan["steps"] else ["no typed plan from the eligible capabilities"]
         rec["plan"] = plan
         if problems:
-            rec.update(state="UNRESOLVED", reason="; ".join(problems)[:400], gap_ref=record_gap(s, contract, plan))
+            ms = missing_step(s, contract)
+            rec.update(state="UNRESOLVED", reason="; ".join(problems)[:400], gap_ref=record_gap(s, contract, plan, ms))
+            if ms:
+                rec["missing_step"], rec["partial_plan"] = ms
+            if ms and contract["permissions"].get("discovery"):
+                from . import discovery as D
+                try:
+                    rec.update(state="DISCOVERY_QUEUED", experiment_id=D.open_experiment(s, rec["gap_ref"])["exp_id"])
+                except Refused as e:
+                    rec["reason"] += f"; discovery not opened: {str(e)[:120]}"
             O._stage(s, key, rec, "unresolved", reason=rec["reason"], gap=rec["gap_ref"])
             return rec
         rec["state"] = "RUNNING"
@@ -363,6 +397,7 @@ def goals(store):
     rows.sort(key=lambda g: g.get("submitted_at", ""), reverse=True)
     out = []
     for g in rows[:50]:
+        exp = store.get("operator/discovery/" + g["experiment_id"]) if g.get("experiment_id") else None
         try:
             c = store.read_artifact(g["contract_ref"])
         except (OSError, ValueError, KeyError):
@@ -370,6 +405,7 @@ def goals(store):
         out.append({"goal_id": g["goal_id"], "state": g["state"], "goal_text": c.get("goal_text"), "deliverable": c.get("deliverable"),
                     "inputs": [i["name"] for i in c.get("inputs", [])], "plan": [x["op"] + "(" + ",".join(x["inputs"]) + ")" for x in (g.get("plan") or {}).get("steps", [])],
                     "excluded": (g.get("plan") or {}).get("excluded", []), "steps": g.get("steps", []), "reason": g.get("reason"),
-                    "gap_ref": g.get("gap_ref"), "mode": g.get("mode"), "replayed_steps": g.get("replayed_steps"),
+                    "gap_ref": g.get("gap_ref"), "missing_step": g.get("missing_step"), "partial_plan": g.get("partial_plan"),
+                    "experiment_id": g.get("experiment_id"), "experiment_state": exp and exp["state"], "mode": g.get("mode"), "replayed_steps": g.get("replayed_steps"),
                     "deliverable_artifacts": g.get("deliverable", []), "usage": g.get("usage"), "contract_ref": g["contract_ref"]})
     return out

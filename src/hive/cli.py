@@ -54,6 +54,10 @@ def parser():
     op_goal = op_cmd.add_parser("goal", help="Submit a goal; a typed plan is built from registered capabilities and executed")
     op_goal.add_argument("text"); op_goal.add_argument("sources", nargs="+"); op_goal.add_argument("--allowed-root", required=True)
     op_goal.add_argument("--deliverable", choices=["canonical_rows", "group_summary", "inventory_diff"])
+    op_goal.add_argument("--allow-discovery", action="store_true", help="Let an unresolved typed gap open ONE bounded C3 discovery experiment")
+    op_disc = op_cmd.add_parser("discover", help="C3 capability-gap discovery experiments").add_subparsers(dest="disc_command", required=True)
+    op_disc.add_parser("run", help="Run or resume one frozen experiment to a terminal state").add_argument("exp_id")
+    op_disc.add_parser("list")
     for name in ("rollback", "reselect", "revoke"):
         op_cmd.add_parser(name).add_argument("op", choices=["convert", "merge"])
     op_snap = op_cmd.add_parser("snapshot-dir", help="Preparation adapter inventory-snapshot-v1: folder -> id,group,bytes CSV")
@@ -173,8 +177,15 @@ def main(argv=None):
                 output = O.readiness(args.store)
             elif c == "goal":
                 from . import goal_runner as G
-                contract, inputs = G.prepare(args.store, args.allowed_root, args.text, args.sources, args.deliverable)
+                contract, inputs = G.prepare(args.store, args.allowed_root, args.text, args.sources, args.deliverable, allow_discovery=args.allow_discovery)
                 output = contract if contract.get("state") == "NEEDS_CLARIFICATION" else G.run_goal(args.store, contract, inputs)
+            elif c == "discover":
+                from . import discovery as D
+                if args.disc_command == "list":
+                    s = Store(args.store); output = D.discoveries(s); s.close()
+                else:
+                    D.recover(args.store)
+                    output = D.run_experiment(args.store, args.exp_id)
             elif c == "snapshot-dir":
                 data = O.snapshot_dir(args.directory, args.group_by, args.format)
                 Path(args.out).write_bytes(data)

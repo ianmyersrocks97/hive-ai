@@ -127,6 +127,8 @@ class Console:
         from . import operator_runtime
         self.op = operator_runtime
         operator_runtime.recover(self.root)
+        from . import discovery
+        discovery.recover(self.root)
 
     def store(self):
         # New connection in the requesting thread, never a shared SQLite connection.
@@ -363,6 +365,8 @@ class Console:
         from . import goal_runner
         with self.store() as store:
             st["goals"] = goal_runner.goals(store)
+            from . import discovery
+            st["discoveries"] = discovery.discoveries(store)
         st.update(readiness=cached[1], contract=self.op.contract(),
                   active=bool(self.thread and self.thread.is_alive()), active_task=self.active_id)
         return st
@@ -399,12 +403,13 @@ class Console:
 
     def op_goal(self, request):
         """A goal enters the same single-task slot as op_submit; the plan comes from registered capabilities."""
-        if not isinstance(request, dict) or set(request) - {"goal", "sources", "deliverable", "budget"}:
+        if not isinstance(request, dict) or set(request) - {"goal", "sources", "deliverable", "budget", "allow_discovery"}:
             raise ValueError("unsupported goal fields")
         from . import goal_runner
         listed = {row["path"] for row in self.sources() if row["kind"] == "source"}
         contract, inputs = goal_runner.prepare(self.root, self.allowed_root, request.get("goal"), request.get("sources"),
-                                               request.get("deliverable") or None, request.get("budget"), listed)
+                                               request.get("deliverable") or None, request.get("budget"), listed,
+                                               request.get("allow_discovery") is True)
         if contract.get("state") == "NEEDS_CLARIFICATION":
             return contract
         with self.lock:
@@ -414,6 +419,31 @@ class Console:
             self.thread = threading.Thread(target=self._goal_run, args=(contract, inputs), name="hive-operator-goal", daemon=True)
             self.thread.start()
         return {"goal_id": contract["contract_id"], "state": "SUBMITTED"}
+
+    def op_discover(self, request):
+        """Run (or resume) one frozen C3 experiment in the single task slot."""
+        if not isinstance(request, dict) or set(request) != {"exp_id"} or not isinstance(request["exp_id"], str):
+            raise ValueError("an exp_id is required")
+        with self.store() as store:
+            if not store.get("operator/discovery/" + request["exp_id"]):
+                raise ValueError("unknown experiment")
+        with self.lock:
+            if self.thread and self.thread.is_alive():
+                raise ValueError("one task is already active")
+            self.active_id = request["exp_id"]
+            self.thread = threading.Thread(target=self._discover_run, args=(request["exp_id"],), name="hive-operator-discovery", daemon=True)
+            self.thread.start()
+        return {"exp_id": request["exp_id"], "state": "SUBMITTED"}
+
+    def _discover_run(self, exp_id):
+        from . import discovery
+        try:
+            discovery.run_experiment(self.root, exp_id)
+        except Exception as exc:
+            with self.store() as store:
+                log = store.get("operator/log", [])
+                log.append({"task_id": exp_id, "op": "discovery", "mode": "error", "state": "FAILED", "reason": _safe_error(exc)})
+                store.set("operator/log", log[-500:])
 
     def _goal_run(self, contract, inputs):
         from . import goal_runner
@@ -671,6 +701,8 @@ def create_console_server(store_path, *, allowed_root, host="127.0.0.1", port=87
                     return self.reply(202, console.op_submit(value))
                 if self.path == "/api/operator/goal":
                     return self.reply(202, console.op_goal(value))
+                if self.path == "/api/operator/discover":
+                    return self.reply(202, console.op_discover(value))
                 if self.path == "/api/operator/control" and set(value) <= {"action", "op"}:
                     return self.reply(200, console.op_control(value.get("action"), value.get("op")))
                 if self.path == "/api/control" and set(value) <= {"action", "checkpoint"}:

@@ -1,0 +1,55 @@
+{
+  "goal_id": "g-62ace80a3b35b06d8cf9",
+  "contract_ref": "artifacts/93d52a25aead654c3e590fa7c7c9f5094dd88d7f036010e36b9d32f269d306ee.json",
+  "state": "DISCOVERY_QUEUED",
+  "plan": {
+    "schema": "hive-typed-plan-v1",
+    "steps": [],
+    "excluded": []
+  },
+  "steps": [],
+  "reason": "no typed plan from the eligible capabilities",
+  "stages": [
+    {
+      "stage": "contract_persisted",
+      "at": "2026-11-25T07:29:50+00:00",
+      "contract_ref": "artifacts/93d52a25aead654c3e590fa7c7c9f5094dd88d7f036010e36b9d32f269d306ee.json"
+    },
+    {
+      "stage": "unresolved",
+      "at": "2026-11-25T07:29:52+00:00",
+      "reason": "no typed plan from the eligible capabilities",
+      "gap": "operator/gap/da10bca59e1272bb"
+    }
+  ],
+  "submitted_at": "2026-11-25T07:29:50+00:00",
+  "pid": 55680,
+  "prior_attempts": [],
+  "gap_ref": "operator/gap/da10bca59e1272bb",
+  "replayed_steps": 0,
+  "missing_step": {
+    "in": "canonical_rows",
+    "arity": 2,
+    "ordered": true,
+    "out": "inventory_diff"
+  },
+  "partial_plan": [
+    {
+      "step_id": "s1",
+      "op": "convert",
+      "inputs": [
+        "input:0"
+      ],
+      "expected_output": "canonical_rows"
+    },
+    {
+      "step_id": "s2",
+      "op": "convert",
+      "inputs": [
+        "input:1"
+      ],
+      "expected_output": "canonical_rows"
+    }
+  ],
+  "experiment_id": "d-563f4dc928c28acb7944"
+}

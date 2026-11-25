@@ -1,0 +1,188 @@
+{
+  "baselines": {
+    "unchanged_hive": {
+      "pass_count": 0,
+      "n": 24,
+      "basis": "planner returned 0 steps for the gap"
+    },
+    "scripted": {
+      "pass_count": 24,
+      "n": 24,
+      "verdict": "PASS",
+      "receipt_sha256": "c8b433ae493b7854b79efc687321c39a32522d08d0caa41240a832f1155ac73f",
+      "candidate_sha256": "56d2cbe4e4e1884b4ec091d359a76d971ff3ff7dcd44f056fad7d68a2881cda1",
+      "receipt_path": "receipt-scripted_baseline-56d2cbe4e4e1.json",
+      "label": "hand-written"
+    }
+  },
+  "calls": [
+    {
+      "n": 1,
+      "status": "ok",
+      "in_tokens": 1339,
+      "out_tokens": 350,
+      "estimated": false,
+      "has_code": true
+    }
+  ],
+  "exp_id": "d-563f4dc928c28acb7944",
+  "feedback": "it passed all dev cases but failed 0 of 24 hidden acceptance cases (details withheld)",
+  "frozen": {
+    "acceptance": {
+      "n": 24,
+      "note": "hash only; cases and answers stay in .hive/c3-private",
+      "set_sha256": "582de8eb17d1f196a3df6d9af3636807a6dbca82a1e725b71e7785bff84ae3f8"
+    },
+    "admission_criteria": [
+      "static check clean",
+      "perfect on the 6 public dev cases",
+      "independent evaluator PASS on every acceptance case (pass_count == n)",
+      "receipt hashes re-checked against this frozen protocol",
+      "within budget",
+      "registration/execution is NOT part of C3 (admission gate C4)"
+    ],
+    "attempt": 1,
+    "baselines": {
+      "matched_budget_m2_views_search": "not expressible: no M2 view produces inventory_diff (views: identity, parse_whole, split_rows, aggregate, to_json, each); not run",
+      "scripted": {
+        "label": "hand-written, evaluated like a candidate",
+        "path": "evaluator/c3/baseline_script.py",
+        "sha256": "56d2cbe4e4e1884b4ec091d359a76d971ff3ff7dcd44f056fad7d68a2881cda1"
+      },
+      "unchanged_hive": "no capability for the gap: expected 0/n (measured by the planner refusing)"
+    },
+    "behaviour_spec": "Compare a BEFORE and an AFTER inventory. Input env: {\"files\":[{\"format\":\"json\",\"text\":BEFORE},{\"format\":\"json\",\"text\":AFTER}]} where each text is convert's canonical output: a JSON array of {\"id\",\"group\",\"bytes\"} rows, ids unique within a file, row order arbitrary. Output: ONE JSON text {\"added\":[rows only in AFTER],\"removed\":[rows only in BEFORE],\"changed\":[{\"id\",\"before\":{\"group\",\"bytes\"},\"after\":{\"group\",\"bytes\"}} for ids in both whose group or bytes differ],\"unchanged\":<count of ids in both with equal group and bytes>}. Rows are {\"bytes\",\"group\",\"id\"}. Every list is sorted by id (Python string order, code points). Serialise with json.dumps(obj, sort_keys=True, separators=(\",\",\":\")) (ensure_ascii default).",
+    "budget": {
+      "calls": 6,
+      "container_runs": 12,
+      "in_tokens": 36000,
+      "max_tokens_per_call": 2000,
+      "out_tokens": 6000,
+      "proposals": 3,
+      "wall_s": 900
+    },
+    "dev_set_sha256": "3c3d854071707ee7160512929f53549e7d703a29df80460c428f2e5615189008",
+    "evaluator": {
+      "path": "evaluator/c3/evaluate.py",
+      "pin": "32c9371a1819c4840cc03c727f3d8a14b29373b6c55de55e2f9ac8b3057c5f96"
+    },
+    "gap": {
+      "key": "operator/gap/da10bca59e1272bb",
+      "partial_plan": [
+        {
+          "expected_output": "canonical_rows",
+          "inputs": [
+            "input:0"
+          ],
+          "op": "convert",
+          "step_id": "s1"
+        },
+        {
+          "expected_output": "canonical_rows",
+          "inputs": [
+            "input:1"
+          ],
+          "op": "convert",
+          "step_id": "s2"
+        }
+      ],
+      "signature": {
+        "arity": 2,
+        "in": "canonical_rows",
+        "ordered": true,
+        "out": "inventory_diff"
+      }
+    },
+    "io_envelope": {
+      "candidate": "def run(env: dict) -> str",
+      "input": "env {\"files\":[{\"format\":\"json\",\"text\":BEFORE},{\"format\":\"json\",\"text\":AFTER}]} (input:0 = before, input:1 = after)"
+    },
+    "output_canonical_form": "json.dumps(obj, sort_keys=True, separators=(',', ':'))",
+    "proposer": {
+      "approval": "build/c-series/c3_inference_approval.json",
+      "model": "openai/gpt-oss-20b",
+      "sampling": "temperature 0.2, max_tokens 2000, Reasoning: low"
+    },
+    "schema": "hive-c3-frozen-v1"
+  },
+  "frozen_sha": "563f4dc928c28acb7944c51fcf9c8f35aa2b1e7b8ea6d89ea945b8f655e4bb29",
+  "gap_key": "operator/gap/da10bca59e1272bb",
+  "ledger": {
+    "calls": 1,
+    "container_runs": 3,
+    "estimated_tokens": false,
+    "in_tokens": 1339,
+    "out_tokens": 350,
+    "proposals": 1,
+    "wall_s": 38.484999999869615
+  },
+  "opened_at": "2026-11-25T07:29:52+00:00",
+  "pid": 61624,
+  "proposals": [
+    {
+      "n": 1,
+      "sha256": "e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c",
+      "static": [],
+      "dev": {
+        "n": 6,
+        "pass_count": 6
+      },
+      "acceptance": {
+        "pass_count": 24,
+        "n": 24,
+        "verdict": "PASS",
+        "receipt_sha256": "92c1bdf869076bfc76b0a686a0e501de11a3c4e98735db3a248be312f5a186d7",
+        "candidate_sha256": "e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "at": "2026-11-25T07:29:52+00:00",
+      "stage": "frozen"
+    },
+    {
+      "stage": "start",
+      "at": "2026-11-25T07:32:00+00:00"
+    },
+    {
+      "stage": "candidate_passed",
+      "at": "2026-11-25T07:32:38+00:00"
+    }
+  ],
+  "state": "CANDIDATE_PASSED",
+  "reason": "independent evaluator PASS; awaiting admission",
+  "candidate_sha256": "e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c",
+  "receipt": {
+    "pass_count": 24,
+    "n": 24,
+    "verdict": "PASS",
+    "receipt_sha256": "92c1bdf869076bfc76b0a686a0e501de11a3c4e98735db3a248be312f5a186d7",
+    "candidate_sha256": "e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c",
+    "path": "receipt-candidate-e5765a1ccff7.json"
+  },
+  "report": {
+    "candidate_sha256": "e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c",
+    "evaluator_receipt_sha256": "92c1bdf869076bfc76b0a686a0e501de11a3c4e98735db3a248be312f5a186d7",
+    "pass_count": 24,
+    "n": 24,
+    "baselines": {
+      "unchanged_hive": {
+        "pass_count": 0,
+        "n": 24,
+        "basis": "planner returned 0 steps for the gap"
+      },
+      "scripted": {
+        "pass_count": 24,
+        "n": 24,
+        "verdict": "PASS",
+        "receipt_sha256": "c8b433ae493b7854b79efc687321c39a32522d08d0caa41240a832f1155ac73f",
+        "candidate_sha256": "56d2cbe4e4e1884b4ec091d359a76d971ff3ff7dcd44f056fad7d68a2881cda1",
+        "receipt_path": "receipt-scripted_baseline-56d2cbe4e4e1.json",
+        "label": "hand-written"
+      }
+    },
+    "note": "The candidate only ties the hand-written scripted baseline: mechanism evidence, NOT a learning advantage. Awaiting admission (C4); not registered, not executed in goals."
+  },
+  "completed_at": "2026-11-25T07:32:38+00:00"
+}
