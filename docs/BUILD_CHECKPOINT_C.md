@@ -52,3 +52,7 @@ C6 journey: goal with discovery → contract + plan [convert, convert] + gap →
 
 ## 8. Next smallest milestone (evidence-based)
 A second, harder real gap where a scripted baseline is not trivially perfect (e.g. a fuzzy-match or schema-drift reconciliation on real MOM production folders), run through the same C6 path to see whether discovery ever beats the strongest baseline. Then a live two-version rollback (a v2 admitted from a second experiment). Both need the owner to raise the $120 coding-agent ceiling; the local model costs $0.
+
+## 9. Publication and spending ceiling (25 Nov 2026)
+- Published: mominc.online/hive/notes/CONNECTED/ via site PR #89 (squash 2633d9b), package and snapshot byte-verified live.
+- Owner decision: **$120 is the spending limit for the rest of the HIVE project and will not be raised.** Section 8 is recorded future work, not planned or authorised.
