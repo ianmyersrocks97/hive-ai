@@ -6,6 +6,7 @@ it launches the evaluator and re-checks the hashes of the receipt it wrote. A pa
 in goals here; admission is the next gate (C4)."""
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import json
 import os
@@ -37,11 +38,31 @@ SYSTEM = ("Reasoning: low\nYou write one pure Python 3 function. Reply with exac
           "`def run(env: dict) -> str` and nothing after it. Use only the json module (`import json`); no file, network, os or sys access.")
 
 
+_BARE = ("oracle", "gen_public", "gen_private", "harness", "evaluate", "baseline_script")
+
+
+@contextlib.contextmanager
+def c3_scope():
+    """evaluator/c3 modules import each other by bare name (also at call time in evaluate()), and evaluator/m1 + m2
+    reuse those names: hide cached bare modules inside the scope and restore them after, so neither family ever sees
+    the other's (the pinned evaluator files stay unchanged). In-process calls into evaluate() must run in this scope."""
+    saved, path = {n: sys.modules.pop(n) for n in _BARE if n in sys.modules}, list(sys.path)
+    sys.path.insert(0, str(EVAL_DIR))
+    try:
+        yield
+    finally:
+        sys.path[:] = path  # the c3 modules also insert their own folder; drop that too
+        for n in _BARE:
+            sys.modules.pop(n, None)
+        sys.modules.update(saved)
+
+
 def _load(name):
-    spec = importlib.util.spec_from_file_location("c3_" + name, EVAL_DIR / f"{name}.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    with c3_scope():
+        spec = importlib.util.spec_from_file_location("c3_" + name, EVAL_DIR / f"{name}.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
 
 
 def evaluator_pin():

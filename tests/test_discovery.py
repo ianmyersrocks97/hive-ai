@@ -35,7 +35,8 @@ def fake_runs(monkeypatch):
     monkeypatch.setattr(EC, "run_isolated", lambda *a, **k: (calls.append(1), fake_container(*a, **k))[1])
 
     def launch(args):  # the evaluator, in-process, with the same fake container
-        D._load("evaluate").main(args, run_container=lambda src, text: (calls.append(1), fake_container(src, text))[1])
+        with D.c3_scope():
+            D._load("evaluate").main(args, run_container=lambda src, text: (calls.append(1), fake_container(src, text))[1])
         return SimpleNamespace(returncode=0, stdout="", stderr="")
     monkeypatch.setattr(D, "_launch", launch)
     return calls
@@ -284,16 +285,18 @@ def test_evaluator_scores_hash_and_crash(env, tmp_path):
     body.write_text("import json\ndef run(env):\n    return json.dumps({})\n", encoding="utf-8", newline="\n")
     args = ["--exp", exp["exp_id"], "--frozen-sha", exp["frozen_sha"], "--candidate-file", str(body), "--candidate-sha", D._sha(body.read_text(encoding="utf-8")),
             "--private", str(env[2]), "--set", exp["frozen"]["acceptance"]["set_sha256"], "--out", str(tmp_path / "r.json"), "--label", "candidate"]
-    ev.main(args, run_container=lambda src, text: fake_container(src, text))
+    with D.c3_scope():
+        ev.main(args, run_container=lambda src, text: fake_container(src, text))
     r = json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))
     assert r["verdict"] == "FAIL" and r["pass_count"] == 0 and r["n"] >= 20 and "expected" not in json.dumps(r)
 
     def boom(src, text):
         raise RuntimeError("candidate timed out")
-    ev.main(args, run_container=boom)
+    with D.c3_scope():
+        ev.main(args, run_container=boom)
     r = json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))
     assert r["verdict"] == "FAIL" and r["pass_count"] == 0 and "timed out" in r["run_error"]
-    with pytest.raises(SystemExit):
+    with pytest.raises(SystemExit), D.c3_scope():
         ev.main(args[:7] + ["0" * 64] + args[8:], run_container=boom)
 
 
