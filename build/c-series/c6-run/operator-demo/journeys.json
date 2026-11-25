@@ -1,0 +1,313 @@
+{
+ "crash_recovery": {
+  "download_status": 200,
+  "downloaded_sha256": "30c83f6b9b1b2c608ae5a4fdad694cc5d13bff954b9d5a76ad67be594d651846",
+  "executions_delta": 1,
+  "matches_powershell_reference": true,
+  "resubmitted_state": "VERIFIED",
+  "rows": 47,
+  "state_after_restart": "INTERRUPTED",
+  "state_when_killed": "RUNNING"
+ },
+ "final_counters": {
+  "container_runs": 6,
+  "executions": 6,
+  "model_calls": 0,
+  "proposal_calls": 0,
+  "refusals": 5,
+  "replays": 1
+ },
+ "fresh_conversion": {
+  "capability": "row-convert-v1",
+  "counters_after": {
+   "container_runs": 1,
+   "executions": 1,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 0,
+   "replays": 0
+  },
+  "counters_before": {
+   "container_runs": 0,
+   "executions": 0,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 0,
+   "replays": 0
+  },
+  "download_status": 200,
+  "downloaded_sha256": "9eb0505baf7d5e7cabd9aef0232b8512fd1cc71fa4e87f304364370a0cfe199c",
+  "genome": "5ac1c9374e276bfc20f63038cde83cbdf13e82cd76544e528a5e0064eee2df52",
+  "http": 202,
+  "matches_powershell_reference": true,
+  "rows": 70,
+  "selected_by": "import",
+  "state": "VERIFIED",
+  "summary": {
+   "rows": 70,
+   "verdict": "Converted 70 rows to canonical JSON"
+  },
+  "task_id": "t-179bd6f6ca619634011a",
+  "usage": {
+   "container_runs": 1,
+   "execution_wall_s": 1.141,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "verify_wall_s": 0.063
+  },
+  "verification": {
+   "evaluator": "evaluator/m2/oracle.py",
+   "expected_sha256": "9c82e66200e7103cb04b1d763d0cbaaefcdc11c99f3a57d7f13f8a8a73e6f4be",
+   "pin": "0c580b0eb1f541cf0ab99daac869c589503aa18fff84e32c2372cff09c377c7c",
+   "process": "separate python -I",
+   "verdict": "PASS",
+   "wall_s": 0.063
+  }
+ },
+ "mixed_batch": {
+  "groups_match_powershell_reference_over_accepted_files": true,
+  "quarantined_exactly_derived_file": true,
+  "state": "VERIFIED",
+  "summary": {
+   "accepted": 3,
+   "files": [
+    {
+     "file": "docs-inventory.csv",
+     "reason": null,
+     "sha256": "c7b807b521e7463c304d928c3dc5fffed85d2dbbd7804267fe2217272370564a",
+     "status": "accepted"
+    },
+    {
+     "file": "DERIVED-defect-configs-inventory.csv",
+     "reason": "bytes must be a canonical nonnegative decimal integer",
+     "sha256": "436dc0d8e0211b0b7a2987ec8ae4e9ab5a73676e893bac404e5a77c5a4ec5999",
+     "status": "quarantined"
+    },
+    {
+     "file": "scripts-inventory.json",
+     "reason": null,
+     "sha256": "25a7a9e7e77a472c937767059c812da769901896c4f73fe59a36fd819e868418",
+     "status": "accepted"
+    },
+    {
+     "file": "evaluator-inventory.csv",
+     "reason": null,
+     "sha256": "c4e22a2d061a2e7aed4083ba6c7f1404a53d4fa522b5336afd1ec1aa95f60606",
+     "status": "accepted"
+    }
+   ],
+   "groups": 9,
+   "quarantined": 1,
+   "verdict": "Merged 3 of 4 files; quarantined 1"
+  },
+  "task_id": "t-5c6d6472d8e4df67b464",
+  "verification": {
+   "evaluator": "evaluator/m2/oracle.py",
+   "expected_sha256": "e2de59c09b047fecb6c35ad3c7ef266ca879138fa0cd29a64849801b36252505",
+   "pin": "0c580b0eb1f541cf0ab99daac869c589503aa18fff84e32c2372cff09c377c7c",
+   "process": "separate python -I",
+   "verdict": "PASS",
+   "wall_s": 0.063
+  }
+ },
+ "readiness": {
+  "evaluator": {
+   "path": "evaluator/m2/oracle.py",
+   "pin": "0c580b0eb1f541cf0ab99daac869c589503aa18fff84e32c2372cff09c377c7c",
+   "ready": true
+  },
+  "executor": {
+   "backend": "docker",
+   "image": "python:3.11-slim@sha256:07d4824036af",
+   "ready": true
+  },
+  "model": {
+   "note": "retained deterministic workflows run with 0 model calls; no model is loaded",
+   "required": false
+  },
+  "resources": {
+   "disk_free_gb": 17.5
+  },
+  "runtime_commit": "7a1a28c74048ace1c91879fbc85511038e0df630",
+  "stop": false,
+  "store": "D:\\tmp\\c6-opdemo\\store"
+ },
+ "restart_distinct_input": {
+  "counters_after": {
+   "container_runs": 5,
+   "executions": 5,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 3,
+   "replays": 0
+  },
+  "counters_before": {
+   "container_runs": 4,
+   "executions": 4,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 3,
+   "replays": 0
+  },
+  "download_status": 200,
+  "downloaded_sha256": "02bfd08feeb480f0aab4f0e24fcc025b5ee67de454c2e26d5468fed81b445d2a",
+  "executions_delta": 1,
+  "genome": "5ac1c9374e276bfc20f63038cde83cbdf13e82cd76544e528a5e0064eee2df52",
+  "matches_powershell_reference": true,
+  "mode": "retained_capability_reuse",
+  "new_server_pid": 28856,
+  "proposal_or_model_calls": 0,
+  "rows": 26,
+  "selected_by": "import",
+  "state": "VERIFIED",
+  "verification": "PASS"
+ },
+ "revoke": {
+  "container_runs_delta": 0,
+  "executions_delta": 0,
+  "mode": "retained_capability_reuse",
+  "prior_attempt_state": "VERIFIED",
+  "reason": "selected version a06169a55d9a is revoked",
+  "revoke_http": 200,
+  "same_task_as_mixed_batch": true,
+  "state": "NO_ELIGIBLE_CAPABILITY"
+ },
+ "rollback": {
+  "after_reselect": {
+   "state": "VERIFIED",
+   "verification": "PASS"
+  },
+  "after_rollback": {
+   "container_runs_delta": 0,
+   "reason": "selected version 214bf17e956c (parse_whole+aggregate) has no accepted evidence for convert; it cannot perform this operation (selected by rollback)",
+   "state": "NO_ELIGIBLE_CAPABILITY"
+  },
+  "registry_history": [
+   {
+    "target": "5ac1c9374e276bfc20f63038cde83cbdf13e82cd76544e528a5e0064eee2df52",
+    "type": "import"
+   },
+   {
+    "target": "214bf17e956c4d1bfb31d78b1900e593d0e57ceef53144fc7a3fd0b3f33081c7",
+    "type": "rollback"
+   },
+   {
+    "target": "5ac1c9374e276bfc20f63038cde83cbdf13e82cd76544e528a5e0064eee2df52",
+    "type": "select"
+   }
+  ],
+  "reselect_http": 200,
+  "rollback_http": 200
+ },
+ "saved_result_replay": {
+  "counters_after": {
+   "container_runs": 5,
+   "executions": 5,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 3,
+   "replays": 1
+  },
+  "counters_before": {
+   "container_runs": 5,
+   "executions": 5,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 3,
+   "replays": 0
+  },
+  "executions_unchanged": true,
+  "log_tail": {
+   "at": "2026-11-25T08:30:24+00:00",
+   "mode": "saved_result_replay",
+   "op": "convert",
+   "state": "VERIFIED",
+   "task_id": "t-179bd6f6ca619634011a"
+  },
+  "replays_delta": 1,
+  "same_artifacts": true,
+  "same_task_as_fresh": true,
+  "task_id": "t-179bd6f6ca619634011a"
+ },
+ "servers": [
+  {
+   "server_pid": 62172,
+   "startup": [
+    "{\"import\": {\"convert\": \"imported\", \"merge\": \"imported\"}}",
+    "HIVE console listening at http://127.0.0.1:8781/",
+    "Open this authenticated local URL: http://127.0.0.1:8781/#token=<redacted>"
+   ]
+  },
+  {
+   "server_pid": 28856,
+   "startup": [
+    "{\"import\": {\"convert\": \"already imported\", \"merge\": \"already imported\"}}",
+    "HIVE console listening at http://127.0.0.1:8781/",
+    "Open this authenticated local URL: http://127.0.0.1:8781/#token=<redacted>"
+   ]
+  }
+ ],
+ "stop_resume": {
+  "after_resume": {
+   "executions": 3,
+   "same_task_id": true,
+   "stages": [
+    "intake",
+    "selected",
+    "executing",
+    "executed",
+    "verified",
+    "done"
+   ],
+   "state": "VERIFIED"
+  },
+  "download_status": 200,
+  "downloaded_sha256": "daaf009087f03d56546aa07f174d33a50561b594e958a3cf801fa325536e9941",
+  "matches_powershell_reference": true,
+  "rows": 22,
+  "while_stopped": {
+   "executions": 2,
+   "state": "STOPPED"
+  }
+ },
+ "unsupported": {
+  "bom": [
+   400,
+   {
+    "error": "BOM-docs-inventory.csv: UTF-8 byte-order mark is not supported; save as UTF-8 without BOM"
+   }
+  ],
+  "counters": {
+   "container_runs": 2,
+   "executions": 2,
+   "model_calls": 0,
+   "proposal_calls": 0,
+   "refusals": 3,
+   "replays": 0
+  },
+  "merge_one_file": [
+   400,
+   {
+    "error": "merge needs 2 to 20 file(s), got 1"
+   }
+  ],
+  "outside_allowed_root": [
+   400,
+   {
+    "error": "path is outside the permitted source directory"
+   }
+  ],
+  "unknown_operation": [
+   400,
+   {
+    "error": "choose a supported operation"
+   }
+  ],
+  "unlisted_file_type": [
+   400,
+   {
+    "error": "select a listed permitted CSV/JSON file"
+   }
+  ]
+ }
+}

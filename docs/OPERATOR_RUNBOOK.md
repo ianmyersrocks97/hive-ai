@@ -69,3 +69,15 @@ The inputs folder must be outside the store. Only `.csv`/`.json` files under it 
 `set PYTHONPATH=src` then `python scripts/operator_demo.py --inputs <empty dir> --store .hive/operator-demo --out <out dir>`
 (uses port 8781; writes `journeys.json`, `checks.json`, `provenance.json`, `reference.json`).
 Unit checks: `python -m pytest tests/test_operator_runtime.py -p no:cacheprovider --basetemp=<short dir>`.
+
+## Goals, discovery, admission, dispatch (C1-C5)
+
+- Goal: `python -m hive --store .hive/operator operator goal "<text>" <files> --allowed-root <dir> [--deliverable inventory_diff] [--allow-discovery]`
+  (console: POST /api/operator/goal). A missing capability is recorded as a gap; with `--allow-discovery` ONE bounded experiment is queued.
+- Discovery (local LM Studio only; `lms load openai/gpt-oss-20b --context-length 32768 --gpu max` first): `operator discover run <exp_id>`, `operator discover list`.
+  Budget, approval and evaluator pins are frozen at open (`build/c-series/c3_inference_approval.json`); `lms unload --all` afterwards.
+- Admission (authority key stays outside the repo in `%USERPROFILE%/.hive-admission`): `python scripts/hive_admission.py init` once, then
+  `admit --store <store> --exp <exp_id>`, `revoke --store <store> --cap inventory-diff --version N --reason "..."`, `rollback --store <store> --cap inventory-diff`.
+  Admitted capabilities are reused on new inputs with zero model calls; a revoked one leaves the goal UNRESOLVED with no execution.
+- Dispatch: `configs/model_dispatch.json` (class `c3-proposal`: shadow | canary | active, qualified models, P0 fallback). Default is shadow.
+- Full journey: `python scripts/c6_acceptance.py` (writes `build/c-series/c6-run/summary.json`; needs Docker and LM Studio).

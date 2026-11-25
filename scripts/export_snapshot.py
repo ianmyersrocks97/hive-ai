@@ -31,7 +31,9 @@ PUBLIC_BUILD_FILES = frozenset({'build/readiness-baseline.json', 'build/readines
                               'build/readiness-report.md', 'build/coverage-matrix.csv',
                               'build/evidence-index.json', 'build/one-shot-integration-diff.md',
                               # Operator Prototype runtime needs: the M2 oracle and pinned manifest (no private generator/data)
-                              'evaluator/m2/oracle.py', 'build/m2/evaluation_manifest.json'})
+                              'evaluator/m2/oracle.py', 'build/m2/evaluation_manifest.json',
+                              # C3 discovery: proposer-side approval (the evaluator's private acceptance cases live in .hive/c3-private, never tracked)
+                              'build/c-series/c3_inference_approval.json'})
 PUBLIC_PRESSURE_FILES = frozenset(
     [f'experiments/pressure/fixtures/H{i:02}.json' for i in range(1, 12)] +
     ['experiments/pressure/campaigns/real-development.template.json',
@@ -72,7 +74,7 @@ def _public(path):
         return False
     return (path in ROOT_FILES or path in PUBLIC_BUILD_FILES or path in PUBLIC_PRESSURE_FILES
             or path.startswith(PUBLIC_PREFIXES)
-            or path.startswith('build/prototype-v04/public/') or path.startswith('build/operator/'))
+            or path.startswith('evaluator/c3/') or path.startswith('build/prototype-v04/public/') or path.startswith('build/operator/'))
 
 
 def export_snapshot(repository, destination, zip_path):
