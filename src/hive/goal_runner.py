@@ -4,7 +4,7 @@ Deterministic only (parser deterministic-v1): zero model calls. Instructions are
 input file contents. The explicit-operation interface in operator_runtime is unchanged and is what every registry step uses."""
 from __future__ import annotations
 
-import json, os, re, time
+import json, os, re, subprocess, sys, tempfile, time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -131,7 +131,10 @@ def eligible_caps(store):
                 ex.append({"op": op, "reason": str(e)})
         else:
             ok[op] = dict(c)
-    return ok, ex
+    from . import capability_registry as CR  # C4: admitted discovered capabilities, types from the verified signed statement
+    dok, dex = CR.eligible_discovered(store)
+    ok.update(dok)
+    return ok, ex + dex
 
 
 def plan_goal(store, contract):
@@ -159,9 +162,11 @@ def plan_goal(store, contract):
             sid = f"s{len(path) + 1}"
             step = {"step_id": sid, "op": op, "kind": c["kind"], "capability": op, "inputs": [x[1] for x in take],
                     "expected_output": c["out"], "verifier": c["verifier"],
-                    "allowance": {"container_runs": 1 if c["kind"] == "registry" else 0, "timeout_s": O.load_policy()["container_timeout_s"]},
+                    "allowance": {"container_runs": 1 if c["kind"] in ("registry", "discovered") else 0, "timeout_s": O.load_policy()["container_timeout_s"]},
                     "after": [x[1][5:] for x in take if x[1].startswith("step:")]}
-            step.update({"genome": c["genome"]} if c["kind"] == "registry" else {"adapter": c["adapter"]})
+            step.update({"adapter": c["adapter"]} if c["kind"] == "builtin_adapter" else {"genome": c["genome"]})
+            if c["kind"] == "discovered":
+                step.update(version=c["version"], statement_sha=c["statement_sha"])
             queue.append((tuple(x for x in items if x not in take) + ((c["out"], "step:" + sid),), path + (step,)))
     return {"schema": PLAN_SCHEMA, "steps": steps, "excluded": ex}
 
@@ -193,12 +198,12 @@ def validate_plan(store, contract, plan):
             raise ValueError(f"cycle through {sid}")
         if sid in done:
             return done[sid]
-        s, c = by[sid], T["capabilities"].get(by[sid].get("op"))
+        s, c = by[sid], T["capabilities"].get(by[sid].get("op")) or ok.get(by[sid].get("op"))
         if c is None:
             raise ValueError(f"{sid}: unknown capability {s.get('op')!r}")
         if s["op"] not in ok:
             raise ValueError(f"{sid}: capability {s['op']} is not eligible (revoked, damaged or unpinned)")
-        if c["kind"] == "registry" and s.get("genome") != ok[s["op"]]["genome"]:
+        if c["kind"] in ("registry", "discovered") and s.get("genome") != ok[s["op"]]["genome"]:
             raise ValueError(f"{sid}: plan genome is not the currently eligible one")
         lo, hi = c["arity"]
         if not lo <= len(s["inputs"]) <= hi:
@@ -298,6 +303,107 @@ def _step_snapshot(store_root, contract, inputs, step, rec):
     return name, data
 
 
+_VERIFY_DIFF = r"""
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("hive_c4_oracle", sys.argv[1]); o = importlib.util.module_from_spec(spec); spec.loader.exec_module(o)
+job = json.load(open(sys.argv[2], encoding="utf-8"))
+try:
+    exp = o.expected(job["env"])
+    res = {"verdict": "PASS" if exp == job["output"] else "FAIL", "expected_sha256": __import__("hashlib").sha256(exp.encode()).hexdigest()}
+except Exception as e:
+    res = {"verdict": "UNVERIFIABLE", "reason": type(e).__name__ + ": " + str(e)[:200]}
+print(json.dumps(res))
+"""
+
+
+def _verify_diff(st, env, output):
+    """Independent output check: evaluator/c3/oracle.py in a separate `python -I` process (mirrors operator_runtime.independent_verify)."""
+    from . import discovery as D
+    ident = {"evaluator": st["verifier"]["path"], "pin": D.evaluator_pin(), "process": "separate python -I"}
+    if ident["pin"] != st["verifier"]["pin"]:
+        return dict(ident, verdict="UNVERIFIABLE", reason="evaluator differs from the admitted pin")
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        job = Path(tmp) / "job.json"
+        job.write_text(json.dumps({"env": env, "output": output}), encoding="utf-8")
+        try:
+            p = subprocess.run([sys.executable, "-I", "-c", _VERIFY_DIFF, str(O.ROOT / st["verifier"]["path"]), str(job)], capture_output=True, text=True, timeout=60, cwd=tmp)
+        except (subprocess.TimeoutExpired, OSError) as e:
+            return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process did not complete: {type(e).__name__}")
+    try:
+        return dict(ident, **json.loads(p.stdout.strip().splitlines()[-1]))
+    except (ValueError, IndexError):
+        return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process failed (exit {p.returncode})")
+
+
+def _run_discovered(s, store_root, contract, step, files, sr, stop_path):
+    """C4: run an admitted discovered capability on the step's inputs. resolve_discovered re-verifies signature, chain, body hash, harness,
+    pin and image on EVERY use. Same capability statement + same inputs -> saved-result replay; otherwise one container run, then the
+    independent oracle in its own process. Only PASS is exported (diff.json + report.json under output/goal/<goal_id>/)."""
+    from . import capability_registry as CR, discovery as D, experiment_compare as EC
+    store_root = Path(store_root)
+    r = CR.resolve_discovered(s, step["op"])  # Refused -> step REFUSED, nothing executed
+    st = r["statement"]
+    if r["statement_sha"] != step.get("statement_sha"):
+        raise Refused("the admitted version changed since the plan was made")
+    env = {"files": [{"format": "json", "text": d.decode("utf-8")} for _, d in files]}
+    tid = "u-" + _sha(_json({"cap": r["statement_sha"], "pin": D.evaluator_pin(), "inputs": [_sha(d) for _, d in files]}))[:20]
+    sr.update(capability={"cap_id": step["op"], "version": r["version"], "statement_sha": r["statement_sha"]}, task_id=tid)
+    outdir, ukey = store_root / "output" / "goal" / contract["contract_id"], "operator/capuse/" + tid
+    saved = s.get(ukey)
+    if saved and all((store_root / a["ref"]).is_file() and _sha((store_root / a["ref"]).read_bytes()) == a["sha256"] for a in saved["artifacts"]):
+        arts = []
+        for a in saved["artifacts"]:  # replay: re-export the saved verified bytes under this goal; no container, no model
+            data = (store_root / a["ref"]).read_bytes()
+            O._write(outdir / a["name"], data)
+            arts.append(dict(a, ref=(outdir / a["name"]).relative_to(store_root).as_posix()))
+        sr.update(mode="saved_result_replay", state=STEP_OK, verdict="PASS", reason=None, verification=saved["verification"], artifacts=arts)
+        O._bump(s, replays=1)
+        return step["step_id"] + ".json", (outdir / "diff.json").read_bytes()
+    if stop_path.exists():
+        sr.update(state="STOPPED", reason="STOP is set")
+        return None
+    O._bump(s, container_runs=1)  # counted at start: an interrupted run is still a run
+    try:
+        res = json.loads(EC.run_isolated(D._load("harness").wrap(st["body"]), json.dumps([env]), {}, timeout=st["limits"]["timeout_s"],
+                                         max_out=st["limits"]["max_out"], backend="container", operator_class="generated"))
+        out = res[0] if isinstance(res, list) and len(res) == 1 else None
+    except Exception as e:
+        O._bump(s, executions=1)
+        sr.update(state="EXECUTION_FAILED", reason=f"{type(e).__name__}: {str(e)[:300]}")
+        return None
+    O._bump(s, executions=1)
+    if not isinstance(out, str):
+        sr.update(state="EXECUTION_FAILED", reason="the capability produced no output for these inputs")
+        return None
+    ver = _verify_diff(st, env, out)
+    sr.update(mode="retained_capability_execution", verdict=ver["verdict"], verification=ver)
+    if ver["verdict"] != "PASS":
+        sr.update(state="VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING", reason="Independent check " + ver["verdict"] + "; output withheld")
+        return None
+    report = {"goal_id": contract["contract_id"], "step": step["step_id"], "capability": sr["capability"], "inputs": [{"name": n, "sha256": _sha(d)} for n, d in files],
+              "output_sha256": _sha(out), "verification": {k: ver.get(k) for k in ("verdict", "evaluator", "pin", "expected_sha256")}}
+    arts = []
+    for name, data in (("diff.json", out.encode("utf-8")), ("report.json", json.dumps(report, sort_keys=True, indent=1).encode("utf-8"))):
+        O._write(outdir / name, data)
+        arts.append({"name": name, "ref": (outdir / name).relative_to(store_root).as_posix(), "sha256": _sha(data)})
+    s.set(ukey, {"artifacts": arts, "verification": sr["verification"], "statement_sha": r["statement_sha"], "at": _now()})
+    sr.update(state=STEP_OK, reason=None, artifacts=arts)
+    return step["step_id"] + ".json", out.encode("utf-8")
+
+
+def goal_artifact(store_root, ref):
+    """Allowlisted lookup for output/goal/<goal_id>/<name> (a verified discovered-capability result of that goal)."""
+    parts = ref.split("/") if isinstance(ref, str) else []
+    if len(parts) != 4 or parts[:2] != ["output", "goal"]:
+        return None
+    s = Store(store_root)
+    try:
+        rec = s.get("operator/goal/" + parts[2]) or {}
+    finally:
+        s.close()
+    return next((a for a in rec.get("deliverable") or [] if a.get("ref") == ref), None)
+
+
 def run_goal(store_root, contract, inputs, *, stop_path=None):
     """Persist contract, plan, execute. inputs = the same [(name, kind, bytes|path)] the contract was made from."""
     store_root = Path(store_root)
@@ -339,7 +445,7 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
             if stop_path.exists():
                 rec.update(state="STOPPED", reason="STOP is set; nothing further ran")
                 break
-            if i >= b["max_steps"] or time.monotonic() - t0 > b["wall_s"] or (step["kind"] == "registry" and c["container_runs"] - c0["container_runs"] >= b["container_runs"]):
+            if i >= b["max_steps"] or time.monotonic() - t0 > b["wall_s"] or (step["kind"] in ("registry", "discovered") and c["container_runs"] - c0["container_runs"] >= b["container_runs"]):
                 # ponytail: the container budget is checked before the step, so a would-be replay is also held back
                 rec.update(state="BUDGET_EXHAUSTED", reason=f"budget exhausted before step {step['step_id']}")
                 break
@@ -351,6 +457,9 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
             try:
                 if step["kind"] == "builtin_adapter":
                     out = _step_snapshot(store_root, contract, inputs, step, sr)
+                elif step["kind"] == "discovered":
+                    out = _run_discovered(s, store_root, contract, step, [vals[r] for r in step["inputs"]], sr, stop_path)
+                    rec["replayed_steps"] += sr["mode"] == "saved_result_replay"
                 else:
                     files = []
                     for r in step["inputs"]:
@@ -375,7 +484,7 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
                 break
             vals["step:" + step["step_id"]] = out
         else:
-            regs = [x for x in rec["steps"] if x["kind"] == "registry"]
+            regs = [x for x in rec["steps"] if x["kind"] in ("registry", "discovered")]
             rec.update(state="VERIFIED", deliverable=rec["steps"][-1]["artifacts"],
                        mode="saved_result_replay" if regs and rec["replayed_steps"] == len(regs) else "executed")
         c1 = O._counters(s)

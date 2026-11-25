@@ -559,7 +559,8 @@ class Console:
 
     def artifact(self, ref):
         allowed = [artifact for mission in self.status()["missions"] for artifact in mission["artifacts"] if artifact["ref"] == ref]
-        hit = self.op.task_artifact(self.root, ref)
+        from . import goal_runner
+        hit = self.op.task_artifact(self.root, ref) or goal_runner.goal_artifact(self.root, ref)
         allowed += [hit] if hit else []
         if not allowed:
             raise ValueError("artifact is not an allowlisted generated output")
