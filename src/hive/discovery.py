@@ -17,6 +17,7 @@ from pathlib import Path
 
 from . import experiment_compare as EC
 from . import m2_model as M
+from . import model_dispatch as MD
 from . import m2_workflow as W
 from . import operator_runtime as O
 from .operator_runtime import Refused, _json, _now, _sha, _txn
@@ -28,7 +29,7 @@ APPROVAL = "build/c-series/c3_inference_approval.json"
 PRIVATE = ROOT / ".hive" / "c3-private"  # only ever handed to the evaluator-side scripts as an argument
 KEY, LEDGER = "operator/discovery/", "operator/discovery_ledger"
 SCHEMA, RECEIPT_SCHEMA = "hive-c3-frozen-v1", "hive-c3-evaluation-receipt-v1"
-TERMINAL = {"CANDIDATE_PASSED", "NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED", "STOPPED"}
+TERMINAL = {"CANDIDATE_PASSED", "NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED", "STOPPED", "MODEL_UNAVAILABLE"}
 BUDGET = {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 6000, "wall_s": 900, "max_tokens_per_call": 2000}
 APPROVAL_CAPS = {"model_calls": 6, "proposals": 3, "container_runs": 12, "input_tokens": 36000, "output_tokens": 6000, "wall_minutes": 15}
 PIN_FILES = ["evaluate.py", "oracle.py", "harness.py", "gen_private.py", "gen_public.py"]
@@ -83,7 +84,7 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps."""
     gap = store.get(gap_key)
@@ -119,7 +120,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None):
               "baselines": {"unchanged_hive": "no capability for the gap: expected 0/n (measured by the planner refusing)",
                             "scripted": {"path": "evaluator/c3/baseline_script.py", "sha256": _sha(base), "label": "hand-written, evaluated like a candidate"},
                             "matched_budget_m2_views_search": "not expressible: no M2 view produces inventory_diff (views: identity, parse_whole, split_rows, aggregate, to_json, each); not run"},
-              "budget": dict(BUDGET), "proposer": {"model": "openai/gpt-oss-20b", "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 2000, Reasoning: low"},
+              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "openai/gpt-oss-20b", "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 2000, Reasoning: low"},
               "admission_criteria": ["static check clean", "perfect on the 6 public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"],
               "attempt": None}
@@ -239,7 +240,7 @@ def _summ(r): return {k: r[k] for k in ("pass_count", "n", "verdict", "receipt_s
 
 
 # ---------------------------------------------------------------- run
-def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, private_dir=None):
+def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, private_dir=None, requested_model=None, dispatch_cfg=None):
     """Run or resume one experiment to a terminal state. Budget is the frozen one, minus whatever the ledgers already show spent."""
     store_root = Path(store_root)
     stop_path = Path(stop_path or store_root / "STOP")
@@ -257,7 +258,7 @@ def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, pr
         _save(s, rec)
         clock, outdir = [time.monotonic()], store_root / "discovery" / exp_id
         try:
-            _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir)
+            _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model, dispatch_cfg)
         except _End as e:
             rec.update(state=e.state, reason=e.reason)
         except M.CapReached as e:
@@ -279,7 +280,7 @@ def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, pr
         s.close()
 
 
-def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir):
+def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model=None, dispatch_cfg=None):
     harness, gen_public = _load("harness"), _load("gen_public")
     dev, B, fz = gen_public.cases(), rec["frozen"]["budget"], rec["frozen"]
     if _sha(_json(dev)) != fz["dev_set_sha256"] or evaluator_pin() != fz["evaluator"]["pin"]:
@@ -300,19 +301,46 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir):
         r, path = _evaluate(rec, outdir, bp, "scripted_baseline", private_dir)
         rec["baselines"]["scripted"] = dict(_summ(r), receipt_path=path.name, label="hand-written")
         _save(s, rec)
-    model = M.Model(outdir / "model", stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=pol(), approval_path=ROOT / APPROVAL)
-    if not stub_endpoint:
-        model.check_weights("c3-run")
+    requested, weights_ok = requested_model or fz["proposer"]["model"], False
     seen = {p["sha256"] for p in rec["proposals"]}
     while True:
         if rec["ledger"]["proposals"] >= B["proposals"]:
             raise _End("NO_QUALIFYING_CANDIDATE", f"{B['proposals']} distinct proposals evaluated, none passed")
         msgs = prompt(rec, dev)
         _gate(s, rec, clock, stop_path, calls=1, proposals=1, in_tokens=len(msgs[0]["content"] + msgs[1]["content"]) // 4 + 1, out_tokens=256)
-        model.pol["sampling"]["max_tokens"] = min(B["max_tokens_per_call"], _left(s, rec, "out_tokens"))
         n = rec["ledger"]["calls"] + 1
+        d = dict(MD.plan(outdir.parents[1], "c3-proposal", requested, dispatch_cfg), call_id=f"{rec['exp_id']}:{n}")
+        p, ex = pol(), d["executed_model"]
+        p["sampling"]["max_tokens"] = min(B["max_tokens_per_call"], _left(s, rec, "out_tokens"))
+        model, why = None, "NO_EXECUTABLE_MODEL"
+        if ex:  # validate identity and readiness BEFORE any call: qualified, context fits, endpoint lists it loaded
+            p["model"] = dict(p["model"], id=ex)
+            need = (len(msgs[0]["content"] + msgs[1]["content"]) // 4 + 1) + p["sampling"]["max_tokens"]
+            try:
+                if need > (d["context"].get(ex) or 0):
+                    why = "CONTEXT_DOES_NOT_FIT"
+                else:
+                    why, model = "MODEL_NOT_LOADED", M.Model(outdir / "model", stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / APPROVAL)
+                    if not stub_endpoint and not weights_ok:
+                        model.check_weights("c3-run")
+                        weights_ok = True
+                    model.list_models()
+                    if MD.loaded(model.endpoint, ex) is False:
+                        raise M.Invalidated(f"{ex} is listed but not loaded")
+            except (M.Refused, M.Invalidated, OSError, ValueError, KeyError) as e:
+                model, why = None, f"{why}: {type(e).__name__}: {str(e)[:200]}"
+        if model is None:  # fallback P0: no model, no call, ledger untouched
+            _dispatched(s, rec, outdir, d, error=why)
+            raise _End("MODEL_UNAVAILABLE", f"fallback P0: {why}")
         _spend(s, rec, calls=1)  # counted at the start: an interrupted call is still a call
-        res = model.call("c3_proposal", msgs, 2026300000 + n)
+        try:
+            res = model.call("c3_proposal", msgs, 2026300000 + n)
+        except M.Invalidated as e:  # the endpoint reported a different model id: refused, recorded, not used
+            _dispatched(s, rec, outdir, d, model, error=f"reply verification failed: {str(e)[:200]}")
+            raise _End("MODEL_UNAVAILABLE", f"fallback P0: reply verification failed: {str(e)[:200]}") from None
+        _dispatched(s, rec, outdir, d, model, error=None if res["status"] == "ok" else "transport_failure")
+        if res["status"] != "ok":
+            raise _End("MODEL_UNAVAILABLE", "fallback P0: transport_failure (no retry beyond transport_retries)")
         content, u = res["content"], res["usage"]
         est = not (u.get("prompt_tokens") is not None and u.get("completion_tokens") is not None)
         tin, tout = (len(msgs[0]["content"] + msgs[1]["content"]) // 4, len(content) // 4) if est else (int(u["prompt_tokens"]), int(u["completion_tokens"]))
@@ -359,6 +387,16 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir):
                         + " Awaiting admission (C4); not registered, not executed in goals."})
             raise _End("CANDIDATE_PASSED", "independent evaluator PASS; awaiting admission")
         _save(s, rec)
+
+
+def _dispatched(s, rec, outdir, d, model=None, error=None):
+    """One append-only dispatch record (JSONL beside the model log) plus a copy on the experiment record."""
+    row = (model.ledger() or [{}])[-1] if model else {}
+    u = row.get("usage") or {}
+    r = MD.record(outdir / "model", {k: v for k, v in d.items() if k != "context"}, reported_model=row.get("response_model"), latency_s=row.get("latency_s"),
+                  tokens_in=u.get("prompt_tokens"), tokens_out=u.get("completion_tokens"), error=error, called=bool(row))
+    rec.setdefault("dispatches", []).append(r)
+    _save(s, rec)
 
 
 def recover(store_root):
