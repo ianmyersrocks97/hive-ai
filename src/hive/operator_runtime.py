@@ -567,12 +567,16 @@ def status(store_root):
 
 def readiness(store_root):
     pol, out = load_policy(), {}
-    try:
-        out["runtime_commit"] = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10).stdout.strip() or None
-    except (OSError, subprocess.SubprocessError):
-        out["runtime_commit"] = None
-    if not out["runtime_commit"] and (ROOT / "PACKAGE_MANIFEST.json").exists():
-        out["runtime_commit"] = json.loads((ROOT / "PACKAGE_MANIFEST.json").read_text(encoding="utf-8")).get("runtime_commit")
+    out["runtime_commit"] = None
+    if (ROOT / "SNAPSHOT_MANIFEST.json").exists():  # extracted package: its manifest names the exported commit
+        out["runtime_commit"] = json.loads((ROOT / "SNAPSHOT_MANIFEST.json").read_text(encoding="utf-8")).get("source_commit")
+    else:
+        try:
+            p = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify", "HEAD"], capture_output=True, text=True, timeout=10)
+            sha = p.stdout.strip()
+            out["runtime_commit"] = sha if p.returncode == 0 and len(sha) == 40 else None
+        except (OSError, subprocess.SubprocessError):
+            pass
     out["store"] = str(Path(store_root).resolve())
     try:
         from .adapters.isolation import DockerIsolation, PINNED_IMAGE
