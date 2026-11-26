@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
+from . import capability_registry as CR
 from . import capcontract as CC
 from .bounded import run_bounded
 from . import experiment_compare as EC
@@ -108,9 +109,10 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
-    Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps."""
+    Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps.
+    `improve` (set only by open_improvement) is the ONE explicit-request bypass of "one finished run per gap": see check()."""
     if seed_best is not None:
         sb = seed_best
         if not (isinstance(sb, dict) and isinstance(sb.get("body"), str) and len(sb["body"]) <= 20000 and isinstance(sb.get("dev_pass"), int)
@@ -122,6 +124,13 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
 
     def check():
         prior = experiments(store, gap_key)
+        if improve:  # explicit authorised improvement of an admitted capability: a passed prior run is expected; an open one is not
+            mine = [e for e in prior if (e["frozen"].get("improve") or {}).get("base_version") == improve["base_version"]]
+            if any(e["state"] not in TERMINAL for e in prior):
+                raise Refused("this gap already has an open experiment")
+            if len(mine) >= 2:
+                raise Refused("retry depth reached: at most 2 improvement experiments per base version")
+            return len(prior) + 1
         if any(e["state"] not in TERMINAL or e["state"] == "CANDIDATE_PASSED" for e in prior):
             raise Refused("this gap already has an open or passed experiment")
         if acq_run:  # an acquisition run owns up to 3 candidate attempts; a gap takes at most 2 runs
@@ -150,6 +159,8 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
         acc = json.loads(out.strip().splitlines()[-1])
     except (OSError, ValueError, IndexError):
         raise Refused("the acceptance set could not be generated") from None
+    if improve and acc["set_sha256"] in {e["frozen"]["acceptance"]["set_sha256"] for e in experiments(store, gap_key)}:
+        raise Refused("the hidden holdout is not fresh: an earlier experiment already used this set")
     base = _read_lf(CC.ROOT / V["baseline"])
     frozen = {"schema": SCHEMA, "gap": {"key": gap_key, "signature": ms, "partial_plan": gap.get("partial_plan")},
               "contract": {"capability_id": c["capability_id"], "sha256": CC.sha(c)},
@@ -162,7 +173,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                             "scripted": {"path": V["baseline"], "sha256": _sha(base), "label": "hand-written, evaluated like a candidate"},
                             **V["baseline_notes"]},
               **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:5000], "tool_modules": sorted(tool_modules or [])} if derived else {}),
-              **({"acq_run": acq_run} if acq_run else {}),
+              **({"acq_run": acq_run} if acq_run else {}), **({"improve": improve} if improve else {}),
               "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 2000, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"],
@@ -197,7 +208,7 @@ def _spend(store, rec, **kw):
 
 
 def _left(store, rec, k):
-    if rec["frozen"].get("acq_run"):  # an acquisition attempt is bounded by its frozen budget; the run's own ledger caps the sum
+    if rec["frozen"].get("acq_run") or rec["frozen"].get("improve"):  # an acquisition attempt or an improvement is bounded by its frozen budget; the run's own ledger caps the sum
         return rec["frozen"]["budget"][k] - rec["ledger"][k]
     g = store.get(LEDGER) or _zero()
     return min(rec["frozen"]["budget"][k] - rec["ledger"][k], BUDGET[k] - g[k])
@@ -248,6 +259,10 @@ def prompt(rec, dev):
                  "before it runs. Nothing else on the filesystem is readable or writable except a small non-executable /tmp.\n")
     if rec["frozen"].get("card_excerpt"):
         user += f"\n{rec['frozen']['card_excerpt']}\n"
+    imp = rec["frozen"].get("improve")
+    if imp:  # spec + current admitted code + the declared objective (enum or number only); never the hidden holdout
+        user += (f"\nThis is an IMPROVEMENT of an already-admitted implementation. Keep it correct on every case above.\n"
+                 f"Current admitted code:\n```python\n{imp['base_body'][:6000]}\n```\nObjective: {objective_text(imp['objective'])}\n")
     system = system_for(c, rec)
     if rec["feedback"]:
         fb = f"\nYour previous candidate failed on the cases above (truncated):\n{rec['feedback']}\n"
@@ -297,14 +312,19 @@ def _static(harness, c, rec, body):
 
 
 def _dev_run(body, dev, harness, timeout=60, **kw):
-    """One container run over the PUBLIC dev cases. A harness with wrap_dev reports, per failing case, the exception type, message and the last
-    traceback line inside the adapter; nothing here ever touches the hidden acceptance cases."""
+    ok, fails = _dev_ok(body, dev, harness, timeout, **kw)
+    return {"n": len(dev), "pass_count": sum(ok)}, "\n".join(fails[:3])[:1500]
+
+
+def _dev_ok(body, dev, harness, timeout=60, **kw):
+    """One container run over the PUBLIC dev cases -> ([case passed], [failure lines]). A harness with wrap_dev reports, per failing case, the exception
+    type, message and the last traceback line inside the adapter; nothing here ever touches the hidden acceptance cases."""
     raw = json.loads(EC.run_isolated((getattr(harness, "wrap_dev", None) or harness.wrap)(body), json.dumps([c["env"] for c in dev]), {}, timeout=timeout,
                                      backend="container", operator_class="generated", **kw))
     out, errs = (raw["out"], raw["err"]) if isinstance(raw, dict) else (raw, [None] * len(dev))
     fails = [f"case {c['name']}: raised {e}" if e else f"case {c['name']}: expected {c['expected'][:300]} got {str(o)[:300]}"
              for c, o, e in zip(dev, out, errs) if o != c["expected"]]
-    return {"n": len(dev), "pass_count": len(dev) - len(fails)}, "\n".join(fails[:3])[:1500]
+    return [o == c["expected"] for c, o in zip(dev, out)], fails
 
 
 # ---------------------------------------------------------------- evaluator
@@ -370,6 +390,83 @@ def _wall(store, rec, cap):
 
 
 def _summ(r): return {k: r[k] for k in ("pass_count", "n", "verdict", "receipt_sha256", "candidate_sha256")}
+
+
+# ---------------------------------------------------------------- improve (T14): an explicit new version of an admitted capability
+FAILURE_CLASSES = {"wrong_output": "the current version returns a wrong answer on some inputs: fix those without breaking the cases above",
+                   "run_error": "the current version crashes or times out on some inputs: make it robust on all of them"}
+
+
+def check_objective(o):
+    """The declared objective is an enum value or a number, never free outcome text: {"kind":"failure_class","value":<enum>} or {"kind":"latency_ms","value":<number>}."""
+    if not isinstance(o, dict) or set(o) != {"kind", "value"}:
+        raise Refused("objective must be {kind, value}")
+    k, v = o["kind"], o["value"]
+    if k == "failure_class" and isinstance(v, str) and v in FAILURE_CLASSES:
+        return {"kind": k, "value": v}
+    if k == "latency_ms" and type(v) in (int, float) and 1 <= v <= 600000:
+        return {"kind": k, "value": v}
+    raise Refused(f"objective must be failure_class in {sorted(FAILURE_CLASSES)} or latency_ms in 1..600000")
+
+
+def objective_text(o):
+    return FAILURE_CLASSES[o["value"]] if o["kind"] == "failure_class" else f"make `run` faster: at most {o['value']} ms for the public example batch, and faster than the current code"
+
+
+def objective_result(o, old, new, new_ms):
+    """Did the declared objective improve? old = the previous-version baseline, new = the candidate's hidden-holdout receipt (a PASS: every case right)."""
+    if o["kind"] == "failure_class":
+        bad = (old["run_error"] is not None) if o["value"] == "run_error" else (old["run_error"] is None and old["pass_count"] < old["n"])
+        met = bad and not new["run_error"]
+        return {"met": bool(met), "why": f"previous version had {'a' if bad else 'no'} {o['value']} failure on the fresh holdout ({old['pass_count']}/{old['n']} passed)",
+                "old": {"pass_count": old["pass_count"], "n": old["n"], "run_error": old["run_error"]}, "new": {"pass_count": new["pass_count"], "n": new["n"]}}
+    met = new_ms <= o["value"] and new_ms < old["dev_ms"]
+    return {"met": bool(met), "why": f"dev batch {new_ms} ms vs previous {old['dev_ms']} ms, target {o['value']} ms", "old": {"dev_ms": old["dev_ms"]}, "new": {"dev_ms": new_ms}}
+
+
+def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, budget=None):
+    """Open ONE bounded experiment to improve the CURRENT verified version of cap_id. Same contract, evaluator, pin and caps as acquisition; the hidden
+    holdout is a fresh generator set (new seed unless a test passes one) that no proposer sees. Refuses if the capability is not admitted and active,
+    if the repo contract is not the admitted one, or if the objective is not an enum/number. Records the bypass of 'one finished run per gap'."""
+    obj = check_objective(objective)
+    cur = CR.resolve_discovered(store, cap_id)  # verifies the whole signed chain and the current statement
+    st = cur["statement"]
+    c = CC.get(cap_id)
+    if c is None or st.get("contract_sha256") != CC.sha(c):
+        raise Refused("the repo contract is not the admitted one")
+    exp_id = store.read_artifact(cur["event_ref"]).get("exp_id")
+    orig = next((e for e in experiments(store) if e["exp_id"] == exp_id), None)
+    if orig is None:
+        raise Refused("the experiment that admitted the current version is missing")
+    b = {k: min(v, BUDGET[k]) for k, v in (budget or {}).items() if k in BUDGET}  # callers may lower a cap, never raise it
+    fz = orig["frozen"]
+    imp = {"cap_id": cap_id, "base_version": cur["version"], "base_statement_sha": cur["statement_sha"], "base_impl_sha256": st["impl_sha256"], "base_body": st["body"],
+           "objective": obj, "explicit_request": True, "bypass": "one finished run per gap (this explicit improvement request only)"}
+    return open_experiment(store, st["lineage"]["gap_key"], private_dir=private_dir, seed=seed, budget=b, environment=fz.get("environment"), card_excerpt=fz.get("card_excerpt"),
+                           tool_modules=fz.get("tool_modules"), improve=imp)
+
+
+def comparison(store, rec, *, admitted=None, reason=None):
+    """The old-vs-new receipt for an improvement experiment (ADMITTED with the new version, or REJECTED with the evidence). Saved as a store artifact and
+    at operator/improve/<exp_id>; the per-proposal evidence stays on the experiment record."""
+    imp, base = rec["frozen"]["improve"], rec["baselines"].get("previous") or {}
+    ev = rec.get("improve_eval") or {}
+    best = next((p for p in reversed(rec["proposals"]) if p.get("acceptance")), None)
+    r = {"schema": "hive-improve-comparison-v1", "cap_id": imp["cap_id"], "exp_id": rec["exp_id"], "verdict": "ADMITTED" if admitted else "REJECTED",
+         "reason": reason or rec.get("reason"), "objective": imp["objective"], "bypass": imp["bypass"], "explicit_request": imp["explicit_request"],
+         "holdout_set_sha256": rec["frozen"]["acceptance"]["set_sha256"], "evaluator_pin": rec["frozen"]["evaluator"]["pin"],
+         "old": {"version": imp["base_version"], "impl_sha256": imp["base_impl_sha256"], "statement_sha": imp["base_statement_sha"],
+                 "holdout": {k: base.get(k) for k in ("pass_count", "n", "run_error", "receipt_sha256")}, "dev_ms": base.get("dev_ms")},
+         "new": {"version": (admitted or {}).get("version"), "statement_sha": (admitted or {}).get("statement_sha"),
+                 "impl_sha256": rec.get("candidate_sha256") or (best or {}).get("sha256"),
+                 "holdout": (best or {}).get("acceptance"), "dev_ms": (best or {}).get("dev_ms")},
+         "objective_result": ev.get("objective") or (best or {}).get("objective"), "regression": ev.get("regression") or (best or {}).get("regression"),
+         "proposals": [{k: p.get(k) for k in ("n", "sha256", "static", "dev", "acceptance", "objective")} for p in rec["proposals"]],
+         "ledger": rec["ledger"], "state": rec["state"], "at": _now()}
+    r["receipt_sha256"] = _sha(json.dumps({k: v for k, v in r.items() if k != "receipt_sha256"}, sort_keys=True, separators=(",", ":")))
+    ref = store.put_artifact(r)
+    store.set("operator/improve/" + rec["exp_id"], {"ref": ref, "verdict": r["verdict"], "receipt_sha256": r["receipt_sha256"]})
+    return r, ref
 
 
 # ---------------------------------------------------------------- run
@@ -439,8 +536,20 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         r, path = _evaluate(rec, outdir, bp, "scripted_baseline", private_dir, timeout=_wall(s, rec, 120))
         rec["baselines"]["scripted"] = dict(_summ(r), receipt_path=path.name, label="hand-written")
         _save(s, rec)
+    imp = fz.get("improve")
+    if imp and "previous" not in rec["baselines"]:  # the admitted version on the fresh holdout and the public dev cases (its regression fixtures)
+        _gate(s, rec, clock, stop_path, container_runs=2)
+        _spend(s, rec, container_runs=2)
+        op = outdir / "previous.py"
+        _write_lf(op, imp["base_body"])
+        r, path = _evaluate(rec, outdir, op, "previous_version", private_dir, timeout=_wall(s, rec, 120))
+        t0 = time.perf_counter()
+        ok, _ = _dev_ok(imp["base_body"], dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
+        rec["baselines"]["previous"] = dict(_summ(r), receipt_path=path.name, run_error=r["run_error"], dev_ms=round((time.perf_counter() - t0) * 1000, 1),
+                                            regression=[k["name"] for k, g in zip(dev, ok) if g])
+        _save(s, rec)
     requested, weights_ok = requested_model or fz["proposer"]["model"], False
-    seen = {p["sha256"] for p in rec["proposals"]}
+    seen = {p["sha256"] for p in rec["proposals"]} | ({_sha(imp["base_body"])} if imp else set())
     while True:
         if rec["ledger"]["proposals"] >= B["proposals"]:
             raise _End("NO_QUALIFYING_CANDIDATE", f"{B['proposals']} distinct proposals evaluated, none passed")
@@ -510,8 +619,10 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
             continue
         _gate(s, rec, clock, stop_path, container_runs=1)
         _spend(s, rec, container_runs=1)
+        t0 = time.perf_counter()
         try:
             prop["dev"], text = _dev_run(body, dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
+            prop["dev_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         except Exception as e:  # crash/timeout/bad output: nothing passed
             prop["dev"], text = {"n": len(dev), "pass_count": 0, "error": f"{type(e).__name__}: {str(e)[:200]}"}, f"it crashed or timed out: {type(e).__name__}: {str(e)[:200]}"
         prop["feedback"] = text[:400]
@@ -526,12 +637,23 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         text = f"it passed all dev cases but failed {r['n'] - r['pass_count']} of {r['n']} hidden acceptance cases (details withheld)"
         prop["feedback"] = text
         _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], text, body)  # clearing every dev case outranks any dev failure
+        if r["verdict"] == "PASS" and imp:
+            prop["objective"] = objective_result(imp["objective"], rec["baselines"]["previous"], r, prop["dev_ms"])
+            prop["regression"] = {"fixtures": rec["baselines"]["previous"]["regression"], "new_passes_all": prop["dev"]["pass_count"] == prop["dev"]["n"]}
+            if not prop["objective"]["met"]:  # valid but not better: not admitted; the evidence stays on the proposal
+                prop["feedback"] = f"it is correct but did not improve the objective ({prop['objective']['why']})"
+                _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], prop["feedback"], body)
+                _save(s, rec)
+                continue
         if r["verdict"] == "PASS":
             ties = r["pass_count"] == rec["baselines"]["scripted"]["pass_count"]
             rec.update(candidate_sha256=h, receipt=dict(_summ(r), path=path.name), report={
                 "candidate_sha256": h, "evaluator_receipt_sha256": r["receipt_sha256"], "pass_count": r["pass_count"], "n": r["n"], "baselines": rec["baselines"],
                 "note": ("The candidate only ties the hand-written scripted baseline: mechanism evidence, NOT a learning advantage." if ties else "Differs from the scripted baseline.")
                         + " Awaiting admission (C4); not registered, not executed in goals."})
+            if imp:
+                rec["improve_eval"] = {"objective": prop["objective"], "regression": prop["regression"],
+                                       "new": {"candidate_sha256": h, "dev_ms": prop["dev_ms"], "receipt_sha256": r["receipt_sha256"]}}
             raise _End("CANDIDATE_PASSED", "independent evaluator PASS; awaiting admission")
         _save(s, rec)
 

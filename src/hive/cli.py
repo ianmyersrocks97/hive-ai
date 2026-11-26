@@ -63,6 +63,24 @@ def parser():
     op_snap = op_cmd.add_parser("snapshot-dir", help="Preparation adapter inventory-snapshot-v1: folder -> id,group,bytes CSV")
     op_snap.add_argument("directory"); op_snap.add_argument("--out", required=True); op_snap.add_argument("--group-by", choices=["top", "ext"], default="top")
     op_snap.add_argument("--format", choices=["csv", "json"], default="csv")
+    for name, h, extra in (("acquisitions", "Acquisition runs and discovery/improve experiments with their phase", None), ("overview", "Small status view: store, capability counts, last runs, ledger line", None),
+                           ("receipt", "Show a goal receipt: plan, versions used, verdict, model calls, elapsed, artifacts", "goal_id")):
+        q = op_cmd.add_parser(name, help=h); q.add_argument("--json", action="store_true")
+        if extra:
+            q.add_argument(extra)
+    op_cap = op_cmd.add_parser("cap", help="Discovered/retained capabilities: list, show history, signed revoke/rollback, improve").add_subparsers(dest="cap_command", required=True)
+    for name, h in (("list", "Every capability version with lifecycle, provenance, receipt id, admitted_at"), ("show", "Signed version history of one capability"),
+                    ("revoke", "Signed revoke of one version (admission key)"), ("rollback", "Signed rollback to the previous admitted version (admission key)"),
+                    ("improve", "Explicit request for a new version of an admitted capability (bounded, evaluated, signed on success)")):
+        q = op_cap.add_parser(name, help=h); q.add_argument("--json", action="store_true")
+        if name != "list":
+            q.add_argument("cap_id")
+        if name in ("revoke", "rollback", "improve"):
+            q.add_argument("--key", help="admission private key (default %%USERPROFILE%%/.hive-admission/admission_ed25519)")
+        if name == "revoke":
+            q.add_argument("--reason", required=True); q.add_argument("--version", type=int, help="default: the active version")
+        if name == "improve":
+            q.add_argument("--objective", required=True, help="failure_class:wrong_output | failure_class:run_error | latency_ms:<number>")
     loop = sub.add_parser("loop"); loop.add_argument("--config"); loop.add_argument("--limit", type=int)
     sub.add_parser("status"); sub.add_parser("stop"); sub.add_parser("resume")
     review = sub.add_parser("review", aliases=["inspect"]); review.add_argument("--run", required=True)
@@ -186,6 +204,28 @@ def main(argv=None):
                 else:
                     D.recover(args.store)
                     output = D.run_experiment(args.store, args.exp_id)
+            elif c in ("acquisitions", "overview", "receipt", "cap"):
+                from . import cap_cli as K
+                sub_c = getattr(args, "cap_command", None)
+                kind = {"acquisitions": "acquisitions", "overview": "overview", "receipt": "receipt", "list": "list", "show": "show"}.get(sub_c or c, "event")
+                if c == "acquisitions":
+                    output = K.acquisitions(args.store)
+                elif c == "overview":
+                    output = K.overview(args.store)
+                elif c == "receipt":
+                    output = K.goal_receipt(args.store, args.goal_id)
+                elif sub_c == "list":
+                    output = K.capabilities(args.store)
+                elif sub_c == "show":
+                    output = K.history(args.store, args.cap_id)
+                elif sub_c == "revoke":
+                    output = K.revoke(args.store, args.cap_id, args.reason, args.version, args.key)
+                elif sub_c == "rollback":
+                    output = K.rollback(args.store, args.cap_id, args.key)
+                else:
+                    output = K.improve(args.store, args.cap_id, K.parse_objective(args.objective), args.key)
+                print(json.dumps(output, indent=2, allow_nan=False) if args.json else K.render(kind, output))
+                return 0
             elif c == "snapshot-dir":
                 data = O.snapshot_dir(args.directory, args.group_by, args.format)
                 Path(args.out).write_bytes(data)
