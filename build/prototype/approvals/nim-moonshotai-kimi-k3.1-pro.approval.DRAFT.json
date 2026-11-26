@@ -1,0 +1,26 @@
+{
+  "schema": "hive-m2-operator-approval-v1",
+  "status": "DRAFT",
+  "approver": "DRAFT - pending Ian (project owner)",
+  "approved_at": "DRAFT - not yet authorised",
+  "protocol_path": "docs/M2_PROTOCOL.md",
+  "protocol_blob_sha256": "9767b209264d7e871aa46ded4a2413b53d7be3c5c2f3f5aea25fcdf300ea1cf0",
+  "protocol_commit": "d4b71d2fb070786245d71666365c270bf8b651d7",
+  "model_id": "moonshotai/kimi-k3.1-pro",
+  "hosted": true,
+  "provider": "nvidia-nim",
+  "host": "integrate.api.nvidia.com",
+  "model_file_sha256": null,
+  "weights": "none: a hosted model has no weights file to hash; provider, host and the exact model id are bound instead",
+  "endpoint": "https://integrate.api.nvidia.com/v1",
+  "caps": {
+    "model_calls": 6,
+    "proposals": 3,
+    "container_runs": 12,
+    "input_tokens": 36000,
+    "output_tokens": 6000,
+    "wall_minutes": 15
+  },
+  "statement": "DRAFT owner artifact. NOT ACTIVE. Activation = the conductor, under the owner's authorisation, runs scripts/activate_backend_approval.py (owner's real words) and binds the printed sha256 as approval_sha256 in configs/model_dispatch.json backends.list[moonshotai/kimi-k3.1-pro]. Caps equal discovery.APPROVAL_CAPS. The spend cap is the project budget in configs/model_dispatch.json (remaining_usd 5.00, conservative price table, worst case reserved before every call).",
+  "context": "Hosted NVIDIA NIM backend moonshotai/kimi-k3.1-pro, https://integrate.api.nvidia.com/v1 only (host allowlist in code, https, no redirects, bounded reply). API key only from the NVIDIA_API_KEY environment variable at call time in the parent process, never stored or logged. Prompts carry only the frozen spec and public synthetic dev cases; a data guard refuses prompts with real input data. Priced: see pricing and budget in configs/model_dispatch.json."
+}

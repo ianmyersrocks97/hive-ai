@@ -477,7 +477,7 @@ def comparison(store, rec, *, admitted=None, reason=None):
 
 
 # ---------------------------------------------------------------- run
-def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, private_dir=None, requested_model=None, dispatch_cfg=None):
+def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, private_dir=None, requested_model=None, dispatch_cfg=None, private_blobs=None):
     """Run or resume one experiment to a terminal state. Budget is the frozen one, minus whatever the ledgers already show spent."""
     store_root = Path(store_root)
     stop_path = Path(stop_path or store_root / "STOP")
@@ -495,7 +495,7 @@ def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, pr
         _save(s, rec)
         clock, outdir = [time.monotonic()], store_root / "discovery" / exp_id
         try:
-            _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model, dispatch_cfg)
+            _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model, dispatch_cfg, private_blobs)
         except _End as e:
             rec.update(state=e.state, reason=e.reason)
         except M.CapReached as e:
@@ -522,7 +522,7 @@ def proposer_seed(frozen, n):
     return 2026300000 + 100 * (int(frozen.get("attempt") or 1) - 1) + n
 
 
-def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model=None, dispatch_cfg=None):
+def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model=None, dispatch_cfg=None, private_blobs=None):
     c = contract_of(rec)
     harness, gen_public = _load("harness", c), _load("gen_public", c)
     dev, B, fz = gen_public.cases(), rec["frozen"]["budget"], rec["frozen"]
@@ -593,12 +593,13 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
                 else:
                     why = "MODEL_NOT_LOADED"
                     if ex != p["model"]["id"]: p = M.apply_backend(p, ex, dispatch_cfg)  # a non-default backend brings its own pins, endpoint and approval (T18)
-                    model = M.Model(outdir / "model", stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / p["approval_path"], dispatch_cfg=dispatch_cfg)
+                    model = M.Model(outdir / "model", stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / p["approval_path"], dispatch_cfg=dispatch_cfg,
+                                private_blobs=private_blobs)  # real goal inputs, if the caller has them: a hosted backend refuses any prompt that contains them
                     if not stub_endpoint and not weights_ok:
                         model.check_weights("c3-run")
                         weights_ok = True
                     model.list_models()
-                    if MD.loaded(model.endpoint, ex) is False:
+                    if not model.hosted and MD.loaded(model.endpoint, ex) is False:
                         raise M.Invalidated(f"{ex} is listed but not loaded")
             except (M.Refused, M.Invalidated, OSError, ValueError, KeyError) as e:
                 model, why = None, f"{why}: {type(e).__name__}: {str(e)[:200]}"
@@ -697,7 +698,8 @@ def _dispatched(s, rec, outdir, d, model=None, error=None):
     row = (model.ledger() or [{}])[-1] if model else {}
     u = row.get("usage") or {}
     r = MD.record(outdir / "model", {k: v for k, v in d.items() if k != "context"}, reported_model=row.get("response_model"), latency_s=row.get("latency_s"),
-                  tokens_in=u.get("prompt_tokens"), tokens_out=u.get("completion_tokens"), error=error, called=bool(row))
+                  tokens_in=u.get("prompt_tokens"), tokens_out=u.get("completion_tokens"), error=error, called=bool(row),
+                  **({"cost_usd": None, "cost_source": "usage ledger (hosted, priced)"} if model and model.hosted else {}))
     rec.setdefault("dispatches", []).append(r)
     _save(s, rec)
 

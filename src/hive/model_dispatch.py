@@ -82,6 +82,8 @@ def loaded(endpoint, model):
     """LM Studio lists every downloaded model on /v1/models (and JIT-loads on a call), so ask /api/v0 for the real state.
     True/False when the endpoint reports it; None when it cannot say (stub or other server): the /v1/models listing stands."""
     import urllib.request
+    from urllib.parse import urlparse
+    if urlparse(endpoint).hostname not in ("127.0.0.1", "localhost", "::1"): return None  # a hosted endpoint has no LM Studio state API (and gets no extra request)
     try:
         with urllib.request.urlopen(endpoint.rstrip("/").rsplit("/v1", 1)[0] + "/api/v0/models/" + model, timeout=15) as r:
             return json.loads(r.read()).get("state") == "loaded"

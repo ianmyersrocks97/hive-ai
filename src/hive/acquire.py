@@ -75,14 +75,15 @@ def make_suggest(store_root, run_kw):
         if not ex:
             raise RuntimeError("no executable qualified model")
         p = D.pol()
-        p["model"] = dict(p["model"], id=ex)
+        if ex != p["model"]["id"]: p = M.apply_backend(p, ex, run_kw.get("dispatch_cfg"))  # a non-default backend brings its own pins, endpoint and approval (T18)
         p["sampling"].update(max_tokens=SUGGEST_PARAMS["max_tokens"], temperature=SUGGEST_PARAMS["temperature"])  # deterministic; proposal calls keep theirs
         stub = run_kw.get("stub_endpoint")
-        model = M.Model(Path(store_root) / "acquisition" / "suggest-model", stub=bool(stub), endpoint=stub, pol=p, approval_path=D.ROOT / D.APPROVAL)
+        model = M.Model(Path(store_root) / "acquisition" / "suggest-model", stub=bool(stub), endpoint=stub, pol=p, approval_path=D.ROOT / p["approval_path"],
+                        dispatch_cfg=run_kw.get("dispatch_cfg"), private_blobs=run_kw.get("private_blobs"))
         if not stub:
             model.check_weights("g2-suggest")
         model.list_models()
-        if MD.loaded(model.endpoint, ex) is False:
+        if not model.hosted and MD.loaded(model.endpoint, ex) is False:
             raise RuntimeError(f"{ex} is listed but not loaded")
         res = model.call("c3_proposal", messages, SUGGEST_PARAMS["seed"])
         if res["status"] != "ok":
