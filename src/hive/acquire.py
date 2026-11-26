@@ -32,7 +32,7 @@ STATES = ("SEARCH", "INSPECT", "SELECT", "STAGE", "ADAPT", "VERIFY", "ADMIT", "E
 TERMINAL = frozenset({"DONE", "NO_CANDIDATE", "CANDIDATES_EXHAUSTED", "BUDGET_EXHAUSTED", "STOPPED", "MODEL_UNAVAILABLE", "SANDBOX_UNAVAILABLE",
                       "NETWORK_UNAVAILABLE", "ADMISSION_REFUSED", "FAILED_EXECUTE"})
 # non-terminal waits: INTERRUPTED (crash/transport, resumable) and AWAITING_ADMISSION (the key holder has not admitted yet)
-BUDGET = {"attempts": 3, "model_calls": 8, "builds": 3, "container_runs": 24, "github_requests": 30, "wall_s": 2400, "inspect": 8,
+BUDGET = {"attempts": 3, "model_calls": 10, "builds": 3, "container_runs": 24, "github_requests": 30, "wall_s": 2400, "inspect": 8,
           "max_prompt_tokens": AP.MAX_PROMPT_TOKENS, "max_out_tokens": 2000}
 ATTEMPT_MIN_RUNS = 6  # baseline + dev runs + evaluator runs one attempt needs before it is worth starting
 SUGGEST_PARAMS = {"temperature": 0, "seed": 2026400001, "max_tokens": 200}  # the query-suggestion call is deterministic where the endpoint allows
@@ -315,7 +315,7 @@ def _attempt(s, rec, hooks, pol, root, store_root, clock, stop_path, n, seed, pr
     a = next((x for x in rec["attempts"] if x["n"] == n), None)
     if a is None:
         _gate(s, rec, clock, stop_path, attempts=1, builds=1, container_runs=ATTEMPT_MIN_RUNS, model_calls=1)
-        a = {"n": n, "repo": q["repo"], "revision": q["revision"], "state": "STAGE", "rejection": None, "environment": None, "exp_id": None,
+        a = {"n": n, "repo": q["repo"], "revision": q["revision"], **({"retry_of": q["retry_of"]} if q.get("retry_of") is not None else {}), "state": "STAGE", "rejection": None, "environment": None, "exp_id": None,
              "card_sha256": next(i["card_sha256"] for i in rec["inspected"] if i["repo"] == q["repo"])}
         rec["attempts"].append(a)
         rec["ledger"]["attempts"] += 1
@@ -323,6 +323,10 @@ def _attempt(s, rec, hooks, pol, root, store_root, clock, stop_path, n, seed, pr
     meta = next(c for c in rec["search"]["candidates"] if c["full_name"] == q["repo"])
     repo_dir = root / "repos" / q["revision"]
     card = AC.build_card(repo_dir, q["revision"], q["repo"], pol, root / "cards", api_license=meta.get("license_spdx"), open_issues=meta.get("open_issues"))
+    prev = next((x for x in rec["attempts"] if x["n"] == q["retry_of"]), None) if q.get("retry_of") is not None else None
+    if a["environment"] is None and prev and prev.get("environment"):  # a retry reuses the staged image: no second build or download
+        a["environment"], a["state"] = dict(prev["environment"]), "ADAPT"
+        _save(s, rec)
     if a["environment"] is None:  # STAGE (a recorded environment is reused on resume: never a second build)
         _gate(s, rec, clock, stop_path, builds=1)
         rec["ledger"]["builds"] += 1
@@ -350,7 +354,11 @@ def _attempt(s, rec, hooks, pol, root, store_root, clock, stop_path, n, seed, pr
         ab = {"calls": min(3, B["model_calls"] - L["model_calls"]), "proposals": 3, "container_runs": min(10, B["container_runs"] - L["container_runs"]),
               "in_tokens": 3 * B["max_prompt_tokens"], "out_tokens": 3 * B["max_out_tokens"], "wall_s": int(min(900, B["wall_s"] - L["wall_s"])),
               "max_tokens_per_call": B["max_out_tokens"], "max_prompt_tokens": B["max_prompt_tokens"]}
-        exp = D.open_experiment(s, rec["gap_key"], private_dir=private_dir, seed=seed, budget=ab, environment=CC.env_record(env),
+        pe = s.get(D.KEY + prev["exp_id"]) if prev and prev.get("exp_id") else None
+        sb = None
+        if pe and pe.get("best"):
+            sb = {"body": pe["best"]["body"], "dev_pass": pe["best"]["dev_pass"], "feedback": pe.get("feedback") or ""}
+        exp = D.open_experiment(s, rec["gap_key"], private_dir=private_dir, seed=seed, budget=ab, environment=CC.env_record(env), seed_best=sb,
                                 card_excerpt=AP.staged_text(card, env, CC.import_policy(c)), acq_run=rec["run_id"], tool_modules=env.get("tool_modules") or [])
         a["exp_id"] = exp["exp_id"]
         _stage(s, rec, "adapt", n=n, exp_id=exp["exp_id"])
@@ -416,7 +424,9 @@ def _drive(s, rec, hooks, pol, root, store_root, clock, stop_path, private_dir, 
         _select(s, rec, root, pol)
     if not rec["queue"]:
         raise _End("NO_CANDIDATE", "no inspected repository was admissible: " + "; ".join(f"{i['repo']}: {i['rejection']}" for i in rec["inspected"])[:300])
-    for n in range(len(rec["queue"])):
+    n = -1
+    while n + 1 < len(rec["queue"]):
+        n += 1
         a = next((x for x in rec["attempts"] if x["n"] == n), None)
         if a and a["state"] in ("REJECTED", "FAILED"):
             continue
@@ -448,6 +458,13 @@ def _drive(s, rec, hooks, pol, root, store_root, clock, stop_path, private_dir, 
         if exp["state"] not in D.TERMINAL:  # INTERRUPTED: resumable
             raise _End("INTERRUPTED", exp.get("reason") or "experiment interrupted")
         a.update(state="FAILED", rejection=f"{exp['state']}: {exp.get('reason')}"[:300])
+        q = rec["queue"][n]
+        if ((exp.get("best") or {}).get("dev_pass") or 0) > 0 and n + 1 < rec["frozen"]["budget"]["attempts"] \
+                and not any(x.get("retry_of") is not None and x["repo"] == q["repo"] for x in rec["queue"]) and q.get("retry_of") is None:
+            # progress (dev pass > 0): one retry of the same repo next, seeded with the best candidate; it counts as an attempt
+            rec["queue"].insert(n + 1, {"repo": q["repo"], "revision": q["revision"], "retry_of": n})
+            del rec["queue"][rec["frozen"]["budget"]["attempts"]:]
+            _stage(s, rec, "retry_queued", n=n, repo=q["repo"])
         _save(s, rec)
     passed = next((x for x in rec["attempts"] if x["state"] == "PASSED"), None)
     if passed is None:
@@ -524,7 +541,7 @@ def manifest(s, rec):
     atts = []
     for a in rec["attempts"]:
         env = a.get("environment") or {}
-        atts.append({"n": a["n"], "repo": a["repo"], "revision": a["revision"], "card_sha256": a["card_sha256"], "state": a["state"], "rejection": a.get("rejection"),
+        atts.append({"n": a["n"], "repo": a["repo"], "revision": a["revision"], "card_sha256": a["card_sha256"], "state": a["state"], "retry_of": a.get("retry_of"), "rejection": a.get("rejection"),
                      "license": next((i["license"] for i in rec["inspected"] if i["repo"] == a["repo"]), None), "exp_id": a.get("exp_id"),
                      "adapter_sha256": a.get("adapter_sha256"), "environment": dict({k: env.get(k) for k in ("id", "image_tar_sha256", "lock_sha256", "packages", "vendored_tree_sha256", "optional_skipped")},
                                      optional=[w["name"] + "==" + w["version"] for w in env.get("wheelhouse", []) if isinstance(w, dict) and w.get("optional")]) if env else None,

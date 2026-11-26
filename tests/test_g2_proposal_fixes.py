@@ -157,7 +157,7 @@ def test_diagnostics_exist_only_in_the_dev_path():
 
 # ================================================================= 4. three proposals per attempt, run budget 8
 def test_each_attempt_may_make_three_proposals_and_the_run_budget_is_eight_calls(world):
-    assert A.BUDGET["model_calls"] == 8
+    assert A.BUDGET["model_calls"] == 10
     names = ["o0/a", "o1/b", "o2/c"]
     rid = queued(world, names)
     world.mode["v"] = "wrong"
@@ -165,7 +165,7 @@ def test_each_attempt_may_make_three_proposals_and_the_run_budget_is_eight_calls
     assert rec["state"] == "CANDIDATES_EXHAUSTED" and len(rec["attempts"]) == 3
     calls = [a["results"]["ledger"]["calls"] for a in rec["attempts"]]
     props = [a["results"]["ledger"]["proposals"] for a in rec["attempts"]]
-    assert calls[0] == 3 and props[0] == 3 and calls[1] == 3 and sum(calls) <= 8 and calls[2] == 8 - 6 and rec["ledger"]["model_calls"] == sum(calls) == 8
+    assert calls[0] == 3 and props[0] == 3 and calls[1] == 3 and sum(calls) <= 10 and calls[2] == 3 and rec["ledger"]["model_calls"] == sum(calls) == 9
 
 
 def test_attempts_stop_early_when_the_call_budget_runs_out(world):

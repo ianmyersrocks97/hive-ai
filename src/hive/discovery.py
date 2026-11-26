@@ -108,9 +108,14 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps."""
+    if seed_best is not None:
+        sb = seed_best
+        if not (isinstance(sb, dict) and isinstance(sb.get("body"), str) and len(sb["body"]) <= 20000 and isinstance(sb.get("dev_pass"), int)
+                and not isinstance(sb["dev_pass"], bool) and sb["dev_pass"] >= 0 and isinstance(sb.get("feedback", ""), str)):
+            raise Refused("seed_best must be {body: str <= 20000 chars, dev_pass: int >= 0, feedback: str}")
     gap = store.get(gap_key)
     if not gap or not gap.get("missing_step"):
         raise Refused("not a gap with a minimal missing step")
@@ -167,6 +172,9 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
         sha = _sha(_json(frozen))
         rec = {"exp_id": "d-" + sha[:20], "frozen_sha": sha, "frozen": frozen, "gap_key": gap_key, "state": "OPEN", "opened_at": _now(), "pid": None,
                "ledger": _zero(), "proposals": [], "calls": [], "baselines": {}, "feedback": "", "stages": [{"stage": "frozen", "at": _now()}]}
+        if seed_best is not None:
+            rec["best"] = {"sha256": _sha(seed_best["body"]), "dev_pass": seed_best["dev_pass"], "body": seed_best["body"]}
+            rec["feedback"] = str(seed_best.get("feedback") or "")[:2000]
         store.set(KEY + rec["exp_id"], rec)
         if not store.get(LEDGER):
             store.set(LEDGER, _zero())
@@ -240,9 +248,18 @@ def prompt(rec, dev):
                  "before it runs. Nothing else on the filesystem is readable or writable except a small non-executable /tmp.\n")
     if rec["frozen"].get("card_excerpt"):
         user += f"\n{rec['frozen']['card_excerpt']}\n"
+    system = system_for(c, rec)
     if rec["feedback"]:
-        user += f"\nYour previous candidate failed on the cases above (truncated):\n{rec['feedback']}\n"
-    return [{"role": "system", "content": system_for(c, rec)}, {"role": "user", "content": user}]
+        fb = f"\nYour previous candidate failed on the cases above (truncated):\n{rec['feedback']}\n"
+        best = rec.get("best")
+        if best:
+            lim = rec["frozen"]["budget"].get("max_prompt_tokens")
+            carry = (f"\nYour best previous candidate (dev {best['dev_pass']} of {len(dev)} passed) was:\n```python\n{best['body'][:6000]}\n```\n"
+                     "Fix it; keep what works.\n")
+            if not lim or (len(system) + len(user) + len(carry) + len(fb)) // 4 + 1 <= lim:  # over the prompt limit: drop the body, never overflow
+                user += carry
+        user += fb
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def extract_code(content):
@@ -498,7 +515,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         except Exception as e:  # crash/timeout/bad output: nothing passed
             prop["dev"], text = {"n": len(dev), "pass_count": 0, "error": f"{type(e).__name__}: {str(e)[:200]}"}, f"it crashed or timed out: {type(e).__name__}: {str(e)[:200]}"
         prop["feedback"] = text[:400]
-        _note_feedback(rec, prop["n"], prop["dev"]["pass_count"], prop["dev"]["n"], text)
+        _note_feedback(rec, prop["n"], prop["dev"]["pass_count"], prop["dev"]["n"], text, body)
         _save(s, rec)
         if prop["dev"]["pass_count"] != prop["dev"]["n"]:
             continue
@@ -508,7 +525,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         prop["acceptance"] = _summ(r)
         text = f"it passed all dev cases but failed {r['n'] - r['pass_count']} of {r['n']} hidden acceptance cases (details withheld)"
         prop["feedback"] = text
-        _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], text)  # clearing every dev case outranks any dev failure
+        _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], text, body)  # clearing every dev case outranks any dev failure
         if r["verdict"] == "PASS":
             ties = r["pass_count"] == rec["baselines"]["scripted"]["pass_count"]
             rec.update(candidate_sha256=h, receipt=dict(_summ(r), path=path.name), report={
@@ -519,9 +536,11 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         _save(s, rec)
 
 
-def _note_feedback(rec, n, passes, total, text):
+def _note_feedback(rec, n, passes, total, text, body=None):
     """Keep the dev feedback of the BEST proposal so far (most dev passes, the latest on a tie) as the feedback the next prompt shows."""
     best = rec.get("best_feedback")
+    if body is not None and (rec.get("best") is None or passes >= rec["best"]["dev_pass"]):
+        rec["best"] = {"sha256": _sha(body), "dev_pass": min(passes, total), "body": body}
     if best is None or passes >= best["passes"]:
         best = rec["best_feedback"] = {"n": n, "passes": passes, "text": f"(proposal {n}, {min(passes, total)} of {total} dev cases passed) {text}"[:2000]}
     rec["feedback"] = best["text"]
