@@ -6,6 +6,7 @@ the repo and store) can make. This module only VERIFIES (public key in configs/a
 model or the runtime writer produces can pass verify. Every use re-verifies the whole chain and the current statement."""
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import tempfile
@@ -62,6 +63,39 @@ def verify_sig(data: bytes, sig: str) -> bool:
         s.write_bytes(sig.encode())
         p = _run(["-Y", "verify", "-f", str(SIGNERS), "-I", PRINCIPAL, "-n", NAMESPACE, "-s", str(s)], data)
     return p.returncode == 0
+
+
+# ---------------------------------------------------------------- revocation list (outside the store)
+def revocations_path():
+    """Owner-written, beside the signers (configs/capability_revocations.json): the store chain alone cannot un-revoke."""
+    return Path(SIGNERS).parent / "capability_revocations.json"
+
+
+def revocations():
+    """Entries of configs/capability_revocations.json (missing file = none). A malformed file fails closed: Refused."""
+    p = revocations_path()
+    if not p.is_file():
+        return []
+    try:
+        ents = json.loads(p.read_text(encoding="utf-8"))["revoked"]
+        if not isinstance(ents, list) or not all(isinstance(e, dict) and isinstance(e.get("cap_id"), str) and isinstance(e.get("version"), int) for e in ents):
+            raise ValueError("shape")
+    except (OSError, ValueError, KeyError, TypeError):
+        raise Refused("configs/capability_revocations.json is unreadable or malformed") from None
+    return ents
+
+
+def revoked_impls():
+    return {e["impl_sha256"] for e in revocations() if e.get("impl_sha256")}
+
+
+def record_revocation(cap_id, version, impl_sha256, statement_sha, reason):
+    """Authority side only (scripts/hive_admission.py, next to the signed revoke): add one entry; sorted, stable, LF, idempotent."""
+    ents = [e for e in revocations() if (e["cap_id"], e["version"]) != (cap_id, version)]
+    ents.append({"cap_id": cap_id, "version": version, "impl_sha256": impl_sha256, "statement_sha": statement_sha, "reason": reason[:300], "at": _now()})
+    ents.sort(key=lambda e: (e["cap_id"], e["version"]))
+    revocations_path().parent.mkdir(parents=True, exist_ok=True)
+    revocations_path().write_bytes((json.dumps({"revoked": ents}, indent=1, sort_keys=True) + "\n").encode())
 
 
 # ---------------------------------------------------------------- chain
@@ -147,6 +181,10 @@ def _state(store, cap_id):
                 if sp["to_version"] not in adm or sp["to_version"] in revoked:
                     raise Refused(f"event {n}: rollback target is not an admitted, unrevoked version")
                 cur = sp["to_version"]
+    bad = revoked_impls()  # owner-written list: a listed version or body is revoked whatever the chain head says
+    revoked |= {e["version"] for e in revocations() if e["cap_id"] == cap_id} | {v for v, (st, _e) in adm.items() if st.get("impl_sha256") in bad}
+    if cur in revoked:
+        cur = None
     return adm, revoked, cur
 
 

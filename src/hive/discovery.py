@@ -32,7 +32,7 @@ PRIVATE = ROOT / ".hive" / "c3-private"  # only ever handed to the evaluator-sid
 KEY, LEDGER = "operator/discovery/", "operator/discovery_ledger"
 SCHEMA, RECEIPT_SCHEMA = "hive-c3-frozen-v2", "hive-c3-evaluation-receipt-v1"
 TERMINAL = {"CANDIDATE_PASSED", "NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED", "STOPPED", "MODEL_UNAVAILABLE"}
-BUDGET = {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 6000, "wall_s": 900, "max_tokens_per_call": 2000}
+BUDGET = {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 12288, "wall_s": 900, "max_tokens_per_call": 4096}
 IMPROVE_CAP_MULT = 2  # improvement spend per capability: at most this many discovery budgets in total (2 experiments per base version)
 APPROVAL_CAPS = {"model_calls": 6, "proposals": 3, "container_runs": 12, "input_tokens": 36000, "output_tokens": 6000, "wall_minutes": 15}
 SYSTEM = ("Reasoning: low\nYou write one pure Python 3 function. Reply with exactly one ```python code block that defines "
@@ -179,7 +179,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                             **V["baseline_notes"]},
               **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:5000], "tool_modules": sorted(tool_modules or [])} if derived else {}),
               **({"acq_run": acq_run} if acq_run else {}), **({"improve": improve} if improve else {}),
-              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 2000, Reasoning: low"},
+              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"],
               "attempt": None}

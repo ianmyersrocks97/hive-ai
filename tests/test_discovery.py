@@ -134,7 +134,7 @@ def test_open_dedup_retry_depth_and_goal_link(env):
 def test_approval_gate_and_caps():
     assert M.approval_problems(D.ROOT / D.APPROVAL, D.pol()) == []
     assert {k: D.BUDGET[k] for k in ("calls", "proposals", "container_runs", "in_tokens", "out_tokens")} == \
-           {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 6000}
+           {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 12288}
     assert M.approval_problems(D.ROOT / "build" / "m2" / "operator_inference_approval.json", D.pol())  # the M2 approval does not satisfy C3 caps
 
 

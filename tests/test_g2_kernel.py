@@ -306,7 +306,7 @@ def test_admit_signs_v3_with_environment_and_registry_serves_it(monkeypatch, tmp
     rcpt = {"receipt_sha256": "r" * 64, "pass_count": 24, "n": 24, "case_result_sha256": ["x"], "verdict": "PASS"}
     monkeypatch.setattr(D, "experiments", lambda s: [rec])
     monkeypatch.setattr(D, "contract_of", lambda r: c)
-    monkeypatch.setattr(H, "_recheck", lambda sr, r, cc, rerun: (BODY, rcpt, rcpt, rcpt))
+    monkeypatch.setattr(H, "_recheck", lambda sr, r, cc, rerun: (BODY, rcpt, rcpt, rcpt, None))
     store = tmp_path / "store"
     out = H.admit(str(store), rec["exp_id"], str(info["key"]))
     assert out["cap_id"] == CAP and out["version"] == 1

@@ -33,7 +33,7 @@ TERMINAL = frozenset({"DONE", "NO_CANDIDATE", "CANDIDATES_EXHAUSTED", "BUDGET_EX
                       "NETWORK_UNAVAILABLE", "ADMISSION_REFUSED", "FAILED_EXECUTE"})
 # non-terminal waits: INTERRUPTED (crash/transport, resumable) and AWAITING_ADMISSION (the key holder has not admitted yet)
 BUDGET = {"attempts": 3, "model_calls": 16, "builds": 3, "container_runs": 24, "github_requests": 30, "wall_s": 2400, "inspect": 8, "stage_rejects": 3,
-          "max_prompt_tokens": AP.MAX_PROMPT_TOKENS, "max_out_tokens": 2000}
+          "max_prompt_tokens": AP.MAX_PROMPT_TOKENS, "max_out_tokens": 4096}
 ATTEMPT_MIN_RUNS = 6  # baseline + dev runs + evaluator runs one attempt needs before it is worth starting
 SUGGEST_PARAMS = {"temperature": 0, "seed": 2026400001, "max_tokens": 200}  # the query-suggestion call is deterministic where the endpoint allows
 POLICY = Path(__file__).resolve().parents[2] / "configs" / "acquisition_policy.json"

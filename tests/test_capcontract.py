@@ -276,8 +276,8 @@ def test_admit_refuses_a_changed_contract_or_unmatched_gap(auth, store, monkeypa
 
 @needs_store
 def test_mixed_v1_v2_chain_rolls_back_and_executes(auth, store, runs):
-    add_v1(store, auth)
-    admit(store, auth)  # v2 on top of a v1 head
+    admit(store, auth)  # v1: the real schema-v2 admission (re-admitting the same experiment is refused now, so the legacy statement goes on top)
+    add_v1(store, auth, version=2)  # a signature-valid legacy-schema statement as v2
     assert [e["type"] for e in CR.history(Store(store), "inventory-diff")] == ["admit", "admit"]
     r2 = goal(store)
     assert r2["state"] == "VERIFIED" and r2["steps"][-1]["capability"]["version"] == 2
@@ -288,7 +288,7 @@ def test_mixed_v1_v2_chain_rolls_back_and_executes(auth, store, runs):
     assert r1["state"] == "VERIFIED" and r1["steps"][-1]["capability"]["version"] == 1
     s = Store(store)
     try:
-        assert CR.resolve_discovered(s, "inventory-diff")["statement"]["schema"] == CC.V1
+        assert CR.resolve_discovered(s, "inventory-diff")["statement"]["schema"] == CC.V2
     finally:
         s.close()
     H.revoke(store, "inventory-diff", 1, "test", auth)

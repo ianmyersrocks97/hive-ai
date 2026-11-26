@@ -120,7 +120,7 @@ def test_torn_or_malformed_ledger_line_fails_closed(tmp_path, line):
 def test_discovery_with_backend_qwen_uses_the_qwen_policy_on_the_stub(env, fake_runs, tmp_path):
     c = cfg_with()
     c["classes"] = {"c3-proposal": {"mode": "shadow", "canary_limit": 1}}
-    c["qualified"] = {GPT: c["qualified"][GPT], QWEN: c["qualified"][QWEN]}
+    c["qualified"] = {GPT: c["qualified"][GPT], QWEN: dict(c["qualified"][QWEN], measured=True)}  # as if a live smoke receipt existed (shipped config: measured false)
     srv, url = serve(tmp_path, QWEN, {"R": WRONGS})
     exp = opened(env)
     done = D.run_experiment(env[0], exp["exp_id"], stub_endpoint=url, private_dir=env[2], requested_model=QWEN, dispatch_cfg=c)
