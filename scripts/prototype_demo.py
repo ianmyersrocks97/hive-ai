@@ -185,7 +185,12 @@ class Demo:
         b = self.src(rel).read_bytes()
         return {"path": rel, "bytes": len(b), "sha256": sha_b(b)}
 
-    def read(self, rel): return (self.src(rel).name, "file", self.src(rel).read_bytes())
+    def read(self, rel):
+        if not self.src(rel).is_file() and (Path(self.a.inputs) / rel).is_file():  # exports added after init: copy from the read-only source
+            self.src(rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(Path(self.a.inputs) / rel, self.src(rel))
+            self.log(f"copy {Path(self.a.inputs) / rel} -> {self.src(rel)} (added after init)")
+        return (self.src(rel).name, "file", self.src(rel).read_bytes())
 
     # ------------------------------------------------------------ receipts
     def receipt(self, test_id, fixture, expected, observed, status, elapsed_ms, *, calls=None, tin=None, tout=None, cost=None, evidence=None, details=None, snap=None):
