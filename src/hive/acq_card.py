@@ -181,6 +181,33 @@ def _modules(paths, declared, dist_names):
     return sorted(set(chosen))
 
 
+def _optional_imports(fetch, files, own):
+    """Top-level names imported inside `try: ... except ImportError / ModuleNotFoundError` in the vendored tool's files (static, nothing runs).
+    Standard-library names, relative imports and the tool's own module names are left out."""
+    import sys
+    std, found = set(sys.stdlib_module_names), set()
+    for p in files[:40]:
+        try:
+            for t in ast.walk(ast.parse(fetch(p).decode("utf-8", "replace"))):
+                if not isinstance(t, ast.Try):
+                    continue
+                caught = set()
+                for h in t.handlers:
+                    for n in ([h.type] if h.type is not None and not isinstance(h.type, ast.Tuple) else list(getattr(h.type, "elts", []))):
+                        if isinstance(n, ast.Name):
+                            caught.add(n.id)
+                if not caught & {"ImportError", "ModuleNotFoundError"}:
+                    continue
+                for n in ast.walk(ast.Module(body=t.body, type_ignores=[])):
+                    if isinstance(n, ast.Import):
+                        found |= {a.name.split(".")[0] for a in n.names}
+                    elif isinstance(n, ast.ImportFrom) and not n.level and n.module:
+                        found.add(n.module.split(".")[0])
+        except Exception:  # hostile source: this file contributes nothing
+            continue
+    return sorted(n for n in found if n.isidentifier() and n not in std and n not in own)
+
+
 def _signatures(fetch, paths, pkg, limit, files=None):
     out = []
     for p in (files if files is not None else [x for x in paths if x.startswith(pkg + "/") and x.endswith(".py") and x.count("/") == pkg.count("/") + 1])[:30]:
@@ -255,9 +282,12 @@ def build_card(repo_path, sha, full_name, policy, cache_dir, api_license=None, o
     compiled = bool(ext) or any(b in backend for b in ("maturin", "setuptools_rust", "scikit_build", "mesonpy", "cython"))
     mods = [] if pkgs else _modules(paths, _declared_modules(got), _dist_names(got, full_name))  # a single-file tool when there is no package dir
     ifaces = _signatures(fetch, paths, pkgs[0], L["max_interfaces"]) if pkgs else (_signatures(fetch, paths, "", L["max_interfaces"], files=mods[:1]) if mods else [])
+    tool_files = [x for x in paths if pkgs and x.startswith(pkgs[0] + "/") and x.endswith(".py")] if pkgs else mods[:1]
+    own = {p.split("/")[-1] for p in pkgs} | {m[:-3].split("/")[-1] for m in mods}
+    optional = _optional_imports(fetch, tool_files, own)[:8]
     card = {"schema": SCHEMA, "repo": full_name, "revision": sha,
             "purpose": _purpose(got[readme_path].decode("utf-8", "replace"), L["max_readme_chars"]) if readme_path in got else "",
-            "interfaces": ifaces, "packages": pkgs, "modules": mods,
+            "interfaces": ifaces, "packages": pkgs, "modules": mods, "optional_imports": optional,
             "io": {"hints": sorted({w for i in ifaces for w in re.findall(r"\b(image|path|file|bytes|str|hash|text|json)\b", i["sig"].lower())})},
             "license": {"spdx": spdx, "detected": detected, "api": api, "path": lic_path},
             "deps": deps, "dep_backend": clean(backend, 60),

@@ -456,7 +456,8 @@ def _drive(s, rec, hooks, pol, root, store_root, clock, stop_path, private_dir, 
 
 
 def _results(exp):
-    files = [dict({k: p.get(k) for k in ("n", "sha256", "static", "dev", "acceptance")}, files={"cand": f"cand-{p['sha256']}.py", "reply": f"reply-{p['n']}.txt"})
+    files = [dict({k: p.get(k) for k in ("n", "sha256", "static", "dev", "acceptance")}, feedback=(p.get("feedback") or "")[:400],
+                  files={"cand": f"cand-{p['sha256']}.py", "reply": f"reply-{p['n']}.txt"})
              for p in exp.get("proposals", [])]
     return {"baselines": exp.get("baselines"), "proposals": files,
             "ledger": exp.get("ledger"), "receipt": exp.get("receipt"), "state": exp["state"], "reason": exp.get("reason")}
@@ -525,7 +526,8 @@ def manifest(s, rec):
         env = a.get("environment") or {}
         atts.append({"n": a["n"], "repo": a["repo"], "revision": a["revision"], "card_sha256": a["card_sha256"], "state": a["state"], "rejection": a.get("rejection"),
                      "license": next((i["license"] for i in rec["inspected"] if i["repo"] == a["repo"]), None), "exp_id": a.get("exp_id"),
-                     "adapter_sha256": a.get("adapter_sha256"), "environment": {k: env.get(k) for k in ("id", "image_tar_sha256", "lock_sha256", "packages", "vendored_tree_sha256")} if env else None,
+                     "adapter_sha256": a.get("adapter_sha256"), "environment": dict({k: env.get(k) for k in ("id", "image_tar_sha256", "lock_sha256", "packages", "vendored_tree_sha256", "optional_skipped")},
+                                     optional=[w["name"] + "==" + w["version"] for w in env.get("wheelhouse", []) if isinstance(w, dict) and w.get("optional")]) if env else None,
                      "results": a.get("results"), "admission": a.get("admission")})
     exps = [e for e in D.experiments(s, rec["gap_key"]) if e["frozen"].get("acq_run") == rec["run_id"]]
     return {"schema": "hive-g2-run-v1", "run_id": rec["run_id"], "state": rec["state"], "reason": rec["reason"], "gap_key": rec["gap_key"], "contract": fz["contract"],

@@ -379,7 +379,47 @@ class Stager:
 
     @staticmethod
     def lock_text(wheels):
-        return "".join(f"{w['name']}=={w['version']} --hash=sha256:{w['sha256']}\n" for w in sorted(wheels, key=lambda w: w["name"]))
+        return "".join((f"# optional (imported by the tool inside try/except ImportError)\n" if w.get("optional") else "")
+                       + f"{w['name']}=={w['version']} --hash=sha256:{w['sha256']}\n" for w in sorted(wheels, key=lambda w: w["name"]))
+
+    def stage_optional(self, card, wheels, wheel_dir, tmp, downloader=None):
+        """Stage at most policy max_optional of the tool's optional imports (mapped to distributions through the policy table) that pass every
+        wheel gate (precheck, download, licence, scripts, sizes, total cap, no version clash). A failing one is skipped, never fatal.
+        Returns (extra wheels marked optional, [{import, dist, reason}])."""
+        table, extra, skipped = self.pol.get("optional_dists", {}), [], []
+        have = {n.lower() for w in wheels for n in w["top_level"]} | {w["name"] for w in wheels}
+        todo = [i for i in card.get("optional_imports", []) if i.lower() not in have]
+        for k, imp in enumerate(todo):
+            dist = table.get(imp, imp)
+            if len({w["optional_for"] for w in extra}) >= self.S.get("max_optional", 2):
+                skipped.append({"import": imp, "dist": dist, "reason": "MAX_OPTIONAL: limit reached"})
+                continue
+            if not NAME.match(dist):
+                skipped.append({"import": imp, "dist": dist, "reason": "BAD_DEPENDENCY"})
+                continue
+            d = Path(tmp) / f"optional-{k}"
+            d.mkdir()
+            try:
+                if downloader is None:
+                    self.precheck([dist])
+                (downloader or self.download)([dist], d)
+                got = self.scan_all(d)
+                if not any(w["name"] == dist.lower().replace("_", "-") for w in got):
+                    raise StageRejected("COMPILED_OR_SDIST_ONLY", "no wheel for the optional distribution")
+                allw = wheels + extra
+                names = {w["name"]: w["version"] for w in allw}
+                new = [w for w in got if (w["name"], w["version"]) not in {(x["name"], x["version"]) for x in allw}]
+                if any(w["name"] in names and names[w["name"]] != w["version"] for w in new):
+                    raise StageRejected("VERSION_CLASH", "an optional wheel conflicts with a pinned one")
+                if sum(w["bytes"] for w in allw + new) > self.S["max_wheelhouse_bytes"]:
+                    raise StageRejected("WHEELHOUSE_TOO_LARGE", "with the optional wheels")
+            except StageRejected as e:
+                skipped.append({"import": imp, "dist": dist, "reason": e.code})
+                continue
+            for w in new:
+                shutil.copy2(d / w["file"], Path(wheel_dir) / w["file"])
+                extra.append(dict(w, optional=True, optional_for=imp))
+        return extra, skipped
 
     # ------------------------------------------------------------ 4 build
     @staticmethod
@@ -496,6 +536,8 @@ class Stager:
             have = {w["name"] for w in wheels}
             if any(re.split(r"[<>=!~]", r)[0].lower().replace("_", "-") not in have for r in reqs):
                 raise StageRejected("COMPILED_OR_SDIST_ONLY", "a declared dependency has no wheel")
+            opt, opt_skipped = self.stage_optional(card, wheels, ctx / "wheelhouse", ctx, downloader)
+            wheels = wheels + opt
             lock = self.lock_text(wheels)
             (ctx / "lock.txt").write_bytes(lock.encode("utf-8"))
             for p, b in files.items():
@@ -505,7 +547,7 @@ class Stager:
         self.smoke(iid, packages)
         tar = store_dir / (iid.split(":")[1][:16] + ".tar")
         tar_sha = self.save(tag, tar)
-        wh = [{k: w[k] for k in ("name", "version", "license", "sha256", "bytes")} for w in wheels]
+        wh = [dict({k: w[k] for k in ("name", "version", "license", "sha256", "bytes")}, **({"optional": True} if w.get("optional") else {})) for w in wheels]
         return {"id": iid, "tag": tag, "base": dict(PINNED_IMAGE), "lock_sha256": _sha(lock), "wheelhouse_manifest_sha256": _sha(json.dumps(wh, sort_keys=True)),
                 "wheelhouse": wh, "image_tar_sha256": tar_sha, "tar_path": str(tar), "packages": packages, "vendored_tree_sha256": tree_sha,
-                "vendored_files": len(files), "tool_modules": safe_packages({(f[:-3] if "/" not in f and f.endswith(".py") else f.split("/")[0]) for f in files})}
+                "optional_skipped": opt_skipped, "vendored_files": len(files), "tool_modules": safe_packages({(f[:-3] if "/" not in f and f.endswith(".py") else f.split("/")[0]) for f in files})}

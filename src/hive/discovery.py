@@ -236,7 +236,8 @@ def prompt(rec, dev):
     user = f"{rec['frozen']['behaviour_spec']}\n\nWorked cases (input env -> expected return value):\n{ex}\n"
     if CC.is_v2(c) and c["permissions"]["filesystem"] == "read-only-inputs":
         user += ("\nInput files are available BOTH as base64 `data` and as a read-only file at the entry's `path` (same bytes). Use `path` with libraries that "
-                 "take file paths. Nothing else on the filesystem is readable or writable except a small non-executable /tmp.\n")
+                 "take file paths: pass the `path` strings straight to the tool. Do NOT import os, tempfile or similar and do not call open(): such code is refused "
+                 "before it runs. Nothing else on the filesystem is readable or writable except a small non-executable /tmp.\n")
     if rec["frozen"].get("card_excerpt"):
         user += f"\n{rec['frozen']['card_excerpt']}\n"
     if rec["feedback"]:
@@ -484,15 +485,20 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         rec["proposals"].append(prop)
         _write_lf(outdir / f"cand-{h}.py", body)
         if prop["static"]:
-            rec["feedback"] = "static check refused it: " + "; ".join(prop["static"])
+            why = "Your latest proposal was refused by the static check before it ran: " + "; ".join(prop["static"])
+            prop["feedback"] = why[:400]
+            best = rec.get("best_feedback")
+            rec["feedback"] = (f"{best['text']}\n{why}" if best else "static check refused it: " + "; ".join(prop["static"]))[:2200]  # appended, never replacing
             _save(s, rec)
             continue
         _gate(s, rec, clock, stop_path, container_runs=1)
         _spend(s, rec, container_runs=1)
         try:
-            prop["dev"], rec["feedback"] = _dev_run(body, dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
+            prop["dev"], text = _dev_run(body, dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
         except Exception as e:  # crash/timeout/bad output: nothing passed
-            prop["dev"], rec["feedback"] = {"n": len(dev), "pass_count": 0, "error": f"{type(e).__name__}: {str(e)[:200]}"}, f"it crashed or timed out: {type(e).__name__}: {str(e)[:200]}"
+            prop["dev"], text = {"n": len(dev), "pass_count": 0, "error": f"{type(e).__name__}: {str(e)[:200]}"}, f"it crashed or timed out: {type(e).__name__}: {str(e)[:200]}"
+        prop["feedback"] = text[:400]
+        _note_feedback(rec, prop["n"], prop["dev"]["pass_count"], prop["dev"]["n"], text)
         _save(s, rec)
         if prop["dev"]["pass_count"] != prop["dev"]["n"]:
             continue
@@ -500,7 +506,9 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         _spend(s, rec, container_runs=1)
         r, path = _evaluate(rec, outdir, outdir / f"cand-{h}.py", "candidate", private_dir, outdir / rec["baselines"]["scripted"]["receipt_path"], _wall(s, rec, 120))
         prop["acceptance"] = _summ(r)
-        rec["feedback"] = f"it passed all dev cases but failed {r['n'] - r['pass_count']} of {r['n']} hidden acceptance cases (details withheld)"
+        text = f"it passed all dev cases but failed {r['n'] - r['pass_count']} of {r['n']} hidden acceptance cases (details withheld)"
+        prop["feedback"] = text
+        _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], text)  # clearing every dev case outranks any dev failure
         if r["verdict"] == "PASS":
             ties = r["pass_count"] == rec["baselines"]["scripted"]["pass_count"]
             rec.update(candidate_sha256=h, receipt=dict(_summ(r), path=path.name), report={
@@ -509,6 +517,14 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
                         + " Awaiting admission (C4); not registered, not executed in goals."})
             raise _End("CANDIDATE_PASSED", "independent evaluator PASS; awaiting admission")
         _save(s, rec)
+
+
+def _note_feedback(rec, n, passes, total, text):
+    """Keep the dev feedback of the BEST proposal so far (most dev passes, the latest on a tie) as the feedback the next prompt shows."""
+    best = rec.get("best_feedback")
+    if best is None or passes >= best["passes"]:
+        best = rec["best_feedback"] = {"n": n, "passes": passes, "text": f"(proposal {n}, {min(passes, total)} of {total} dev cases passed) {text}"[:2000]}
+    rec["feedback"] = best["text"]
 
 
 def _dispatched(s, rec, outdir, d, model=None, error=None):
