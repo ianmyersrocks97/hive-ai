@@ -90,6 +90,18 @@ def _repo(item):
             "topics": [t[:50] for t in (item.get("topics") if isinstance(item.get("topics"), list) else []) if isinstance(t, str)][:20]}
 
 
+def clone_url(repo):
+    """The ONLY URL a clone may use: https://github.com/<owner>/<repo> derived from the validated full_name. A stored URL that disagrees (other host,
+    local path, other repo, http) is refused, so the deny/allow check on the name is a check on what is actually fetched."""
+    name = repo.get("full_name") if isinstance(repo, dict) else None
+    if not isinstance(name, str) or not FULL_NAME.match(name):
+        raise ValueError("SOURCE_NOT_ALLOWED: invalid owner/repo name")
+    url = f"https://github.com/{name}"
+    if repo.get("url") not in (url, url + ".git"):
+        raise ValueError("SOURCE_NOT_ALLOWED: the stored clone URL does not match owner/repo on github.com")
+    return url
+
+
 def source_refusal(full_name, policy, host="github.com"):
     """None when `owner/repo` on `host` may be acquired, else a short stable reason. policy["sources"] = {hosts, allow, deny}: the host must be listed
     (default github.com only); a non-empty allow list admits only matching entries; deny always wins. Entries are `owner/repo` or `owner/*`, case-insensitive.

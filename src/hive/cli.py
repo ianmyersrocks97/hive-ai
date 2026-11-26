@@ -87,7 +87,7 @@ def parser():
         if name == "revoke":
             q.add_argument("--reason", required=True); q.add_argument("--version", type=int, help="default: the active version")
         if name == "improve":
-            q.add_argument("--objective", required=True, help="failure_class:wrong_output | failure_class:run_error | latency_ms:<number>")
+            q.add_argument("--objective", required=True, help="failure_class:wrong_output | failure_class:run_error")
     loop = sub.add_parser("loop"); loop.add_argument("--config"); loop.add_argument("--limit", type=int)
     sub.add_parser("status"); sub.add_parser("stop"); sub.add_parser("resume")
     review = sub.add_parser("review", aliases=["inspect"]); review.add_argument("--run", required=True)

@@ -69,7 +69,7 @@ def admit(store_root, exp_id, key=None, *, rerun=None):
         c = D.contract_of(rec)  # no contract = nothing to name the chain: refused without a chain event
         cap = c["capability_id"]
         try:
-            body, r, base_r, rr = _recheck(store_root, rec, c, rerun)
+            body, r, base_r, rr, ieval = _recheck(store_root, rec, c, rerun)
         except (Refused, OSError, ValueError, KeyError, RuntimeError) as e:
             _reject(s, cap, exp_id, f"admission refused: {type(e).__name__ if not isinstance(e, Refused) else 'check'}: {str(e)[:240]}")
         hist = CR.versions(s, cap)
@@ -83,9 +83,8 @@ def admit(store_root, exp_id, key=None, *, rerun=None):
               "lineage": {"prev_version_statement_sha": _prev_sha(s, cap), "gap_key": gap, "proposer_model": fz["proposer"]["model"]},
               "authority": {"principal": CR.PRINCIPAL, **CR.authority_info()}, "admitted_at": _now()}
         if fz.get("improve"):  # signed lineage of an improvement: what it replaced and the objective it met
-            ev = rec["improve_eval"]
             st["improvement"] = {"base_version": fz["improve"]["base_version"], "base_statement_sha": fz["improve"]["base_statement_sha"], "base_impl_sha256": fz["improve"]["base_impl_sha256"],
-                                 "objective": fz["improve"]["objective"], "objective_result": ev["objective"], "regression": ev["regression"]}
+                                 "objective": ieval["objective"], "objective_result": ieval["objective_result"], "regression": ieval["regression"]}  # recomputed here, never read from the record
         if v3 and c["execution"]["environment_ref"]["kind"] == "derived":
             st["environment"] = fz["environment"]
             for k in ("tool", "acquisition"):  # provenance recorded by the acquisition driver (S4), when present
@@ -129,20 +128,7 @@ def _recheck(store_root, rec, c, rerun):
             raise Refused("the staged image is not present with its frozen ID")
     if r["verdict"] != "PASS" or r["pass_count"] != r["n"]:
         raise Refused("receipt is not a full pass")
-    imp = fz.get("improve")
-    if imp:  # an improvement is admitted only if the declared objective improved, no regression fixture failed, and it still replaces the CURRENT version
-        ev = rec.get("improve_eval") or {}
-        if not (ev.get("objective") or {}).get("met") or not (ev.get("regression") or {}).get("new_passes_all") or (ev.get("new") or {}).get("candidate_sha256") != cand:
-            raise Refused("improvement: the declared objective did not improve, or a regression fixture failed")
-        if imp["cap_id"] != c["capability_id"]:
-            raise Refused("improvement names another capability")
-        s = Store(store_root)
-        try:
-            cur = CR.resolve_discovered(s, imp["cap_id"])
-        finally:
-            s.close()
-        if cur["version"] != imp["base_version"] or cur["statement_sha"] != imp["base_statement_sha"]:
-            raise Refused("improvement is stale: the active version is no longer the one it was made from")
+    ieval = _chain_and_improvement(store_root, rec, c, body, fz, d, rerun)
     sb = rec["baselines"]["scripted"]
     base_r = json.loads((d / f"receipt-scripted_baseline-{sb['candidate_sha256'][:12]}.json").read_text(encoding="utf-8"))
     bad = D.receipt_problems(rec, base_r, sb["candidate_sha256"], "scripted_baseline")
@@ -152,7 +138,62 @@ def _recheck(store_root, rec, c, rerun):
         rr, _ = (rerun or (lambda rec, out, bp: D._evaluate(rec, out, bp, "admission_rerun", None)))(rec, t, body_path)
     if rr["verdict"] != "PASS" or rr["case_result_sha256"] != r["case_result_sha256"]:
         raise Refused("admission re-run did not reproduce the PASS with identical per-case hashes")
-    return body, r, base_r, rr
+    return body, r, base_r, rr, ieval
+
+
+def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun):
+    """Whether this is a first admission or an improvement is read from the signed registry chain, never from a record flag. A candidate equal to any
+    admitted or revoked version, or an experiment already admitted, is refused; a capability that already has a version needs a valid improvement whose
+    objective verdict is recomputed here from the hash-bound evaluator receipts. Returns the recomputed improvement evaluation (or None)."""
+    cap, cand = c["capability_id"], _sha(body)
+    s = Store(store_root)
+    try:
+        adm, revoked, cur = CR._state(s, cap)  # verifies every signed event
+        if any(e["type"] == "admit" and e.get("exp_id") == rec["exp_id"] for e in CR.history(s, cap)):
+            raise Refused("this experiment was already admitted")
+        for v, (st, _e) in adm.items():
+            if st["impl_sha256"] == cand:
+                raise Refused(f"this implementation is {'a revoked' if v in revoked else 'an already admitted'} version ({v}) of the capability")
+        imp = fz.get("improve")
+        if not adm:
+            if imp:
+                raise Refused("improvement of a capability with no admitted version")
+            return None
+        if not imp:
+            raise Refused("the capability already has an admitted version: only an explicit improvement can add another")
+        if imp["cap_id"] != cap:
+            raise Refused("improvement names another capability")
+        c_now = CR.resolve_discovered(s, cap)  # Unavailable (a Refused) when nothing is active
+    finally:
+        s.close()
+    if c_now["version"] != imp["base_version"] or c_now["statement_sha"] != imp["base_statement_sha"]:
+        raise Refused("improvement is stale: the active version is no longer the one it was made from")
+    base = c_now["statement"]["body"]
+    if not (_sha(imp["base_body"]) == imp["base_impl_sha256"] == c_now["statement"]["impl_sha256"] == _sha(base)):
+        raise Refused("improvement base body does not match the admitted version")
+    obj = D.check_objective(imp["objective"])
+    prev = json.loads((d / f"receipt-previous_version-{imp['base_impl_sha256'][:12]}.json").read_text(encoding="utf-8"))
+    bad = D.receipt_problems(rec, prev, imp["base_impl_sha256"], "previous_version")
+    if bad:
+        raise Refused("previous-version receipt invalid: " + ", ".join(bad))
+    if rerun is None:  # the real path measures the admitted version again with the separate evaluator process; the test seam trusts the hash-bound receipt
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+            bp = Path(t) / "previous.py"
+            D._write_lf(bp, base)
+            pr, _ = D._evaluate(rec, t, bp, "admission_previous", None)
+        if (pr["pass_count"], pr["n"], pr["run_error"]) != (prev["pass_count"], prev["n"], prev["run_error"]):
+            raise Refused("previous-version receipt does not reproduce")
+    r = json.loads((d / rec["receipt"]["path"]).read_text(encoding="utf-8"))
+    res = D.objective_result(obj, prev, r)
+    if not res["met"]:
+        raise Refused("improvement: the declared objective did not improve")
+    dev = D._load("gen_public", c).cases()
+    if D._sha(D._json(dev)) != fz["dev_set_sha256"]:
+        raise Refused("dev set no longer matches the frozen protocol")
+    ok, _ = D._dev_ok(body, dev, D._load("harness", c), 60, **CC.exec_args(c, fz.get("environment")))
+    if not all(ok):
+        raise Refused("improvement: a regression fixture failed")
+    return {"objective": obj, "objective_result": res, "regression": {"fixtures": [k["name"] for k in dev], "new_passes_all": True}}
 
 
 def revoke(store_root, cap, version, reason, key=None):

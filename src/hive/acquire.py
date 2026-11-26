@@ -272,10 +272,11 @@ def _inspect(s, rec, hooks, pol, root, clock, stop_path):
         row = {"repo": repo["full_name"], "revision": None, "license": None, "card_sha256": None, "rejection": None, "meta": {k: repo[k] for k in ("license_spdx", "stars", "pushed_at", "size_kb")},
                "pre_score": bd}
         try:
-            row["revision"] = hooks["resolve"](repo["url"], "HEAD")
+            url = AG.clone_url(repo)
+            row["revision"] = hooks["resolve"](url, "HEAD")
             dest = root / "repos" / row["revision"]
             if not (dest / "HEAD").exists():
-                hooks["clone"](repo["url"], row["revision"], dest)
+                hooks["clone"](url, row["revision"], dest)
             if _dir_bytes(dest) > pol["limits"]["max_clone_bytes"]:
                 _rmtree(dest)
                 raise RI.RepoIntelError(f"REPO_TOO_LARGE: clone over {pol['limits']['max_clone_bytes']} bytes")
@@ -588,7 +589,7 @@ def manifest(s, rec):
 # ---------------------------------------------------------------- improve (T14)
 def improve(store_root, cap_id, objective, *, admit=None, stop_path=None, stub_endpoint=None, private_dir=None, holdout_seed=None, requested_model=None, dispatch_cfg=None, budget=None):
     """An explicit, authorised request for a NEW VERSION of an already-admitted capability (the only bypass of 'one finished run per gap').
-    objective = {"kind": "failure_class", "value": "wrong_output"|"run_error"} or {"kind": "latency_ms", "value": <number>}.
+    objective = {"kind": "failure_class", "value": "wrong_output"|"run_error"}.
     Opens one bounded experiment (same budgets/caps as acquisition), runs it, and only when every mandatory check passed AND the objective improved asks
     `admit(store_root, exp_id)` (the signed authority, e.g. hive_admission.admit) for version N+1. Otherwise the result is REJECTED, the evidence is kept,
     an unsigned `rejected` event is chained and the current version stays active. Returns {state, cap_id, exp_id, version, active_version, comparison, reason}."""

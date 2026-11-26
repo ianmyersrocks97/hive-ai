@@ -26,7 +26,6 @@ from hive.storage import Store  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not TA.SRC.exists() or not CR.keygen(), reason="C3 store or ssh-keygen unavailable")
 CAP = "inventory-diff"
-LAT = {"kind": "latency_ms", "value": 100}
 WRONG = "wrong_output"
 FC = {"kind": "failure_class", "value": WRONG}
 DEV_N = 6  # public dev cases; the hidden holdout has 24
@@ -93,7 +92,7 @@ def admitter(auth):
     return lambda root, exp: H.admit(root, exp, auth, rerun=TA.rerun_fake(root))
 
 
-def improve(store, auth, tmp_path, replies, objective=LAT, admit=True, **kw):
+def improve(store, auth, tmp_path, replies, objective=FC, admit=True, **kw):
     srv, url = STUB.serve_thread({"R": replies}, log=str(tmp_path / "req.jsonl"))
     try:
         return A.improve(store, CAP, objective, admit=admitter(auth) if (admit and auth) else None, stub_endpoint=url, private_dir=tmp_path / "priv", **kw)
@@ -166,7 +165,7 @@ def test_valid_but_not_better_is_rejected(store, tmp_path, beh):
 
 
 # ---------------------------------------------------------------- valid improvement admits v2 with a comparison receipt
-@pytest.mark.parametrize("objective,flag", [(LAT, "slow_old"), (FC, "flaw_old")])
+@pytest.mark.parametrize("objective,flag", [(FC, "flaw_old")])
 def test_valid_improvement_admits_v2_with_comparison(store, auth, tmp_path, beh, objective, flag):
     setattr(beh, flag, True)
     out = improve(store, auth, tmp_path, [reply(v1_body(store) + "\n# v2\n")], objective=objective)
@@ -178,8 +177,6 @@ def test_valid_improvement_admits_v2_with_comparison(store, auth, tmp_path, beh,
     assert r["regression"]["new_passes_all"] and len(r["regression"]["fixtures"]) == DEV_N
     if flag == "flaw_old":
         assert r["old"]["holdout"]["pass_count"] < 24 and r["old"]["holdout"]["run_error"] is None
-    else:
-        assert r["new"]["dev_ms"] < r["old"]["dev_ms"]
     s = Store(store)
     try:
         cur = CR.resolve_discovered(s, CAP)
@@ -194,7 +191,7 @@ def test_valid_improvement_admits_v2_with_comparison(store, auth, tmp_path, beh,
 
 
 def test_unsigned_path_does_not_exist_admit_needs_the_authority(store, tmp_path, beh):
-    beh.slow_old = True
+    beh.flaw_old = True
     out = improve(store, None, tmp_path, [reply(v1_body(store) + "\n# v2\n")])  # no admit callable: nothing is signed
     assert out["state"] == "AWAITING_ADMISSION" and out["version"] is None and active(store) == 1 and chain_types(store) == ["admit"]
 
@@ -206,7 +203,7 @@ def goal_state(store, n):
 
 
 def test_rollback_and_revoke_between_two_real_versions(store, auth, tmp_path, beh):
-    beh.slow_old = True
+    beh.flaw_old = True
     before = O.status(store)["capabilities"]
     assert improve(store, auth, tmp_path, [reply(v1_body(store) + "\n# v2\n")])["version"] == 2
     assert other_cap_ok(store, 3)
@@ -227,7 +224,7 @@ def test_rollback_and_revoke_between_two_real_versions(store, auth, tmp_path, be
 
 
 def test_revoking_the_current_v2_makes_it_unexecutable_then_rollback_restores_v1(store, auth, tmp_path, beh):
-    beh.slow_old = True
+    beh.flaw_old = True
     improve(store, auth, tmp_path, [reply(v1_body(store) + "\n# v2\n")])
     H.revoke(store, CAP, 2, "test: bad v2", auth)
     n_before = len(D.experiments(Store(store)))
@@ -255,16 +252,16 @@ def test_improve_needs_an_active_admitted_capability_and_names_no_other(store, a
     s = Store(store)
     try:
         with pytest.raises(Refused):
-            D.open_improvement(s, "text.interval-merge", LAT)  # never admitted
+            D.open_improvement(s, "text.interval-merge", FC)  # never admitted
         with pytest.raises(Refused):
-            D.open_improvement(s, "convert", LAT)  # an M2 op is not a discovered capability
+            D.open_improvement(s, "convert", FC)  # an M2 op is not a discovered capability
     finally:
         s.close()
     H.revoke(store, CAP, 1, "test", auth)
     s = Store(store)
     try:
         with pytest.raises(CR.Unavailable):
-            D.open_improvement(s, CAP, LAT)  # revoked: nothing to improve
+            D.open_improvement(s, CAP, FC)  # revoked: nothing to improve
     finally:
         s.close()
 
@@ -275,22 +272,22 @@ def test_bypass_is_only_for_improve_and_is_bounded(store, tmp_path):
         gap = CR.resolve_discovered(s, CAP)["statement"]["lineage"]["gap_key"]
         with pytest.raises(Refused, match="open or passed"):
             D.open_experiment(s, gap, private_dir=tmp_path / "priv")  # the ordinary path still refuses a gap with a finished run
-        a = D.open_improvement(s, CAP, LAT, private_dir=tmp_path / "priv", budget={"calls": 99, "container_runs": 2})
+        a = D.open_improvement(s, CAP, FC, private_dir=tmp_path / "priv", budget={"calls": 99, "container_runs": 2})
         assert a["frozen"]["improve"]["explicit_request"] and a["frozen"]["budget"]["calls"] == D.BUDGET["calls"] and a["frozen"]["budget"]["container_runs"] == 2
         with pytest.raises(Refused, match="open experiment"):
-            D.open_improvement(s, CAP, LAT, private_dir=tmp_path / "priv")
+            D.open_improvement(s, CAP, FC, private_dir=tmp_path / "priv")
         for k in range(2):
             x = s.get(D.KEY + a["exp_id"]); x["state"] = "NO_QUALIFYING_CANDIDATE"; s.set(D.KEY + x["exp_id"], x)
             if k == 0:
-                a = D.open_improvement(s, CAP, LAT, private_dir=tmp_path / "priv")
+                a = D.open_improvement(s, CAP, FC, private_dir=tmp_path / "priv")
         with pytest.raises(Refused, match="at most 2"):
-            D.open_improvement(s, CAP, LAT, private_dir=tmp_path / "priv")
+            D.open_improvement(s, CAP, FC, private_dir=tmp_path / "priv")
     finally:
         s.close()
 
 
 def test_proposer_never_sees_the_holdout_and_cannot_touch_evaluator_or_policy(store, auth, tmp_path, beh):
-    beh.slow_old = True
+    beh.flaw_old = True
     signers = (ROOT / "configs" / "admission_signers").read_bytes()
     m2_before = O.status(store)["capabilities"]
     evil = reply("import os\ndef run(env):\n    return os.environ['X']\n")
@@ -315,7 +312,7 @@ def test_proposer_never_sees_the_holdout_and_cannot_touch_evaluator_or_policy(st
 
 def test_stale_improvement_is_refused(store, auth, tmp_path, beh):
     """Two improvements made from v1: once one is admitted the other no longer replaces the current version."""
-    beh.slow_old = True
+    beh.flaw_old = True
     a = improve(store, None, tmp_path, [reply(v1_body(store) + "\n# v2 a\n")])
     b = improve(store, None, tmp_path, [reply(v1_body(store) + "\n# v2 b\n")])
     assert a["state"] == b["state"] == "AWAITING_ADMISSION"

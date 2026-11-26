@@ -63,7 +63,7 @@ holdout. The candidate must pass the same pinned evaluator on a FRESH hidden hol
 Only then does the admission authority sign version N+1; otherwise the result is `REJECTED`, the evidence stays, and the current version stays active.
 
 ```
-hive --store S operator cap improve CAP_ID --objective failure_class:wrong_output|failure_class:run_error|latency_ms:<number> [--key PATH]
+hive --store S operator cap improve CAP_ID --objective failure_class:wrong_output|failure_class:run_error [--key PATH]
 ```
 
 The objective is an enum value or a number, never free text. The result carries a comparison receipt (old vs new holdout counts, timings, regression
