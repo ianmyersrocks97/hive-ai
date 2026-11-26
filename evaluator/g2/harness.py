@@ -37,7 +37,9 @@ def static_problems(body, allowed=("json",)):
         elif isinstance(n, ast.ImportFrom):
             if n.level or (n.module or "").split(".")[0] not in ok or any(a.name == "*" or a.name in ATTR_FORBID or a.name.startswith("__") for a in n.names):
                 bad.append("import outside the allowed modules")
-        elif isinstance(n, ast.Name) and (n.id in FORBID or n.id in DANGEROUS or n.id.startswith("__")):
+        # A bare name equal to a DANGEROUS module (e.g. a local `grp`) can only be a local: every import path to such a module is refused above
+        # and as an attribute below, so naming it is not access. Builtins in FORBID and dunders stay refused.
+        elif isinstance(n, ast.Name) and (n.id in FORBID or n.id.startswith("__")):
             bad.append(f"forbidden name {n.id}")
         elif isinstance(n, ast.Attribute) and (n.attr in ATTR_FORBID or n.attr.startswith("__")):
             bad.append(f"forbidden attribute {n.attr}")

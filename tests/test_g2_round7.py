@@ -269,3 +269,13 @@ def test_real_build_installs_the_optional_wheel_and_imports_it(tmp_path):
         assert r.stdout.strip() == "True", r.stderr
     finally:
         s.cleanup()
+
+
+def test_local_name_matching_a_module_is_not_refused_but_access_still_is():
+    import importlib.util
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[1] / "evaluator" / "g2" / "harness.py"
+    s = importlib.util.spec_from_file_location("g2_harness_r8", p); h = importlib.util.module_from_spec(s); s.loader.exec_module(h)
+    assert h.static_problems("import json\ndef run(env):\n    grp = [1]\n    return json.dumps(grp)\n", ("json",)) == []
+    assert h.static_problems("import json\nfrom json import os as grp\ndef run(env):\n    return grp\n", ("json",))
+    assert h.static_problems("import json\ndef run(env):\n    return json.os\n", ("json",))
