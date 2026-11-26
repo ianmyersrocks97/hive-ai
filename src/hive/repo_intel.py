@@ -270,3 +270,31 @@ class SelectiveFetcher:
         content = raw
         self.cache.put(commit_sha, path, entry.blob_sha, content)
         return content
+
+
+def clone_pinned(url, sha, dest, timeout=120):
+    """Bare, no-checkout fetch of exactly commit *sha* (depth 1, blobs on demand) into *dest*; hooks off, LFS skipped.
+
+    *url* is https:// or a local git directory (tests). Afterwards SelectiveFetcher(dest, ...) reads blobs at *sha*.
+    A moving ref must be resolved with resolve_ref first. Returns the path.
+    """
+    _validate_repo_url(url)
+    if not _is_40_hex(sha):
+        raise RepoIntelError("sha must be a full 40-hex SHA")
+    local = os.path.isdir(os.path.join(url, ".git")) or os.path.isdir(url)
+    if not local and not url.startswith("https://"):
+        raise RepoIntelError("remote repository must be an https:// URL")
+    dest = Path(dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, GIT_LFS_SKIP_SMUDGE="1", GIT_TERMINAL_PROMPT="0")
+    null = "NUL" if os.name == "nt" else "/dev/null"
+    proto = ["-c", "protocol.allow=never", "-c", "protocol.file.allow=always" if local else "protocol.https.allow=always"]
+    base = ["git", "-C", str(dest), "-c", f"core.hooksPath={null}"]
+    try:
+        subprocess.run(["git", "init", "-q", "--bare", str(dest)], check=True, capture_output=True, timeout=30, env=env)
+        subprocess.run(base + proto + ["fetch", "-q", "--depth", "1", "--filter=blob:none", "--no-tags", "--", url, sha],
+                       check=True, capture_output=True, timeout=timeout, env=env)
+        subprocess.run(base + ["cat-file", "-e", sha + "^{commit}"], check=True, capture_output=True, timeout=30, env=env)
+    except (subprocess.SubprocessError, OSError) as exc:
+        raise RepoIntelError(f"pinned fetch failed: {type(exc).__name__}") from None
+    return dest

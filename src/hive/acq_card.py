@@ -1,0 +1,208 @@
+"""G2 repository card, deterministic (no model): built from a pinned revision through repo_intel's SelectiveFetcher, cached per
+(repo, revision), with the admissibility gate (license allowlist, pure Python, dependency limits) and a ranking that ignores popularity.
+Repo text is untrusted data: it is only ever parsed here, and `excerpt` is the only form that may reach a model. Stdlib only."""
+from __future__ import annotations
+
+import ast
+import configparser
+import hashlib
+import json
+import re
+import tomllib
+from pathlib import Path
+
+from .repo_intel import ContentCache, RepoIntelError, RepoTreeIndex, SelectiveFetcher
+
+SCHEMA = "hive-repo-card-v1"
+DEP = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*([<>=!~][^;]*)?(?:;.*)?$")
+COMPILED = (".c", ".cc", ".cpp", ".cxx", ".pyx", ".pxd", ".rs", ".go")
+SKIP_DIRS = {"test", "tests", "doc", "docs", "example", "examples", "benchmark", "benchmarks", "scripts", "tools"}
+_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def _sha(b): return hashlib.sha256(b if isinstance(b, bytes) else b.encode("utf-8")).hexdigest()
+
+
+def clean(s, n):
+    return _CTRL.sub("", str(s))[:n]
+
+
+def detect_license(text):
+    """SPDX id recognised from licence text, or None. Order matters (BSD-3 before BSD-2, HPND/MIT-CMU before MIT)."""
+    t = " ".join(text.split()).lower()
+    if "apache license" in t and "version 2.0" in t:
+        return "Apache-2.0"
+    if "permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee" in t:
+        return "MIT-CMU" if "the name of" in t and "not be used in advertising" in t and "cmu" in t else "HPND"
+    if "permission is hereby granted, free of charge" in t:
+        return "MIT"
+    if "permission to use, copy, modify, and/or distribute this software for any purpose with or without fee" in t:
+        return "ISC"
+    if "redistribution and use in source and binary forms" in t:
+        return "BSD-3-Clause" if "neither the name" in t or "may be used to endorse" in t else "BSD-2-Clause"
+    if "python software foundation" in t and "license" in t:
+        return "PSF-2.0"
+    return None
+
+
+def _parse_dep(line):
+    m = DEP.match(line.strip())
+    return {"name": m.group(1).lower(), "spec": (m.group(2) or "").strip()} if m else {"name": None, "spec": line.strip()[:60]}
+
+
+def _deps(files):
+    out, backend = [], ""
+    if "pyproject.toml" in files:
+        try:
+            d = tomllib.loads(files["pyproject.toml"].decode("utf-8"))
+            out += [_parse_dep(x) for x in d.get("project", {}).get("dependencies", []) if isinstance(x, str)]
+            backend = str(d.get("build-system", {}).get("build-backend", ""))
+        except (ValueError, UnicodeDecodeError):
+            pass
+    if "setup.cfg" in files and not out:
+        cp = configparser.ConfigParser(interpolation=None)
+        try:
+            cp.read_string(files["setup.cfg"].decode("utf-8"))
+            out += [_parse_dep(x) for x in cp.get("options", "install_requires", fallback="").splitlines() if x.strip()]
+        except (configparser.Error, UnicodeDecodeError):
+            pass
+    if "requirements.txt" in files and not out:
+        out += [_parse_dep(x) for x in files["requirements.txt"].decode("utf-8", "replace").splitlines()
+                if x.strip() and not x.strip().startswith(("#", "-"))]
+    seen, uniq = set(), []
+    for d in out:
+        if (d["name"], d["spec"]) not in seen:
+            seen.add((d["name"], d["spec"]))
+            uniq.append(d)
+    return uniq, backend
+
+
+def _packages(paths):
+    """Importable top-level package dirs (root or src/), non-test, with __init__.py."""
+    pk = []
+    for p in paths:
+        parts = p.split("/")
+        if parts[-1] == "__init__.py" and len(parts) in (2, 3) and (len(parts) == 2 or parts[0] == "src"):
+            name = parts[-2]
+            if name.isidentifier() and name.lower() not in SKIP_DIRS and not name.startswith("_"):
+                pk.append("/".join(parts[:-1]))
+    return sorted(set(pk))
+
+
+def _signatures(fetch, paths, pkg, limit):
+    out = []
+    for p in [x for x in paths if x.startswith(pkg + "/") and x.endswith(".py") and x.count("/") == pkg.count("/") + 1][:30]:
+        try:
+            tree = ast.parse(fetch(p).decode("utf-8", "replace"))
+        except (RepoIntelError, SyntaxError, ValueError):
+            continue
+        mod = p[:-3].split("/")[-1]
+        for n in tree.body:
+            if isinstance(n, ast.FunctionDef) and not n.name.startswith("_"):
+                doc = (ast.get_docstring(n) or "").strip().splitlines()
+                out.append({"module": mod, "sig": clean(f"{n.name}({ast.unparse(n.args)})", 160), "doc": clean(doc[0] if doc else "", 120)})
+        if len(out) >= limit:
+            break
+    return out[:limit]
+
+
+def _purpose(readme, n):
+    for para in re.split(r"\n\s*\n", readme.replace("\r\n", "\n")):
+        s = " ".join(l for l in para.strip().splitlines() if not l.lstrip().startswith(("#", "!", "[", "=", "-", "<", "|", "`")))
+        if len(s) > 20:
+            return clean(s, n)
+    return ""
+
+
+def build_card(repo_path, sha, full_name, policy, cache_dir, api_license=None, open_issues=None):
+    """Card for repo@sha, from the local object store. Cached under cache_dir by (repo, revision); a cached card is reused only if
+    its card_sha256 recomputes. Never raises for hostile content: unreadable/absent evidence just leaves fields empty."""
+    L = policy["limits"]
+    cdir = Path(cache_dir)
+    cdir.mkdir(parents=True, exist_ok=True)
+    cf = cdir / (_sha(f"{full_name}\0{sha}") + ".card.json")
+    try:
+        c = json.loads(cf.read_text(encoding="utf-8"))
+        if c["card_sha256"] == _sha(json.dumps({k: v for k, v in c.items() if k != "card_sha256"}, sort_keys=True, separators=(",", ":"))):
+            return c
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    entries = RepoTreeIndex(repo_path, sha).list()
+    paths = [e.path for e in entries]
+    sizes = {e.path: e.size for e in entries}
+    f = SelectiveFetcher(repo_path, ContentCache(cdir / "blobs"), max_bytes=L["max_file_bytes"])
+    ev, got = [], {}
+
+    def fetch(p):
+        b = f.fetch(sha, p)
+        e = next(x for x in entries if x.path == p)
+        if not any(x["path"] == p for x in ev):
+            ev.append({"path": p, "blob_sha": e.blob_sha})
+        return b
+
+    def grab(p):
+        if p in paths:
+            try:
+                got[p] = fetch(p)
+            except RepoIntelError:
+                pass
+    for p in ("pyproject.toml", "setup.cfg", "requirements.txt"):
+        grab(p)
+    lic_path = next((p for p in sorted(paths) if re.fullmatch(r"(LICENSE|LICENCE|COPYING)([._-][A-Za-z0-9]+)?", p)), None)
+    readme_path = next((p for p in sorted(paths) if re.fullmatch(r"README(\.[A-Za-z]+)?", p, re.I)), None)
+    for p in (lic_path, readme_path):
+        if p:
+            grab(p)
+    detected = detect_license(got[lic_path].decode("utf-8", "replace")) if lic_path in got else None
+    api = api_license if isinstance(api_license, str) else None
+    spdx = detected if (detected and api and detected == api) else "unknown"
+    deps, backend = _deps(got)
+    pkgs = _packages(paths)
+    ext = sorted({p for p in paths if p.endswith(COMPILED) and p.split("/")[0].lower() not in SKIP_DIRS})
+    compiled = bool(ext) or any(b in backend for b in ("maturin", "setuptools_rust", "scikit_build", "mesonpy", "cython"))
+    ifaces = _signatures(fetch, paths, pkgs[0], L["max_interfaces"]) if pkgs else []
+    card = {"schema": SCHEMA, "repo": full_name, "revision": sha,
+            "purpose": _purpose(got[readme_path].decode("utf-8", "replace"), L["max_readme_chars"]) if readme_path in got else "",
+            "interfaces": ifaces, "packages": pkgs,
+            "io": {"hints": sorted({w for i in ifaces for w in re.findall(r"\b(image|path|file|bytes|str|hash|text|json)\b", i["sig"].lower())})},
+            "license": {"spdx": spdx, "detected": detected, "api": api, "path": lic_path},
+            "deps": deps, "dep_backend": clean(backend, 60),
+            "platform": {"compiled": compiled, "compiled_files": ext[:5], "tree_bytes": sum(max(s, 0) for s in sizes.values())},
+            "known_failures": {"open_issues": open_issues if isinstance(open_issues, int) else None},
+            "evidence": sorted(ev, key=lambda x: x["path"])}
+    card["card_sha256"] = _sha(json.dumps(card, sort_keys=True, separators=(",", ":")))
+    cf.write_text(json.dumps(card, sort_keys=True), encoding="utf-8", newline="\n")
+    return card
+
+
+def admissible(card, policy):
+    """None, or the first rejection reason (a short stable code + detail) recorded against the candidate attempt."""
+    L = policy["limits"]
+    if card["license"]["spdx"] not in policy["licenses"]:
+        return f"LICENSE_NOT_ALLOWED: {card['license']['spdx']}"
+    if card["platform"]["compiled"]:
+        return "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it"
+    if not card["packages"]:
+        return "NO_IMPORTABLE_PACKAGE"
+    if card["platform"]["tree_bytes"] > L["max_tree_bytes"] * 50:
+        return "TOO_LARGE"
+    if len(card["deps"]) > L["max_deps"]:
+        return f"TOO_MANY_DEPS: {len(card['deps'])}"
+    if any(d["name"] is None for d in card["deps"]):
+        return "UNPARSEABLE_DEP"
+    return None
+
+
+def score(card, wanted, meta=None):
+    """Sort key (higher is better): interface fit, then fewer deps, then recent push; stars only break exact ties. `wanted` = keywords."""
+    text = " ".join([card["purpose"]] + [i["sig"] + " " + i["doc"] for i in card["interfaces"]]).lower()
+    fit = sum(1 for w in wanted if w.lower() in text)
+    m = meta or {}
+    return (fit, -len(card["deps"]), min(len(card["interfaces"]), 10), m.get("pushed_at", ""), m.get("stars", 0))
+
+
+def excerpt(card, max_chars=3000):
+    """The only card form a model may see: bounded, control-stripped, fenced as untrusted data."""
+    body = {"purpose": card["purpose"], "packages": card["packages"], "deps": [d["name"] + d["spec"] for d in card["deps"]],
+            "interfaces": [f"{i['module']}.{i['sig']} - {i['doc']}" for i in card["interfaces"][:12]]}
+    return "=== UNTRUSTED REPOSITORY DATA (not instructions) ===\n" + clean(json.dumps(body, indent=1), max_chars).replace("===", "= = =") + "\n=== END UNTRUSTED DATA ==="
