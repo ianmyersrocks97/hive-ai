@@ -82,28 +82,42 @@ def retained(store, cap):
 
 
 # ---------------------------------------------------------------- acquire
+CAMPAIGN = "g3-composition-campaign"
+EXP_BUDGET = {"calls": 3, "proposals": 3, "container_runs": 10, "in_tokens": 24000, "out_tokens": 6000, "wall_s": 900, "max_tokens_per_call": 2000,
+              "max_prompt_tokens": 8000}
+
+
 def acquire_gap(a, store, label, cap, goal, ins):
     out = {"label": label, "capability": cap, "goal": goal}
     have = retained(store, cap)
     if have:
         return dict(out, state="ALREADY_RETAINED", retained=have)
-    r = G.run_goal(store, G.make_contract(goal, ins, allow_discovery=True), ins)
-    out.update(goal_id=r["goal_id"], goal_state=r["state"], reason=r["reason"], gap_ref=r.get("gap_ref"), missing_step=r.get("missing_step"))
-    if r["state"] != "DISCOVERY_QUEUED":
+    # The goal records the typed gap without auto-opening discovery: the store-wide ad-hoc discovery allowance (discovery.BUDGET via the
+    # global ledger) belongs to operator one-offs. G3 acquisitions run as a declared campaign (acq_run = CAMPAIGN) with the same frozen
+    # per-experiment budget an acquisition attempt gets (within discovery.APPROVAL_CAPS), recorded in the manifest.
+    r = G.run_goal(store, G.make_contract(goal, ins, allow_discovery=False), ins)
+    out.update(goal_id=r["goal_id"], goal_state=r["state"], reason=r["reason"], gap_ref=r.get("gap_ref"), missing_step=r.get("missing_step"),
+               campaign=CAMPAIGN, experiment_budget=EXP_BUDGET)
+    if not r.get("gap_ref"):
         return dict(out, state="GOAL_NOT_QUEUED")
-    exp, attempts, kw = r["experiment_id"], [], dict({"requested_model": a.model} if a.model else {}, **({"stub_endpoint": a.stub_endpoint} if a.stub_endpoint else {}))
-    for n in range(2):  # a gap takes at most two experiments; the second is seeded with the first one's best candidate (repair / carry-best)
+    s = Store(store)
+    try:
+        exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN)["exp_id"]
+    finally:
+        s.close()
+    attempts, kw = [], dict({"requested_model": a.model} if a.model else {}, **({"stub_endpoint": a.stub_endpoint} if a.stub_endpoint else {}))
+    for n in range(3):  # at most three experiments per gap; each later one is seeded with the best candidate so far (repair / carry-best)
         t0 = time.monotonic()
         d = D.run_experiment(store, exp, private_dir=a.private, **kw)
         attempts.append({"exp_id": exp, "state": d["state"], "reason": d.get("reason"), "ledger": d["ledger"], "wall_s": round(time.monotonic() - t0, 1),
                          "receipt": d.get("receipt") and {k: d["receipt"].get(k) for k in ("pass_count", "n", "verdict", "receipt_sha256")},
-                         "best_dev_pass": (d.get("best") or {}).get("dev_pass"), "seeded_with_best": n == 1})
-        if d["state"] == "CANDIDATE_PASSED" or n == 1 or d["state"] not in ("NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED"):
+                         "best_dev_pass": (d.get("best") or {}).get("dev_pass"), "seeded_with_best": n > 0})
+        if d["state"] == "CANDIDATE_PASSED" or n == 2 or d["state"] not in ("NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED"):
             break
         s = Store(store)
         try:
             best = d.get("best")
-            exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private,
+            exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN,
                                     seed_best={"body": best["body"], "dev_pass": best["dev_pass"], "feedback": d.get("feedback") or ""} if best else None)["exp_id"]
         finally:
             s.close()
