@@ -5,14 +5,15 @@
 Phases run in order and are resumable; the state lives in <store>/demo/state.json and every phase checks its preconditions and refuses (exit 2) when they are unmet.
 
   init      fresh store, registry snapshot (cap list JSON + sha256), model id and weights pin, commit, input copies (read-only sources, sha-verified)
-  learn-a   L1 site.ref-extract and L2 site.ref-check acquired by the local model (gap -> experiment -> independent evaluator -> signed admission)
-  goal-a    H1-style broken-links goal on release 2633d9b (raw pages + manifest), planned from the two learned capabilities
-  goal-b    the same goal on 0b3854a (reuse: 0 acquisitions, 0 model calls), then L3 site.release-diff acquired and run on the two manifests
+  learn-a   L1 site.ref-extract and L1b site.ref-resolve acquired by the local model (gap -> experiment -> independent evaluator -> signed admission); L2 site.ref-check
+            is reused when already admitted in the store, never re-acquired
+  goal-a    H1 broken-links goal on release 2633d9b (raw pages + manifest), planned as the 3-step chain extract -> resolve -> check
+  goal-b    the same goal on 0b3854a (reuse of all three: 0 acquisitions, 0 model calls), then L3 site.release-diff acquired and run on the two manifests
   learn-c   image.asset-match from live GitHub (open source, pinned), asset.properties and report.reconcile by the local model on the real pictures
-  goal-c    H2 (pictures only, three steps) and H3 (pictures plus a property table) on the real images; an invalid edge is refused before execution
+  goal-c    H2 (20 pictures, three steps) and H3 (19 pictures plus asset-properties-images-19.json) on the real images; an invalid edge is refused before execution
   restart   NEW processes: cap list, every admitted capability on valid inputs, stored plans via plan/run-plan with 0 model calls, H1-H3 held out
   alt       site.ref-check-alt acquired (--backend), ranking with both alternatives, preferred revoked, H1 reruns on the alternative, store restored
-  improve   `cap improve` with a declared objective (ADMITTED or REJECTED, reported as it is), rollback to v1, revoke v2, others still VERIFIED
+  improve   `cap improve` with a declared failure_class objective (ADMITTED or REJECTED, reported as it is), rollback to v1, revoke v2, others still VERIFIED
   report    OUT/SUMMARY.json and OUT/REPORT.md from everything above
 
 Everything goes through the production entry points: `python -m hive --store S operator ...` (plan, run-plan, goal, cap list|show|revoke|rollback|improve,
@@ -42,10 +43,13 @@ PHASES = ("init", "learn-a", "goal-a", "goal-b", "learn-c", "goal-c", "restart",
 SCHEMA = "hive-prototype-demo-v1"
 DEFAULT_INPUTS = "D:/HIVE-operator-inputs/mom-site/exports"
 OLD, NEW = "2633d9b", "0b3854a"
-EXTRACT, CHECK, ALT, DIFF = "site.ref-extract", "site.ref-check", "site.ref-check-alt", "site.release-diff"
+EXTRACT, RESOLVE, CHECK, ALT, DIFF = "site.ref-extract", "site.ref-resolve", "site.ref-check", "site.ref-check-alt", "site.release-diff"
+H1_OPS = [EXTRACT, RESOLVE, CHECK]
+H3_TABLE, H3_SKIP = "asset-properties-images-19.json", "little-boyfriend-app-icons-icon-512.png"
 MATCH, PROPS, RECON = "image.asset-match", "asset.properties", "report.reconcile"
 TEXT = {
-    "L1": "Extract every reference from these site pages into a reference table.",
+    "L1": "Scan the pages of this site for every raw reference.",
+    "L1b": "Resolve these scanned page references into a reference table.",
     "L2": "Check these references against the site manifest and list the broken links.",
     "L3": "Produce the release change report for these two site manifests.",
     "H1": "Check the references in these site pages against the site manifest and list the broken links.",
@@ -54,9 +58,9 @@ TEXT = {
     "PROPS": "Write the image properties table for these pictures",
     "RECON": "Write a reconciliation report using these two files",
 }
-PAGES, MANIFEST, TABLE = (lambda c: f"{c}/site-pages-{c}.json"), (lambda c: f"{c}/site-manifest-{c}.json"), (lambda c: f"{c}/reference-table-{c}.json")
+PAGES, RAW, MANIFEST, TABLE = (lambda c: f"{c}/site-pages-{c}.json"), (lambda c: f"{c}/raw-reference-table-{c}.json"), (lambda c: f"{c}/site-manifest-{c}.json"), (lambda c: f"{c}/reference-table-{c}.json")
 DERIVED = ("derived/manifest.json", "derived/properties.json")  # real outputs of image.asset-match and asset.properties (learn-c), fed to report.reconcile
-TESTS = {"T02": "General acquisition (distinct typed capabilities admitted)", "T03": "Multi-match planner (same-interface alternatives, fallback)",
+TESTS = {"T02": "General acquisition (distinct typed capabilities admitted or reused)", "T03": "Multi-match planner (same-interface alternatives, fallback)",
          "T06": "Real open-source import", "T10": "Cold restart", "T11": "Inference-free reuse (stored plan, 0 model calls)", "T12": "Composition (3 steps, invalid edge refused)",
          "T13": "Novel composition (held-out H1-H3)", "T14": "Version repair / improve", "T15": "Rollback and revocation", "T18": "Model portability (selectable backend)",
          "T20": "Three live demonstrations on real inputs (init, A learn, B reuse/extend, C compose)"}
@@ -216,7 +220,8 @@ class Demo:
             return False
         if any(s["kind"] == "discovered" and s["verdict"] != "PASS" for s in g["steps"]):
             return False
-        if (g["usage"].get("model_calls") or 0) or (g["usage"].get("proposal_calls") or 0):
+        u = g.get("usage") or {}
+        if u.get("model_calls") != 0 or u.get("proposal_calls") != 0:  # missing or null is unknown, not zero
             return False
         return ops is None or g["plan_ops"] == ops
 
@@ -303,27 +308,29 @@ def ph_init(d, st):
 
 def ph_learn_a(d, st):
     need_phase(st, "init")
-    items = [("L1", EXTRACT, TEXT["L1"], [PAGES(OLD)], None), ("L2", CHECK, TEXT["L2"], [TABLE(OLD), MANIFEST(OLD)], None)]
-    outs, r, ok = d.run_acq("T02", "L1 site.ref-extract + L2 site.ref-check on release " + OLD, items, "both capabilities acquired by the local model, evaluated, admitted (signed)")
-    for o, lab in zip(outs, ("L1", "L2")):
+    # L2 is reused when already admitted (acquire_gap returns ALREADY_RETAINED, 0 calls); L1 and L1b are real acquisitions
+    items = [("L1", EXTRACT, TEXT["L1"], [PAGES(OLD)], None), ("L1b", RESOLVE, TEXT["L1b"], [RAW(OLD)], None), ("L2", CHECK, TEXT["L2"], [TABLE(OLD), MANIFEST(OLD)], None)]
+    outs, r, ok = d.run_acq("T02", "L1 site.ref-extract + L1b site.ref-resolve acquired, L2 site.ref-check reused if admitted (release " + OLD + ")", items,
+                            "L1 and L1b acquired by the local model, evaluated, admitted (signed); L2 already admitted is reused, not re-acquired")
+    for o, lab in zip(outs, ("L1", "L1b", "L2")):
         d.note(st, lab, label=f"Learning goal {lab}", text=o["goal"], inputs=o["inputs"], initial_gap={"goal_state": o.get("goal_state"), "reason": o.get("reason"), "missing_step": o.get("missing_step")},
                candidates=[{"exp_id": x["exp_id"], "state": x["state"], "best_dev_pass": x.get("best_dev_pass")} for x in o.get("attempts", [])],
-               evaluation=[x.get("receipt") for x in o.get("attempts", [])], admission=o.get("admission"), state=o["state"], cost=o.get("cost"))
+               evaluation=[x.get("receipt") for x in o.get("attempts", [])], admission=o.get("admission"), retained=o.get("retained"), state=o["state"], cost=o.get("cost"))
     return ok
 
 
 def ph_goal_a(d, st):
     need_phase(st, "learn-a")
-    need_caps(d, EXTRACT, CHECK)
+    need_caps(d, *H1_OPS)
     m0 = d.meter()
     g, ms, ev = d.goal("H1-" + OLD, TEXT["H1"], [PAGES(OLD), MANIFEST(OLD)])
     s = d.gsum(g, ms, ev)
     delta = d.spent(m0, d.meter())
     rc, rcp, ms2, ev2 = d.cli("receipt", "receipt", str(s.get("goal_id")), "--json") if s.get("goal_id") else (1, None, 0, None)
-    ok = d.goal_ok(s, [EXTRACT, CHECK]) and delta["model_calls"] == 0 and delta["new_experiments"] == 0 and delta["new_acquisition_runs"] == 0
-    d.note(st, "A", plan=s["plan"], steps=s["steps"], output=s["output"], reuse={"acquisitions": delta["new_acquisition_runs"], "model_calls": delta["model_calls"], "run": "fresh retained execution of the capabilities learned in learn-a"},
+    ok = d.goal_ok(s, H1_OPS) and delta["model_calls"] == 0 and delta["new_experiments"] == 0 and delta["new_acquisition_runs"] == 0
+    d.note(st, "A", plan=s["plan"], steps=s["steps"], output=s["output"], reuse={"acquisitions": delta["new_acquisition_runs"], "model_calls": delta["model_calls"], "run": "fresh retained execution of the three capabilities admitted by learn-a (L2 from the earlier admission)"},
            result={"state": s["state"], "reason": s["reason"], "usage": s["usage"]}, receipt_cmd=rcp)
-    r = d.receipt("T20", "Goal A: H1-style on " + OLD + " raw pages + manifest", "VERIFIED by chaining the two learned capabilities, 0 model calls, 0 new experiments",
+    r = d.receipt("T20", "Goal A: H1-style on " + OLD + " raw pages + manifest", "VERIFIED by chaining the three admitted capabilities (extract, resolve, check), 0 model calls, 0 new experiments",
                   f"{s['state']} plan={s['plan']} steps={[(x['op'], x['mode'], x['verdict']) for x in s['steps']]} {delta}", "pass" if ok else "fail", ms, calls=delta["model_calls"], tin=0 if not delta["model_calls"] else None,
                   tout=0 if not delta["model_calls"] else None, cost=0.0, evidence=ev, details={"goal": s, "delta": delta})
     return ok
@@ -331,14 +338,14 @@ def ph_goal_a(d, st):
 
 def ph_goal_b(d, st):
     need_phase(st, "goal-a")
-    need_caps(d, EXTRACT, CHECK)
+    need_caps(d, *H1_OPS)
     m0 = d.meter()
     g, ms, ev = d.goal("H1-" + NEW, TEXT["H1"], [PAGES(NEW), MANIFEST(NEW)])
     s = d.gsum(g, ms, ev)
     delta = d.spent(m0, d.meter())
-    ok_b = d.goal_ok(s, [EXTRACT, CHECK]) and delta["model_calls"] == 0 and delta["new_experiments"] == 0 and delta["new_acquisition_runs"] == 0
+    ok_b = d.goal_ok(s, H1_OPS) and delta["model_calls"] == 0 and delta["new_experiments"] == 0 and delta["new_acquisition_runs"] == 0
     d.note(st, "B", label="Goal B (reuse and extend): the same goal on release " + NEW, text=TEXT["H1"], inputs=[d.file_info(PAGES(NEW)), d.file_info(MANIFEST(NEW))],
-           initial_gap={"gap": "none: both capabilities already admitted", "plan_ops": s["plan_ops"]}, plan=s["plan"], steps=s["steps"], output=s["output"],
+           initial_gap={"gap": "none: all three capabilities already admitted", "plan_ops": s["plan_ops"]}, plan=s["plan"], steps=s["steps"], output=s["output"],
            reuse={"acquisitions": delta["new_acquisition_runs"], "model_calls": delta["model_calls"], "new_experiments": delta["new_experiments"]}, result={"state": s["state"], "usage": s["usage"]})
     d.receipt("T20", "Goal B reuse: " + OLD + " capabilities on " + NEW, "VERIFIED with 0 acquisitions and 0 model calls",
               f"{s['state']} {delta}", "pass" if ok_b else "fail", ms, calls=delta["model_calls"], tin=0 if not delta["model_calls"] else None, tout=0 if not delta["model_calls"] else None, cost=0.0,
@@ -474,32 +481,37 @@ def ph_goal_c(d, st):
               details={"plan_state": ps["state"], "goal": s, "invalid_edge": bad, "delta": delta})
     d.receipt("T20", "Goal C: H2 on the real pictures", "composite goal VERIFIED over three learned capabilities incl. the open-source one", f"{s['state']} {s['plan_ops']}", "pass" if ok2 else "fail", ms,
               calls=delta["model_calls"], tin=0, tout=0, cost=0.0, evidence=ev, details={"goal": s})
-    # H3 as declared needs 21 inputs (20 pictures + the table) but a goal accepts at most 20: record the refusal, then run the 19-picture variant with a table made by the admitted capability
+    # H3: 19 pictures (all but H3_SKIP) plus the evaluator-derived property table = 20 inputs, the goal cap
     h3 = run_h3(d, imgs)
     d.receipt("T13", "H2 and H3 held-out compositions on real pictures", "H2 (3 steps) and H3 (2 steps, property step skipped) VERIFIED with 0 model calls", f"H2 {s['state']}; H3 {h3['summary']}",
-              "pass" if ok2 and h3["ok"] else "fail", ms + h3["ms"], calls=0, tin=0, tout=0, cost=0.0, evidence=f"evidence/{d.phase}/", details={"H2": s, "H3": h3})
-    d.note(st, "H3", label="H3 (pictures + property table)", **{k: h3[k] for k in ("declared_attempt", "variant", "plan", "steps", "output")})
+              "pass" if ok2 and h3["ok"] else "fail", ms + h3["ms"], calls=delta["model_calls"] if not h3.get("model_calls") else delta["model_calls"] + h3["model_calls"], tin=0, tout=0, cost=0.0, evidence=f"evidence/{d.phase}/", details={"H2": s, "H3": h3})
+    d.note(st, "H3", label="H3 (19 pictures + " + H3_TABLE + ")", **{k: h3[k] for k in ("inputs", "plan", "steps", "output")})
     return ok2 and bad["refused"] and h3["ok"]
 
 
+def h3_inputs(d, imgs):
+    """19 pictures plus the shipped property table; the table is copied from the read-only exports only if init predates it (sha-checked)."""
+    pics = [r for r in imgs if Path(r).name != H3_SKIP]
+    tab = d.inputs / H3_TABLE
+    if not tab.is_file():
+        src = Path(d.a.inputs) / H3_TABLE
+        if not src.is_file():
+            raise Refuse(f"{H3_TABLE} not found in {d.a.inputs}")
+        tab.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, tab)
+        d.log(f"copy {src} -> {tab}")
+    return pics + [H3_TABLE]
+
+
 def run_h3(d, imgs):
-    declared = None
-    rels = imgs + ["asset-properties-images.json"]
-    rc, out, ms0, ev0 = d.cli("H3-declared", "plan", TEXT["H2"], *rels, "--allowed-root", str(d.inputs))
-    declared = {"inputs": len(rels), "rc": rc, "state": (out or {}).get("state"), "reason": (out or {}).get("reason"), "stderr_evidence": ev0}
-    pics = imgs[:19]  # drop one picture: the goal runner takes at most 20 inputs
-    g1, ms1, ev1 = d.goal("H3-table", TEXT["PROPS"], pics)
-    s1 = d.gsum(g1, ms1, ev1)
-    if s1["state"] != "VERIFIED" or not s1["output"]:
-        return {"ok": False, "ms": ms0 + ms1, "summary": f"table step {s1['state']}", "declared_attempt": declared, "variant": None, "plan": [], "steps": [], "output": None}
-    tab = d.inputs / "derived" / "properties-19.json"
-    tab.parent.mkdir(parents=True, exist_ok=True)
-    tab.write_bytes((d.store / s1["output"]["ref"]).read_bytes())
-    g, ms, ev = d.goal("H3", TEXT["H2"], pics + ["derived/properties-19.json"])
+    rels = h3_inputs(d, imgs)
+    m0 = d.meter()
+    g, ms, ev = d.goal("H3", TEXT["H2"], rels)
     s = d.gsum(g, ms, ev)
-    ok = d.goal_ok(s) and s["plan_ops"] == [MATCH, RECON]
-    return {"ok": ok, "ms": ms0 + ms1 + ms, "summary": f"{s['state']} plan={s['plan_ops']} (variant: 19 pictures + table written by {PROPS}; declared 21-input form refused: {declared['reason'] or declared['state']})",
-            "declared_attempt": declared, "variant": {"pictures": 19, "table": "derived/properties-19.json", "table_sha256": sha_b(tab.read_bytes())}, "plan": s["plan"], "steps": s["steps"], "output": s["output"], "goal": s}
+    delta = d.spent(m0, d.meter())
+    ok = d.goal_ok(s) and s["plan_ops"] == [MATCH, RECON] and delta["model_calls"] == 0
+    return {"ok": ok, "ms": ms, "model_calls": delta["model_calls"], "summary": f"{s['state']} plan={s['plan_ops']} ({len(rels) - 1} pictures + {H3_TABLE}, {len(rels)} inputs)",
+            "inputs": [d.file_info(r) for r in rels], "plan": s["plan"], "steps": s["steps"], "output": s["output"], "goal": s}
 
 
 def invalid_edge_refused(d, plan):
@@ -523,11 +535,11 @@ def invalid_edge_refused(d, plan):
 def ph_restart(d, st):
     need_phase(st, "goal-c")
     adm = sorted(d.active())
-    if len(adm) < 6:
-        raise Refuse(f"restart needs the six admitted capabilities, registry has {adm}")
+    if len(adm) < 7:
+        raise Refuse(f"restart needs the seven admitted capabilities, registry has {adm}")
     rows, snap = d.snapshot()  # a new process (the CLI) loads the persisted registry
     imgs = sorted(p.relative_to(d.inputs).as_posix() for p in (d.inputs / "images").glob("*.png"))
-    one = {EXTRACT: (TEXT["L1"], [PAGES(OLD)]), CHECK: (TEXT["L2"], [TABLE(OLD), MANIFEST(OLD)]), DIFF: (TEXT["L3"], [MANIFEST(NEW), MANIFEST(OLD)]),
+    one = {EXTRACT: (TEXT["L1"], [PAGES(OLD)]), RESOLVE: (TEXT["L1b"], [RAW(OLD)]), CHECK: (TEXT["L2"], [TABLE(OLD), MANIFEST(OLD)]), DIFF: (TEXT["L3"], [MANIFEST(NEW), MANIFEST(OLD)]),
            MATCH: (TEXT["MATCH"], imgs), PROPS: (TEXT["PROPS"], imgs), RECON: (TEXT["RECON"], list(DERIVED))}
     m0, per, ok10, t0 = d.meter(), [], True, time.monotonic()
     for cap in [c for c in adm if c in one]:
@@ -543,7 +555,7 @@ def ph_restart(d, st):
               evidence=f"evidence/{d.phase}/", details={"registry_rows": rows, "per_capability": per, "delta": delta}, snap=snap)
     # stored plans (T11) and held-out workflows (T13): plan in one process, run-plan in another
     m1, held, ok11, ok13, t1 = d.meter(), {}, True, True, time.monotonic()
-    pairs = {"H1": (TEXT["H1"], [PAGES(NEW), MANIFEST(NEW)], [EXTRACT, CHECK]), "H2": (TEXT["H2"], imgs, [PROPS, MATCH, RECON]), "H3": (TEXT["H2"], imgs[:19] + ["derived/properties-19.json"], [MATCH, RECON])}
+    pairs = {"H1": (TEXT["H1"], [PAGES(NEW), MANIFEST(NEW)], H1_OPS), "H2": (TEXT["H2"], imgs, [PROPS, MATCH, RECON]), "H3": (TEXT["H2"], h3_inputs(d, imgs), [MATCH, RECON])}
     for h, (text, rels, ops) in pairs.items():
         plan, _, evp = d.plan(h + "-plan", text, rels)
         ps = d.gsum(plan)
@@ -551,11 +563,11 @@ def ph_restart(d, st):
         if ps["state"] == "PLANNED":
             rc, out, ms, ev = d.cli(h + "-run-plan", "run-plan", ps["goal_id"], "--allowed-root", str(d.inputs))
             run = d.gsum(out, ms, ev)
-        good = bool(run) and d.goal_ok(run) and sorted(run["plan_ops"]) == sorted(ops) and (run["stored_plan"] or {}).get("replanned") is False and (run["stored_plan"] or {}).get("model_calls") == 0
+        good = bool(run) and d.goal_ok(run) and (run["usage"].get("model_calls") == 0) and sorted(run["plan_ops"]) == sorted(ops) and (run["stored_plan"] or {}).get("replanned") is False and (run["stored_plan"] or {}).get("model_calls") == 0
         ok11 &= good
         g, ms2, ev2 = d.goal(h + "-goal", text, rels)
         gs = d.gsum(g, ms2, ev2)
-        good13 = d.goal_ok(gs) and sorted(gs["plan_ops"]) == sorted(ops)
+        good13 = d.goal_ok(gs) and gs["usage"].get("model_calls") == 0 and sorted(gs["plan_ops"]) == sorted(ops)
         ok13 &= good13
         held[h] = {"plan_state": ps["state"], "stored_plan_run": run, "stored_ok": good, "goal": gs, "goal_ok": good13, "expected_chain": ops}
         d.note(st, h, restart={"plan_state": ps["state"], "stored_plan": run and run["plan"], "run_state": run and run["state"], "stored_plan_meta": run and run["stored_plan"], "goal_state": gs["state"], "modes": [x["mode"] for x in gs["steps"]]})
@@ -573,7 +585,7 @@ def ph_restart(d, st):
 
 def ph_alt(d, st):
     need_phase(st, "restart")
-    need_caps(d, EXTRACT, CHECK)
+    need_caps(d, *H1_OPS)
     from hive import acquire as A, capability_registry as CR, discovery as D, m2_model as M, m2_workflow as W
     from hive.storage import Store
     import g3_qualify as Q3
@@ -581,7 +593,10 @@ def ph_alt(d, st):
     backend = d.a.backend or M.list_backends()[0]
     if backend not in M.list_backends():
         raise Refuse(f"backend {backend!r} is not qualified: {M.list_backends()}")
-    resolved = M.apply_backend(W.load_policy(), None if backend == M.list_backends()[0] else backend)["model"]
+    try:
+        resolved = M.apply_backend(W.load_policy(), None if backend == M.list_backends()[0] else backend)["model"]
+    except (M.Refused, M.Invalidated) as e:  # a non-default backend needs an ACTIVE, sha-bound approval (scripts/activate_backend_approval.py)
+        raise Refuse(f"backend {backend!r} has no usable approval: {e} (activate it with scripts/activate_backend_approval.py)")
     d.evidence("backend.json", {"selected": backend, "available": M.list_backends(), "resolved": {k: resolved.get(k) for k in ("id", "endpoint", "file", "sha256", "context")}})
     s = Store(d.store)
     try:
@@ -662,10 +677,12 @@ def ph_alt(d, st):
 def ph_improve(d, st):
     need_phase(st, "alt")
     cap, obj = d.a.improve_cap, d.a.objective
+    if not obj.startswith("failure_class:"):
+        raise Refuse(f"objective must be failure_class:<value> (there is no latency objective): {obj!r}")
     act = d.active()
     if cap not in act:
         raise Refuse(f"{cap} is not an active capability: {sorted(act)}")
-    texts = {EXTRACT: (TEXT["L1"], [PAGES(OLD)]), CHECK: (TEXT["L2"], [TABLE(OLD), MANIFEST(OLD)]), DIFF: (TEXT["L3"], [MANIFEST(OLD), MANIFEST(NEW)]), RECON: (TEXT["RECON"], list(DERIVED))}
+    texts = {EXTRACT: (TEXT["L1"], [PAGES(OLD)]), RESOLVE: (TEXT["L1b"], [RAW(OLD)]), CHECK: (TEXT["L2"], [TABLE(OLD), MANIFEST(OLD)]), DIFF: (TEXT["L3"], [MANIFEST(OLD), MANIFEST(NEW)]), RECON: (TEXT["RECON"], list(DERIVED))}
     imgs = sorted(p.relative_to(d.inputs).as_posix() for p in (d.inputs / "images").glob("*.png"))
     texts.update({MATCH: (TEXT["MATCH"], imgs), PROPS: (TEXT["PROPS"], imgs)})
     t0 = time.monotonic()
@@ -789,7 +806,7 @@ def parser():
     ap.add_argument("--stub-endpoint", help="test seam: a loopback stub model endpoint")
     ap.add_argument("--baseline-commit", default="0e9e0d3")
     ap.add_argument("--improve-cap", default=EXTRACT)
-    ap.add_argument("--objective", default="failure_class:wrong_output", help="failure_class:wrong_output | failure_class:run_error | latency_ms:<n>")
+    ap.add_argument("--objective", default="failure_class:wrong_output", help="failure_class:wrong_output | failure_class:run_error")
     ap.add_argument("--no-require-new-external", dest="require_new_external", action="store_false", help="learn-c: allow retained/installed tiers before GitHub")
     ap.add_argument("--force", action="store_true", help="re-run a phase that already has a record (never done implicitly)")
     return ap

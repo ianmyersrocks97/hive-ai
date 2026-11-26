@@ -88,6 +88,60 @@ def test_goal_ok_requires_verified_pass_and_zero_model_calls(tmp_path):
     assert not d.goal_ok(dict(g, usage={"model_calls": 1, "proposal_calls": 0}))
     assert not d.goal_ok(dict(g, steps=[{"kind": "discovered", "verdict": "FAIL"}]))
     assert not d.goal_ok(dict(g, state="STEP_FAILED"))
+    assert not d.goal_ok(dict(g, usage={}))  # unknown model calls are not zero
+    assert not d.goal_ok(dict(g, usage={"model_calls": None, "proposal_calls": 0}))
+
+
+def test_domain_sentences_and_h1_chain():
+    assert P.TEXT["L1"] == "Scan the pages of this site for every raw reference."
+    assert P.TEXT["L1b"] == "Resolve these scanned page references into a reference table."
+    assert P.H1_OPS == ["site.ref-extract", "site.ref-resolve", "site.ref-check"]
+    assert P.RAW("2633d9b") == "2633d9b/raw-reference-table-2633d9b.json" and P.H3_TABLE == "asset-properties-images-19.json"
+
+
+def _fake_acq(calls):
+    def acquire_local(label, cap, text, rels, *, direct=None):
+        calls.append((label, cap, text, rels))
+        if cap == P.CHECK:  # admitted earlier: production acquire_gap returns this without touching the model
+            return {"label": label, "capability": cap, "goal": text, "state": "ALREADY_RETAINED", "inputs": [], "retained": {"version": 1}}
+        return {"label": label, "capability": cap, "goal": text, "state": "NO_QUALIFYING_CANDIDATE", "inputs": [], "goal_state": "ACQUISITION_QUEUED",
+                "attempts": [{"exp_id": "e1", "state": "NO_QUALIFYING_CANDIDATE", "reason": "dev 3/6", "best_dev_pass": 3, "receipt": None}],
+                "cost": {"calls": 3, "in_tokens": 10, "out_tokens": 20, "wall_s": 2.0}}
+    return acquire_local
+
+
+def test_learn_a_acquires_l1_l1b_reuses_l2_and_reports_real_states(tmp_path):
+    d = P.Demo(args(tmp_path, "learn-a"))
+    d.phase = "learn-a"
+    calls = []
+    d.acquire_local = _fake_acq(calls)
+    d.snapshot = lambda: ([], "snap")
+    st = {"phases": {"init": {"status": "done"}}, "goals": {}, "receipts": []}
+    assert P.ph_learn_a(d, st) is False  # an honest failed acquisition fails the phase
+    assert [(c[0], c[1], c[3]) for c in calls] == [("L1", P.EXTRACT, ["2633d9b/site-pages-2633d9b.json"]), ("L1b", P.RESOLVE, ["2633d9b/raw-reference-table-2633d9b.json"]),
+                                                  ("L2", P.CHECK, ["2633d9b/reference-table-2633d9b.json", "2633d9b/site-manifest-2633d9b.json"])]
+    r = json.loads((tmp_path / "o" / "receipts" / "learn-a-T02.json").read_text())
+    assert r["status"] == "fail" and r["model_calls"] == 6 and "L2 site.ref-check: ALREADY_RETAINED" in r["observed"] and "NO_QUALIFYING_CANDIDATE (dev 3/6)" in r["observed"]
+    assert st["goals"]["L2"]["state"] == "ALREADY_RETAINED" and st["goals"]["L1"]["state"] == "NO_QUALIFYING_CANDIDATE"
+
+
+def test_h3_inputs_are_19_pictures_plus_the_property_table(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / P.H3_TABLE).write_text("{}")
+    d = P.Demo(args(tmp_path, "goal-c", "--inputs", str(src)))
+    d.phase = "goal-c"
+    imgs = [f"images/p{i:02d}.png" for i in range(19)] + ["images/" + P.H3_SKIP]
+    rels = P.h3_inputs(d, imgs)
+    assert len(rels) == 20 and rels[-1] == P.H3_TABLE and not any(r.endswith(P.H3_SKIP) for r in rels) and (d.inputs / P.H3_TABLE).is_file()
+
+
+def test_improve_refuses_a_latency_objective(tmp_path):
+    d = P.Demo(args(tmp_path, "improve", "--objective", "latency_ms:100"))
+    d.phase = "improve"
+    d.active = lambda: {P.EXTRACT: 1}
+    with pytest.raises(P.Refuse, match="no latency objective"):
+        P.ph_improve(d, {"phases": {"alt": {}}, "goals": {}})
 
 
 def test_report_aggregates_receipts_and_marks_unrun_tests(tmp_path):
