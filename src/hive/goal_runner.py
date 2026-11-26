@@ -4,7 +4,7 @@ Deterministic only (parser deterministic-v1): zero model calls. Instructions are
 input file contents. The explicit-operation interface in operator_runtime is unchanged and is what every registry step uses."""
 from __future__ import annotations
 
-import copy, itertools, json, os, re, time
+import copy, itertools, json, os, re, subprocess, time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -20,6 +20,16 @@ CONTRACT_SCHEMA, PLAN_SCHEMA = "hive-task-contract-v1", "hive-typed-plan-v1"
 PARSER = "deterministic-v1"
 NAME = re.compile(r"[A-Za-z0-9._ -]{1,128}")
 STEP_OK = "VERIFIED"
+STEP_ID = re.compile(r"s\d{1,2}")
+GOAL_ID = re.compile(r"g-[0-9a-f]{20}")
+
+
+def _goal_dir(store_root, gid):
+    """output/goal/<goal_id>: the only folder a goal writes to; the id must be a plain contract id and the folder must resolve under output/goal."""
+    base = Path(store_root) / "output" / "goal"
+    if not isinstance(gid, str) or not GOAL_ID.fullmatch(gid) or (base / gid).resolve().parent != base.resolve():
+        raise Refused("goal output folder is not contained")
+    return base / gid
 
 
 def types(): return json.loads(TYPES_PATH.read_text(encoding="utf-8"))
@@ -391,7 +401,10 @@ def validate_plan(store, contract, plan):
     steps = plan.get("steps") or []
     if not steps:
         return ["empty plan"]
-    by = {s["step_id"]: s for s in steps if isinstance(s, dict) and "step_id" in s}
+    if not all(isinstance(s, dict) and isinstance(s.get("step_id"), str) and STEP_ID.fullmatch(s["step_id"]) and isinstance(s.get("inputs"), list)
+               and all(isinstance(r, str) for r in s["inputs"]) for s in steps):
+        return ["malformed step (step ids must look like s1, inputs must be a list of references)"]
+    by = {s["step_id"]: s for s in steps}
     order = {s["step_id"]: n for n, s in enumerate(steps)}
     if len(by) != len(steps) or len(order) != len(steps):
         return ["duplicate or missing step ids"]
@@ -422,6 +435,8 @@ def validate_plan(store, contract, plan):
             raise ValueError(f"{sid}: capability {s['op']} is not eligible (revoked, damaged or unpinned)")
         if c["kind"] in ("registry", "discovered") and s.get("genome") != ok[s["op"]]["genome"]:
             raise ValueError(f"{sid}: plan genome is not the currently eligible one")
+        if c["kind"] == "discovered" and s.get("statement_sha") != ok[s["op"]]["statement_sha"]:
+            raise ValueError(f"{sid}: plan statement pin is not the currently admitted one")
         lo, hi = c["arity"]
         if not lo <= len(s["inputs"]) <= hi or ("ins" in c and len(s["inputs"]) != len(c["ins"])):
             raise ValueError(f"{sid}: {s['op']} takes {lo} to {hi} inputs, got {len(s['inputs'])}")
@@ -509,6 +524,9 @@ def record_gap(store, contract, plan, missing=None):
 def _step_snapshot(store_root, contract, inputs, step, rec):
     n = int(step["inputs"][0][6:])
     try:
+        outdir = _goal_dir(store_root, contract["contract_id"])
+        name = step["step_id"] + ".csv"
+        target = O.contained(outdir, name)
         data = O.snapshot_dir(inputs[n][2])
         if _sha(data) != contract["inputs"][n]["sha256"]:
             raise Refused("folder content changed since the contract was made")
@@ -519,8 +537,7 @@ def _step_snapshot(store_root, contract, inputs, step, rec):
     except (Refused, OSError) as e:
         rec.update(state="REFUSED", reason=str(e)[:300], verdict="FAIL")
         return None
-    name = step["step_id"] + ".csv"
-    O._write(Path(store_root) / "output" / "goal" / contract["contract_id"] / name, data)
+    O._write(target, data)
     rec.update(state=STEP_OK, verdict="PASS", mode="builtin_adapter", artifacts=[{"name": name, "ref": f"output/goal/{contract['contract_id']}/{name}", "sha256": _sha(data)}])
     return name, data
 
@@ -539,19 +556,28 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=No
     env = CC.build_env(c, files)
     tid = "u-" + _sha(_json({"cap": r["statement_sha"], "pin": CC.pin(c), "inputs": [_sha(d) for _, d in files]}))[:20]
     sr.update(capability={"cap_id": step["op"], "version": r["version"], "statement_sha": r["statement_sha"]}, task_id=tid)
-    outdir, ukey = store_root / "output" / "goal" / contract["contract_id"], "operator/capuse/" + tid
+    outdir, ukey = _goal_dir(store_root, contract["contract_id"]), "operator/capuse/" + tid
     rn = step.get("report_name", "report.json")  # a plan with several retained steps keeps one report per step (only the last is report.json)
-    saved = s.get(ukey)
-    if saved and all((store_root / a["ref"]).is_file() and _sha((store_root / a["ref"]).read_bytes()) == a["sha256"] for a in saved["artifacts"]):
+    an = c["outputs"]["artifact_name"]
+    O.contained(outdir, an), O.contained(outdir, rn)  # both names are plain file names inside the goal folder, or the step is refused
+
+    def export(out, ver):
+        report = {"goal_id": contract["contract_id"], "step": step["step_id"], "capability": sr["capability"], "inputs": [{"name": n, "sha256": _sha(d)} for n, d in files],
+                  "output_sha256": _sha(out), "verification": {k: ver.get(k) for k in ("verdict", "evaluator", "pin", "expected_sha256")}}
         arts = []
-        for a in saved["artifacts"]:  # replay: re-export the saved verified bytes under this goal; no container, no model
-            data = (store_root / a["ref"]).read_bytes()
-            nm = rn if a["name"].endswith("report.json") else a["name"]
-            O._write(outdir / nm, data)
-            arts.append(dict(a, name=nm, ref=(outdir / nm).relative_to(store_root).as_posix()))
-        sr.update(mode="saved_result_replay", state=STEP_OK, verdict="PASS", reason=None, verification=saved["verification"], artifacts=arts)
-        O._bump(s, replays=1)
-        return step["step_id"] + Path(arts[0]["name"]).suffix, (outdir / arts[0]["name"]).read_bytes()
+        for name, data in ((an, out.encode("utf-8")), (rn, json.dumps(report, sort_keys=True, indent=1).encode("utf-8"))):
+            O._write(O.contained(outdir, name), data)
+            arts.append({"name": name, "ref": (outdir / name).relative_to(store_root).as_posix(), "sha256": _sha(data)})
+        return arts
+
+    cached = _cached_output(s, store_root, s.get(ukey), r, an, c["execution"]["max_output_bytes"])
+    if cached is not None:  # replay = the saved bytes re-checked by the SAME independent oracle as a fresh run; no container, no model
+        ver = CC.verify(c, env, cached, timeout=max(1, min(CC.VERIFY_TIMEOUT_S, left() if left else CC.VERIFY_TIMEOUT_S)))
+        if ver["verdict"] == "PASS":
+            arts = export(cached, ver)
+            sr.update(mode="saved_result_replay", state=STEP_OK, verdict="PASS", reason=None, verification=ver, artifacts=arts)
+            O._bump(s, replays=1)
+            return step["step_id"] + Path(arts[0]["name"]).suffix, cached.encode("utf-8")
     if stop_path.exists():
         sr.update(state="STOPPED", reason="STOP is set")
         return None
@@ -562,9 +588,11 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=No
                                          timeout=max(1, int(min(c["execution"]["timeout_seconds"], left()))), max_out=c["execution"]["max_output_bytes"],
                                          backend="container", operator_class="generated", **CC.exec_args(c, st.get("environment"))))
         out = res[0] if isinstance(res, list) and len(res) == 1 else None
+    except Refused:  # load_module / exec_args refused the pinned harness or environment: integrity, never recoverable
+        raise
     except Exception as e:
         O._bump(s, executions=1)
-        sr.update(state="EXECUTION_FAILED", reason=f"{type(e).__name__}: {str(e)[:300]}", failure_class="TIMEOUT" if "Timeout" in type(e).__name__ else "EXECUTION")
+        sr.update(state="EXECUTION_FAILED", reason=f"{type(e).__name__}: {str(e)[:300]}", failure_class=_failure_class(e))
         return None
     O._bump(s, executions=1)
     if not isinstance(out, str):
@@ -576,19 +604,39 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=No
         sr.update(state="VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING", reason="Independent check " + ver["verdict"] + "; output withheld",
                   failure_class="OUTPUT_REJECTED" if ver["verdict"] == "FAIL" else "OTHER")
         return None
-    report = {"goal_id": contract["contract_id"], "step": step["step_id"], "capability": sr["capability"], "inputs": [{"name": n, "sha256": _sha(d)} for n, d in files],
-              "output_sha256": _sha(out), "verification": {k: ver.get(k) for k in ("verdict", "evaluator", "pin", "expected_sha256")}}
-    arts = []
-    for name, data in ((c["outputs"]["artifact_name"], out.encode("utf-8")), (rn, json.dumps(report, sort_keys=True, indent=1).encode("utf-8"))):
-        O._write(outdir / name, data)
-        arts.append({"name": name, "ref": (outdir / name).relative_to(store_root).as_posix(), "sha256": _sha(data)})
+    arts = export(out, ver)
     s.set(ukey, {"artifacts": arts, "verification": sr["verification"], "statement_sha": r["statement_sha"], "at": _now()})
     sr.update(state=STEP_OK, reason=None, artifacts=arts)
     return step["step_id"] + Path(arts[0]["name"]).suffix, out.encode("utf-8")
 
 
+def _cached_output(s, store_root, saved, r, an, max_bytes):
+    """The saved output text of an earlier verified use of this exact statement + inputs, or None. The record is store-written and untrusted: the file must
+    sit under output/, hash as recorded, be the contract's artifact, and fit the output limit. The caller still runs the independent oracle on it."""
+    try:
+        if not isinstance(saved, dict) or saved.get("statement_sha") != r["statement_sha"]:
+            return None
+        a = next(x for x in saved["artifacts"] if x["name"] == an)
+        base = (Path(store_root) / "output").resolve()
+        p = (Path(store_root) / a["ref"]).resolve()
+        if not p.is_relative_to(base) or not p.is_file() or p.stat().st_size > max_bytes:
+            return None
+        data = p.read_bytes()
+        return data.decode("utf-8") if _sha(data) == a["sha256"] else None
+    except (StopIteration, KeyError, TypeError, AttributeError, OSError, ValueError):
+        return None
+
+
+def _failure_class(e):
+    """Recoverable failure classes only, by allowlist: the candidate's own timeout, non-zero exit / bad output (plain RuntimeError / ValueError from the
+    runner). Anything else (sandbox / image / daemon verification, unknown exception types) is INTEGRITY and fails the goal closed."""
+    if isinstance(e, (subprocess.TimeoutExpired, TimeoutError)) or (type(e) is RuntimeError and "timed out" in str(e)):
+        return "TIMEOUT"
+    return "EXECUTION" if type(e) in (RuntimeError, ValueError, json.JSONDecodeError) else "INTEGRITY"
+
+
 MAX_FALLBACKS = 2  # per goal, each one counted against the goal's container budget
-RECOVERABLE = frozenset({"EXECUTION", "TIMEOUT", "OUTPUT_REJECTED", "UNAVAILABLE"})  # INTEGRITY (signature / pin / hash / tamper) is never recoverable
+RECOVERABLE = frozenset({"EXECUTION", "TIMEOUT", "OUTPUT_REJECTED", "UNAVAILABLE"})  # UNAVAILABLE = a signed revoke only  # INTEGRITY (signature / pin / hash / tamper) is never recoverable
 
 
 def _alt_step(step, alt):
@@ -604,8 +652,9 @@ def _attempt(s, store_root, contract, step, files, sr, stop_path, left):
     sr.pop("failure_class", None)
     try:
         out = _run_discovered(s, store_root, contract, step, files, sr, stop_path, left)
-    except Unavailable as e:  # revoked / nothing eligible at load: another capability may still do the step
-        sr.update(state="REFUSED", reason=str(e)[:300], failure_class="UNAVAILABLE")
+    except Unavailable as e:  # every version revoked by a signed event: another capability may still do the step. A pinned step whose chain is gone is integrity.
+        from .capability_registry import head
+        sr.update(state="REFUSED", reason=str(e)[:300], failure_class="UNAVAILABLE" if head(s, step["op"]) is not None else "INTEGRITY")
         out = None
     except Refused as e:  # signature, chain, pin, hash, image or pinned-version recheck failed: fail closed
         sr.update(state="REFUSED", reason=str(e)[:300], failure_class="INTEGRITY")
@@ -624,8 +673,9 @@ def _attempt(s, store_root, contract, step, files, sr, stop_path, left):
 def _discovered(s, store_root, contract, step, files, sr, stop_path, left, rec, c0):
     """Run a discovered step; on a recoverable failure run it with the next-ranked alternative (bounded: MAX_FALLBACKS per goal, each inside the container
     budget, never after an integrity failure). Every attempt is kept in sr['attempts'] and every fallback in rec['fallbacks']."""
-    tries = [step] + [_alt_step(step, a) for a in (step.get("ranking") or {}).get("alternatives", [])[1:]]
-    for n, st in enumerate(tries):
+    tries, n = [step], 0
+    while n < len(tries):
+        st = tries[n]
         if n:
             if len(rec["fallbacks"]) >= MAX_FALLBACKS or left() <= 0 or O._counters(s)["container_runs"] - c0["container_runs"] >= contract["budget"]["container_runs"]:
                 sr["reason"] = (sr.get("reason") or "") + "; fallback budget exhausted"
@@ -640,6 +690,10 @@ def _discovered(s, store_root, contract, step, files, sr, stop_path, left, rec, 
             rec["integrity_failure"] = {"step_id": step["step_id"], "op": st["op"], "reason": (sr.get("reason") or "")[:200]}
         if fc not in RECOVERABLE:
             return None
+        if n == 0:  # alternatives are recomputed now from the admitted contracts (same inputs / arity / output type), never read from the stored ranking
+            ok, _ = eligible_caps(s)
+            tries += [_alt_step(step, a) for a in _collapse(s, ok).get(step["op"], []) if a["op"] != step["op"]]
+        n += 1
     return None
 
 
@@ -667,21 +721,98 @@ def _duplicate(s, ms):
     return None
 
 
+def _iface(c):
+    return tuple(c["types"]), tuple(c["arity"]), c["out"]
+
+
+def _revoked_iface(store, op):
+    """Interface (types, arity, output type) of a discovered capability whose EVERY admitted version was revoked by a signed event; None for anything else
+    (chain gone, signature / chain failure, still eligible): those are integrity problems, not a reason to substitute."""
+    from . import capability_registry as CR
+    if CR.head(store, op) is None:
+        return None
+    try:
+        adm, _, cur = CR._state(store, op)
+        if cur is not None or not adm:
+            return None
+        c = CC.normalize(adm[max(adm)][0])
+        return tuple(c["inputs"]["types"]), tuple(c["inputs"]["arity"]), c["outputs"]["type"]
+    except (Refused, KeyError, TypeError, ValueError):
+        return None
+
+
+def _step_from(ok, budget_s, raw, op, sid, inputs, dag, last, pin=None):
+    """One plan step rebuilt from the admitted registry: only the identifiers (step id, op, input references and the version pins) come from the stored
+    plan; kind, adapter, expected output, verifier, allowance, dependencies and report name are derived here. A stored timeout may only be lower."""
+    c = ok[op]
+    default = c.get("timeout_s", budget_s)
+    t_s = raw.get("allowance", {}).get("timeout_s") if isinstance(raw.get("allowance"), dict) else None
+    step = {"step_id": sid, "op": op, "kind": c["kind"], "capability": op, "inputs": list(inputs), "expected_output": c["out"], "verifier": c["verifier"],
+            "allowance": {"container_runs": 1 if c["kind"] in ("registry", "discovered") else 0,
+                          "timeout_s": t_s if isinstance(t_s, int) and not isinstance(t_s, bool) and 0 < t_s < default else default},
+            "after": [r[5:] for r in inputs if r.startswith("step:")]}
+    if dag:
+        step["report_name"] = "report.json" if last else sid + ".report.json"
+    if c["kind"] == "builtin_adapter":
+        step["adapter"] = c["adapter"]
+    elif c["kind"] == "discovered" and pin:
+        step.update(genome=pin["statement_sha"], version=pin["version"], statement_sha=pin["statement_sha"])
+    else:
+        step.update(genome=raw.get("genome"))
+        if c["kind"] == "discovered":
+            step.update(version=raw.get("version"), statement_sha=raw.get("statement_sha"))
+    return step
+
+
 def _refresh_stored(store, contract, plan):
-    """T11: a persisted plan, re-checked now. A step whose pinned capability is no longer eligible (revoked / unavailable) takes its next-ranked
-    alternative when that one is eligible AND still the exact pinned version (at most MAX_FALLBACKS per goal); otherwise the step stays and
-    validate_plan refuses the plan. Returns (plan copy, substitutions)."""
-    ok, _ = eligible_caps(store)
-    plan, subs = copy.deepcopy(plan), []
-    for st in plan["steps"]:
-        if st.get("op") in ok or len(subs) >= MAX_FALLBACKS:
-            continue
-        alt = next((a for a in (st.get("ranking") or {}).get("alternatives", [])[1:] if a["op"] in ok and ok[a["op"]]["statement_sha"] == a["statement_sha"]), None)
-        if alt:
-            subs.append({"step_id": st["step_id"], "from": st["op"], "to": alt["op"], "reason": "UNAVAILABLE", "phase": "run-plan"})
-            st.update(_alt_step(st, alt))
-            st.pop("ranking", None)
-    return plan, subs
+    """T11: a persisted plan, re-derived and re-checked now. Everything the run uses comes from the admitted contracts and the type table; the stored plan
+    only names step ids, ops, input references and version pins, each checked here or by validate_plan. A step whose pinned capability had EVERY version
+    revoked by a signed event takes the best-ranked eligible capability with exactly the same input types, arity and output type (at most MAX_FALLBACKS
+    per goal); a tampered, damaged or missing chain is an integrity failure, never a substitution. Returns (plan, substitutions, integrity failures);
+    raises Refused for a malformed plan."""
+    ok, ex = eligible_caps(store)
+    raw = plan.get("steps") if isinstance(plan, dict) else None
+    if not isinstance(raw, list) or not raw or len(raw) > contract["budget"]["max_steps"] or not all(
+            isinstance(x, dict) and isinstance(x.get("op"), str) and isinstance(x.get("step_id"), str) and STEP_ID.fullmatch(x["step_id"]) and isinstance(x.get("inputs"), list)
+            and all(isinstance(r, str) for r in x["inputs"]) for x in raw):
+        raise Refused("stored plan is malformed")
+    budget_s, subs, bad, steps = O.load_policy()["container_timeout_s"], [], [], []
+    uses = [r for x in raw for r in x["inputs"] if r.startswith("input:")]
+    dag = len(set(uses)) < len(uses) or any("ins" in ok[x["op"]] for x in raw if x["op"] in ok)  # a fan-out / typed-slot plan, derived from the steps themselves
+    for n, x in enumerate(raw):
+        op, pin, last = x["op"], None, n == len(raw) - 1
+        if op not in ok and op not in types()["capabilities"]:
+            iface = _revoked_iface(store, op)
+            if iface is None:
+                bad.append({"step_id": x["step_id"], "op": op[:100], "reason": "pinned capability is missing, damaged or failed verification"})
+            else:
+                cands = [o for o, c in ok.items() if c["kind"] == "discovered" and o != op and _iface(c) == iface]
+                if cands and len(subs) < MAX_FALLBACKS:
+                    best = _collapse(store, {o: ok[o] for o in cands}).get(cands[0], [{"op": cands[0]}])[0]["op"]
+                    subs.append({"step_id": x["step_id"], "from": op, "to": best, "reason": "UNAVAILABLE", "phase": "run-plan"})
+                    op, pin = best, {"version": ok[best]["version"], "statement_sha": ok[best]["statement_sha"]}
+        if op in ok:
+            steps.append(_step_from(ok, budget_s, x, op, x["step_id"], x["inputs"], dag, last, pin))
+        else:  # not eligible: validate_plan refuses the plan
+            steps.append({"step_id": x["step_id"], "op": op, "inputs": list(x["inputs"])})
+    out = {"schema": PLAN_SCHEMA, "steps": steps, "excluded": ex}
+    if dag:
+        runs = sum(x["allowance"]["container_runs"] for x in steps if "allowance" in x)
+        out.update(dag=True, estimate={"steps": len(steps), "container_runs": runs, "worst_cpu_s": sum(_cost(ok[x["op"]], budget_s) for x in steps if x["op"] in ok),
+                                       "worst_wall_s": sum(x["allowance"]["timeout_s"] for x in steps if "allowance" in x and x["allowance"]["container_runs"])})
+    return out, subs, bad
+
+
+def _check_stored_contract(contract, goal_id):
+    """run-plan reads the contract from the store: re-apply the make_contract rules (the budget may only be lowered, the id is the hash of the content)."""
+    T = types()
+    core = {k: v for k, v in contract.items() if k not in ("contract_id", "created_at", "deadline")} if isinstance(contract, dict) else {}
+    b, dflt = core.get("budget"), T["default_budget"]
+    if (not core or contract.get("contract_id") != goal_id or not GOAL_ID.fullmatch(str(goal_id)) or goal_id != "g-" + _sha(_json(core))[:20]
+            or core.get("schema") != CONTRACT_SCHEMA or core.get("deliverable") not in T["types"] or not isinstance(b, dict) or set(b) != set(dflt)
+            or any(not isinstance(v, int) or isinstance(v, bool) or not 0 <= v <= dflt[k] for k, v in b.items())
+            or not isinstance(core.get("inputs"), list) or not isinstance(core.get("permissions"), dict)):
+        raise Refused("stored contract failed its re-check (id, budget or fields do not match)")
 
 
 def plan_only(store_root, contract, sources):
@@ -710,6 +841,7 @@ def run_plan(store_root, goal_id, allowed_root, *, stop_path=None):
         if not rec or not rec.get("plan") or rec.get("state") != "PLANNED":
             raise Refused(f"goal {str(goal_id)[:40]!r} has no stored plan waiting to run (state {rec and rec.get('state')})")
         contract, sources = s.read_artifact(rec["contract_ref"]), rec["sources"]
+        _check_stored_contract(contract, str(goal_id))
     finally:
         s.close()
     inputs = load_inputs(allowed_root, sources)
@@ -741,12 +873,18 @@ def run_goal(store_root, contract, inputs, *, stop_path=None, stored_plan=None, 
         deadline = t0 + contract["budget"]["wall_s"]  # one absolute deadline per goal; every phase is clamped to it
         left = lambda: deadline - time.monotonic()
         if stored_plan is not None:
-            plan, subs = _refresh_stored(s, contract, stored_plan)
+            try:
+                plan, subs, bad = _refresh_stored(s, contract, stored_plan)
+                problems = (["integrity: " + bad[0]["reason"]] if bad else validate_plan(s, contract, plan))
+            except Refused as e:
+                plan, subs, bad, problems = {"schema": PLAN_SCHEMA, "steps": [], "excluded": []}, [], [], [str(e)]
+            if bad:
+                rec["integrity_failure"] = bad[0]
             rec["fallbacks"] += subs
             rec["stored_plan"] = {"replanned": False, "substitutions": len(subs)}
         else:
             plan = plan_goal(s, contract)
-        problems = validate_plan(s, contract, plan) if plan["steps"] else [plan.get("limit") or "no typed plan from the eligible capabilities"]
+            problems = validate_plan(s, contract, plan) if plan["steps"] else [plan.get("limit") or "no typed plan from the eligible capabilities"]
         rec["plan"] = plan
         if problems and stored_plan is not None:  # a stored plan that no longer validates is refused, never replanned and never acquired for
             rec.update(state="PLAN_INVALID", reason="stored plan refused: " + "; ".join(problems)[:360], usage={"container_runs": 0, "model_calls": 0, "proposal_calls": 0},

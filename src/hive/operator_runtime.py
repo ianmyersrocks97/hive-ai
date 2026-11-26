@@ -7,7 +7,7 @@ exported from the M2 evidence store and pinned in configs/operator_policy.json (
 Scope stays trusted_local_experiment; nothing here is production-approved."""
 from __future__ import annotations
 
-import base64, csv, hashlib, io, json, os, shutil, subprocess, sys, tempfile, time
+import base64, csv, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -385,6 +385,20 @@ def _stage(store, key, rec, stage, **detail):
     store.set(key, rec)
 
 
+_SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+
+
+def contained(base, name):
+    """base/name for an output file: name must be a plain file name (no separators, drive letters, absolute paths or ..) and the resolved
+    path must stay directly inside the resolved base. Raises Refused otherwise."""
+    if not isinstance(name, str) or not _SAFE_NAME.fullmatch(name) or ".." in name:
+        raise Refused(f"unsafe output file name {str(name)[:40]!r}")
+    b = Path(base).resolve()
+    if (b / name).resolve().parent != b:
+        raise Refused(f"output file name {name[:40]!r} escapes its folder")
+    return Path(base) / name
+
+
 def _write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -511,7 +525,7 @@ def _finish(store_root, tid, op, inputs, files, out, ver):
     exported["report.json"] = json.dumps(report, sort_keys=True, indent=1).encode("utf-8")
     artifacts = []
     for name, data in exported.items():
-        _write(outdir / name, data)
+        _write(contained(outdir, name), data)
         artifacts.append({"name": name, "ref": (outdir / name).relative_to(store_root).as_posix(), "sha256": _sha(data)})
     return {"state": state, "summary": summary, "raw_output_sha256": _sha(out), "artifacts": artifacts}
 

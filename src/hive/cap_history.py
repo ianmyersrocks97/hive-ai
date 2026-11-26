@@ -27,8 +27,18 @@ def record(store, cap_id, version, goal_id, status, elapsed_ms, model_calls=0, f
         store.set(KEY + cap_id, (rows + [row])[-KEEP:])
 
 
+def _num(x): return isinstance(x, int) and not isinstance(x, bool) and x >= 0
+
+
+def _valid(r):
+    """The same checks record() applies on write; a store-written row that fails them is ignored on read."""
+    return (isinstance(r, dict) and _num(r.get("v")) and _num(r.get("ms")) and _num(r.get("model_calls")) and r.get("status") in STATUS
+            and r.get("fail") in FAILURE and isinstance(r.get("goal"), str) and bool(_ID.fullmatch(r["goal"])))
+
+
 def rows(store, cap_id, version=None):
-    return [r for r in store.get(KEY + cap_id, []) if version is None or r["v"] == version]
+    got = store.get(KEY + cap_id, [])
+    return [r for r in (got if isinstance(got, list) else []) if _valid(r) and (version is None or r["v"] == version)]
 
 
 def stats(store, cap_id, version=None):
