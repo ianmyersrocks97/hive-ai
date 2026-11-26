@@ -1,0 +1,101 @@
+{
+ "schema": "hive-capability-contract-v2",
+ "capability_id": "asset.properties",
+ "version": "1.0.0",
+ "purpose": "Write a property table (name, bytes, sha256, format from the magic bytes) for image files",
+ "inputs": {
+  "arity": [
+   1,
+   20
+  ],
+  "types": [
+   "image_file"
+  ],
+  "envelope": "files-v2",
+  "format": "base64",
+  "limits": {
+   "max_files": 20,
+   "max_file_bytes": 262144,
+   "max_total_bytes": 2097152
+  }
+ },
+ "outputs": {
+  "type": "asset_property_table",
+  "media_type": "application/json",
+  "artifact_name": "properties.json",
+  "canonical_form": "one JSON text (sort_keys, separators , and :) {schema asset-properties-v1, assets [{bytes, format png|jpeg|other, name, sha256}] sorted by name}; every input name exactly once"
+ },
+ "execution": {
+  "adapter_ref": null,
+  "adapter_language": "python3-run-env-str",
+  "environment_ref": {
+   "kind": "pinned",
+   "image": "python:3.11-slim",
+   "digest": "sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535"
+  },
+  "timeout_seconds": 60,
+  "max_output_bytes": 1048576,
+  "resources": {
+   "memory_mb": 256,
+   "cpus": 1,
+   "pids": 32
+  }
+ },
+ "permissions": {
+  "network": false,
+  "filesystem": "none",
+  "imports": {
+   "stdlib": [
+    "json",
+    "base64",
+    "hashlib"
+   ],
+   "staged": false
+  },
+  "secrets": false
+ },
+ "verification": {
+  "suite_ref": "capabilities/asset.properties/suite",
+  "evaluator": {
+   "path": "evaluator/g2/evaluate.py",
+   "pin_files": [
+    "evaluator/g2/evaluate.py",
+    "capabilities/asset.properties/suite/oracle.py",
+    "evaluator/g2/harness.py",
+    "capabilities/asset.properties/suite/gen_private.py",
+    "capabilities/asset.properties/suite/gen_public.py"
+   ],
+   "suite_arg": true
+  },
+  "harness": "evaluator/g2/harness.py",
+  "oracle": "capabilities/asset.properties/suite/oracle.py#expected",
+  "gen_public": "capabilities/asset.properties/suite/gen_public.py",
+  "gen_private": "capabilities/asset.properties/suite/gen_private.py",
+  "baseline": "capabilities/asset.properties/suite/baseline.py",
+  "baseline_notes": {
+   "matched_budget_m2_views_search": "not expressible: no M2 view reads these inputs; not run"
+  },
+  "criterion": "pass_count == n"
+ },
+ "proposer": {
+  "task_class": "c3-proposal",
+  "behaviour_spec_ref": "capabilities/asset.properties/suite/spec.md"
+ },
+ "provenance": {
+  "source_revision": "g3",
+  "license": "n/a",
+  "authors": [
+   "hive",
+   "conductor-agent (fixture author, not Ian)"
+  ]
+ },
+ "dependencies": [],
+ "compatibility": {
+  "contract_min": "1.0.0",
+  "engine_min": "g3"
+ },
+ "revocation": {
+  "authority": "hive-admission",
+  "state_source": "operator/capreg chain"
+ }
+}

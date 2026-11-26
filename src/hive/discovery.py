@@ -428,7 +428,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
     if "unchanged_hive" not in rec["baselines"]:
         from . import goal_runner as G
         sig = fz["gap"]["signature"]
-        steps = G.plan_goal(s, {"deliverable": sig["out"], "budget": {"max_steps": 6}, "inputs": [{"type": c["inputs"]["types"][0]}] * sig["arity"]})["steps"]
+        steps = G.plan_goal(s, {"deliverable": sig["out"], "budget": {"max_steps": 6}, "inputs": [{"type": t} for t in sig.get("ins") or [c["inputs"]["types"][0]] * sig["arity"]]})["steps"]
         rec["baselines"]["unchanged_hive"] = {"pass_count": 0 if not steps else None, "n": fz["acceptance"]["n"], "basis": f"planner returned {len(steps)} steps for the gap"}
         _save(s, rec)
     if "scripted" not in rec["baselines"]:

@@ -57,6 +57,15 @@ def load_inputs(allowed_root, sources, listed=None):
     return out
 
 
+def _schema_tag(data):
+    """The top-level "schema" string of a small JSON object, else None."""
+    try:
+        v = json.loads(data.decode("utf-8")) if len(data) <= O.MAX_FILE else None
+    except ValueError:
+        return None
+    return v.get("schema") if isinstance(v, dict) and isinstance(v.get("schema"), str) else None
+
+
 def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_discovery=False, allow_acquisition=False):
     """Normalise a goal into a versioned contract, or a NEEDS_CLARIFICATION dict. Raises Refused for malformed input."""
     T = types()
@@ -90,6 +99,9 @@ def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_dis
                 raise Refused(f"{name}: file content required")
             ext = Path(name).suffix.lower()[1:]  # the deliverable's type row may name the input types it accepts (`from`) by file format
             ftype = next((x for x in T["types"][deliverable].get("from", []) if ext in T["types"][x].get("accepts_formats", ())), None)
+            if ftype is None and ext == "json":  # a type row may name the "schema" tag of a JSON file it types (only that one field is read)
+                tag = _schema_tag(data)
+                ftype = next((x for x in T["types"][deliverable].get("from", []) if tag and T["types"][x].get("schema_tag") == tag), None)
             if ftype is None:
                 O._fmt(name)
                 ftype = T["file_input_type"]
@@ -202,6 +214,8 @@ def plan_goal(store, contract):
                 if n > MAX_EXPANSIONS:
                     return [], f"planner expansion limit ({MAX_EXPANSIONS}) reached without a plan"
             for op in sorted(ok):
+                if "ins" in ok[op]:  # typed-slot capabilities belong to the DAG planner
+                    continue
                 lo, hi = ok[op]["arity"]
                 match = [x for x in items if _sub(T, x[0], ok[op]["in"])]
                 for take in choices(match, lo, hi):
@@ -218,8 +232,108 @@ def plan_goal(store, contract):
     first = lambda match, lo, hi: [match[:1] if hi == 1 else match[:hi]] if len(match[:1] if hi == 1 else match[:hi]) >= lo else []
     steps, limit = search(first)
     if not steps:
+        dag, dlimit = plan_dag(T, ok, contract, budget_s)  # fan-out / typed-slot plans (the bounded partition search below cannot express them)
+        if dag:
+            return {"schema": PLAN_SCHEMA, "steps": dag["steps"], "excluded": ex, "dag": True, "estimate": dag["estimate"], "ranking": dag["ranking"]}
         steps, limit = search(_takes, {(tuple(x[1] for x in start), ())})
+        limit = limit or dlimit
     return {"schema": PLAN_SCHEMA, "steps": steps, "excluded": ex, **({"limit": limit} if limit and not steps else {})}
+
+
+# ---------------------------------------------------------------- G3 typed DAG planner
+MAX_DAG_STEPS = 8  # plan size cap
+MAX_DAG_EXPANSIONS = 600  # states expanded per DAG search
+MAX_DAG_PLANS = 64  # complete plans collected per search
+
+
+def _dag_takes(T, c, items):
+    """Input choices for one op over the available items (inputs stay available after use; produced outputs are used once). A typed-slot op takes one
+    item per slot (by type, any order of arrival); an arity-1 op one branch per matching item; an n-ary op every matching item. At most MAX_BRANCHES."""
+    if "ins" in c:
+        pools = [[x for x in items if _sub(T, x[0], t)] for t in c["ins"]]
+        out = []
+        for combo in itertools.product(*pools):
+            if len({x[1] for x in combo}) == len(combo):
+                out.append(list(combo))
+                if len(out) == MAX_BRANCHES:
+                    break
+        return out
+    lo, hi = c["arity"]
+    match = [x for x in items if _sub(T, x[0], c["in"])]
+    if hi == 1:
+        return [[x] for x in match[:MAX_BRANCHES]]
+    return [match[:hi]] if len(match[:hi]) >= lo else []  # an n-ary op takes every matching item (a fan-out consumer never sees a subset)
+
+
+def _dag_step(c, op, sid, refs, budget_s, final):
+    step = {"step_id": sid, "op": op, "kind": c["kind"], "capability": op, "inputs": refs, "expected_output": c["out"], "verifier": c["verifier"],
+            "allowance": {"container_runs": 1 if c["kind"] in ("registry", "discovered") else 0, "timeout_s": c.get("timeout_s", budget_s)},
+            "after": [r[5:] for r in refs if r.startswith("step:")], "report_name": "report.json" if final else sid + ".report.json"}
+    step.update({"adapter": c["adapter"]} if c["kind"] == "builtin_adapter" else {"genome": c["genome"]})
+    if c["kind"] == "discovered":
+        step.update(version=c["version"], statement_sha=c["statement_sha"])
+    return step
+
+
+def plan_dag(T, ok, contract, budget_s):
+    """Typed DAG search. Inputs are immutable and may feed several steps (fan-out); a step whose inputs are produced types joins them (fan-in, by type);
+    a produced output is consumed once. A plan is complete when every input is used, exactly one output is left and it is the deliverable. Every complete plan
+    is ranked (fewest steps, then estimated cost from the contracts' timeout x cpus, then op names) instead of taking the first. Only plans that need the
+    DAG (some input feeds two steps, or a typed-slot op is used) are returned. Bounded by MAX_DAG_STEPS / MAX_DAG_EXPANSIONS / MAX_DAG_PLANS.
+    Returns ({steps, estimate, ranking} | None, limit message | None)."""
+    goal, cap = contract["deliverable"], min(contract["budget"]["max_steps"], MAX_DAG_STEPS)
+    ins = [(i["type"], f"input:{n}") for n, i in enumerate(contract["inputs"])]
+    ops, queue, seen, found, n, limit = sorted(ok), deque([()]), set(), [], 0, None
+    while queue and len(found) < MAX_DAG_PLANS:
+        path = queue.popleft()  # path = tuple of nodes (op, refs, out type, expression)
+        if len(path) >= cap:
+            continue
+        n += 1
+        if n > MAX_DAG_EXPANSIONS:
+            limit = f"DAG planner expansion limit ({MAX_DAG_EXPANSIONS}) reached"
+            break
+        used = {r for node in path for r in node[1]}
+        expr = {r: r for _, r in ins} | {f"step:s{i + 1}": node[3] for i, node in enumerate(path)}
+        items = ins + [(node[2], f"step:s{i + 1}") for i, node in enumerate(path) if f"step:s{i + 1}" not in used]
+        anc = {r: set() for _, r in ins}  # what each item is derived from (transitively)
+        for i, node in enumerate(path):
+            anc[f"step:s{i + 1}"] = set(node[1]).union(*(anc[r] for r in node[1]))
+        for op in ops:
+            for take in _dag_takes(T, ok[op], items):
+                refs = [x[1] for x in take]
+                if any(a in anc[b] for a in refs for b in refs):  # never an item together with something derived from it (that would count it twice)
+                    continue
+                node = (op, refs, ok[op]["out"], f"{op}({','.join(expr[r] for r in refs)})")
+                child = path + (node,)
+                key = frozenset(x[3] for x in child)
+                if key in seen:
+                    continue
+                seen.add(key)
+                used2 = used | set(refs)
+                outs = [x for x in items if x[1].startswith("step:") and x[1] not in refs] + [(node[2], f"step:s{len(child)}")]
+                if len(outs) == 1 and outs[0][0] == goal and all(r in used2 for _, r in ins):
+                    uses = [r for x in child for r in x[1] if r.startswith("input:")]
+                    if len(set(uses)) < len(uses) or any("ins" in ok[x[0]] for x in child):
+                        found.append(child)
+                        cap = min(cap, len(child))  # fewest steps first: nothing deeper than the first complete depth is searched
+                elif len(child) < cap:
+                    queue.append(child)
+    if not found:
+        return None, limit
+    cost = lambda c: _cost(ok[c[0]], budget_s)
+    ranked = sorted((p for p in found if len(p) == cap), key=lambda p: (len(p), sum(map(cost, p)), tuple(x[0] for x in p), tuple(x[3] for x in p)))
+    best = ranked[0]
+    steps = [_dag_step(ok[x[0]], x[0], f"s{i + 1}", x[1], budget_s, i == len(best) - 1) for i, x in enumerate(best)]
+    est = {"steps": len(steps), "container_runs": sum(x["allowance"]["container_runs"] for x in steps),
+           "worst_wall_s": sum(x["allowance"]["timeout_s"] for x in steps if x["allowance"]["container_runs"]), "worst_cpu_s": sum(map(cost, best))}
+    rank = {"considered": len(ranked), "expansions": n, "chosen": 0, "by": "steps, estimated cost, op names",
+            "alternatives": [{"ops": [x[0] for x in p], "cost": sum(map(cost, p)), "expression": p[-1][3]} for p in ranked[:5]]}
+    return {"steps": steps, "estimate": est, "ranking": rank}, None
+
+
+def _cost(c, budget_s):
+    """Estimated cost of one step: timeout x cpus for a retained capability, the container budget for a registry op, nothing for an engineering adapter."""
+    return c.get("cost", budget_s if c["kind"] in ("registry", "discovered") else 0)
 
 
 def validate_plan(store, contract, plan):
@@ -234,6 +348,9 @@ def validate_plan(store, contract, plan):
         return ["duplicate or missing step ids"]
     if len(steps) > contract["budget"]["max_steps"]:
         return [f"{len(steps)} steps exceeds the budget of {contract['budget']['max_steps']}"]
+    dag = bool(plan.get("dag"))  # a DAG plan: inputs may feed several steps; typed-slot capabilities; size cap
+    if dag and len(steps) > MAX_DAG_STEPS:
+        return [f"{len(steps)} steps exceeds the DAG plan cap of {MAX_DAG_STEPS}"]
     done, consumed = {}, []
 
     def ref_type(ref, path):
@@ -257,16 +374,19 @@ def validate_plan(store, contract, plan):
         if c["kind"] in ("registry", "discovered") and s.get("genome") != ok[s["op"]]["genome"]:
             raise ValueError(f"{sid}: plan genome is not the currently eligible one")
         lo, hi = c["arity"]
-        if not lo <= len(s["inputs"]) <= hi:
+        if not lo <= len(s["inputs"]) <= hi or ("ins" in c and len(s["inputs"]) != len(c["ins"])):
             raise ValueError(f"{sid}: {s['op']} takes {lo} to {hi} inputs, got {len(s['inputs'])}")
+        if len(set(map(str, s["inputs"]))) != len(s["inputs"]):
+            raise ValueError(f"{sid}: the same item is given twice")
         for dep in s.get("after", []):
             if dep not in by:
                 raise ValueError(f"{sid}: unknown dependency {dep!r}")
             check(dep, path + (sid,))
-        for ref in s["inputs"]:
+        for k, ref in enumerate(s["inputs"]):
             t = ref_type(ref, path + (sid,))
-            if not _sub(T, t, c["in"]):
-                raise ValueError(f"{sid}: {t} is not accepted as {c['in']}")
+            want = c["ins"][k] if "ins" in c else c["in"]  # a typed-slot capability: input k must fit slot k
+            if not _sub(T, t, want):
+                raise ValueError(f"{sid}: {t} is not accepted as {want}")
             if str(ref).startswith("step:") and order[ref[5:]] >= order[sid]:
                 raise ValueError(f"{sid}: depends on a later step")
             consumed.append(ref)
@@ -278,7 +398,8 @@ def validate_plan(store, contract, plan):
     try:
         for sid in by:
             check(sid)
-        if len(set(consumed)) != len(consumed):
+        once = [r for r in consumed if r.startswith("step:")] if dag else consumed  # DAG: inputs are immutable and may feed several steps
+        if len(set(once)) != len(once):
             raise ValueError("an input or step output is used twice")
         left = [("input:%d" % n) for n in range(len(contract["inputs"]))] + ["step:" + s for s in by]
         left = [r for r in left if r not in consumed]
@@ -309,8 +430,9 @@ def missing_step(store, contract):
             t, ref = ok[op]["out"], "step:" + partial[-1]["step_id"]
             seen.add(t)
         ends.append(t)
-    if len(set(ends)) != 1:
-        return None
+    if len(set(ends)) != 1:  # inputs of different types: a typed-slot gap, only when a repo contract declares exactly those slots
+        sig = {"in": min(ends), "ins": sorted(ends), "arity": len(ends), "out": contract["deliverable"]}
+        return (sig, partial) if CC.contract_for_gap(sig) else None
     return {"in": ends[0], "arity": len(ends), "ordered": True, "out": contract["deliverable"]}, partial
 
 
@@ -369,13 +491,15 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=No
     tid = "u-" + _sha(_json({"cap": r["statement_sha"], "pin": CC.pin(c), "inputs": [_sha(d) for _, d in files]}))[:20]
     sr.update(capability={"cap_id": step["op"], "version": r["version"], "statement_sha": r["statement_sha"]}, task_id=tid)
     outdir, ukey = store_root / "output" / "goal" / contract["contract_id"], "operator/capuse/" + tid
+    rn = step.get("report_name", "report.json")  # a plan with several retained steps keeps one report per step (only the last is report.json)
     saved = s.get(ukey)
     if saved and all((store_root / a["ref"]).is_file() and _sha((store_root / a["ref"]).read_bytes()) == a["sha256"] for a in saved["artifacts"]):
         arts = []
         for a in saved["artifacts"]:  # replay: re-export the saved verified bytes under this goal; no container, no model
             data = (store_root / a["ref"]).read_bytes()
-            O._write(outdir / a["name"], data)
-            arts.append(dict(a, ref=(outdir / a["name"]).relative_to(store_root).as_posix()))
+            nm = rn if a["name"].endswith("report.json") else a["name"]
+            O._write(outdir / nm, data)
+            arts.append(dict(a, name=nm, ref=(outdir / nm).relative_to(store_root).as_posix()))
         sr.update(mode="saved_result_replay", state=STEP_OK, verdict="PASS", reason=None, verification=saved["verification"], artifacts=arts)
         O._bump(s, replays=1)
         return step["step_id"] + Path(arts[0]["name"]).suffix, (outdir / arts[0]["name"]).read_bytes()
@@ -405,7 +529,7 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=No
     report = {"goal_id": contract["contract_id"], "step": step["step_id"], "capability": sr["capability"], "inputs": [{"name": n, "sha256": _sha(d)} for n, d in files],
               "output_sha256": _sha(out), "verification": {k: ver.get(k) for k in ("verdict", "evaluator", "pin", "expected_sha256")}}
     arts = []
-    for name, data in ((c["outputs"]["artifact_name"], out.encode("utf-8")), ("report.json", json.dumps(report, sort_keys=True, indent=1).encode("utf-8"))):
+    for name, data in ((c["outputs"]["artifact_name"], out.encode("utf-8")), (rn, json.dumps(report, sort_keys=True, indent=1).encode("utf-8"))):
         O._write(outdir / name, data)
         arts.append({"name": name, "ref": (outdir / name).relative_to(store_root).as_posix(), "sha256": _sha(data)})
     s.set(ukey, {"artifacts": arts, "verification": sr["verification"], "statement_sha": r["statement_sha"], "at": _now()})
@@ -469,9 +593,15 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
                     rec["reason"] += f"; discovery not opened: {str(e)[:120]}"
             O._stage(s, key, rec, "unresolved", reason=rec["reason"], gap=rec["gap_ref"])
             return rec
+        b, est = contract["budget"], plan.get("estimate")
+        if est and (est["container_runs"] > b["container_runs"] or est["worst_wall_s"] > b["wall_s"]):  # a DAG plan is costed before anything starts
+            rec.update(state="BUDGET_EXHAUSTED", reason=f"estimated {est['container_runs']} container runs / {est['worst_wall_s']} s worst case exceeds the budget; nothing ran",
+                       usage={"container_runs": 0, "model_calls": 0, "proposal_calls": 0}, completed_at=_now())
+            O._stage(s, key, rec, "done", state=rec["state"])
+            return rec
         rec["state"] = "RUNNING"
         O._stage(s, key, rec, "planned", steps=[x["op"] for x in plan["steps"]])
-        vals, b = {}, contract["budget"]
+        vals = {}
         for i, step in enumerate(plan["steps"]):
             c = O._counters(s)
             if stop_path.exists():
