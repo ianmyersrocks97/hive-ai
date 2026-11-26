@@ -155,11 +155,21 @@ def _matches(term, toks):
     return any(t == term or (len(t) >= 4 and (t.startswith(term) or term.startswith(t))) for t in toks)
 
 
-def rank_hits(repos, terms, max_kb):
+SIZE_WEIGHT = 0.8  # relevance units lost per doubling of the repo size in MB (log2(1 + MB)): a 25 MB repo sits about 4 units below a sub-MB one
+
+
+def size_penalty(size_kb):
+    import math
+    return SIZE_WEIGHT * math.log2(1 + max(int(size_kb), 0) / 1024)
+
+
+def rank_hits(repos, terms, max_kb, licenses=None):
     """Order search hits for inspection (the scarce resource) and skip the ones not worth a clone. Returns (ranked, skipped): ranked =
-    [(repo, breakdown)] best first, skipped = [(repo, reason, breakdown)]. Key, in order: how many distinct queries returned the repo, the
-    rank-weighted best position per query, how many contract/spec/type terms its description, topics and name share, smaller size, more
-    recent push, and only then stars. Archived repos, forks and repos over the clone cap are skipped before any clone."""
+    [(repo, breakdown)] best first, skipped = [(repo, reason, breakdown)]. Score = relevance - size penalty, where relevance = 2 x distinct
+    queries that returned the repo + the rank-weighted best position per query + 0.5 x the contract/spec/type terms its description, topics
+    and name share, and the penalty grows with log2 of the size in MB; ties go to the more recent push, then stars, then the name. Skipped
+    before any clone: archived repos, forks, repos over the clone cap, and (when `licenses` is given) hits whose search-metadata licence is
+    missing or not on the allowlist (the card's own licence check stays the authority for the rest)."""
     ranked, skipped, terms = [], [], list(dict.fromkeys(t.lower() for t in terms))
     for r in repos:
         hits = r.get("hits") or [{"q": q, "pos": 0} for q in r.get("queries", [])]
@@ -169,12 +179,18 @@ def rank_hits(repos, terms, max_kb):
         toks = _tokens(" ".join([r.get("description", ""), " ".join(r.get("topics", [])), r["full_name"].split("/")[-1].replace("-", " ").replace("_", " ")]))
         found = [t for t in terms if _matches(t, toks)]
         bd = {"queries": sorted(best), "n_queries": len(best), "best_pos": dict(sorted(best.items())), "pos_score": round(sum(1 / (1 + p) for p in best.values()), 4),
-              "overlap": len(found), "overlap_terms": found[:20], "size_kb": r.get("size_kb", 0), "pushed_at": r.get("pushed_at", ""), "stars": r.get("stars", 0)}
-        why = "ARCHIVED" if r.get("archived") else "FORK" if r.get("fork") else (f"REPO_TOO_LARGE: {r.get('size_kb')} KB reported by GitHub (limit {max_kb})"
-                                                                              if r.get("size_kb", 0) > max_kb else None)
+              "overlap": len(found), "overlap_terms": found[:20], "size_kb": r.get("size_kb", 0), "pushed_at": r.get("pushed_at", ""), "stars": r.get("stars", 0),
+              "license_spdx": r.get("license_spdx")}
+        bd["relevance"] = round(2 * bd["n_queries"] + bd["pos_score"] + 0.5 * bd["overlap"], 4)
+        bd["size_penalty"] = round(size_penalty(bd["size_kb"]), 4)
+        bd["score"] = round(bd["relevance"] - bd["size_penalty"], 4)
+        lic = r.get("license_spdx")
+        why = ("ARCHIVED" if r.get("archived") else "FORK" if r.get("fork") else
+               f"REPO_TOO_LARGE: {r.get('size_kb')} KB reported by GitHub (limit {max_kb})" if r.get("size_kb", 0) > max_kb else
+               f"SKIPPED_LICENSE_METADATA: search metadata says {lic or 'no licence'}" if licenses is not None and (not lic or lic == "NOASSERTION" or lic not in licenses) else None)
         (skipped.append((r, why, bd)) if why else ranked.append((r, bd)))
     pushed = lambda bd: int("".join(c for c in bd["pushed_at"] if c.isdigit())[:14] or 0)
-    ranked.sort(key=lambda t: (-t[1]["n_queries"], -t[1]["pos_score"], -t[1]["overlap"], t[1]["size_kb"], -pushed(t[1]), -t[1]["stars"], t[0]["full_name"]))
+    ranked.sort(key=lambda t: (-t[1]["score"], -pushed(t[1]), -t[1]["stars"], t[0]["full_name"]))
     for n, (_, bd) in enumerate(ranked):
         bd["rank"] = n
     return ranked, skipped

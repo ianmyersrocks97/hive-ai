@@ -35,6 +35,7 @@ TERMINAL = frozenset({"DONE", "NO_CANDIDATE", "CANDIDATES_EXHAUSTED", "BUDGET_EX
 BUDGET = {"attempts": 3, "model_calls": 8, "builds": 3, "container_runs": 24, "github_requests": 30, "wall_s": 2400, "inspect": 8,
           "max_prompt_tokens": AP.MAX_PROMPT_TOKENS, "max_out_tokens": 2000}
 ATTEMPT_MIN_RUNS = 6  # baseline + dev runs + evaluator runs one attempt needs before it is worth starting
+SUGGEST_PARAMS = {"temperature": 0, "seed": 2026400001, "max_tokens": 200}  # the query-suggestion call is deterministic where the endpoint allows
 POLICY = Path(__file__).resolve().parents[2] / "configs" / "acquisition_policy.json"
 
 
@@ -75,7 +76,7 @@ def make_suggest(store_root, run_kw):
             raise RuntimeError("no executable qualified model")
         p = D.pol()
         p["model"] = dict(p["model"], id=ex)
-        p["sampling"]["max_tokens"] = 200
+        p["sampling"].update(max_tokens=SUGGEST_PARAMS["max_tokens"], temperature=SUGGEST_PARAMS["temperature"])  # deterministic; proposal calls keep theirs
         stub = run_kw.get("stub_endpoint")
         model = M.Model(Path(store_root) / "acquisition" / "suggest-model", stub=bool(stub), endpoint=stub, pol=p, approval_path=D.ROOT / D.APPROVAL)
         if not stub:
@@ -83,10 +84,11 @@ def make_suggest(store_root, run_kw):
         model.list_models()
         if MD.loaded(model.endpoint, ex) is False:
             raise RuntimeError(f"{ex} is listed but not loaded")
-        res = model.call("c3_proposal", messages, 2026400001)
+        res = model.call("c3_proposal", messages, SUGGEST_PARAMS["seed"])
         if res["status"] != "ok":
             raise RuntimeError("transport_failure")
         return res["content"], res["usage"]
+    suggest.params = dict(SUGGEST_PARAMS, model=run_kw.get("requested_model") or "openai/gpt-oss-20b")  # recorded in the manifest
     return suggest
 
 
@@ -200,6 +202,7 @@ def _search(s, rec, hooks, c, clock, stop_path):
     if not kwq:
         raise _End("NO_CANDIDATE", "the capability type declares no search keywords")
     mq, mstatus = _suggest(s, rec, hooks, c, T, kwq)
+    mparams = getattr(hooks.get("suggest"), "params", None)
     queries = kwq + mq  # keyword queries run first, the model's after
     gh = hooks["github"]
     seen = {}
@@ -222,7 +225,7 @@ def _search(s, rec, hooks, c, clock, stop_path):
         rec["network_error"] = {"status": e.status, "detail": e.detail}  # GitHub's own short message; never headers or the token
         raise _End("NETWORK_UNAVAILABLE", str(e)) from None
     digest = lambda items: _sha(_json(sorted(json.dumps(i, sort_keys=True) for i in items)))
-    rec["search"] = {"queries": queries, "query_sources": {"keywords": kwq, "model": mq, "model_status": mstatus}, "tiers": [{"tier": t["tier"], "found": len(t["found"]), "selectable": t["selectable"], "digest": digest(t["found"]),
+    rec["search"] = {"queries": queries, "query_sources": {"keywords": kwq, "model": mq, "model_status": mstatus, "model_params": mparams}, "tiers": [{"tier": t["tier"], "found": len(t["found"]), "selectable": t["selectable"], "digest": digest(t["found"]),
                                                      **({"skipped": t["skipped"]} if "skipped" in t else {})} for t in res["tiers"]],
                      "candidates": [{k: v for k, v in r.items() if k != "tier"} for r in res["selectable"] if r["tier"] == "github"],
                      "retained": [r for r in res["selectable"] if r["tier"] == "retained"]}
@@ -257,7 +260,7 @@ def _inspect(s, rec, hooks, pol, root, clock, stop_path):
     done = {i["repo"] for i in rec["inspected"]}
     admissible = sum(1 for i in rec["inspected"] if not i["rejection"])
     want = rec["frozen"]["budget"]["attempts"]
-    ranked, skipped = AG.rank_hits(rec["search"]["candidates"], _ranking_terms(rec), pol["limits"]["max_repo_kb"])
+    ranked, skipped = AG.rank_hits(rec["search"]["candidates"], _ranking_terms(rec), pol["limits"]["max_repo_kb"], pol["licenses"])
     rec["skipped"] = [{"repo": r["full_name"], "reason": why, "pre_score": bd} for r, why, bd in skipped]
     _stage(s, rec, "rank", ranked=[r["full_name"] for r, _ in ranked], skipped=len(skipped))
     for repo, bd in ranked:
