@@ -210,6 +210,8 @@ def test_removing_a_capability_folder_loses_only_that_capability(tmp_path, monke
     shutil.rmtree(caps / "image.asset-match")
     shutil.rmtree(caps / "asset.properties")
     shutil.rmtree(caps / "report.reconcile")
+    for d in caps.glob("site.*"):
+        shutil.rmtree(d)
     monkeypatch.setattr(CC, "CAPS", caps)
     monkeypatch.setattr(D, "PRIVATE", tmp_path / "priv")
     assert [c["capability_id"] for c in CC.contracts()] == ["inventory-diff"]

@@ -82,6 +82,10 @@ def admit(store_root, exp_id, key=None, *, rerun=None):
                              "admission_rerun_receipt_sha256": rr["receipt_sha256"], "case_result_sha256_match": True},
               "lineage": {"prev_version_statement_sha": _prev_sha(s, cap), "gap_key": gap, "proposer_model": fz["proposer"]["model"]},
               "authority": {"principal": CR.PRINCIPAL, **CR.authority_info()}, "admitted_at": _now()}
+        if fz.get("improve"):  # signed lineage of an improvement: what it replaced and the objective it met
+            ev = rec["improve_eval"]
+            st["improvement"] = {"base_version": fz["improve"]["base_version"], "base_statement_sha": fz["improve"]["base_statement_sha"], "base_impl_sha256": fz["improve"]["base_impl_sha256"],
+                                 "objective": fz["improve"]["objective"], "objective_result": ev["objective"], "regression": ev["regression"]}
         if v3 and c["execution"]["environment_ref"]["kind"] == "derived":
             st["environment"] = fz["environment"]
             for k in ("tool", "acquisition"):  # provenance recorded by the acquisition driver (S4), when present
@@ -125,6 +129,20 @@ def _recheck(store_root, rec, c, rerun):
             raise Refused("the staged image is not present with its frozen ID")
     if r["verdict"] != "PASS" or r["pass_count"] != r["n"]:
         raise Refused("receipt is not a full pass")
+    imp = fz.get("improve")
+    if imp:  # an improvement is admitted only if the declared objective improved, no regression fixture failed, and it still replaces the CURRENT version
+        ev = rec.get("improve_eval") or {}
+        if not (ev.get("objective") or {}).get("met") or not (ev.get("regression") or {}).get("new_passes_all") or (ev.get("new") or {}).get("candidate_sha256") != cand:
+            raise Refused("improvement: the declared objective did not improve, or a regression fixture failed")
+        if imp["cap_id"] != c["capability_id"]:
+            raise Refused("improvement names another capability")
+        s = Store(store_root)
+        try:
+            cur = CR.resolve_discovered(s, imp["cap_id"])
+        finally:
+            s.close()
+        if cur["version"] != imp["base_version"] or cur["statement_sha"] != imp["base_statement_sha"]:
+            raise Refused("improvement is stale: the active version is no longer the one it was made from")
     sb = rec["baselines"]["scripted"]
     base_r = json.loads((d / f"receipt-scripted_baseline-{sb['candidate_sha256'][:12]}.json").read_text(encoding="utf-8"))
     bad = D.receipt_problems(rec, base_r, sb["candidate_sha256"], "scripted_baseline")

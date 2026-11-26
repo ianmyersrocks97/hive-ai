@@ -90,9 +90,26 @@ def _repo(item):
             "topics": [t[:50] for t in (item.get("topics") if isinstance(item.get("topics"), list) else []) if isinstance(t, str)][:20]}
 
 
+def source_refusal(full_name, policy, host="github.com"):
+    """None when `owner/repo` on `host` may be acquired, else a short stable reason. policy["sources"] = {hosts, allow, deny}: the host must be listed
+    (default github.com only); a non-empty allow list admits only matching entries; deny always wins. Entries are `owner/repo` or `owner/*`, case-insensitive.
+    An empty allow list means any owner (the licence gate still applies)."""
+    s = policy.get("sources") or {}
+    hosts = [h.lower() for h in s.get("hosts", ["github.com"])]
+    name = str(full_name).lower()
+    hit = lambda entries: any(name == e.lower() or (e.endswith("/*") and name.startswith(e.lower()[:-1])) for e in entries)
+    if host.lower() not in hosts:
+        return f"SOURCE_NOT_ALLOWED: host {host}"
+    if hit(s.get("deny", [])):
+        return f"SOURCE_NOT_ALLOWED: {full_name} is on the deny list"
+    if s.get("allow") and not hit(s["allow"]):
+        return f"SOURCE_NOT_ALLOWED: {full_name} is not on the allow list"
+    return None
+
+
 class GitHubSearch:
     def __init__(self, cache_dir, policy, transport=None, sleep=time.sleep, now=time.time):
-        self.dir, self.lim = Path(cache_dir), policy["limits"]
+        self.dir, self.lim, self.policy, self.refused = Path(cache_dir), policy["limits"], policy, []
         self.dir.mkdir(parents=True, exist_ok=True)
         self.transport, self.sleep, self.now = transport or urllib_transport, sleep, now
         self.requests = 0
@@ -127,7 +144,14 @@ class GitHubSearch:
         raise NetworkUnavailable("rate limited")
 
     def search(self, query, per_page=10):
-        """Repositories for one validated query, cached by query for cache_ttl_s. Returns [repo dict]."""
+        """Repositories for one validated query, cached by query for cache_ttl_s, minus sources the policy refuses (applied after the cache, so a
+        policy change takes effect at once; refusals are listed in `self.refused`). Returns [repo dict]."""
+        repos = self._search(query, per_page)
+        ok = [r for r in repos if not source_refusal(r["full_name"], self.policy, "github.com")]
+        self.refused += [{"repo": r["full_name"], "reason": source_refusal(r["full_name"], self.policy)} for r in repos if r not in ok]
+        return ok
+
+    def _search(self, query, per_page):
         if not valid_query(query):
             raise ValueError("invalid search query")
         key = self.dir / (hashlib.sha256(query.encode("utf-8")).hexdigest() + ".json")

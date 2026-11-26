@@ -302,6 +302,9 @@ def build_card(repo_path, sha, full_name, policy, cache_dir, api_license=None, o
 def admissible(card, policy):
     """None, or the first rejection reason (a short stable code + detail) recorded against the candidate attempt."""
     L = policy["limits"]
+    from .acq_github import source_refusal  # defence in depth: the source gate also holds for a card reached by any other route
+    if (why := source_refusal(card["repo"], policy)):
+        return why
     if card["license"]["spdx"] not in policy["licenses"]:
         return f"LICENSE_NOT_ALLOWED: {card['license']['spdx']}"
     if card["platform"]["compiled"]:

@@ -8,5 +8,24 @@
    "evidence": ["M2 report: build/m2 (gpt-oss-20b measured on the M2 evaluator)", "C3 run receipts: build/c-series/c3-run/summary.json, experiment-record.json"]
   }
  },
- "fallback": "P0"
+ "fallback": "P0",
+ "backends": {
+  "default": "openai/gpt-oss-20b",
+  "list": [
+   {"id": "openai/gpt-oss-20b"},
+   {
+    "id": "qwen/qwen3.8-27b",
+    "endpoint": "http://127.0.0.1:1234/v1",
+    "file": "D:/LMStudio/models/lmstudio-community/Qwen3.8-27B-GGUF/Qwen3.8-27B-Q4_K_M.gguf",
+    "bytes": 16810714336,
+    "sha256": "e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520",
+    "context": 32768,
+    "approval_path": "build/prototype/approvals/qwen3.8-27b.approval.json"
+   }
+  ]
+ },
+ "pricing": {
+  "openai/gpt-oss-20b": {"fresh_input": 0.0, "cached_read": 0.0, "cache_write": 0.0, "output": 0.0},
+  "qwen/qwen3.8-27b": {"fresh_input": 0.0, "cached_read": 0.0, "cache_write": 0.0, "output": 0.0}
+ }
 }
