@@ -57,8 +57,11 @@ def check_frozen(rec, c):
     """What runs on the host comes from the repo contract, never from the store: the frozen contract sha, evaluator path and suite must
     all agree with it (a store writer can recompute frozen_sha, so agreement with the trusted contract is the only check that holds)."""
     fz, V = rec["frozen"], c["verification"]
-    if fz.get("schema") == SCHEMA and (not isinstance(fz.get("contract"), dict) or fz["contract"].get("sha256") != CC.sha(c)):
-        raise Refused("the capability contract no longer matches the frozen protocol")
+    if fz.get("schema") == SCHEMA:
+        if not isinstance(fz.get("contract"), dict) or fz["contract"].get("sha256") != CC.sha(c):
+            raise Refused("the capability contract no longer matches the frozen protocol")
+    elif not c["compatibility"].get("legacy_frozen"):  # a relabelled record must not skip the contract check
+        raise Refused("this capability's contract does not accept legacy frozen protocols")
     ev, want = fz.get("evaluator") or {}, {"path": V["evaluator"]["path"], **({"suite": V["suite_ref"]} if V["evaluator"].get("suite_arg") else {})}
     if {k: ev.get(k) for k in ("path", "suite")} != {"path": want["path"], "suite": want.get("suite")}:
         raise Refused("frozen evaluator path or suite differs from the contract")

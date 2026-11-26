@@ -189,5 +189,5 @@ def eligible_discovered(store):
         st = r["statement"]
         c = CC.normalize(st)
         ok[cid] = {"kind": "discovered", "in": c["inputs"]["types"][0], "out": c["outputs"]["type"], "arity": c["inputs"]["arity"], "verifier": c["verification"]["oracle"].partition("#")[0],
-                   "version": r["version"], "statement_sha": r["statement_sha"], "genome": r["statement_sha"]}
+                   "version": r["version"], "statement_sha": r["statement_sha"], "genome": r["statement_sha"], "ordered": True}  # discovered n-ary capabilities come from an ordered gap
     return ok, ex

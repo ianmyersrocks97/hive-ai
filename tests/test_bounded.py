@@ -163,8 +163,8 @@ def test_planner_explores_second_match(monkeypatch):
     assert _old_plan(None, c)["steps"] == []
     new = G.plan_goal(None, c)["steps"]
     assert [(s["op"], s["inputs"]) for s in new] == [("f", ["input:1"]), ("h", ["input:0", "step:s1"])]
-    c["budget"]["max_steps"] = 3  # with room, both still agree on the first-match plan shape: nothing is lost
-    assert len(G.plan_goal(None, c)["steps"]) == 2
+    c["budget"]["max_steps"] = 3  # with room the old first-match plan exists, so it is kept as is (cached replays must still match)
+    assert G.plan_goal(None, c)["steps"] == _old_plan(None, c)["steps"] and len(G.plan_goal(None, c)["steps"]) == 3
 
 
 @needs_store

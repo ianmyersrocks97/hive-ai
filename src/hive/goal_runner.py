@@ -165,44 +165,59 @@ def _takes(match, lo, hi):
 
 
 def plan_goal(store, contract):
-    """Bounded BFS (fewest steps, op-name tie-break) from the input types to a single item of the deliverable type that
-    consumes every input. steps == [] means no plan."""
+    """Fewest-steps search (op-name tie-break) from the input types to a single item of the deliverable type that consumes every
+    input. First the first-match search (each op takes the first matching item(s)): its plan is the one every earlier release
+    produced, so it wins whenever it exists. Only when it finds none does the bounded enumeration (other input choices) run.
+    Ordered (discovered) capabilities get their inputs in the user's order. steps == [] means no plan."""
     T, (ok, ex) = types(), eligible_caps(store)
     goal, maxs = contract["deliverable"], contract["budget"]["max_steps"]
     start = tuple((i["type"], f"input:{n}", n) for n, i in enumerate(contract["inputs"]))  # (type, ref, the user's input position)
-    steps, limit, budget_s = [], None, O.load_policy()["container_timeout_s"]  # policy read once per plan call
-    key = lambda its: (tuple(sorted(x[1] for x in its if x[1].startswith("input:"))), tuple(sorted(x[0] for x in its if x[1].startswith("step:"))))
-    queue, seen, n = deque([(start, ())]), {key(start)}, 0
-    while queue:
-        items, path = queue.popleft()
-        if path and len(items) == 1 and items[0][0] == goal:
-            steps = list(path)
-            break
-        if len(path) >= maxs:
-            continue
-        n += 1
-        if n > MAX_EXPANSIONS:
-            limit = f"planner expansion limit ({MAX_EXPANSIONS}) reached without a plan"
-            break
-        for op in sorted(ok):
-            c = ok[op]
-            lo, hi = c["arity"]
-            match = [x for x in items if _sub(T, x[0], c["in"])]
-            for take in _takes(match, lo, hi):
-                if hi > 1:
-                    take = sorted(take, key=lambda x: x[2])  # n-ary (ordered) capabilities see the inputs in the user's order
-                sid = f"s{len(path) + 1}"
-                step = {"step_id": sid, "op": op, "kind": c["kind"], "capability": op, "inputs": [x[1] for x in take],
-                        "expected_output": c["out"], "verifier": c["verifier"],
-                        "allowance": {"container_runs": 1 if c["kind"] in ("registry", "discovered") else 0, "timeout_s": budget_s},
-                        "after": [x[1][5:] for x in take if x[1].startswith("step:")]}
-                step.update({"adapter": c["adapter"]} if c["kind"] == "builtin_adapter" else {"genome": c["genome"]})
-                if c["kind"] == "discovered":
-                    step.update(version=c["version"], statement_sha=c["statement_sha"])
-                nxt = tuple(x for x in items if x not in take) + ((c["out"], "step:" + sid, min(x[2] for x in take)),)
-                if key(nxt) not in seen:  # the same (remaining inputs, produced types) is never explored twice (BFS keeps the shortest, op-name-first path)
-                    seen.add(key(nxt))
-                    queue.append((nxt, path + (step,)))
+    budget_s = O.load_policy()["container_timeout_s"]  # policy read once per plan call
+
+    def child(items, path, op, take):
+        c = ok[op]
+        if c.get("ordered"):
+            take = sorted(take, key=lambda x: x[2])
+        sid = f"s{len(path) + 1}"
+        step = {"step_id": sid, "op": op, "kind": c["kind"], "capability": op, "inputs": [x[1] for x in take],
+                "expected_output": c["out"], "verifier": c["verifier"],
+                "allowance": {"container_runs": 1 if c["kind"] in ("registry", "discovered") else 0, "timeout_s": budget_s},
+                "after": [x[1][5:] for x in take if x[1].startswith("step:")]}
+        step.update({"adapter": c["adapter"]} if c["kind"] == "builtin_adapter" else {"genome": c["genome"]})
+        if c["kind"] == "discovered":
+            step.update(version=c["version"], statement_sha=c["statement_sha"])
+        return tuple(x for x in items if x not in take) + ((c["out"], "step:" + sid, min(x[2] for x in take)),), path + (step,)
+
+    def search(choices, seen=None):
+        queue, n = deque([(start, ())]), 0
+        while queue:
+            items, path = queue.popleft()
+            if path and len(items) == 1 and items[0][0] == goal:
+                return list(path), None
+            if len(path) >= maxs:
+                continue
+            if seen is not None:
+                n += 1
+                if n > MAX_EXPANSIONS:
+                    return [], f"planner expansion limit ({MAX_EXPANSIONS}) reached without a plan"
+            for op in sorted(ok):
+                lo, hi = ok[op]["arity"]
+                match = [x for x in items if _sub(T, x[0], ok[op]["in"])]
+                for take in choices(match, lo, hi):
+                    nxt, npath = child(items, path, op, take)
+                    if seen is None:
+                        queue.append((nxt, npath))
+                        continue
+                    k = (tuple(sorted(x[1] for x in nxt if x[1].startswith("input:"))), tuple(sorted(x[0] for x in nxt if x[1].startswith("step:"))))
+                    if k not in seen:  # the same (remaining inputs, produced types) is never explored twice
+                        seen.add(k)
+                        queue.append((nxt, npath))
+        return [], None
+
+    first = lambda match, lo, hi: [match[:1] if hi == 1 else match[:hi]] if len(match[:1] if hi == 1 else match[:hi]) >= lo else []
+    steps, limit = search(first)
+    if not steps:
+        steps, limit = search(_takes, {(tuple(x[1] for x in start), ())})
     return {"schema": PLAN_SCHEMA, "steps": steps, "excluded": ex, **({"limit": limit} if limit and not steps else {})}
 
 

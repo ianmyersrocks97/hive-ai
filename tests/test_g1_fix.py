@@ -210,3 +210,58 @@ def test_folder_inputs_plan_valid_and_in_the_users_order(env, auth, store):
             assert diff["op"] == "inventory-diff" and [origin(r) for r in diff["inputs"]] == [0, 1], (srcs, plan["steps"])
     finally:
         s.close()
+
+
+# ---------------------------------------------------------------- N1: old plans stay byte-identical; the enumeration only fills gaps
+def _same_as_old(store_, c):
+    import test_bounded as TB
+    old, new = TB._old_plan(store_, c), G.plan_goal(store_, c)
+    return old, new
+
+
+def test_four_files_three_folders_group_summary_plans_as_before(env, monkeypatch):
+    goal_store, _ = env
+    pol = O.load_policy()
+    monkeypatch.setattr(O, "load_policy", lambda *a, **k: pol)
+    s = Store(goal_store)
+    try:
+        c = {"deliverable": "group_summary", "budget": {"max_steps": 8}, "inputs": [{"type": "inventory_file"}] * 4 + [{"type": "folder"}] * 3}
+        old, new = _same_as_old(s, c)
+        assert old["steps"] and json.dumps(new, sort_keys=True) == json.dumps(old, sort_keys=True) and "limit" not in new
+        assert [x["op"] for x in new["steps"]].count("snapshot") == 3 and new["steps"][-1]["op"] == "merge"
+    finally:
+        s.close()
+
+
+def test_sweep_new_planner_equals_old_wherever_old_found_a_plan(env, monkeypatch):
+    import random
+    goal_store, _ = env
+    pol = O.load_policy()
+    monkeypatch.setattr(O, "load_policy", lambda *a, **k: pol)
+    rnd, found, s = random.Random(20261125), 0, Store(goal_store)
+    try:
+        for _ in range(300):
+            c = {"deliverable": rnd.choice(["group_summary", "canonical_rows", "inventory_diff"]), "budget": {"max_steps": rnd.choice([3, 6, 8])},
+                 "inputs": [{"type": rnd.choice(["inventory_file", "folder"])} for _ in range(rnd.randint(1, 7))]}
+            old, new = _same_as_old(s, c)
+            if old["steps"]:
+                found += 1
+                assert json.dumps(new, sort_keys=True) == json.dumps(old, sort_keys=True), c
+    finally:
+        s.close()
+    assert found > 50
+
+
+# ---------------------------------------------------------------- a relabelled frozen-v1 record cannot skip the contract check
+def test_legacy_frozen_schema_only_where_the_contract_declares_it():
+    c = CC.get("inventory-diff")
+    assert c["compatibility"]["legacy_frozen"] is True
+    legacy = _rec({"path": c["verification"]["evaluator"]["path"]})
+    legacy["frozen"]["schema"] = "hive-c3-frozen-v1"
+    D.check_frozen(legacy, c)  # accepted: the inventory contract declares it
+    other = CC.get("text.interval-merge")
+    assert not other["compatibility"].get("legacy_frozen")
+    relabelled = _rec({"path": other["verification"]["evaluator"]["path"], "suite": other["verification"]["suite_ref"]}, "text.interval-merge")
+    relabelled["frozen"]["schema"] = "hive-c3-frozen-v1"
+    with pytest.raises(Refused, match="legacy"):
+        D.check_frozen(relabelled, other)

@@ -344,7 +344,10 @@ def test_g1_evaluator_is_generic_over_its_suite_folder(tmp_path):
 
 # ---------------------------------------------------------------- no task literals in the core
 CORE = ["src/hive/goal_runner.py", "src/hive/discovery.py", "src/hive/capability_registry.py", "src/hive/capcontract.py", "src/hive/bounded.py", "scripts/hive_admission.py"]
-TASK = re.compile(r"inventory[-_](?:diff|file)|canonical_rows|inventory_diff|inventory-diff|evaluator/c3|interval", re.I)
+TASK = re.compile(r"inventory|canonical_rows|inventory_diff|inventory-diff|evaluator/c3|interval", re.I)
+
+
+ALLOWED = {"capability_inventory"}  # the gap record's stored key (generic: the capability catalog); kept so stored records still read
 
 
 def _code_text(path):
@@ -373,7 +376,7 @@ def _code_text(path):
 
 @pytest.mark.parametrize("path", CORE)
 def test_core_has_no_task_literals(path):
-    hits = sorted({t for t in _code_text(path) if TASK.search(t)})
+    hits = sorted({t for t in _code_text(path) if TASK.search(t) and t not in ALLOWED})
     assert not hits, f"{path} names a task: {hits[:5]}"
 
 
