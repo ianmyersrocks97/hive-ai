@@ -32,7 +32,7 @@ STATES = ("SEARCH", "INSPECT", "SELECT", "STAGE", "ADAPT", "VERIFY", "ADMIT", "E
 TERMINAL = frozenset({"DONE", "NO_CANDIDATE", "CANDIDATES_EXHAUSTED", "BUDGET_EXHAUSTED", "STOPPED", "MODEL_UNAVAILABLE", "SANDBOX_UNAVAILABLE",
                       "NETWORK_UNAVAILABLE", "ADMISSION_REFUSED", "FAILED_EXECUTE"})
 # non-terminal waits: INTERRUPTED (crash/transport, resumable) and AWAITING_ADMISSION (the key holder has not admitted yet)
-BUDGET = {"attempts": 3, "model_calls": 10, "builds": 3, "container_runs": 24, "github_requests": 30, "wall_s": 2400, "inspect": 8,
+BUDGET = {"attempts": 3, "model_calls": 10, "builds": 3, "container_runs": 24, "github_requests": 30, "wall_s": 2400, "inspect": 8, "stage_rejects": 3,
           "max_prompt_tokens": AP.MAX_PROMPT_TOKENS, "max_out_tokens": 2000}
 ATTEMPT_MIN_RUNS = 6  # baseline + dev runs + evaluator runs one attempt needs before it is worth starting
 SUGGEST_PARAMS = {"temperature": 0, "seed": 2026400001, "max_tokens": 200}  # the query-suggestion call is deterministic where the endpoint allows
@@ -120,7 +120,7 @@ def open_run(store, gap_key, *, budget=None, require_new_external=False, queries
         frozen["run_no"] = len(prior) + 1
         run_id = "a-" + _sha(_json(frozen))[:20]
         rec = {"run_id": run_id, "frozen": frozen, "gap_key": gap_key, "state": "SEARCH", "reason": None, "opened_at": _now(), "pid": None, "search": None,
-               "inspected": [], "queue": [], "attempts": [], "ledger": _zero(), "stages": [{"stage": "opened", "at": _now()}], "outcome": None}
+               "inspected": [], "queue": [], "reserve": [], "attempts": [], "ledger": _zero(), "stages": [{"stage": "opened", "at": _now()}], "outcome": None}
         store.set(KEY + run_id, rec)
     return rec
 
@@ -259,7 +259,7 @@ def _ranking_terms(rec):
 def _inspect(s, rec, hooks, pol, root, clock, stop_path):
     done = {i["repo"] for i in rec["inspected"]}
     admissible = sum(1 for i in rec["inspected"] if not i["rejection"])
-    want = rec["frozen"]["budget"]["attempts"]
+    want = rec["frozen"]["budget"]["attempts"] + rec["frozen"]["budget"]["stage_rejects"]  # spare candidates for staging rejections
     ranked, skipped = AG.rank_hits(rec["search"]["candidates"], _ranking_terms(rec), pol["limits"]["max_repo_kb"], pol["licenses"])
     rec["skipped"] = [{"repo": r["full_name"], "reason": why, "pre_score": bd} for r, why, bd in skipped]
     _stage(s, rec, "rank", ranked=[r["full_name"] for r, _ in ranked], skipped=len(skipped))
@@ -305,7 +305,9 @@ def _select(s, rec, root, pol):
                              open_issues=meta[i["repo"]].get("open_issues"))
         ranked.append((AC.score(card, words, meta[i["repo"]]), i["repo"], i["revision"]))
     ranked.sort(key=lambda r: (r[0], r[1]), reverse=True)
-    rec["queue"] = [{"repo": r, "revision": v} for _, r, v in ranked[:rec["frozen"]["budget"]["attempts"]]]
+    k = rec["frozen"]["budget"]["attempts"]
+    rec["queue"] = [{"repo": r, "revision": v} for _, r, v in ranked[:k]]
+    rec["reserve"] = [{"repo": r, "revision": v} for _, r, v in ranked[k:]]  # next in line when a staging rejection refunds a slot
     _stage(s, rec, "select", queue=[q["repo"] for q in rec["queue"]])
 
 
@@ -314,7 +316,7 @@ def _attempt(s, rec, hooks, pol, root, store_root, clock, stop_path, n, seed, pr
     q = rec["queue"][n]
     a = next((x for x in rec["attempts"] if x["n"] == n), None)
     if a is None:
-        _gate(s, rec, clock, stop_path, attempts=1, builds=1, container_runs=ATTEMPT_MIN_RUNS, model_calls=1)
+        _gate(s, rec, clock, stop_path, attempts=1, container_runs=ATTEMPT_MIN_RUNS, model_calls=1, **({} if q.get("retry_of") is not None else {"builds": 1}))
         a = {"n": n, "repo": q["repo"], "revision": q["revision"], **({"retry_of": q["retry_of"]} if q.get("retry_of") is not None else {}), "state": "STAGE", "rejection": None, "environment": None, "exp_id": None,
              "card_sha256": next(i["card_sha256"] for i in rec["inspected"] if i["repo"] == q["repo"])}
         rec["attempts"].append(a)
@@ -429,12 +431,15 @@ def _drive(s, rec, hooks, pol, root, store_root, clock, stop_path, private_dir, 
         n += 1
         a = next((x for x in rec["attempts"] if x["n"] == n), None)
         if a and a["state"] in ("REJECTED", "FAILED"):
+            if a["state"] == "REJECTED":
+                _refund(s, rec, a)
             continue
         if a and a["state"] == "PASSED":
             break
         out = _attempt(s, rec, hooks, pol, root, store_root, clock, stop_path, n, seed, private_dir, run_kw)
         a = next(x for x in rec["attempts"] if x["n"] == n)
         if out == "REJECTED":
+            _refund(s, rec, a)
             continue
         _gate(s, rec, clock, stop_path)
         exp = _run_exp(store_root, a, dict(run_kw, stop_path=stop_path, private_dir=private_dir))
@@ -459,17 +464,40 @@ def _drive(s, rec, hooks, pol, root, store_root, clock, stop_path, private_dir, 
             raise _End("INTERRUPTED", exp.get("reason") or "experiment interrupted")
         a.update(state="FAILED", rejection=f"{exp['state']}: {exp.get('reason')}"[:300])
         q = rec["queue"][n]
-        if ((exp.get("best") or {}).get("dev_pass") or 0) > 0 and n + 1 < rec["frozen"]["budget"]["attempts"] \
+        if ((exp.get("best") or {}).get("dev_pass") or 0) > 0 and _live(rec, n + 1) < rec["frozen"]["budget"]["attempts"] \
                 and not any(x.get("retry_of") is not None and x["repo"] == q["repo"] for x in rec["queue"]) and q.get("retry_of") is None:
             # progress (dev pass > 0): one retry of the same repo next, seeded with the best candidate; it counts as an attempt
             rec["queue"].insert(n + 1, {"repo": q["repo"], "revision": q["revision"], "retry_of": n})
-            del rec["queue"][rec["frozen"]["budget"]["attempts"]:]
+            while _live(rec) > rec["frozen"]["budget"]["attempts"]:
+                rec["queue"].pop()
             _stage(s, rec, "retry_queued", n=n, repo=q["repo"])
         _save(s, rec)
     passed = next((x for x in rec["attempts"] if x["state"] == "PASSED"), None)
     if passed is None:
         raise _End("CANDIDATES_EXHAUSTED", f"{len(rec['attempts'])} candidate attempts, none verified")
     _admit_and_execute(s, rec, passed, store_root, clock, stop_path, admit, execute)
+
+
+def _live(rec, upto=None):
+    """Queue entries (the first `upto`) that still occupy an attempt slot: not a refunded staging rejection."""
+    dead = {a["n"] for a in rec["attempts"] if a.get("refunded")}
+    return sum(1 for i in range(len(rec["queue"][:upto])) if i not in dead)
+
+
+def _refund(s, rec, a):
+    """A staging rejection before any experiment opened costs no attempt and no build: free the slot for the next ranked repository. Bounded by stage_rejects."""
+    if a.get("refunded"):
+        return
+    a["refunded"] = True
+    rec["ledger"]["attempts"] -= 1
+    rec["ledger"]["builds"] -= 1
+    rejects = sum(1 for x in rec["attempts"] if x.get("refunded"))
+    _save(s, rec)
+    if rejects > rec["frozen"]["budget"]["stage_rejects"]:
+        raise _End("CANDIDATES_EXHAUSTED", f"{rejects} repositories were rejected at staging (stage_rejects {rec['frozen']['budget']['stage_rejects']}); none verified")
+    if rec.get("reserve"):
+        rec["queue"].append(rec["reserve"].pop(0))
+        _save(s, rec)
 
 
 def _results(exp):
@@ -541,7 +569,7 @@ def manifest(s, rec):
     atts = []
     for a in rec["attempts"]:
         env = a.get("environment") or {}
-        atts.append({"n": a["n"], "repo": a["repo"], "revision": a["revision"], "card_sha256": a["card_sha256"], "state": a["state"], "retry_of": a.get("retry_of"), "rejection": a.get("rejection"),
+        atts.append({"n": a["n"], "repo": a["repo"], "revision": a["revision"], "card_sha256": a["card_sha256"], "state": a["state"], "retry_of": a.get("retry_of"), "refunded": bool(a.get("refunded")), "rejection": a.get("rejection"),
                      "license": next((i["license"] for i in rec["inspected"] if i["repo"] == a["repo"]), None), "exp_id": a.get("exp_id"),
                      "adapter_sha256": a.get("adapter_sha256"), "environment": dict({k: env.get(k) for k in ("id", "image_tar_sha256", "lock_sha256", "packages", "vendored_tree_sha256", "optional_skipped")},
                                      optional=[w["name"] + "==" + w["version"] for w in env.get("wheelhouse", []) if isinstance(w, dict) and w.get("optional")]) if env else None,

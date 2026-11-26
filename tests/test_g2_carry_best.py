@@ -109,3 +109,42 @@ def test_single_repo_gets_exactly_one_retry(world, monkeypatch):
     finally:
         s.close()
     assert [a["retry_of"] for a in m["attempts"]] == [None, 0]
+
+
+class RejectFirst(FakeStager):
+    def __init__(self, k=1):
+        super().__init__()
+        self.k = k
+
+    def stage(self, repo_path, card, store_dir, cache_dir):
+        if len(self.stages) < self.k:
+            self.stages.append(card["repo"])
+            raise A.ST.StageRejected("WHEELHOUSE_TOO_LARGE", "fake")
+        return super().stage(repo_path, card, store_dir, cache_dir)
+
+
+def test_stage_rejection_is_refunded_and_next_repo_takes_the_slot(world, monkeypatch):
+    _partial(monkeypatch, 1)
+    names = ["o0/a", "o1/b", "o2/c", "o3/d"]
+    rid = queued(world, names)
+    rec = go(world, rid, hooks(world, names, stager=RejectFirst(1)), run_kw=serve(world, [GOODBODY]))
+    rej = [a for a in rec["attempts"] if a["state"] == "REJECTED"]
+    assert len(rej) == 1 and rej[0]["refunded"] and rej[0]["n"] == 0
+    live = [a for a in rec["attempts"] if not a.get("refunded")]
+    assert len(live) == 3 and rec["ledger"]["attempts"] == 3 and rec["ledger"]["builds"] == 2  # the rejection cost neither; the retry built nothing
+    assert len(world.stager.stages) == 3 and rec["state"] == "CANDIDATES_EXHAUSTED"
+    assert live[1]["environment"] == live[0]["environment"]  # the retry copied the environment: no fifth build
+    s = Store(world.store)
+    try:
+        m = A.manifest(s, rec)
+    finally:
+        s.close()
+    assert [a["refunded"] for a in m["attempts"]][0] is True
+
+
+def test_stage_rejects_are_bounded(world):
+    names = [f"o{i}/t{i}" for i in range(6)]
+    rid = queued(world, names)
+    rec = go(world, rid, hooks(world, names, stager=RejectFirst(99)))
+    assert rec["state"] == "CANDIDATES_EXHAUSTED" and "stage_rejects 3" in rec["reason"] and len(world.stager.stages) == 4
+    assert rec["ledger"]["attempts"] == 0 and rec["ledger"]["model_calls"] == 0
