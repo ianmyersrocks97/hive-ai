@@ -63,7 +63,10 @@ def parser():
     op_runplan.add_argument("goal_id"); op_runplan.add_argument("--allowed-root", required=True)
     # --- end P-A ---
     op_disc = op_cmd.add_parser("discover", help="C3 capability-gap discovery experiments").add_subparsers(dest="disc_command", required=True)
-    op_disc.add_parser("run", help="Run or resume one frozen experiment to a terminal state").add_argument("exp_id")
+    op_disc_run = op_disc.add_parser("run", help="Run or resume one frozen experiment to a terminal state")
+    op_disc_run.add_argument("exp_id")
+    op_disc_run.add_argument("--model", default=None, help="Explicit backend request (a hosted backend also needs an experiment opened for it); default gpt-oss")
+    op_disc_run.add_argument("--input-file", action="append", default=[], help="A real input file: a hosted backend refuses any prompt that contains it (repeatable)")
     op_disc.add_parser("list")
     for name in ("rollback", "reselect", "revoke"):
         op_cmd.add_parser(name).add_argument("op", choices=["convert", "merge"])
@@ -221,7 +224,7 @@ def main(argv=None):
                     s = Store(args.store); output = D.discoveries(s); s.close()
                 else:
                     D.recover(args.store)
-                    output = D.run_experiment(args.store, args.exp_id)
+                    output = D.run_experiment(args.store, args.exp_id, requested_model=args.model, private_blobs=[Path(f).read_bytes() for f in args.input_file])
             elif c in ("acquisitions", "overview", "receipt", "cap"):
                 from . import cap_cli as K
                 sub_c = getattr(args, "cap_command", None)

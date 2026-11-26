@@ -110,7 +110,7 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None, proposer_model=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps.
     `improve` (set only by open_improvement) is the ONE explicit-request bypass of "one finished run per gap": see check().
@@ -179,7 +179,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                             **V["baseline_notes"]},
               **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:5000], "tool_modules": sorted(tool_modules or [])} if derived else {}),
               **({"acq_run": acq_run} if acq_run else {}), **({"improve": improve} if improve else {}),
-              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
+              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": proposer_model if proposer_model and M.is_hosted(proposer_model) else "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"],
               "attempt": None}
@@ -262,7 +262,7 @@ def prompt(rec, dev):
     """Frozen behaviour spec + public dev cases + the previous candidate's dev failures (+ the bounded tool excerpt for a staged environment)."""
     c = contract_of(rec)
     ex = "\n".join(f"- {k['name']}\n  input: {json.dumps(_show(k['env']) if CC.is_v2(c) else k['env'], separators=(',', ':'))}\n  expected: {k['expected']}" for k in dev)
-    user = f"{rec['frozen']['behaviour_spec']}\n\nWorked cases (input env -> expected return value):\n{ex}\n"
+    user = f"{CC.text_ref(c['proposer']['behaviour_spec_ref'])}\n\nWorked cases (input env -> expected return value):\n{ex}\n"
     if CC.is_v2(c) and c["permissions"]["filesystem"] == "read-only-inputs":
         user += ("\nInput files are available BOTH as base64 `data` and as a read-only file at the entry's `path` (same bytes). Use `path` with libraries that "
                  "take file paths: pass the `path` strings straight to the tool. Do NOT import os, tempfile or similar and do not call open(): such code is refused "
@@ -431,7 +431,7 @@ def objective_result(o, old, new):
             "old": {"pass_count": old["pass_count"], "n": old["n"], "run_error": old["run_error"]}, "new": {"pass_count": new["pass_count"], "n": new["n"]}}
 
 
-def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, budget=None):
+def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, budget=None, proposer_model=None):
     """Open ONE bounded experiment to improve the CURRENT verified version of cap_id. Same contract, evaluator, pin and caps as acquisition; the hidden
     holdout is a fresh generator set (new seed unless a test passes one) that no proposer sees. Refuses if the capability is not admitted and active,
     if the repo contract is not the admitted one, or if the objective is not an enum/number. Records the bypass of 'one finished run per gap'."""
@@ -450,7 +450,7 @@ def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, b
     imp = {"cap_id": cap_id, "base_version": cur["version"], "base_statement_sha": cur["statement_sha"], "base_impl_sha256": st["impl_sha256"], "base_body": st["body"],
            "objective": obj, "explicit_request": True, "bypass": "one finished run per gap (this explicit improvement request only)"}
     return open_experiment(store, st["lineage"]["gap_key"], private_dir=private_dir, seed=seed, budget=b, environment=fz.get("environment"), card_excerpt=fz.get("card_excerpt"),
-                           tool_modules=fz.get("tool_modules"), improve=imp)
+                           tool_modules=fz.get("tool_modules"), improve=imp, proposer_model=proposer_model)
 
 
 def comparison(store, rec, *, admitted=None, reason=None):
@@ -571,7 +571,9 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         rec["baselines"]["previous"] = dict(_summ(r), receipt_path=path.name, run_error=r["run_error"], dev_ms=round((time.perf_counter() - t0) * 1000, 1),
                                             regression=[k["name"] for k, g in zip(dev, ok) if g])
         _save(s, rec)
-    requested, weights_ok = requested_model or fz["proposer"]["model"], False
+    requested, weights_ok = requested_model or "openai/gpt-oss-20b", False  # the backend comes ONLY from the explicit request (never from a record field)
+    if requested != fz["proposer"]["model"] and (M.is_hosted(requested, dispatch_cfg) or M.is_hosted(fz["proposer"]["model"], dispatch_cfg)):
+        raise M.Refused(f"a hosted backend needs the request ({requested!r}) to equal the frozen protocol's backend ({fz['proposer']['model']!r})")
     seen = {p["sha256"] for p in rec["proposals"]} | ({_sha(imp["base_body"])} if imp else set())
     while True:
         if rec["ledger"]["proposals"] >= B["proposals"]:

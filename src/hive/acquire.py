@@ -366,7 +366,7 @@ def _attempt(s, rec, hooks, pol, root, store_root, clock, stop_path, n, seed, pr
                 if q.get("retry_of") is not None and pe and pe.get("best") and (sb is None or pe["best"]["dev_pass"] >= sb["dev_pass"]):
                     sb = {"body": pe["best"]["body"], "dev_pass": pe["best"]["dev_pass"], "feedback": pe.get("feedback") or ""}
         exp = D.open_experiment(s, rec["gap_key"], private_dir=private_dir, seed=seed, budget=ab, environment=CC.env_record(env), seed_best=sb,
-                                card_excerpt=AP.staged_text(card, env, CC.import_policy(c)), acq_run=rec["run_id"], tool_modules=env.get("tool_modules") or [])
+                                card_excerpt=AP.staged_text(card, env, CC.import_policy(c)), acq_run=rec["run_id"], tool_modules=env.get("tool_modules") or [], proposer_model=run_kw.get("requested_model"))
         a["exp_id"] = exp["exp_id"]
         _stage(s, rec, "adapt", n=n, exp_id=exp["exp_id"])
     return "RUN"
@@ -567,6 +567,26 @@ def _record_outcome(s, rec, root):
     _stage(s, rec, "record_outcome", manifest_sha256=rec["manifest"]["sha256"])
 
 
+def _cost(exps):
+    """Model and cost of a run from what its dispatch records say was EXECUTED: local = $0; hosted = an estimate (tokens x the configured price table;
+    the hosted usage ledger under the user profile is the record of truth). cost_complete is False when a hosted call reported no token counts."""
+    from . import m2_model as M
+    disp = [d for e in exps for d in e.get("dispatches", []) if d.get("called")]
+    ran = [d["executed_model"] for d in disp if d.get("executed_model")]
+    hosted = [d for d in disp if M.is_hosted(d.get("executed_model"))]
+    out = {"model": ran[-1] if ran else next((e["frozen"]["proposer"]["model"] for e in exps), None), "executed_models": sorted(set(ran))}
+    if not hosted:
+        return dict(out, cost_usd=0.0, cost_note="local model, no paid calls")
+    try: price = M._dispatch_cfg()["pricing"]
+    except (OSError, ValueError, KeyError): price = {}
+    est, complete = 0.0, True
+    for d in hosted:
+        p = price.get(d["executed_model"])
+        if p is None or d.get("tokens_in") is None or d.get("tokens_out") is None: complete = False; continue
+        est += (p["fresh_input"] * d["tokens_in"] + p["output"] * d["tokens_out"]) / 1e6  # cached input priced as fresh: an upper bound
+    return dict(out, cost_usd=round(est, 6), cost_complete=complete, cost_note="hosted model, PAID calls: estimate from token counts x configured prices (upper bound); the hosted spend ledger is the record. The query-suggestion call is not included here")
+
+
 def manifest(s, rec):
     """Machine-readable run manifest (hive-g2-run-v1): every attempt and why it ended, queries, card shas, adapter, image, results, costs."""
     fz = rec["frozen"]
@@ -581,7 +601,7 @@ def manifest(s, rec):
     exps = [e for e in D.experiments(s, rec["gap_key"]) if e["frozen"].get("acq_run") == rec["run_id"]]
     return {"schema": "hive-g2-run-v1", "run_id": rec["run_id"], "state": rec["state"], "reason": rec["reason"], "gap_key": rec["gap_key"], "contract": fz["contract"],
             "require_new_external": fz["require_new_external"], "budget": fz["budget"], "search": rec["search"], "inspected": rec["inspected"], "skipped_before_inspection": rec.get("skipped", []), "attempts": atts,
-            "model": next((e["frozen"]["proposer"]["model"] for e in exps), None), "ledger": rec["ledger"], "cost_usd": 0.0, "cost_note": "local model, no paid calls",
+            **_cost(exps), "ledger": rec["ledger"],
             "network_error": rec.get("network_error"), "persistence": rec.get("persistence"), "outcome": rec.get("outcome"), "opened_at": rec["opened_at"], "completed_at": rec.get("completed_at"),
             "fixture_author": "conductor-side agent, not Ian (independent of any adapter and of every candidate tool)",
             "stages": [{k: v for k, v in x.items() if k != "at"} for x in rec["stages"]]}
@@ -596,7 +616,7 @@ def improve(store_root, cap_id, objective, *, admit=None, stop_path=None, stub_e
     an unsigned `rejected` event is chained and the current version stays active. Returns {state, cap_id, exp_id, version, active_version, comparison, reason}."""
     s = Store(store_root)
     try:
-        rec = D.open_improvement(s, cap_id, objective, private_dir=private_dir, seed=holdout_seed, budget=budget)
+        rec = D.open_improvement(s, cap_id, objective, private_dir=private_dir, seed=holdout_seed, budget=budget, proposer_model=requested_model)
     finally:
         s.close()
     done = D.run_experiment(store_root, rec["exp_id"], stop_path=stop_path, stub_endpoint=stub_endpoint, private_dir=private_dir, requested_model=requested_model, dispatch_cfg=dispatch_cfg)

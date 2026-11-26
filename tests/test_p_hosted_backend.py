@@ -100,11 +100,19 @@ def patched(monkeypatch):
     monkeypatch.setenv("NVIDIA_API_KEY", KEY)
 
 
+def init_ledger(path):
+    """A live hosted call needs an initialised hosted ledger (it fails closed otherwise); tests use a temp one."""
+    from hive.usage_ledger import HostedLedger
+    path = Path(path)
+    if not path.exists(): HostedLedger(path, {}).init()
+
+
 def live_model(tmp_path, srv, **kw):
     """A NON-stub hosted Model against the stub: real approval gate (active, sha bound), real key path, real spend gate."""
     p, sha = active(tmp_path, srv.url)
     kw.setdefault("budget_usd", 5.0)
     kw.setdefault("ledger_path", tmp_path / "ledger.jsonl")  # never the project ledger
+    init_ledger(kw["ledger_path"])
     return M.Model(tmp_path / "o", backend=NIM, pol=D.pol(), dispatch_cfg=cfg_for(srv.url, sha), approval_path=p, manifest_path=None, **kw)
 
 
@@ -203,6 +211,7 @@ def test_live_call_sends_the_key_only_as_a_header_and_never_writes_it(tmp_path, 
     assert body["model"] == NIM and "top_k" not in body and "repeat_penalty" not in body and body["max_tokens"] == D.pol()["sampling"]["max_tokens"]
     # an error reply that echoes the key
     bad = Hosted("e401")
+    init_ledger(tmp_path / "l2.jsonl")
     m2 = M.Model(tmp_path / "o2", backend=NIM, pol=D.pol(), dispatch_cfg=cfg_for(bad.url, active(tmp_path, bad.url, "a2.json")[1]), approval_path=tmp_path / "a2.json", budget_usd=5.0, ledger_path=tmp_path / "l2.jsonl")
     assert m2.call("propose", MSGS, 7)["status"] == "transport_failure"
     assert bad.posts()[0]["auth"] == f"Bearer {KEY}"
@@ -253,7 +262,7 @@ def test_budget_refusal_makes_zero_requests(tmp_path, patched):
     with pytest.raises(M.BudgetRefused, match="budget refused"):
         m.call("propose", MSGS, 1)
     assert srv.seen == [] and m.ledger()[0]["status"] == "budget_refused"
-    led = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text(encoding="utf-8").splitlines()]
+    led = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text(encoding="utf-8").splitlines() if json.loads(x).get("kind") != "genesis"]
     assert led[0]["source"].startswith("refusal: budget refused") and led[0]["cost_usd"] == 0.0
 
 
@@ -264,14 +273,14 @@ def test_worst_case_is_reserved_then_missing_usage_is_charged_at_the_worst_case(
     raw = json.dumps(m.body(MSGS, 1), sort_keys=True, ensure_ascii=True).encode()
     worst = ((len(raw) + 256) * price["fresh_input"] + mt * price["output"]) / 1e6
     assert m.call("propose", MSGS, 1)["status"] == "ok"
-    led = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text(encoding="utf-8").splitlines()]
+    led = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text(encoding="utf-8").splitlines() if json.loads(x).get("kind") != "genesis"]
     assert [x.get("kind", "usage") for x in led] == ["reservation", "usage"]
     assert abs(led[0]["cost_usd"] - worst) < 1e-12
     assert led[1]["measured"] is False and led[1]["source"] == "estimate" and abs(led[1]["cost_usd"] - worst) < 1e-12 and led[1]["output_tokens"] == mt  # never zero
     # partial usage (no completion count) is also worst case
     srv.mode = "partial"
     m.call("propose", MSGS, 2)
-    led = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text(encoding="utf-8").splitlines()]
+    led = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text(encoding="utf-8").splitlines() if json.loads(x).get("kind") != "genesis"]
     assert led[-1]["measured"] is False and led[-1]["output_tokens"] == mt
     # the project budget is spent by the estimates: a tight budget now refuses with no new request
     n = len(srv.posts())
@@ -287,7 +296,7 @@ def test_measured_usage_latency_and_status_are_recorded(tmp_path, patched):
     m.call("propose", MSGS, 1)
     row = m.ledger()[0]
     assert row["http_status"] == 200 and row["usage"]["prompt_tokens"] == 50 and row["usage"]["completion_tokens"] == 20 and row["latency_s"] >= 0 and row["response_model"] == NIM
-    led = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text(encoding="utf-8").splitlines()]
+    led = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text(encoding="utf-8").splitlines() if json.loads(x).get("kind") != "genesis"]
     u = led[-1]
     assert (u["fresh_input_tokens"], u["cached_read_tokens"], u["output_tokens"], u["measured"]) == (40, 10, 20, True) and 0 < u["cost_usd"] < led[0]["cost_usd"]
 
@@ -324,7 +333,7 @@ def test_discovery_on_a_hosted_backend_cannot_carry_a_registered_input(env, fake
     """Whole path: the discovery prompt is built from the frozen spec + public dev cases. A blob taken from a public dev case stands in for a real input that
     leaked into it: the hosted call is refused (experiment INTERRUPTED, zero requests); a registered real input that is NOT in the prompt changes nothing."""
     c = cfg_for("https://integrate.api.nvidia.com/v1", measured=True)
-    exp = opened(env)
+    exp = opened(env, proposer_model=NIM)
     gp = D._load("gen_public", D.contract_of(exp))
     leaked = next(f["text"] for k in gp.cases() for f in k["env"]["files"] if len(f["text"]) > 40)
     srv = STUB.make_server({"R": WRONGS}, 0, str(tmp_path / "req.jsonl"), model_id=NIM)
@@ -339,7 +348,7 @@ def test_discovery_on_a_hosted_backend_cannot_carry_a_registered_input(env, fake
 # ---------------------------------------------------------------- discovery: policy, request, gating
 def test_discovery_with_backend_nim_builds_the_nim_policy_and_request(env, fake_runs, tmp_path):
     c = cfg_for("https://integrate.api.nvidia.com/v1", measured=True)  # as if a live smoke receipt existed (shipped config: measured false)
-    exp = opened(env)
+    exp = opened(env, proposer_model=NIM)
     srv = STUB.make_server({"R": WRONGS}, 0, str(tmp_path / "req.jsonl"), model_id=NIM)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_port}/v1"
@@ -377,7 +386,7 @@ def test_system_prefix_is_per_backend_and_only_replaces_the_reasoning_line(tmp_p
 
 def test_unqualified_nim_is_refused_by_dispatch_before_any_call(env, fake_runs, tmp_path):
     c = cfg_for("https://integrate.api.nvidia.com/v1", measured=False)  # the shipped state
-    exp = opened(env)
+    exp = opened(env, proposer_model=NIM)
     srv = STUB.make_server({"R": WRONGS}, 0, str(tmp_path / "req.jsonl"), model_id=NIM)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     done = D.run_experiment(env[0], exp["exp_id"], stub_endpoint=f"http://127.0.0.1:{srv.server_port}/v1", private_dir=env[2], requested_model=NIM, dispatch_cfg=c)
@@ -406,6 +415,7 @@ def test_live_nim_smoke_writes_a_receipt(tmp_path):
         if e["id"] == NIM: e.update(approval_sha256=hashlib.sha256(raw).hexdigest(), approval_path="approval.json")
     pol = copy.deepcopy(D.pol())
     pol["sampling"]["max_tokens"], pol["call_timeout_s"], pol["transport_retries"] = 1024, 240, 0
+    init_ledger(tmp_path / "ledger.jsonl")
     m = M.Model(tmp_path / "o", backend=NIM, pol=pol, dispatch_cfg=cfg, approval_path=ap, ledger_path=tmp_path / "ledger.jsonl", budget_usd=1.0)
     assert m.endpoint == ep
     t0 = time.time()

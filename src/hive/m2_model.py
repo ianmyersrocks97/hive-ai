@@ -1,11 +1,11 @@
 """M2 research-subject client (protocol §4, §8, §12, §13): fixed-sampling OpenAI-compatible calls to the local model.
 Stdlib only. Never edits a proposal; never executes model output. Stub mode (loopback, any port, no approval) is for testing only."""
 from __future__ import annotations
-import base64, copy, hashlib, json, os, re, subprocess, time, urllib.error, urllib.request
+import base64, copy, hashlib, http.client, json, os, re, subprocess, time, urllib.error, urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 from . import m2_workflow as W
-from .usage_ledger import UsageLedger, UsageRecord
+from .usage_ledger import HostedLedger, UsageLedger, UsageRecord
 
 ROOT = W.ROOT
 
@@ -112,6 +112,12 @@ def apply_backend(pol, backend_id=None, cfg=None):
     return p
 
 
+def is_hosted(backend_id, cfg=None):
+    """True when `backend_id` is a hosted (priced, remote) backend in the config; False for anything else, including an unreadable config."""
+    try: return any(e["id"] == backend_id and e.get("class") == "hosted" for e in _dispatch_cfg(cfg)["backends"]["list"])
+    except (OSError, ValueError, KeyError, TypeError): return False
+
+
 def seed_for(campaign, effect, rnd, pol=None):
     pol = pol or W.load_policy()
     return pol["seed_base"] + 1000 * pol["seed_campaign"][campaign] + 100 * pol["seed_effect"][effect] + rnd
@@ -214,7 +220,8 @@ class Model:
         self.pricing = pricing if pricing is not None else _dispatch_cfg(dispatch_cfg).get("pricing", {})
         blk = _dispatch_cfg(dispatch_cfg).get("budget") or {}  # project-level spend budget: a cap against ONE ledger shared by every run
         self.budget_usd = budget_usd if budget_usd is not None else self.pol.get("budget_usd", blk.get("remaining_usd"))
-        lp = ledger_path or (ROOT / blk["ledger"] if blk.get("ledger") and not stub else None)  # stub runs keep their own ledger under `out`
+        # a LIVE hosted call uses the ONE project ledger from configs (outside the store, under the user profile: "~" = %USERPROFILE%); local and stub runs keep their own under `out`
+        lp = ledger_path or (ROOT / os.path.expandvars(os.path.expanduser(blk["ledger"])) if blk.get("ledger") and self.live else None)
         self.ledger_path = Path(lp) if lp else self.out / "usage-ledger.jsonl"
         self.run_id = f"m2-{int(time.time())}-{id(self) & 0xffff:x}"
         self.endpoint = (endpoint or m["endpoint"]).rstrip("/")
@@ -282,7 +289,14 @@ class Model:
     def _fetch(self, req, timeout):
         if not self.hosted:
             with urllib.request.urlopen(req, timeout=timeout) as r: return r.read()
-        with _NO_REDIRECT.open(req, timeout=timeout) as r: raw = r.read(HOSTED_MAX_BYTES + 1)  # no redirects followed; the body is bounded
+        deadline = time.monotonic() + timeout  # total wall time for the whole request, not just per socket operation
+        with _NO_REDIRECT.open(req, timeout=timeout) as r:  # no redirects followed; the body is bounded
+            raw = b""
+            while len(raw) <= HOSTED_MAX_BYTES:
+                if time.monotonic() > deadline: raise TimeoutError(f"hosted call exceeded {timeout}s in total")
+                chunk = r.read1(min(65536, HOSTED_MAX_BYTES + 1 - len(raw)))
+                if not chunk: break
+                raw += chunk
         if len(raw) > HOSTED_MAX_BYTES: raise ValueError(f"hosted response over {HOSTED_MAX_BYTES} bytes")
         return raw
 
@@ -309,12 +323,13 @@ class Model:
             table = self._price_table()
             if self.budget_usd is None and any(float(v) > 0 for v in (table.get(mid) or {}).values()):
                 raise BudgetRefused(f"priced backend {mid!r} has no spend budget configured (budget.remaining_usd): refusing (fail closed)")
-            ledger = UsageLedger(self.ledger_path, table)
-        except (BudgetRefused, ValueError, TypeError) as e:
+            ledger = (HostedLedger if self.live else UsageLedger)(self.ledger_path, table)
+            worst = ledger.cost_usd(UsageRecord(self.run_id, None, task, mid, len(raw) + PROMPT_TOKEN_MARGIN, 0, 0, self._max_tokens(), 0.0, False, "reservation_bound"))
+        except (BudgetRefused, ValueError, TypeError, OSError) as e:
             self._refuse(kind, attempt, str(e))
-        worst = ledger.cost_usd(UsageRecord(self.run_id, None, task, mid, len(raw) + PROMPT_TOKEN_MARGIN, 0, 0, int(self.pol["sampling"]["max_tokens"]), 0.0, False, "reservation_bound"))
         try:
             with ledger.locked():
+                if self.live: ledger.check()  # missing, emptied, truncated, chain-broken or negative-cost hosted ledger: refused before any request
                 t = ledger.totals()
                 spent = t["usd_measured"] + t["usd_estimated"] + ledger.outstanding_reserved_usd()
                 if self.budget_usd is not None and spent + worst > self.budget_usd + 1e-12:
@@ -325,13 +340,19 @@ class Model:
         except (OSError, TimeoutError, ValueError, KeyError, TypeError, AttributeError) as e:  # ledger lock/IO unavailable, torn or malformed: never dispatch unaccounted
             self._refuse(kind, attempt, f"usage ledger unavailable: {type(e).__name__}: {e}")
 
+    def _max_tokens(self):
+        """The per-call output cap as a plain int in 1..context; anything else (negative, zero, float, bool, str, over the context) is refused."""
+        mt, ctx = self.pol["sampling"]["max_tokens"], self.pol["model"].get("context")
+        if type(mt) is not int or mt < 1 or (type(ctx) is int and mt > ctx): raise ValueError(f"max_tokens must be an integer from 1 to the context size, got {mt!r}")
+        return mt
+
     def _settle(self, ledger, rid, kind, attempt, raw, usage, wall):
         """Reconcile one reservation with what the endpoint reported; with no usage (or a transport error) the worst case is charged, conservatively."""
         mid = self.pol["model"]["id"]
         try: fresh, cached, out = _usage_tokens(usage)
         except (TypeError, ValueError, KeyError): fresh = None
         ok = fresh is not None
-        if not ok: fresh, cached, out = len(raw) + PROMPT_TOKEN_MARGIN, 0, int(self.pol["sampling"]["max_tokens"])  # no usable usage: the worst case, never zero
+        if not ok: fresh, cached, out = len(raw) + PROMPT_TOKEN_MARGIN, 0, self._max_tokens()  # no usable usage: the worst case, never zero
         ledger.record(UsageRecord(self.run_id, None, f"{kind}#{attempt}", mid, fresh, cached, 0, out, wall, ok, "endpoint_usage" if ok else "estimate"), reservation_id=rid)
 
     def _cap(self):
@@ -358,8 +379,9 @@ class Model:
                 if key: resp = resp.replace(key.encode("utf-8"), b"[REDACTED]")  # a reply that echoes the key is scrubbed before anything is parsed or written
                 data = json.loads(resp)
                 content = data["choices"][0]["message"].get("content")
-                usage = data.get("usage") or {}
-                tokens = int(usage.get("prompt_tokens", 0)) + int(usage.get("completion_tokens", 0))
+                usage = data.get("usage")
+                usage = usage if isinstance(usage, dict) else {}  # a usage of the wrong shape is "no usage": charged at the worst case
+                tokens = max(0, int(usage.get("prompt_tokens", 0)) + int(usage.get("completion_tokens", 0)))
                 if not usage: tokens = len(raw) // 3 + self.pol["sampling"]["max_tokens"]  # conservative when usage is absent
                 rec.update(status="ok", http_status=200, response_bytes=len(resp), response_sha256=hashlib.sha256(resp).hexdigest(), response_text=resp.decode("utf-8", "replace"),
                            usage=usage, tokens=tokens, response_model=data.get("model"), latency_s=round(time.time() - t0, 3))
@@ -368,11 +390,11 @@ class Model:
                 if data.get("model") != self.pol["model"]["id"]: raise Invalidated(f"unexpected model id in response: {data.get('model')!r}")
                 return {"content": content if isinstance(content, str) else "", "usage": usage, "status": "ok", "attempts": attempt, "seed": seed}
             except Invalidated: raise
-            except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError) as e:
+            except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, http.client.HTTPException) as e:  # odd reply shapes are a clean model error
                 self._settle(ledger, rid, kind, attempt, raw, None, time.time() - t0)
                 rec.update(status="transport_error", error=scrub(f"{type(e).__name__}: {e}", key), http_status=getattr(e, "code", None), tokens=0, latency_s=round(time.time() - t0, 3))
                 if self.hosted and isinstance(e, urllib.error.HTTPError):  # a short, scrubbed look at the provider's error text
-                    try: rec["error_body"] = scrub(e.read(500).decode("utf-8", "replace"), key)
+                    try: rec["error_body"] = scrub(e.read(65536).decode("utf-8", "replace"), key)[:500]  # scrub the whole text BEFORE cutting: a key echoed at the cut must not leave a fragment
                     except Exception: pass
                 self._log("model_calls.jsonl", rec)
         return {"content": "", "usage": {}, "status": "transport_failure", "attempts": attempt, "seed": seed}

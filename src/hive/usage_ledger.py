@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import math
 import os
 import threading
 import time
@@ -61,6 +62,12 @@ class UsageLedger:
     def cost_usd(self, rec: UsageRecord) -> float:
         """USD cost of a record using per-1M-token pricing."""
         price = self._price(rec.model)
+        for name in ("fresh_input_tokens", "cached_read_tokens", "cache_write_tokens", "output_tokens"):
+            v = getattr(rec, name)
+            if type(v) is not int or v < 0:  # a negative or non-integer count would buy budget
+                raise ValueError(f"{name} must be a non-negative integer, got {v!r}")
+        if any(type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in price.values()):
+            raise ValueError(f"price table for {rec.model} must be finite and non-negative")
         return (
             price["fresh_input"] * rec.fresh_input_tokens / 1e6
             + price["cached_read"] * rec.cached_read_tokens / 1e6
@@ -124,6 +131,8 @@ class UsageLedger:
         Call inside ``locked()`` together with the budget check so check+allocate is one atomic step.
         An interrupted request never settles, so its reservation stays counted (conservative, never refunded).
         """
+        if type(est_cost_usd) not in (int, float) or not math.isfinite(est_cost_usd) or est_cost_usd < 0:
+            raise ValueError(f"reservation cost must be finite and non-negative, got {est_cost_usd!r}")
         rid = uuid.uuid4().hex
         self.append({"kind": "reservation", "reservation_id": rid, "run_id": run_id, "task_id": task_id,
                       "model": model, "cost_usd": float(est_cost_usd)})
@@ -191,10 +200,15 @@ class UsageLedger:
             os.close(fd)
 
     def _iter_all(self) -> list[dict[str, Any]]:
-        return [json.loads(line.decode("utf-8")) for line in self._read_lines()]
+        rows = [json.loads(line.decode("utf-8")) for line in self._read_lines()]
+        for r in rows:  # a forged negative (or non-numeric) cost line must never reduce what is counted as spent
+            c = r.get("cost_usd", 0)
+            if type(c) not in (int, float) or not math.isfinite(c) or c < 0:
+                raise ValueError(f"usage ledger line {r.get('seq')} has an invalid cost_usd {c!r}")
+        return rows
 
     def _iter_records(self) -> list[dict[str, Any]]:
-        return [r for r in self._iter_all() if r.get("kind") not in ("reservation", "release")]
+        return [r for r in self._iter_all() if r.get("kind") not in ("reservation", "release", "genesis")]
 
     # ---- totals -----------------------------------------------------------
 
@@ -257,3 +271,47 @@ class UsageLedger:
                 return False
             prev = hashlib.sha256(line).hexdigest()
         return True
+
+
+class HostedLedger(UsageLedger):
+    """The hosted-spend ledger: lives outside the store (configs/model_dispatch.json budget.ledger, under the user profile) and FAILS CLOSED.
+    `check()` refuses a missing, emptied, truncated, chain-broken or negative-cost ledger. The ledger starts with a genesis line written only by `init()`
+    (scripts/init_hosted_ledger.py); a sidecar `.head` file holds the last (seq, sha256), so cutting lines off the end is detected too.
+    ponytail: the head file has the ledger's own trust level (neither is keyed); the threat model puts both out of the store writer's reach."""
+
+    @property
+    def head_path(self) -> Path:
+        return self.path.with_name(self.path.name + ".head")
+
+    def append(self, entry: dict[str, Any]) -> None:
+        with self.locked():
+            super().append(entry)
+            lines = self._read_lines()
+            tmp = self.head_path.with_name(self.head_path.name + ".tmp")
+            tmp.write_text(json.dumps({"seq": len(lines) - 1, "sha256": hashlib.sha256(lines[-1]).hexdigest()}), encoding="utf-8")
+            os.replace(tmp, self.head_path)
+
+    def init(self) -> None:
+        """Create the ledger with its genesis line. Refuses when either file already exists (an existing ledger is never reset)."""
+        with self.locked():
+            if self.path.exists() or self.head_path.exists():
+                raise ValueError(f"hosted ledger {self.path} already exists: never re-initialised")
+            self.append({"kind": "genesis", "run_id": "genesis", "cost_usd": 0.0, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+
+    def check(self) -> None:
+        """Raise ValueError unless the ledger is intact. Call inside `locked()` together with the budget check."""
+        lines = self._read_lines()
+        if not lines:
+            raise ValueError("hosted spend ledger is missing or empty (fail closed; init it with scripts/init_hosted_ledger.py)")
+        if not self.verify_chain():
+            raise ValueError("hosted spend ledger hash chain is broken")
+        if json.loads(lines[0]).get("kind") != "genesis":
+            raise ValueError("hosted spend ledger has no genesis line")
+        try:
+            head = json.loads(self.head_path.read_text(encoding="utf-8"))
+            seq, sha = head["seq"], head["sha256"]
+        except (OSError, ValueError, KeyError, TypeError):
+            raise ValueError("hosted spend ledger head file is missing or unreadable") from None
+        if type(seq) is not int or not 0 <= seq < len(lines) or hashlib.sha256(lines[seq]).hexdigest() != sha:
+            raise ValueError("hosted spend ledger is truncated or rewritten (head mismatch)")
+        self._iter_all()  # also refuses negative costs

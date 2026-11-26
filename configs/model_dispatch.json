@@ -46,7 +46,7 @@
    }
   ]
  },
- "budget": {"remaining_usd": 5.0, "ledger": ".hive/model-spend-ledger.jsonl", "note": "cap in USD against ONE project-level ledger shared by every run; a priced backend with no budget block is refused; local $0 backends cost nothing. Hosted NIM price is unknown, so pricing[moonshotai/kimi-k3.1-pro] is a deliberately conservative estimate in USD per 1M tokens (4 in / 20 out); every call reserves its worst case first (about $0.11 at max_tokens 4096)"},
+ "budget": {"remaining_usd": 5.0, "ledger": "~/.hive-spend/hosted-ledger.jsonl", "note": "cap in USD against ONE project-level hosted ledger shared by every run, kept OUTSIDE the store under the user profile (~ = %USERPROFILE%; created with scripts/init_hosted_ledger.py; a missing, emptied, truncated or chain-broken ledger refuses every hosted call); a priced backend with no budget block is refused; local $0 backends cost nothing. Hosted NIM price is unknown, so pricing[moonshotai/kimi-k3.1-pro] is a deliberately conservative estimate in USD per 1M tokens (4 in / 20 out); every call reserves its worst case first (about $0.11 at max_tokens 4096)"},
  "pricing": {
   "openai/gpt-oss-20b": {"fresh_input": 0.0, "cached_read": 0.0, "cache_write": 0.0, "output": 0.0},
   "qwen/qwen3.8-27b": {"fresh_input": 0.0, "cached_read": 0.0, "cache_write": 0.0, "output": 0.0},
