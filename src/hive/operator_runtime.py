@@ -400,10 +400,43 @@ def contained(base, name):
 
 
 def _write(path, data):
+    """Atomic write through a fresh random O_EXCL temp file, so a planted link at a guessable temp name is never followed."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_bytes(data)
-    os.replace(tmp, path)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".w-")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _verified_replay(s, store_root, op, tid, files, saved, pol, left):
+    """A saved task is store-written and untrusted. It replays only if its raw output sits at the fixed ref under output/operator/<tid>/, hashes as
+    recorded, passes the independent check on those bytes NOW, and re-derives the recorded state; the exported files are rewritten from the verified
+    bytes (never read from a recorded ref). Otherwise None and the caller re-executes."""
+    try:
+        if saved.get("raw_output_ref") != f"output/operator/{tid}/raw_output.json":
+            return None
+        raw = contained(store_root / "output" / "operator" / tid, "raw_output.json").read_bytes()
+        if _sha(raw) != saved.get("raw_output_sha256"):
+            return None
+        out = raw.decode("utf-8")
+        texts = [{"format": _fmt(n), "text": d.decode("utf-8")} for n, d in files]
+        ver = independent_verify(op, texts, out, pol, timeout=60 if left is None else max(1, min(60, int(left()))))
+        if ver.get("verdict") != "PASS":
+            return None
+        inputs = [{"name": Path(n).name, "format": _fmt(n), "bytes": len(d), "sha256": _sha(d)} for n, d in files]
+        fin = _finish(store_root, tid, op, inputs, files, out, ver)
+        if fin["state"] != saved.get("state"):
+            return None
+        return dict(saved, **fin, task_id=tid, verification=ver)
+    except (Refused, OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
 
 
 def run_task(store_root, op, files, *, stop_path=None, timeout_cap=None, left=None):
@@ -423,9 +456,11 @@ def run_task(store_root, op, files, *, stop_path=None, timeout_cap=None, left=No
         key = "operator/task/" + tid
         saved = s.get(key)
         if saved and saved["state"] in TERMINAL and _replayable(s, op, saved):
-            _bump(s, replays=1)
-            _log(s, {"task_id": tid, "op": op, "mode": "saved_result_replay", "state": saved["state"]})
-            return dict(saved, mode="saved_result_replay", replayed_at=_now())
+            again = _verified_replay(s, store_root, op, tid, files, saved, pol, left)
+            if again:
+                _bump(s, replays=1)
+                _log(s, {"task_id": tid, "op": op, "mode": "saved_result_replay", "state": saved["state"]})
+                return dict(again, mode="saved_result_replay", replayed_at=_now())
         try:
             intake_check(op, files)
         except Refused as e:
@@ -523,11 +558,12 @@ def _finish(store_root, tid, op, inputs, files, out, ver):
     report = {"task_id": tid, "op": op, "state": state, "summary": summary, "inputs": [{k: i[k] for k in ("name", "format", "bytes", "sha256")} for i in inputs],
               "output_sha256": _sha(out), "verification": {k: ver.get(k) for k in ("verdict", "evaluator", "pin", "expected_sha256", "reason")}}
     exported["report.json"] = json.dumps(report, sort_keys=True, indent=1).encode("utf-8")
+    _write(contained(outdir, "raw_output.json"), out.encode("utf-8"))
     artifacts = []
     for name, data in exported.items():
         _write(contained(outdir, name), data)
         artifacts.append({"name": name, "ref": (outdir / name).relative_to(store_root).as_posix(), "sha256": _sha(data)})
-    return {"state": state, "summary": summary, "raw_output_sha256": _sha(out), "artifacts": artifacts}
+    return {"state": state, "summary": summary, "raw_output_sha256": _sha(out), "raw_output_ref": f"output/operator/{tid}/raw_output.json", "artifacts": artifacts}
 
 
 def task_artifact(store_root, ref):

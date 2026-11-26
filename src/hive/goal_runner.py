@@ -955,7 +955,10 @@ def run_goal(store_root, contract, inputs, *, stop_path=None, stored_plan=None, 
                               reason=t.get("reason") or (t.get("summary") or {}).get("verdict"), artifacts=t.get("artifacts", []))
                     a = next((x for x in sr["artifacts"] if x["name"] != "report.json"), None)
                     if sr["state"] == STEP_OK and a:
-                        out = (step["step_id"] + Path(a["name"]).suffix, (store_root / a["ref"]).read_bytes())
+                        data = O.contained(store_root / "output" / "operator" / t["task_id"], a["name"]).read_bytes()
+                        if O._sha(data) != a["sha256"]:
+                            raise Refused("registry artifact does not match its recorded hash")
+                        out = (step["step_id"] + Path(a["name"]).suffix, data)
                     if t["mode"] == "saved_result_replay":
                         rec["replayed_steps"] += 1
             except (Refused, OSError, ValueError) as e:
