@@ -82,6 +82,8 @@ def admit(store_root, exp_id, key=None, *, rerun=None):
                              "admission_rerun_receipt_sha256": rr["receipt_sha256"], "case_result_sha256_match": True},
               "lineage": {"prev_version_statement_sha": _prev_sha(s, cap), "gap_key": gap, "proposer_model": fz["proposer"]["model"]},
               "authority": {"principal": CR.PRINCIPAL, **CR.authority_info()}, "admitted_at": _now()}
+        if fz.get("authored"):  # signed provenance: a human wrote this body; it is never counted as learned
+            st["route"], st["author"] = "operator-authored", fz["authored"]["author"]
         if fz.get("improve"):  # signed lineage of an improvement: what it replaced and the objective it met
             st["improvement"] = {"base_version": fz["improve"]["base_version"], "base_statement_sha": fz["improve"]["base_statement_sha"], "base_impl_sha256": fz["improve"]["base_impl_sha256"],
                                  "objective": ieval["objective"], "objective_result": ieval["objective_result"], "regression": ieval["regression"]}  # recomputed here, never read from the record
@@ -93,7 +95,7 @@ def admit(store_root, exp_id, key=None, *, rerun=None):
         sig = CR.sign(CR.canon(st), key)
         ref = CR.append(s, cap, "admit", statement=st, statement_sha=_sha(CR.canon(st)), signature=sig, exp_id=exp_id,
                         rerun_receipt=s.put_artifact(rr))
-        return {"cap_id": cap, "version": st["version"], "statement_sha": _sha(CR.canon(st)), "event_ref": ref, "rerun_receipt_sha256": rr["receipt_sha256"]}
+        return {"cap_id": cap, "version": st["version"], "statement_sha": _sha(CR.canon(st)), "event_ref": ref, "rerun_receipt_sha256": rr["receipt_sha256"], "route": st.get("route", "learned")}
     finally:
         s.close()
 

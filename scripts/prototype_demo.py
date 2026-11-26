@@ -837,10 +837,11 @@ def ph_report(d, st):
             agg = "incomplete (no receipt from " + ", ".join(sorted(need)) + ")"
         rows[t] = {"title": TESTS[t], "status": agg, "receipts": [f"receipts/{r['phase']}-{r['test_id']}.json" for r in rs], "observed": [f"{r['phase']}: {r['observed']}" for r in rs]}
     caps = d.caps() if d.store.exists() else []
-    adm = sorted({c["id"] for c in caps if c["kind"] == "discovered" and c["lifecycle"] in ("active", "superseded", "revoked")})
+    adm = sorted({c["id"] for c in caps if c["kind"] == "discovered" and c.get("route") != "operator-authored" and c["lifecycle"] in ("active", "superseded", "revoked")})
+    authored = sorted({c["id"] for c in caps if c.get("route") == "operator-authored" and c["lifecycle"] in ("active", "superseded", "revoked")})
     tot = lambda k: sum(r[k] for r in receipts if isinstance(r.get(k), (int, float)))
     unknown = sorted({k for r in receipts for k in ("model_calls", "input_tokens", "output_tokens", "cost_usd") if r.get(k) is None})
-    summary = {"schema": SCHEMA, "generated_at": now(), "candidate_commit": commit_id(), "baseline_commit": d.a.baseline_commit, "phases": st["phases"], "tests": rows, "admitted_capabilities": adm,
+    summary = {"schema": SCHEMA, "generated_at": now(), "candidate_commit": commit_id(), "baseline_commit": d.a.baseline_commit, "phases": st["phases"], "tests": rows, "admitted_capabilities": adm, "operator_authored_capabilities": authored,
                "totals": {"receipts": len(receipts), "model_calls": tot("model_calls"), "input_tokens": tot("input_tokens"), "output_tokens": tot("output_tokens"), "cost_usd": tot("cost_usd"), "elapsed_ms": tot("elapsed_ms"),
                           "metrics_unknown_in_some_receipts": unknown},
                "goals": st["goals"], "registry": caps, "init": json.loads((d.out / "init.json").read_text(encoding="utf-8")) if (d.out / "init.json").is_file() else None}

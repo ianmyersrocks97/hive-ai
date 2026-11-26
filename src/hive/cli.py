@@ -81,11 +81,14 @@ def parser():
     op_cap = op_cmd.add_parser("cap", help="Discovered/retained capabilities: list, show history, signed revoke/rollback, improve").add_subparsers(dest="cap_command", required=True)
     for name, h in (("list", "Every capability version with lifecycle, provenance, receipt id, admitted_at"), ("show", "Signed version history of one capability"),
                     ("revoke", "Signed revoke of one version (admission key)"), ("rollback", "Signed rollback to the previous admitted version (admission key)"),
+                    ("author", "Operator-authored body for an existing contract: same gates as a proposed one, 0 model calls, signed route operator-authored"),
                     ("improve", "Explicit request for a new version of an admitted capability (bounded, evaluated, signed on success)")):
         q = op_cap.add_parser(name, help=h); q.add_argument("--json", action="store_true")
         if name != "list":
             q.add_argument("cap_id")
-        if name in ("revoke", "rollback", "improve"):
+        if name == "author":
+            q.add_argument("body", help="file defining def run(env) -> str"); q.add_argument("--author", required=True, help="author label recorded in the signed statement")
+        if name in ("revoke", "rollback", "improve", "author"):
             q.add_argument("--key", help="admission private key (default %%USERPROFILE%%/.hive-admission/admission_ed25519)")
         if name == "revoke":
             q.add_argument("--reason", required=True); q.add_argument("--version", type=int, help="default: the active version")
@@ -243,6 +246,8 @@ def main(argv=None):
                     output = K.revoke(args.store, args.cap_id, args.reason, args.version, args.key)
                 elif sub_c == "rollback":
                     output = K.rollback(args.store, args.cap_id, args.key)
+                elif sub_c == "author":
+                    output = K.author(args.store, args.cap_id, args.body, args.author, args.key)
                 else:
                     output = K.improve(args.store, args.cap_id, K.parse_objective(args.objective), args.key)
                 print(json.dumps(output, indent=2, allow_nan=False) if args.json else K.render(kind, output))
