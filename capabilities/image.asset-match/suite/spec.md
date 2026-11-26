@@ -2,7 +2,7 @@ Match image files that are the same underlying picture, and write a normalised m
 
 Fixture author: a conductor-side agent (not Ian). The suite was written independently of any adapter and of any tool; ground truth is by construction.
 
-Input env: {"files":[{"name":NAME,"format":"base64","data":BASE64},...]} with 2 to 20 files, in arbitrary order. Each `data` is the base64 text of a PNG or JPEG file (at most 256 KiB each, 2 MiB in total). `name` is the file name as given (unique, ASCII letters, digits, space, dot, dash, underscore). Names and file formats tell you nothing: the same picture may appear under different names, as PNG and as JPEG.
+Input env: {"files":[{"name":NAME,"format":"base64","data":BASE64},...]} with 2 to 20 files, in arbitrary order. Each `data` is the base64 text of a PNG or JPEG file (at most 256 KiB each, 2 MiB in total). `name` is the file name as given (unique, ASCII letters, digits, space, dot, dash, underscore). Each entry also has "path": the same bytes as a read-only file (use it with libraries that take file paths). Names and file formats tell you nothing: the same picture may appear under different names, as PNG and as JPEG.
 
 Two files MATCH when they come from the same base picture after any of: a rename, a resize (about 0.6x to 1.4x), JPEG re-encoding (quality 45-90), a crop of up to 8 percent per border, or a brightness change of up to 15 percent. Different pictures never match, including a left-right mirror of a picture and a picture built from the same colours in a different layout. Matching is transitive: files that match through a chain are one group.
 

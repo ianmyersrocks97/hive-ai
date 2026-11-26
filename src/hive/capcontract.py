@@ -122,6 +122,8 @@ def _v2_rules(c):
             raise Refused("contract invalid: a derived environment needs base+stage_policy only")
         if not (ROOT / _rel(e["stage_policy"])).is_file():
             raise Refused("contract stage_policy file is missing")
+    if p["filesystem"] == "read-only-inputs" and i["envelope"] != "files-v2":
+        raise Refused("contract invalid: read-only-inputs needs the files-v2 envelope (base64 files to write)")
     if p["imports"]["staged"] and e["kind"] != "derived":
         raise Refused("contract invalid: staged imports need a derived environment")
     if i["envelope"] == "files-v2":
@@ -263,8 +265,9 @@ def build_env(c, items):
 def envelope_text(c):
     i = c["inputs"]
     if i["envelope"] == "files-v2":
-        return ('env {"files":[{"name":NAME,"format":"base64","data":BASE64},...]} (%d to %d files, any order; NAME = the file name, BASE64 = its bytes)'
-                % tuple(i["arity"]))
+        ro = c["permissions"]["filesystem"] == "read-only-inputs"
+        return ('env {"files":[{"name":NAME,"format":"base64","data":BASE64' + (',"path":PATH' if ro else "") + '},...]} (%d to %d files, any order; NAME = the file name, BASE64 = its bytes'
+                % tuple(i["arity"]) + ("; PATH = the same bytes as a read-only file" if ro else "") + ")")
     return 'env {"files":[' + ",".join('{"format":"%s","text":INPUT_%d}' % (i["format"], n) for n in range(i["arity"][0])) + "]} (INPUT_n = input n, in order)"
 
 
@@ -285,6 +288,8 @@ def exec_args(c, env=None):
     kw = {"limits": {"memory_mb": r["memory_mb"], "cpu_count": r["cpus"], "pids": r["pids"], "tmpfs_mb": r.get("tmpfs_mb", 16)}}
     if env:
         kw["image"] = {"id": env["id"]}
+    if c["permissions"]["filesystem"] == "read-only-inputs":
+        kw["inputs"] = "read-only"
     return kw
 
 

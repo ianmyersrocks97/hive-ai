@@ -135,15 +135,24 @@ _CRUNNER = _RUNNER.replace("sys.stdout=sys.stderr=", "w=__import__('os').fdopen(
 _CRUNNER = _CRUNNER.replace("open(sys.argv[2],'w',encoding='utf-8').write(o)", "w.write(o);w.flush()")
 
 
-def _run_container(source, text, checks, timeout, max_out, image=None, limits=None):
+def _run_container(source, text, checks, timeout, max_out, image=None, limits=None, inputs=None):
     """FR-8: DockerIsolation (no network, ro root, cap-drop ALL, pids/mem limits, non-root); only in.json is mounted (ro).
     No hive package inside. Fails closed (SandboxUnavailable)."""
-    from .adapters.isolation import DockerIsolation, PINNED_IMAGE
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    import contextlib
+    from .adapters.isolation import DockerIsolation, PINNED_IMAGE, materialize_inputs
+    if inputs not in (None, "read-only"):
+        raise ValueError(f"unknown inputs mode {inputs!r}")
+    with contextlib.ExitStack() as stack:  # both temp dirs are removed on every path (success, failure, timeout)
+        tmp = stack.enter_context(tempfile.TemporaryDirectory(ignore_cleanup_errors=True))
+        mounts = []
+        if inputs == "read-only":  # each input file as a read-only file at /in/files/<env>/<alias>; no writable mount is added
+            fdir = stack.enter_context(tempfile.TemporaryDirectory(ignore_cleanup_errors=True))
+            text = materialize_inputs(text, fdir)
+            mounts = [(fdir, "/in/files")]
         (Path(tmp) / "in.json").write_text(json.dumps({"source": source, "text": text, "checks": checks}), encoding="utf-8")
         cap = max_out + 64
         res = DockerIsolation().execute({
-            "repo_copy": tmp, "image": image or PINNED_IMAGE,
+            "repo_copy": tmp, "image": image or PINNED_IMAGE, "read_only_mounts": mounts,
             "limits": dict({"memory_mb": 128, "cpu_count": 1, "pids": 32}, **(limits or {}), timeout_s=timeout, output_bytes=cap),
             "command": ["python", "-I", "-c", _CRUNNER, "/work/in.json"]})
         stdout = res.receipt["stdout"]
@@ -163,13 +172,13 @@ def _run_container(source, text, checks, timeout, max_out, image=None, limits=No
 
 
 def run_isolated(source: str, text: str, checks: dict, timeout=TIMEOUT_S, max_out=MAX_OUT, *, backend="process", operator_class="data_rule",
-                 image=None, limits=None) -> str:
+                 image=None, limits=None, inputs=None) -> str:
     from .lineage import CONTAINER_OPERATORS
     if operator_class in CONTAINER_OPERATORS and backend != "container":
         raise RuntimeError(f"operator class {operator_class!r} must run with backend='container' (FR-8); refusing {backend!r}")
     if backend == "container":
-        return _run_container(source, text, checks, timeout, max_out, image, limits)
-    if image or limits:
+        return _run_container(source, text, checks, timeout, max_out, image, limits, inputs)
+    if image or limits or inputs:
         raise RuntimeError("a staged image or custom limits are only supported by the container backend")
     if backend != "process":
         raise ValueError(f"unknown backend {backend!r}")

@@ -242,7 +242,7 @@ def _rmtree(p):
 
 
 def _dir_bytes(p):
-    return sum(f.stat().st_size for f in Path(p).rglob("*") if f.is_file())
+    return ST.tree_size(p)
 
 
 def _ranking_terms(rec):

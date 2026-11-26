@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import re
 import secrets
 import shutil
@@ -69,6 +70,25 @@ class StageRejected(RuntimeError):
     def __init__(self, code, detail=""):
         super().__init__(f"{code}: {detail}"[:300])
         self.code = code
+
+
+def tree_size(path):
+    """Total bytes under a directory, ignoring anything that vanishes while we walk (pip creates and deletes temp files constantly)."""
+    total, stack = 0, [str(path)]
+    while stack:
+        try:
+            with os.scandir(stack.pop()) as it:
+                for e in it:
+                    try:
+                        if e.is_dir(follow_symlinks=False):
+                            stack.append(e.path)
+                        elif e.is_file(follow_symlinks=False):
+                            total += e.stat(follow_symlinks=False).st_size
+                    except OSError:
+                        continue
+        except OSError:
+            continue
+    return total
 
 
 def safe_packages(names):
@@ -209,10 +229,13 @@ class Stager:
 
         def watch():
             while not done.wait(self.poll_s):
-                if sum(f.stat().st_size for f in Path(out_dir).rglob("*") if f.is_file()) > cap:
-                    over.append(1)
-                    self._run(["docker", "rm", "--force", name], 30)
-                    return
+                try:
+                    if tree_size(out_dir) > cap:
+                        over.append(1)
+                        self._run(["docker", "rm", "--force", name], 30)
+                        return
+                except Exception:  # the watchdog never dies on a transient error; the next poll tries again
+                    continue
         t = threading.Thread(target=watch, daemon=True)
         t.start()
         try:

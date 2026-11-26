@@ -5,8 +5,11 @@ subprocess fallback for repository commands.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
+import os
+import re
 import uuid
 import shutil
 import subprocess
@@ -18,6 +21,52 @@ from pathlib import Path
 
 # Pinned sandbox image (verified by DockerIsolation.inspect; never pulled).
 PINNED_IMAGE = {"reference": "python:3.11-slim", "digest": "sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535"}
+
+
+SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+
+
+def safe_alias(name, used):
+    """A filename that is safe on every host: the original name when it is plain, not a device name, and not a case-insensitive repeat;
+    otherwise a deterministic alias f-<sha256(name)[:12]><ext> (-n appended on a further clash)."""
+    name = str(name)
+    low = name.lower()
+    stem = name.split(".")[0].upper()
+    if SAFE_NAME.match(name) and not name.endswith(".") and stem not in _RESERVED and low not in used:
+        used.add(low)
+        return name
+    ext = re.sub(r"[^A-Za-z0-9]", "", name.rsplit(".", 1)[-1])[:8] if "." in name else ""
+    base = "f-" + hashlib.sha256(name.encode("utf-8")).hexdigest()[:12]
+    alias, n = base + ("." + ext if ext else ""), 1
+    while alias.lower() in used:
+        n += 1
+        alias = f"{base}-{n}" + ("." + ext if ext else "")
+    used.add(alias.lower())
+    return alias
+
+
+def materialize_inputs(text, root):
+    """Write every base64 file of a JSON list of envs under root/<env index>/<safe alias> (read-only for everyone but the host user) and return
+    the envs' JSON text with each entry's "path" set to /in/files/<env index>/<alias>. "name" and "data" are unchanged."""
+    envs = json.loads(text)
+    root = Path(root)
+    for i, env in enumerate(envs if isinstance(envs, list) else [envs]):
+        files = env.get("files") if isinstance(env, dict) else None
+        if not isinstance(files, list):
+            continue
+        used, d = set(), root / str(i)
+        d.mkdir(parents=True, exist_ok=True)
+        for f in files:
+            if not isinstance(f, dict) or f.get("format") != "base64":
+                continue
+            alias = safe_alias(f.get("name", ""), used)
+            (d / alias).write_bytes(base64.b64decode(f["data"], validate=True))
+            os.chmod(d / alias, 0o444)
+            f["path"] = f"/in/files/{i}/{alias}"
+        os.chmod(d, 0o755)
+    os.chmod(root, 0o755)
+    return json.dumps(envs)
 
 
 class SandboxUnavailable(RuntimeError):
@@ -149,7 +198,9 @@ class DockerIsolation:
                 "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=1000:1000",
                 f"--memory={limits['memory_mb']}m", f"--cpus={limits['cpu_count']}",
                 f"--pids-limit={limits['pids']}", f"--tmpfs=/tmp:rw,noexec,nosuid,size={int(limits.get('tmpfs_mb', 16))}m",
-                "--mount", f"type=bind,src={repo},dst=/work,readonly", "--workdir=/work",
+                "--mount", f"type=bind,src={repo},dst=/work,readonly",
+                *[a for src, dst in request.get("read_only_mounts", []) for a in ("--mount", f"type=bind,src={Path(src).resolve()},dst={dst},readonly")],
+                "--workdir=/work",
                 # The watchdog lives inside the container, so killing the HIVE
                 # host process cannot leave candidate code running indefinitely.
                 image, "timeout", "--signal=KILL", f"{int(limits['timeout_s'])}s", *command]

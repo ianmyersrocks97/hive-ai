@@ -123,7 +123,7 @@ def test_import_policy_and_exec_args():
     assert "tinytool" not in CC.import_policy(c, ["tinytool"])
     assert CC.exec_args(d) == {} and CC.exec_args(d, {"id": IID}) == {}
     kw = CC.exec_args(contract(), {"id": IID})
-    assert kw == {"limits": {"memory_mb": 512, "cpu_count": 2, "pids": 64, "tmpfs_mb": 64}, "image": {"id": IID}}
+    assert kw == {"limits": {"memory_mb": 512, "cpu_count": 2, "pids": 64, "tmpfs_mb": 64}, "image": {"id": IID}, "inputs": "read-only"}
 
 
 def test_environment_record_validation():

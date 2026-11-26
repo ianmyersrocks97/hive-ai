@@ -40,6 +40,8 @@ def evaluate(a, run_container=None):
         from hive import experiment_compare as EC
 
         kw = {}
+        if getattr(a, "inputs", None):
+            kw["inputs"] = a.inputs
         if a.image_id:
             kw["image"] = {"id": a.image_id}
         if a.memory_mb:
@@ -88,6 +90,7 @@ def main(argv=None, run_container=None):
     ap.add_argument("--baseline-receipt")
     ap.add_argument("--timeout", type=int, default=120)
     ap.add_argument("--image-id")
+    ap.add_argument("--inputs", choices=("read-only",))
     ap.add_argument("--imports")
     ap.add_argument("--memory-mb", type=int, default=0)
     ap.add_argument("--cpus", type=int, default=1)

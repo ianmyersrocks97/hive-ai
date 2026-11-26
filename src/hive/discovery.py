@@ -234,6 +234,9 @@ def prompt(rec, dev):
     c = contract_of(rec)
     ex = "\n".join(f"- {k['name']}\n  input: {json.dumps(_show(k['env']) if CC.is_v2(c) else k['env'], separators=(',', ':'))}\n  expected: {k['expected']}" for k in dev)
     user = f"{rec['frozen']['behaviour_spec']}\n\nWorked cases (input env -> expected return value):\n{ex}\n"
+    if CC.is_v2(c) and c["permissions"]["filesystem"] == "read-only-inputs":
+        user += ("\nInput files are available BOTH as base64 `data` and as a read-only file at the entry's `path` (same bytes). Use `path` with libraries that "
+                 "take file paths. Nothing else on the filesystem is readable or writable except a small non-executable /tmp.\n")
     if rec["frozen"].get("card_excerpt"):
         user += f"\n{rec['frozen']['card_excerpt']}\n"
     if rec["feedback"]:
@@ -325,6 +328,8 @@ def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None,
         env, R = rec["frozen"].get("environment"), c["execution"]["resources"]
         args += ["--imports", ",".join(CC.import_policy(c, (env or {}).get("packages", ()))), "--memory-mb", str(R["memory_mb"]), "--cpus", str(R["cpus"]),
                  "--pids", str(R["pids"]), "--tmpfs-mb", str(R.get("tmpfs_mb", 16))] + (["--image-id", env["id"]] if env else [])
+        if c["permissions"]["filesystem"] == "read-only-inputs":
+            args += ["--inputs", "read-only"]
     if V["evaluator"].get("suite_arg"):  # evaluators that take their task from a suite folder
         args += ["--suite", str(CC.ROOT / CC._rel(V["suite_ref"]))]
     ev = V["evaluator"]["path"]
