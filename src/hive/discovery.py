@@ -158,6 +158,12 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
     c = next((x for x in CC.contracts_for_gap(ms) if capability_id in (None, x["capability_id"])), None)
     if c is None:
         raise Refused("no capability contract declares this gap")
+    cpf = None
+    if coop:
+        try:
+            cpf = CP.frozen(coop, cap=c["capability_id"], spec=CC.text_ref(c["proposer"]["behaviour_spec_ref"]))
+        except ValueError as e:
+            raise Refused(str(e)) from None
     V = c["verification"]
     derived = CC.is_v2(c) and c["execution"]["environment_ref"]["kind"] == "derived"
     if derived != (environment is not None):
@@ -188,7 +194,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                             **V["baseline_notes"]},
               **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:5000], "tool_modules": sorted(tool_modules or [])} if derived else {}),
               **({"acq_run": acq_run} if acq_run else {}), **({"improve": improve} if improve else {}), **({"authored": authored} if authored else {}),
-              **({"coop": CP.frozen(coop)} if coop else {}), **({"seed_base": int(seed_base)} if seed_base else {}),
+              **({"coop": cpf} if coop else {}), **({"seed_base": int(seed_base)} if seed_base else {}),
               "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "operator-authored" if authored else proposer_model if proposer_model and M.is_hosted(proposer_model) else "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"],
@@ -749,19 +755,34 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         one, differential agreement on public generator inputs, a pure selection, then the hidden gate for the selected candidate only. Always raises."""
         cp = fz["coop"]
         msgs = prompt(rec, dev)  # built once, before any candidate of the round is recorded
+        mask = spec = None
+        if cp["recipe"] in CP.MASKED:  # the masked views are checked against the live spec and the frozen mask hash BEFORE any model call
+            spec = CC.text_ref(c["proposer"]["behaviour_spec_ref"])
+            try:
+                mask, msha = CP.load_mask(c["capability_id"], spec)
+                if msha != cp["masks_sha256"]:
+                    raise ValueError("mask file changed since the experiment was frozen (masks_sha256 mismatch)")
+                for b in range(cp["branches"]):
+                    CP.render_user(mask, cp["recipe"], b, spec, msgs[1]["content"])
+            except ValueError as e:
+                raise _End("INTERRUPTED", f"coop mask refused: {str(e)[:200]}")
         best = rec.get("best")
         parent = best["sha256"] if best and "Your best previous candidate" in msgs[1]["content"] else None
         live, bodies, stop = [], {}, None
         for b in range(cp["branches"]):
             line = CP.instruction(cp, b)
             m = [dict(x) for x in msgs] + ([{"role": "user", "content": line}] if line else [])
+            vi = {}
+            if mask:
+                m[1]["content"] = CP.render_user(mask, cp["recipe"], b, spec, m[1]["content"])
+                vi = CP.view_info(mask, cp["recipe"], b)
             try:
                 n, body, res, lat = ask(m, cp["temperature"], recipe_id=cp["recipe"], branch=b)
             except _End as e:  # a cap/STOP/unavailable model ends the round cleanly: keep what exists, judge it, then end with this reason
                 stop = e
                 break
             row = rec["calls"][-1]
-            row.update(recipe_id=cp["recipe"], branch=b, seed=res["seed"], temperature=cp["temperature"], parent_sha=parent, latency_s=lat)
+            row.update(recipe_id=cp["recipe"], branch=b, seed=res["seed"], temperature=cp["temperature"], parent_sha=parent, latency_s=lat, **vi)
             if not body:
                 row["failure_category"] = "no_code"
                 _save(s, rec)
@@ -774,7 +795,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
             seen.add(h)
             _spend(s, rec, proposals=1)
             prop = {"n": n, "sha256": h, "static": _static(harness, c, rec, body), "dev": None, "acceptance": None, "recipe_id": cp["recipe"], "branch": b, "seed": res["seed"],
-                    "temperature": cp["temperature"], "parent_sha": parent, "latency_s": lat, "out_tokens": row["out_tokens"], "failure_category": None, "agreement": None, "selected": False}
+                    "temperature": cp["temperature"], "parent_sha": parent, "latency_s": lat, "out_tokens": row["out_tokens"], "failure_category": None, "agreement": None, "selected": False, **vi}
             rec["proposals"].append(prop)
             _write_lf(outdir / f"cand-{h}.py", body)
             if prop["static"]:

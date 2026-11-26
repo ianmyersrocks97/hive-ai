@@ -29,7 +29,7 @@ CAPS = {  # cap -> (goal text, input files under <inputs>/<OLD>/), as scripts/pr
     "site.ref-resolve": ("Resolve these scanned page references into a reference table.", [f"raw-reference-table-{OLD}.json"]),
     "site.ref-check": ("Check these references against the site manifest and list the broken links.", [f"reference-table-{OLD}.json", f"site-manifest-{OLD}.json"]),
 }
-RECIPES = ("incumbent", "sample3", "diverse3")
+RECIPES = ("incumbent", "sample3", "diverse3", "maskpos3", "maskrand3")
 
 
 def stub_replies(cap):

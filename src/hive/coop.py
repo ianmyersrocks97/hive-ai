@@ -6,6 +6,7 @@ import inspect
 import json
 import random
 import re
+from pathlib import Path
 
 DIFF_SEED = 2026500000  # frozen into the experiment; distinct from every proposer seed (2026300000+) and the smoke range
 SELECT = "dev>agree>dev_ms>sha"
@@ -15,15 +16,24 @@ LINES = {
     "C": ("Method C: use a different technique from the obvious one (for example an explicit character scanner or step-by-step normalization "
           "instead of one big regular expression) and validate every input rule before producing output."),
 }
-RECIPES = {"sample3": None, "diverse3": [LINES["A"], LINES["B"], LINES["C"]]}
+RECIPES = {"sample3": None, "diverse3": [LINES["A"], LINES["B"], LINES["C"]], "maskpos3": None, "maskrand3": None}
+MASKED = ("maskpos3", "maskrand3")  # branch 0 intact; branches 1/2 see the behaviour spec with half A / half B of the masked word positions blanked
+MASK_DIR = Path(__file__).resolve().parents[2] / "build" / "coop" / "masks"
+MASK_SEED = 2026600000
+TAGGER = "nltk 3.9.1 averaged_perceptron_tagger_eng"
+BLANK = "___"
 SIZES = [2, 4, 6, 8, 3, 5, 3, 2]  # pages/rows per differential input; the last three also carry an error kind (mirrors gen_public.cases(): mostly valid, a few errors)
 
 
-def frozen(recipe, diff_seed=DIFF_SEED):
-    """The dict frozen into the experiment (every value binds the exp_id)."""
+def frozen(recipe, diff_seed=DIFF_SEED, cap=None, spec=None):
+    """The dict frozen into the experiment (every value binds the exp_id). A masking recipe also needs the capability id and its live spec text:
+    the mask file must exist and match the spec, and its sha is frozen."""
     if recipe not in RECIPES:
         raise ValueError(f"unknown coop recipe {recipe!r} (known: {sorted(RECIPES)})")
-    return {"recipe": recipe, "branches": 3, "temperature": 0.7, "instructions": RECIPES[recipe], "select": SELECT, "diff_seed": diff_seed, "diff_inputs": 8}
+    out = {"recipe": recipe, "branches": 3, "temperature": 0.7, "instructions": RECIPES[recipe], "select": SELECT, "diff_seed": diff_seed, "diff_inputs": 8}
+    if recipe in MASKED:
+        out.update(masks_sha256=load_mask(cap, spec)[1], view="spec-mask")
+    return out
 
 
 def instruction(cp, branch):
@@ -69,3 +79,111 @@ def key(c):
 def select(cands):
     """The winner of a round: dev pass desc, agreement desc, dev_ms asc, sha asc. Reads nothing else (no acceptance, no hidden result). None for no candidates."""
     return min(cands, key=key) if cands else None
+
+
+# ---------------------------------------------------------------- masking arms (C3): spec-only word masks, built offline by scripts/coop_masks.py
+STOP = set("not no never none nor without except unless only every each all any both either neither must may should if when than".split())
+BE_HAVE_DO = set("be am is are was were been being have has had having do does did doing done".split())
+SPANS = re.compile(r"```.*?```|`[^`\n]+`|\"[^\"\n]*\"|(?<!\w)'[^'\n]*'(?!\w)", re.S)
+BAD = set("_./:-#?=<>&;@,0123456789")
+
+
+def _lf(b):
+    return b.replace(b"\r\n", b"\n")
+
+
+def sha_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def split_words(text):
+    """[(start, end, word)] over whitespace-delimited tokens with edge markup and trailing sentence punctuation stripped (offsets into the original text)."""
+    out = []
+    for m in re.finditer(r"\S+", text):
+        s, e = m.start(), m.end()
+        while s < e and text[s] in "([{*\"'":
+            s += 1
+        while e > s and text[e - 1] in ")]}*\"'.,;:!?":
+            e -= 1
+        if e > s:
+            out.append((s, e, text[s:e]))
+    return out
+
+
+def classify(text, words, tags):
+    """-> (protected, eligible_nv, eligible_any) index lists: inside code/quotes, tokens with a digit or any of _./:-#?=<>&;@, , ALL-CAPS and the stop words are protected."""
+    spans = [m.span() for m in SPANS.finditer(text)]
+    prot, nv, anyp = [], [], []
+    for i, (s, e, w) in enumerate(words):
+        if any(a < e and s < b for a, b in spans) or any(ch in BAD for ch in w) or (len(w) >= 2 and w.isupper()) or w.lower() in STOP:
+            prot.append(i)
+        elif w.isalpha():
+            anyp.append(i)
+            if tags[i][:2] in ("NN", "VB") and w.lower() not in BE_HAVE_DO:
+                nv.append(i)
+    return prot, nv, anyp
+
+
+def build_mask(cap, spec, tag_words, seed=MASK_SEED):
+    """The mask record of one spec. `tag_words(list[str]) -> list[str]` is the POS tagger (injected so HIVE itself never imports nltk)."""
+    words = split_words(spec)
+    tags = list(tag_words([w for _, _, w in words]))
+    prot, nv, anyp = classify(spec, words, tags)
+    order = list(nv)
+    random.Random(seed).shuffle(order)
+    h = len(order) // 2
+    a, b = sorted(order[:h]), sorted(order[h:])
+    pick = random.Random(seed + 1).sample(anyp, len(a) + len(b))
+    ra, rb = sorted(pick[:len(a)]), sorted(pick[len(a):])
+    n = len(words)
+    real = {k: {"masked_words": len(v), "spec_words": n, "rate": round(len(v) / n, 4)} for k, v in
+            (("maskpos-A", a), ("maskpos-B", b), ("maskrand-A", ra), ("maskrand-B", rb))}
+    return {"schema": "coop-mask-v1", "cap": cap, "spec_sha256": sha_text(spec), "tagger": TAGGER, "seed": seed,
+            "words": [[s, e, w, tags[i]] for i, (s, e, w) in enumerate(words)], "protected": prot, "eligible_nv": nv, "eligible_any": anyp,
+            "maskpos": {"1": a, "2": b}, "maskrand": {"1": ra, "2": rb}, "realized": real}
+
+
+def mask_bytes(m):
+    return (json.dumps(m, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def load_mask(cap, spec):
+    """-> (mask dict, sha256 of its LF bytes). Refuses (ValueError) when the file is missing or was built for a different spec text."""
+    p = MASK_DIR / f"{cap}.json"
+    if not p.is_file():
+        raise ValueError(f"no mask file for capability {cap!r} ({p.name}); run scripts/coop_masks.py")
+    raw = _lf(p.read_bytes())
+    m = json.loads(raw.decode("utf-8"))
+    if m.get("schema") != "coop-mask-v1" or m.get("cap") != cap or m.get("spec_sha256") != sha_text(spec):
+        raise ValueError(f"mask file for {cap!r} does not match the live behaviour spec (spec_sha256 mismatch); rebuild it")
+    return m, hashlib.sha256(raw).hexdigest()
+
+
+def view_of(recipe, branch):
+    return "intact" if branch == 0 else f"{'maskpos' if recipe == 'maskpos3' else 'maskrand'}-{'AB'[branch - 1]}"
+
+
+def render_spec(mask, recipe, branch, spec):
+    """The spec text of one branch: the listed word spans replaced by ___ (everything else byte-preserved)."""
+    if branch == 0:
+        return spec
+    out = spec
+    for i in sorted(mask["maskpos" if recipe == "maskpos3" else "maskrand"][str(branch)], reverse=True):
+        s, e, w = mask["words"][i][:3]
+        if spec[s:e] != w:
+            raise ValueError("mask word does not match the spec text at its offset")
+        out = out[:s] + BLANK + out[e:]
+    return out
+
+
+def render_user(mask, recipe, branch, spec, user):
+    """The user message of one branch: ONLY the leading spec text is replaced; refuses when the message does not start with the spec verbatim."""
+    if not user.startswith(spec):
+        raise ValueError("the behaviour spec is not the exact prefix of the user message: refusing to mask")
+    return render_spec(mask, recipe, branch, spec) + user[len(spec):]
+
+
+def view_info(mask, recipe, branch):
+    v = view_of(recipe, branch)
+    r = mask["realized"].get(v)
+    return {"view": v, "masked_words": r["masked_words"] if r else 0, "mask_rate": r["rate"] if r else 0.0}

@@ -7,6 +7,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
+from hive import capcontract as CC  # noqa: E402
 from hive import coop as CP  # noqa: E402
 from hive import discovery as D  # noqa: E402
 from hive import m2_model as M  # noqa: E402
@@ -219,3 +220,144 @@ def test_diff_inputs_never_reach_the_proposer(env, fake_runs, tmp_path, diff):
     blob = "\n".join(text_of(q) for q in requests(tmp_path))
     assert MARK not in blob and CP.digest(diff) not in blob
     assert MARK not in json.dumps(done["proposals"]) and MARK not in done["feedback"]
+
+
+# 5 ------------------------------------------------------------------------------------------------------------------ masking arms (C3)
+def dumb_tag(words):  # stand-in tagger (HIVE never imports nltk): long words are "nouns"
+    return ["NN" if len(w) > 4 else "DT" for w in words]
+
+
+def spec_of(cap):
+    return CC.text_ref(CC.get(cap)["proposer"]["behaviour_spec_ref"])
+
+
+class NS:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+@pytest.fixture
+def masks(tmp_path, monkeypatch):
+    """A mask (dumb tagger) for the capability the test gap resolves to, in a temp mask dir."""
+    cap = CC.default()["capability_id"]
+    spec = spec_of(cap)
+    d = tmp_path / "masks"
+    d.mkdir()
+    m = CP.build_mask(cap, spec, dumb_tag)
+    (d / f"{cap}.json").write_bytes(CP.mask_bytes(m))
+    monkeypatch.setattr(CP, "MASK_DIR", d)
+    return NS(cap=cap, spec=spec, mask=m, path=d / f"{cap}.json")
+
+
+def free(env, exp):
+    s = Store(env[0])
+    s.set(D.KEY + exp["exp_id"], dict(exp, state="NO_QUALIFYING_CANDIDATE"))
+    s.close()
+
+
+def user_of(q):
+    return [m for m in q["messages"] if m["role"] == "user"][0]["content"]
+
+
+def test_mask_recipes_frozen_and_unmasked_recipes_unchanged(env, masks):
+    assert CP.frozen("sample3") == {"recipe": "sample3", "branches": 3, "temperature": 0.7, "instructions": None, "select": "dev>agree>dev_ms>sha", "diff_seed": CP.DIFF_SEED, "diff_inputs": 8}
+    assert CP.frozen("diverse3")["instructions"] == CP.RECIPES["diverse3"] and "view" not in CP.frozen("diverse3")
+    fz = opened(env, coop="maskpos3")["frozen"]["coop"]
+    assert fz == dict(CP.frozen("sample3"), recipe="maskpos3", masks_sha256=CP.load_mask(masks.cap, masks.spec)[1], view="spec-mask") and fz["instructions"] is None
+
+
+def test_maskpos3_requests(env, fake_runs, tmp_path, diff, masks):
+    exp = opened(env, coop="maskpos3")
+    base = D.prompt(exp, D._load("gen_public", D.contract_of(exp)).cases())  # exactly what sample3's every branch sends (built from the same record, before the run)
+    srv, url = stub(WRONGS, tmp_path)
+    done = run(env, exp, url)
+    reqs = requests(tmp_path)
+    assert len(reqs) == 3 and {r["temperature"] for r in reqs} == {0.7}
+    assert reqs[0]["messages"] == base  # branch 0 is input-identical to sample3's branch 0
+    u0 = user_of(reqs[0])
+    assert u0.startswith(masks.spec)
+    for q in reqs[1:]:
+        u = user_of(q)
+        assert "___" in u and masks.spec not in u and u.endswith(u0[len(masks.spec):])  # only the spec prefix differs, byte for byte
+        assert [m for m in q["messages"] if m["role"] != "user"] == [m for m in reqs[0]["messages"] if m["role"] != "user"]
+    assert user_of(reqs[1]) != user_of(reqs[2])
+    rows = done["calls"]
+    A, B = masks.mask["maskpos"]["1"], masks.mask["maskpos"]["2"]
+    assert [r["view"] for r in rows] == ["intact", "maskpos-A", "maskpos-B"] and [r["masked_words"] for r in rows] == [0, len(A), len(B)]
+    assert rows[0]["mask_rate"] == 0.0 and rows[1]["mask_rate"] == masks.mask["realized"]["maskpos-A"]["rate"]
+    assert [p["view"] for p in done["proposals"]] == ["intact", "maskpos-A", "maskpos-B"]
+
+
+def check_mask(spec, m):
+    a, b, ra, rb = (set(m[k][i]) for k in ("maskpos", "maskrand") for i in "12")
+    assert not a & b and a | b == set(m["eligible_nv"]) and not ra & rb
+    assert (len(ra), len(rb)) == (len(a), len(b)) and (ra | rb) <= set(m["eligible_any"])
+    assert not (a | b | ra | rb) & set(m["protected"])
+    words = CP.split_words(spec)
+    assert [w[:3] for w in m["words"]] == [list(w) for w in words]
+    keep = [w for _, _, w in words if w.lower() in CP.STOP or any(ch.isdigit() for ch in w)]  # not/never/every/only/... and every digit-bearing token
+    for recipe, key in (("maskpos3", "maskpos"), ("maskrand3", "maskrand")):
+        for br in (1, 2):
+            out = CP.render_spec(m, recipe, br, spec)
+            ow = [w for _, _, w in CP.split_words(out)]
+            assert ow.count("___") == len(m[key][str(br)]) and len(ow) == len(words)
+            assert [w for w in ow if w.lower() in CP.STOP or any(ch.isdigit() for ch in w)] == keep
+    return keep
+
+
+def test_masks_disjoint_cover_and_protect(masks):
+    assert check_mask(masks.spec, masks.mask)
+
+
+@pytest.mark.parametrize("cap", ["site.ref-extract", "site.ref-resolve", "site.ref-check"])
+def test_committed_masks_structure(cap):
+    spec = spec_of(cap)
+    m, sha = CP.load_mask(cap, spec)  # also proves spec_sha256 matches the live spec
+    assert m["schema"] == "coop-mask-v1" and m["cap"] == cap and m["tagger"] == "nltk 3.9.1 averaged_perceptron_tagger_eng" and len(sha) == 64
+    assert set(m) >= {"spec_sha256", "seed", "words", "protected", "eligible_nv", "eligible_any", "maskpos", "maskrand", "realized"} and len(m["eligible_nv"]) >= 10
+    assert check_mask(spec, m)
+
+
+def test_spec_sha_mismatch_refused_before_any_model_call(env, fake_runs, tmp_path, diff, masks):
+    bad = dict(masks.mask, spec_sha256="0" * 64)
+    masks.path.unlink()
+    with pytest.raises(D.Refused, match="no mask file"):
+        opened(env, coop="maskpos3")
+    masks.path.write_bytes(CP.mask_bytes(bad))
+    with pytest.raises(D.Refused, match="spec_sha256 mismatch"):
+        opened(env, coop="maskpos3")
+    masks.path.write_bytes(CP.mask_bytes(masks.mask))
+    exp = opened(env, coop="maskrand3")
+    masks.path.write_bytes(CP.mask_bytes(bad))  # the file changes after the freeze
+    srv, url = stub(WRONGS, tmp_path)
+    done = run(env, exp, url)
+    assert srv.counters["total"] == 0 and done["ledger"]["calls"] == 0 and done["state"] == "INTERRUPTED" and "mask" in json.dumps(done)
+
+
+def test_masking_refuses_when_spec_is_not_the_prefix(masks):
+    with pytest.raises(ValueError, match="exact prefix"):
+        CP.render_user(masks.mask, "maskpos3", 1, masks.spec, "Preamble\n" + masks.spec)
+
+
+def test_maskrand3_rows_and_counts(env, fake_runs, tmp_path, diff, masks):
+    exp = opened(env, coop="maskrand3")
+    srv, url = stub(WRONGS, tmp_path)
+    done = run(env, exp, url)
+    reqs = requests(tmp_path)
+    assert [r["view"] for r in done["calls"]] == ["intact", "maskrand-A", "maskrand-B"]
+    assert [r["masked_words"] for r in done["calls"][1:]] == [len(masks.mask["maskpos"]["1"]), len(masks.mask["maskpos"]["2"])]
+    assert "___" not in user_of(reqs[0]) and all("___" in user_of(q) for q in reqs[1:])
+
+
+def test_mask_json_deterministic():
+    spec = spec_of("site.ref-extract")
+    assert CP.mask_bytes(CP.build_mask("site.ref-extract", spec, dumb_tag)) == CP.mask_bytes(CP.build_mask("site.ref-extract", spec, dumb_tag))
+
+
+def test_mask_builder_with_nltk_is_deterministic_and_matches_committed():
+    pytest.importorskip("nltk")
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import coop_masks as CM
+    tag, spec = CM.nltk_tagger(), spec_of("site.ref-extract")
+    a, b = (CP.mask_bytes(CP.build_mask("site.ref-extract", spec, tag)) for _ in range(2))
+    assert a == b == (CP.MASK_DIR / "site.ref-extract.json").read_bytes().replace(b"\r\n", b"\n")
