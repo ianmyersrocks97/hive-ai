@@ -327,11 +327,22 @@ def test_admit_signs_v3_with_environment_and_registry_serves_it(monkeypatch, tmp
 
 # ---------------------------------------------------------------- g2 harness / evaluator
 def _mod(path):
+    """Load a suite/evaluator file by path. Its bare sibling imports (gen_public, oracle, ...) must resolve to ITS folder, not to another
+    family's module already cached under the same name (full-suite order bug at 9caa093), and must not leak into later tests."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("g2m_" + path.stem, path)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
+    bare = {p.stem for p in path.parent.glob("*.py")}
+    saved, sp = {n: sys.modules.pop(n) for n in bare if n in sys.modules}, list(sys.path)
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec = importlib.util.spec_from_file_location("g2m_" + path.stem, path)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+    finally:
+        for n in bare:
+            sys.modules.pop(n, None)
+        sys.modules.update(saved)
+        sys.path[:] = sp
 
 
 def test_g2_harness_import_policy_and_wrap():
@@ -363,14 +374,15 @@ def test_g2_evaluator_in_process_records_environment_and_scores_by_the_oracle(tm
         return json.dumps([orc.expected(e) if perfect else None for e in envs])
     base = ["--suite", str(suite), "--exp", "d-1", "--frozen-sha", "f", "--candidate-file", str(cand), "--candidate-sha", _sha(BODY), "--private", str(priv), "--set", sha,
             "--label", "candidate", "--image-id", IID, "--imports", "json,tinytool", "--memory-mb", "512", "--cpus", "2", "--pids", "64", "--tmpfs-mb", "64"]
-    ev.main(base + ["--out", str(tmp_path / "r1.json")], run_container=lambda s, t: container(s, t))
-    r = json.loads((tmp_path / "r1.json").read_text(encoding="utf-8"))
-    assert r["verdict"] == "PASS" and r["n"] == 3 and r["environment_id"] == IID and r["imports"] == ["json", "tinytool"] and r["evaluator"]["pin"] == CC.pin(c)
-    assert r["evaluator"]["path"] == "evaluator/g2/evaluate.py"
-    ev.main(base + ["--out", str(tmp_path / "r2.json")], run_container=lambda s, t: container(s, t, False))
-    assert json.loads((tmp_path / "r2.json").read_text(encoding="utf-8"))["verdict"] == "FAIL"
-    with pytest.raises(SystemExit):  # an import outside the staged policy never runs
-        ev.main(base[:base.index("--imports")] + ["--imports", "json", "--out", str(tmp_path / "r3.json")], run_container=lambda s, t: container(s, t))
+    with CC.scope(c):  # in-process main() imports the suite's bare modules at call time
+        ev.main(base + ["--out", str(tmp_path / "r1.json")], run_container=lambda s, t: container(s, t))
+        r = json.loads((tmp_path / "r1.json").read_text(encoding="utf-8"))
+        assert r["verdict"] == "PASS" and r["n"] == 3 and r["environment_id"] == IID and r["imports"] == ["json", "tinytool"] and r["evaluator"]["pin"] == CC.pin(c)
+        assert r["evaluator"]["path"] == "evaluator/g2/evaluate.py"
+        ev.main(base + ["--out", str(tmp_path / "r2.json")], run_container=lambda s, t: container(s, t, False))
+        assert json.loads((tmp_path / "r2.json").read_text(encoding="utf-8"))["verdict"] == "FAIL"
+        with pytest.raises(SystemExit):  # an import outside the staged policy never runs
+            ev.main(base[:base.index("--imports")] + ["--imports", "json", "--out", str(tmp_path / "r3.json")], run_container=lambda s, t: container(s, t))
 
 
 # ---------------------------------------------------------------- discovery: derived environment frozen, prompt, evaluator args

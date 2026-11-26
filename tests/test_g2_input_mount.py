@@ -200,10 +200,11 @@ def test_evaluator_forwards_inputs_to_the_container_runner(tmp_path, monkeypatch
     a = SimpleNamespace(suite=str(suite), exp="d-1", frozen_sha="f", candidate_file=str(tmp_path / "c.py"), candidate_sha=D._sha(body), private=str(tmp_path / "priv"), set=sha,
                         label="candidate", out=str(tmp_path / "r.json"), baseline_receipt=None, timeout=60, image_id="sha256:" + "c" * 64, imports="json,tinytool",
                         memory_mb=512, cpus=2, pids=64, tmpfs_mb=64, inputs="read-only")
-    assert ev.evaluate(a)["verdict"] == "PASS" and got["inputs"] == "read-only" and got["image"] == {"id": a.image_id}
-    got.clear()
-    a.inputs = None
-    ev.evaluate(a)
+    with CC.scope(c):  # evaluate() imports the suite's bare modules at call time
+        assert ev.evaluate(a)["verdict"] == "PASS" and got["inputs"] == "read-only" and got["image"] == {"id": a.image_id}
+        got.clear()
+        a.inputs = None
+        ev.evaluate(a)
     assert "inputs" not in got
 
 
