@@ -46,6 +46,29 @@ def static_problems(body, allowed=("json",)):
     return sorted(set(bad))
 
 
+_WHY = (
+    "def _why(_ex):\n"
+    "    _s = type(_ex).__name__ + ': ' + str(_ex)[:160]\n"
+    "    for _f in reversed(_tb.extract_tb(_ex.__traceback__)):\n"
+    "        if _f.filename == 'candidate':\n"
+    "            _n = _f.lineno - _OFF\n"
+    "            return (_s + ' (adapter line %d: %s)' % (_n, (_B[_n - 1].strip() if 0 < _n <= len(_B) else '')[:100]))[:300]\n"
+    "    return _s[:300]\n")
+
+
+def wrap_dev(body):
+    """Like wrap, for the PUBLIC dev cases only: the reply is {"out": [...], "err": [...]} where err[i] is, for a case that raised or returned a
+    non-text value, the exception type and message plus the last traceback line inside the adapter (line number and source, truncated).
+    The hidden-case evaluator and retained execution use wrap, which reveals nothing."""
+    head = "import json as _hj\nimport traceback as _tb\n_B = " + repr(body.split("\n")) + "\n_OFF = %d\n"
+    head = head % (head.count(chr(10)) + _WHY.count(chr(10)))  # lines before the body: header + the _why helper
+    return (head + _WHY + body + "\n\ndef apply(_t, _c):\n    _o, _x = [], []\n    for _e in _hj.loads(_t):\n        try:\n"
+            "            _r = run(_e)\n            _o.append(_r if isinstance(_r, str) else None)\n"
+            "            _x.append(None if isinstance(_r, str) else 'run returned ' + type(_r).__name__ + ', not text')\n"
+            "        except Exception as _ex:\n            _o.append(None)\n            _x.append(_why(_ex))\n"
+            "    return _hj.dumps({'out': _o, 'err': _x})\n")
+
+
 def wrap(body):
     """Container source: the candidate body plus apply(). A case that raises or returns a non-str yields null (never a pass)."""
     return ("import json as _hj\n" + body + "\n\ndef apply(_t, _c):\n    _o = []\n    for _e in _hj.loads(_t):\n        try:\n"

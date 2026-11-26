@@ -48,7 +48,8 @@ class FakeStager:
         tar = Path(store_dir) / (hashlib.sha256(data).hexdigest()[:16] + ".tar")
         tar.write_bytes(data)
         return {"id": "sha256:" + hashlib.sha256(data).hexdigest(), "tag": "t", "base": dict(PINNED_IMAGE), "lock_sha256": "1" * 64, "wheelhouse_manifest_sha256": "2" * 64,
-                "image_tar_sha256": hashlib.sha256(data).hexdigest(), "tar_path": str(tar), "packages": ["vtool"], "vendored_tree_sha256": "4" * 64}
+                "image_tar_sha256": hashlib.sha256(data).hexdigest(), "tar_path": str(tar), "packages": ["vtool"], "vendored_tree_sha256": "4" * 64,
+                "tool_modules": ["vtool"], "wheelhouse": [{"name": "tinydep", "version": "1.0", "license": "MIT", "sha256": "5" * 64, "bytes": 1}]}
 
     def ensure(self, env):
         self.ensures.append(env["id"])
@@ -77,6 +78,10 @@ def world(tmp_path, monkeypatch):
 
     def container(src, text, checks=None, timeout=None, max_out=None, *, backend="container", operator_class="generated", **kw):
         w.kws.append(kw)
+        if w.mode["v"] == "exec":  # really run the wrapped adapter (its imports must resolve in this process)
+            ns = {}
+            exec(compile(src, "candidate", "exec"), ns)
+            return ns["apply"](text, checks)
         envs = json.loads(text)
         return json.dumps([orc.expected(e) if w.mode["v"] == "oracle" else "x" for e in envs])
     monkeypatch.setattr(EC, "run_isolated", container)

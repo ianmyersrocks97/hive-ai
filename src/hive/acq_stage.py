@@ -485,4 +485,4 @@ class Stager:
         wh = [{k: w[k] for k in ("name", "version", "license", "sha256", "bytes")} for w in wheels]
         return {"id": iid, "tag": tag, "base": dict(PINNED_IMAGE), "lock_sha256": _sha(lock), "wheelhouse_manifest_sha256": _sha(json.dumps(wh, sort_keys=True)),
                 "wheelhouse": wh, "image_tar_sha256": tar_sha, "tar_path": str(tar), "packages": packages, "vendored_tree_sha256": tree_sha,
-                "vendored_files": len(files)}
+                "vendored_files": len(files), "tool_modules": safe_packages({(f[:-3] if "/" not in f and f.endswith(".py") else f.split("/")[0]) for f in files})}

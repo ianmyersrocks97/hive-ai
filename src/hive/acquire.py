@@ -32,7 +32,7 @@ STATES = ("SEARCH", "INSPECT", "SELECT", "STAGE", "ADAPT", "VERIFY", "ADMIT", "E
 TERMINAL = frozenset({"DONE", "NO_CANDIDATE", "CANDIDATES_EXHAUSTED", "BUDGET_EXHAUSTED", "STOPPED", "MODEL_UNAVAILABLE", "SANDBOX_UNAVAILABLE",
                       "NETWORK_UNAVAILABLE", "ADMISSION_REFUSED", "FAILED_EXECUTE"})
 # non-terminal waits: INTERRUPTED (crash/transport, resumable) and AWAITING_ADMISSION (the key holder has not admitted yet)
-BUDGET = {"attempts": 3, "model_calls": 6, "builds": 3, "container_runs": 18, "github_requests": 30, "wall_s": 2400, "inspect": 8,
+BUDGET = {"attempts": 3, "model_calls": 8, "builds": 3, "container_runs": 24, "github_requests": 30, "wall_s": 2400, "inspect": 8,
           "max_prompt_tokens": AP.MAX_PROMPT_TOKENS, "max_out_tokens": 2000}
 ATTEMPT_MIN_RUNS = 6  # baseline + dev runs + evaluator runs one attempt needs before it is worth starting
 POLICY = Path(__file__).resolve().parents[2] / "configs" / "acquisition_policy.json"
@@ -344,11 +344,11 @@ def _attempt(s, rec, hooks, pol, root, store_root, clock, stop_path, n, seed, pr
     if a["exp_id"] is None:  # ADAPT: one frozen discovery experiment per attempt, bounded by what is left of the run
         _gate(s, rec, clock, stop_path, container_runs=ATTEMPT_MIN_RUNS, model_calls=1)
         L, B = rec["ledger"], rec["frozen"]["budget"]
-        ab = {"calls": min(2, B["model_calls"] - L["model_calls"]), "proposals": 2, "container_runs": min(8, B["container_runs"] - L["container_runs"]),
-              "in_tokens": 2 * B["max_prompt_tokens"], "out_tokens": 2 * B["max_out_tokens"], "wall_s": int(min(900, B["wall_s"] - L["wall_s"])),
+        ab = {"calls": min(3, B["model_calls"] - L["model_calls"]), "proposals": 3, "container_runs": min(10, B["container_runs"] - L["container_runs"]),
+              "in_tokens": 3 * B["max_prompt_tokens"], "out_tokens": 3 * B["max_out_tokens"], "wall_s": int(min(900, B["wall_s"] - L["wall_s"])),
               "max_tokens_per_call": B["max_out_tokens"], "max_prompt_tokens": B["max_prompt_tokens"]}
         exp = D.open_experiment(s, rec["gap_key"], private_dir=private_dir, seed=seed, budget=ab, environment=CC.env_record(env),
-                                card_excerpt=AP.card_excerpt(card), acq_run=rec["run_id"])
+                                card_excerpt=AP.staged_text(card, env, CC.import_policy(c)), acq_run=rec["run_id"], tool_modules=env.get("tool_modules") or [])
         a["exp_id"] = exp["exp_id"]
         _stage(s, rec, "adapt", n=n, exp_id=exp["exp_id"])
     return "RUN"
@@ -453,7 +453,9 @@ def _drive(s, rec, hooks, pol, root, store_root, clock, stop_path, private_dir, 
 
 
 def _results(exp):
-    return {"baselines": exp.get("baselines"), "proposals": [{k: p.get(k) for k in ("n", "sha256", "static", "dev", "acceptance")} for p in exp.get("proposals", [])],
+    files = [dict({k: p.get(k) for k in ("n", "sha256", "static", "dev", "acceptance")}, files={"cand": f"cand-{p['sha256']}.py", "reply": f"reply-{p['n']}.txt"})
+             for p in exp.get("proposals", [])]
+    return {"baselines": exp.get("baselines"), "proposals": files,
             "ledger": exp.get("ledger"), "receipt": exp.get("receipt"), "state": exp["state"], "reason": exp.get("reason")}
 
 
@@ -488,8 +490,23 @@ def _admit_and_execute(s, rec, a, store_root, clock, stop_path, admit, execute):
     raise _End("DONE" if ok else "FAILED_EXECUTE", "" if ok else f"goal ended {(res or {}).get('state')}: {str((res or {}).get('reason'))[:200]}")
 
 
+def _persistence(store_root, rec):
+    """For every attempt's experiment: which of its candidate/reply files exist (every call has a reply-N.txt, every distinct proposal a cand-*.py)."""
+    out = {}
+    for a in rec["attempts"]:
+        if not a.get("exp_id"):
+            continue
+        d = Path(store_root) / "discovery" / a["exp_id"]
+        want = []
+        for p in (a.get("results") or {}).get("proposals", []):
+            want += [p["files"]["cand"], p["files"]["reply"]]
+        out[a["exp_id"]] = {"dir": f"discovery/{a['exp_id']}", "expected": len(want), "missing": [w for w in want if not (d / w).is_file()]}
+    return out
+
+
 def _record_outcome(s, rec, root):
     """RECORD_OUTCOME: the run manifest. Counters, attempts and hashes only; nothing the proposer said except through the evaluator's receipts."""
+    rec["persistence"] = _persistence(root.parent.parent, rec)
     m = manifest(s, rec)
     p = root / "run-manifest.json"
     p.write_text(json.dumps(m, sort_keys=True, indent=1), encoding="utf-8", newline="\n")
@@ -511,6 +528,6 @@ def manifest(s, rec):
     return {"schema": "hive-g2-run-v1", "run_id": rec["run_id"], "state": rec["state"], "reason": rec["reason"], "gap_key": rec["gap_key"], "contract": fz["contract"],
             "require_new_external": fz["require_new_external"], "budget": fz["budget"], "search": rec["search"], "inspected": rec["inspected"], "skipped_before_inspection": rec.get("skipped", []), "attempts": atts,
             "model": next((e["frozen"]["proposer"]["model"] for e in exps), None), "ledger": rec["ledger"], "cost_usd": 0.0, "cost_note": "local model, no paid calls",
-            "network_error": rec.get("network_error"), "outcome": rec.get("outcome"), "opened_at": rec["opened_at"], "completed_at": rec.get("completed_at"),
+            "network_error": rec.get("network_error"), "persistence": rec.get("persistence"), "outcome": rec.get("outcome"), "opened_at": rec["opened_at"], "completed_at": rec.get("completed_at"),
             "fixture_author": "conductor-side agent, not Ian (independent of any adapter and of every candidate tool)",
             "stages": [{k: v for k, v in x.items() if k != "at"} for x in rec["stages"]]}

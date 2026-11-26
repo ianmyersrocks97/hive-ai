@@ -24,6 +24,19 @@ def card_excerpt(card, max_tokens=MAX_EXCERPT_TOKENS):
     return AC.excerpt(card, max_chars=max_tokens * 4)
 
 
+def staged_text(card, env, stdlib):
+    """What is installed for this attempt, from the lock (distribution==version, import names, the vendored tool modules) plus the fenced card
+    excerpt with the tool's public signatures. States that nothing else can be imported."""
+    from . import acq_card as _AC
+    dists = ", ".join(f"{_AC.clean(w.get('name'), 60)}=={_AC.clean(w.get('version'), 30)}" for w in env.get("wheelhouse", []) if isinstance(w, dict)) or "none besides the tool"
+    names = ", ".join(_AC.clean(n, 60) for n in env.get("packages", []))
+    tool = ", ".join(_AC.clean(n, 60) for n in env.get("tool_modules", []))
+    head = (f"AVAILABLE IN THE RUN (nothing else can be imported or used): standard-library modules: {', '.join(stdlib)}. Installed distributions (exact versions): {dists}. "
+            f"Importable top-level names: {names}. Vendored tool module(s) your adapter MUST import and call: {tool or 'none'}. "
+            "Only use APIs that exist in these exact versions; do not reimplement the tool.")
+    return head + "\n" + card_excerpt(card)
+
+
 def prompt_problems(messages, limit=MAX_PROMPT_TOKENS):
     """Why a prompt may not be sent (empty = ok): estimated input tokens over the limit."""
     n = sum(tokens(m["content"]) for m in messages)

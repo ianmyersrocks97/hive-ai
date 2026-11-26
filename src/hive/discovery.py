@@ -108,7 +108,7 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps."""
     gap = store.get(gap_key)
@@ -156,7 +156,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
               "baselines": {"unchanged_hive": "no capability for the gap: expected 0/n (measured by the planner refusing)",
                             "scripted": {"path": V["baseline"], "sha256": _sha(base), "label": "hand-written, evaluated like a candidate"},
                             **V["baseline_notes"]},
-              **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:3000]} if derived else {}),
+              **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:5000], "tool_modules": sorted(tool_modules or [])} if derived else {}),
               **({"acq_run": acq_run} if acq_run else {}),
               "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 2000, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
@@ -249,16 +249,40 @@ def extract_code(content):
     return body.strip("\n") + "\n" if body else None
 
 
+def _imports(body):
+    import ast
+    names = set()
+    try:
+        for n in ast.walk(ast.parse(body)):
+            if isinstance(n, ast.Import):
+                names |= {a.name.split(".")[0] for a in n.names}
+            elif isinstance(n, ast.ImportFrom) and not n.level:
+                names.add((n.module or "").split(".")[0])
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        pass
+    return names
+
+
 def _static(harness, c, rec, body):
-    """The harness static check under the contract's import policy (v1: json only, the harness's own default)."""
+    """The harness static check under the contract's import policy (v1: json only, the harness's own default). For an acquisition attempt the
+    adapter must also import at least one of the vendored tool's modules: reimplementing the tool is refused, with the reason as feedback."""
     if not CC.is_v2(c):
         return harness.static_problems(body)
-    return harness.static_problems(body, CC.import_policy(c, (rec["frozen"].get("environment") or {}).get("packages", ())))
+    bad = harness.static_problems(body, CC.import_policy(c, (rec["frozen"].get("environment") or {}).get("packages", ())))
+    tool = rec["frozen"].get("tool_modules") or []
+    if tool and not bad and not (_imports(body) & set(tool)):
+        bad = [f"does not use the vendored tool: it imports none of ({', '.join(tool)}); use the tool's functions, do not reimplement them"]
+    return bad
 
 
 def _dev_run(body, dev, harness, timeout=60, **kw):
-    out = json.loads(EC.run_isolated(harness.wrap(body), json.dumps([c["env"] for c in dev]), {}, timeout=timeout, backend="container", operator_class="generated", **kw))
-    fails = [f"case {c['name']}: expected {c['expected'][:300]} got {str(o)[:300]}" for c, o in zip(dev, out) if o != c["expected"]]
+    """One container run over the PUBLIC dev cases. A harness with wrap_dev reports, per failing case, the exception type, message and the last
+    traceback line inside the adapter; nothing here ever touches the hidden acceptance cases."""
+    raw = json.loads(EC.run_isolated((getattr(harness, "wrap_dev", None) or harness.wrap)(body), json.dumps([c["env"] for c in dev]), {}, timeout=timeout,
+                                     backend="container", operator_class="generated", **kw))
+    out, errs = (raw["out"], raw["err"]) if isinstance(raw, dict) else (raw, [None] * len(dev))
+    fails = [f"case {c['name']}: raised {e}" if e else f"case {c['name']}: expected {c['expected'][:300]} got {str(o)[:300]}"
+             for c, o, e in zip(dev, out, errs) if o != c["expected"]]
     return {"n": len(dev), "pass_count": len(dev) - len(fails)}, "\n".join(fails[:3])[:1500]
 
 
@@ -463,7 +487,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         try:
             prop["dev"], rec["feedback"] = _dev_run(body, dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
         except Exception as e:  # crash/timeout/bad output: nothing passed
-            prop["dev"], rec["feedback"] = {"n": len(dev), "pass_count": 0, "error": f"{type(e).__name__}: {str(e)[:200]}"}, f"it crashed or timed out: {type(e).__name__}"
+            prop["dev"], rec["feedback"] = {"n": len(dev), "pass_count": 0, "error": f"{type(e).__name__}: {str(e)[:200]}"}, f"it crashed or timed out: {type(e).__name__}: {str(e)[:200]}"
         _save(s, rec)
         if prop["dev"]["pass_count"] != prop["dev"]["n"]:
             continue
