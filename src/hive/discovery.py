@@ -567,13 +567,14 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         p["sampling"]["max_tokens"] = min(B["max_tokens_per_call"], _left(s, rec, "out_tokens"))
         model, why = None, "NO_EXECUTABLE_MODEL"
         if ex:  # validate identity and readiness BEFORE any call: qualified, context fits, endpoint lists it loaded
-            p["model"] = dict(p["model"], id=ex)
             need = (len(msgs[0]["content"] + msgs[1]["content"]) // 4 + 1) + p["sampling"]["max_tokens"]
             try:
                 if need > (d["context"].get(ex) or 0):
                     why = "CONTEXT_DOES_NOT_FIT"
                 else:
-                    why, model = "MODEL_NOT_LOADED", M.Model(outdir / "model", stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / APPROVAL)
+                    why = "MODEL_NOT_LOADED"
+                    if ex != p["model"]["id"]: p = M.apply_backend(p, ex, dispatch_cfg)  # a non-default backend brings its own pins, endpoint and approval (T18)
+                    model = M.Model(outdir / "model", stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / p["approval_path"], dispatch_cfg=dispatch_cfg)
                     if not stub_endpoint and not weights_ok:
                         model.check_weights("c3-run")
                         weights_ok = True

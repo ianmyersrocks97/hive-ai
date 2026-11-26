@@ -65,7 +65,7 @@ def test_non_default_backend_is_refused_until_its_approval_is_activated(tmp_path
 def test_draft_approval_is_well_formed_but_not_active():
     a = json.loads(DRAFT.read_text(encoding="utf-8"))
     q = M.apply_backend(W.load_policy(), QWEN)
-    assert M.approval_problems(DRAFT, q) == [], M.approval_problems(DRAFT, q)  # every existing check passes against the qwen pins
+    assert set(M.approval_problems(DRAFT, q)) == {"approval is a DRAFT", "status is not active", "status must be 'active'", "approval sha256 not bound in the backend config"}  # only the draft/activation gates refuse; every pin check passes (F3 L4)
     assert a["model_id"] == QWEN and a["model_file_sha256"] == q["model"]["sha256"] and a["caps"] == json.loads((ROOT / "build/m2/operator_inference_approval.json").read_text(encoding="utf-8"))["caps"]
     assert M.approval_problems(DRAFT, W.load_policy())  # and it does not approve gpt-oss (model id / sha / endpoint differ)
     assert "DRAFT" in a["statement"] and a.get("status") == "DRAFT"
