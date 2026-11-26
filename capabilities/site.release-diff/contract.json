@@ -1,0 +1,100 @@
+{
+ "schema": "hive-capability-contract-v2",
+ "capability_id": "site.release-diff",
+ "version": "1.0.0",
+ "purpose": "Compare two site manifests (older and newer by committed_at) into added, removed and modified files with per-section counts and byte deltas",
+ "inputs": {
+  "arity": [
+   2,
+   2
+  ],
+  "types": [
+   "site_manifest"
+  ],
+  "envelope": "files-v2",
+  "format": "base64",
+  "limits": {
+   "max_files": 2,
+   "max_file_bytes": 2097152,
+   "max_total_bytes": 2097152
+  }
+ },
+ "outputs": {
+  "type": "release_change_report",
+  "media_type": "application/json",
+  "artifact_name": "release-changes.json",
+  "canonical_form": "one JSON text (sort_keys, separators , and :) {schema release-changes-v1, older, newer, added, removed, modified, unchanged, sections [{added, bytes_delta, modified, removed, section}], totals}; or the text ERROR"
+ },
+ "execution": {
+  "adapter_ref": null,
+  "adapter_language": "python3-run-env-str",
+  "environment_ref": {
+   "kind": "pinned",
+   "image": "python:3.11-slim",
+   "digest": "sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535"
+  },
+  "timeout_seconds": 60,
+  "max_output_bytes": 1048576,
+  "resources": {
+   "memory_mb": 256,
+   "cpus": 1,
+   "pids": 32
+  }
+ },
+ "permissions": {
+  "network": false,
+  "filesystem": "none",
+  "imports": {
+   "stdlib": [
+    "json",
+    "base64"
+   ],
+   "staged": false
+  },
+  "secrets": false
+ },
+ "verification": {
+  "suite_ref": "capabilities/site.release-diff/suite",
+  "evaluator": {
+   "path": "evaluator/g2/evaluate.py",
+   "pin_files": [
+    "evaluator/g2/evaluate.py",
+    "capabilities/site.release-diff/suite/oracle.py",
+    "evaluator/g2/harness.py",
+    "capabilities/site.release-diff/suite/gen_private.py",
+    "capabilities/site.release-diff/suite/gen_public.py"
+   ],
+   "suite_arg": true
+  },
+  "harness": "evaluator/g2/harness.py",
+  "oracle": "capabilities/site.release-diff/suite/oracle.py#expected",
+  "gen_public": "capabilities/site.release-diff/suite/gen_public.py",
+  "gen_private": "capabilities/site.release-diff/suite/gen_private.py",
+  "baseline": "capabilities/site.release-diff/suite/baseline.py",
+  "baseline_notes": {
+   "matched_budget_m2_views_search": "not expressible: no M2 view reads these inputs; not run"
+  },
+  "criterion": "pass_count == n"
+ },
+ "proposer": {
+  "task_class": "c3-proposal",
+  "behaviour_spec_ref": "capabilities/site.release-diff/suite/spec.md"
+ },
+ "provenance": {
+  "source_revision": "p-b",
+  "license": "n/a",
+  "authors": [
+   "hive",
+   "conductor-agent (fixture author, not Ian)"
+  ]
+ },
+ "dependencies": [],
+ "compatibility": {
+  "contract_min": "1.0.0",
+  "engine_min": "g3"
+ },
+ "revocation": {
+  "authority": "hive-admission",
+  "state_source": "operator/capreg chain"
+ }
+}
