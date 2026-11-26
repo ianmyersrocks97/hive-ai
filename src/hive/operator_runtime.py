@@ -651,7 +651,7 @@ def readiness(store_root):
 ADAPTER = "inventory-snapshot-v1"
 
 
-def snapshot_dir(directory, group_by="top", fmt="csv"):
+def snapshot_dir(directory, group_by="top", fmt="csv", limit=256):
     """Engineering preparation, NOT a learned capability: list regular files under `directory` as id,group,bytes CSV.
     id = relative POSIX path, group = top-level folder ('.' for root files) or extension, bytes = file size.
     Skips hidden entries and symlinks. Refuses more than 256 files (the capability's row limit)."""
@@ -665,7 +665,7 @@ def snapshot_dir(directory, group_by="top", fmt="csv"):
             rel = p.relative_to(base).as_posix()
             grp = (rel.split("/")[0] if "/" in rel else ".") if group_by == "top" else (p.suffix.lower() or "(none)")
             rows.append((rel, grp, p.stat().st_size))
-    if not 1 <= len(rows) <= 256:
+    if not 1 <= len(rows) <= limit:
         raise Refused(f"{len(rows)} files: the inventory capability accepts 1 to 256 rows; pick a smaller folder")
     if any(len(r[0]) > 128 or len(r[1]) > 128 for r in rows):
         raise Refused("a path or group is longer than 128 characters")

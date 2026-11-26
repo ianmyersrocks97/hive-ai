@@ -104,7 +104,7 @@ def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_dis
             raise Refused(f"bad input name {str(name)[:40]!r}")
         ftype = T["file_input_type"]
         if kind == "folder":
-            data = O.snapshot_dir(data)  # may raise Refused (empty/too large); hash of the snapshot taken at intake
+            data = O.snapshot_dir(data, limit=SITE_MAX_FILES)  # may raise Refused (empty/too large); hash of the snapshot taken at intake
         elif kind == "file":
             if not isinstance(data, bytes):
                 raise Refused(f"{name}: file content required")
@@ -542,6 +542,46 @@ def _step_snapshot(store_root, contract, inputs, step, rec):
     return name, data
 
 
+SITE_ADAPTER, SITE_MAX_FILES = "site-pack-v1", 2000
+
+
+def _step_site_pack(store_root, contract, inputs, step, rec):
+    """Packing only (no extraction, resolution or classification): folder + site scope -> site_pages / site_manifest, by the same code as
+    scripts/export_site_inputs.py. The scope file (schema site-scope-v1) carries commit, excluded_top_level, excluded_files_over_5MB and committed_at;
+    a packed output that would hold a null (no committed_at) refuses the step."""
+    n, k = int(step["inputs"][0][6:]), int(step["inputs"][1][6:])
+    try:
+        # ponytail: intake hashes path+size of every file, not content; same-size edits between intake and run are not detected
+        if _sha(O.snapshot_dir(inputs[n][2], limit=SITE_MAX_FILES)) != contract["inputs"][n]["sha256"] or _sha(inputs[k][2]) != contract["inputs"][k]["sha256"]:
+            raise Refused("input changed since the contract was made")
+        sc = json.loads(inputs[k][2].decode("utf-8"))
+        if not isinstance(sc, dict) or sc.get("schema") != "site-scope-v1" or not isinstance(sc.get("commit"), str):
+            raise Refused("the scope input must be a site-scope-v1 object with a commit")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("export_site_inputs", O.ROOT / "scripts" / "export_site_inputs.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        try:
+            docs = m.export(str(inputs[n][2]), sc, sc.get("committed_at"))
+        except (ValueError, TypeError) as e:
+            raise Refused(f"cannot pack: {e}") from None
+        doc = next(d for d in docs if d["schema"] == types()["types"][step["expected_output"]]["schema_tag"])
+        gone = [k for k, v in doc.items() if v is None]
+        if gone:  # ponytail: a value the scope input does not carry (committed_at) is never invented
+            raise Refused(f"the scope input has no {', '.join(gone)}; take it from git log of the site repo")
+        data = m.dump(doc).encode("ascii")
+        if len(data) > O.MAX_FILE:
+            raise Refused("packed output exceeds the 2 MiB limit")
+        name = step["step_id"] + ".json"
+        target = O.contained(_goal_dir(store_root, contract["contract_id"]), name)
+    except (Refused, OSError) as e:
+        rec.update(state="REFUSED", reason=str(e)[:300], verdict="FAIL")
+        return None
+    O._write(target, data)
+    rec.update(state=STEP_OK, verdict="PASS", mode="builtin_adapter", artifacts=[{"name": name, "ref": f"output/goal/{contract['contract_id']}/{name}", "sha256": _sha(data)}])
+    return name, data
+
+
 def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=None):
     """C4: run an admitted discovered capability on the step's inputs. resolve_discovered re-verifies signature, chain, body hash, harness,
     pin and image on EVERY use. Same capability statement + same inputs -> saved-result replay; otherwise one container run, then the
@@ -941,7 +981,7 @@ def run_goal(store_root, contract, inputs, *, stop_path=None, stored_plan=None, 
             out = None
             try:
                 if step["kind"] == "builtin_adapter":
-                    out = _step_snapshot(store_root, contract, inputs, step, sr)
+                    out = (_step_site_pack if step.get("adapter") == SITE_ADAPTER else _step_snapshot)(store_root, contract, inputs, step, sr)
                 elif step["kind"] == "discovered":
                     files = [vals[r] if r.startswith("step:") else (inputs[int(r[6:])][0], inputs[int(r[6:])][2]) for r in step["inputs"]]
                     out = _discovered(s, store_root, contract, step, files, sr, stop_path, left, rec, c0)

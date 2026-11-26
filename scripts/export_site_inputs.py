@@ -26,11 +26,14 @@ def dump(o):
 
 
 def walk(root):
-    out = []
-    for d, _, fs in os.walk(root):
+    out, base = [], os.path.realpath(root)
+    inside = lambda p: os.path.realpath(p).startswith(base + os.sep)  # no symlink or junction leads out of the snapshot
+    for d, ds, fs in os.walk(root):
+        ds[:] = [x for x in ds if not os.path.islink(os.path.join(d, x)) and inside(os.path.join(d, x))]
         for f in fs:
             p = os.path.join(d, f)
-            out.append(os.path.relpath(p, root).replace(os.sep, "/"))
+            if not os.path.islink(p) and inside(p):
+                out.append(os.path.relpath(p, root).replace(os.sep, "/"))
     return sorted(out)
 
 
@@ -44,7 +47,7 @@ def utc(ts):
 
 
 def export(snap, scope, committed_at=None):
-    sc = json.load(open(scope, encoding="utf-8"))
+    sc = scope if isinstance(scope, dict) else json.load(open(scope, encoding="utf-8"))
     commit = sc["commit"]
     excl = sorted([t + "/" for t in sc.get("excluded_top_level", [])] + [x["path"] for x in sc.get("excluded_files_over_5MB", [])])
     paths = walk(snap)
