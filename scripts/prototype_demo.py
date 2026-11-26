@@ -253,16 +253,38 @@ class Demo:
                 t[k] += (o.get("cost") or {}).get(k, 0)
         return t
 
-    def run_acq(self, test_id, fixture, items, expected):
-        """Acquire several gaps (items = [(label, cap, text, rels|None, direct|None)]), one receipt for the set."""
+    def goal_doc(self, s):
+        """The JSON deliverable a VERIFIED goal exported under <store>/output/goal/<goal_id>/, or None."""
+        o = s.get("output")
+        if not o or not s.get("goal_id"):
+            return None
+        try:
+            return json.loads((self.store / "output" / "goal" / s["goal_id"] / o["name"]).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    def chain_ready(self):
+        """True only when ref-extract and ref-resolve are both admitted and active (the 3-step H1 chain exists)."""
+        return {EXTRACT, RESOLVE} <= set(self.active())
+
+    def bl_goal(self, commit):
+        """The broken-links goal for a release: the 3-step H1 when the chain is admitted, else the evaluator-exported reference table + manifest."""
+        return (TEXT["H1"], [PAGES(commit), MANIFEST(commit)], H1_OPS) if self.chain_ready() else (TEXT["L2"], [TABLE(commit), MANIFEST(commit)], [CHECK])
+
+    def run_acq(self, test_id, fixture, items, expected, blocked=()):
+        """Acquire several gaps (items = [(label, cap, text, rels|None, direct|None)]), one receipt for the set.
+        `blocked` = [(label, cap, reason)] not attempted: they never count as admitted, and the receipt is never `pass` while any exists."""
         outs = []
         for label, cap, text, rels, direct in items:
             outs.append(self.acquire_local(label, cap, text, rels or [], direct=direct))
-        ok = all(o["state"] in ("ADMITTED", "ALREADY_RETAINED") for o in outs)
+        adm = [o["capability"] for o in outs if o["state"] in ("ADMITTED", "ALREADY_RETAINED")]
+        ok = len(adm) == len(outs)
         tot = self.acq_receipt_fields(outs)
-        obs = "; ".join(f"{o['label']} {o['capability']}: {o['state']}" + (f" ({o.get('attempts', [{}])[-1].get('reason')})" if o["state"] not in ("ADMITTED", "ALREADY_RETAINED") else "") for o in outs)
-        r = self.receipt(test_id, fixture, expected, obs, "pass" if ok else "fail", int(tot["wall_s"] * 1000), calls=int(tot["calls"]), tin=int(tot["in_tokens"]), tout=int(tot["out_tokens"]),
-                         cost=0.0, evidence=f"evidence/{self.phase}/", details={"acquisitions": [{k: o.get(k) for k in ("label", "capability", "state", "goal_state", "reason", "missing_step", "attempts", "admission", "cost", "wall_s_total")} for o in outs]})
+        obs = "; ".join([f"{o['label']} {o['capability']}: {o['state']}" + (f" ({o.get('attempts', [{}])[-1].get('reason')})" if o["state"] not in ("ADMITTED", "ALREADY_RETAINED") else "") for o in outs]
+                        + [f"{l} {c}: BLOCKED ({why})" for l, c, why in blocked])
+        r = self.receipt(test_id, fixture, expected, obs, ("pass" if not blocked else "blocked") if ok else "fail", int(tot["wall_s"] * 1000), calls=int(tot["calls"]), tin=int(tot["in_tokens"]), tout=int(tot["out_tokens"]),
+                         cost=0.0, evidence=f"evidence/{self.phase}/", details={"admitted": adm, "blocked": [{"label": l, "capability": c, "reason": why} for l, c, why in blocked],
+                                  "acquisitions": [{k: o.get(k) for k in ("label", "capability", "state", "goal_state", "reason", "missing_step", "attempts", "admission", "cost", "wall_s_total")} for o in outs]})
         return outs, r, ok
 
 
@@ -313,48 +335,96 @@ def ph_init(d, st):
 
 def ph_learn_a(d, st):
     need_phase(st, "init")
-    # L2 is reused when already admitted (acquire_gap returns ALREADY_RETAINED, 0 calls); L1 and L1b are real acquisitions
-    items = [("L1", EXTRACT, TEXT["L1"], [PAGES(OLD)], None), ("L1b", RESOLVE, TEXT["L1b"], [RAW(OLD)], None), ("L2", CHECK, TEXT["L2"], [TABLE(OLD), MANIFEST(OLD)], None)]
-    outs, r, ok = d.run_acq("T02", "L1 site.ref-extract + L1b site.ref-resolve acquired, L2 site.ref-check reused if admitted (release " + OLD + ")", items,
-                            "L1 and L1b acquired by the local model, evaluated, admitted (signed); L2 already admitted is reused, not re-acquired")
-    for o, lab in zip(outs, ("L1", "L1b", "L2")):
+    # L2 is reused when already admitted (acquire_gap returns ALREADY_RETAINED, 0 calls); L1 and L1b are real acquisitions unless --skip-unlearnable names them
+    skip = {c.strip() for c in d.a.skip_unlearnable.split(",") if c.strip()}
+    neg = [x.strip() for x in d.a.negative_evidence.split(",") if x.strip()]
+    for x in neg:
+        if not Path(x).exists():
+            raise Refuse(f"negative evidence path not found: {x}")
+    kept = []
+    for x in neg:  # unique name from the last three path parts (o3/evidence/learn-a), so runs do not collide
+        dest = d.out / "evidence" / "negative" / "-".join(Path(x).parts[-3:]).replace(":", "")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if Path(x).is_dir():
+            shutil.copytree(x, dest, dirs_exist_ok=True)
+        else:
+            shutil.copyfile(x, dest)
+        kept.append(dest.relative_to(d.out).as_posix())
+    if neg:
+        d.log(f"copy negative evidence {neg} -> {kept}")
+    why = f"skipped: not learnable by available models (evidence: {', '.join(neg) or 'none given'})"
+    allitems = [("L1", EXTRACT, TEXT["L1"], [PAGES(OLD)], None), ("L1b", RESOLVE, TEXT["L1b"], [RAW(OLD)], None), ("L2", CHECK, TEXT["L2"], [TABLE(OLD), MANIFEST(OLD)], None)]
+    items = [i for i in allitems if i[1] not in skip]
+    blocked = [(i[0], i[1], why) for i in allitems if i[1] in skip]
+    outs, r, ok = d.run_acq("T02", "L1 site.ref-extract + L1b site.ref-resolve acquired unless skipped as unlearnable, L2 site.ref-check reused if admitted (release " + OLD + ")", items,
+                            "L1 and L1b acquired, evaluated, admitted (signed) or blocked; L2 admitted or reused; T02 passes only if nothing is blocked or failed", blocked=blocked)
+    for o, lab in zip(outs, [i[0] for i in items]):
         d.note(st, lab, label=f"Learning goal {lab}", text=o["goal"], inputs=o["inputs"], initial_gap={"goal_state": o.get("goal_state"), "reason": o.get("reason"), "missing_step": o.get("missing_step")},
                candidates=[{"exp_id": x["exp_id"], "state": x["state"], "best_dev_pass": x.get("best_dev_pass")} for x in o.get("attempts", [])],
                evaluation=[x.get("receipt") for x in o.get("attempts", [])], admission=o.get("admission"), retained=o.get("retained"), state=o["state"], cost=o.get("cost"))
-    return ok
+    for lab, cap, _ in blocked:
+        d.note(st, lab, label=f"Learning goal {lab} ({cap})", state="blocked", result=why, evidence=kept)
+    if blocked:
+        st["rescope"] = {"blocked": {c: why for _, c, _ in blocked}, "evidence": kept, "evidence_sources": neg}
+    return any(o["capability"] == CHECK and o["state"] in ("ADMITTED", "ALREADY_RETAINED") for o in outs)  # the phase passes when L2 is admitted
+
+
+BL_NOTE = ("The reference table is a deterministic evaluator-side export of the real pages (scripts/export_site_inputs.py plus the ref-extract oracle), "
+           "because HIVE could not learn the extract and resolve steps.")
+
+
+def broken_summary(doc):
+    """(count, list) from a site.ref-check output ({'broken': [...], 'totals': {...}}); (None, None) when the output is not that shape."""
+    b = doc.get("broken") if isinstance(doc, dict) else None
+    return (len(b), b) if isinstance(b, list) else (None, None)
 
 
 def ph_goal_a(d, st):
     need_phase(st, "learn-a")
-    need_caps(d, *H1_OPS)
+    chain = d.chain_ready()
+    need_caps(d, *(H1_OPS if chain else [CHECK]))
+    text, rels, ops = d.bl_goal(OLD)
     m0 = d.meter()
-    g, ms, ev = d.goal("H1-" + OLD, TEXT["H1"], [PAGES(OLD), MANIFEST(OLD)])
+    g, ms, ev = d.goal(("H1-" if chain else "BL-") + OLD, text, rels)
     s = d.gsum(g, ms, ev)
     delta = d.spent(m0, d.meter())
     rc, rcp, ms2, ev2 = d.cli("receipt", "receipt", str(s.get("goal_id")), "--json") if s.get("goal_id") else (1, None, 0, None)
-    ok = d.goal_ok(s, H1_OPS) and delta["model_calls"] == 0 and delta["new_experiments"] == 0 and delta["new_acquisition_runs"] == 0
-    d.note(st, "A", plan=s["plan"], steps=s["steps"], output=s["output"], reuse={"acquisitions": delta["new_acquisition_runs"], "model_calls": delta["model_calls"], "run": "fresh retained execution of the three capabilities admitted by learn-a (L2 from the earlier admission)"},
-           result={"state": s["state"], "reason": s["reason"], "usage": s["usage"]}, receipt_cmd=rcp)
-    r = d.receipt("T20", "Goal A: H1-style on " + OLD + " raw pages + manifest", "VERIFIED by chaining the three admitted capabilities (extract, resolve, check), 0 model calls, 0 new experiments",
-                  f"{s['state']} plan={s['plan']} steps={[(x['op'], x['mode'], x['verdict']) for x in s['steps']]} {delta}", "pass" if ok else "fail", ms, calls=delta["model_calls"], tin=0 if not delta["model_calls"] else None,
-                  tout=0 if not delta["model_calls"] else None, cost=0.0, evidence=ev, details={"goal": s, "delta": delta})
+    ok = d.goal_ok(s, ops) and delta["model_calls"] == 0 and delta["new_experiments"] == 0 and delta["new_acquisition_runs"] == 0
+    cnt, lst = broken_summary(d.goal_doc(s)) if ok else (None, None)
+    extra = {} if chain else {"label": "Goal A (re-scoped): broken links on release " + OLD + " from the exported reference table", "text": text, "inputs": [d.file_info(r) for r in rels]}
+    d.note(st, "A", plan=s["plan"], steps=s["steps"], output=s["output"], reuse={"acquisitions": delta["new_acquisition_runs"], "model_calls": delta["model_calls"], "run": "fresh retained execution of the admitted capabilities"},
+           result={"state": s["state"], "reason": s["reason"], "usage": s["usage"], "broken_count": cnt, "broken": lst, **({} if chain else {"note": BL_NOTE})}, receipt_cmd=rcp, **extra)
+    d.receipt("T20", "Goal A: broken links on " + OLD + (" raw pages + manifest" if chain else " reference table + manifest (evaluator-side export)"),
+              ("VERIFIED by chaining the three admitted capabilities, " if chain else "VERIFIED by retained execution of site.ref-check, ") + "0 model calls, 0 new experiments",
+              f"{s['state']} plan={s['plan']} steps={[(x['op'], x['mode'], x['verdict']) for x in s['steps']]} {delta}; broken links: {cnt}" + ("" if chain else "; " + BL_NOTE), "pass" if ok else "fail", ms,
+              calls=delta["model_calls"], tin=0 if not delta["model_calls"] else None, tout=0 if not delta["model_calls"] else None, cost=0.0, evidence=ev,
+              details={"goal": s, "delta": delta, "broken_count": cnt, "broken": lst, **({} if chain else {"input_note": BL_NOTE})})
+    if not chain:
+        rs = st.get("rescope") or {}
+        d.receipt("H1", "H1 3-step chain extract -> resolve -> check on " + OLD, "VERIFIED chain of three admitted capabilities",
+                  "not run: site.ref-extract and site.ref-resolve are not admitted (" + str(rs.get("blocked", "not learnable by available models")) + ")", "blocked", 0,
+                  calls=0, tin=0, tout=0, cost=0.0, evidence="; ".join(rs.get("evidence", [])) or None, details={"blocked": rs})
     return ok
 
 
 def ph_goal_b(d, st):
     need_phase(st, "goal-a")
-    need_caps(d, *H1_OPS)
+    chain = d.chain_ready()
+    need_caps(d, *(H1_OPS if chain else [CHECK]))
+    text, rels, ops = d.bl_goal(NEW)
     m0 = d.meter()
-    g, ms, ev = d.goal("H1-" + NEW, TEXT["H1"], [PAGES(NEW), MANIFEST(NEW)])
+    g, ms, ev = d.goal(("H1-" if chain else "BL-") + NEW, text, rels)
     s = d.gsum(g, ms, ev)
     delta = d.spent(m0, d.meter())
-    ok_b = d.goal_ok(s, H1_OPS) and delta["model_calls"] == 0 and delta["new_experiments"] == 0 and delta["new_acquisition_runs"] == 0
-    d.note(st, "B", label="Goal B (reuse and extend): the same goal on release " + NEW, text=TEXT["H1"], inputs=[d.file_info(PAGES(NEW)), d.file_info(MANIFEST(NEW))],
-           initial_gap={"gap": "none: all three capabilities already admitted", "plan_ops": s["plan_ops"]}, plan=s["plan"], steps=s["steps"], output=s["output"],
-           reuse={"acquisitions": delta["new_acquisition_runs"], "model_calls": delta["model_calls"], "new_experiments": delta["new_experiments"]}, result={"state": s["state"], "usage": s["usage"]})
+    ok_b = d.goal_ok(s, ops) and delta["model_calls"] == 0 and delta["new_experiments"] == 0 and delta["new_acquisition_runs"] == 0
+    cnt, lst = broken_summary(d.goal_doc(s)) if ok_b else (None, None)
+    d.note(st, "B", label="Goal B (reuse and extend): the same goal on release " + NEW, text=text, inputs=[d.file_info(r) for r in rels],
+           initial_gap={"gap": "none: the admitted capabilities already cover the goal", "plan_ops": s["plan_ops"]}, plan=s["plan"], steps=s["steps"], output=s["output"],
+           reuse={"acquisitions": delta["new_acquisition_runs"], "model_calls": delta["model_calls"], "new_experiments": delta["new_experiments"]},
+           result={"state": s["state"], "usage": s["usage"], "broken_count": cnt, "broken": lst, **({} if chain else {"note": BL_NOTE})})
     d.receipt("T20", "Goal B reuse: " + OLD + " capabilities on " + NEW, "VERIFIED with 0 acquisitions and 0 model calls",
-              f"{s['state']} {delta}", "pass" if ok_b else "fail", ms, calls=delta["model_calls"], tin=0 if not delta["model_calls"] else None, tout=0 if not delta["model_calls"] else None, cost=0.0,
-              evidence=ev, details={"goal": s, "delta": delta})
+              f"{s['state']} {delta}; broken links: {cnt}" + ("" if chain else "; " + BL_NOTE), "pass" if ok_b else "fail", ms, calls=delta["model_calls"], tin=0 if not delta["model_calls"] else None,
+              tout=0 if not delta["model_calls"] else None, cost=0.0, evidence=ev, details={"goal": s, "delta": delta, "broken_count": cnt, "broken": lst})
     # the new requirement: L3 release-diff is a genuine gap
     gap_plan, _, _ = d.plan("L3-gap", TEXT["L3"], [MANIFEST(OLD), MANIFEST(NEW)])
     outs, r, ok_c = d.run_acq("T02", "L3 site.release-diff on the two manifests", [("L3", DIFF, TEXT["L3"], [MANIFEST(OLD), MANIFEST(NEW)], None)], "release-diff acquired (genuine gap), evaluated, admitted")
@@ -364,8 +434,11 @@ def ph_goal_b(d, st):
         g3, ms3, ev3 = d.goal("L3-run", TEXT["L3"], [MANIFEST(OLD), MANIFEST(NEW)])
         s3 = d.gsum(g3, ms3, ev3)
         ok_run = d.goal_ok(s3, [DIFF])
-        d.note(st, "L3", plan=s3["plan"], steps=s3["steps"], output=s3["output"], result={"state": s3["state"], "usage": s3["usage"]})
+        tot = ((d.goal_doc(s3) or {}).get("totals") or {}) if ok_run else {}
+        d.note(st, "L3", plan=s3["plan"], steps=s3["steps"], output=s3["output"], result={"state": s3["state"], "usage": s3["usage"], "release_diff": {k: tot.get(k) for k in ("added", "removed", "modified")}})
         d.evidence("L3-run.json", s3)
+        d.receipt("L3", "site.release-diff on the two real manifests " + OLD + " -> " + NEW, "VERIFIED run, counts reported", f"{s3['state']}; added/removed/modified = {tot.get('added')}/{tot.get('removed')}/{tot.get('modified')}",
+                  "pass" if ok_run else "fail", ms3, calls=0 if ok_run else None, cost=0.0, evidence=ev3, details={"goal": s3, "totals": tot})
     d.note(st, "L3", label="Learning goal L3 (the new requirement of Goal B)", text=TEXT["L3"], inputs=o["inputs"], initial_gap={"plan_state": d.gsum(gap_plan)["state"], "reason": d.gsum(gap_plan)["reason"], "missing_step": o.get("missing_step")},
            candidates=[{"exp_id": x["exp_id"], "state": x["state"], "best_dev_pass": x.get("best_dev_pass")} for x in o.get("attempts", [])], evaluation=[x.get("receipt") for x in o.get("attempts", [])],
            admission=o.get("admission"), cost=o.get("cost"), state=o["state"])
@@ -540,8 +613,9 @@ def invalid_edge_refused(d, plan):
 def ph_restart(d, st):
     need_phase(st, "goal-c")
     adm = sorted(d.active())
-    if len(adm) < 7:
-        raise Refuse(f"restart needs the seven admitted capabilities, registry has {adm}")
+    if CHECK not in adm:
+        raise Refuse(f"restart needs at least site.ref-check admitted, registry has {adm}")
+    chain = d.chain_ready()
     rows, snap = d.snapshot()  # a new process (the CLI) loads the persisted registry
     imgs = sorted(p.relative_to(d.inputs).as_posix() for p in (d.inputs / "images").glob("*.png"))
     one = {EXTRACT: (TEXT["L1"], [PAGES(OLD)]), RESOLVE: (TEXT["L1b"], [RAW(OLD)]), CHECK: (TEXT["L2"], [TABLE(OLD), MANIFEST(OLD)]), DIFF: (TEXT["L3"], [MANIFEST(NEW), MANIFEST(OLD)]),
@@ -560,7 +634,8 @@ def ph_restart(d, st):
               evidence=f"evidence/{d.phase}/", details={"registry_rows": rows, "per_capability": per, "delta": delta}, snap=snap)
     # stored plans (T11) and held-out workflows (T13): plan in one process, run-plan in another
     m1, held, ok11, ok13, t1 = d.meter(), {}, True, True, time.monotonic()
-    pairs = {"H1": (TEXT["H1"], [PAGES(NEW), MANIFEST(NEW)], H1_OPS), "H2": (TEXT["H2"], imgs, [PROPS, MATCH, RECON]), "H3": (TEXT["H2"], h3_inputs(d, imgs), [MATCH, RECON])}
+    pairs = {"H2": (TEXT["H2"], imgs, [PROPS, MATCH, RECON]), "H3": (TEXT["H2"], h3_inputs(d, imgs), [MATCH, RECON])}
+    pairs = {("H1" if chain else "BL"): d.bl_goal(NEW), **pairs}  # BL = the re-scoped broken-links goal (reference table + manifest); H1 is blocked without the chain
     for h, (text, rels, ops) in pairs.items():
         plan, _, evp = d.plan(h + "-plan", text, rels)
         ps = d.gsum(plan)
@@ -573,16 +648,20 @@ def ph_restart(d, st):
         g, ms2, ev2 = d.goal(h + "-goal", text, rels)
         gs = d.gsum(g, ms2, ev2)
         good13 = d.goal_ok(gs) and gs["usage"].get("model_calls") == 0 and sorted(gs["plan_ops"]) == sorted(ops)
-        ok13 &= good13
+        ok13 &= good13 or h == "BL"  # BL is a stored-plan check only, not a held-out workflow
         held[h] = {"plan_state": ps["state"], "stored_plan_run": run, "stored_ok": good, "goal": gs, "goal_ok": good13, "expected_chain": ops}
         d.note(st, h, restart={"plan_state": ps["state"], "stored_plan": run and run["plan"], "run_state": run and run["state"], "stored_plan_meta": run and run["stored_plan"], "goal_state": gs["state"], "modes": [x["mode"] for x in gs["steps"]]})
     delta1 = d.spent(m1, d.meter())
     zero = delta1["model_calls"] == 0 and delta1["new_experiments"] == 0 and delta1["new_acquisition_runs"] == 0
     d.receipt("T11", "stored plans H1-H3 via plan then run-plan (new processes)", "each stored plan re-validated and run without replanning, 0 model calls", f"{[(h, v['stored_ok']) for h, v in held.items()]} {delta1}",
               "pass" if ok11 and zero else "fail", int((time.monotonic() - t1) * 1000), calls=delta1["model_calls"], tin=0, tout=0, cost=0.0, evidence=f"evidence/{d.phase}/", details={"held": held, "delta": delta1})
+    held13 = {h: v for h, v in held.items() if h != "BL"}
+    if not chain:
+        held13["H1"] = {"blocked": "site.ref-extract/site.ref-resolve not admitted: the 3-step chain does not exist"}
     d.receipt("T13", "H1-H3 held-out workflows in fresh processes", "three distinct workflows planned from raw inputs by chaining admitted capabilities, no new code, 0 model calls",
-              f"{[(h, v['goal_ok'], v['goal']['plan_ops']) for h, v in held.items()]}", "pass" if ok13 and zero else "fail", int((time.monotonic() - t1) * 1000), calls=delta1["model_calls"], tin=0, tout=0, cost=0.0,
-              evidence=f"evidence/{d.phase}/", details={"held": held})
+              f"{[(h, v.get('goal_ok', 'blocked'), (v.get('goal') or {}).get('plan_ops')) for h, v in held13.items()]}" + ("" if chain else "; partial: 2 of 3 (H2, H3 run, H1 blocked)"),
+              ("pass" if chain else "blocked") if ok13 and zero else "fail", int((time.monotonic() - t1) * 1000), calls=delta1["model_calls"], tin=0, tout=0, cost=0.0,
+              evidence=f"evidence/{d.phase}/", details={"held": held13})
     d.cli("acquisitions", "acquisitions", "--json")
     d.cli("overview", "overview", "--json")
     return ok10 and ok11 and ok13 and zero
@@ -590,7 +669,8 @@ def ph_restart(d, st):
 
 def ph_alt(d, st):
     need_phase(st, "restart")
-    need_caps(d, *H1_OPS)
+    need_caps(d, CHECK)
+    h1text, h1rels, _ = d.bl_goal(NEW)
     from hive import acquire as A, capability_registry as CR, discovery as D, m2_model as M, m2_workflow as W
     from hive.storage import Store
     import g3_qualify as Q3
@@ -636,20 +716,25 @@ def ph_alt(d, st):
     tot = {k: sum(a["ledger"][k] for a in attempts) for k in ("calls", "in_tokens", "out_tokens")} if attempts else {"calls": 0, "in_tokens": 0, "out_tokens": 0}
     d.note(st, "ALT", label="Alternative candidate site.ref-check-alt", backend=backend, state=state, candidates=[{k: a.get(k) for k in ("exp_id", "state", "reason")} for a in attempts], evaluation=[a.get("receipt") for a in attempts])
     if state not in ("ADMITTED", "ALREADY_RETAINED"):
-        d.receipt("T03", "alternative acquisition", "alt admitted", f"{state}: {attempts[-1].get('reason')}", "fail", int((time.monotonic() - t0) * 1000), calls=tot["calls"], tin=tot["in_tokens"], tout=tot["out_tokens"], cost=0.0,
-                  evidence=f"evidence/{d.phase}/acquire-alt.json")
-        d.receipt("T18", "selectable backend " + backend, "second backend completes a goal on the same registry", f"{state}: {attempts[-1].get('reason')}", "blocked" if backend != M.list_backends()[0] else "skip",
+        # the planner part: ranking and fallback need two admitted same-contract capabilities, so with one the ranking is recorded as it is and T03 is blocked, not faked
+        plan1, _, ev1 = d.plan("H1-ranking-single", h1text, h1rels)
+        p1 = d.gsum(plan1)
+        d.evidence("ranking-single-candidate.json", p1)
+        d.receipt("T03", "alternative acquisition", "alt admitted, then ranking lists both and a revoked preferred falls back to the alternative",
+                  f"blocked: {ALT} {state}: {attempts[-1].get('reason') if attempts else None}; ranking with the single admitted candidate: {p1['ranking']}", "blocked", int((time.monotonic() - t0) * 1000),
+                  calls=tot["calls"], tin=tot["in_tokens"], tout=tot["out_tokens"], cost=0.0, evidence=f"evidence/{d.phase}/acquire-alt.json", details={"ranking_single": p1["ranking"], "plan_state": p1["state"]})
+        d.receipt("T18", "selectable backend " + backend, "second backend completes a goal on the same registry", f"{state}: {attempts[-1].get('reason') if attempts else None}", "blocked" if backend != M.list_backends()[0] else "skip",
                   int((time.monotonic() - t0) * 1000), calls=tot["calls"], tin=tot["in_tokens"], tout=tot["out_tokens"], cost=0.0, evidence=f"evidence/{d.phase}/backend.json")
         return False
     # ranking with both alternatives
-    plan, _, evp = d.plan("H1-ranking", TEXT["H1"], [PAGES(NEW), MANIFEST(NEW)])
+    plan, _, evp = d.plan("H1-ranking", h1text, h1rels)
     ps = d.gsum(plan)
     both = any(CHECK in str(r["alternatives"]) and ALT in str(r["alternatives"]) for r in ps["ranking"])
     backup = Path(str(d.store) + ".pre-revoke")
     d.log(f"copy store {d.store} -> {backup} (a revoke is irreversible by design; the copy is how the demo restores)")
     shutil.copytree(d.store, backup)
     rc, rv, ms_r, ev_r = d.cli("revoke-preferred", "cap", "revoke", CHECK, "--reason", "demo: take the preferred candidate away to show the alternative", "--key", str(d.key), "--json")
-    g, ms, ev = d.goal("H1-after-revoke", TEXT["H1"], [PAGES(NEW), MANIFEST(NEW)])
+    g, ms, ev = d.goal("H1-after-revoke", h1text, h1rels)
     s2 = d.gsum(g, ms, ev)
     used_alt = ALT in s2["plan_ops"] and any(x["op"] == ALT and x["verdict"] == "PASS" for x in s2["steps"]) and d.goal_ok(s2)
     # restore: the revoked store is kept as evidence, the pre-revoke copy becomes the store again
@@ -771,6 +856,16 @@ def ph_report(d, st):
     for t, r in rows.items():
         for o in r["observed"]:
             L.append(f"- {t} {o}")
+    blocked = [r for r in receipts if r["status"] == "blocked"]
+    if blocked:
+        L += ["", "## Blocked", ""] + [f"- {r['test_id']} ({r['phase']}): {r['observed']}" for r in blocked]
+    rs = st.get("rescope")
+    if rs:
+        L += ["", "## Re-scope (26 Nov)", "",
+              "No available proposer model (local gpt-oss-20b, hosted kimi, hosted nemotron) learned these capabilities within the approved caps: " + ", ".join(rs["blocked"]) + ". "
+              "They were not attempted again here and are recorded as blocked, never as passed. " + BL_NOTE,
+              "Negative evidence (copied under `evidence/negative/`): " + ", ".join(rs["evidence"]) + "; sources: " + ", ".join(rs.get("evidence_sources", [])),
+              "H1 (the 3-step chain) is blocked; broken links were checked by the learned site.ref-check on the exported reference table (see Goals A and B for the real counts and lists)."]
     L += ["", "## Goals"]
     for key, g in st["goals"].items():
         L += ["", f"### {key}: {g.get('label', '')}", ""]
@@ -813,6 +908,8 @@ def parser():
     ap.add_argument("--improve-cap", default=EXTRACT)
     ap.add_argument("--objective", default="failure_class:wrong_output", help="failure_class:wrong_output | failure_class:run_error")
     ap.add_argument("--no-require-new-external", dest="require_new_external", action="store_false", help="learn-c: allow retained/installed tiers before GitHub")
+    ap.add_argument("--skip-unlearnable", default="", help="learn-a: comma-separated capability ids not attempted (recorded as blocked: not learnable by available models)")
+    ap.add_argument("--negative-evidence", default="", help="learn-a: comma-separated paths of earlier failed-acquisition evidence, copied into OUT/evidence/negative/")
     ap.add_argument("--force", action="store_true", help="re-run a phase that already has a record (never done implicitly)")
     return ap
 

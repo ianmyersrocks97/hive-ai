@@ -117,12 +117,88 @@ def test_learn_a_acquires_l1_l1b_reuses_l2_and_reports_real_states(tmp_path):
     d.acquire_local = _fake_acq(calls)
     d.snapshot = lambda: ([], "snap")
     st = {"phases": {"init": {"status": "done"}}, "goals": {}, "receipts": []}
-    assert P.ph_learn_a(d, st) is False  # an honest failed acquisition fails the phase
+    assert P.ph_learn_a(d, st) is True  # the phase passes when L2 is admitted; the failed L1/L1b stay failed in the T02 receipt
     assert [(c[0], c[1], c[3]) for c in calls] == [("L1", P.EXTRACT, ["2633d9b/site-pages-2633d9b.json"]), ("L1b", P.RESOLVE, ["2633d9b/raw-reference-table-2633d9b.json"]),
                                                   ("L2", P.CHECK, ["2633d9b/reference-table-2633d9b.json", "2633d9b/site-manifest-2633d9b.json"])]
     r = json.loads((tmp_path / "o" / "receipts" / "learn-a-T02.json").read_text())
     assert r["status"] == "fail" and r["model_calls"] == 6 and "L2 site.ref-check: ALREADY_RETAINED" in r["observed"] and "NO_QUALIFYING_CANDIDATE (dev 3/6)" in r["observed"]
     assert st["goals"]["L2"]["state"] == "ALREADY_RETAINED" and st["goals"]["L1"]["state"] == "NO_QUALIFYING_CANDIDATE"
+
+
+def test_learn_a_skip_flag_blocks_t02_and_copies_negative_evidence(tmp_path):
+    neg = tmp_path / "o3" / "evidence" / "learn-a"
+    neg.mkdir(parents=True)
+    (neg / "acquire.json").write_text("{}")
+    d = P.Demo(args(tmp_path, "learn-a", "--skip-unlearnable", "site.ref-extract,site.ref-resolve", "--negative-evidence", str(neg)))
+    d.phase = "learn-a"
+    calls = []
+    d.acquire_local = _fake_acq(calls)
+    d.snapshot = lambda: ([], "snap")
+    st = {"phases": {"init": {"status": "done"}}, "goals": {}, "receipts": []}
+    assert P.ph_learn_a(d, st) is True
+    assert [c[1] for c in calls] == [P.CHECK]  # the skipped attempts never run
+    r = json.loads((tmp_path / "o" / "receipts" / "learn-a-T02.json").read_text())
+    assert r["status"] == "blocked" and r["details"]["admitted"] == [P.CHECK]  # T02 never passes on, nor counts, the blocked capabilities
+    assert "L1 site.ref-extract: BLOCKED (skipped: not learnable by available models (evidence: " + str(neg) in r["observed"] and "L1b site.ref-resolve: BLOCKED" in r["observed"]
+    assert st["goals"]["L1"]["state"] == "blocked" and st["rescope"]["blocked"].keys() == {P.EXTRACT, P.RESOLVE}
+    assert (tmp_path / "o" / "evidence" / "negative" / "o3-evidence-learn-a" / "acquire.json").is_file()
+    with pytest.raises(P.Refuse, match="not found"):
+        d.a.negative_evidence = str(tmp_path / "nope")
+        P.ph_learn_a(d, st)
+
+
+def test_blocked_with_a_failed_attempt_is_fail_not_blocked(tmp_path):
+    d = P.Demo(args(tmp_path, "learn-a"))
+    d.phase = "learn-a"
+    d.acquire_local = _fake_acq([])
+    d.snapshot = lambda: ([], "snap")
+    outs, r, ok = d.run_acq("T02", "fx", [("L1", P.EXTRACT, "t", [], None)], "e", blocked=[("L1b", P.RESOLVE, "why")])
+    assert r["status"] == "fail" and not ok and r["details"]["admitted"] == []
+
+
+def _goal_stubs(d, tmp_path, active, doc):
+    d.phase = "goal-a"
+    d.active = lambda: {c: 1 for c in active}
+    d.snapshot = lambda: ([], "snap")
+    d.meter = lambda: {}
+    d.spent = lambda a, b: {"model_calls": 0, "new_experiments": 0, "new_acquisition_runs": 0}
+    d.file_info = lambda r: {"path": r}
+    seen = []
+    out = d.store / "output" / "goal" / "g-1"
+    out.mkdir(parents=True)
+    (out / "broken.json").write_text(json.dumps(doc))
+    rec = {"goal_id": "g-1", "state": "VERIFIED", "steps": [{"op": P.CHECK, "kind": "discovered", "mode": "retained", "verdict": "PASS"}], "usage": {"model_calls": 0, "proposal_calls": 0},
+           "plan": {"steps": [{"op": P.CHECK, "inputs": ["input:0", "input:1"]}]}, "deliverable": [{"name": "broken.json", "ref": "output/goal/g-1/broken.json"}]}
+    d.goal = lambda label, text, rels: (seen.append((label, text, rels)) or rec, 1, "ev")
+    d.cli = lambda *a, **k: (0, {"ok": 1}, 1, "ev")
+    return seen
+
+
+def test_goal_a_without_the_chain_runs_the_l2_sentence_on_the_exports_and_marks_h1_blocked(tmp_path):
+    d = P.Demo(args(tmp_path, "goal-a"))
+    seen = _goal_stubs(d, tmp_path, [P.CHECK], {"broken": [{"page": "a", "raw": "x"}, {"page": "b", "raw": "y"}], "totals": {"broken": 2}})
+    st = {"phases": {"learn-a": {}}, "goals": {}, "rescope": {"blocked": {P.EXTRACT: "why"}, "evidence": ["evidence/negative/x"]}}
+    assert P.ph_goal_a(d, st) is True
+    assert seen == [("BL-2633d9b", "Check these references against the site manifest and list the broken links.", [P.TABLE("2633d9b"), P.MANIFEST("2633d9b")])]
+    t20 = json.loads((tmp_path / "o" / "receipts" / "goal-a-T20.json").read_text())
+    assert t20["status"] == "pass" and "broken links: 2" in t20["observed"] and "evaluator-side export" in t20["observed"] and t20["details"]["broken_count"] == 2
+    h1 = json.loads((tmp_path / "o" / "receipts" / "goal-a-H1.json").read_text())
+    assert h1["status"] == "blocked" and "not admitted" in h1["observed"]
+    assert st["goals"]["A"]["result"]["broken_count"] == 2
+
+
+def test_goal_b_without_the_chain_reuses_check_on_the_new_release_and_diffs_the_manifests(tmp_path):
+    d = P.Demo(args(tmp_path, "goal-b"))
+    seen = _goal_stubs(d, tmp_path, [P.CHECK], {"broken": [], "totals": {"added": 3, "removed": 1, "modified": 2}})
+    d.phase = "goal-b"
+    d.plan = lambda *a: ({"state": "UNRESOLVED", "reason": "gap"}, 1, "ev")
+    d.run_acq = lambda *a, **k: ([{"inputs": [], "attempts": [], "cost": None, "state": "ADMITTED", "capability": P.DIFF}], {}, True)
+    st = {"phases": {"goal-a": {}}, "goals": {}}
+    assert P.ph_goal_b(d, st) is False  # the L3 run stub reports PLAN [CHECK], not [DIFF]: ok_run must be strict
+    assert seen[0] == ("BL-0b3854a", P.TEXT["L2"], [P.TABLE("0b3854a"), P.MANIFEST("0b3854a")])
+    assert seen[1][0] == "L3-run" and seen[1][2] == [P.MANIFEST("2633d9b"), P.MANIFEST("0b3854a")]
+    t20 = json.loads((tmp_path / "o" / "receipts" / "goal-b-T20.json").read_text())
+    assert t20["status"] == "pass" and t20["model_calls"] == 0
 
 
 def test_h3_inputs_are_19_pictures_plus_the_property_table(tmp_path):
