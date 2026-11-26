@@ -616,7 +616,7 @@ def ph_alt(d, st):
         for n in range(3):
             s = Store(d.store)
             try:
-                exp = D.open_experiment(s, gap_key, budget=dict(Q3.EXP_BUDGET), acq_run="p-demo-alt", capability_id=ALT, seed_best=seed)["exp_id"]
+                exp = D.open_experiment(s, gap_key, budget=dict(Q3.EXP_BUDGET), acq_run="p-demo-alt", capability_id=ALT, seed_best=seed, proposer_model=backend)["exp_id"]
             finally:
                 s.close()
             t1 = time.monotonic()

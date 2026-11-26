@@ -102,7 +102,7 @@ def acquire_gap(a, store, label, cap, goal, ins):
         return dict(out, state="GOAL_NOT_QUEUED")
     s = Store(store)
     try:
-        exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN)["exp_id"]
+        exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model)["exp_id"]
     finally:
         s.close()
     attempts, kw = [], dict({"requested_model": a.model} if a.model else {}, **({"stub_endpoint": a.stub_endpoint} if a.stub_endpoint else {}))
@@ -117,7 +117,7 @@ def acquire_gap(a, store, label, cap, goal, ins):
         s = Store(store)
         try:
             best = d.get("best")
-            exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN,
+            exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model,
                                     seed_best={"body": best["body"], "dev_pass": best["dev_pass"], "feedback": d.get("feedback") or ""} if best else None)["exp_id"]
         finally:
             s.close()
