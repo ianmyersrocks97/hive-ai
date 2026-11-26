@@ -1,0 +1,111 @@
+{
+ "schema": "hive-capability-contract-v2",
+ "capability_id": "image.asset-match",
+ "version": "1.0.0",
+ "purpose": "Group image files that are the same underlying picture despite renames, resizes, re-encodes, small crops and brightness shifts, and write a normalised manifest",
+ "inputs": {
+  "arity": [
+   2,
+   20
+  ],
+  "types": [
+   "image_file"
+  ],
+  "envelope": "files-v2",
+  "format": "base64",
+  "limits": {
+   "max_files": 20,
+   "max_file_bytes": 262144,
+   "max_total_bytes": 2097152
+  }
+ },
+ "outputs": {
+  "type": "image_match_manifest",
+  "media_type": "application/json",
+  "artifact_name": "manifest.json",
+  "canonical_form": "one JSON text (sort_keys, separators , and :) {schema image-match-manifest-v1, groups [{id g001.., keeper, members sorted}] sorted by first member, singletons sorted}; every input name exactly once"
+ },
+ "execution": {
+  "adapter_ref": null,
+  "adapter_language": "python3-run-env-str",
+  "environment_ref": {
+   "kind": "derived",
+   "base": {
+    "image": "python:3.11-slim",
+    "digest": "sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535"
+   },
+   "stage_policy": "configs/acquisition_policy.json"
+  },
+  "timeout_seconds": 120,
+  "max_output_bytes": 1048576,
+  "resources": {
+   "memory_mb": 512,
+   "cpus": 2,
+   "pids": 64,
+   "tmpfs_mb": 64
+  }
+ },
+ "permissions": {
+  "network": false,
+  "filesystem": "none",
+  "imports": {
+   "stdlib": [
+    "json",
+    "io",
+    "base64",
+    "hashlib",
+    "math",
+    "itertools",
+    "collections",
+    "struct",
+    "re"
+   ],
+   "staged": true
+  },
+  "secrets": false
+ },
+ "verification": {
+  "suite_ref": "capabilities/image.asset-match/suite",
+  "evaluator": {
+   "path": "evaluator/g2/evaluate.py",
+   "pin_files": [
+    "evaluator/g2/evaluate.py",
+    "capabilities/image.asset-match/suite/oracle.py",
+    "evaluator/g2/harness.py",
+    "capabilities/image.asset-match/suite/gen_private.py",
+    "capabilities/image.asset-match/suite/gen_public.py"
+   ],
+   "suite_arg": true
+  },
+  "harness": "evaluator/g2/harness.py",
+  "oracle": "capabilities/image.asset-match/suite/oracle.py#expected",
+  "gen_public": "capabilities/image.asset-match/suite/gen_public.py",
+  "gen_private": "capabilities/image.asset-match/suite/gen_private.py",
+  "baseline": "capabilities/image.asset-match/suite/baseline.py",
+  "baseline_notes": {
+   "matched_budget_m2_views_search": "not expressible: no M2 view reads images; not run"
+  },
+  "criterion": "pass_count == n"
+ },
+ "proposer": {
+  "task_class": "c3-proposal",
+  "behaviour_spec_ref": "capabilities/image.asset-match/suite/spec.md"
+ },
+ "provenance": {
+  "source_revision": "g2",
+  "license": "n/a",
+  "authors": [
+   "hive",
+   "conductor-agent (fixture author, not Ian)"
+  ]
+ },
+ "dependencies": [],
+ "compatibility": {
+  "contract_min": "1.0.0",
+  "engine_min": "g2"
+ },
+ "revocation": {
+  "authority": "hive-admission",
+  "state_source": "operator/capreg chain"
+ }
+}

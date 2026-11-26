@@ -95,6 +95,8 @@ class DockerIsolation:
     def inspect(self, image: dict) -> dict:
         if not self.docker:
             raise SandboxUnavailable("BLOCKED_SANDBOX: Docker CLI is unavailable")
+        if "id" in image:  # a locally built (staged) image, bound by its content ID instead of a registry digest
+            return self._inspect_local(image["id"])
         reference, digest = image.get("reference"), image.get("digest")
         if (not isinstance(reference, str) or not reference or not isinstance(digest, str)
                 or not digest.startswith("sha256:") or len(digest) != 71):
@@ -116,6 +118,23 @@ class DockerIsolation:
                 "image_digest": digest, "network": "none", "read_only_root": True,
                 "source_mount": "read_only", "capabilities": "drop_all", "no_new_privileges": True}
 
+    def _inspect_local(self, image_id):
+        if not self.docker:
+            raise SandboxUnavailable("BLOCKED_SANDBOX: Docker CLI is unavailable")
+        if not isinstance(image_id, str) or len(image_id) != 71 or not image_id.startswith("sha256:"):
+            raise SandboxUnavailable("BLOCKED_SANDBOX: a local image needs its full sha256 ID")
+        try:
+            version = subprocess.run([self.docker, "info", "--format", "{{.ServerVersion}}"], stdin=subprocess.DEVNULL, capture_output=True,
+                                     text=True, timeout=5, check=True).stdout.strip()
+            found = subprocess.run([self.docker, "image", "inspect", image_id, "--format", "{{.Id}}"], stdin=subprocess.DEVNULL,
+                                   capture_output=True, text=True, timeout=5, check=True).stdout.strip()
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise SandboxUnavailable(f"BLOCKED_SANDBOX: Docker daemon/image verification failed ({type(exc).__name__})") from exc
+        if not version or found != image_id:
+            raise SandboxUnavailable("BLOCKED_SANDBOX: daemon or exact image ID could not be verified")
+        return {"engine": "docker", "server_version": version, "image_reference": None, "image_digest": image_id, "network": "none",
+                "read_only_root": True, "source_mount": "read_only", "capabilities": "drop_all", "no_new_privileges": True}
+
     def execute(self, request: dict) -> IsolationResult:
         repo = Path(request["repo_copy"]).resolve(strict=True)
         controls = self.inspect(request["image"])
@@ -124,12 +143,12 @@ class DockerIsolation:
         if not isinstance(command, list) or not command or not all(isinstance(v, str) and v and "\x00" not in v for v in command):
             raise ValueError("verifier command must be a nonempty argv list")
         # Pin invocation to the exact digest. Never pull or fall back to a host command.
-        image = request["image"]["reference"].split("@", 1)[0] + "@" + request["image"]["digest"]
+        image = request["image"]["id"] if "id" in request["image"] else request["image"]["reference"].split("@", 1)[0] + "@" + request["image"]["digest"]
         container_name = "hive-code-" + uuid.uuid4().hex
         argv = [self.docker, "run", "--pull=never", "--rm", "--name", container_name, "--network=none", "--read-only",
                 "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=1000:1000",
                 f"--memory={limits['memory_mb']}m", f"--cpus={limits['cpu_count']}",
-                f"--pids-limit={limits['pids']}", "--tmpfs=/tmp:rw,noexec,nosuid,size=16m",
+                f"--pids-limit={limits['pids']}", f"--tmpfs=/tmp:rw,noexec,nosuid,size={int(limits.get('tmpfs_mb', 16))}m",
                 "--mount", f"type=bind,src={repo},dst=/work,readonly", "--workdir=/work",
                 # The watchdog lives inside the container, so killing the HIVE
                 # host process cannot leave candidate code running indefinitely.

@@ -132,7 +132,7 @@ def _state(store, cap_id):
                 raise Refused(f"event {n}: statement artifact missing or altered") from None
             if not verify_sig(canon(st), e.get("signature")) or e.get("statement_sha") != _sha(canon(st)):
                 raise Refused(f"event {n}: admission signature does not verify (unauthorized or altered)")
-            if st.get("schema") not in (CC.V1, CC.V2) or st.get("cap_id") != cap_id or not isinstance(st.get("version"), int):
+            if st.get("schema") not in (CC.V1, CC.V2, CC.V3) or st.get("cap_id") != cap_id or not isinstance(st.get("version"), int):
                 raise Refused(f"event {n}: malformed statement")
             adm[st["version"]], cur = (st, e), st["version"]
         else:
@@ -159,7 +159,7 @@ def resolve_discovered(store, cap_id):
         raise Unavailable(f"{cap_id}: no eligible version (all admitted versions revoked)")
     st, e = adm[cur]
     try:
-        CC.recheck(st)
+        CC.recheck(st, CC.images_dir(store.root))
     except KeyError as k:
         raise Refused(f"statement field missing: {k}") from None
     return {"cap_id": cap_id, "version": cur, "statement": st, "statement_sha": e["statement_sha"], "event_ref": e["ref"]}

@@ -62,6 +62,11 @@ def check_frozen(rec, c):
             raise Refused("the capability contract no longer matches the frozen protocol")
     elif not c["compatibility"].get("legacy_frozen"):  # a relabelled record must not skip the contract check
         raise Refused("this capability's contract does not accept legacy frozen protocols")
+    derived = CC.is_v2(c) and c["execution"]["environment_ref"]["kind"] == "derived"
+    if derived != isinstance(fz.get("environment"), dict):
+        raise Refused("frozen environment does not match the contract's environment kind")
+    if derived:
+        CC.check_environment(fz["environment"])
     ev, want = fz.get("evaluator") or {}, {"path": V["evaluator"]["path"], **({"suite": V["suite_ref"]} if V["evaluator"].get("suite_arg") else {})}
     if {k: ev.get(k) for k in ("path", "suite")} != {"path": want["path"], "suite": want.get("suite")}:
         raise Refused("frozen evaluator path or suite differs from the contract")
@@ -103,7 +108,7 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps."""
     gap = store.get(gap_key)
@@ -123,6 +128,11 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None)
     if c is None:
         raise Refused("no capability contract declares this gap")
     V = c["verification"]
+    derived = CC.is_v2(c) and c["execution"]["environment_ref"]["kind"] == "derived"
+    if derived != (environment is not None):
+        raise Refused("a derived-environment capability needs a staged environment record, and no other kind may have one")
+    if derived:  # the record that goes into the frozen protocol and, later, the admission statement (never a host path)
+        CC.check_environment(environment)
     dev = _load("gen_public", c).cases()
     try:
         rc, out, _, timed_out = run_bounded([sys.executable, "-I", str(CC.ROOT / V["gen_private"]), "--out", str(private_dir or PRIVATE)] + (["--seed", str(seed)] if seed is not None else []),
@@ -143,6 +153,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None)
               "baselines": {"unchanged_hive": "no capability for the gap: expected 0/n (measured by the planner refusing)",
                             "scripted": {"path": V["baseline"], "sha256": _sha(base), "label": "hand-written, evaluated like a candidate"},
                             **V["baseline_notes"]},
+              **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:3000]} if derived else {}),
               "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 2000, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"],
@@ -199,13 +210,29 @@ def _gate(store, rec, clock, stop_path, **need):
 
 
 # ---------------------------------------------------------------- proposals
+def _show(env):
+    """An env for the prompt: long base64 payloads are shown as their length, never inlined (the proposer needs the shape, not the pixels)."""
+    return {"files": [dict(f, data=f"<base64 {len(f['data'])} chars>") if "data" in f else f for f in env["files"]]}
+
+
+def system_for(c, rec):
+    if not CC.is_v2(c):
+        return SYSTEM
+    mods = CC.import_policy(c, ((rec["frozen"].get("environment") or {}).get("packages") or ()))
+    return ("Reasoning: low\nYou write one pure Python 3 function. Reply with exactly one ```python code block that defines "
+            "`def run(env: dict) -> str` and nothing after it. You may import only these modules: " + ", ".join(mods) + "; no file, network, os or sys access.")
+
+
 def prompt(rec, dev):
-    """Frozen behaviour spec + public dev cases + the previous candidate's dev failures. Nothing else."""
-    ex = "\n".join(f"- {c['name']}\n  input: {json.dumps(c['env'], separators=(',', ':'))}\n  expected: {c['expected']}" for c in dev)
+    """Frozen behaviour spec + public dev cases + the previous candidate's dev failures (+ the bounded tool excerpt for a staged environment)."""
+    c = contract_of(rec)
+    ex = "\n".join(f"- {k['name']}\n  input: {json.dumps(_show(k['env']) if CC.is_v2(c) else k['env'], separators=(',', ':'))}\n  expected: {k['expected']}" for k in dev)
     user = f"{rec['frozen']['behaviour_spec']}\n\nWorked cases (input env -> expected return value):\n{ex}\n"
+    if rec["frozen"].get("card_excerpt"):
+        user += f"\n{rec['frozen']['card_excerpt']}\n"
     if rec["feedback"]:
         user += f"\nYour previous candidate failed on the cases above (truncated):\n{rec['feedback']}\n"
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": system_for(c, rec)}, {"role": "user", "content": user}]
 
 
 def extract_code(content):
@@ -216,8 +243,15 @@ def extract_code(content):
     return body.strip("\n") + "\n" if body else None
 
 
-def _dev_run(body, dev, harness, timeout=60):
-    out = json.loads(EC.run_isolated(harness.wrap(body), json.dumps([c["env"] for c in dev]), {}, timeout=timeout, backend="container", operator_class="generated"))
+def _static(harness, c, rec, body):
+    """The harness static check under the contract's import policy (v1: json only, the harness's own default)."""
+    if not CC.is_v2(c):
+        return harness.static_problems(body)
+    return harness.static_problems(body, CC.import_policy(c, (rec["frozen"].get("environment") or {}).get("packages", ())))
+
+
+def _dev_run(body, dev, harness, timeout=60, **kw):
+    out = json.loads(EC.run_isolated(harness.wrap(body), json.dumps([c["env"] for c in dev]), {}, timeout=timeout, backend="container", operator_class="generated", **kw))
     fails = [f"case {c['name']}: expected {c['expected'][:300]} got {str(o)[:300]}" for c, o in zip(dev, out) if o != c["expected"]]
     return {"n": len(dev), "pass_count": len(dev) - len(fails)}, "\n".join(fails[:3])[:1500]
 
@@ -238,6 +272,8 @@ def receipt_problems(rec, r, cand_sha, label):
     bad += [k for k, v in want.items() if r.get(k) != v]
     if (r.get("evaluator") or {}).get("pin") != fz["evaluator"]["pin"]:
         bad.append("evaluator pin")
+    if "environment" in fz and r.get("environment_id") != fz["environment"]["id"]:
+        bad.append("environment id")
     if r.get("verdict") != ("PASS" if r.get("pass_count") == r.get("n") else "FAIL"):
         bad.append("verdict")
     if r.get("receipt_sha256") != _sha(json.dumps({k: v for k, v in r.items() if k != "receipt_sha256"}, sort_keys=True, separators=(",", ":"))):
@@ -255,6 +291,10 @@ def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None,
     out.unlink(missing_ok=True)
     args = ["--exp", rec["exp_id"], "--frozen-sha", rec["frozen_sha"], "--candidate-file", str(body_path), "--candidate-sha", cand, "--private", str(private_dir or PRIVATE),
             "--set", rec["frozen"]["acceptance"]["set_sha256"], "--out", str(out), "--label", label] + (["--baseline-receipt", str(baseline_receipt)] if baseline_receipt else []) + (["--timeout", str(timeout)] if timeout else [])
+    if CC.is_v2(c):  # trusted caller passes the import policy, resource limits and staged image; the proposer chooses none of them
+        env, R = rec["frozen"].get("environment"), c["execution"]["resources"]
+        args += ["--imports", ",".join(CC.import_policy(c, (env or {}).get("packages", ()))), "--memory-mb", str(R["memory_mb"]), "--cpus", str(R["cpus"]),
+                 "--pids", str(R["pids"]), "--tmpfs-mb", str(R.get("tmpfs_mb", 16))] + (["--image-id", env["id"]] if env else [])
     if V["evaluator"].get("suite_arg"):  # evaluators that take their task from a suite folder
         args += ["--suite", str(CC.ROOT / CC._rel(V["suite_ref"]))]
     ev = V["evaluator"]["path"]
@@ -403,7 +443,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
             continue
         seen.add(h)
         _spend(s, rec, proposals=1)
-        prop = {"n": n, "sha256": h, "static": harness.static_problems(body), "dev": None, "acceptance": None}
+        prop = {"n": n, "sha256": h, "static": _static(harness, c, rec, body), "dev": None, "acceptance": None}
         rec["proposals"].append(prop)
         _write_lf(outdir / f"cand-{h}.py", body)
         if prop["static"]:
@@ -413,7 +453,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         _gate(s, rec, clock, stop_path, container_runs=1)
         _spend(s, rec, container_runs=1)
         try:
-            prop["dev"], rec["feedback"] = _dev_run(body, dev, harness, _wall(s, rec, 60))
+            prop["dev"], rec["feedback"] = _dev_run(body, dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
         except Exception as e:  # crash/timeout/bad output: nothing passed
             prop["dev"], rec["feedback"] = {"n": len(dev), "pass_count": 0, "error": f"{type(e).__name__}: {str(e)[:200]}"}, f"it crashed or timed out: {type(e).__name__}"
         _save(s, rec)

@@ -51,7 +51,7 @@ def test_bounded_returns_output_and_exit_code(tmp_path):
 def test_verifier_hang_is_unverifiable_and_tree_killed(tmp_path, monkeypatch):
     late = tmp_path / "late.txt"
     (tmp_path / "hang_oracle.py").write_text(f"def expected(env):\n    exec({_spawner(late, 4)!r})\n    while True:\n        pass\n", encoding="utf-8", newline="\n")
-    c = copy.deepcopy(CC.contracts()[0])
+    c = copy.deepcopy(CC.default())
     c["verification"]["oracle"] = "hang_oracle.py#expected"
     monkeypatch.setattr(CC, "ROOT", tmp_path)
     monkeypatch.setattr(CC, "pin", lambda c: "0" * 64)

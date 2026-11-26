@@ -364,7 +364,7 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=No
     if r["statement_sha"] != step.get("statement_sha"):
         raise Refused("the admitted version changed since the plan was made")
     c = CC.normalize(st)
-    env = CC.build_env(c, [d.decode("utf-8") for _, d in files])
+    env = CC.build_env(c, files)
     tid = "u-" + _sha(_json({"cap": r["statement_sha"], "pin": CC.pin(c), "inputs": [_sha(d) for _, d in files]}))[:20]
     sr.update(capability={"cap_id": step["op"], "version": r["version"], "statement_sha": r["statement_sha"]}, task_id=tid)
     outdir, ukey = store_root / "output" / "goal" / contract["contract_id"], "operator/capuse/" + tid
@@ -386,7 +386,7 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=No
     try:
         res = json.loads(EC.run_isolated(CC.load_module("harness", c, c["verification"]["harness"]).wrap(st["body"]), json.dumps([env]), {},
                                          timeout=max(1, int(min(c["execution"]["timeout_seconds"], left()))), max_out=c["execution"]["max_output_bytes"],
-                                         backend="container", operator_class="generated"))
+                                         backend="container", operator_class="generated", **CC.exec_args(c, st.get("environment"))))
         out = res[0] if isinstance(res, list) and len(res) == 1 else None
     except Exception as e:
         O._bump(s, executions=1)

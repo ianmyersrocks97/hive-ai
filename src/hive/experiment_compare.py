@@ -135,7 +135,7 @@ _CRUNNER = _RUNNER.replace("sys.stdout=sys.stderr=", "w=__import__('os').fdopen(
 _CRUNNER = _CRUNNER.replace("open(sys.argv[2],'w',encoding='utf-8').write(o)", "w.write(o);w.flush()")
 
 
-def _run_container(source, text, checks, timeout, max_out):
+def _run_container(source, text, checks, timeout, max_out, image=None, limits=None):
     """FR-8: DockerIsolation (no network, ro root, cap-drop ALL, pids/mem limits, non-root); only in.json is mounted (ro).
     No hive package inside. Fails closed (SandboxUnavailable)."""
     from .adapters.isolation import DockerIsolation, PINNED_IMAGE
@@ -143,8 +143,8 @@ def _run_container(source, text, checks, timeout, max_out):
         (Path(tmp) / "in.json").write_text(json.dumps({"source": source, "text": text, "checks": checks}), encoding="utf-8")
         cap = max_out + 64
         res = DockerIsolation().execute({
-            "repo_copy": tmp, "image": PINNED_IMAGE,
-            "limits": {"memory_mb": 128, "cpu_count": 1, "pids": 32, "timeout_s": timeout, "output_bytes": cap},
+            "repo_copy": tmp, "image": image or PINNED_IMAGE,
+            "limits": dict({"memory_mb": 128, "cpu_count": 1, "pids": 32}, **(limits or {}), timeout_s=timeout, output_bytes=cap),
             "command": ["python", "-I", "-c", _CRUNNER, "/work/in.json"]})
         stdout = res.receipt["stdout"]
         if len(stdout) >= cap:
@@ -162,12 +162,15 @@ def _run_container(source, text, checks, timeout, max_out):
         return out
 
 
-def run_isolated(source: str, text: str, checks: dict, timeout=TIMEOUT_S, max_out=MAX_OUT, *, backend="process", operator_class="data_rule") -> str:
+def run_isolated(source: str, text: str, checks: dict, timeout=TIMEOUT_S, max_out=MAX_OUT, *, backend="process", operator_class="data_rule",
+                 image=None, limits=None) -> str:
     from .lineage import CONTAINER_OPERATORS
     if operator_class in CONTAINER_OPERATORS and backend != "container":
         raise RuntimeError(f"operator class {operator_class!r} must run with backend='container' (FR-8); refusing {backend!r}")
     if backend == "container":
-        return _run_container(source, text, checks, timeout, max_out)
+        return _run_container(source, text, checks, timeout, max_out, image, limits)
+    if image or limits:
+        raise RuntimeError("a staged image or custom limits are only supported by the container backend")
     if backend != "process":
         raise ValueError(f"unknown backend {backend!r}")
     env = {k: os.environ[k] for k in ("SYSTEMROOT",) if k in os.environ}  # minimal env (Windows needs SYSTEMROOT)

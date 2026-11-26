@@ -12,10 +12,13 @@
   "interval_text": {"description": "Plain .txt file, one start-end integer interval per line (# comments and blank lines allowed).", "subtype_of": null, "accepts_formats": ["txt"]},
   "merged_intervals": {"description": "The union of the intervals in a text file as one line a-b,c-d,... (or the sentinel ERROR line N). No registered capability produces it until one is admitted.", "subtype_of": null,
    "keywords": "merge intervals|merge ranges|union of ranges|overlapping ranges", "label": "Merged intervals (needs an admitted capability)", "from": ["interval_text"]},
+  "image_file": {"description": "A PNG or JPEG picture file.", "subtype_of": null, "accepts_formats": ["png", "jpg", "jpeg"]},
+  "image_match_manifest": {"description": "A manifest (JSON) grouping picture files that are the same underlying image despite renames, resizes, re-encodes, small crops and brightness shifts, plus the files that match nothing. No registered capability produces it until one is admitted.",
+   "subtype_of": null, "keywords": "match images|duplicate images|near-duplicate|same picture|image manifest|renamed images", "label": "Image match manifest (needs an admitted capability)", "from": ["image_file"]},
   "inventory_diff": {"description": "Rows added, removed and changed between two inventories. No registered capability produces it (the C3 gap).", "subtype_of": null, "keywords": "compare|diff|reconcil|changes between|added|removed", "label": "Inventory diff (needs an admitted capability)",
    "behaviour_spec": "Compare a BEFORE and an AFTER inventory. Input env: {\"files\":[{\"format\":\"json\",\"text\":BEFORE},{\"format\":\"json\",\"text\":AFTER}]} where each text is convert's canonical output: a JSON array of {\"id\",\"group\",\"bytes\"} rows, ids unique within a file, row order arbitrary. Output: ONE JSON text {\"added\":[rows only in AFTER],\"removed\":[rows only in BEFORE],\"changed\":[{\"id\",\"before\":{\"group\",\"bytes\"},\"after\":{\"group\",\"bytes\"}} for ids in both whose group or bytes differ],\"unchanged\":<count of ids in both with equal group and bytes>}. Rows are {\"bytes\",\"group\",\"id\"}. Every list is sorted by id (Python string order, code points). Serialise with json.dumps(obj, sort_keys=True, separators=(\",\",\":\")) (ensure_ascii default)."}
  },
- "deliverables": ["canonical_rows", "group_summary", "inventory_diff", "merged_intervals"],
+ "deliverables": ["canonical_rows", "group_summary", "image_match_manifest", "inventory_diff", "merged_intervals"],
  "capabilities": {
   "convert": {"kind": "registry", "in": "inventory_file", "arity": [1, 1], "out": "canonical_rows",
               "verifier": "evaluator/m2/oracle.py (independent oracle, separate process)"},

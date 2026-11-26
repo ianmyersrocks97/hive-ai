@@ -75,12 +75,18 @@ def admit(store_root, exp_id, key=None, *, rerun=None):
         hist = CR.versions(s, cap)
         fz, gap = rec["frozen"], rec["gap_key"]
         prev = max(hist) if hist else None
-        st = {"schema": CR.SCHEMA, "cap_id": cap, "version": (prev or 0) + 1, "contract": c, "contract_sha256": CC.sha(c),
+        v3 = CC.is_v2(c)  # a v2 contract is admitted under statement v3 (derived environment recorded); v1 contracts keep v2 statements
+        st = {"schema": CC.V3 if v3 else CR.SCHEMA, "cap_id": cap, "version": (prev or 0) + 1, "contract": c, "contract_sha256": CC.sha(c),
               "impl_sha256": _sha(body), "body": body, "harness_sha256": CC.harness_sha(c), "pin": CC.pin(c),
               "evaluation": {"exp_id": exp_id, "frozen_sha": rec["frozen_sha"], "receipt_sha256": r["receipt_sha256"], "pass_count": r["pass_count"], "n": r["n"],
                              "admission_rerun_receipt_sha256": rr["receipt_sha256"], "case_result_sha256_match": True},
               "lineage": {"prev_version_statement_sha": _prev_sha(s, cap), "gap_key": gap, "proposer_model": fz["proposer"]["model"]},
               "authority": {"principal": CR.PRINCIPAL, **CR.authority_info()}, "admitted_at": _now()}
+        if v3 and c["execution"]["environment_ref"]["kind"] == "derived":
+            st["environment"] = fz["environment"]
+            for k in ("tool", "acquisition"):  # provenance recorded by the acquisition driver (S4), when present
+                if k in fz:
+                    st[k] = fz[k]
         sig = CR.sign(CR.canon(st), key)
         ref = CR.append(s, cap, "admit", statement=st, statement_sha=_sha(CR.canon(st)), signature=sig, exp_id=exp_id,
                         rerun_receipt=s.put_artifact(rr))
@@ -113,6 +119,8 @@ def _recheck(store_root, rec, c, rerun):
         raise Refused("candidate receipt does not recompute / match the record: " + ", ".join(bad or ["record sha"]))
     if fz["evaluator"]["pin"] != CC.pin(c):
         raise Refused("evaluator pin differs from the frozen one")
+    if "environment" in fz and CC.ensure_image(fz["environment"], CC.images_dir(store_root)) != fz["environment"]["id"]:
+        raise Refused("the staged image is not present with its frozen ID")
     if r["verdict"] != "PASS" or r["pass_count"] != r["n"]:
         raise Refused("receipt is not a full pass")
     sb = rec["baselines"]["scripted"]

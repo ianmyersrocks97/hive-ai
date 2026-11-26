@@ -6,6 +6,7 @@ module and carry no task knowledge. Admitted v1 statements are read through `nor
 from the statement's own fields; the stored statement is never rewritten. Stdlib only; fails closed with Refused."""
 from __future__ import annotations
 
+import base64
 import contextlib
 import copy
 import importlib.util
@@ -21,7 +22,9 @@ from .operator_runtime import Refused, _sha
 
 ROOT = O.ROOT
 SCHEMA, V1, V2 = "hive-capability-contract-v1", "hive-capability-admission-v1", "hive-capability-admission-v2"
+SCHEMA2, V3 = "hive-capability-contract-v2", "hive-capability-admission-v3"  # G2: derived environments, binary envelope; v1/v2 stay valid
 SCHEMA_PATH, CAPS = ROOT / "schemas" / "capability-contract-v1.json", ROOT / "capabilities"
+SCHEMA2_PATH = ROOT / "schemas" / "capability-contract-v2.json"
 CRLF, LF = bytes([13, 10]), bytes([10])
 VERIFY_TIMEOUT_S = 60
 # bare module names the evaluator families share (the evaluator folders import each other by bare name)
@@ -100,13 +103,44 @@ def _rel(p):
     return q
 
 
+def is_v2(c): return isinstance(c, dict) and c.get("schema") == SCHEMA2
+
+
+def base_image(c):
+    """The pinned base image a contract builds on: the environment itself (pinned) or the derived environment's base."""
+    e = c["execution"]["environment_ref"]
+    return e["base"] if e.get("kind") == "derived" else e
+
+
+def _v2_rules(c):
+    """Cross-field rules the schema subset cannot express."""
+    i, e, p = c["inputs"], c["execution"]["environment_ref"], c["permissions"]
+    if e["kind"] == "pinned" and ("image" not in e or "digest" not in e or "base" in e or "stage_policy" in e):
+        raise Refused("contract invalid: a pinned environment needs image+digest only")
+    if e["kind"] == "derived":
+        if "base" not in e or "stage_policy" not in e or "image" in e or "digest" in e:
+            raise Refused("contract invalid: a derived environment needs base+stage_policy only")
+        if not (ROOT / _rel(e["stage_policy"])).is_file():
+            raise Refused("contract stage_policy file is missing")
+    if p["imports"]["staged"] and e["kind"] != "derived":
+        raise Refused("contract invalid: staged imports need a derived environment")
+    if i["envelope"] == "files-v2":
+        if i["format"] != "base64" or "limits" not in i or i["arity"][1] > i["limits"]["max_files"]:
+            raise Refused("contract invalid: files-v2 needs format base64, limits, and arity within max_files")
+    elif "limits" in i:
+        raise Refused("contract invalid: limits only apply to files-v2")
+
+
 def validate(c):
     """Fail closed before anything runs: schema, engine ceilings (the schema encodes them), pinned image, every referenced file."""
     from .adapters.isolation import PINNED_IMAGE
     out = []
-    _check(json.loads(SCHEMA_PATH.read_text(encoding="utf-8")), c, "contract", out)
+    v2 = is_v2(c)
+    _check(json.loads((SCHEMA2_PATH if v2 else SCHEMA_PATH).read_text(encoding="utf-8")), c, "contract", out)
     if out:
         raise Refused("contract invalid: " + "; ".join(out[:4]))
+    if v2:
+        _v2_rules(c)
     v, ex = c["verification"], c["execution"]
     an = c["outputs"]["artifact_name"]
     if an.strip(".") == "" or _RESERVED.match(an):  # names the goal runner itself writes into the same folder
@@ -121,7 +155,8 @@ def validate(c):
     for p in pins + [v["baseline"], v["suite_ref"]]:
         if not (ROOT / _rel(p)).exists():
             raise Refused(f"contract file missing: {p}")
-    if (ex["environment_ref"]["image"], ex["environment_ref"]["digest"]) != (PINNED_IMAGE["reference"], PINNED_IMAGE["digest"]):
+    ref = base_image(c)
+    if (ref["image"], ref["digest"]) != (PINNED_IMAGE["reference"], PINNED_IMAGE["digest"]):
         raise Refused("contract environment is not the engine's pinned image")
     ref = ex["adapter_ref"]
     if ref is not None and (set(ref) != {"path", "sha256"} or lf_sha(_rel(ref["path"])) != ref["sha256"]):
@@ -178,6 +213,12 @@ def contract_for_gap(sig):
                  and c["outputs"]["type"] == sig["out"]), None)
 
 
+def default():
+    """The contract callers get when they name none: the one that accepts legacy (pre-contract) frozen protocols, else the first by id."""
+    cs = contracts()
+    return next((c for c in cs if c["compatibility"].get("legacy_frozen")), cs[0])
+
+
 def pin(c):
     """Evaluator pin: sha over `name:sha\\n` of the LF-normalised pin_files, in contract order."""
     return _sha("".join(f"{Path(p).name}:{lf_sha(_rel(p))}\n" for p in c["verification"]["evaluator"]["pin_files"]))
@@ -200,17 +241,88 @@ def text_ref(ref):
     return v
 
 
-def build_env(c, texts):
-    """The candidate's input env, by the contract's envelope."""
+def build_env(c, items):
+    """The candidate's input env, by the contract's envelope. items: text (v1) or (name, bytes) pairs."""
     i = c["inputs"]
-    if i["envelope"] != "files-v1":
+    if i["envelope"] == "files-v1":
+        return {"files": [{"format": i["format"], "text": t if isinstance(t, str) else t[1].decode("utf-8")} for t in items]}
+    if i["envelope"] != "files-v2":
         raise Refused("unsupported input envelope")
-    return {"files": [{"format": i["format"], "text": t} for t in texts]}
+    L, files, seen, total = i["limits"], [], set(), 0
+    if not i["arity"][0] <= len(items) <= min(i["arity"][1], L["max_files"]):
+        raise Refused("input count outside the contract")
+    for name, data in items:
+        total += len(data)
+        if not isinstance(data, bytes) or len(data) > L["max_file_bytes"] or total > L["max_total_bytes"] or name in seen:
+            raise Refused("input over the contract's size limits, or a duplicate name")
+        seen.add(name)
+        files.append({"name": name, "format": "base64", "data": base64.b64encode(data).decode("ascii")})
+    return {"files": files}
 
 
 def envelope_text(c):
     i = c["inputs"]
+    if i["envelope"] == "files-v2":
+        return ('env {"files":[{"name":NAME,"format":"base64","data":BASE64},...]} (%d to %d files, any order; NAME = the file name, BASE64 = its bytes)'
+                % tuple(i["arity"]))
     return 'env {"files":[' + ",".join('{"format":"%s","text":INPUT_%d}' % (i["format"], n) for n in range(i["arity"][0])) + "]} (INPUT_n = input n, in order)"
+
+
+def import_policy(c, packages=()):
+    """Top-level module names a candidate may import under this contract: its stdlib list plus the staged packages (when `staged`)."""
+    if not is_v2(c):
+        return ["json"]
+    p = c["permissions"]["imports"]
+    return sorted(set(p["stdlib"]) | (set(packages) if p["staged"] else set()))
+
+
+def exec_args(c, env=None):
+    """Extra run_isolated arguments for a v2 contract: its resource limits and, when derived, the staged image by ID. {} for v1."""
+    if not is_v2(c):
+        return {}
+    r = c["execution"]["resources"]
+    kw = {"limits": {"memory_mb": r["memory_mb"], "cpu_count": r["cpus"], "pids": r["pids"], "tmpfs_mb": r.get("tmpfs_mb", 16)}}
+    if env:
+        kw["image"] = {"id": env["id"]}
+    return kw
+
+
+def ensure_image(env, images_dir):
+    """Test seam and default: the admitted derived image present locally with exactly its recorded ID (docker load from the verified tar if not)."""
+    from . import acq_stage
+    pol = json.loads((ROOT / "configs" / "acquisition_policy.json").read_text(encoding="utf-8"))
+    try:
+        return acq_stage.Stager(pol).ensure(dict(env, tar_path=str(Path(images_dir) / env["tar_name"])))
+    except acq_stage.StageRejected as e:
+        raise Refused(f"staged image unavailable: {e}") from None
+
+
+ENV_KEYS = {"id", "base", "lock_sha256", "wheelhouse_manifest_sha256", "image_tar_sha256", "tar_name", "packages", "vendored_tree_sha256"}
+
+
+def env_record(e):
+    """The statement/frozen form of a Stager environment record: a store-relative tar name instead of a host path, nothing else extra."""
+    return {"id": e["id"], "base": dict(e["base"]), "lock_sha256": e["lock_sha256"], "wheelhouse_manifest_sha256": e["wheelhouse_manifest_sha256"],
+            "image_tar_sha256": e["image_tar_sha256"], "tar_name": Path(e["tar_path"]).name, "packages": list(e["packages"]),
+            "vendored_tree_sha256": e["vendored_tree_sha256"]}
+
+
+def images_dir(store_root):
+    """Where admitted staged-image tars live inside a store."""
+    return Path(store_root) / "acquisition" / "images"
+
+
+def check_environment(env):
+    """Shape and base of a statement's derived environment record (before the image itself is looked at)."""
+    from .adapters.isolation import PINNED_IMAGE
+    if not isinstance(env, dict) or set(env) != ENV_KEYS or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(env["id"])):
+        raise Refused("statement environment record is malformed")
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}\.tar", str(env["tar_name"])) or not isinstance(env["packages"], list) \
+            or not all(isinstance(x, str) and x.isidentifier() for x in env["packages"]):
+        raise Refused("statement environment record is malformed")
+    b = env["base"] if isinstance(env["base"], dict) else {}
+    if (b.get("reference"), b.get("digest")) != (PINNED_IMAGE["reference"], PINNED_IMAGE["digest"]):
+        raise Refused("derived environment is not built on the engine's pinned image")
 
 
 # ---------------------------------------------------------------- bare-name evaluator modules
@@ -225,7 +337,7 @@ def scope(c=None):
     """Evaluator modules import each other by bare name (also at call time), and the evaluator families reuse those names: hide cached
     bare modules inside the scope and restore them after, so no family ever sees another's. In-process calls into evaluate() must run
     in this scope. Default contract = the first repo contract (callers that know their contract pass it)."""
-    ds = module_dirs(c or contracts()[0])
+    ds = module_dirs(c or default())
     names = set(_BARE) | {p.stem for d in ds for p in Path(d).glob("*.py")}
     saved, path = {n: sys.modules.pop(n) for n in names if n in sys.modules}, list(sys.path)
     sys.path[:0] = ds
@@ -240,7 +352,7 @@ def scope(c=None):
 
 def load_module(name, c=None, rel=None):
     """Load `name` (or the file `rel`) from the contract's evaluator folders under an isolated bare-name scope."""
-    c = c or contracts()[0]
+    c = c or default()
     with scope(c):
         f = ROOT / _rel(rel) if rel else next((Path(d) / f"{name}.py" for d in module_dirs(c) if (Path(d) / f"{name}.py").is_file()), None)
         if f is None:
@@ -255,7 +367,7 @@ def load_module(name, c=None, rel=None):
 def normalize(st):
     """Contract view of an admitted statement, either schema. v2 embeds its contract; v1 is synthesized from its own fields over the
     repo contract of the same capability, which must agree on every path (the stored event is never rewritten)."""
-    if st.get("schema") == V2:
+    if st.get("schema") in (V2, V3):
         return st["contract"]
     if st.get("schema") != V1:
         raise Refused("unknown statement schema")
@@ -270,24 +382,39 @@ def normalize(st):
     return c
 
 
-def recheck(st):
-    """Current-file checks on EVERY use: nothing in the statement is trusted without recomputing it from the files in the repo."""
+def recheck(st, images_dir=None):
+    """Current-file checks on EVERY use: nothing in the statement is trusted without recomputing it from the files in the repo.
+    v3 (derived environment) additionally needs images_dir (where the admitted image tars live) to prove the image is present."""
     from .adapters.isolation import PINNED_IMAGE
     if _sha(st["body"]) != st["impl_sha256"]:
         raise Refused("implementation body does not match its admitted sha256")
-    c, v2 = normalize(st), st["schema"] == V2
+    c, v2, v3 = normalize(st), st["schema"] in (V2, V3), st["schema"] == V3
     if v2:
         if sha(c) != st["contract_sha256"] or c["capability_id"] != st["cap_id"]:
             raise Refused("contract differs from its admitted sha256")
         validate(c)
+        if v3 != is_v2(c):
+            raise Refused("statement and contract schema versions disagree")
     if harness_sha(c) != (st["harness_sha256"] if v2 else st["harness"]["sha256"]):
         raise Refused("evaluator harness differs from the admitted one")
     if pin(c) != (st["pin"] if v2 else st["verifier"]["pin"]):
         raise Refused("evaluator pin differs from the admitted one")
-    e = c["execution"]["environment_ref"]
+    e = base_image(c)
     if (e["image"], e["digest"]) != (PINNED_IMAGE["reference"], PINNED_IMAGE["digest"]):
         raise Refused("execution image differs from the admitted one")
-    bad = load_module("harness", c, c["verification"]["harness"]).static_problems(st["body"])
+    pk = ()
+    if v3 and c["execution"]["environment_ref"]["kind"] == "derived":
+        env = st.get("environment")
+        check_environment(env)
+        if images_dir is None:
+            raise Refused("no image store given for a derived environment")
+        if ensure_image(env, images_dir) != env["id"]:
+            raise Refused("staged image ID differs from the admitted one")
+        pk = env["packages"]
+    elif v3 and "environment" in st:
+        raise Refused("a pinned environment cannot carry a staged image record")
+    h = load_module("harness", c, c["verification"]["harness"])
+    bad = h.static_problems(st["body"], import_policy(c, pk)) if v3 else h.static_problems(st["body"])
     if bad:
         raise Refused("static check failed: " + ", ".join(bad))
 
