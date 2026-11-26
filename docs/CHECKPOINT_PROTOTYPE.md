@@ -63,7 +63,7 @@ The owner's note (26 Nov): *model choosing should be a HIVE capability*, so HIVE
 
 | ID | Status | Evidence |
 |---|---|---|
-| T01 regression | see the Regression section | `build/prototype/full-suite.log` |
+| T01 regression | **PASS** | full suite on `73515df`, real Docker on: **1855 passed / 6 skipped / 0 failed** in 1 h 13 min (`build/prototype/full-suite.log`; G3 baseline was 1563/9/0). Skips: 3 Windows symlink-privilege tests, 2 opt-in live-model smokes (qwen, NIM; these make real calls), 1 more opt-in, listed in the log |
 | T02 five genuine capabilities | **PARTIAL** | 3 in the clean demo registry (ref-check, release-diff, image.asset-match). 2 site capabilities could not be learned (above). G-series stores hold 4 more, but under the old harness pin. |
 | T03 multi-match planner | PASS (test) | `tests/test_p_planner.py`. The live `alt` phase was not run. |
 | T04 invalid contracts | PASS (test) | `tests/test_capcontract.py`, `test_p_planner.py` (duplicates) |
