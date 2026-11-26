@@ -1,0 +1,1267 @@
+{
+ "attempts": [
+  {
+   "adapter_sha256": null,
+   "admission": null,
+   "card_sha256": "c7afb93ff114958c79699c3f3f3769ae7a57c9a4a3494a6b89a36832736f02d9",
+   "environment": null,
+   "exp_id": null,
+   "license": "MIT",
+   "n": 0,
+   "rejection": "WHEELHOUSE_TOO_LARGE: WHEELHOUSE_TOO_LARGE: download directory passed 157286400 bytes; the container was removed",
+   "repo": "fazliddindehkanoff/face-match",
+   "results": null,
+   "revision": "b58468a9c45bdee0725c0f1acd11599f9d9eb6c8",
+   "state": "REJECTED"
+  },
+  {
+   "adapter_sha256": null,
+   "admission": null,
+   "card_sha256": "1120408f5829d39ab25765e9a022579849c225160ba44722b99b4dc9529407fc",
+   "environment": {
+    "id": "sha256:b8e2b14d54a0d2b3f51ebca2f73baa2aa96b868bcb33690e048c4b45343dd74b",
+    "image_tar_sha256": "160942c2782978331559dc9909877fc67ea9359a6d3cf1e5c5c5390cd7631f74",
+    "lock_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "packages": [
+     "smhcluster"
+    ],
+    "vendored_tree_sha256": "023b5e64377ae4b90a97bc76cca296b4f0b00e51bd86f40a1b4a128ba9e237a2"
+   },
+   "exp_id": "d-736ea50d107ffe418b94",
+   "license": "MIT",
+   "n": 1,
+   "rejection": "NO_QUALIFYING_CANDIDATE: 2 distinct proposals evaluated, none passed",
+   "repo": "seomoz/simhash-cluster",
+   "results": {
+    "baselines": {
+     "scripted": {
+      "candidate_sha256": "240b7f1e02a70696ff674905b988793d3aa07485ace177185d5cb408c9e08cab",
+      "label": "hand-written",
+      "n": 24,
+      "pass_count": 1,
+      "receipt_path": "receipt-scripted_baseline-240b7f1e02a7.json",
+      "receipt_sha256": "f9122fb863ccf6e26659a12858567984b5a1bc34a165471348033c98110163b4",
+      "verdict": "FAIL"
+     },
+     "unchanged_hive": {
+      "basis": "planner returned 0 steps for the gap",
+      "n": 24,
+      "pass_count": 0
+     }
+    },
+    "ledger": {
+     "calls": 2,
+     "container_runs": 3,
+     "estimated_tokens": false,
+     "in_tokens": 4717,
+     "out_tokens": 1033,
+     "proposals": 2,
+     "wall_s": 29.75
+    },
+    "proposals": [
+     {
+      "acceptance": null,
+      "dev": {
+       "error": "RuntimeError: candidate process failed (exit 1)",
+       "n": 6,
+       "pass_count": 0
+      },
+      "n": 1,
+      "sha256": "3e900ec1c8b4f2f0c4519d85c7f0f97345b76439d094ac911e1df8b4d1c3af03",
+      "static": []
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 6,
+       "pass_count": 0
+      },
+      "n": 2,
+      "sha256": "d5b9e07dbd96074a3680be55a7e238e948afc2996e710cdadfb566530aece381",
+      "static": []
+     }
+    ],
+    "reason": "2 distinct proposals evaluated, none passed",
+    "receipt": null,
+    "state": "NO_QUALIFYING_CANDIDATE"
+   },
+   "revision": "729baafb9942cd53acc6ac430f7d5388ca5f4f63",
+   "state": "FAILED"
+  }
+ ],
+ "budget": {
+  "attempts": 3,
+  "builds": 3,
+  "container_runs": 18,
+  "github_requests": 30,
+  "inspect": 8,
+  "max_out_tokens": 2000,
+  "max_prompt_tokens": 8000,
+  "model_calls": 6,
+  "wall_s": 2400
+ },
+ "commands": [
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g2_qualify.py --phase run --store C:\\t\\g2gate --require-new-external --model openai/gpt-oss-20b --admit-key C:\\Users\\ianmy\\.hive-admission\\admission_ed25519 --out build\\g-series\\g2\\run-gate1"
+ ],
+ "completed_at": "2026-11-26T02:28:22+00:00",
+ "contract": {
+  "capability_id": "image.asset-match",
+  "sha256": "2eeb9981a5d1986d2bf9d6fea768a54125692b653a44211ae10e1c4dfc5b2de4"
+ },
+ "cost_note": "local model, no paid calls",
+ "cost_usd": 0.0,
+ "environment": {
+  "docker": "29.8.2",
+  "git_commit": "878da6f71a4861b8c15e8f069a461afc38b3b983",
+  "git_dirty": true,
+  "pillow_host": "12.3.0",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9"
+ },
+ "fixture_author": "conductor-side agent, not Ian (independent of any adapter and of every candidate tool)",
+ "gap_key": "operator/gap/6609675befd89aee",
+ "inspected": [
+  {
+   "card_sha256": "c7afb93ff114958c79699c3f3f3769ae7a57c9a4a3494a6b89a36832736f02d9",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2025-01-14T22:14:07Z",
+    "size_kb": 12,
+    "stars": 2
+   },
+   "rejection": null,
+   "repo": "fazliddindehkanoff/face-match",
+   "revision": "b58468a9c45bdee0725c0f1acd11599f9d9eb6c8"
+  },
+  {
+   "card_sha256": "1cb4a47bbc8b2d34de86f4946d25b803db8b95ce06811e82470ecda5163112c5",
+   "license": "unknown",
+   "meta": {
+    "license_spdx": "WTFPL",
+    "pushed_at": "2016-11-06T21:27:19Z",
+    "size_kb": 14,
+    "stars": 83
+   },
+   "rejection": "LICENSE_NOT_ALLOWED: unknown",
+   "repo": "mk-fg/image-deduplication-tool",
+   "revision": "b78cef579284f33b59959800b7037277c27648f1"
+  },
+  {
+   "card_sha256": "aa3aaea30c9a02e7e590dafd67025acf995b1b8f844d9dd5e34d0605a7d11d0c",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2024-05-27T22:04:38Z",
+    "size_kb": 18,
+    "stars": 379
+   },
+   "rejection": "NO_IMPORTABLE_PACKAGE",
+   "repo": "benhoyt/dhash",
+   "revision": "b2271b8c3b7d30fc9abdbcaf5988338a7b6bc76e"
+  },
+  {
+   "card_sha256": "419a114b6447598b92e5a9b6bcecea6b5ac1249b0e198736ef80dea411758b59",
+   "license": "unknown",
+   "meta": {
+    "license_spdx": "GPL-3.0",
+    "pushed_at": "2020-10-22T08:20:16Z",
+    "size_kb": 25,
+    "stars": 110
+   },
+   "rejection": "LICENSE_NOT_ALLOWED: unknown",
+   "repo": "chinalu/imagedups",
+   "revision": "4cbc8fad4343fec9a89ac4f2efab166cc3f02863"
+  },
+  {
+   "card_sha256": "8deb469f8200a5dc4fd9f6ed8b3e738e8fe962dd456a9fd0fea30b5640fdc640",
+   "license": "unknown",
+   "meta": {
+    "license_spdx": "LGPL-3.0",
+    "pushed_at": "2017-04-23T11:46:18Z",
+    "size_kb": 43,
+    "stars": 11
+   },
+   "rejection": "LICENSE_NOT_ALLOWED: unknown",
+   "repo": "luxcem/vizhash",
+   "revision": "4535988204f4ed0942c3559f405c224746ebb7d8"
+  },
+  {
+   "card_sha256": "b9ebb194bf2f162a67e6719606b33fa9cd512c27d50ce574830d62b024db9444",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2024-01-21T15:29:45Z",
+    "size_kb": 63,
+    "stars": 49
+   },
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "ChsHub/SSIM-PIL",
+   "revision": "7f1b3eba4144b8ada5ac63585ce324610f5b025c"
+  },
+  {
+   "card_sha256": "5ee1e44fadbf5be25850321d3aabea830b874c071d828d9eb6c605994ee95b60",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2023-05-15T09:30:50Z",
+    "size_kb": 134,
+    "stars": 423
+   },
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "seomoz/simhash-py",
+   "revision": "cb966253b5ad7a056b3bc9a5d24a4c9ca8153fb8"
+  },
+  {
+   "card_sha256": "1120408f5829d39ab25765e9a022579849c225160ba44722b99b4dc9529407fc",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2015-03-11T22:27:28Z",
+    "size_kb": 154,
+    "stars": 32
+   },
+   "rejection": null,
+   "repo": "seomoz/simhash-cluster",
+   "revision": "729baafb9942cd53acc6ac430f7d5388ca5f4f63"
+  }
+ ],
+ "ledger": {
+  "attempts": 2,
+  "builds": 2,
+  "container_runs": 3,
+  "cost_usd": 0.0,
+  "github_requests": 8,
+  "in_tokens": 5269,
+  "model_calls": 3,
+  "out_tokens": 1067,
+  "wall_s": 327.7970000000023
+ },
+ "model": "openai/gpt-oss-20b",
+ "network_error": null,
+ "opened_at": "2026-11-26T02:22:54+00:00",
+ "outcome": null,
+ "reason": "2 candidate attempts, none verified",
+ "require_new_external": true,
+ "run_id": "a-b2b552b0682bcaca568e",
+ "schema": "hive-g2-run-v1",
+ "search": {
+  "candidates": [
+   {
+    "archived": false,
+    "description": ":crystal_ball: Scalable reverse image search built on Kubernetes and Elasticsearch",
+    "full_name": "dsys/match",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 17,
+    "pushed_at": "2020-07-25T18:01:58Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 628,
+    "stars": 1263,
+    "url": "https://github.com/dsys/match"
+   },
+   {
+    "archived": false,
+    "description": "\ud83c\udf87 Quickly search over billions of images",
+    "full_name": "rhsimplex/image-match",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 64,
+    "pushed_at": "2022-12-06T11:29:04Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 1574,
+    "stars": 2976,
+    "url": "https://github.com/rhsimplex/image-match"
+   },
+   {
+    "archived": false,
+    "description": "\ud83e\udd17 image matching webui",
+    "full_name": "Vincentqyw/image-matching-webui",
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 7,
+    "pushed_at": "2026-11-23T17:17:45Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 255867,
+    "stars": 1313,
+    "url": "https://github.com/Vincentqyw/image-matching-webui"
+   },
+   {
+    "archived": false,
+    "description": "A PyTorch library for implementing flow matching algorithms, featuring continuous and discrete flow matching implementations. It includes practical examples for both text and image modalities.",
+    "full_name": "facebookresearch/flow_matching",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 30,
+    "pushed_at": "2026-01-05T21:56:33Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 7629,
+    "stars": 4860,
+    "url": "https://github.com/facebookresearch/flow_matching"
+   },
+   {
+    "archived": false,
+    "description": "automatic color-grading and image data augmentation",
+    "full_name": "hahnec/color-matcher",
+    "language": "Python",
+    "license_spdx": "GPL-3.0",
+    "open_issues": 7,
+    "pushed_at": "2026-02-24T20:43:21Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 124542,
+    "stars": 715,
+    "url": "https://github.com/hahnec/color-matcher"
+   },
+   {
+    "archived": false,
+    "description": "Multiview matching with deep-learning and hand-crafted local features for COLMAP and other SfM software. Supports high-resolution formats and images with rotations. Both CLI and GUI are supported.",
+    "full_name": "3DOM-FBK/deep-image-matching",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 14,
+    "pushed_at": "2026-02-19T11:43:30Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 566871,
+    "stars": 559,
+    "url": "https://github.com/3DOM-FBK/deep-image-matching"
+   },
+   {
+    "archived": false,
+    "description": "Source code and datadset for \"Deep learning algorithm for feature matching of cross modality remote sensing images\"",
+    "full_name": "lan-cz/cnn-matching",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 9,
+    "pushed_at": "2022-01-01T04:15:38Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 6616,
+    "stars": 202,
+    "url": "https://github.com/lan-cz/cnn-matching"
+   },
+   {
+    "archived": false,
+    "description": "GIM: Learning Generalizable Image Matcher From Internet Videos (ICLR 2024 Spotlight)",
+    "full_name": "xuelunshen/gim",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 8,
+    "pushed_at": "2025-08-03T08:22:53Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 378288,
+    "stars": 914,
+    "url": "https://github.com/xuelunshen/gim"
+   },
+   {
+    "archived": false,
+    "description": "Face Detection,Template Matching , SURF , SIFT to detect features and keypoints in images .",
+    "full_name": "vishalgolcha/ImageMatching",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2017-01-18T17:52:52Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 26098,
+    "stars": 64,
+    "url": "https://github.com/vishalgolcha/ImageMatching"
+   },
+   {
+    "archived": false,
+    "description": "Using Deep learning to locate the Synthetic Aperture Radar(SAR) images to the counterpart of Optical images.",
+    "full_name": "LiaoYun0x0/Feature-Matching-and-Position-Matching-between-Optical-and-SAR",
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 14,
+    "pushed_at": "2021-07-21T02:29:15Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 7350,
+    "stars": 59,
+    "url": "https://github.com/LiaoYun0x0/Feature-Matching-and-Position-Matching-between-Optical-and-SAR"
+   },
+   {
+    "archived": false,
+    "description": "\ud83d\ude0e Finding duplicate images made easy!",
+    "full_name": "idealo/imagededup",
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 39,
+    "pushed_at": "2025-08-15T15:19:22Z",
+    "queries": [
+     "duplicate images",
+     "image hashing python"
+    ],
+    "size_kb": 23040,
+    "stars": 5688,
+    "url": "https://github.com/idealo/imagededup"
+   },
+   {
+    "archived": false,
+    "description": "A script to find and delete duplicate images using pHash.",
+    "full_name": "philipbl/duplicate-images",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 37,
+    "pushed_at": "2023-12-26T14:57:26Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 11013,
+    "stars": 522,
+    "url": "https://github.com/philipbl/duplicate-images"
+   },
+   {
+    "archived": false,
+    "description": "difPy - Python package for finding duplicate and similar images",
+    "full_name": "elisemercury/Duplicate-Image-Finder",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 4,
+    "pushed_at": "2025-11-17T18:07:26Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 29310,
+    "stars": 550,
+    "url": "https://github.com/elisemercury/Duplicate-Image-Finder"
+   },
+   {
+    "archived": false,
+    "description": "Repository to find Duplicate Images and Similar Images with the help of Python.",
+    "full_name": "somil98/Duplicate-Remover",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 5,
+    "pushed_at": "2024-05-13T21:32:48Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 2,
+    "stars": 48,
+    "url": "https://github.com/somil98/Duplicate-Remover"
+   },
+   {
+    "archived": false,
+    "description": "\ud83c\udfde\ud83c\udf09 Find and Delete Duplicate Images / Photos",
+    "full_name": "magamig/duplicate-images-finder",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 3,
+    "pushed_at": "2024-08-30T23:53:06Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 12461,
+    "stars": 92,
+    "url": "https://github.com/magamig/duplicate-images-finder"
+   },
+   {
+    "archived": false,
+    "description": "duplicate photo finder for Immich - find and remove similar images",
+    "full_name": "RazgrizHsu/immich-deduper",
+    "language": "Python",
+    "license_spdx": "GPL-3.0",
+    "open_issues": 4,
+    "pushed_at": "2026-11-09T22:50:18Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 34552,
+    "stars": 693,
+    "url": "https://github.com/RazgrizHsu/immich-deduper"
+   },
+   {
+    "archived": false,
+    "description": "Identifying and removing near-duplicate images using perceptual hashing.",
+    "full_name": "knjcode/imgdupes",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 13,
+    "pushed_at": "2026-07-21T12:35:40Z",
+    "queries": [
+     "duplicate images",
+     "near-duplicate"
+    ],
+    "size_kb": 948,
+    "stars": 395,
+    "url": "https://github.com/knjcode/imgdupes"
+   },
+   {
+    "archived": false,
+    "description": "Find equal or similar images in a directory containing (many) image files",
+    "full_name": "lene/DuplicateImages",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 1,
+    "pushed_at": "2026-11-21T08:09:27Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 33003,
+    "stars": 52,
+    "url": "https://github.com/lene/DuplicateImages"
+   },
+   {
+    "archived": false,
+    "description": "Fast Near-Duplicate Image Search and Delete using pHash, t-SNE and KDTree.",
+    "full_name": "umbertogriffo/fast-near-duplicate-image-search",
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 5,
+    "pushed_at": "2022-11-22T05:07:01Z",
+    "queries": [
+     "duplicate images",
+     "near-duplicate"
+    ],
+    "size_kb": 29862,
+    "stars": 163,
+    "url": "https://github.com/umbertogriffo/fast-near-duplicate-image-search"
+   },
+   {
+    "archived": false,
+    "description": "\u56fe\u7247\u67e5\u91cd\u3001\u56fe\u7247\u53bb\u91cd\u3001Find/Delete duplicated images",
+    "full_name": "chinalu/imagedups",
+    "language": "Python",
+    "license_spdx": "GPL-3.0",
+    "open_issues": 0,
+    "pushed_at": "2020-10-22T08:20:16Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 25,
+    "stars": 110,
+    "url": "https://github.com/chinalu/imagedups"
+   },
+   {
+    "archived": false,
+    "description": "Simhash and near-duplicate detection",
+    "full_name": "seomoz/simhash-py",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 11,
+    "pushed_at": "2023-05-15T09:30:50Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 134,
+    "stars": 423,
+    "url": "https://github.com/seomoz/simhash-py"
+   },
+   {
+    "archived": true,
+    "description": "Locality Sensitive Hashing using MinHash in Python/Cython to detect near duplicate text documents",
+    "full_name": "mattilyra/LSH",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 14,
+    "pushed_at": "2023-06-11T08:03:23Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 525,
+    "stars": 290,
+    "url": "https://github.com/mattilyra/LSH"
+   },
+   {
+    "archived": true,
+    "description": "Code for CVPR 2022 paper '3D Moments from Near-Duplicate Photos'",
+    "full_name": "google-research/3d-moments",
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 4,
+    "pushed_at": "2022-08-30T03:06:08Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 24041,
+    "stars": 251,
+    "url": "https://github.com/google-research/3d-moments"
+   },
+   {
+    "archived": false,
+    "description": "Near Duplicate Video Detection (Perceptual Video Hashing) - Get a 64-bit comparable hash-value for any video. ",
+    "full_name": "akamhy/videohash",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 21,
+    "pushed_at": "2024-07-12T22:43:13Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 5688,
+    "stars": 388,
+    "url": "https://github.com/akamhy/videohash"
+   },
+   {
+    "archived": false,
+    "description": "Near-duplicate image detection using Locality Sensitive Hashing",
+    "full_name": "mendesk/image-ndd-lsh",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2026-08-25T20:53:55Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 16840,
+    "stars": 75,
+    "url": "https://github.com/mendesk/image-ndd-lsh"
+   },
+   {
+    "archived": false,
+    "description": "Near-Duplicate Detection in Python.",
+    "full_name": "parkr/near-dup-detection",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 3,
+    "pushed_at": "2021-07-23T16:30:50Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 196,
+    "stars": 24,
+    "url": "https://github.com/parkr/near-dup-detection"
+   },
+   {
+    "archived": false,
+    "description": "CLI utility to find near duplicate images and remove all but the best copy.",
+    "full_name": "markusressel/py-image-dedup",
+    "language": "Python",
+    "license_spdx": "AGPL-3.0",
+    "open_issues": 5,
+    "pushed_at": "2026-11-25T20:49:36Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 19690,
+    "stars": 172,
+    "url": "https://github.com/markusressel/py-image-dedup"
+   },
+   {
+    "archived": false,
+    "description": "A cluster implementation of simhash near-duplicate detection",
+    "full_name": "seomoz/simhash-cluster",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 1,
+    "pushed_at": "2015-03-11T22:27:28Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 154,
+    "stars": 32,
+    "url": "https://github.com/seomoz/simhash-cluster"
+   },
+   {
+    "archived": false,
+    "description": "Same old webscraper. The package is available on PyPi. Go ahead and try it out!",
+    "full_name": "debdutgoswami/instagram-profile-picture",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 4,
+    "pushed_at": "2023-05-23T00:22:18Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 7522,
+    "stars": 11,
+    "url": "https://github.com/debdutgoswami/instagram-profile-picture"
+   },
+   {
+    "archived": false,
+    "description": "Nicely crop photos with same photo as blurred background to fit the max 2048 x 2048 Instagram picture.",
+    "full_name": "princefishthrower/instagramize",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2025-07-01T04:58:17Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 42229,
+    "stars": 4,
+    "url": "https://github.com/princefishthrower/instagramize"
+   },
+   {
+    "archived": true,
+    "description": "A script to generate a profile picture and a banner that show the same image on Discord.",
+    "full_name": "marie-bnl/discord-pfp-banner-generator",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 0,
+    "pushed_at": "2023-09-20T13:20:00Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 375,
+    "stars": 10,
+    "url": "https://github.com/marie-bnl/discord-pfp-banner-generator"
+   },
+   {
+    "archived": false,
+    "description": "Renames photos to the EXIF date in the same format as phones do",
+    "full_name": "bentster/picture-renamer",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2019-04-21T14:12:33Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 3,
+    "stars": 2,
+    "url": "https://github.com/bentster/picture-renamer"
+   },
+   {
+    "archived": false,
+    "description": "Super simple script that creates a post of a picture in a subreddit",
+    "full_name": "MoritzFuchshofer/SameRedditPictureEveryDay",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2019-06-21T12:49:22Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 7,
+    "stars": 0,
+    "url": "https://github.com/MoritzFuchshofer/SameRedditPictureEveryDay"
+   },
+   {
+    "archived": false,
+    "description": "Turn one hidden activation of Qwen3-VL into a picture with FLUX.2 [klein], no text in the image path, read back directly by the same model",
+    "full_name": "SauersML/vlens",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 0,
+    "pushed_at": "2026-11-02T22:27:14Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 34217,
+    "stars": 18,
+    "url": "https://github.com/SauersML/vlens"
+   },
+   {
+    "archived": false,
+    "description": "",
+    "full_name": "seoyoung1011/FindSamePicture",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2020-12-01T10:23:08Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 196,
+    "stars": 0,
+    "url": "https://github.com/seoyoung1011/FindSamePicture"
+   },
+   {
+    "archived": false,
+    "description": "AI generated tool to find similar pictures in a directory and to rename them to form sequences",
+    "full_name": "piotrcurious/same_picture_finder",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2026-03-21T10:24:54Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 12,
+    "stars": 0,
+    "url": "https://github.com/piotrcurious/same_picture_finder"
+   },
+   {
+    "archived": true,
+    "description": "check if picture already saved in your dir",
+    "full_name": "guan4tou2/check-same-picture",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2021-09-11T11:27:09Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 3,
+    "stars": 0,
+    "url": "https://github.com/guan4tou2/check-same-picture"
+   },
+   {
+    "archived": false,
+    "description": "This project helps to detect the mathematical formula from the given picture and the same formula is extracted and converted into the latex code",
+    "full_name": "Mukalingam/Mathematical_formula_Extractor",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 2,
+    "pushed_at": "2021-10-13T09:04:00Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 18857,
+    "stars": 12,
+    "url": "https://github.com/Mukalingam/Mathematical_formula_Extractor"
+   },
+   {
+    "archived": false,
+    "description": "This repository is mainly about comparing two images. The technique used is SSIM. i.e. Structural Similarity Index Measure  We use some of the inbuilt functions available in python's skimage library to measure the SSIM value. Along with SSIM we also measure the MSE ( Mean Square Error )  To know mor",
+    "full_name": "aravindiiitb/python-compare-images",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2017-10-16T18:25:31Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 569,
+    "stars": 38,
+    "url": "https://github.com/aravindiiitb/python-compare-images"
+   },
+   {
+    "archived": false,
+    "description": "Structural similarity image comparison with compatibility to the python image library PIL.",
+    "full_name": "ChsHub/SSIM-PIL",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 4,
+    "pushed_at": "2024-01-21T15:29:45Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 63,
+    "stars": 49,
+    "url": "https://github.com/ChsHub/SSIM-PIL"
+   },
+   {
+    "archived": false,
+    "description": "Compare images with the image-similarity-measure Python library",
+    "full_name": "kirshiyin89/imagesimilarities",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 1,
+    "pushed_at": "2021-12-11T15:01:53Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 4,
+    "stars": 5,
+    "url": "https://github.com/kirshiyin89/imagesimilarities"
+   },
+   {
+    "archived": false,
+    "description": "Image Similarity library for Python",
+    "full_name": "doda-zz/similus",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2016-06-24T15:24:35Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 9,
+    "stars": 11,
+    "url": "https://github.com/doda-zz/similus"
+   },
+   {
+    "archived": false,
+    "description": "A Python console application that calculates the similarity rate between 3 images. Using OpenCV and Matplotlib libraries.",
+    "full_name": "jabrimehdi/image-similarity",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2021-10-16T13:45:59Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 23,
+    "stars": 3,
+    "url": "https://github.com/jabrimehdi/image-similarity"
+   },
+   {
+    "archived": false,
+    "description": "find similar face from image dataset using python and facerecognition library",
+    "full_name": "ntshvicky/face-similarity",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2020-06-16T19:35:10Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 31698,
+    "stars": 3,
+    "url": "https://github.com/ntshvicky/face-similarity"
+   },
+   {
+    "archived": false,
+    "description": "A project implemented with use of OpenCV (Python Library) and Django (Python Web Framework) to find the percentage similarity of a set of morphed images with the original Image.",
+    "full_name": "abhishekmali/ImageAnalyzer",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2020-04-01T11:05:55Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 43,
+    "stars": 2,
+    "url": "https://github.com/abhishekmali/ImageAnalyzer"
+   },
+   {
+    "archived": false,
+    "description": "FaceMatch: An AI-powered tool for finding facial similarity using the DeepFace library by comparing image embeddings",
+    "full_name": "fazliddindehkanoff/face-match",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 1,
+    "pushed_at": "2025-01-14T22:14:07Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 12,
+    "stars": 2,
+    "url": "https://github.com/fazliddindehkanoff/face-match"
+   },
+   {
+    "archived": false,
+    "description": "Python bindings for the Czkawka Rust library, a fast image similarity engine",
+    "full_name": "lmmx/czkawka",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 3,
+    "pushed_at": "2026-11-23T18:30:12Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 222,
+    "stars": 1,
+    "url": "https://github.com/lmmx/czkawka"
+   },
+   {
+    "archived": false,
+    "description": "A project implemented with use of OpenCV (Python Library) and Django (Python Web Framework) to find the percentage similarity of a set of morphed images with the original Image.",
+    "full_name": "aayushjoshi1813/ImageAnalyzer",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2020-09-11T06:19:39Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 43,
+    "stars": 0,
+    "url": "https://github.com/aayushjoshi1813/ImageAnalyzer"
+   },
+   {
+    "archived": false,
+    "description": "A Python Perceptual Image Hashing Module",
+    "full_name": "bunchesofdonald/photohash",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 1,
+    "pushed_at": "2022-09-16T17:08:05Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 221,
+    "stars": 218,
+    "url": "https://github.com/bunchesofdonald/photohash"
+   },
+   {
+    "archived": false,
+    "description": "Python library to calculate the difference hash (perceptual hash) for a given image, useful for detecting duplicates",
+    "full_name": "benhoyt/dhash",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 1,
+    "pushed_at": "2024-05-27T22:04:38Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 18,
+    "stars": 379,
+    "url": "https://github.com/benhoyt/dhash"
+   },
+   {
+    "archived": false,
+    "description": "Implementation of perceptual image hash calculation in Python",
+    "full_name": "commonsmachinery/blockhash-python",
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 4,
+    "pushed_at": "2023-10-31T02:21:34Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 5925,
+    "stars": 131,
+    "url": "https://github.com/commonsmachinery/blockhash-python"
+   },
+   {
+    "archived": false,
+    "description": "Tool to detect (and get rid of) similar images using perceptual hashing (pHash lib)",
+    "full_name": "mk-fg/image-deduplication-tool",
+    "language": "Python",
+    "license_spdx": "WTFPL",
+    "open_issues": 0,
+    "pushed_at": "2016-11-06T21:27:19Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 14,
+    "stars": 83,
+    "url": "https://github.com/mk-fg/image-deduplication-tool"
+   },
+   {
+    "archived": false,
+    "description": "Columbia Image and Face Search tool for MEMEX",
+    "full_name": "ColumbiaDVMM/ColumbiaImageSearch",
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 0,
+    "pushed_at": "2020-02-06T16:58:54Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 32016,
+    "stars": 58,
+    "url": "https://github.com/ColumbiaDVMM/ColumbiaImageSearch"
+   },
+   {
+    "archived": false,
+    "description": "Face hashing using neural networks, mapping images to Hamming codes.",
+    "full_name": "treble-maker123/deep-face-hashing",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2018-12-21T00:15:28Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 3976,
+    "stars": 10,
+    "url": "https://github.com/treble-maker123/deep-face-hashing"
+   },
+   {
+    "archived": false,
+    "description": " A discord bot for automatically detecting duplicate images using perceptual image hashing and similar techniques.",
+    "full_name": "Ben-Brady/PureImage",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 1,
+    "pushed_at": "2022-07-26T10:31:10Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 661,
+    "stars": 6,
+    "url": "https://github.com/Ben-Brady/PureImage"
+   },
+   {
+    "archived": false,
+    "description": "Python implementation of \"A non-alternating graph hashing algorithm for large scale image search\" paper.",
+    "full_name": "sobhanhemati/Efficient-Spectral-Hashing-ESH-",
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2022-04-03T18:14:53Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 27,
+    "stars": 8,
+    "url": "https://github.com/sobhanhemati/Efficient-Spectral-Hashing-ESH-"
+   },
+   {
+    "archived": false,
+    "description": "Python Visual Hash, generate a visual random image associated with a string.",
+    "full_name": "luxcem/vizhash",
+    "language": "Python",
+    "license_spdx": "LGPL-3.0",
+    "open_issues": 0,
+    "pushed_at": "2017-04-23T11:46:18Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 43,
+    "stars": 11,
+    "url": "https://github.com/luxcem/vizhash"
+   }
+  ],
+  "queries": [
+   "match images",
+   "duplicate images",
+   "near-duplicate",
+   "same picture",
+   "image similarity python library",
+   "image hashing python",
+   "pHash image comparison library"
+  ],
+  "query_sources": {
+   "keywords": [
+    "match images",
+    "duplicate images",
+    "near-duplicate",
+    "same picture"
+   ],
+   "model": [
+    "image similarity python library",
+    "image hashing python",
+    "pHash image comparison library"
+   ],
+   "model_status": "ok"
+  },
+  "retained": [],
+  "tiers": [
+   {
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "found": 0,
+    "selectable": false,
+    "tier": "retained"
+   },
+   {
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "found": 0,
+    "selectable": false,
+    "tier": "installed"
+   },
+   {
+    "digest": "1eb558eb4fb1bc9d126174e8c6e7cb903388b1ab4660018ac3654919292f6839",
+    "found": 57,
+    "selectable": true,
+    "tier": "github"
+   }
+  ]
+ },
+ "seeds_sha256": {
+  "exec": "c17edaae86e4016a583e098582f6dbf3eccade8ef83747df9ba617ded9d31309",
+  "private": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91",
+  "run": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44"
+ },
+ "stages": [
+  {
+   "stage": "opened"
+  },
+  {
+   "stage": "start"
+  },
+  {
+   "queries": [
+    "match images",
+    "duplicate images",
+    "near-duplicate",
+    "same picture",
+    "image similarity python library",
+    "image hashing python",
+    "pHash image comparison library"
+   ],
+   "requests": 8,
+   "stage": "search"
+  },
+  {
+   "rejection": null,
+   "repo": "fazliddindehkanoff/face-match",
+   "stage": "inspect"
+  },
+  {
+   "rejection": "LICENSE_NOT_ALLOWED: unknown",
+   "repo": "mk-fg/image-deduplication-tool",
+   "stage": "inspect"
+  },
+  {
+   "rejection": "NO_IMPORTABLE_PACKAGE",
+   "repo": "benhoyt/dhash",
+   "stage": "inspect"
+  },
+  {
+   "rejection": "LICENSE_NOT_ALLOWED: unknown",
+   "repo": "chinalu/imagedups",
+   "stage": "inspect"
+  },
+  {
+   "rejection": "LICENSE_NOT_ALLOWED: unknown",
+   "repo": "luxcem/vizhash",
+   "stage": "inspect"
+  },
+  {
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "ChsHub/SSIM-PIL",
+   "stage": "inspect"
+  },
+  {
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "seomoz/simhash-py",
+   "stage": "inspect"
+  },
+  {
+   "rejection": null,
+   "repo": "seomoz/simhash-cluster",
+   "stage": "inspect"
+  },
+  {
+   "queue": [
+    "fazliddindehkanoff/face-match",
+    "seomoz/simhash-cluster"
+   ],
+   "stage": "select"
+  },
+  {
+   "n": 0,
+   "repo": "fazliddindehkanoff/face-match",
+   "stage": "attempt"
+  },
+  {
+   "code": "WHEELHOUSE_TOO_LARGE",
+   "n": 0,
+   "stage": "stage_rejected"
+  },
+  {
+   "n": 1,
+   "repo": "seomoz/simhash-cluster",
+   "stage": "attempt"
+  },
+  {
+   "image": "sha256:b8e2b14d54a0d2b3f51ebca2f73baa2aa96b868bcb33690e048c4b45343dd74b",
+   "n": 1,
+   "stage": "stage",
+   "tar_sha256": "160942c2782978331559dc9909877fc67ea9359a6d3cf1e5c5c5390cd7631f74"
+  },
+  {
+   "exp_id": "d-736ea50d107ffe418b94",
+   "n": 1,
+   "stage": "adapt"
+  },
+  {
+   "n": 1,
+   "stage": "verify_failed",
+   "state": "NO_QUALIFYING_CANDIDATE"
+  },
+  {
+   "stage": "candidates_exhausted"
+  },
+  {
+   "manifest_sha256": "6c3c636f01e0cafe86fdd79f4fa9110c29aa35cc13d4f210525601f9f254cd9a",
+   "stage": "record_outcome"
+  }
+ ],
+ "state": "CANDIDATES_EXHAUSTED",
+ "wall_s_this_invocation": 328.0
+}

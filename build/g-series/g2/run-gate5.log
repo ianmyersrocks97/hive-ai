@@ -1,0 +1,32 @@
+Exception in thread Thread-380 (watch):
+Traceback (most recent call last):
+  File "C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045, in _bootstrap_inner
+    self.run()
+  File "C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\hive-work\cmp\src\hive\acq_stage.py", line 212, in watch
+    if sum(f.stat().st_size for f in Path(out_dir).rglob("*") if f.is_file()) > cap:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hive-work\cmp\src\hive\acq_stage.py", line 212, in <genexpr>
+    if sum(f.stat().st_size for f in Path(out_dir).rglob("*") if f.is_file()) > cap:
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 968, in rglob
+    for p in selector.select_from(self):
+  File "C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 408, in _select_from
+    for p in successor_select(starting_point, is_dir, exists, scandir):
+  File "C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 355, in _select_from
+    with scandir(parent_path) as scandir_it:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 938, in _scandir
+    return os.scandir(self)
+           ^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\tmpkpf6idur\\wheelhouse\\.hive-tmp\\pip-unpack-qtma3pse'
+{
+ "run_id": "a-88899795205f26f22988",
+ "state": "CANDIDATES_EXHAUSTED",
+ "reason": "2 candidate attempts, none verified",
+ "exp_id": null,
+ "manifest": "build\\g-series\\g2\\run-gate5\\manifest.json",
+ "next": null
+}
+EXIT=3 

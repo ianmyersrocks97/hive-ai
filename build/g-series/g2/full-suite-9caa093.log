@@ -1,0 +1,22 @@
+START Wed 11/25/2026 22:24:48.70 HEAD=9caa093 
+
+=================================== ERRORS ====================================
+__________________ ERROR collecting tests/test_m1_oracle.py ___________________
+ImportError while importing test module 'C:\hive-work\cmp\tests\test_m1_oracle.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_m1_oracle.py:6: in <module>
+    import fixtures, gen_public, oracle  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+evaluator\m1\fixtures.py:2: in <module>
+    from oracle import R1, R2, R3, R4, R5
+E   ImportError: cannot import name 'R1' from 'oracle' (C:\hive-work\cmp\capabilities\image.asset-match\suite\oracle.py)
+=========================== short test summary info ===========================
+ERROR tests/test_m1_oracle.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 4.33s
+EXIT=2 
+END Wed 11/25/2026 22:24:53.70 

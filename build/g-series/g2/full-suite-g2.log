@@ -1,0 +1,83 @@
+START Wed 11/25/2026 22:44:20.80 HEAD=d9b2c9d 
+........................................................................ [  4%]
+................................s....................................... [  9%]
+........................................................................ [ 14%]
+.................................................................s...... [ 18%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 37%]
+..........................................s............................. [ 42%]
+F....s...................................F...s.......................... [ 46%]
+...............................................................s........ [ 51%]
+........s.........................................................s..... [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................s............... [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+___________ test_evaluator_forwards_inputs_to_the_container_runner ____________
+
+tmp_path = WindowsPath('C:/t/g2full2/test_evaluator_forwards_inputs0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C08D7B6050>
+
+    def test_evaluator_forwards_inputs_to_the_container_runner(tmp_path, monkeypatch):
+        ev = _mod(ROOT / "evaluator" / "g2" / "evaluate.py")
+        c = CC.get(CAP)
+        suite = ROOT / c["verification"]["suite_ref"]
+        gp = _mod(suite / "gen_private.py")
+        orc = _mod(suite / "oracle.py")
+>       cases = gp.generate(4, 2)
+                ^^^^^^^^^^^^^^^^^
+
+tests\test_g2_input_mount.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+seed = 4, n = 2, report = None
+
+    def generate(seed, n=24, report=None):
+        rng, cases = random.Random(seed), []
+        while len(cases) < n:
+>           env, groups, sizes = gen_public.build(rng, rng.randint(2, 5), hard=rng.random() < 0.6)
+                                 ^^^^^^^^^^^^^^^^
+E           AttributeError: module 'gen_public' has no attribute 'build'
+
+capabilities\image.asset-match\suite\gen_private.py:35: AttributeError
+__ test_g2_evaluator_in_process_records_environment_and_scores_by_the_oracle __
+
+tmp_path = WindowsPath('C:/t/g2full2/test_g2_evaluator_in_process_r0')
+
+    def test_g2_evaluator_in_process_records_environment_and_scores_by_the_oracle(tmp_path):
+        ev = _mod(ROOT / "evaluator" / "g2" / "evaluate.py")
+        c = contract()
+        suite = ROOT / c["verification"]["suite_ref"]
+        pub = _mod(suite / "gen_private.py")
+        priv = tmp_path / "priv"
+>       cases = pub.generate(4, 3)
+                ^^^^^^^^^^^^^^^^^^
+
+tests\test_g2_kernel.py:353: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+seed = 4, n = 3, report = None
+
+    def generate(seed, n=24, report=None):
+        rng, cases = random.Random(seed), []
+        while len(cases) < n:
+>           env, groups, sizes = gen_public.build(rng, rng.randint(2, 5), hard=rng.random() < 0.6)
+                                 ^^^^^^^^^^^^^^^^
+E           AttributeError: module 'gen_public' has no attribute 'build'
+
+capabilities\image.asset-match\suite\gen_private.py:35: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_g2_input_mount.py::test_evaluator_forwards_inputs_to_the_container_runner
+FAILED tests/test_g2_kernel.py::test_g2_evaluator_in_process_records_environment_and_scores_by_the_oracle
+2 failed, 1522 passed, 9 skipped in 1194.85s (0:19:54)
+EXIT=1 
+END Wed 11/25/2026 23:04:16.29 

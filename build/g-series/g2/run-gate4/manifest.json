@@ -1,0 +1,82 @@
+{
+ "attempts": [],
+ "budget": {
+  "attempts": 3,
+  "builds": 3,
+  "container_runs": 24,
+  "github_requests": 30,
+  "inspect": 8,
+  "max_out_tokens": 2000,
+  "max_prompt_tokens": 8000,
+  "model_calls": 8,
+  "wall_s": 2400
+ },
+ "commands": [
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g2_qualify.py --phase run --store C:\\t\\g2gate4 --require-new-external --model openai/gpt-oss-20b --admit-key C:\\Users\\ianmy\\.hive-admission\\admission_ed25519 --out build\\g-series\\g2\\run-gate4"
+ ],
+ "completed_at": "2026-11-26T03:22:15+00:00",
+ "contract": {
+  "capability_id": "image.asset-match",
+  "sha256": "2eeb9981a5d1986d2bf9d6fea768a54125692b653a44211ae10e1c4dfc5b2de4"
+ },
+ "cost_note": "local model, no paid calls",
+ "cost_usd": 0.0,
+ "environment": {
+  "docker": "29.8.2",
+  "git_commit": "4007721e6aa4c029e7f8c9ed368f79ad2f901b78",
+  "git_dirty": true,
+  "pillow_host": "12.3.0",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9"
+ },
+ "fixture_author": "conductor-side agent, not Ian (independent of any adapter and of every candidate tool)",
+ "gap_key": "operator/gap/6609675befd89aee",
+ "inspected": [],
+ "ledger": {
+  "attempts": 0,
+  "builds": 0,
+  "container_runs": 0,
+  "cost_usd": 0.0,
+  "github_requests": 5,
+  "in_tokens": 552,
+  "model_calls": 1,
+  "out_tokens": 34,
+  "wall_s": 59.73500000000058
+ },
+ "model": null,
+ "network_error": {
+  "detail": "API rate limit exceeded for <ip>. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)",
+  "status": 403
+ },
+ "opened_at": "2026-11-26T03:21:15+00:00",
+ "outcome": null,
+ "persistence": {},
+ "reason": "GitHub status 403: API rate limit exceeded for <ip>. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)",
+ "require_new_external": true,
+ "run_id": "a-88899795205f26f22988",
+ "schema": "hive-g2-run-v1",
+ "search": null,
+ "seeds_sha256": {
+  "exec": "c17edaae86e4016a583e098582f6dbf3eccade8ef83747df9ba617ded9d31309",
+  "private": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91",
+  "run": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44"
+ },
+ "skipped_before_inspection": [],
+ "stages": [
+  {
+   "stage": "opened"
+  },
+  {
+   "stage": "start"
+  },
+  {
+   "stage": "network_unavailable"
+  },
+  {
+   "manifest_sha256": "c6c7b135b77fa103b827f70b80b52666a9742604e10c10580c4eeaddbb78f85a",
+   "stage": "record_outcome"
+  }
+ ],
+ "state": "NETWORK_UNAVAILABLE",
+ "wall_s_this_invocation": 60.0
+}
