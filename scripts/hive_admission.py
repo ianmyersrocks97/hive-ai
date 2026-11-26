@@ -149,6 +149,8 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun):
     s = Store(store_root)
     try:
         adm, revoked, cur = CR._state(s, cap)  # verifies every signed event
+        if cand in CR.revoked_impls():  # holds even when the chain head was deleted or rewound
+            raise Refused("this implementation is listed in configs/capability_revocations.json")
         if any(e["type"] == "admit" and e.get("exp_id") == rec["exp_id"] for e in CR.history(s, cap)):
             raise Refused("this experiment was already admitted")
         for v, (st, _e) in adm.items():
@@ -197,7 +199,22 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun):
 
 
 def revoke(store_root, cap, version, reason, key=None):
-    return _signed(store_root, cap, "revoke", key, version=int(version), reason=reason[:300])
+    version = int(version)
+    s = Store(store_root)
+    try:
+        adm = CR._state(s, cap)[0]  # chain must verify before anything is recorded
+    finally:
+        s.close()
+    st, e = adm.get(version, ({}, {}))
+    _outside(key or DEFAULT_KEY, ROOT, store_root)
+    path = CR.revocations_path()
+    before = path.read_bytes() if path.is_file() else None
+    CR.record_revocation(cap, version, st.get("impl_sha256"), e.get("statement_sha"), reason)  # first, so a crash can only over-revoke
+    try:
+        return _signed(store_root, cap, "revoke", key, version=version, reason=reason[:300])
+    except Exception:  # signing refused: nothing changes
+        path.write_bytes(before) if before is not None else path.unlink()
+        raise
 
 
 def rollback(store_root, cap, key=None):
