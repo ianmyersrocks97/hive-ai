@@ -129,8 +129,8 @@ def all_bytes(root):
 # ---------------------------------------------------------------- config, approval draft, allowlist
 def test_config_draft_and_defaults():
     cfg = json.loads(CFG_PATH.read_text(encoding="utf-8"))
-    assert M.list_backends() == [GPT, QWEN, NIM] and cfg["backends"]["default"] == GPT
-    assert cfg["qualified"][NIM]["measured"] is False  # unqualified until the conductor flips it with a receipt
+    assert M.list_backends() == [GPT, QWEN, "nvidia/nemotron-3.5-super-vl-120b-a12b", NIM] and cfg["backends"]["default"] == GPT
+    assert cfg["qualified"][NIM]["measured"] is True and cfg["backends"]["list"][3]["approval_sha256"]  # activated 26 Nov by the owner's answer
     price = cfg["pricing"][NIM]
     assert all(v > 0 for v in price.values()) and cfg["budget"]["remaining_usd"] == 5.0  # a hosted backend is priced, never zero
     p = M.apply_backend(D.pol(), NIM)
@@ -147,7 +147,8 @@ def test_draft_approval_binds_provider_host_and_model_and_is_refused():
     pol = M.apply_backend(D.pol(), NIM)
     assert a["status"] == "DRAFT" and a["model_id"] == NIM and a["provider"] == "nvidia-nim" and a["host"] == "integrate.api.nvidia.com" and a["hosted"] is True
     assert a["model_file_sha256"] is None and a["caps"] == D.APPROVAL_CAPS and a["endpoint"] == pol["model"]["endpoint"]
-    assert set(M.approval_problems(DRAFT, pol)) == {"approval is a DRAFT", "status is not active", "status must be 'active'", "approval sha256 not bound in the backend config"}
+    probs = set(M.approval_problems(DRAFT, pol))  # the DRAFT stays refused after activation: it is not the bound file
+    assert {"approval is a DRAFT", "status is not active", "status must be 'active'"} <= probs and any("sha256" in x for x in probs)
     for k, v in (("model_id", "other/model"), ("host", "evil.example"), ("provider", "x"), ("model_file_sha256", "a" * 64), ("hosted", False)):
         bad = copy.deepcopy(a)
         bad[k] = v
@@ -385,13 +386,12 @@ def test_system_prefix_is_per_backend_and_only_replaces_the_reasoning_line(tmp_p
 
 
 def test_unqualified_nim_is_refused_by_dispatch_before_any_call(env, fake_runs, tmp_path):
-    c = cfg_for("https://integrate.api.nvidia.com/v1", measured=False)  # the shipped state
+    c = cfg_for("https://integrate.api.nvidia.com/v1", measured=False)  # an unqualified hosted backend
     exp = opened(env, proposer_model=NIM)
     srv = STUB.make_server({"R": WRONGS}, 0, str(tmp_path / "req.jsonl"), model_id=NIM)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     done = D.run_experiment(env[0], exp["exp_id"], stub_endpoint=f"http://127.0.0.1:{srv.server_port}/v1", private_dir=env[2], requested_model=NIM, dispatch_cfg=c)
     assert srv.counters["total"] == 0 and done["state"] == "MODEL_UNAVAILABLE"
-    assert json.loads(CFG_PATH.read_text(encoding="utf-8"))["qualified"][NIM]["measured"] is False
 
 
 def test_lm_studio_state_probe_is_never_sent_to_a_hosted_host():

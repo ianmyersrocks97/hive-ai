@@ -32,7 +32,7 @@ def stub(tmp_path, replies=None):
 # ---------------------------------------------------------------- T18: selectable backends
 def test_backend_list_default_and_pins():
     cfg = json.loads((ROOT / "configs" / "model_dispatch.json").read_text(encoding="utf-8"))
-    assert M.list_backends() == [GPT, QWEN, "moonshotai/kimi-k3.1-pro"] and cfg["backends"]["default"] == W.load_policy()["model"]["id"] == GPT
+    assert M.list_backends() == [GPT, QWEN, "nvidia/nemotron-3.5-super-vl-120b-a12b", "moonshotai/kimi-k3.1-pro"] and cfg["backends"]["default"] == W.load_policy()["model"]["id"] == GPT
     p = W.load_policy()
     q = M.apply_backend(p, QWEN)
     m = q["model"]

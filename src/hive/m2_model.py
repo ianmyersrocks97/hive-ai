@@ -80,6 +80,15 @@ def list_backends(cfg=None):
     return [b["default"]] + [e["id"] for e in b["list"] if e["id"] != b["default"]]
 
 
+def request_extra(x):
+    """Config-only extra request fields for a hosted backend. Allowlist: chat_template_kwargs.enable_thinking (bool), used to switch a
+    reasoning model's hidden thinking off so the code fits max_tokens. Anything else is refused (no headers, no other body fields)."""
+    if not (isinstance(x, dict) and set(x) == {"chat_template_kwargs"} and isinstance(x["chat_template_kwargs"], dict)
+            and set(x["chat_template_kwargs"]) == {"enable_thinking"} and isinstance(x["chat_template_kwargs"]["enable_thinking"], bool)):
+        raise Refused("request_extra: only {\"chat_template_kwargs\": {\"enable_thinking\": bool}} is allowed")
+    return {"chat_template_kwargs": {"enable_thinking": x["chat_template_kwargs"]["enable_thinking"]}}
+
+
 def apply_backend(pol, backend_id=None, cfg=None):
     """A copy of `pol` bound to one qualified backend (id, endpoint, weights file + sha256 pin, approval file), or `pol` itself when backend_id is None
     (the default backend is whatever the policy already names: gpt-oss). Entries inherit missing fields from pol["model"] when they are that same model.
@@ -274,6 +283,7 @@ class Model:
         b = self._body(messages, seed, s)
         if self.hosted:
             for k in ("top_k", "repeat_penalty"): b.pop(k)  # not OpenAI-standard fields: a hosted API may reject them
+            if m.get("request_extra") is not None: b.update(request_extra(m["request_extra"]))
         return b
 
     def _key(self):

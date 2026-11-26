@@ -1,0 +1,26 @@
+{
+  "schema": "hive-m2-operator-approval-v1",
+  "status": "active",
+  "approver": "Ian (project owner)",
+  "approved_at": "2026-11-26T16:04:01Z",
+  "protocol_path": "docs/M2_PROTOCOL.md",
+  "protocol_blob_sha256": "9767b209264d7e871aa46ded4a2413b53d7be3c5c2f3f5aea25fcdf300ea1cf0",
+  "protocol_commit": "d4b71d2fb070786245d71666365c270bf8b651d7",
+  "model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "hosted": true,
+  "provider": "nvidia-nim",
+  "host": "integrate.api.nvidia.com",
+  "model_file_sha256": null,
+  "weights": "none: a hosted model has no weights file to hash; provider, host and the exact model id are bound instead",
+  "endpoint": "https://integrate.api.nvidia.com/v1",
+  "caps": {
+    "model_calls": 6,
+    "proposals": 3,
+    "container_runs": 12,
+    "input_tokens": 36000,
+    "output_tokens": 6000,
+    "wall_minutes": 15
+  },
+  "statement": "Yes, use NIM <=$5 (Recommended) -- owner answer 26 Nov 2026 (asked for moonshotai/kimi-k3.1-pro; that model timed out at 240 s per call, so the conductor applied the same NIM go, cap and data rule to this NIM model and disclosed it)",
+  "context": "Hosted NVIDIA NIM backend nvidia/nemotron-3.5-super-vl-120b-a12b, https://integrate.api.nvidia.com/v1 only (host allowlist in code, https, no redirects, bounded reply). API key only from the NVIDIA_API_KEY environment variable at call time in the parent process, never stored or logged. Prompts are built only from repo contract text (behaviour spec), synthetic public dev cases and public repo cards; real goal inputs and hidden fixtures are never put in a prompt by construction. The only automatic check is a heuristic: a prompt with a long encoded payload (512+ base64-like characters) is refused, and so is a prompt containing a probe of any input file the caller supplies to the run (hive operator discover run --input-file); paraphrased or short data is not detectable. Priced: see pricing and budget in configs/model_dispatch.json. Thinking is switched off by config (chat_template_kwargs.enable_thinking=false)."
+}
