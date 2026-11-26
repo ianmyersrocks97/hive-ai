@@ -1,10 +1,11 @@
 """M2 research-subject client (protocol §4, §8, §12, §13): fixed-sampling OpenAI-compatible calls to the local model.
 Stdlib only. Never edits a proposal; never executes model output. Stub mode (loopback, any port, no approval) is for testing only."""
 from __future__ import annotations
-import hashlib, json, subprocess, time, urllib.error, urllib.request
+import copy, hashlib, json, subprocess, time, urllib.error, urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 from . import m2_workflow as W
+from .usage_ledger import UsageLedger, UsageRecord
 
 ROOT = W.ROOT
 
@@ -12,7 +13,42 @@ ROOT = W.ROOT
 class CapReached(RuntimeError): """A §12 cap was reached: the run ends INCONCLUSIVE (§11)."""
 class Invalidated(RuntimeError): """A §8 invalidation trigger (weights, model id, host)."""
 class Refused(RuntimeError): """The §13 operator-approval gate refused the call."""
+class BudgetRefused(CapReached): """The spend gate refused a call before any request: a priced policy's remaining budget cannot cover its worst-case cost."""
 class PromptTooLarge(RuntimeError): """The base prompt with no history exceeds the byte cap: blocks the manifest freeze."""
+
+
+DISPATCH_CFG = ROOT / "configs" / "model_dispatch.json"
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
+PROMPT_TOKEN_MARGIN = 256  # same chat-template allowance as dispatch_gate
+
+
+def _dispatch_cfg(cfg=None):
+    return cfg if isinstance(cfg, dict) else json.loads(Path(cfg or DISPATCH_CFG).read_text(encoding="utf-8-sig"))
+
+
+def list_backends(cfg=None):
+    """Ids of the qualified backends (configs/model_dispatch.json "backends"); the first is the default."""
+    b = _dispatch_cfg(cfg)["backends"]
+    return [b["default"]] + [e["id"] for e in b["list"] if e["id"] != b["default"]]
+
+
+def apply_backend(pol, backend_id=None, cfg=None):
+    """A copy of `pol` bound to one qualified backend (id, endpoint, weights file + sha256 pin, approval file), or `pol` itself when backend_id is None
+    (the default backend is whatever the policy already names: gpt-oss). Entries inherit missing fields from pol["model"] when they are that same model.
+    Caps, sampling and every approval check stay the policy's; only the single-model assumption is configurable. Raises Refused (unknown backend or
+    incomplete pins) or Invalidated (non-loopback endpoint). The caller's `pol` is never mutated. CLI/demo entry point."""
+    if backend_id is None: return pol
+    entries = {e["id"]: e for e in _dispatch_cfg(cfg)["backends"]["list"]}
+    if backend_id not in entries: raise Refused(f"backend {backend_id!r} is not a qualified backend ({sorted(entries)})")
+    m = dict(pol["model"]) if pol["model"]["id"] == backend_id else {}
+    m.update({k: v for k, v in entries[backend_id].items() if k != "approval_path"})
+    missing = [k for k in ("id", "file", "bytes", "sha256", "endpoint", "context") if not m.get(k)]
+    if missing: raise Refused(f"backend {backend_id!r} is missing pins: {missing}")
+    if urlparse(m["endpoint"]).hostname not in LOOPBACK: raise Invalidated(f"backend endpoint must be loopback, got {m['endpoint']}")
+    p = copy.deepcopy(pol)
+    p["model"] = m
+    p["approval_path"] = entries[backend_id].get("approval_path") or pol["approval_path"]
+    return p
 
 
 def seed_for(campaign, effect, rnd, pol=None):
@@ -93,9 +129,15 @@ def approval_problems(path=None, pol=None, manifest_path=None):
 class Model:
     """One client per run. `stub=True`: loopback endpoint of any port, no approval, no weight check (records go only where `out` points)."""
 
-    def __init__(self, out, stub=False, endpoint=None, pol=None, weights_path=None, approval_path=None, manifest_path=None, timeout=None):
-        self.pol, self.out, self.stub = pol or W.load_policy(), Path(out), stub
+    def __init__(self, out, stub=False, endpoint=None, pol=None, weights_path=None, approval_path=None, manifest_path=None, timeout=None,
+                 backend=None, dispatch_cfg=None, pricing=None, budget_usd=None, ledger_path=None):
+        self.pol, self.out, self.stub = apply_backend(pol or W.load_policy(), backend, dispatch_cfg), Path(out), stub
+        if backend and approval_path is None: approval_path = ROOT / self.pol["approval_path"]  # a non-default backend carries its own approval file
         m = self.pol["model"]
+        self.pricing = pricing if pricing is not None else _dispatch_cfg(dispatch_cfg).get("pricing", {})
+        self.budget_usd = budget_usd if budget_usd is not None else self.pol.get("budget_usd")
+        self.ledger_path = Path(ledger_path) if ledger_path else self.out / "usage-ledger.jsonl"
+        self.run_id = f"m2-{int(time.time())}-{id(self) & 0xffff:x}"
         self.endpoint = (endpoint or m["endpoint"]).rstrip("/")
         self.timeout = timeout or self.pol["call_timeout_s"]
         self.weights_path = weights_path or (None if stub else m["file"])
@@ -141,6 +183,45 @@ class Model:
                 "max_tokens": s["max_tokens"], "stream": s["stream"], "n": s["n"], "repeat_penalty": s["repeat_penalty"],
                 "frequency_penalty": s["frequency_penalty"], "presence_penalty": s["presence_penalty"], "seed": seed}
 
+    # -- spend gate (reserve worst case before the request, reconcile after, record refusals) --
+    def _price_table(self):
+        mid = self.pol["model"]["id"]
+        if mid in self.pricing: return self.pricing
+        if self.stub: return dict(self.pricing, **{mid: {"fresh_input": 0.0, "cached_read": 0.0, "cache_write": 0.0, "output": 0.0}})  # loopback stub: nothing to bill
+        raise BudgetRefused(f"no price for model {mid!r}: billing data unavailable, refusing (fail closed)")
+
+    def _refuse(self, kind, attempt, why):
+        self._log("model_calls.jsonl", {"kind": kind, "attempt": attempt, "status": "budget_refused", "reason": why, "tokens": 0})
+        raise BudgetRefused(why)
+
+    def _reserve(self, raw, attempt, kind):
+        """Atomically (ledger lock) check the remaining budget against the worst-case cost of this request and reserve it. Raises BudgetRefused BEFORE any HTTP request."""
+        mid, task = self.pol["model"]["id"], f"{kind}#{attempt}"
+        try:
+            ledger = UsageLedger(self.ledger_path, self._price_table())
+        except BudgetRefused as e:
+            self._refuse(kind, attempt, str(e))
+        worst = ledger.cost_usd(UsageRecord(self.run_id, None, task, mid, len(raw) + PROMPT_TOKEN_MARGIN, 0, 0, int(self.pol["sampling"]["max_tokens"]), 0.0, False, "reservation_bound"))
+        try:
+            with ledger.locked():
+                t = ledger.totals()
+                spent = t["usd_measured"] + t["usd_estimated"] + ledger.outstanding_reserved_usd()
+                if self.budget_usd is not None and spent + worst > self.budget_usd + 1e-12:
+                    why = f"budget refused: worst-case ${worst:.6f} + spent/reserved ${spent:.6f} exceeds ${self.budget_usd:.6f}"
+                    ledger.record(UsageRecord(self.run_id, None, task, mid, 0, 0, 0, 0, 0.0, False, "refusal: " + why[:200]))
+                    self._refuse(kind, attempt, why)
+                return ledger, ledger.reserve(self.run_id, task, mid, worst)
+        except (OSError, TimeoutError, ValueError) as e:  # ledger lock/IO unavailable or torn: never dispatch unaccounted
+            self._refuse(kind, attempt, f"usage ledger unavailable: {type(e).__name__}: {e}")
+
+    def _settle(self, ledger, rid, kind, attempt, raw, usage, wall):
+        """Reconcile one reservation with what the endpoint reported; with no usage (or a transport error) the worst case is charged, conservatively."""
+        mid = self.pol["model"]["id"]
+        ok = isinstance(usage, dict) and "prompt_tokens" in usage and "completion_tokens" in usage
+        fresh = int(usage["prompt_tokens"]) if ok else len(raw) + PROMPT_TOKEN_MARGIN
+        out = int(usage["completion_tokens"]) if ok else int(self.pol["sampling"]["max_tokens"])
+        ledger.record(UsageRecord(self.run_id, None, f"{kind}#{attempt}", mid, fresh, 0, 0, out, wall, ok, "endpoint_usage" if ok else "estimate"), reservation_id=rid)
+
     def _cap(self):
         t = self.totals()
         if t["calls"] >= self.pol["max_model_calls"]: raise CapReached(f"model call cap {self.pol['max_model_calls']} reached")
@@ -152,6 +233,7 @@ class Model:
         raw = json.dumps(self.body(messages, seed), sort_keys=True, ensure_ascii=True).encode("utf-8")
         for attempt in range(1, self.pol["transport_retries"] + 2):
             self._cap()
+            ledger, rid = self._reserve(raw, attempt, kind)  # refuses (BudgetRefused) before any HTTP request
             t0, rec = time.time(), {"kind": kind, "campaign": campaign, "round": rnd, "attempt": attempt, "seed": seed, "model": self.pol["model"]["id"],
                                     "endpoint": self.endpoint, "request_sha256": hashlib.sha256(raw).hexdigest(), "request_bytes": len(raw), "request_body": raw.decode("utf-8")}
             try:
@@ -165,10 +247,12 @@ class Model:
                 rec.update(status="ok", http_status=200, response_bytes=len(resp), response_sha256=hashlib.sha256(resp).hexdigest(), response_text=resp.decode("utf-8", "replace"),
                            usage=usage, tokens=tokens, response_model=data.get("model"), latency_s=round(time.time() - t0, 3))
                 self._log("model_calls.jsonl", rec)
+                self._settle(ledger, rid, kind, attempt, raw, usage, time.time() - t0)
                 if data.get("model") != self.pol["model"]["id"]: raise Invalidated(f"unexpected model id in response: {data.get('model')!r}")
                 return {"content": content if isinstance(content, str) else "", "usage": usage, "status": "ok", "attempts": attempt, "seed": seed}
             except Invalidated: raise
             except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError) as e:
+                self._settle(ledger, rid, kind, attempt, raw, None, time.time() - t0)
                 rec.update(status="transport_error", error=f"{type(e).__name__}: {e}", http_status=getattr(e, "code", None), tokens=0, latency_s=round(time.time() - t0, 3))
                 self._log("model_calls.jsonl", rec)
         return {"content": "", "usage": {}, "status": "transport_failure", "attempts": attempt, "seed": seed}
