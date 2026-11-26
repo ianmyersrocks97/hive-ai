@@ -109,10 +109,12 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps.
-    `improve` (set only by open_improvement) is the ONE explicit-request bypass of "one finished run per gap": see check()."""
+    `improve` (set only by open_improvement) is the ONE explicit-request bypass of "one finished run per gap": see check().
+    `capability_id` names which of several contracts sharing the gap's interface to acquire (same-interface alternatives, T03); the "open or passed
+    experiment" and retry-depth checks then count only that capability's experiments. Default None: the first contract, as before."""
     if seed_best is not None:
         sb = seed_best
         if not (isinstance(sb, dict) and isinstance(sb.get("body"), str) and len(sb["body"]) <= 20000 and isinstance(sb.get("dev_pass"), int)
@@ -124,6 +126,8 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
 
     def check():
         prior = experiments(store, gap_key)
+        if capability_id:
+            prior = [e for e in prior if (e["frozen"].get("contract") or {}).get("capability_id") == capability_id]
         if improve:  # explicit authorised improvement of an admitted capability: a passed prior run is expected; an open one is not
             mine = [e for e in prior if (e["frozen"].get("improve") or {}).get("base_version") == improve["base_version"]]
             if any(e["state"] not in TERMINAL for e in prior):
@@ -141,7 +145,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
         return len(prior) + 1
     check()
     ms = gap["missing_step"]
-    c = CC.contract_for_gap(ms)
+    c = next((x for x in CC.contracts_for_gap(ms) if capability_id in (None, x["capability_id"])), None)
     if c is None:
         raise Refused("no capability contract declares this gap")
     V = c["verification"]

@@ -1,0 +1,131 @@
+"""scripts/prototype_demo.py without a live model, Docker or network: argument handling, phase preconditions, receipt shape, report aggregation."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import prototype_demo as P  # noqa: E402
+
+RECEIPT_KEYS = {"test_id", "baseline_commit", "candidate_commit", "fixture_id", "registry_snapshot", "expected", "observed", "status", "elapsed_ms", "model_calls", "input_tokens",
+                "cached_input_tokens", "output_tokens", "cost_usd", "evidence_path"}
+
+
+def args(tmp_path, phase, *extra):
+    return P.parser().parse_args(["--store", str(tmp_path / "s"), "--out", str(tmp_path / "o"), "--phase", phase, *extra])
+
+
+def run(tmp_path, phase, capsys, *extra):
+    rc = P.main(["--store", str(tmp_path / "s"), "--out", str(tmp_path / "o"), "--phase", phase, *extra])
+    cap = capsys.readouterr()
+    return rc, cap.out, cap.err
+
+
+def test_arguments(tmp_path):
+    a = args(tmp_path, "learn-a")
+    assert a.phase == "learn-a" and a.baseline_commit and a.require_new_external is True and a.force is False
+    assert args(tmp_path, "alt", "--backend", "qwen/qwen3.8-27b").backend == "qwen/qwen3.8-27b"
+    assert args(tmp_path, "learn-c", "--no-require-new-external").require_new_external is False
+    with pytest.raises(SystemExit):
+        args(tmp_path, "nonsense")
+    with pytest.raises(SystemExit):
+        P.parser().parse_args(["--phase", "init"])  # --store and --out are required
+
+
+def test_phases_are_in_the_documented_order():
+    assert P.PHASES == ("init", "learn-a", "goal-a", "goal-b", "learn-c", "goal-c", "restart", "alt", "improve", "report")
+    assert set(P.RUN) == set(P.PHASES)
+
+
+def test_phase_before_init_is_refused_and_changes_nothing(tmp_path, capsys):
+    rc, out, err = run(tmp_path, "learn-a", capsys)
+    assert rc == 2 and "run --phase init first" in err
+    assert not (tmp_path / "s").exists()
+
+
+def test_init_refuses_nonempty_store_and_missing_key(tmp_path, capsys):
+    (tmp_path / "s").mkdir()
+    (tmp_path / "s" / "x").write_text("x")
+    rc, _, err = run(tmp_path, "init", capsys, "--admit-key", str(tmp_path / "nokey"))
+    assert rc == 2 and "not empty" in err
+    (tmp_path / "s" / "x").unlink()
+    rc, _, err = run(tmp_path, "init", capsys, "--inputs", str(tmp_path), "--admit-key", str(tmp_path / "nokey"))
+    assert rc == 2 and "admission key" in err
+
+
+def test_phase_order_and_no_silent_retry(tmp_path, capsys):
+    d = P.Demo(args(tmp_path, "goal-a"))
+    st = d.load()
+    st["phases"]["init"] = {"status": "done"}
+    d.save(st)
+    rc, _, err = run(tmp_path, "goal-a", capsys)  # learn-a has no record
+    assert rc == 2 and "'learn-a' has not been run" in err
+    st["phases"]["learn-a"] = {"status": "failed"}
+    d.save(st)
+    rc, _, err = run(tmp_path, "learn-a", capsys)  # a recorded phase is not retried silently
+    assert rc == 2 and "already ran (failed)" in err and "--force" in err
+
+
+def test_receipt_has_the_minimum_format_and_keeps_unknown_metrics_null(tmp_path):
+    d = P.Demo(args(tmp_path, "learn-a"))
+    d.phase = "learn-a"
+    r = d.receipt("T02", "fx", "exp", "obs", "pass", 12, calls=3, tin=100, tout=50, cost=0.0, evidence="evidence/x", snap="abc")
+    assert RECEIPT_KEYS <= set(r)
+    assert r["cached_input_tokens"] is None and r["model_calls"] == 3 and r["registry_snapshot"] == "abc"
+    assert json.loads((tmp_path / "o" / "receipts" / "learn-a-T02.json").read_text()) == r
+    r2 = d.receipt("T11", "fx", "e", "o", "skip", 0, snap="abc")  # nothing measured: null, not an invented 0
+    assert r2["model_calls"] is None and r2["input_tokens"] is None and r2["cost_usd"] is None
+    with pytest.raises(AssertionError):
+        d.receipt("T11", "fx", "e", "o", "maybe", 0, snap="abc")
+
+
+def test_goal_ok_requires_verified_pass_and_zero_model_calls(tmp_path):
+    d = P.Demo(args(tmp_path, "goal-a"))
+    g = {"state": "VERIFIED", "steps": [{"kind": "discovered", "verdict": "PASS"}], "usage": {"model_calls": 0, "proposal_calls": 0}, "plan_ops": ["a", "b"]}
+    assert d.goal_ok(g, ["a", "b"]) and not d.goal_ok(g, ["b", "a"])
+    assert not d.goal_ok(dict(g, usage={"model_calls": 1, "proposal_calls": 0}))
+    assert not d.goal_ok(dict(g, steps=[{"kind": "discovered", "verdict": "FAIL"}]))
+    assert not d.goal_ok(dict(g, state="STEP_FAILED"))
+
+
+def test_report_aggregates_receipts_and_marks_unrun_tests(tmp_path):
+    d = P.Demo(args(tmp_path, "report"))
+    d.phase = "learn-a"
+    d.receipt("T02", "a", "e", "o", "pass", 1, calls=1, tin=1, tout=1, cost=0.0, snap="s")
+    d.phase = "goal-b"
+    d.receipt("T02", "b", "e", "o", "fail", 1, snap="s")
+    d.phase = "restart"
+    d.receipt("T10", "c", "e", "o", "pass", 1, calls=0, tin=0, tout=0, cost=0.0, snap="s")
+    d.caps = lambda: []
+    d.phase = "report"
+    st = {"phases": {"init": {"status": "done"}}, "goals": {"A": {"label": "Goal A", "text": "t"}}, "receipts": []}
+    assert P.ph_report(d, st)
+    s = json.loads((tmp_path / "o" / "SUMMARY.json").read_text())
+    assert s["tests"]["T02"]["status"] == "fail" and s["tests"]["T10"]["status"] == "pass" and s["tests"]["T06"]["status"].startswith("skip")
+    assert "model_calls" in s["totals"]["metrics_unknown_in_some_receipts"]  # the goal-b receipt measured nothing
+    md = (tmp_path / "o" / "REPORT.md").read_text()
+    assert "| T02 |" in md and "Goal A" in md
+
+
+def test_open_experiment_can_name_a_same_interface_alternative(tmp_path):
+    """The entry point site.ref-check-alt acquisition needs: a second contract for a gap whose first contract already has a passed experiment."""
+    from hive import discovery as D
+    from hive.storage import Store
+    sig = {"in": "reference_table", "ins": ["reference_table", "site_manifest"], "arity": 2, "out": "broken_ref_report"}
+    s = Store(tmp_path / "st")
+    try:
+        s.set("operator/gap/x", {"missing_step": sig, "partial_plan": []})
+        first = D.open_experiment(s, "operator/gap/x", private_dir=tmp_path / "priv")
+        assert first["frozen"]["contract"]["capability_id"] == P.CHECK
+        first["state"] = "CANDIDATE_PASSED"
+        s.set(D.KEY + first["exp_id"], first)
+        with pytest.raises(Exception, match="open or passed"):
+            D.open_experiment(s, "operator/gap/x", private_dir=tmp_path / "priv")  # default behaviour unchanged
+        alt = D.open_experiment(s, "operator/gap/x", private_dir=tmp_path / "priv", capability_id=P.ALT)
+        assert alt["frozen"]["contract"]["capability_id"] == P.ALT and alt["exp_id"] != first["exp_id"]
+        with pytest.raises(Exception, match="open or passed"):
+            D.open_experiment(s, "operator/gap/x", private_dir=tmp_path / "priv", capability_id=P.ALT)  # its own open experiment still blocks a second one
+    finally:
+        s.close()
