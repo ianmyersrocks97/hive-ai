@@ -231,4 +231,5 @@ def cases():
         [("docs/a.html", "href", "../i.png?v=1#t"), ("docs/a.html", "srcset", "s.png"), ("docs/a.html", "srcset", "t.png"), ("docs/a.html", "css-url", "&quot;z.png&quot;"),
          ("docs/b.css", "css-url", "x.png"), ("docs/b.css", "css-url", "../y.png")])
     return [tiny1, case("few-pages", rng, 4), case("many-pages", rng, 10), case("empty-and-noise", rng, 6),
-            case("duplicate-path-is-an-error", rng, 3, "duplicate-path"), case("wrong-schema-is-an-error", rng, 2, "wrong-schema")]
+            case("duplicate-path-is-an-error", rng, 3, "duplicate-path"), case("wrong-schema-is-an-error", rng, 2, "wrong-schema"),
+            case("two-files-is-an-error", rng, 1, "two-files")]

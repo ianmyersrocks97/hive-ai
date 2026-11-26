@@ -80,7 +80,7 @@ def test_evaluator_pin_in_the_contract_equals_the_evaluators_own_pin(cap):
 def test_public_cases_are_deterministic_and_match_the_oracle(cap):
     _, m = mods(cap)
     a, b = m["gen_public"].cases(), m["gen_public"].cases()
-    assert a == b and len(a) == 6 and any(c["expected"] == "ERROR" for c in a) and any(c["expected"] != "ERROR" for c in a)
+    assert a == b and len(a) >= 6 and any(c["expected"] == "ERROR" for c in a) and any(c["expected"] != "ERROR" for c in a)
     for c in a:
         assert m["oracle"].expected(c["env"]) == c["expected"], c["name"]
 
