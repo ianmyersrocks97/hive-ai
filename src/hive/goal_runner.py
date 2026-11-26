@@ -57,7 +57,7 @@ def load_inputs(allowed_root, sources, listed=None):
     return out
 
 
-def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_discovery=False):
+def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_discovery=False, allow_acquisition=False):
     """Normalise a goal into a versioned contract, or a NEEDS_CLARIFICATION dict. Raises Refused for malformed input."""
     T = types()
     if not isinstance(goal_text, str) or not goal_text.strip() or len(goal_text) > 2000:
@@ -111,7 +111,8 @@ def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_dis
             "success_criteria": ["every registry step independently verified PASS by its pinned oracle", "deliverable type matches",
                                  "no model calls"],
             "allowed_operations": sorted(T["capabilities"]),
-            "permissions": {"network": False, "model_calls": 0, "discovery": bool(allow_discovery), "side_effects": "write verified outputs under store output/ only"},
+            "permissions": dict({"network": False, "model_calls": 0, "discovery": bool(allow_discovery), "side_effects": "write verified outputs under store output/ only"},
+                                **({"acquisition": True} if allow_acquisition else {})),
             "budget": b, "parser": PARSER}
     now = datetime.now(timezone.utc)
     return dict(core, contract_id="g-" + _sha(_json(core))[:20], created_at=now.isoformat(timespec="seconds"),
@@ -452,7 +453,15 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
             rec.update(state="UNRESOLVED", reason="; ".join(problems)[:400], gap_ref=record_gap(s, contract, plan, ms))
             if ms:
                 rec["missing_step"], rec["partial_plan"] = ms
-            if ms and contract["permissions"].get("discovery"):
+            if ms and contract["permissions"].get("acquisition"):  # G2: queue (never run inline) a bounded acquisition for a gap a contract declares
+                from . import acquire as A
+                try:
+                    if left() <= 0:
+                        raise Refused("no goal wall budget left")
+                    rec.update(state="ACQUISITION_QUEUED", acquisition_run=A.open_run(s, rec["gap_ref"])["run_id"])
+                except Refused as e:
+                    rec["reason"] += f"; acquisition not opened: {str(e)[:120]}"
+            elif ms and contract["permissions"].get("discovery"):
                 from . import discovery as D
                 try:
                     rec.update(state="DISCOVERY_QUEUED", experiment_id=D.open_experiment(s, rec["gap_ref"])["exp_id"])

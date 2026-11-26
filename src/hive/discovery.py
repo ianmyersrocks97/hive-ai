@@ -108,7 +108,7 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps."""
     gap = store.get(gap_key)
@@ -119,7 +119,10 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
         prior = experiments(store, gap_key)
         if any(e["state"] not in TERMINAL or e["state"] == "CANDIDATE_PASSED" for e in prior):
             raise Refused("this gap already has an open or passed experiment")
-        if len(prior) >= 2:
+        if acq_run:  # an acquisition run owns up to 3 candidate attempts; a gap takes at most 2 runs
+            if sum(1 for e in prior if e["frozen"].get("acq_run") == acq_run) >= 3 or len(prior) >= 6:
+                raise Refused("retry depth reached: at most 3 attempts per acquisition run and 6 experiments per gap")
+        elif len(prior) >= 2:
             raise Refused("retry depth reached: at most 2 experiments per gap")
         return len(prior) + 1
     check()
@@ -154,6 +157,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                             "scripted": {"path": V["baseline"], "sha256": _sha(base), "label": "hand-written, evaluated like a candidate"},
                             **V["baseline_notes"]},
               **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:3000]} if derived else {}),
+              **({"acq_run": acq_run} if acq_run else {}),
               "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 2000, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"],
@@ -185,6 +189,8 @@ def _spend(store, rec, **kw):
 
 
 def _left(store, rec, k):
+    if rec["frozen"].get("acq_run"):  # an acquisition attempt is bounded by its frozen budget; the run's own ledger caps the sum
+        return rec["frozen"]["budget"][k] - rec["ledger"][k]
     g = store.get(LEDGER) or _zero()
     return min(rec["frozen"]["budget"][k] - rec["ledger"][k], BUDGET[k] - g[k])
 
@@ -392,6 +398,8 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         if rec["ledger"]["proposals"] >= B["proposals"]:
             raise _End("NO_QUALIFYING_CANDIDATE", f"{B['proposals']} distinct proposals evaluated, none passed")
         msgs = prompt(rec, dev)
+        if B.get("max_prompt_tokens") and (len(msgs[0]["content"] + msgs[1]["content"]) // 4 + 1) > B["max_prompt_tokens"]:
+            raise _End("BUDGET_EXHAUSTED", f"prompt exceeds {B['max_prompt_tokens']} input tokens")
         _gate(s, rec, clock, stop_path, calls=1, proposals=1, in_tokens=len(msgs[0]["content"] + msgs[1]["content"]) // 4 + 1, out_tokens=256)
         n = rec["ledger"]["calls"] + 1
         d = dict(MD.plan(outdir.parents[1], c["proposer"]["task_class"], requested, dispatch_cfg), call_id=f"{rec['exp_id']}:{n}")
