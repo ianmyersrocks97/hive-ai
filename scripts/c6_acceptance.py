@@ -230,6 +230,23 @@ def main():
     s.kill()
     # e. budget exhaustion on a fresh scratch store: gap via a goal without discovery, then an experiment with a 0-call budget
     bstore = out / "store-budget"; bstore.mkdir()
+    # f (G1). Without imported capabilities the gap is inventory_file x2 -> inventory_diff, which no contract
+    # declares: discovery must refuse it before any model call (pre-G1 it opened the hardcoded c3 experiment).
+    ug = jout(py("-m", "hive", "--store", str(bstore), "operator", "goal", TEXT, "p2before.csv", v4, "--allowed-root", str(inputs), "--deliverable", "inventory_diff"))
+    try:
+        from hive import discovery as D
+        from hive.storage import Store
+        us = Store(bstore)
+        try:
+            D.open_experiment(us, ug["gap_ref"], budget={"calls": 0}); uref = "OPENED"
+        except Exception as ex:
+            uref = repr(ex)
+        us.close()
+    except Exception as ex:
+        uref = "ERROR " + repr(ex)
+    step("9f_uncontracted_gap_refused", "no capability contract declares this gap" in uref, gap=ug.get("gap_ref"), result=uref[:200])
+    # e. as the main store: import the operator bundle so the gap is the contracted canonical_rows x2 -> inventory_diff
+    jout(py("-m", "hive", "--store", str(bstore), "operator", "import"))
     pg = jout(py("-m", "hive", "--store", str(bstore), "operator", "goal", TEXT, "p2before.csv", v4, "--allowed-root", str(inputs), "--deliverable", "inventory_diff"))
     bud = {}
     try:

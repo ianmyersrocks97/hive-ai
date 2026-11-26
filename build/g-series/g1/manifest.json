@@ -1,0 +1,69 @@
+{
+ "schema": "hive-gate-manifest-v1",
+ "gates": {
+  "G0": {
+   "verdict": "PASS",
+   "source_revision": "626b2ec",
+   "runtime_revision": "033089b (626b2ec adds docs/build logs only)",
+   "full_suite": {
+    "command": "python -m pytest -q -p no:cacheprovider --basetemp C:\t\\g0",
+    "result": "1114 passed, 3 skipped, 0 failed",
+    "wall": "35m00s",
+    "log": "build/g-series/g0/full-suite.log"
+   },
+   "c6_journey": {
+    "command": "python scripts/c6_acceptance.py --out build/g-series/g0/c6-run",
+    "result": "13/13 PASS",
+    "model": "openai/gpt-oss-20b (LM Studio, local)",
+    "model_calls": 1,
+    "summary": "build/g-series/g0/c6-summary.json"
+   },
+   "budget": {
+    "prior_ceiling_usd": 120,
+    "spent_before_usd_est": 116.5,
+    "owner_decision": "Raise limit, full plan (2026-11-25)",
+    "new_ceiling_usd": 220
+   }
+  },
+  "G1": {
+   "verdict": "PASS",
+   "commits": [
+    "db64c3a",
+    "fa24ddc",
+    "456873b",
+    "74a97c0"
+   ],
+   "full_suite": {
+    "revision": "74a97c0",
+    "command": "python -m pytest -q -p no:cacheprovider --basetemp C:\t\\g1full3",
+    "result": "1197 passed, 3 skipped, 0 failed",
+    "wall": "17m05s",
+    "log": "build/g-series/g1/full-suite-g1final.log"
+   },
+   "c6_journey": {
+    "revision": "74a97c0 + scripts/c6_acceptance.py 9e/9f update",
+    "result": "14/14 PASS",
+    "model_calls": 1,
+    "summary": "build/g-series/g1/c6-summary.json",
+    "first_run": "12/13: 9e FAIL, uncontracted gap inventory_file x2 -> inventory_diff refused (pre-G1 opened the hardcoded c3 experiment); 9e now imports the bundle like the main store, new 9f asserts the refusal; log build/g-series/g1/c6-run.log"
+   },
+   "second_fixture": "text.interval-merge (arity 1, plain text, property oracle) through the same core path as inventory-diff; tests/test_g1_fixture.py parametrized over both, real docker, signed admission, fresh-process reuse",
+   "reviews": [
+    "build/g-series/g1/REVIEW.md: Opus BLOCK at fa24ddc (store-writer evaluator selection, HIGH) -> fixed 456873b -> re-check ACCEPT WITH FIXES (N1 planner regression) -> fixed 74a97c0"
+   ],
+   "model_calls_paid": 0,
+   "limits": [
+    "fixture proves generalization, not autonomous acquisition (stub proposer returns checked-in adapter)",
+    "Job Object start-up race documented (no suspended start in stdlib)",
+    "v1 statements keep unsigned artifact_name/format from repo contract (validated, fail-closed)"
+   ]
+  }
+ },
+ "coding_agent_cost_usd_list": {
+  "session_to_date": 29.37,
+  "cumulative_est": 145.87,
+  "ceiling": 220,
+  "method": "scripts/agent_usage_tally.tally over conductor + subagent transcripts"
+ },
+ "rollback": "git checkout 626b2ec (published runtime 033089b); branch build/compounding is local only"
+}
