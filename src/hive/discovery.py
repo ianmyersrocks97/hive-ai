@@ -255,7 +255,8 @@ def system_for(c, rec):
         return SYSTEM
     mods = CC.import_policy(c, ((rec["frozen"].get("environment") or {}).get("packages") or ()))
     return ("Reasoning: low\nYou write one pure Python 3 function. Reply with exactly one ```python code block that defines "
-            "`def run(env: dict) -> str` and nothing after it. You may import only these modules: " + ", ".join(mods) + "; no file, network, os or sys access.")
+            "`def run(env: dict) -> str` and nothing after it. You may import only these modules: " + ", ".join(mods) + "; no file, network, os or sys access. "
+            "Names like compile, eval, exec, getattr, type, vars are refused even as attributes, so no re.compile: pass pattern strings straight to re.finditer/re.sub/re.findall.")
 
 
 def prompt(rec, dev):
@@ -326,13 +327,51 @@ def _dev_run(body, dev, harness, timeout=60, **kw):
     return {"n": len(dev), "pass_count": sum(ok)}, "\n".join(fails[:3])[:1500]
 
 
+def _cap(v):
+    return json.dumps(v, ensure_ascii=False)[:300]
+
+
+def _jdiff(a, b, path):
+    """First difference between two parsed JSON values as 'at <path> expected X got Y', or None."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        if set(a) != set(b):
+            return f"at {path or '$'} missing keys {sorted(set(a) - set(b))[:5]} extra keys {sorted(set(b) - set(a))[:5]}"
+        for k in a:
+            d = _jdiff(a[k], b[k], f"{path}.{k}" if path else k)
+            if d:
+                return d
+        return None
+    if isinstance(a, list) and isinstance(b, list):
+        for i, (x, y) in enumerate(zip(a, b)):  # a wrong row is shown whole (kind, page, raw ...), so the proposer can find its pattern
+            d = _jdiff(x, y, f"{path}[{i}]") if isinstance(x, list) else (None if x == y and type(x) is type(y) else f"at {path}[{i}] expected {_cap(x)} got {_cap(y)}")
+            if d:
+                return d
+        if len(a) != len(b):
+            return f"at {path or '$'} expected length {len(a)} got length {len(b)}, first differing index {min(len(a), len(b))}"
+        return None
+    return None if a == b and type(a) is type(b) else f"at {path or '$'} expected {_cap(a)} got {_cap(b)}"
+
+
+def _first_diff(exp, got):
+    got = str(got)
+    try:
+        d = _jdiff(json.loads(exp), json.loads(got), "")
+        if d:
+            return d
+    except (ValueError, TypeError):
+        pass
+    i = next((i for i, (x, y) in enumerate(zip(exp, got)) if x != y), min(len(exp), len(got)))
+    lo = max(0, i - 40)
+    return f"first difference at char {i}: expected ...{exp[lo:i + 40]!r} got ...{got[lo:i + 40]!r}"
+
+
 def _dev_ok(body, dev, harness, timeout=60, **kw):
     """One container run over the PUBLIC dev cases -> ([case passed], [failure lines]). A harness with wrap_dev reports, per failing case, the exception
     type, message and the last traceback line inside the adapter; nothing here ever touches the hidden acceptance cases."""
     raw = json.loads(EC.run_isolated((getattr(harness, "wrap_dev", None) or harness.wrap)(body), json.dumps([c["env"] for c in dev]), {}, timeout=timeout,
                                      backend="container", operator_class="generated", **kw))
     out, errs = (raw["out"], raw["err"]) if isinstance(raw, dict) else (raw, [None] * len(dev))
-    fails = [f"case {c['name']}: raised {e}" if e else f"case {c['name']}: expected {c['expected'][:300]} got {str(o)[:300]}"
+    fails = [f"case {c['name']}: raised {e}" if e else f"case {c['name']}: {_first_diff(c['expected'], o)}"
              for c, o, e in zip(dev, out, errs) if o != c["expected"]]
     return [o == c["expected"] for c, o in zip(dev, out)], fails
 
