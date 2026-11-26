@@ -19,3 +19,10 @@ def test_nemotron_backend_is_hosted_with_thinking_off():
     pol = M.apply_backend(D.pol(), "nvidia/nemotron-3.5-super-vl-120b-a12b")
     assert pol["model"]["hosted"] and pol["model"]["request_extra"] == {"chat_template_kwargs": {"enable_thinking": False}}
     assert M.approval_problems(M.ROOT / "build/prototype/approvals/nim-nemotron-3.5-super.approval.json", pol) == [] if hasattr(M, "ROOT") else True
+
+
+def test_hosted_reply_alias_is_config_only_and_local_backends_stay_exact():
+    from hive import discovery as D
+    pol = M.apply_backend(D.pol(), "nvidia/nemotron-3.5-super-vl-120b-a12b")
+    assert pol["model"]["reply_model_ids"] == ["private/nvidia/nemotron-3.5-super-120b-a12b"]
+    assert "reply_model_ids" not in D.pol()["model"]  # gpt-oss (local) still demands its exact id

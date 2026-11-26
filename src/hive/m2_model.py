@@ -397,7 +397,8 @@ class Model:
                            usage=usage, tokens=tokens, response_model=data.get("model"), latency_s=round(time.time() - t0, 3))
                 self._log("model_calls.jsonl", rec)
                 self._settle(ledger, rid, kind, attempt, raw, usage, time.time() - t0)
-                if data.get("model") != self.pol["model"]["id"]: raise Invalidated(f"unexpected model id in response: {data.get('model')!r}")
+                ok_ids = {self.pol["model"]["id"]} | set(self.pol["model"].get("reply_model_ids") or ()) if self.hosted else {self.pol["model"]["id"]}
+                if data.get("model") not in ok_ids: raise Invalidated(f"unexpected model id in response: {data.get('model')!r}")  # hosted aliases: config-only list
                 return {"content": content if isinstance(content, str) else "", "usage": usage, "status": "ok", "attempts": attempt, "seed": seed}
             except Invalidated: raise
             except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, http.client.HTTPException) as e:  # odd reply shapes are a clean model error
