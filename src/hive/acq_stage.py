@@ -104,6 +104,36 @@ def vendor_tree(repo_path, sha, package_dir, policy, cache_dir):
     return files, _sha("".join(f"{p}\0{_sha(b)}\n" for p, b in sorted(files.items())))
 
 
+def vendor_module(repo_path, sha, path, policy, cache_dir):
+    """A single-file tool: {name.py: bytes} and its tree sha256, under the same size / text / shadowing rules as a package."""
+    L, name = policy["limits"], path.rsplit("/", 1)[-1][:-3]
+    if name.lower() in STARTUP_MODULES or name in sys.stdlib_module_names:
+        raise StageRejected("VENDOR_NAME_REFUSED", f"{name[:30]} would shadow or hook the interpreter")
+    f = SelectiveFetcher(repo_path, ContentCache(Path(cache_dir) / "blobs"), max_bytes=min(L["max_file_bytes"], L["max_tree_bytes"]))
+    try:
+        data = f.fetch(sha, path)
+    except RepoIntelError as ex:
+        raise StageRejected("VENDOR_FILE_REFUSED", f"{path}: {ex}") from None
+    files = {name + ".py": data}
+    return files, _sha(f"{name}.py\0{_sha(data)}\n")
+
+
+def vendor(repo_path, card, policy, cache_dir):
+    """Dispatch: the first package directory, else the first single-file module of the card."""
+    if card["packages"]:
+        return vendor_tree(repo_path, card["revision"], card["packages"][0], policy, cache_dir)
+    if card.get("modules"):
+        return vendor_module(repo_path, card["revision"], card["modules"][0], policy, cache_dir)
+    raise StageRejected("NO_IMPORTABLE_PACKAGE", "the card names neither a package nor a module")
+
+
+def prestage(repo_path, card, policy, cache_dir):
+    """The cheap, local checks that need no network and no Docker (vendorable within limits, safe names, valid dependency list). A candidate
+    failing them is rejected at inspection and never uses one of the attempts."""
+    vendor(repo_path, card, policy, cache_dir)
+    requirements(card["deps"], policy)
+
+
 # ---------------------------------------------------------------- 2 requirements, download
 def requirements(deps, policy):
     out = []
@@ -369,7 +399,7 @@ class Stager:
         from .adapters.isolation import PINNED_IMAGE
         store_dir = Path(store_dir)
         store_dir.mkdir(parents=True, exist_ok=True)
-        files, tree_sha = vendor_tree(repo_path, card["revision"], card["packages"][0], self.pol, cache_dir)
+        files, tree_sha = vendor(repo_path, card, self.pol, cache_dir)
         reqs = requirements(card["deps"], self.pol)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
             ctx = Path(t)
@@ -386,7 +416,7 @@ class Stager:
             for p, b in files.items():
                 _w(ctx / "vendor" / p, b)
             tag, iid = self.build(ctx, PINNED_IMAGE, bool(wheels))
-        packages = safe_packages({f.split("/")[0] for f in files} | {m for w in wheels for m in w["top_level"]})
+        packages = safe_packages({(f[:-3] if "/" not in f and f.endswith(".py") else f.split("/")[0]) for f in files} | {m for w in wheels for m in w["top_level"]})
         self.smoke(iid, packages)
         tar = store_dir / (iid.split(":")[1][:16] + ".tar")
         tar_sha = self.save(tag, tar)

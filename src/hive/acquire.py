@@ -209,8 +209,10 @@ def _search(s, rec, hooks, c, clock, stop_path):
             _gate(s, rec, clock, stop_path, github_requests=1)
             before = gh.requests
             try:
-                for r in gh.search(q):
-                    seen.setdefault(r["full_name"], dict(r, queries=[]))["queries"].append(q)
+                for pos, r in enumerate(gh.search(q)):
+                    e = seen.setdefault(r["full_name"], dict(r, queries=[], hits=[]))
+                    e["queries"].append(q)
+                    e["hits"].append({"q": q, "pos": pos})
             finally:
                 rec["ledger"]["github_requests"] += gh.requests - before
         return list(seen.values())
@@ -243,28 +245,30 @@ def _dir_bytes(p):
     return sum(f.stat().st_size for f in Path(p).rglob("*") if f.is_file())
 
 
-def _prerank(repos):
-    """Cheap order before any clone: allowed API license, not archived, smaller, recently pushed. Popularity never enters."""
-    return sorted(repos, key=lambda r: (r.get("archived", False), r.get("license_spdx") is None, r.get("size_kb", 0), r.get("pushed_at", "") == "", r["full_name"]))
+def _ranking_terms(rec):
+    """Terms for the pre-inspection ranking: the contract's purpose/types/media/keywords, its behaviour spec and the type descriptions."""
+    T, c = _types(), CC.contract_for_gap(rec["frozen"]["signature"])
+    desc = " ".join((T.get(t) or {}).get("description", "") for t in c["inputs"]["types"] + [c["outputs"]["type"]])
+    spec = CC.text_ref(c["proposer"]["behaviour_spec_ref"])
+    return list(dict.fromkeys(AC.wanted_terms(c, T) + AC.text_terms(spec) + AC.text_terms(desc)))
 
 
 def _inspect(s, rec, hooks, pol, root, clock, stop_path):
     done = {i["repo"] for i in rec["inspected"]}
     admissible = sum(1 for i in rec["inspected"] if not i["rejection"])
     want = rec["frozen"]["budget"]["attempts"]
-    for repo in _prerank(rec["search"]["candidates"]):
+    ranked, skipped = AG.rank_hits(rec["search"]["candidates"], _ranking_terms(rec), pol["limits"]["max_repo_kb"])
+    rec["skipped"] = [{"repo": r["full_name"], "reason": why, "pre_score": bd} for r, why, bd in skipped]
+    _stage(s, rec, "rank", ranked=[r["full_name"] for r, _ in ranked], skipped=len(skipped))
+    for repo, bd in ranked:
         if repo["full_name"] in done:
             continue
         if admissible >= want or len(rec["inspected"]) >= rec["frozen"]["budget"]["inspect"]:
             break
         _gate(s, rec, clock, stop_path)
-        row = {"repo": repo["full_name"], "revision": None, "license": None, "card_sha256": None, "rejection": None, "meta": {k: repo[k] for k in ("license_spdx", "stars", "pushed_at", "size_kb")}}
+        row = {"repo": repo["full_name"], "revision": None, "license": None, "card_sha256": None, "rejection": None, "meta": {k: repo[k] for k in ("license_spdx", "stars", "pushed_at", "size_kb")},
+               "pre_score": bd}
         try:
-            if repo.get("size_kb", 0) > pol["limits"]["max_repo_kb"]:
-                row["rejection"] = f"REPO_TOO_LARGE: {repo.get('size_kb')} KB reported by GitHub (limit {pol['limits']['max_repo_kb']})"
-                rec["inspected"].append(row)
-                _stage(s, rec, "inspect", repo=row["repo"], rejection=row["rejection"])
-                continue
             row["revision"] = hooks["resolve"](repo["url"], "HEAD")
             dest = root / "repos" / row["revision"]
             if not (dest / "HEAD").exists():
@@ -274,6 +278,11 @@ def _inspect(s, rec, hooks, pol, root, clock, stop_path):
                 raise RI.RepoIntelError(f"REPO_TOO_LARGE: clone over {pol['limits']['max_clone_bytes']} bytes")
             card = AC.build_card(dest, row["revision"], repo["full_name"], pol, root / "cards", api_license=repo.get("license_spdx"), open_issues=repo.get("open_issues"))
             row.update(license=card["license"]["spdx"], card_sha256=card["card_sha256"], rejection=AC.admissible(card, pol))
+            if row["rejection"] is None:  # cheap local pre-stage checks: a failure here costs an inspection, never one of the attempts
+                try:
+                    ST.prestage(dest, card, pol, root / "stage-cache")
+                except ST.StageRejected as e:
+                    row["rejection"] = f"{e.code}: {str(e)[:140]}"
         except Exception as e:  # incl. RecursionError/MemoryError from hostile content: the candidate is rejected, the run goes on
             row["rejection"] = f"INSPECT_FAILED: {type(e).__name__}: {str(e)[:120]}"
         admissible += row["rejection"] is None
@@ -499,7 +508,7 @@ def manifest(s, rec):
                      "results": a.get("results"), "admission": a.get("admission")})
     exps = [e for e in D.experiments(s, rec["gap_key"]) if e["frozen"].get("acq_run") == rec["run_id"]]
     return {"schema": "hive-g2-run-v1", "run_id": rec["run_id"], "state": rec["state"], "reason": rec["reason"], "gap_key": rec["gap_key"], "contract": fz["contract"],
-            "require_new_external": fz["require_new_external"], "budget": fz["budget"], "search": rec["search"], "inspected": rec["inspected"], "attempts": atts,
+            "require_new_external": fz["require_new_external"], "budget": fz["budget"], "search": rec["search"], "inspected": rec["inspected"], "skipped_before_inspection": rec.get("skipped", []), "attempts": atts,
             "model": next((e["frozen"]["proposer"]["model"] for e in exps), None), "ledger": rec["ledger"], "cost_usd": 0.0, "cost_note": "local model, no paid calls",
             "network_error": rec.get("network_error"), "outcome": rec.get("outcome"), "opened_at": rec["opened_at"], "completed_at": rec.get("completed_at"),
             "fixture_author": "conductor-side agent, not Ian (independent of any adapter and of every candidate tool)",

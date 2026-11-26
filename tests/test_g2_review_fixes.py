@@ -187,8 +187,8 @@ def test_big_repos_are_rejected_before_and_after_cloning(world):
     real = h["clone"]
     h["clone"] = lambda url, sha, dest: (cloned.append(url), real(url, sha, dest))[1]
     rec = go(world, rid, h, run_kw=serve(world, [GOODBODY]))
-    big_row = next(i for i in rec["inspected"] if i["repo"] == "o0/big")
-    assert big_row["rejection"].startswith("REPO_TOO_LARGE") and cloned == ["https://github.com/o1/ok"] and rec["state"] == "AWAITING_ADMISSION"
+    big_row = next(i for i in rec["skipped"] if i["repo"] == "o0/big")  # skipped before any inspection, no clone
+    assert big_row["reason"].startswith("REPO_TOO_LARGE") and not any(i["repo"] == "o0/big" for i in rec["inspected"]) and cloned == ["https://github.com/o1/ok"] and rec["state"] == "AWAITING_ADMISSION"
 
 
 def test_clone_bytes_over_the_policy_cap_reject_and_delete(world):

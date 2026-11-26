@@ -85,7 +85,8 @@ def _repo(item):
     return {"full_name": name, "url": f"https://github.com/{name}", "description": str(item.get("description") or "")[:300],
             "license_spdx": lic if isinstance(lic, str) and lic != "NOASSERTION" else None, "stars": int(item.get("stargazers_count") or 0),
             "pushed_at": str(item.get("pushed_at") or ""), "size_kb": int(item.get("size") or 0), "archived": bool(item.get("archived")),
-            "language": str(item.get("language") or ""), "open_issues": int(item.get("open_issues_count") or 0)}
+            "language": str(item.get("language") or ""), "open_issues": int(item.get("open_issues_count") or 0), "fork": bool(item.get("fork")),
+            "topics": [t[:50] for t in (item.get("topics") if isinstance(item.get("topics"), list) else []) if isinstance(t, str)][:20]}
 
 
 class GitHubSearch:
@@ -143,6 +144,39 @@ class GitHubSearch:
         repos = [r for r in map(_repo, items[:per_page]) if r]
         key.write_text(json.dumps({"query": query, "at": self.now(), "repos": repos}, sort_keys=True), encoding="utf-8", newline="\n")
         return repos
+
+
+def _tokens(text):
+    return [t for t in re.findall(r"[a-z0-9]+", str(text).lower()) if len(t) >= 3]
+
+
+def _matches(term, toks):
+    return any(t == term or (len(t) >= 4 and (t.startswith(term) or term.startswith(t))) for t in toks)
+
+
+def rank_hits(repos, terms, max_kb):
+    """Order search hits for inspection (the scarce resource) and skip the ones not worth a clone. Returns (ranked, skipped): ranked =
+    [(repo, breakdown)] best first, skipped = [(repo, reason, breakdown)]. Key, in order: how many distinct queries returned the repo, the
+    rank-weighted best position per query, how many contract/spec/type terms its description, topics and name share, smaller size, more
+    recent push, and only then stars. Archived repos, forks and repos over the clone cap are skipped before any clone."""
+    ranked, skipped, terms = [], [], list(dict.fromkeys(t.lower() for t in terms))
+    for r in repos:
+        hits = r.get("hits") or [{"q": q, "pos": 0} for q in r.get("queries", [])]
+        best = {}
+        for h in hits:
+            best[h["q"]] = min(best.get(h["q"], 10**6), int(h["pos"]))
+        toks = _tokens(" ".join([r.get("description", ""), " ".join(r.get("topics", [])), r["full_name"].split("/")[-1].replace("-", " ").replace("_", " ")]))
+        found = [t for t in terms if _matches(t, toks)]
+        bd = {"queries": sorted(best), "n_queries": len(best), "best_pos": dict(sorted(best.items())), "pos_score": round(sum(1 / (1 + p) for p in best.values()), 4),
+              "overlap": len(found), "overlap_terms": found[:20], "size_kb": r.get("size_kb", 0), "pushed_at": r.get("pushed_at", ""), "stars": r.get("stars", 0)}
+        why = "ARCHIVED" if r.get("archived") else "FORK" if r.get("fork") else (f"REPO_TOO_LARGE: {r.get('size_kb')} KB reported by GitHub (limit {max_kb})"
+                                                                              if r.get("size_kb", 0) > max_kb else None)
+        (skipped.append((r, why, bd)) if why else ranked.append((r, bd)))
+    pushed = lambda bd: int("".join(c for c in bd["pushed_at"] if c.isdigit())[:14] or 0)
+    ranked.sort(key=lambda t: (-t[1]["n_queries"], -t[1]["pos_score"], -t[1]["overlap"], t[1]["size_kb"], -pushed(t[1]), -t[1]["stars"], t[0]["full_name"]))
+    for n, (_, bd) in enumerate(ranked):
+        bd["rank"] = n
+    return ranked, skipped
 
 
 def search_tiers(retained, installed, github, require_new_external=False):
