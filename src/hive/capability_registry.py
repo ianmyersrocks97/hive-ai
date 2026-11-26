@@ -85,8 +85,9 @@ def revocations():
     return ents
 
 
-def revoked_impls():
-    return {e["impl_sha256"] for e in revocations() if e.get("impl_sha256")}
+def revoked_impls(cap_id=None):
+    """Revoked bodies, per capability: revoking one capability's body never revokes another capability that happens to share it."""
+    return {e["impl_sha256"] for e in revocations() if e.get("impl_sha256") and cap_id in (None, e["cap_id"])}
 
 
 def record_revocation(cap_id, version, impl_sha256, statement_sha, reason):
@@ -181,7 +182,7 @@ def _state(store, cap_id):
                 if sp["to_version"] not in adm or sp["to_version"] in revoked:
                     raise Refused(f"event {n}: rollback target is not an admitted, unrevoked version")
                 cur = sp["to_version"]
-    bad = revoked_impls()  # owner-written list: a listed version or body is revoked whatever the chain head says
+    bad = revoked_impls(cap_id)  # owner-written list: a listed version or body is revoked whatever the chain head says
     revoked |= {e["version"] for e in revocations() if e["cap_id"] == cap_id} | {v for v, (st, _e) in adm.items() if st.get("impl_sha256") in bad}
     if cur in revoked:
         cur = None

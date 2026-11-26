@@ -149,7 +149,7 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun):
     s = Store(store_root)
     try:
         adm, revoked, cur = CR._state(s, cap)  # verifies every signed event
-        if cand in CR.revoked_impls():  # holds even when the chain head was deleted or rewound
+        if cand in CR.revoked_impls(cap):  # holds even when the chain head was deleted or rewound
             raise Refused("this implementation is listed in configs/capability_revocations.json")
         if any(e["type"] == "admit" and e.get("exp_id") == rec["exp_id"] for e in CR.history(s, cap)):
             raise Refused("this experiment was already admitted")
