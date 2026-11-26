@@ -87,7 +87,8 @@ EXP_BUDGET = {"calls": 3, "proposals": 3, "container_runs": 10, "in_tokens": 240
               "max_prompt_tokens": 8000}
 
 
-def acquire_gap(a, store, label, cap, goal, ins):
+def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None):
+    """coop: a discovery coop recipe id (cooperative round per experiment); seed_base: shifts every proposer seed (a distinct repeat). Both None = as before."""
     out = {"label": label, "capability": cap, "goal": goal}
     have = retained(store, cap)
     if have:
@@ -102,7 +103,7 @@ def acquire_gap(a, store, label, cap, goal, ins):
         return dict(out, state="GOAL_NOT_QUEUED")
     s = Store(store)
     try:
-        exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model)["exp_id"]
+        exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, coop=coop, seed_base=seed_base)["exp_id"]
     finally:
         s.close()
     attempts, kw = [], dict({"requested_model": a.model} if a.model else {}, **({"stub_endpoint": a.stub_endpoint} if a.stub_endpoint else {}))
@@ -117,7 +118,7 @@ def acquire_gap(a, store, label, cap, goal, ins):
         s = Store(store)
         try:
             best = d.get("best")
-            exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model,
+            exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, coop=coop, seed_base=seed_base,
                                     seed_best={"body": best["body"], "dev_pass": best["dev_pass"], "feedback": d.get("feedback") or ""} if best else None)["exp_id"]
         finally:
             s.close()

@@ -17,6 +17,7 @@ from types import SimpleNamespace
 
 from . import capability_registry as CR
 from . import capcontract as CC
+from . import coop as CP
 from .bounded import run_bounded
 from . import experiment_compare as EC
 from . import m2_model as M
@@ -110,12 +111,16 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None, proposer_model=None, authored=None, authored_body=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None, proposer_model=None, authored=None, authored_body=None, coop=None, seed_base=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps.
     `improve` (set only by open_improvement) is the ONE explicit-request bypass of "one finished run per gap": see check().
     `capability_id` names which of several contracts sharing the gap's interface to acquire (same-interface alternatives, T03); the "open or passed
-    experiment" and retry-depth checks then count only that capability's experiments. Default None: the first contract, as before."""
+    experiment" and retry-depth checks then count only that capability's experiments. Default None: the first contract, as before.
+    `coop` (a coop.RECIPES id) freezes a cooperative round: 3 independent candidates, one hidden-gate run. `seed_base` shifts the proposer seeds (a repeat of the
+    same protocol). Both default None: frozen dict, exp_id and behaviour are then exactly as before."""
+    if coop is not None and coop not in CP.RECIPES:
+        raise Refused(f"unknown coop recipe {coop!r} (known: {sorted(CP.RECIPES)})")
     if seed_best is not None:
         sb = seed_best
         if not (isinstance(sb, dict) and isinstance(sb.get("body"), str) and len(sb["body"]) <= 20000 and isinstance(sb.get("dev_pass"), int)
@@ -183,6 +188,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                             **V["baseline_notes"]},
               **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:5000], "tool_modules": sorted(tool_modules or [])} if derived else {}),
               **({"acq_run": acq_run} if acq_run else {}), **({"improve": improve} if improve else {}), **({"authored": authored} if authored else {}),
+              **({"coop": CP.frozen(coop)} if coop else {}), **({"seed_base": int(seed_base)} if seed_base else {}),
               "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "operator-authored" if authored else proposer_model if proposer_model and M.is_hosted(proposer_model) else "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"],
@@ -326,6 +332,12 @@ def _static(harness, c, rec, body):
     if tool and not bad and not (_imports(body) & set(tool)):
         bad = [f"does not use the vendored tool: it imports none of ({', '.join(tool)}); use the tool's functions, do not reimplement them"]
     return bad
+
+
+def _outputs(body, envs, harness, timeout=60, **kw):
+    """One container run of a candidate over extra input envs (the coop differential inputs): the raw run_isolated JSON. No expected values are involved."""
+    return json.loads(EC.run_isolated((getattr(harness, "wrap_dev", None) or harness.wrap)(body), json.dumps(envs), {}, timeout=timeout,
+                                      backend="container", operator_class="generated", **kw))
 
 
 def _dev_run(body, dev, harness, timeout=60, **kw):
@@ -567,7 +579,7 @@ def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, pr
 
 def proposer_seed(frozen, n):
     """Sampling seed of call n. Attempt 1 keeps the historical 2026300000+n; each later experiment on the gap gets fresh seeds, so retries explore instead of replaying the same sample."""
-    return 2026300000 + 100 * (int(frozen.get("attempt") or 1) - 1) + n
+    return 2026300000 + int(frozen.get("seed_base") or 0) + 100 * (int(frozen.get("attempt") or 1) - 1) + n
 
 
 def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model=None, dispatch_cfg=None, private_blobs=None):
@@ -625,20 +637,24 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
     if requested != fz["proposer"]["model"] and (M.is_hosted(requested, dispatch_cfg) or M.is_hosted(fz["proposer"]["model"], dispatch_cfg)):
         raise M.Refused(f"a hosted backend needs the request ({requested!r}) to equal the frozen protocol's backend ({fz['proposer']['model']!r})")
     seen = {p["sha256"] for p in rec["proposals"]} | ({_sha(imp["base_body"])} if imp else set())
-    while True:
-        if rec["ledger"]["proposals"] >= B["proposals"]:
-            raise _End("NO_QUALIFYING_CANDIDATE", f"{B['proposals']} distinct proposals evaluated, none passed")
-        msgs = prompt(rec, dev)
-        if B.get("max_prompt_tokens") and (len(msgs[0]["content"] + msgs[1]["content"]) // 4 + 1) > B["max_prompt_tokens"]:
+
+    def ask(msgs, temperature=None, **extra):
+        """One model call: gate -> plan and validate the backend -> charge -> call -> record. -> (n, extracted code or None, result, latency_s).
+        Every call is gated and charged (calls=1) BEFORE it is dispatched; `temperature` overrides this call's own copy of the sampling only."""
+        nonlocal weights_ok
+        size = sum(len(m["content"]) for m in msgs) // 4 + 1
+        if B.get("max_prompt_tokens") and size > B["max_prompt_tokens"]:
             raise _End("BUDGET_EXHAUSTED", f"prompt exceeds {B['max_prompt_tokens']} input tokens")
-        _gate(s, rec, clock, stop_path, calls=1, proposals=1, in_tokens=len(msgs[0]["content"] + msgs[1]["content"]) // 4 + 1, out_tokens=256)
+        _gate(s, rec, clock, stop_path, calls=1, proposals=1, in_tokens=size, out_tokens=256)
         n = rec["ledger"]["calls"] + 1
         d = dict(MD.plan(outdir.parents[1], c["proposer"]["task_class"], requested, dispatch_cfg), call_id=f"{rec['exp_id']}:{n}")
         p, ex = pol(), d["executed_model"]
         p["sampling"]["max_tokens"] = min(B["max_tokens_per_call"], _left(s, rec, "out_tokens"))
+        if temperature is not None:
+            p["sampling"] = dict(p["sampling"], temperature=temperature)  # this call's own copy; pol() is fresh per call and nothing else sees it
         model, why = None, "NO_EXECUTABLE_MODEL"
         if ex:  # validate identity and readiness BEFORE any call: qualified, context fits, endpoint lists it loaded
-            need = (len(msgs[0]["content"] + msgs[1]["content"]) // 4 + 1) + p["sampling"]["max_tokens"]
+            need = size + p["sampling"]["max_tokens"]
             try:
                 if need > (d["context"].get(ex) or 0):
                     why = "CONTEXT_DOES_NOT_FIT"
@@ -656,26 +672,162 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
             except (M.Refused, M.Invalidated, OSError, ValueError, KeyError) as e:
                 model, why = None, f"{why}: {type(e).__name__}: {str(e)[:200]}"
         if model is None:  # fallback P0: no model, no call, ledger untouched
-            _dispatched(s, rec, outdir, d, error=why)
+            _dispatched(s, rec, outdir, d, error=why, **extra)
             raise _End("MODEL_UNAVAILABLE", f"fallback P0: {why}")
         _spend(s, rec, calls=1)  # counted at the start: an interrupted call is still a call
         try:
             res = model.call(c["proposer"]["task_class"].replace("-", "_"), msgs, proposer_seed(fz, n))
         except M.Invalidated as e:  # the endpoint reported a different model id: refused, recorded, not used
-            _dispatched(s, rec, outdir, d, model, error=f"reply verification failed: {str(e)[:200]}")
+            _dispatched(s, rec, outdir, d, model, error=f"reply verification failed: {str(e)[:200]}", **extra)
             raise _End("MODEL_UNAVAILABLE", f"fallback P0: reply verification failed: {str(e)[:200]}") from None
-        _dispatched(s, rec, outdir, d, model, error=None if res["status"] == "ok" else "transport_failure")
+        _dispatched(s, rec, outdir, d, model, error=None if res["status"] == "ok" else "transport_failure", **extra)
         if res["status"] != "ok":
             raise _End("MODEL_UNAVAILABLE", "fallback P0: transport_failure (no retry beyond transport_retries)")
         content, u = res["content"], res["usage"]
         est = not (u.get("prompt_tokens") is not None and u.get("completion_tokens") is not None)
-        tin, tout = (len(msgs[0]["content"] + msgs[1]["content"]) // 4, len(content) // 4) if est else (int(u["prompt_tokens"]), int(u["completion_tokens"]))
+        tin, tout = (sum(len(m["content"]) for m in msgs) // 4, len(content) // 4) if est else (int(u["prompt_tokens"]), int(u["completion_tokens"]))
         _spend(s, rec, in_tokens=tin, out_tokens=tout)
         rec["ledger"]["estimated_tokens"] = rec["ledger"]["estimated_tokens"] or est
         (outdir / f"reply-{n}.txt").write_text(content, encoding="utf-8", newline="\n")
         body = extract_code(content) if res["status"] == "ok" else None
         rec["calls"].append({"n": n, "status": res["status"], "in_tokens": tin, "out_tokens": tout, "estimated": est, "has_code": bool(body)})
         _save(s, rec)
+        return n, body, res, (model.ledger() or [{}])[-1].get("latency_s")
+
+    def dev_check(prop, body):
+        """The public dev run of one candidate (container, gated and charged first); feeds the carry-best feedback."""
+        _gate(s, rec, clock, stop_path, container_runs=1)
+        _spend(s, rec, container_runs=1)
+        t0 = time.perf_counter()
+        try:
+            prop["dev"], text = _dev_run(body, dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
+            prop["dev_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+        except Exception as e:  # crash/timeout/bad output: nothing passed
+            prop["dev"], text = {"n": len(dev), "pass_count": 0, "error": f"{type(e).__name__}: {str(e)[:200]}"}, f"it crashed or timed out: {type(e).__name__}: {str(e)[:200]}"
+        prop["feedback"] = text[:400]
+        _note_feedback(rec, prop["n"], prop["dev"]["pass_count"], prop["dev"]["n"], text, body)
+        _save(s, rec)
+
+    def hidden(prop, h, body):
+        """The independent hidden gate for ONE dev-perfect candidate: raises _End("CANDIDATE_PASSED") on PASS, else records the withheld-details feedback."""
+        _gate(s, rec, clock, stop_path, container_runs=1)
+        _spend(s, rec, container_runs=1)
+        r, path = _evaluate(rec, outdir, outdir / f"cand-{h}.py", "candidate", private_dir, outdir / rec["baselines"]["scripted"]["receipt_path"], _wall(s, rec, 120))
+        prop["acceptance"] = _summ(r)
+        text = f"it passed all dev cases but failed {r['n'] - r['pass_count']} of {r['n']} hidden acceptance cases (details withheld)"
+        prop["feedback"] = text
+        _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], text, body)  # clearing every dev case outranks any dev failure
+        if r["verdict"] == "PASS" and imp:
+            prop["objective"] = objective_result(imp["objective"], rec["baselines"]["previous"], r)
+            prop["regression"] = {"fixtures": rec["baselines"]["previous"]["regression"], "new_passes_all": prop["dev"]["pass_count"] == prop["dev"]["n"]}
+            if not prop["objective"]["met"]:  # valid but not better: not admitted; the evidence stays on the proposal
+                prop["feedback"] = f"it is correct but did not improve the objective ({prop['objective']['why']})"
+                _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], prop["feedback"], body)
+                _save(s, rec)
+                return
+        if r["verdict"] == "PASS":
+            ties = r["pass_count"] == rec["baselines"]["scripted"]["pass_count"]
+            rec.update(candidate_sha256=h, receipt=dict(_summ(r), path=path.name), report={
+                "candidate_sha256": h, "evaluator_receipt_sha256": r["receipt_sha256"], "pass_count": r["pass_count"], "n": r["n"], "baselines": rec["baselines"],
+                "note": ("The candidate only ties the hand-written scripted baseline: mechanism evidence, NOT a learning advantage." if ties else "Differs from the scripted baseline.")
+                        + " Awaiting admission (C4); not registered, not executed in goals."})
+            if imp:
+                rec["improve_eval"] = {"objective": prop["objective"], "regression": prop["regression"],
+                                       "new": {"candidate_sha256": h, "dev_ms": prop["dev_ms"], "receipt_sha256": r["receipt_sha256"]}}
+            raise _End("CANDIDATE_PASSED", "independent evaluator PASS; awaiting admission")
+        _save(s, rec)
+
+    def static_feedback(prop):
+        why = "Your latest proposal was refused by the static check before it ran: " + "; ".join(prop["static"])
+        prop["feedback"] = why[:400]
+        best = rec.get("best_feedback")
+        rec["feedback"] = (f"{best['text']}\n{why}" if best else "static check refused it: " + "; ".join(prop["static"]))[:2200]  # appended, never replacing
+        _save(s, rec)
+
+    def coop_round():
+        """One cooperative round: N independent samples of the SAME messages (no branch sees another's reply, code or verdict), a dev run of each distinct
+        one, differential agreement on public generator inputs, a pure selection, then the hidden gate for the selected candidate only. Always raises."""
+        cp = fz["coop"]
+        msgs = prompt(rec, dev)  # built once, before any candidate of the round is recorded
+        best = rec.get("best")
+        parent = best["sha256"] if best and "Your best previous candidate" in msgs[1]["content"] else None
+        live, bodies, stop = [], {}, None
+        for b in range(cp["branches"]):
+            line = CP.instruction(cp, b)
+            m = [dict(x) for x in msgs] + ([{"role": "user", "content": line}] if line else [])
+            try:
+                n, body, res, lat = ask(m, cp["temperature"], recipe_id=cp["recipe"], branch=b)
+            except _End as e:  # a cap/STOP/unavailable model ends the round cleanly: keep what exists, judge it, then end with this reason
+                stop = e
+                break
+            row = rec["calls"][-1]
+            row.update(recipe_id=cp["recipe"], branch=b, seed=res["seed"], temperature=cp["temperature"], parent_sha=parent, latency_s=lat)
+            if not body:
+                row["failure_category"] = "no_code"
+                _save(s, rec)
+                continue
+            h = _sha(body)
+            if h in seen:  # not an independent candidate: no proposal charged, no agreement vote
+                row.update(duplicate_of=h, failure_category="duplicate")
+                _save(s, rec)
+                continue
+            seen.add(h)
+            _spend(s, rec, proposals=1)
+            prop = {"n": n, "sha256": h, "static": _static(harness, c, rec, body), "dev": None, "acceptance": None, "recipe_id": cp["recipe"], "branch": b, "seed": res["seed"],
+                    "temperature": cp["temperature"], "parent_sha": parent, "latency_s": lat, "out_tokens": row["out_tokens"], "failure_category": None, "agreement": None, "selected": False}
+            rec["proposals"].append(prop)
+            _write_lf(outdir / f"cand-{h}.py", body)
+            if prop["static"]:
+                prop["failure_category"] = "static_fail"
+                static_feedback(prop)
+                continue
+            live.append(prop)
+            bodies[h] = body
+        for prop in live:
+            dev_check(prop, bodies[prop["sha256"]])
+            prop["failure_category"] = "dev_pass" if prop["dev"]["pass_count"] == prop["dev"]["n"] else "dev_fail"
+        perfect = [p for p in live if p["failure_category"] == "dev_pass"]
+        info = {"recipe": cp["recipe"], "candidates": [p["sha256"] for p in live], "selected": None, "selection_key": None, "diff_inputs_sha": None}
+        if len(perfect) >= 2:
+            envs = CP.diff_envs(gen_public, cp["diff_seed"], cp["diff_inputs"])
+            if envs is None:
+                note = "skipped-nogen"
+            elif _left(s, rec, "container_runs") < len(perfect) + 1:  # one run per candidate, and the hidden gate still needs its own
+                note = "skipped-cap"
+            else:
+                outs = {}
+                for prop in perfect:
+                    _gate(s, rec, clock, stop_path, container_runs=1)
+                    _spend(s, rec, container_runs=1)
+                    try:
+                        outs[prop["sha256"]] = CP.canon(_outputs(bodies[prop["sha256"]], envs, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment"))), len(envs))
+                    except Exception:  # a crash or timeout on these inputs: no output, no vote
+                        outs[prop["sha256"]] = None
+                note = CP.agreement(outs)
+                info["diff_inputs_sha"] = CP.digest(envs)
+            for prop in perfect:
+                prop["agreement"] = note if isinstance(note, str) else note[prop["sha256"]]
+        win = CP.select([{"sha": p["sha256"], "dev_pass": p["dev"]["pass_count"], "agreement": p["agreement"], "dev_ms": p.get("dev_ms")} for p in live])
+        chosen = None
+        if win:
+            chosen = next(p for p in live if p["sha256"] == win["sha"])
+            chosen["selected"] = True
+            info.update(selected=win["sha"], selection_key=CP.key(win))
+        rec["coop"] = info
+        _save(s, rec)
+        if chosen and chosen["failure_category"] == "dev_pass":
+            hidden(chosen, win["sha"], bodies[win["sha"]])
+        if stop:
+            raise stop
+        raise _End("NO_QUALIFYING_CANDIDATE", f"coop round: {len(live)} distinct candidates, none passed")
+
+    while True:
+        if rec["ledger"]["proposals"] >= B["proposals"]:
+            raise _End("NO_QUALIFYING_CANDIDATE", f"{B['proposals']} distinct proposals evaluated, none passed")
+        if fz.get("coop"):
+            coop_round()
+        msgs = prompt(rec, dev)
+        n, body, res, _ = ask(msgs)
         if not body:
             continue
         h = _sha(body)
@@ -691,51 +843,12 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         rec["proposals"].append(prop)
         _write_lf(outdir / f"cand-{h}.py", body)
         if prop["static"]:
-            why = "Your latest proposal was refused by the static check before it ran: " + "; ".join(prop["static"])
-            prop["feedback"] = why[:400]
-            best = rec.get("best_feedback")
-            rec["feedback"] = (f"{best['text']}\n{why}" if best else "static check refused it: " + "; ".join(prop["static"]))[:2200]  # appended, never replacing
-            _save(s, rec)
+            static_feedback(prop)
             continue
-        _gate(s, rec, clock, stop_path, container_runs=1)
-        _spend(s, rec, container_runs=1)
-        t0 = time.perf_counter()
-        try:
-            prop["dev"], text = _dev_run(body, dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
-            prop["dev_ms"] = round((time.perf_counter() - t0) * 1000, 1)
-        except Exception as e:  # crash/timeout/bad output: nothing passed
-            prop["dev"], text = {"n": len(dev), "pass_count": 0, "error": f"{type(e).__name__}: {str(e)[:200]}"}, f"it crashed or timed out: {type(e).__name__}: {str(e)[:200]}"
-        prop["feedback"] = text[:400]
-        _note_feedback(rec, prop["n"], prop["dev"]["pass_count"], prop["dev"]["n"], text, body)
-        _save(s, rec)
+        dev_check(prop, body)
         if prop["dev"]["pass_count"] != prop["dev"]["n"]:
             continue
-        _gate(s, rec, clock, stop_path, container_runs=1)
-        _spend(s, rec, container_runs=1)
-        r, path = _evaluate(rec, outdir, outdir / f"cand-{h}.py", "candidate", private_dir, outdir / rec["baselines"]["scripted"]["receipt_path"], _wall(s, rec, 120))
-        prop["acceptance"] = _summ(r)
-        text = f"it passed all dev cases but failed {r['n'] - r['pass_count']} of {r['n']} hidden acceptance cases (details withheld)"
-        prop["feedback"] = text
-        _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], text, body)  # clearing every dev case outranks any dev failure
-        if r["verdict"] == "PASS" and imp:
-            prop["objective"] = objective_result(imp["objective"], rec["baselines"]["previous"], r)
-            prop["regression"] = {"fixtures": rec["baselines"]["previous"]["regression"], "new_passes_all": prop["dev"]["pass_count"] == prop["dev"]["n"]}
-            if not prop["objective"]["met"]:  # valid but not better: not admitted; the evidence stays on the proposal
-                prop["feedback"] = f"it is correct but did not improve the objective ({prop['objective']['why']})"
-                _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], prop["feedback"], body)
-                _save(s, rec)
-                continue
-        if r["verdict"] == "PASS":
-            ties = r["pass_count"] == rec["baselines"]["scripted"]["pass_count"]
-            rec.update(candidate_sha256=h, receipt=dict(_summ(r), path=path.name), report={
-                "candidate_sha256": h, "evaluator_receipt_sha256": r["receipt_sha256"], "pass_count": r["pass_count"], "n": r["n"], "baselines": rec["baselines"],
-                "note": ("The candidate only ties the hand-written scripted baseline: mechanism evidence, NOT a learning advantage." if ties else "Differs from the scripted baseline.")
-                        + " Awaiting admission (C4); not registered, not executed in goals."})
-            if imp:
-                rec["improve_eval"] = {"objective": prop["objective"], "regression": prop["regression"],
-                                       "new": {"candidate_sha256": h, "dev_ms": prop["dev_ms"], "receipt_sha256": r["receipt_sha256"]}}
-            raise _End("CANDIDATE_PASSED", "independent evaluator PASS; awaiting admission")
-        _save(s, rec)
+        hidden(prop, h, body)
 
 
 def open_authored(store, cap_id, author, body):
@@ -804,13 +917,13 @@ def _note_feedback(rec, n, passes, total, text, body=None):
     rec["feedback"] = best["text"]
 
 
-def _dispatched(s, rec, outdir, d, model=None, error=None):
+def _dispatched(s, rec, outdir, d, model=None, error=None, **extra):
     """One append-only dispatch record (JSONL beside the model log) plus a copy on the experiment record."""
     row = (model.ledger() or [{}])[-1] if model else {}
     u = row.get("usage") or {}
     r = MD.record(outdir / "model", {k: v for k, v in d.items() if k != "context"}, reported_model=row.get("response_model"), latency_s=row.get("latency_s"),
                   tokens_in=u.get("prompt_tokens"), tokens_out=u.get("completion_tokens"), error=error, called=bool(row),
-                  **({"cost_usd": None, "cost_source": "usage ledger (hosted, priced)"} if model and model.hosted else {}))
+                  **({"cost_usd": None, "cost_source": "usage ledger (hosted, priced)"} if model and model.hosted else {}), **extra)
     rec.setdefault("dispatches", []).append(r)
     _save(s, rec)
 
