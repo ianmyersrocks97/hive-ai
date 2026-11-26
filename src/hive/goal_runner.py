@@ -4,11 +4,12 @@ Deterministic only (parser deterministic-v1): zero model calls. Instructions are
 input file contents. The explicit-operation interface in operator_runtime is unchanged and is what every registry step uses."""
 from __future__ import annotations
 
-import itertools, json, os, re, time
+import copy, itertools, json, os, re, time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from . import cap_history as H
 from . import capcontract as CC
 from . import operator_runtime as O
 from .operator_runtime import Refused, _json, _now, _sha, _txn
@@ -177,12 +178,60 @@ def _takes(match, lo, hi):
     return out
 
 
+RANK_BY = "hidden-suite pass ratio desc, observed success rate desc, observed median latency asc, estimated cost asc, version desc, capability_id"
+RANK_FIELDS = ("pass_ratio", "success_rate", "median_ms", "cost", "version")
+
+
+def _collapse(store, ok):
+    """T03. Discovered capabilities with the same interface (input types, arity, output type) are alternatives for one step. Returns {op: [the ranked
+    alternatives of op's group, best first]} for every op in a group of two or more (a group of one has no entry, so old plans are exact)."""
+    groups = {}
+    for op, c in ok.items():
+        if c["kind"] == "discovered":
+            groups.setdefault((tuple(c["types"]), tuple(c["arity"]), c["out"]), []).append(op)
+    alts = {}
+    for ops in (g for g in groups.values() if len(g) > 1):
+        hist = {op: H.stats(store, op, ok[op]["version"]) for op in ops}
+        known = [h for h in hist.values() if h["n"]]
+        neutral_ms = sum(h["median_ms"] for h in known) / len(known) if known else 0  # unknown = the group's own average, so history neither rewards nor punishes it
+        row = lambda op: {"pass_ratio": ok[op]["pass_ratio"], "success_rate": hist[op]["success_rate"] if hist[op]["n"] else 0.5,
+                          "median_ms": hist[op]["median_ms"] if hist[op]["n"] else neutral_ms, "cost": ok[op]["cost"], "version": ok[op]["version"]}
+        key = lambda op: (-row(op)["pass_ratio"], -row(op)["success_rate"], row(op)["median_ms"], row(op)["cost"], -row(op)["version"], op)
+        ranked = sorted(ops, key=key)
+        best = row(ranked[0])
+        entries = []
+        for n, op in enumerate(ranked):
+            r = row(op)
+            why = "best by the rank key" if not n else next((f"{f} {r[f]} vs {best[f]}" for f in RANK_FIELDS if r[f] != best[f]), "capability_id order")
+            entries.append({"op": op, "version": ok[op]["version"], "statement_sha": ok[op]["statement_sha"], "rank": r, "reason": why})
+        alts.update({op: entries for op in ops})
+    return alts
+
+
 def plan_goal(store, contract):
+    """Search over the eligible capabilities, then each step that has same-interface alternatives is given the best-ranked one; the ranked list is kept in
+    step['ranking']['alternatives'] (the first is the one chosen, the rest are the bounded runtime fallbacks)."""
+    ok, ex = eligible_caps(store)
+    alts = _collapse(store, ok)
+    plan = _plan_goal(store, contract, ok, ex)
+    for st in plan["steps"]:
+        if st["op"] in alts:
+            best = alts[st["op"]][0]
+            if best["op"] != st["op"]:
+                st.update(_alt_step(st, best))
+                st["allowance"] = dict(st["allowance"], timeout_s=ok[best["op"]].get("timeout_s", st["allowance"]["timeout_s"]))
+            st["ranking"] = {"by": RANK_BY, "chosen": 0, "alternatives": alts[st["op"]]}
+    if plan.get("estimate"):
+        plan["estimate"]["worst_wall_s"] = sum(x["allowance"]["timeout_s"] for x in plan["steps"] if x["allowance"]["container_runs"])
+    return plan
+
+
+def _plan_goal(store, contract, ok, ex):
     """Fewest-steps search (op-name tie-break) from the input types to a single item of the deliverable type that consumes every
     input. First the first-match search (each op takes the first matching item(s)): its plan is the one every earlier release
     produced, so it wins whenever it exists. Only when it finds none does the bounded enumeration (other input choices) run.
     Ordered (discovered) capabilities get their inputs in the user's order. steps == [] means no plan."""
-    T, (ok, ex) = types(), eligible_caps(store)
+    T = types()
     goal, maxs = contract["deliverable"], contract["budget"]["max_steps"]
     start = tuple((i["type"], f"input:{n}", n) for n, i in enumerate(contract["inputs"]))  # (type, ref, the user's input position)
     budget_s = O.load_policy()["container_timeout_s"]  # policy read once per plan call
@@ -515,16 +564,17 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=No
         out = res[0] if isinstance(res, list) and len(res) == 1 else None
     except Exception as e:
         O._bump(s, executions=1)
-        sr.update(state="EXECUTION_FAILED", reason=f"{type(e).__name__}: {str(e)[:300]}")
+        sr.update(state="EXECUTION_FAILED", reason=f"{type(e).__name__}: {str(e)[:300]}", failure_class="TIMEOUT" if "Timeout" in type(e).__name__ else "EXECUTION")
         return None
     O._bump(s, executions=1)
     if not isinstance(out, str):
-        sr.update(state="EXECUTION_FAILED", reason="the capability produced no output for these inputs")
+        sr.update(state="EXECUTION_FAILED", reason="the capability produced no output for these inputs", failure_class="EXECUTION")
         return None
     ver = CC.verify(c, env, out, timeout=max(1, min(CC.VERIFY_TIMEOUT_S, left())))
     sr.update(mode="retained_capability_execution", verdict=ver["verdict"], verification=ver)
     if ver["verdict"] != "PASS":
-        sr.update(state="VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING", reason="Independent check " + ver["verdict"] + "; output withheld")
+        sr.update(state="VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING", reason="Independent check " + ver["verdict"] + "; output withheld",
+                  failure_class="OUTPUT_REJECTED" if ver["verdict"] == "FAIL" else "OTHER")
         return None
     report = {"goal_id": contract["contract_id"], "step": step["step_id"], "capability": sr["capability"], "inputs": [{"name": n, "sha256": _sha(d)} for n, d in files],
               "output_sha256": _sha(out), "verification": {k: ver.get(k) for k in ("verdict", "evaluator", "pin", "expected_sha256")}}
@@ -535,6 +585,62 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=No
     s.set(ukey, {"artifacts": arts, "verification": sr["verification"], "statement_sha": r["statement_sha"], "at": _now()})
     sr.update(state=STEP_OK, reason=None, artifacts=arts)
     return step["step_id"] + Path(arts[0]["name"]).suffix, out.encode("utf-8")
+
+
+MAX_FALLBACKS = 2  # per goal, each one counted against the goal's container budget
+RECOVERABLE = frozenset({"EXECUTION", "TIMEOUT", "OUTPUT_REJECTED", "UNAVAILABLE"})  # INTEGRITY (signature / pin / hash / tamper) is never recoverable
+
+
+def _alt_step(step, alt):
+    """The same step run by the next-ranked alternative: same inputs, report name and allowance; pinned to the alternative's own statement."""
+    st = {k: v for k, v in step.items() if k != "ranking"}
+    return dict(st, op=alt["op"], capability=alt["op"], genome=alt["statement_sha"], version=alt["version"], statement_sha=alt["statement_sha"])
+
+
+def _attempt(s, store_root, contract, step, files, sr, stop_path, left):
+    """One run of one capability. Returns (out, failure_class); history is appended for every real execution (never for a saved-result replay)."""
+    from .capability_registry import Unavailable
+    t0, m0 = time.monotonic(), O._counters(s)["model_calls"]
+    sr.pop("failure_class", None)
+    try:
+        out = _run_discovered(s, store_root, contract, step, files, sr, stop_path, left)
+    except Unavailable as e:  # revoked / nothing eligible at load: another capability may still do the step
+        sr.update(state="REFUSED", reason=str(e)[:300], failure_class="UNAVAILABLE")
+        out = None
+    except Refused as e:  # signature, chain, pin, hash, image or pinned-version recheck failed: fail closed
+        sr.update(state="REFUSED", reason=str(e)[:300], failure_class="INTEGRITY")
+        out = None
+    fc = "NONE" if out else sr.get("failure_class") or "OTHER"
+    if sr.get("mode") != "saved_result_replay" and sr["state"] != "STOPPED":
+        v = (sr.get("capability") or {}).get("version") or step.get("version") or 0
+        try:
+            H.record(s, step["op"], v, contract["contract_id"], "OK" if out else "REFUSED" if sr["state"] == "REFUSED" else "FAILED",
+                     int((time.monotonic() - t0) * 1000), O._counters(s)["model_calls"] - m0, fc)
+        except ValueError:
+            pass
+    return out, fc
+
+
+def _discovered(s, store_root, contract, step, files, sr, stop_path, left, rec, c0):
+    """Run a discovered step; on a recoverable failure run it with the next-ranked alternative (bounded: MAX_FALLBACKS per goal, each inside the container
+    budget, never after an integrity failure). Every attempt is kept in sr['attempts'] and every fallback in rec['fallbacks']."""
+    tries = [step] + [_alt_step(step, a) for a in (step.get("ranking") or {}).get("alternatives", [])[1:]]
+    for n, st in enumerate(tries):
+        if n:
+            if len(rec["fallbacks"]) >= MAX_FALLBACKS or left() <= 0 or O._counters(s)["container_runs"] - c0["container_runs"] >= contract["budget"]["container_runs"]:
+                sr["reason"] = (sr.get("reason") or "") + "; fallback budget exhausted"
+                return None
+            sr.setdefault("attempts", []).append({k: sr.get(k) for k in ("op", "state", "reason", "failure_class", "capability")})
+            rec["fallbacks"].append({"step_id": step["step_id"], "from": tries[n - 1]["op"], "to": st["op"], "reason": fc})
+            sr.update(op=st["op"], state=None, verdict=None, reason=None, artifacts=[], mode=None, genome=st.get("genome"))
+        out, fc = _attempt(s, store_root, contract, st, files, sr, stop_path, left)
+        if out is not None:
+            return out
+        if fc == "INTEGRITY":
+            rec["integrity_failure"] = {"step_id": step["step_id"], "op": st["op"], "reason": (sr.get("reason") or "")[:200]}
+        if fc not in RECOVERABLE:
+            return None
+    return None
 
 
 def goal_artifact(store_root, ref):
@@ -550,8 +656,71 @@ def goal_artifact(store_root, ref):
     return next((a for a in rec.get("deliverable") or [] if a.get("ref") == ref), None)
 
 
-def run_goal(store_root, contract, inputs, *, stop_path=None):
-    """Persist contract, plan, execute. inputs = the same [(name, kind, bytes|path)] the contract was made from."""
+def _duplicate(s, ms):
+    """T04: an admitted capability that already has the identical contract of the gap's minimal missing step, so acquiring another is pointless.
+    run_goal only; an explicit 'improve' request skips this by not calling it (capability_registry.find_duplicate is its own call)."""
+    from . import capability_registry as CR
+    for c in CC.contracts_for_gap(ms[0]):
+        d = CR.find_duplicate(s, contract_sha256=CC.sha(c))
+        if d:
+            return d
+    return None
+
+
+def _refresh_stored(store, contract, plan):
+    """T11: a persisted plan, re-checked now. A step whose pinned capability is no longer eligible (revoked / unavailable) takes its next-ranked
+    alternative when that one is eligible AND still the exact pinned version (at most MAX_FALLBACKS per goal); otherwise the step stays and
+    validate_plan refuses the plan. Returns (plan copy, substitutions)."""
+    ok, _ = eligible_caps(store)
+    plan, subs = copy.deepcopy(plan), []
+    for st in plan["steps"]:
+        if st.get("op") in ok or len(subs) >= MAX_FALLBACKS:
+            continue
+        alt = next((a for a in (st.get("ranking") or {}).get("alternatives", [])[1:] if a["op"] in ok and ok[a["op"]]["statement_sha"] == a["statement_sha"]), None)
+        if alt:
+            subs.append({"step_id": st["step_id"], "from": st["op"], "to": alt["op"], "reason": "UNAVAILABLE", "phase": "run-plan"})
+            st.update(_alt_step(st, alt))
+            st.pop("ranking", None)
+    return plan, subs
+
+
+def plan_only(store_root, contract, sources):
+    """T11: compute and persist a validated plan for a goal WITHOUT running it. run_plan(goal_id) runs it later. Nothing is acquired or queued."""
+    s = Store(store_root)
+    try:
+        gid, key = contract["contract_id"], "operator/goal/" + contract["contract_id"]
+        ref = s.put_artifact(contract)
+        rec = {"goal_id": gid, "contract_ref": ref, "state": "PLANNING", "plan": None, "steps": [], "reason": None, "stages": [], "submitted_at": _now(),
+               "pid": os.getpid(), "prior_attempts": [], "gap_ref": None, "replayed_steps": 0, "sources": list(sources), "fallbacks": []}
+        plan = plan_goal(s, contract)
+        problems = validate_plan(s, contract, plan) if plan["steps"] else [plan.get("limit") or "no typed plan from the eligible capabilities"]
+        rec.update(plan=plan, state="UNRESOLVED" if problems else "PLANNED", reason="; ".join(problems)[:400] or None)
+        O._stage(s, key, rec, "planned_only", steps=[x["op"] for x in plan["steps"]])
+        return rec
+    finally:
+        s.close()
+
+
+def run_plan(store_root, goal_id, allowed_root, *, stop_path=None):
+    """T11: reload the persisted plan of a PLANNED goal and run it WITHOUT replanning (plan_goal is never called): every pinned version is re-checked,
+    a revoked one takes its next-ranked alternative or the plan is refused, and the run must count 0 model calls."""
+    s = Store(store_root)
+    try:
+        rec = s.get("operator/goal/" + str(goal_id))
+        if not rec or not rec.get("plan") or rec.get("state") != "PLANNED":
+            raise Refused(f"goal {str(goal_id)[:40]!r} has no stored plan waiting to run (state {rec and rec.get('state')})")
+        contract, sources = s.read_artifact(rec["contract_ref"]), rec["sources"]
+    finally:
+        s.close()
+    inputs = load_inputs(allowed_root, sources)
+    out = run_goal(store_root, contract, inputs, stop_path=stop_path, stored_plan=rec["plan"], sources=sources)
+    out["stored_plan"] = dict(out.get("stored_plan") or {}, replanned=False, model_calls=(out.get("usage") or {}).get("model_calls", 0))
+    return out
+
+
+def run_goal(store_root, contract, inputs, *, stop_path=None, stored_plan=None, sources=None):
+    """Persist contract, plan, execute. inputs = the same [(name, kind, bytes|path)] the contract was made from.
+    stored_plan (run_plan only) = a persisted plan to re-validate and run instead of planning."""
     store_root = Path(store_root)
     stop_path = Path(stop_path or store_root / "STOP")
     gid, key = contract["contract_id"], "operator/goal/" + contract["contract_id"]
@@ -564,20 +733,35 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
         prior = [{k: saved.get(k) for k in ("state", "submitted_at", "reason")}] + saved.get("prior_attempts", [])[:9] if saved else []
         ref = s.put_artifact(contract)
         rec = {"goal_id": gid, "contract_ref": ref, "state": "PLANNING", "plan": None, "steps": [], "reason": None, "stages": [],
-               "submitted_at": _now(), "pid": os.getpid(), "prior_attempts": prior, "gap_ref": None, "replayed_steps": 0}
+               "submitted_at": _now(), "pid": os.getpid(), "prior_attempts": prior, "gap_ref": None, "replayed_steps": 0, "fallbacks": []}
+        if sources is not None:
+            rec["sources"] = list(sources)
         O._stage(s, key, rec, "contract_persisted", contract_ref=ref)
         c0, t0 = O._counters(s), time.monotonic()
         deadline = t0 + contract["budget"]["wall_s"]  # one absolute deadline per goal; every phase is clamped to it
         left = lambda: deadline - time.monotonic()
-        plan = plan_goal(s, contract)
+        if stored_plan is not None:
+            plan, subs = _refresh_stored(s, contract, stored_plan)
+            rec["fallbacks"] += subs
+            rec["stored_plan"] = {"replanned": False, "substitutions": len(subs)}
+        else:
+            plan = plan_goal(s, contract)
         problems = validate_plan(s, contract, plan) if plan["steps"] else [plan.get("limit") or "no typed plan from the eligible capabilities"]
         rec["plan"] = plan
+        if problems and stored_plan is not None:  # a stored plan that no longer validates is refused, never replanned and never acquired for
+            rec.update(state="PLAN_INVALID", reason="stored plan refused: " + "; ".join(problems)[:360], usage={"container_runs": 0, "model_calls": 0, "proposal_calls": 0},
+                       completed_at=_now())
+            O._stage(s, key, rec, "done", state=rec["state"])
+            return rec
         if problems:
             ms = missing_step(s, contract)
             rec.update(state="UNRESOLVED", reason="; ".join(problems)[:400], gap_ref=record_gap(s, contract, plan, ms))
             if ms:
                 rec["missing_step"], rec["partial_plan"] = ms
-            if ms and contract["permissions"].get("acquisition"):  # G2: queue (never run inline) a bounded acquisition for a gap a contract declares
+            dup = _duplicate(s, ms) if ms and (contract["permissions"].get("acquisition") or contract["permissions"].get("discovery")) else None
+            if dup:  # T04: the identical contract is already admitted; reuse it, acquire nothing
+                rec.update(state="DUPLICATE", duplicate=dup, reason=f"{dup['cap_id']} v{dup['version']} is already admitted with the identical contract; reused, nothing acquired")
+            elif ms and contract["permissions"].get("acquisition"):  # G2: queue (never run inline) a bounded acquisition for a gap a contract declares
                 from . import acquire as A
                 try:
                     if left() <= 0:
@@ -622,7 +806,7 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
                     out = _step_snapshot(store_root, contract, inputs, step, sr)
                 elif step["kind"] == "discovered":
                     files = [vals[r] if r.startswith("step:") else (inputs[int(r[6:])][0], inputs[int(r[6:])][2]) for r in step["inputs"]]
-                    out = _run_discovered(s, store_root, contract, step, files, sr, stop_path, left)
+                    out = _discovered(s, store_root, contract, step, files, sr, stop_path, left, rec, c0)
                     rec["replayed_steps"] += sr["mode"] == "saved_result_replay"
                 else:
                     files = []
@@ -644,7 +828,7 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
             if sr["state"] != STEP_OK or out is None:
                 last = i == len(plan["steps"]) - 1
                 rec.update(state="STOPPED" if sr["state"] == "STOPPED" else "REJECTED" if sr["state"] == "REJECTED" and last else "STEP_FAILED",
-                           reason=f"step {step['step_id']} ({step['op']}): {sr['state']}" + (f" - {sr['reason']}" if sr["reason"] else ""))
+                           reason=f"step {step['step_id']} ({sr['op']}): {sr['state']}" + (f" - {sr['reason']}" if sr["reason"] else ""))
                 break
             vals["step:" + step["step_id"]] = out
         else:

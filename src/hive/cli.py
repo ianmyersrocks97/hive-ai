@@ -55,6 +55,13 @@ def parser():
     op_goal.add_argument("text"); op_goal.add_argument("sources", nargs="+"); op_goal.add_argument("--allowed-root", required=True)
     op_goal.add_argument("--deliverable", choices=__import__("hive.goal_runner", fromlist=["types"]).types()["deliverables"])
     op_goal.add_argument("--allow-discovery", action="store_true", help="Let an unresolved typed gap open ONE bounded C3 discovery experiment")
+    # --- P-A: stored plans (plan computes + persists, run-plan reloads and runs it with 0 model calls) ---
+    op_plan = op_cmd.add_parser("plan", help="Compute and persist a validated plan for a goal without running it")
+    op_plan.add_argument("text"); op_plan.add_argument("sources", nargs="+"); op_plan.add_argument("--allowed-root", required=True)
+    op_plan.add_argument("--deliverable", choices=__import__("hive.goal_runner", fromlist=["types"]).types()["deliverables"])
+    op_runplan = op_cmd.add_parser("run-plan", help="Re-validate and run the stored plan of a PLANNED goal (no replanning, 0 model calls)")
+    op_runplan.add_argument("goal_id"); op_runplan.add_argument("--allowed-root", required=True)
+    # --- end P-A ---
     op_disc = op_cmd.add_parser("discover", help="C3 capability-gap discovery experiments").add_subparsers(dest="disc_command", required=True)
     op_disc.add_parser("run", help="Run or resume one frozen experiment to a terminal state").add_argument("exp_id")
     op_disc.add_parser("list")
@@ -179,6 +186,17 @@ def main(argv=None):
                 from . import goal_runner as G
                 contract, inputs = G.prepare(args.store, args.allowed_root, args.text, args.sources, args.deliverable, allow_discovery=args.allow_discovery)
                 output = contract if contract.get("state") == "NEEDS_CLARIFICATION" else G.run_goal(args.store, contract, inputs)
+            # --- P-A: plan / run-plan ---
+            elif c == "plan":
+                from . import goal_runner as G
+                contract, inputs = G.prepare(args.store, args.allowed_root, args.text, args.sources, args.deliverable)
+                output = contract if contract.get("state") == "NEEDS_CLARIFICATION" else G.plan_only(args.store, contract, args.sources)
+                print(f"plan {output.get('goal_id', '-')}: {output.get('state', 'NEEDS_CLARIFICATION')}", file=sys.stderr)
+            elif c == "run-plan":
+                from . import goal_runner as G
+                output = G.run_plan(args.store, args.goal_id, args.allowed_root)
+                print(f"run-plan {output['goal_id']}: {output['state']} (model calls {output['stored_plan']['model_calls']}, fallbacks {len(output.get('fallbacks', []))})", file=sys.stderr)
+            # --- end P-A ---
             elif c == "discover":
                 from . import discovery as D
                 if args.disc_command == "list":

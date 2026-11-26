@@ -191,7 +191,39 @@ def eligible_discovered(store):
         ok[cid] = {"kind": "discovered", "in": c["inputs"]["types"][0], "out": c["outputs"]["type"], "arity": c["inputs"]["arity"], "verifier": c["verification"]["oracle"].partition("#")[0],
                    "version": r["version"], "statement_sha": r["statement_sha"], "genome": r["statement_sha"], "ordered": True,  # discovered n-ary capabilities come from an ordered gap
                    "cost": c["execution"]["timeout_seconds"] * c["execution"]["resources"]["cpus"] if "resources" in c["execution"] else c["execution"]["timeout_seconds"],
-                   "timeout_s": c["execution"]["timeout_seconds"]}
+                   "timeout_s": c["execution"]["timeout_seconds"], "types": list(c["inputs"]["types"]), "pass_ratio": _pass_ratio(st)}
         if len(set(c["inputs"]["types"])) > 1:  # typed slots: one input per listed type, matched by type (the DAG planner's join)
             ok[cid]["ins"] = list(c["inputs"]["types"])
     return ok, ex
+
+
+def _pass_ratio(st):
+    """Hidden-suite pass ratio from the admission receipt recorded in the signed statement (0.0 when absent)."""
+    e = st.get("evaluation") or {}
+    n = e.get("n")
+    return e.get("pass_count", 0) / n if isinstance(n, int) and n > 0 and isinstance(e.get("pass_count"), int) else 0.0
+
+
+def _provenance(st):
+    """(repo, revision, tree sha256) a statement records, each None when absent."""
+    a = st.get("acquisition") or st.get("provenance") or {}
+    return (a.get("repo"), a.get("revision"), (st.get("environment") or {}).get("vendored_tree_sha256"))
+
+
+def find_duplicate(store, *, contract_sha256=None, provenance=None):
+    """T04. An ELIGIBLE (verified, unrevoked) admitted capability with the identical contract sha256, or identical provenance
+    ({repo, revision, tree_sha256}, all three given and equal). Returns {cap_id, version, statement_sha, match} or None. A separate call on purpose:
+    admission never calls it, so an explicit 'improve' request can bypass it by not calling it."""
+    want = (provenance.get("repo"), provenance.get("revision"), provenance.get("tree_sha256")) if provenance else None
+    if want is not None and None in want:
+        want = None
+    for cid in cap_ids(store):
+        try:
+            r = resolve_discovered(store, cid)
+        except Refused:
+            continue
+        st = r["statement"]
+        hit = "contract_sha256" if contract_sha256 and CC.sha(CC.normalize(st)) == contract_sha256 else "provenance" if want and _provenance(st) == want else None
+        if hit:
+            return {"cap_id": cid, "version": r["version"], "statement_sha": r["statement_sha"], "match": hit}
+    return None

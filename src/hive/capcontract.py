@@ -209,11 +209,16 @@ def get(cap_id):
     return c
 
 
+def contracts_for_gap(sig):
+    """EVERY contract whose interface matches a typed gap signature {in, arity, out}, in capability_id order (same-contract alternatives)."""
+    return [c for c in contracts() if (sorted(c["inputs"]["types"]) == sig["ins"] if "ins" in sig else len(set(c["inputs"]["types"])) == 1 and sig["in"] in c["inputs"]["types"])
+            and c["inputs"]["arity"][0] <= sig["arity"] <= c["inputs"]["arity"][1]
+            and c["outputs"]["type"] == sig["out"]]
+
+
 def contract_for_gap(sig):
-    """The contract whose interface matches a typed gap signature {in, arity, out}, or None."""
-    return next((c for c in contracts() if (sorted(c["inputs"]["types"]) == sig["ins"] if "ins" in sig else len(set(c["inputs"]["types"])) == 1 and sig["in"] in c["inputs"]["types"])
-                 and c["inputs"]["arity"][0] <= sig["arity"] <= c["inputs"]["arity"][1]
-                 and c["outputs"]["type"] == sig["out"]), None)
+    """The contract whose interface matches a typed gap signature {in, arity, out}, or None (the first of contracts_for_gap)."""
+    return next(iter(contracts_for_gap(sig)), None)
 
 
 def default():
