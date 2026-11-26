@@ -62,8 +62,9 @@ def wrap_dev(body):
     """Like wrap, for the PUBLIC dev cases only: the reply is {"out": [...], "err": [...]} where err[i] is, for a case that raised or returned a
     non-text value, the exception type and message plus the last traceback line inside the adapter (line number and source, truncated).
     The hidden-case evaluator and retained execution use wrap, which reveals nothing."""
-    head = "import json as _hj\nimport traceback as _tb\n_B = " + repr(body.split("\n")) + "\n_OFF = %d\n"
-    head = head % (head.count(chr(10)) + _WHY.count(chr(10)))  # lines before the body: header + the _why helper
+    pre = "import json as _hj\nimport traceback as _tb\n_B = " + repr(body.split("\n")) + "\n"
+    # no %-formatting here: the body (inside pre) may contain % characters. Offset = lines before the body: header + _OFF line + the _why helper
+    head = pre + "_OFF = " + str(pre.count(chr(10)) + 1 + _WHY.count(chr(10))) + "\n"
     return (head + _WHY + body + "\n\ndef apply(_t, _c):\n    _o, _x = [], []\n    for _e in _hj.loads(_t):\n        try:\n"
             "            _r = run(_e)\n            _o.append(_r if isinstance(_r, str) else None)\n"
             "            _x.append(None if isinstance(_r, str) else 'run returned ' + type(_r).__name__ + ', not text')\n"
