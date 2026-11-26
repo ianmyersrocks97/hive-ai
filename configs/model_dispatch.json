@@ -13,7 +13,7 @@
    "evidence": ["build/m2/model_list.jsonl (qwen/qwen3.8-27b listed by the local LM Studio endpoint)", "tests/test_p_model.py adapter contract through the stub endpoint (aa1b670); a live smoke receipt is NOT recorded yet: it still needs an ACTIVE approval (build/prototype/approvals/qwen3.8-27b.approval.json, sha256 bound in backends.list below) before it can run"]
   },
   "moonshotai/kimi-k3.1-pro": {
-   "measured": false,
+   "measured": true,
    "context": 32768,
    "evidence": ["GET https://integrate.api.nvidia.com/v1/models (26 Nov 2026) lists moonshotai/kimi-k3.1-pro; one tiny chat call returned HTTP 200 with the same model id", "hosted NVIDIA NIM backend: not measured on the evaluator; a live smoke receipt is build/prototype/approvals/nim-smoke-receipt.json; it still needs an ACTIVE approval (build/prototype/approvals/nim-moonshotai-kimi-k3.1-pro.approval.json, sha256 bound in backends.list below) before the proposer can use it"]
   }
@@ -41,7 +41,7 @@
     "context": 32768,
     "system_prefix": "",
     "approval_path": "build/prototype/approvals/nim-moonshotai-kimi-k3.1-pro.approval.json",
-    "approval_sha256": null,
+    "approval_sha256": "ebf0c92531ced853bd8259a8e20248069044f1646a5d75975b975d5e5a3beb7b",
     "note": "hosted, priced, OpenAI-compatible. No weights to hash: provider + host + exact model id are the pins. The key comes only from the NVIDIA_API_KEY environment variable at call time. The host allowlist is in src/hive/m2_model.py (HOSTED_HOSTS), not here."
    }
   ]
