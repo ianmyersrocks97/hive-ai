@@ -1,0 +1,293 @@
+{
+ "commands": [
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase acquire --store C:\\t\\g3s --out build\\g-series\\g3\\run1 --admit-key C:\\Users\\ianmy\\.hive-admission\\admission_ed25519 --model openai/gpt-oss-20b",
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase composite --store C:\\t\\g3s --out build\\g-series\\g3\\run1 --unseen-seed 411",
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase repeat --store C:\\t\\g3s --out build\\g-series\\g3\\run1 --unseen-seed 523",
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase baseline --store C:\\t\\g3base --out build\\g-series\\g3\\run1 --unseen-seed 411"
+ ],
+ "fixture_author": "conductor-side agent, not Ian (independent of any adapter and of every candidate tool)",
+ "phases": {
+  "acquire": {
+   "at": "2026-11-25T23:29:51-0800",
+   "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase acquire --store C:\\t\\g3s --out build\\g-series\\g3\\run1 --admit-key C:\\Users\\ianmy\\.hive-admission\\admission_ed25519 --model openai/gpt-oss-20b",
+   "environment": {
+    "docker": "29.8.2",
+    "git_commit": "af574d224109e07be6edbdb98f572fc188e3934e",
+    "git_dirty": true,
+    "pillow_host": "12.3.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+   },
+   "gaps": [
+    {
+     "attempts": [
+      {
+       "best_dev_pass": null,
+       "exp_id": "d-b19a7afb2cb5f274467f",
+       "ledger": {
+        "calls": 0,
+        "container_runs": 0,
+        "estimated_tokens": false,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "proposals": 0,
+        "wall_s": 0.15600000000267755
+       },
+       "reason": "container_runs exhausted (need 1, -3 left)",
+       "receipt": null,
+       "seeded_with_best": false,
+       "state": "BUDGET_EXHAUSTED",
+       "wall_s": 0.2
+      },
+      {
+       "best_dev_pass": null,
+       "exp_id": "d-5009f0bd109f592a05d8",
+       "ledger": {
+        "calls": 0,
+        "container_runs": 0,
+        "estimated_tokens": false,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "proposals": 0,
+        "wall_s": 0.14100000000325963
+       },
+       "reason": "container_runs exhausted (need 1, -3 left)",
+       "receipt": null,
+       "seeded_with_best": true,
+       "state": "BUDGET_EXHAUSTED",
+       "wall_s": 0.2
+      }
+     ],
+     "capability": "asset.properties",
+     "cost": {
+      "calls": 0,
+      "container_runs": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "proposals": 0,
+      "wall_s": 0.3
+     },
+     "gap_ref": "operator/gap/73f85ba84622927c",
+     "goal": "Write the image properties table for these pictures",
+     "goal_id": "g-011cf7320cb00d833bf3",
+     "goal_state": "DISCOVERY_QUEUED",
+     "label": "properties",
+     "missing_step": {
+      "arity": 7,
+      "in": "image_file",
+      "ordered": true,
+      "out": "asset_property_table"
+     },
+     "reason": "no typed plan from the eligible capabilities",
+     "state": "BUDGET_EXHAUSTED"
+    },
+    {
+     "attempts": [
+      {
+       "best_dev_pass": null,
+       "exp_id": "d-8f60f70c38ea35e7a9de",
+       "ledger": {
+        "calls": 0,
+        "container_runs": 0,
+        "estimated_tokens": false,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "proposals": 0,
+        "wall_s": 0.13999999999941792
+       },
+       "reason": "container_runs exhausted (need 1, -3 left)",
+       "receipt": null,
+       "seeded_with_best": false,
+       "state": "BUDGET_EXHAUSTED",
+       "wall_s": 0.2
+      },
+      {
+       "best_dev_pass": null,
+       "exp_id": "d-28bf00d5c7d1a62b89a7",
+       "ledger": {
+        "calls": 0,
+        "container_runs": 0,
+        "estimated_tokens": false,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "proposals": 0,
+        "wall_s": 0.13999999999941792
+       },
+       "reason": "container_runs exhausted (need 1, -3 left)",
+       "receipt": null,
+       "seeded_with_best": true,
+       "state": "BUDGET_EXHAUSTED",
+       "wall_s": 0.2
+      }
+     ],
+     "capability": "report.reconcile",
+     "cost": {
+      "calls": 0,
+      "container_runs": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "proposals": 0,
+      "wall_s": 0.3
+     },
+     "gap_ref": "operator/gap/00285ccba32b3e29",
+     "goal": "Write a reconciliation report using these two files",
+     "goal_id": "g-2d6e8ac43d7318c60175",
+     "goal_state": "DISCOVERY_QUEUED",
+     "label": "reconcile",
+     "missing_step": {
+      "arity": 2,
+      "in": "asset_property_table",
+      "ins": [
+       "asset_property_table",
+       "image_match_manifest"
+      ],
+      "out": "reconciliation_report"
+     },
+     "reason": "no typed plan from the eligible capabilities",
+     "state": "BUDGET_EXHAUSTED"
+    }
+   ],
+   "ok": false,
+   "phase": "acquire",
+   "pictures": 7,
+   "retained_after": {
+    "asset.properties": null,
+    "image.asset-match": {
+     "cap_id": "image.asset-match",
+     "statement_sha": "b4b129d85876609cee1350b58810fa0f6e34e8c04821147c140f6b2a751a3e8e",
+     "version": 1
+    },
+    "report.reconcile": null
+   },
+   "seed_sha256": "6b3c238ebcf1f3c07cf0e556faa82c6b8fe96840ff4b6b7e9962a2d855843a0b",
+   "wall_s_this_invocation": 2.6
+  },
+  "baseline": {
+   "acquisition_cost": null,
+   "at": "2026-11-25T23:29:54-0800",
+   "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase baseline --store C:\\t\\g3base --out build\\g-series\\g3\\run1 --unseen-seed 411",
+   "environment": {
+    "docker": "29.8.2",
+    "git_commit": "af574d224109e07be6edbdb98f572fc188e3934e",
+    "git_dirty": true,
+    "pillow_host": "12.3.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+   },
+   "experiment_opened": null,
+   "gap_ref": "operator/gap/4b6c52fcb4aec95f",
+   "missing_step": {
+    "arity": 10,
+    "in": "image_file",
+    "ordered": true,
+    "out": "reconciliation_report"
+   },
+   "model_calls": 0,
+   "ok": true,
+   "phase": "baseline",
+   "plan_steps": 0,
+   "reason": "no typed plan from the eligible capabilities; discovery not opened: no capability contract declares this gap",
+   "retained_in_this_store": [],
+   "seed_sha256": "52f14fc33ef45dd80ac2626077948f44d8d211d5f24bf9db333c9403968e634a",
+   "state": "UNRESOLVED",
+   "wall_s": 0.17,
+   "wall_s_this_invocation": 0.2,
+   "what_it_means": "no capability produces the deliverable: the goal is UNRESOLVED and needs acquisition before it can run"
+  },
+  "composite": {
+   "at": "2026-11-25T23:29:52-0800",
+   "cached_steps": 0,
+   "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase composite --store C:\\t\\g3s --out build\\g-series\\g3\\run1 --unseen-seed 411",
+   "counter_delta": {
+    "container_runs": 0,
+    "executions": 0,
+    "model_calls": 0,
+    "proposal_calls": 0,
+    "replays": 0
+   },
+   "environment": {
+    "docker": "29.8.2",
+    "git_commit": "af574d224109e07be6edbdb98f572fc188e3934e",
+    "git_dirty": true,
+    "pillow_host": "12.3.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+   },
+   "final_artifact": null,
+   "final_verified_by_independent_oracles": false,
+   "fresh_process": true,
+   "fresh_steps": 0,
+   "goal": "Write a reconciliation report: which of these pictures are copies, and how much space can I reclaim?",
+   "goal_id": "g-f109c26a68b69859c0ad",
+   "mode": null,
+   "model_calls": 0,
+   "new_experiments": 0,
+   "ok": false,
+   "phase": "composite",
+   "pictures": 10,
+   "plan": {
+    "dag": null,
+    "estimate": null,
+    "excluded": [],
+    "ranking": null,
+    "steps": []
+   },
+   "proposal_calls": 0,
+   "reason": "no typed plan from the eligible capabilities",
+   "seed_sha256": "52f14fc33ef45dd80ac2626077948f44d8d211d5f24bf9db333c9403968e634a",
+   "state": "UNRESOLVED",
+   "steps": [],
+   "usage": null,
+   "wall_s": 0.41,
+   "wall_s_this_invocation": 0.5
+  },
+  "repeat": {
+   "at": "2026-11-25T23:29:53-0800",
+   "cached_steps": 0,
+   "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase repeat --store C:\\t\\g3s --out build\\g-series\\g3\\run1 --unseen-seed 523",
+   "counter_delta": {
+    "container_runs": 0,
+    "executions": 0,
+    "model_calls": 0,
+    "proposal_calls": 0,
+    "replays": 0
+   },
+   "environment": {
+    "docker": "29.8.2",
+    "git_commit": "af574d224109e07be6edbdb98f572fc188e3934e",
+    "git_dirty": true,
+    "pillow_host": "12.3.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+   },
+   "final_artifact": null,
+   "final_verified_by_independent_oracles": false,
+   "fresh_process": true,
+   "fresh_steps": 0,
+   "goal": "Write a reconciliation report: which of these pictures are copies, and how much space can I reclaim?",
+   "goal_id": "g-b61247b655489299c4fa",
+   "mode": null,
+   "model_calls": 0,
+   "new_experiments": 0,
+   "ok": false,
+   "phase": "repeat",
+   "pictures": 6,
+   "plan": {
+    "dag": null,
+    "estimate": null,
+    "excluded": [],
+    "ranking": null,
+    "steps": []
+   },
+   "proposal_calls": 0,
+   "reason": "no typed plan from the eligible capabilities",
+   "seed_sha256": "a1e8154bd1a4c96efad1d5bd4a3ecbd73f4f39a44b14b6025cff18b31ddef7f0",
+   "state": "UNRESOLVED",
+   "steps": [],
+   "usage": null,
+   "wall_s": 0.41,
+   "wall_s_this_invocation": 0.5
+  }
+ },
+ "schema": "hive-g3-run-v1"
+}

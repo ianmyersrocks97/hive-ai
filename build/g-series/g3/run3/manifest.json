@@ -1,0 +1,655 @@
+{
+ "commands": [
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase acquire --store C:\\t\\g3s3 --out build\\g-series\\g3\\run3 --admit-key C:\\Users\\ianmy\\.hive-admission\\admission_ed25519 --model openai/gpt-oss-20b",
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase composite --store C:\\t\\g3s3 --out build\\g-series\\g3\\run3 --unseen-seed 411",
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase repeat --store C:\\t\\g3s3 --out build\\g-series\\g3\\run3 --unseen-seed 523",
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase baseline --store C:\\t\\g3base3 --out build\\g-series\\g3\\run3 --unseen-seed 411"
+ ],
+ "fixture_author": "conductor-side agent, not Ian (independent of any adapter and of every candidate tool)",
+ "phases": {
+  "acquire": {
+   "at": "2026-11-25T23:34:39-0800",
+   "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase acquire --store C:\\t\\g3s3 --out build\\g-series\\g3\\run3 --admit-key C:\\Users\\ianmy\\.hive-admission\\admission_ed25519 --model openai/gpt-oss-20b",
+   "environment": {
+    "docker": "29.8.2",
+    "git_commit": "9566ee1db87e9b5dad77490837b510ac82d41a86",
+    "git_dirty": true,
+    "pillow_host": "12.3.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+   },
+   "gaps": [
+    {
+     "admission": {
+      "cap_id": "asset.properties",
+      "event_ref": "artifacts/2a7266ea25d6575d1fb6b5dc6a3dae01dc425d445cc102d4461b0ac1fd5e5d90.json",
+      "rerun_receipt_sha256": "68f5d4fafd63317cdb1703952db5dea35e0033bc7fa711c79b449dd7b1b8c15d",
+      "statement_sha": "43018c8d5e40a85bdf5bc5d11f0007e463a90e2022eb110bdff57ab5fcc2bb2f",
+      "version": 1
+     },
+     "attempts": [
+      {
+       "best_dev_pass": 6,
+       "exp_id": "d-0a7efea31b5223048b41",
+       "ledger": {
+        "calls": 1,
+        "container_runs": 3,
+        "estimated_tokens": false,
+        "in_tokens": 4850,
+        "out_tokens": 222,
+        "proposals": 1,
+        "wall_s": 20.281000000002678
+       },
+       "reason": "independent evaluator PASS; awaiting admission",
+       "receipt": {
+        "n": 24,
+        "pass_count": 24,
+        "receipt_sha256": "3cee9c5e3e056fbbc3133153c4382c7a6b974e69f90cfa0a3ea28a052dd284a0",
+        "verdict": "PASS"
+       },
+       "seeded_with_best": false,
+       "state": "CANDIDATE_PASSED",
+       "wall_s": 20.3
+      }
+     ],
+     "campaign": "g3-composition-campaign",
+     "capability": "asset.properties",
+     "cost": {
+      "calls": 1,
+      "container_runs": 3,
+      "in_tokens": 4850,
+      "out_tokens": 222,
+      "proposals": 1,
+      "wall_s": 20.3
+     },
+     "experiment_budget": {
+      "calls": 3,
+      "container_runs": 10,
+      "in_tokens": 24000,
+      "max_prompt_tokens": 8000,
+      "max_tokens_per_call": 2000,
+      "out_tokens": 6000,
+      "proposals": 3,
+      "wall_s": 900
+     },
+     "gap_ref": "operator/gap/73f85ba84622927c",
+     "goal": "Write the image properties table for these pictures",
+     "goal_id": "g-adddcec872656131dca3",
+     "goal_state": "UNRESOLVED",
+     "label": "properties",
+     "missing_step": {
+      "arity": 7,
+      "in": "image_file",
+      "ordered": true,
+      "out": "asset_property_table"
+     },
+     "reason": "no typed plan from the eligible capabilities",
+     "state": "ADMITTED"
+    },
+    {
+     "admission": {
+      "cap_id": "report.reconcile",
+      "event_ref": "artifacts/d2a776bc146c566f0430d5b712fbadff70426e676b3912324db6a25fa5a05556.json",
+      "rerun_receipt_sha256": "7ee6af9a171bc9ba85263038ba50923f5de4b07759b1f9ccf937668cecdf6006",
+      "statement_sha": "7fda641fe31808b395c01232e737712e9099df388a796cc9b609bab2f7bd517c",
+      "version": 1
+     },
+     "attempts": [
+      {
+       "best_dev_pass": 6,
+       "exp_id": "d-ceb72c0c7bd4356e6d34",
+       "ledger": {
+        "calls": 1,
+        "container_runs": 3,
+        "estimated_tokens": false,
+        "in_tokens": 1439,
+        "out_tokens": 562,
+        "proposals": 1,
+        "wall_s": 21.593999999997322
+       },
+       "reason": "independent evaluator PASS; awaiting admission",
+       "receipt": {
+        "n": 24,
+        "pass_count": 24,
+        "receipt_sha256": "5ebbd4ff4724db0c7c134c18940f68eb29fa129ab867347ad3fae3f3451de571",
+        "verdict": "PASS"
+       },
+       "seeded_with_best": false,
+       "state": "CANDIDATE_PASSED",
+       "wall_s": 21.6
+      }
+     ],
+     "campaign": "g3-composition-campaign",
+     "capability": "report.reconcile",
+     "cost": {
+      "calls": 1,
+      "container_runs": 3,
+      "in_tokens": 1439,
+      "out_tokens": 562,
+      "proposals": 1,
+      "wall_s": 21.6
+     },
+     "experiment_budget": {
+      "calls": 3,
+      "container_runs": 10,
+      "in_tokens": 24000,
+      "max_prompt_tokens": 8000,
+      "max_tokens_per_call": 2000,
+      "out_tokens": 6000,
+      "proposals": 3,
+      "wall_s": 900
+     },
+     "gap_ref": "operator/gap/00285ccba32b3e29",
+     "goal": "Write a reconciliation report using these two files",
+     "goal_id": "g-b8e0381d738f1c2ae80d",
+     "goal_state": "UNRESOLVED",
+     "label": "reconcile",
+     "missing_step": {
+      "arity": 2,
+      "in": "asset_property_table",
+      "ins": [
+       "asset_property_table",
+       "image_match_manifest"
+      ],
+      "out": "reconciliation_report"
+     },
+     "reason": "no typed plan from the eligible capabilities",
+     "state": "ADMITTED"
+    }
+   ],
+   "ok": true,
+   "phase": "acquire",
+   "pictures": 7,
+   "retained_after": {
+    "asset.properties": {
+     "cap_id": "asset.properties",
+     "statement_sha": "43018c8d5e40a85bdf5bc5d11f0007e463a90e2022eb110bdff57ab5fcc2bb2f",
+     "version": 1
+    },
+    "image.asset-match": {
+     "cap_id": "image.asset-match",
+     "statement_sha": "b4b129d85876609cee1350b58810fa0f6e34e8c04821147c140f6b2a751a3e8e",
+     "version": 1
+    },
+    "report.reconcile": {
+     "cap_id": "report.reconcile",
+     "statement_sha": "7fda641fe31808b395c01232e737712e9099df388a796cc9b609bab2f7bd517c",
+     "version": 1
+    }
+   },
+   "seed_sha256": "6b3c238ebcf1f3c07cf0e556faa82c6b8fe96840ff4b6b7e9962a2d855843a0b",
+   "wall_s_this_invocation": 46.4
+  },
+  "baseline": {
+   "acquisition_cost": null,
+   "at": "2026-11-25T23:34:49-0800",
+   "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase baseline --store C:\\t\\g3base3 --out build\\g-series\\g3\\run3 --unseen-seed 411",
+   "environment": {
+    "docker": "29.8.2",
+    "git_commit": "9566ee1db87e9b5dad77490837b510ac82d41a86",
+    "git_dirty": true,
+    "pillow_host": "12.3.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+   },
+   "experiment_opened": null,
+   "gap_ref": "operator/gap/4b6c52fcb4aec95f",
+   "missing_step": {
+    "arity": 10,
+    "in": "image_file",
+    "ordered": true,
+    "out": "reconciliation_report"
+   },
+   "model_calls": 0,
+   "ok": true,
+   "phase": "baseline",
+   "plan_steps": 0,
+   "reason": "no typed plan from the eligible capabilities; discovery not opened: no capability contract declares this gap",
+   "retained_in_this_store": [],
+   "seed_sha256": "52f14fc33ef45dd80ac2626077948f44d8d211d5f24bf9db333c9403968e634a",
+   "state": "UNRESOLVED",
+   "wall_s": 0.19,
+   "wall_s_this_invocation": 0.3,
+   "what_it_means": "no capability produces the deliverable: the goal is UNRESOLVED and needs acquisition before it can run"
+  },
+  "composite": {
+   "at": "2026-11-25T23:34:44-0800",
+   "cached_steps": 0,
+   "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase composite --store C:\\t\\g3s3 --out build\\g-series\\g3\\run3 --unseen-seed 411",
+   "counter_delta": {
+    "container_runs": 3,
+    "executions": 3,
+    "model_calls": 0,
+    "proposal_calls": 0,
+    "replays": 0
+   },
+   "environment": {
+    "docker": "29.8.2",
+    "git_commit": "9566ee1db87e9b5dad77490837b510ac82d41a86",
+    "git_dirty": true,
+    "pillow_host": "12.3.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+   },
+   "final_artifact": {
+    "name": "reconcile.json",
+    "ref": "output/goal/g-f109c26a68b69859c0ad/reconcile.json",
+    "sha256": "967764bffecdf9053bd35f3fceee9d8f4ef98e6924b5afa6412bc7bc31c633ec"
+   },
+   "final_verified_by_independent_oracles": true,
+   "fresh_process": true,
+   "fresh_steps": 3,
+   "goal": "Write a reconciliation report: which of these pictures are copies, and how much space can I reclaim?",
+   "goal_id": "g-f109c26a68b69859c0ad",
+   "mode": "executed",
+   "model_calls": 0,
+   "new_experiments": 0,
+   "ok": true,
+   "phase": "composite",
+   "pictures": 10,
+   "plan": {
+    "dag": true,
+    "estimate": {
+     "container_runs": 3,
+     "steps": 3,
+     "worst_cpu_s": 330,
+     "worst_wall_s": 210
+    },
+    "excluded": [],
+    "ranking": {
+     "alternatives": [
+      {
+       "cost": 330,
+       "expression": "report.reconcile(image.asset-match(input:0,input:1,input:2,input:3,input:4,input:5,input:6,input:7,input:8,input:9),asset.properties(input:0,input:1,input:2,input:3,input:4,input:5,input:6,input:7,input:8,input:9))",
+       "ops": [
+        "asset.properties",
+        "image.asset-match",
+        "report.reconcile"
+       ]
+      }
+     ],
+     "by": "steps, estimated cost, op names",
+     "chosen": 0,
+     "considered": 1,
+     "expansions": 4
+    },
+    "steps": [
+     {
+      "id": "s1",
+      "inputs": [
+       "input:0",
+       "input:1",
+       "input:2",
+       "input:3",
+       "input:4",
+       "input:5",
+       "input:6",
+       "input:7",
+       "input:8",
+       "input:9"
+      ],
+      "op": "asset.properties"
+     },
+     {
+      "id": "s2",
+      "inputs": [
+       "input:0",
+       "input:1",
+       "input:2",
+       "input:3",
+       "input:4",
+       "input:5",
+       "input:6",
+       "input:7",
+       "input:8",
+       "input:9"
+      ],
+      "op": "image.asset-match"
+     },
+     {
+      "id": "s3",
+      "inputs": [
+       "step:s2",
+       "step:s1"
+      ],
+      "op": "report.reconcile"
+     }
+    ]
+   },
+   "proposal_calls": 0,
+   "reason": null,
+   "seed_sha256": "52f14fc33ef45dd80ac2626077948f44d8d211d5f24bf9db333c9403968e634a",
+   "state": "VERIFIED",
+   "steps": [
+    {
+     "artifacts": [
+      {
+       "name": "properties.json",
+       "ref": "output/goal/g-f109c26a68b69859c0ad/properties.json",
+       "sha256": "d78e45be3963f68a9b798b7f775aaee2c9d2dd90d6f36731f37388bfc0b4ae9c"
+      },
+      {
+       "name": "s1.report.json",
+       "ref": "output/goal/g-f109c26a68b69859c0ad/s1.report.json",
+       "sha256": "e95f34f3aecd19de1c0608ac408fdb86716dace470ecee596091356781b815e8"
+      }
+     ],
+     "cached_replay": false,
+     "capability": {
+      "cap_id": "asset.properties",
+      "statement_sha": "43018c8d5e40a85bdf5bc5d11f0007e463a90e2022eb110bdff57ab5fcc2bb2f",
+      "version": 1
+     },
+     "fresh_execution": true,
+     "kind": "discovered",
+     "matches_oracle_output": true,
+     "mode": "retained_capability_execution",
+     "op": "asset.properties",
+     "state": "VERIFIED",
+     "step": "s1",
+     "task_id": "u-905351c62504eae15a2a",
+     "verdict": "PASS",
+     "verification": {
+      "evaluator": "capabilities/asset.properties/suite/oracle.py",
+      "expected_sha256": "d78e45be3963f68a9b798b7f775aaee2c9d2dd90d6f36731f37388bfc0b4ae9c",
+      "pin": "a51dae466026bf65fe0994be755f7eee4ce89c9ab3143ff66470fc9fd6b78516",
+      "verdict": "PASS"
+     }
+    },
+    {
+     "artifacts": [
+      {
+       "name": "manifest.json",
+       "ref": "output/goal/g-f109c26a68b69859c0ad/manifest.json",
+       "sha256": "362ca2ec43777d4cddd2b7328642dc155c578034abd3e9649577a7d80a1c0003"
+      },
+      {
+       "name": "s2.report.json",
+       "ref": "output/goal/g-f109c26a68b69859c0ad/s2.report.json",
+       "sha256": "a8a30b5e1b1c7681f26b027eb370007cd06f0e6945d3e965dcaf282403bc5142"
+      }
+     ],
+     "cached_replay": false,
+     "capability": {
+      "cap_id": "image.asset-match",
+      "statement_sha": "b4b129d85876609cee1350b58810fa0f6e34e8c04821147c140f6b2a751a3e8e",
+      "version": 1
+     },
+     "fresh_execution": true,
+     "kind": "discovered",
+     "matches_oracle_output": true,
+     "mode": "retained_capability_execution",
+     "op": "image.asset-match",
+     "state": "VERIFIED",
+     "step": "s2",
+     "task_id": "u-3edf04f1c8b207e2ed74",
+     "verdict": "PASS",
+     "verification": {
+      "evaluator": "capabilities/image.asset-match/suite/oracle.py",
+      "expected_sha256": "362ca2ec43777d4cddd2b7328642dc155c578034abd3e9649577a7d80a1c0003",
+      "pin": "ad9b37d91c60dd2878bd603c23c711577fb54dfff991d162d7d3a3ad87a90435",
+      "verdict": "PASS"
+     }
+    },
+    {
+     "artifacts": [
+      {
+       "name": "reconcile.json",
+       "ref": "output/goal/g-f109c26a68b69859c0ad/reconcile.json",
+       "sha256": "967764bffecdf9053bd35f3fceee9d8f4ef98e6924b5afa6412bc7bc31c633ec"
+      },
+      {
+       "name": "report.json",
+       "ref": "output/goal/g-f109c26a68b69859c0ad/report.json",
+       "sha256": "f9d77379b841517924fe560914cc9029e732d5482317af19c6bc84379cbd3976"
+      }
+     ],
+     "cached_replay": false,
+     "capability": {
+      "cap_id": "report.reconcile",
+      "statement_sha": "7fda641fe31808b395c01232e737712e9099df388a796cc9b609bab2f7bd517c",
+      "version": 1
+     },
+     "fresh_execution": true,
+     "kind": "discovered",
+     "matches_oracle_output": null,
+     "mode": "retained_capability_execution",
+     "op": "report.reconcile",
+     "state": "VERIFIED",
+     "step": "s3",
+     "task_id": "u-14c6d6649bad18f9a243",
+     "verdict": "PASS",
+     "verification": {
+      "evaluator": "capabilities/report.reconcile/suite/oracle.py",
+      "expected_sha256": "967764bffecdf9053bd35f3fceee9d8f4ef98e6924b5afa6412bc7bc31c633ec",
+      "pin": "1c92109fdf891f79fa5732e71ff5e5284c6c098826392e72f12f121fcbf82252",
+      "verdict": "PASS"
+     }
+    }
+   ],
+   "usage": {
+    "container_runs": 3,
+    "model_calls": 0,
+    "proposal_calls": 0
+   },
+   "wall_s": 3.52,
+   "wall_s_this_invocation": 3.7
+  },
+  "repeat": {
+   "at": "2026-11-25T23:34:48-0800",
+   "cached_steps": 0,
+   "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts\\g3_qualify.py --phase repeat --store C:\\t\\g3s3 --out build\\g-series\\g3\\run3 --unseen-seed 523",
+   "counter_delta": {
+    "container_runs": 3,
+    "executions": 3,
+    "model_calls": 0,
+    "proposal_calls": 0,
+    "replays": 0
+   },
+   "environment": {
+    "docker": "29.8.2",
+    "git_commit": "9566ee1db87e9b5dad77490837b510ac82d41a86",
+    "git_dirty": true,
+    "pillow_host": "12.3.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+   },
+   "final_artifact": {
+    "name": "reconcile.json",
+    "ref": "output/goal/g-b61247b655489299c4fa/reconcile.json",
+    "sha256": "351cc14b28fc831b1e9919ea938ce12a9242d74223784658368bcd76d1327bf8"
+   },
+   "final_verified_by_independent_oracles": true,
+   "fresh_process": true,
+   "fresh_steps": 3,
+   "goal": "Write a reconciliation report: which of these pictures are copies, and how much space can I reclaim?",
+   "goal_id": "g-b61247b655489299c4fa",
+   "mode": "executed",
+   "model_calls": 0,
+   "new_experiments": 0,
+   "ok": true,
+   "phase": "repeat",
+   "pictures": 6,
+   "plan": {
+    "dag": true,
+    "estimate": {
+     "container_runs": 3,
+     "steps": 3,
+     "worst_cpu_s": 330,
+     "worst_wall_s": 210
+    },
+    "excluded": [],
+    "ranking": {
+     "alternatives": [
+      {
+       "cost": 330,
+       "expression": "report.reconcile(image.asset-match(input:0,input:1,input:2,input:3,input:4,input:5),asset.properties(input:0,input:1,input:2,input:3,input:4,input:5))",
+       "ops": [
+        "asset.properties",
+        "image.asset-match",
+        "report.reconcile"
+       ]
+      }
+     ],
+     "by": "steps, estimated cost, op names",
+     "chosen": 0,
+     "considered": 1,
+     "expansions": 4
+    },
+    "steps": [
+     {
+      "id": "s1",
+      "inputs": [
+       "input:0",
+       "input:1",
+       "input:2",
+       "input:3",
+       "input:4",
+       "input:5"
+      ],
+      "op": "asset.properties"
+     },
+     {
+      "id": "s2",
+      "inputs": [
+       "input:0",
+       "input:1",
+       "input:2",
+       "input:3",
+       "input:4",
+       "input:5"
+      ],
+      "op": "image.asset-match"
+     },
+     {
+      "id": "s3",
+      "inputs": [
+       "step:s2",
+       "step:s1"
+      ],
+      "op": "report.reconcile"
+     }
+    ]
+   },
+   "proposal_calls": 0,
+   "reason": null,
+   "seed_sha256": "a1e8154bd1a4c96efad1d5bd4a3ecbd73f4f39a44b14b6025cff18b31ddef7f0",
+   "state": "VERIFIED",
+   "steps": [
+    {
+     "artifacts": [
+      {
+       "name": "properties.json",
+       "ref": "output/goal/g-b61247b655489299c4fa/properties.json",
+       "sha256": "ddd298ed600fc92311a403d68fe7b429e03c6b8aa61b05c52b405800d168b255"
+      },
+      {
+       "name": "s1.report.json",
+       "ref": "output/goal/g-b61247b655489299c4fa/s1.report.json",
+       "sha256": "caa48a2702f4b3cb890ff6ac6a661b2197fba182e431e3dd50a02c5f9d428ffc"
+      }
+     ],
+     "cached_replay": false,
+     "capability": {
+      "cap_id": "asset.properties",
+      "statement_sha": "43018c8d5e40a85bdf5bc5d11f0007e463a90e2022eb110bdff57ab5fcc2bb2f",
+      "version": 1
+     },
+     "fresh_execution": true,
+     "kind": "discovered",
+     "matches_oracle_output": true,
+     "mode": "retained_capability_execution",
+     "op": "asset.properties",
+     "state": "VERIFIED",
+     "step": "s1",
+     "task_id": "u-f8ad63852f9c37de6753",
+     "verdict": "PASS",
+     "verification": {
+      "evaluator": "capabilities/asset.properties/suite/oracle.py",
+      "expected_sha256": "ddd298ed600fc92311a403d68fe7b429e03c6b8aa61b05c52b405800d168b255",
+      "pin": "a51dae466026bf65fe0994be755f7eee4ce89c9ab3143ff66470fc9fd6b78516",
+      "verdict": "PASS"
+     }
+    },
+    {
+     "artifacts": [
+      {
+       "name": "manifest.json",
+       "ref": "output/goal/g-b61247b655489299c4fa/manifest.json",
+       "sha256": "fb65860714c3b254613f4aa63e8f0e6b2c97ef22b71979934ac9d28423e1a791"
+      },
+      {
+       "name": "s2.report.json",
+       "ref": "output/goal/g-b61247b655489299c4fa/s2.report.json",
+       "sha256": "fbc5163206c67387cbe2f65755c2edae4c733b6122c20ecaddf2c1298284b688"
+      }
+     ],
+     "cached_replay": false,
+     "capability": {
+      "cap_id": "image.asset-match",
+      "statement_sha": "b4b129d85876609cee1350b58810fa0f6e34e8c04821147c140f6b2a751a3e8e",
+      "version": 1
+     },
+     "fresh_execution": true,
+     "kind": "discovered",
+     "matches_oracle_output": true,
+     "mode": "retained_capability_execution",
+     "op": "image.asset-match",
+     "state": "VERIFIED",
+     "step": "s2",
+     "task_id": "u-bdbf36e421cc43035cbe",
+     "verdict": "PASS",
+     "verification": {
+      "evaluator": "capabilities/image.asset-match/suite/oracle.py",
+      "expected_sha256": "fb65860714c3b254613f4aa63e8f0e6b2c97ef22b71979934ac9d28423e1a791",
+      "pin": "ad9b37d91c60dd2878bd603c23c711577fb54dfff991d162d7d3a3ad87a90435",
+      "verdict": "PASS"
+     }
+    },
+    {
+     "artifacts": [
+      {
+       "name": "reconcile.json",
+       "ref": "output/goal/g-b61247b655489299c4fa/reconcile.json",
+       "sha256": "351cc14b28fc831b1e9919ea938ce12a9242d74223784658368bcd76d1327bf8"
+      },
+      {
+       "name": "report.json",
+       "ref": "output/goal/g-b61247b655489299c4fa/report.json",
+       "sha256": "d2a7ecc964d9244a1db35a9fc1fb691d1f7803fc1fae3d056507fe2d85d8b315"
+      }
+     ],
+     "cached_replay": false,
+     "capability": {
+      "cap_id": "report.reconcile",
+      "statement_sha": "7fda641fe31808b395c01232e737712e9099df388a796cc9b609bab2f7bd517c",
+      "version": 1
+     },
+     "fresh_execution": true,
+     "kind": "discovered",
+     "matches_oracle_output": null,
+     "mode": "retained_capability_execution",
+     "op": "report.reconcile",
+     "state": "VERIFIED",
+     "step": "s3",
+     "task_id": "u-a0cfc02e2646850c3230",
+     "verdict": "PASS",
+     "verification": {
+      "evaluator": "capabilities/report.reconcile/suite/oracle.py",
+      "expected_sha256": "351cc14b28fc831b1e9919ea938ce12a9242d74223784658368bcd76d1327bf8",
+      "pin": "1c92109fdf891f79fa5732e71ff5e5284c6c098826392e72f12f121fcbf82252",
+      "verdict": "PASS"
+     }
+    }
+   ],
+   "usage": {
+    "container_runs": 3,
+    "model_calls": 0,
+    "proposal_calls": 0
+   },
+   "wall_s": 3.58,
+   "wall_s_this_invocation": 3.7
+  }
+ },
+ "schema": "hive-g3-run-v1"
+}
