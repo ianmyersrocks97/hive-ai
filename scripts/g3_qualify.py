@@ -83,7 +83,7 @@ def retained(store, cap):
 
 # ---------------------------------------------------------------- acquire
 CAMPAIGN = "g3-composition-campaign"
-EXP_BUDGET = {"calls": 3, "proposals": 3, "container_runs": 10, "in_tokens": 24000, "out_tokens": 12288, "wall_s": 900, "max_tokens_per_call": 4096,
+EXP_BUDGET = {"calls": 3, "proposals": 3, "container_runs": 10, "in_tokens": 24000, "out_tokens": 6000, "wall_s": 900, "max_tokens_per_call": 4096,
               "max_prompt_tokens": 8000}
 
 

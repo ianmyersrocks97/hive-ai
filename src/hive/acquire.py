@@ -356,7 +356,7 @@ def _attempt(s, rec, hooks, pol, root, store_root, clock, stop_path, n, seed, pr
         _gate(s, rec, clock, stop_path, container_runs=ATTEMPT_MIN_RUNS, model_calls=1)
         L, B = rec["ledger"], rec["frozen"]["budget"]
         ab = {"calls": min(3, B["model_calls"] - L["model_calls"]), "proposals": 3, "container_runs": min(10, B["container_runs"] - L["container_runs"]),
-              "in_tokens": 3 * B["max_prompt_tokens"], "out_tokens": 3 * B["max_out_tokens"], "wall_s": int(min(900, B["wall_s"] - L["wall_s"])),
+              "in_tokens": 3 * B["max_prompt_tokens"], "out_tokens": min(3 * B["max_out_tokens"], 6000), "wall_s": int(min(900, B["wall_s"] - L["wall_s"])),
               "max_tokens_per_call": B["max_out_tokens"], "max_prompt_tokens": B["max_prompt_tokens"]}
         sb = None  # a retry is seeded with the best candidate so far on this repo (highest dev_pass, latest on ties) and that experiment's feedback
         for x in rec["attempts"]:

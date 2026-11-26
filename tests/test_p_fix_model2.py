@@ -13,7 +13,7 @@ from hive import acquire as A, discovery as D, m2_model as M  # noqa: E402
 
 def test_proposer_cap_is_4096_and_inside_the_owner_caps():
     B, M2 = D.BUDGET, json.loads((ROOT / "build/m2/operator_inference_approval.json").read_text(encoding="utf-8"))["caps"]
-    assert B["max_tokens_per_call"] == 4096 and B["out_tokens"] == B["proposals"] * 4096 and A.BUDGET["max_out_tokens"] == 4096
+    assert B["max_tokens_per_call"] == 4096 and B["out_tokens"] == 6000 == D.APPROVAL_CAPS["output_tokens"] and A.BUDGET["max_out_tokens"] == 4096
     assert D.pol()["sampling"]["max_tokens"] == 4096 and D.pol()["max_tokens_total"] == B["in_tokens"] + B["out_tokens"]
     assert D.pol()["call_timeout_s"] >= 4096 / 150 * 3  # 4,096 tokens at ~150 tok/s is ~27 s; 3x margin
     per_call = B["in_tokens"] // B["calls"] + B["max_tokens_per_call"]  # prompt share + full output
