@@ -39,6 +39,7 @@ def why(status, body):
     tok = os.environ.get(TOKEN_ENV)
     if tok:
         m = m.replace(tok, "***")
+    m = re.sub(r"\b\d{1,3}(?:\.\d{1,3}){3}\b|\b(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}\b", "<ip>", m)  # rate-limit replies name the caller's IP
     return " ".join(m.split())[:200]
 
 
