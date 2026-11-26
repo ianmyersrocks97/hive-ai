@@ -50,25 +50,49 @@ def _parse_dep(line):
     return {"name": m.group(1).lower(), "spec": (m.group(2) or "").strip()} if m else {"name": None, "spec": line.strip()[:60]}
 
 
+_NOT_RUNTIME = {"dev", "test", "tests", "testing", "doc", "docs", "lint", "ci", "example", "examples"}
+
+
+def req_files(paths):
+    """Root requirements*.txt files that can describe runtime dependencies: never one whose name has a dev/test/doc/lint/ci/example word."""
+    return sorted(p for p in paths if "/" not in p and p.lower().endswith(".txt") and "requirements" in p.lower()
+                  and not set(re.split(r"[^a-z0-9]+", p.lower()[:-4])) & _NOT_RUNTIME)
+
+
 def _deps(files):
-    out, backend = [], ""
+    """(deps, build backend). Declared runtime dependencies win: [project].dependencies, setup.cfg install_requires, setup.py install_requires
+    (statically). requirements*.txt is used only when nothing is declared."""
+    out, backend, declared = [], "", False
     if "pyproject.toml" in files:
         try:
             d = tomllib.loads(files["pyproject.toml"].decode("utf-8"))
-            out += [_parse_dep(x) for x in d.get("project", {}).get("dependencies", []) if isinstance(x, str)]
+            dep = d.get("project", {}).get("dependencies")
+            if isinstance(dep, list):
+                declared = True
+                out += [_parse_dep(x) for x in dep if isinstance(x, str)]
             backend = str(d.get("build-system", {}).get("build-backend", ""))
         except Exception:  # hostile TOML (RecursionError, MemoryError, anything): no dependencies read, never a crash
-            out, backend = [], ""
-    if "setup.cfg" in files and not out:
+            out, backend, declared = [], "", False
+    if "setup.cfg" in files and not declared:
         cp = configparser.ConfigParser(interpolation=None)
         try:
             cp.read_string(files["setup.cfg"].decode("utf-8"))
-            out += [_parse_dep(x) for x in cp.get("options", "install_requires", fallback="").splitlines() if x.strip()]
+            if cp.has_option("options", "install_requires"):
+                declared = True
+                out += [_parse_dep(x) for x in cp.get("options", "install_requires").splitlines() if x.strip()]
         except Exception:
             pass
-    if "requirements.txt" in files and not out:
-        out += [_parse_dep(x) for x in files["requirements.txt"].decode("utf-8", "replace").splitlines()
-                if x.strip() and not x.strip().startswith(("#", "-"))]
+    if "setup.py" in files and not declared:
+        try:
+            for n in ast.walk(ast.parse(files["setup.py"].decode("utf-8", "replace"))):
+                if isinstance(n, ast.keyword) and n.arg == "install_requires" and isinstance(n.value, (ast.List, ast.Tuple)):
+                    declared = True
+                    out += [_parse_dep(e.value) for e in n.value.elts if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+        except Exception:
+            pass
+    if not declared:
+        for rp in req_files(files):
+            out += [_parse_dep(x) for x in files[rp].decode("utf-8", "replace").splitlines() if x.strip() and not x.strip().startswith(("#", "-"))]
     seen, uniq = set(), []
     for d in out:
         if (d["name"], d["spec"]) not in seen:
@@ -215,7 +239,7 @@ def build_card(repo_path, sha, full_name, policy, cache_dir, api_license=None, o
                 got[p] = fetch(p)
             except RepoIntelError:
                 pass
-    for p in ("pyproject.toml", "setup.cfg", "setup.py", "requirements.txt"):
+    for p in ["pyproject.toml", "setup.cfg", "setup.py"] + req_files(paths)[:5]:
         grab(p)
     lic_path = next((p for p in sorted(paths) if re.fullmatch(r"(LICENSE|LICENCE|COPYING)([._-][A-Za-z0-9]+)?", p)), None)
     readme_path = next((p for p in sorted(paths) if re.fullmatch(r"README(\.[A-Za-z]+)?", p, re.I)), None)

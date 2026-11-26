@@ -37,6 +37,7 @@ NO_BINARY = ("no matching distribution", "could not find a version", "no binary"
 
 
 STARTUP_MODULES = ("sitecustomize", "usercustomize")
+SCRIPT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 SCRATCH = ".hive-tmp"  # pip's temp/home inside the download mount (the 64 MB tmpfs is too small for big wheels); counted by the cap, removed after
 _LIC_TOKEN = re.compile(r"\s+(?:AND|OR)\s+|[()]", re.I)
 
@@ -148,11 +149,11 @@ def requirements(deps, policy):
 
 
 class Stager:
-    def __init__(self, policy, run=None, prefix=None):
+    def __init__(self, policy, run=None, prefix=None, cache_dir=None):
         self.pol, self.S = policy, policy["stage"]
         self.prefix = prefix or "hive-stage-" + secrets.token_hex(4)
         self._run = run or (lambda argv, timeout: run_bounded(argv, timeout=timeout, max_out=1 << 22)[:3])
-        self.images, self.n = [], 0
+        self.images, self.n, self.cache_dir, self._bins = [], 0, cache_dir, {}
 
     def docker(self, *args, timeout=60):
         rc, out, err = self._run(["docker", *args], timeout)
@@ -257,8 +258,10 @@ class Stager:
             if meta is None:
                 raise StageRejected("WHEEL_REFUSED", f"no METADATA in {p.name[:60]}")
             ep = next((n for n in names if n.endswith(".dist-info/entry_points.txt") and n.count("/") == 1), None)
-            if ep and re.search(r"^\s*\[(console_scripts|gui_scripts)\]\s*$", z.read(ep).decode("utf-8", "replace"), re.M):
-                raise StageRejected("WHEEL_REFUSED", f"script entry points in {p.name[:60]}")
+            if ep:
+                bad = self.script_problem(z.read(ep).decode("utf-8", "replace"))
+                if bad:
+                    raise StageRejected("WHEEL_REFUSED", f"script entry point {bad} in {p.name[:60]}")
             text = z.read(meta).decode("utf-8", "replace")
             roots = set()
             for n in names:
@@ -284,6 +287,64 @@ class Stager:
             raise StageRejected("WHEEL_REFUSED", "METADATA lacks name/version")
         return {"name": h["name"][0].lower().replace("_", "-"), "version": h["version"][0], "license": lic, "file": p.name,
                 "sha256": _sha(p.read_bytes()), "bytes": p.stat().st_size, "top_level": tops}
+
+    def script_names(self, text):
+        """Names declared under [console_scripts] / [gui_scripts] of an entry_points.txt."""
+        names, cur = [], None
+        for line in text.splitlines():
+            t = line.strip()
+            if t.startswith("[") and t.endswith("]"):
+                cur = t[1:-1].strip()
+            elif cur in ("console_scripts", "gui_scripts") and t and not t.startswith(("#", ";")) and "=" in t:
+                names.append(t.split("=", 1)[0].strip())
+        return names
+
+    def script_problem(self, text):
+        """None, or the first script name that may not be installed: bad pattern, python*/pip*, or an executable the base image already has."""
+        names = self.script_names(text)
+        if not names:
+            return None
+        have = None
+        for n in names:
+            if not SCRIPT_NAME.match(n) or n.lower().startswith(("python", "pip")):
+                return repr(n[:40])
+            if have is None:
+                have = self.base_executables()
+            if n in have or n.lower() in have:
+                return f"{n[:40]!r} (already in the base image)"
+        return None
+
+    def base_executables(self, base=None):
+        """Executable names in the pinned base image (/usr/local/bin, /usr/bin, /bin), listed once per base digest and cached on disk by digest."""
+        from .adapters.isolation import PINNED_IMAGE
+        base = base or PINNED_IMAGE
+        key = base["digest"].split(":")[-1][:16]
+        if key in self._bins:
+            return self._bins[key]
+        cf = Path(self.cache_dir) / f"base-bins-{key}.json" if self.cache_dir else None
+        if cf and cf.is_file():
+            try:
+                names = json.loads(cf.read_text(encoding="utf-8"))
+                if isinstance(names, list) and names:
+                    self._bins[key] = set(names)
+                    return self._bins[key]
+            except (OSError, ValueError):
+                pass
+        name = self._name("ls")
+        ref = base["reference"].split("@", 1)[0] + "@" + base["digest"]
+        try:
+            rc, out, err = self.docker("run", "--pull=never", "--rm", "--name", name, "--network=none", "--read-only", "--cap-drop=ALL", "--user=1000:1000",
+                                       "--memory=128m", "--pids-limit=32", ref, "ls", "-1", "/usr/local/bin", "/usr/bin", "/bin", timeout=60)
+        finally:
+            self.docker("rm", "--force", name, timeout=30)
+        names = sorted({ln.strip() for ln in out.splitlines() if ln.strip() and not ln.strip().endswith(":") and "/" not in ln})
+        if rc or not names:
+            raise StageRejected("WHEEL_REFUSED", "the base image's executables could not be listed")
+        self._bins[key] = set(names)
+        if cf:
+            cf.parent.mkdir(parents=True, exist_ok=True)
+            cf.write_text(json.dumps(names), encoding="utf-8", newline="\n")
+        return self._bins[key]
 
     def scan_all(self, wheel_dir):
         ws = sorted(w for w in Path(wheel_dir).glob("*") if w.name != SCRATCH)
@@ -399,6 +460,7 @@ class Stager:
         from .adapters.isolation import PINNED_IMAGE
         store_dir = Path(store_dir)
         store_dir.mkdir(parents=True, exist_ok=True)
+        self.cache_dir = self.cache_dir or cache_dir
         files, tree_sha = vendor(repo_path, card, self.pol, cache_dir)
         reqs = requirements(card["deps"], self.pol)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:

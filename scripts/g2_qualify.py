@@ -70,7 +70,7 @@ def env_info():
 def real_hooks(store):
     pol = A.policy()
     return {"github": AG.GitHubSearch(Path(store) / "acquisition" / "github-cache", pol), "resolve": RI.resolve_ref,
-            "clone": lambda url, sha, dest: RI.clone_pinned(url, sha, dest, max_bytes=pol["limits"]["max_clone_bytes"]), "stager": ST.Stager(pol), "policy": pol}
+            "clone": lambda url, sha, dest: RI.clone_pinned(url, sha, dest, timeout=pol["limits"]["git_timeout_s"], max_bytes=pol["limits"]["max_clone_bytes"]), "stager": ST.Stager(pol), "policy": pol}
 
 
 def phase_run(a):

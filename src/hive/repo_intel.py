@@ -22,7 +22,7 @@ class RepoIntelError(ValueError):
     """Raised for invalid input or unsafe/selective-fetch violations."""
 
 
-GIT_TIMEOUT_S = 60
+GIT_TIMEOUT_S = 180  # callers set it from configs/acquisition_policy.json limits.git_timeout_s (blobless fetches read blobs lazily over the network)
 
 
 def _run(repo_path, *args, binary=False, timeout=None):
@@ -80,7 +80,7 @@ def resolve_ref(repo_url_or_path, ref):
         out = subprocess.run(
             ["git", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
              "ls-remote", "--", repo_url_or_path, ref],
-            check=True, capture_output=True, text=True, timeout=30,
+            check=True, capture_output=True, text=True, timeout=GIT_TIMEOUT_S,
         ).stdout.strip()
     if not out:
         raise RepoIntelError(f"could not resolve ref: {ref}")
@@ -287,7 +287,7 @@ def _tree_bytes(p):
     return sum(f.stat().st_size for f in Path(p).rglob("*") if f.is_file())
 
 
-def clone_pinned(url, sha, dest, timeout=120, max_bytes=None):
+def clone_pinned(url, sha, dest, timeout=None, max_bytes=None):
     """Bare, no-checkout fetch of exactly commit *sha* (depth 1, blobs on demand) into *dest*; hooks off, LFS skipped.
 
     *url* is https:// or a local git directory (tests). Afterwards SelectiveFetcher(dest, ...) reads blobs at *sha*.
@@ -299,6 +299,7 @@ def clone_pinned(url, sha, dest, timeout=120, max_bytes=None):
     local = os.path.isdir(os.path.join(url, ".git")) or os.path.isdir(url)
     if not local and not url.startswith("https://"):
         raise RepoIntelError("remote repository must be an https:// URL")
+    timeout = timeout or GIT_TIMEOUT_S
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, GIT_LFS_SKIP_SMUDGE="1", GIT_TERMINAL_PROMPT="0")

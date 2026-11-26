@@ -133,7 +133,7 @@ def test_wheel_licence_every_operand_must_be_allowed(tmp_path, lic, ok):
 @pytest.mark.parametrize("extra", [
     {"tinydep-1.0.data/scripts/run": "x"}, {"tinydep-1.0.data/data/etc/x": "y"}, {"tinydep-1.0.data/headers/h.h": "y"}, {"tinydep-1.0.data/x": "y"},
     {"sitecustomize.py": "x"}, {"usercustomize/__init__.py": "x"}, {"tinydep-1.0.data/purelib/sitecustomize.py": "x"},
-    {"tinydep-1.0.dist-info/entry_points.txt": "[console_scripts]\npython3 = x:y\n"}, {"tinydep-1.0.dist-info/entry_points.txt": "[gui_scripts]\nx = y:z\n"}])
+    {"tinydep-1.0.dist-info/entry_points.txt": "[console_scripts]\npython3 = x:y\n"}, {"tinydep-1.0.dist-info/entry_points.txt": "[gui_scripts]\npip3 = y:z\n"}])
 def test_wheel_install_escapes_are_refused(tmp_path, extra):
     with pytest.raises(ST.StageRejected) as e:
         ST.Stager(POL).scan_wheel(make_wheel(tmp_path, extra=extra))

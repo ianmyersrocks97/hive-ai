@@ -365,6 +365,7 @@ def run(store_root, run_id, *, hooks, stop_path=None, private_dir=None, seed=Non
     store_root, run_kw = Path(store_root), dict(run_kw or {})
     stop_path = Path(stop_path or store_root / "STOP")
     pol = hooks.get("policy") or policy()
+    RI.GIT_TIMEOUT_S = int(pol["limits"]["git_timeout_s"])  # every git call of this process (resolve, fetch, lazy blob reads) uses the policy value
     s = Store(store_root)
     try:
         rec = s.get(KEY + run_id)
