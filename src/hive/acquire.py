@@ -32,7 +32,7 @@ STATES = ("SEARCH", "INSPECT", "SELECT", "STAGE", "ADAPT", "VERIFY", "ADMIT", "E
 TERMINAL = frozenset({"DONE", "NO_CANDIDATE", "CANDIDATES_EXHAUSTED", "BUDGET_EXHAUSTED", "STOPPED", "MODEL_UNAVAILABLE", "SANDBOX_UNAVAILABLE",
                       "NETWORK_UNAVAILABLE", "ADMISSION_REFUSED", "FAILED_EXECUTE"})
 # non-terminal waits: INTERRUPTED (crash/transport, resumable) and AWAITING_ADMISSION (the key holder has not admitted yet)
-BUDGET = {"attempts": 3, "model_calls": 10, "builds": 3, "container_runs": 24, "github_requests": 30, "wall_s": 2400, "inspect": 8, "stage_rejects": 3,
+BUDGET = {"attempts": 3, "model_calls": 16, "builds": 3, "container_runs": 24, "github_requests": 30, "wall_s": 2400, "inspect": 8, "stage_rejects": 3,
           "max_prompt_tokens": AP.MAX_PROMPT_TOKENS, "max_out_tokens": 2000}
 ATTEMPT_MIN_RUNS = 6  # baseline + dev runs + evaluator runs one attempt needs before it is worth starting
 SUGGEST_PARAMS = {"temperature": 0, "seed": 2026400001, "max_tokens": 200}  # the query-suggestion call is deterministic where the endpoint allows
@@ -316,11 +316,12 @@ def _attempt(s, rec, hooks, pol, root, store_root, clock, stop_path, n, seed, pr
     q = rec["queue"][n]
     a = next((x for x in rec["attempts"] if x["n"] == n), None)
     if a is None:
-        _gate(s, rec, clock, stop_path, attempts=1, container_runs=ATTEMPT_MIN_RUNS, model_calls=1, **({} if q.get("retry_of") is not None else {"builds": 1}))
+        rt = q.get("retry_of") is not None  # a retry is the same candidate again: no attempt, no build
+        _gate(s, rec, clock, stop_path, container_runs=ATTEMPT_MIN_RUNS, model_calls=1, **({} if rt else {"attempts": 1, "builds": 1}))
         a = {"n": n, "repo": q["repo"], "revision": q["revision"], **({"retry_of": q["retry_of"]} if q.get("retry_of") is not None else {}), "state": "STAGE", "rejection": None, "environment": None, "exp_id": None,
              "card_sha256": next(i["card_sha256"] for i in rec["inspected"] if i["repo"] == q["repo"])}
         rec["attempts"].append(a)
-        rec["ledger"]["attempts"] += 1
+        rec["ledger"]["attempts"] += 0 if rt else 1
         _stage(s, rec, "attempt", n=n, repo=q["repo"])
     meta = next(c for c in rec["search"]["candidates"] if c["full_name"] == q["repo"])
     repo_dir = root / "repos" / q["revision"]
@@ -356,10 +357,12 @@ def _attempt(s, rec, hooks, pol, root, store_root, clock, stop_path, n, seed, pr
         ab = {"calls": min(3, B["model_calls"] - L["model_calls"]), "proposals": 3, "container_runs": min(10, B["container_runs"] - L["container_runs"]),
               "in_tokens": 3 * B["max_prompt_tokens"], "out_tokens": 3 * B["max_out_tokens"], "wall_s": int(min(900, B["wall_s"] - L["wall_s"])),
               "max_tokens_per_call": B["max_out_tokens"], "max_prompt_tokens": B["max_prompt_tokens"]}
-        pe = s.get(D.KEY + prev["exp_id"]) if prev and prev.get("exp_id") else None
-        sb = None
-        if pe and pe.get("best"):
-            sb = {"body": pe["best"]["body"], "dev_pass": pe["best"]["dev_pass"], "feedback": pe.get("feedback") or ""}
+        sb = None  # a retry is seeded with the best candidate so far on this repo (highest dev_pass, latest on ties) and that experiment's feedback
+        for x in rec["attempts"]:
+            if x["repo"] == q["repo"] and x.get("exp_id") and x["n"] != n:
+                pe = s.get(D.KEY + x["exp_id"])
+                if q.get("retry_of") is not None and pe and pe.get("best") and (sb is None or pe["best"]["dev_pass"] >= sb["dev_pass"]):
+                    sb = {"body": pe["best"]["body"], "dev_pass": pe["best"]["dev_pass"], "feedback": pe.get("feedback") or ""}
         exp = D.open_experiment(s, rec["gap_key"], private_dir=private_dir, seed=seed, budget=ab, environment=CC.env_record(env), seed_best=sb,
                                 card_excerpt=AP.staged_text(card, env, CC.import_policy(c)), acq_run=rec["run_id"], tool_modules=env.get("tool_modules") or [])
         a["exp_id"] = exp["exp_id"]
@@ -446,7 +449,7 @@ def _drive(s, rec, hooks, pol, root, store_root, clock, stop_path, private_dir, 
         if exp["state"] in D.TERMINAL and not a.get("absorbed"):  # only a finished experiment's ledger is folded in (never twice)
             _absorb(rec, exp)
             a["absorbed"] = True
-        a.update(exp_state=exp["state"], results=_results(exp))
+        a.update(exp_state=exp["state"], results=_results(exp), best_dev=(exp.get("best") or {}).get("dev_pass") or 0)
         if exp["state"] == "CANDIDATE_PASSED":
             a.update(state="PASSED", adapter_sha256=exp["candidate_sha256"])
             _stage(s, rec, "verify", n=n, exp_id=exp["exp_id"], adapter_sha256=exp["candidate_sha256"])
@@ -464,12 +467,11 @@ def _drive(s, rec, hooks, pol, root, store_root, clock, stop_path, private_dir, 
             raise _End("INTERRUPTED", exp.get("reason") or "experiment interrupted")
         a.update(state="FAILED", rejection=f"{exp['state']}: {exp.get('reason')}"[:300])
         q = rec["queue"][n]
-        if ((exp.get("best") or {}).get("dev_pass") or 0) > 0 and _live(rec, n + 1) < rec["frozen"]["budget"]["attempts"] \
-                and not any(x.get("retry_of") is not None and x["repo"] == q["repo"] for x in rec["queue"]) and q.get("retry_of") is None:
-            # progress (dev pass > 0): one retry of the same repo next, seeded with the best candidate; it counts as an attempt
+        mine = [x for x in rec["attempts"] if x["repo"] == q["repo"]]
+        before = max([x.get("best_dev") or 0 for x in mine if x["n"] != n] or [0])
+        if a["best_dev"] > before and sum(1 for x in mine if x.get("retry_of") is not None) < 3:
+            # strict dev progress on this repo (first run: any pass): queue another retry of the same candidate, seeded with the best so far
             rec["queue"].insert(n + 1, {"repo": q["repo"], "revision": q["revision"], "retry_of": n})
-            while _live(rec) > rec["frozen"]["budget"]["attempts"]:
-                rec["queue"].pop()
             _stage(s, rec, "retry_queued", n=n, repo=q["repo"])
         _save(s, rec)
     passed = next((x for x in rec["attempts"] if x["state"] == "PASSED"), None)
@@ -479,9 +481,9 @@ def _drive(s, rec, hooks, pol, root, store_root, clock, stop_path, private_dir, 
 
 
 def _live(rec, upto=None):
-    """Queue entries (the first `upto`) that still occupy an attempt slot: not a refunded staging rejection."""
+    """Queue entries (the first `upto`) that occupy an attempt slot: neither a refunded staging rejection nor a retry (a retry is the same candidate)."""
     dead = {a["n"] for a in rec["attempts"] if a.get("refunded")}
-    return sum(1 for i in range(len(rec["queue"][:upto])) if i not in dead)
+    return sum(1 for i, q in enumerate(rec["queue"][:upto]) if i not in dead and q.get("retry_of") is None)
 
 
 def _refund(s, rec, a):
@@ -495,7 +497,7 @@ def _refund(s, rec, a):
     _save(s, rec)
     if rejects > rec["frozen"]["budget"]["stage_rejects"]:
         raise _End("CANDIDATES_EXHAUSTED", f"{rejects} repositories were rejected at staging (stage_rejects {rec['frozen']['budget']['stage_rejects']}); none verified")
-    if rec.get("reserve"):
+    if rec.get("reserve") and _live(rec) < rec["frozen"]["budget"]["attempts"]:
         rec["queue"].append(rec["reserve"].pop(0))
         _save(s, rec)
 

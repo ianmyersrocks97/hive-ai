@@ -125,8 +125,8 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
         if any(e["state"] not in TERMINAL or e["state"] == "CANDIDATE_PASSED" for e in prior):
             raise Refused("this gap already has an open or passed experiment")
         if acq_run:  # an acquisition run owns up to 3 candidate attempts; a gap takes at most 2 runs
-            if sum(1 for e in prior if e["frozen"].get("acq_run") == acq_run) >= 3 or len(prior) >= 6:
-                raise Refused("retry depth reached: at most 3 attempts per acquisition run and 6 experiments per gap")
+            if sum(1 for e in prior if e["frozen"].get("acq_run") == acq_run) >= 12 or len(prior) >= 24:
+                raise Refused("retry depth reached: at most 12 experiments (candidates plus retries) per acquisition run and 24 per gap")
         elif len(prior) >= 2:
             raise Refused("retry depth reached: at most 2 experiments per gap")
         return len(prior) + 1
