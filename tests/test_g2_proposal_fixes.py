@@ -123,7 +123,7 @@ def test_dev_run_feedback_uses_the_diagnostics_and_ordinary_mismatches_are_uncha
     body = "def run(env):\n    if env['a'] == 1:\n        return env['missing']\n    return 'zzz' if env['a'] == 2 else 'C'\n"
     r, fb = D._dev_run(body, dev, HARNESS)
     assert r == {"n": 3, "pass_count": 1}
-    assert "case c1: raised KeyError: 'missing' (adapter line 3: return env['missing'])" in fb and "case c2: expected B got zzz" in fb and len(fb) <= 1500
+    assert "case c1: raised KeyError: 'missing' (adapter line 3: return env['missing'])" in fb and "case c2: first difference at char 0: expected ...'B' got ...'zzz'" in fb and len(fb) <= 1500
 
 
 def test_whole_run_crash_feedback_keeps_the_message(world, monkeypatch):

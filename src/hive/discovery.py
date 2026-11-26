@@ -324,7 +324,7 @@ def _static(harness, c, rec, body):
 
 def _dev_run(body, dev, harness, timeout=60, **kw):
     ok, fails = _dev_ok(body, dev, harness, timeout, **kw)
-    return {"n": len(dev), "pass_count": sum(ok)}, "\n".join(fails[:3])[:1500]
+    return {"n": len(dev), "pass_count": sum(ok)}, "\n".join(fails[:4 if fails and fails[0].startswith("your function returned the same") else 3])[:1500]
 
 
 def _cap(v):
@@ -373,6 +373,9 @@ def _dev_ok(body, dev, harness, timeout=60, **kw):
     out, errs = (raw["out"], raw["err"]) if isinstance(raw, dict) else (raw, [None] * len(dev))
     fails = [f"case {c['name']}: raised {e}" if e else f"case {c['name']}: {_first_diff(c['expected'], o)}"
              for c, o, e in zip(dev, out, errs) if o != c["expected"]]
+    if fails and len(set(map(str, out))) == 1 and len({c["expected"] for c in dev}) > 1 and not any(errs):  # a constant answer to differing cases
+        fails.insert(0, f"your function returned the same value {str(out[0])[:60]!r} for every case: it is a stub. Write the full implementation of the spec; "
+                        "a partial implementation that passes some cases is better than a stub.")
     return [o == c["expected"] for c, o in zip(dev, out)], fails
 
 
@@ -670,6 +673,9 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         h = _sha(body)
         if h in seen:
             rec["calls"][-1]["duplicate_of"] = h
+            best = rec.get("best_feedback")  # a repeat must not leave the prompt unchanged: say so, keep the best dev failures
+            rec["feedback"] = ("your reply repeated an earlier proposal exactly; write different code that fixes the failures listed" + ("\n" + best["text"] if best else ""))[:2200]
+            _save(s, rec)
             continue
         seen.add(h)
         _spend(s, rec, proposals=1)
