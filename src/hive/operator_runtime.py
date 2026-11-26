@@ -314,7 +314,7 @@ print(json.dumps(res))
 """
 
 
-def independent_verify(op, files, output, pol=None):
+def independent_verify(op, files, output, pol=None, timeout=60):
     pol = pol or load_policy()
     path = evaluator_path(pol)
     ident = {"evaluator": pol["evaluator"]["path"], "pin": evaluator_pin(pol), "process": "separate python -I"}
@@ -325,7 +325,7 @@ def independent_verify(op, files, output, pol=None):
         job.write_text(json.dumps({"op": op, "files": files, "output": output}), encoding="utf-8")
         try:
             from .bounded import run_bounded
-            rc, out, _, timed_out = run_bounded([sys.executable, "-I", "-c", _VERIFY, str(path), str(job)], timeout=60, cwd=tmp)
+            rc, out, _, timed_out = run_bounded([sys.executable, "-I", "-c", _VERIFY, str(path), str(job)], timeout=timeout, cwd=tmp)
         except OSError as e:
             return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process did not complete: {type(e).__name__}")
     if timed_out:
@@ -392,8 +392,9 @@ def _write(path, data):
     os.replace(tmp, path)
 
 
-def run_task(store_root, op, files, *, stop_path=None, timeout_cap=None):
-    """files: [(display name, bytes)]. Returns the task record. Same op+inputs => saved-result replay (no execution)."""
+def run_task(store_root, op, files, *, stop_path=None, timeout_cap=None, left=None):
+    """files: [(display name, bytes)]. Returns the task record. Same op+inputs => saved-result replay (no execution).
+    left() = seconds left of the caller's absolute deadline; the container run AND the verifier are each clamped to it."""
     store_root = Path(store_root)
     stop_path = Path(stop_path or store_root / "STOP")
     pol = load_policy()
@@ -464,7 +465,7 @@ def run_task(store_root, op, files, *, stop_path=None, timeout_cap=None):
             _log(s, {"task_id": tid, "op": op, "mode": "stopped", "state": "STOPPED"})
             return rec
         t1 = time.monotonic()
-        ver = independent_verify(op, texts, out, pol)
+        ver = independent_verify(op, texts, out, pol, timeout=60 if left is None else max(1, min(60, int(left()))))
         ver["wall_s"] = round(time.monotonic() - t1, 3)
         _stage(s, key, rec, "verified", verdict=ver["verdict"])
         rec.update(_finish(store_root, tid, op, inputs, files, out, ver))

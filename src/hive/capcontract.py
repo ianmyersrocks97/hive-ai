@@ -89,10 +89,13 @@ def _check(sc, v, at, out):
                 _check(props[k], x, f"{at}.{k}", out)
 
 
+_RESERVED = re.compile(r"^(report\.json|s\d+\..*)$", re.I)
+
+
 def _rel(p):
     """A repo-relative path with no escape from the repo, or Refused."""
     q = Path(str(p).partition("#")[0])
-    if q.is_absolute() or ".." in q.parts:
+    if q.anchor or q.is_absolute() or ".." in q.parts:
         raise Refused(f"contract path escapes the repo: {str(p)[:80]}")
     return q
 
@@ -105,6 +108,9 @@ def validate(c):
     if out:
         raise Refused("contract invalid: " + "; ".join(out[:4]))
     v, ex = c["verification"], c["execution"]
+    an = c["outputs"]["artifact_name"]
+    if an.strip(".") == "" or _RESERVED.match(an):  # names the goal runner itself writes into the same folder
+        raise Refused(f"contract artifact_name is reserved: {an[:40]}")
     pins = v["evaluator"]["pin_files"]
     names = [Path(p).name for p in pins]
     if len(set(names)) != len(names):
@@ -134,13 +140,33 @@ def load(path):
     return c
 
 
+def _scan():
+    """({capability_id: contract}, {capability_id: reason}). One invalid or colliding contract disables only itself."""
+    good, bad, names = {}, {}, {}
+    for p in sorted(CAPS.glob("*/contract.json")):
+        cid = p.parent.name
+        try:
+            c = load(p)
+            an = c["outputs"]["artifact_name"].lower()
+            if an in names:
+                raise Refused(f"artifact_name collides with capability {names[an]}")
+            names[an] = cid
+            good[cid] = c
+        except (Refused, KeyError, TypeError, ValueError) as e:
+            bad[cid] = str(e)[:200]
+    return good, bad
+
+
 def contracts():
-    """Every repo contract, sorted by capability_id. A broken one is Refused, never skipped silently."""
-    return [load(p) for p in sorted(CAPS.glob("*/contract.json"))]
+    """Every valid repo contract, sorted by capability_id. A broken one is left out (and refused by name in get), not fatal to the rest."""
+    return list(_scan()[0].values())
 
 
 def get(cap_id):
-    c = next((x for x in contracts() if x["capability_id"] == cap_id), None)
+    good, bad = _scan()
+    if cap_id in bad:
+        raise Refused(f"capability contract {str(cap_id)[:40]!r} is invalid: {bad[cap_id]}")
+    c = good.get(cap_id)
     if c is None:
         raise Refused(f"no capability contract for {str(cap_id)[:40]!r}")
     return c

@@ -45,10 +45,23 @@ c3_scope = eval_scope  # name kept for the existing tests
 def contract_of(rec):
     """The repo contract an experiment was frozen against (v1 records predate the contract field: found by gap signature)."""
     fz = rec["frozen"]
+    if fz.get("schema") == SCHEMA and not isinstance(fz.get("contract"), dict):
+        raise Refused("frozen protocol has no capability contract")
     c = CC.get(fz["contract"]["capability_id"]) if fz.get("contract") else CC.contract_for_gap(fz["gap"]["signature"])
     if c is None:
         raise Refused("no capability contract matches this experiment")
     return c
+
+
+def check_frozen(rec, c):
+    """What runs on the host comes from the repo contract, never from the store: the frozen contract sha, evaluator path and suite must
+    all agree with it (a store writer can recompute frozen_sha, so agreement with the trusted contract is the only check that holds)."""
+    fz, V = rec["frozen"], c["verification"]
+    if fz.get("schema") == SCHEMA and (not isinstance(fz.get("contract"), dict) or fz["contract"].get("sha256") != CC.sha(c)):
+        raise Refused("the capability contract no longer matches the frozen protocol")
+    ev, want = fz.get("evaluator") or {}, {"path": V["evaluator"]["path"], **({"suite": V["suite_ref"]} if V["evaluator"].get("suite_arg") else {})}
+    if {k: ev.get(k) for k in ("path", "suite")} != {"path": want["path"], "suite": want.get("suite")}:
+        raise Refused("frozen evaluator path or suite differs from the contract")
 
 
 def _read_lf(path):
@@ -230,15 +243,22 @@ def receipt_problems(rec, r, cand_sha, label):
 
 
 def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None, timeout=None):
+    c = contract_of(rec)
+    check_frozen(rec, c)
+    V = c["verification"]
     body = _read_lf(body_path)
     cand = _sha(body)
     out = Path(outdir) / f"receipt-{label}-{cand[:12]}.json"
     out.unlink(missing_ok=True)
     args = ["--exp", rec["exp_id"], "--frozen-sha", rec["frozen_sha"], "--candidate-file", str(body_path), "--candidate-sha", cand, "--private", str(private_dir or PRIVATE),
             "--set", rec["frozen"]["acceptance"]["set_sha256"], "--out", str(out), "--label", label] + (["--baseline-receipt", str(baseline_receipt)] if baseline_receipt else []) + (["--timeout", str(timeout)] if timeout else [])
-    if rec["frozen"]["evaluator"].get("suite"):  # evaluators that take their task from a suite folder
-        args += ["--suite", str(CC.ROOT / rec["frozen"]["evaluator"]["suite"])]
-    p = _launch(args, rec["frozen"]["evaluator"]["path"])
+    if V["evaluator"].get("suite_arg"):  # evaluators that take their task from a suite folder
+        args += ["--suite", str(CC.ROOT / CC._rel(V["suite_ref"]))]
+    ev = V["evaluator"]["path"]
+    CC._rel(ev)  # rooted / parent paths are Refused
+    if not (CC.ROOT / ev).resolve().is_relative_to(CC.ROOT.resolve()):  # a link inside the repo must not lead out of it
+        raise Refused("evaluator path resolves outside the repo")
+    p = _launch(args, ev)
     if not out.exists():
         raise RuntimeError(f"evaluator produced no receipt (exit {p.returncode}): {(p.stderr or p.stdout)[-200:]}")
     r = json.loads(out.read_text(encoding="utf-8"))
@@ -301,8 +321,10 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
     c = contract_of(rec)
     harness, gen_public = _load("harness", c), _load("gen_public", c)
     dev, B, fz = gen_public.cases(), rec["frozen"]["budget"], rec["frozen"]
-    if fz.get("contract") and fz["contract"]["sha256"] != CC.sha(c):
-        raise _End("INTERRUPTED", "the capability contract no longer matches the frozen protocol")
+    try:
+        check_frozen(rec, c)
+    except Refused as e:
+        raise _End("INTERRUPTED", str(e))
     if _sha(_json(dev)) != fz["dev_set_sha256"] or CC.pin(c) != fz["evaluator"]["pin"]:
         raise _End("INTERRUPTED", "dev set or evaluator no longer matches the frozen protocol")
     outdir.mkdir(parents=True, exist_ok=True)

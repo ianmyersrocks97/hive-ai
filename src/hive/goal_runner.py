@@ -147,6 +147,7 @@ def eligible_caps(store):
 
 
 MAX_BRANCHES = 8  # input choices explored per op per state
+MAX_EXPANSIONS = 300  # states expanded per plan call; past it the planner stops with a stated limit (never a hang)
 
 
 def _takes(match, lo, hi):
@@ -168,9 +169,10 @@ def plan_goal(store, contract):
     consumes every input. steps == [] means no plan."""
     T, (ok, ex) = types(), eligible_caps(store)
     goal, maxs = contract["deliverable"], contract["budget"]["max_steps"]
-    start = tuple((i["type"], f"input:{n}") for n, i in enumerate(contract["inputs"]))
-    steps = []
-    queue, seen = deque([(start, ())]), {frozenset(start)}
+    start = tuple((i["type"], f"input:{n}", n) for n, i in enumerate(contract["inputs"]))  # (type, ref, the user's input position)
+    steps, limit, budget_s = [], None, O.load_policy()["container_timeout_s"]  # policy read once per plan call
+    key = lambda its: (tuple(sorted(x[1] for x in its if x[1].startswith("input:"))), tuple(sorted(x[0] for x in its if x[1].startswith("step:"))))
+    queue, seen, n = deque([(start, ())]), {key(start)}, 0
     while queue:
         items, path = queue.popleft()
         if path and len(items) == 1 and items[0][0] == goal:
@@ -178,24 +180,30 @@ def plan_goal(store, contract):
             break
         if len(path) >= maxs:
             continue
+        n += 1
+        if n > MAX_EXPANSIONS:
+            limit = f"planner expansion limit ({MAX_EXPANSIONS}) reached without a plan"
+            break
         for op in sorted(ok):
             c = ok[op]
             lo, hi = c["arity"]
             match = [x for x in items if _sub(T, x[0], c["in"])]
             for take in _takes(match, lo, hi):
+                if hi > 1:
+                    take = sorted(take, key=lambda x: x[2])  # n-ary (ordered) capabilities see the inputs in the user's order
                 sid = f"s{len(path) + 1}"
                 step = {"step_id": sid, "op": op, "kind": c["kind"], "capability": op, "inputs": [x[1] for x in take],
                         "expected_output": c["out"], "verifier": c["verifier"],
-                        "allowance": {"container_runs": 1 if c["kind"] in ("registry", "discovered") else 0, "timeout_s": O.load_policy()["container_timeout_s"]},
+                        "allowance": {"container_runs": 1 if c["kind"] in ("registry", "discovered") else 0, "timeout_s": budget_s},
                         "after": [x[1][5:] for x in take if x[1].startswith("step:")]}
                 step.update({"adapter": c["adapter"]} if c["kind"] == "builtin_adapter" else {"genome": c["genome"]})
                 if c["kind"] == "discovered":
                     step.update(version=c["version"], statement_sha=c["statement_sha"])
-                nxt = tuple(x for x in items if x not in take) + ((c["out"], "step:" + sid),)
-                if frozenset(nxt) not in seen:  # the same item set is never explored twice (BFS keeps the shortest, op-name-first path)
-                    seen.add(frozenset(nxt))
+                nxt = tuple(x for x in items if x not in take) + ((c["out"], "step:" + sid, min(x[2] for x in take)),)
+                if key(nxt) not in seen:  # the same (remaining inputs, produced types) is never explored twice (BFS keeps the shortest, op-name-first path)
+                    seen.add(key(nxt))
                     queue.append((nxt, path + (step,)))
-    return {"schema": PLAN_SCHEMA, "steps": steps, "excluded": ex}
+    return {"schema": PLAN_SCHEMA, "steps": steps, "excluded": ex, **({"limit": limit} if limit and not steps else {})}
 
 
 def validate_plan(store, contract, plan):
@@ -301,7 +309,7 @@ def record_gap(store, contract, plan, missing=None):
                                "success_criteria": contract["success_criteria"], "status": "OPEN", "discovery": "not started (C3)"}
         if missing:
             g["missing_step"], g["partial_plan"] = missing
-        g["capability_catalog"] = {"eligible": {op: {"in": c["in"], "out": c["out"], "arity": c["arity"], "kind": c["kind"]} for op, c in ok.items()},
+        g["capability_inventory"] = {"eligible": {op: {"in": c["in"], "out": c["out"], "arity": c["arity"], "kind": c["kind"]} for op, c in ok.items()},
                                      "excluded": plan.get("excluded", [])}
         g["count"] += 1
         if contract["contract_id"] not in g["goal_ids"]:
@@ -330,7 +338,7 @@ def _step_snapshot(store_root, contract, inputs, step, rec):
     return name, data
 
 
-def _run_discovered(s, store_root, contract, step, files, sr, stop_path, remaining=None):
+def _run_discovered(s, store_root, contract, step, files, sr, stop_path, left=None):
     """C4: run an admitted discovered capability on the step's inputs. resolve_discovered re-verifies signature, chain, body hash, harness,
     pin and image on EVERY use. Same capability statement + same inputs -> saved-result replay; otherwise one container run, then the
     independent oracle in its own process. Only PASS is exported (the contract's artifact + report.json under output/goal/<goal_id>/)."""
@@ -359,10 +367,10 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, remaini
         sr.update(state="STOPPED", reason="STOP is set")
         return None
     O._bump(s, container_runs=1)  # counted at start: an interrupted run is still a run
-    left = float("inf") if remaining is None else remaining  # the step never outlives the goal's wall budget
+    left = left or (lambda: float("inf"))  # seconds to the goal's absolute deadline: the step never outlives the goal's wall budget
     try:
         res = json.loads(EC.run_isolated(CC.load_module("harness", c, c["verification"]["harness"]).wrap(st["body"]), json.dumps([env]), {},
-                                         timeout=max(1, int(min(c["execution"]["timeout_seconds"], left))), max_out=c["execution"]["max_output_bytes"],
+                                         timeout=max(1, int(min(c["execution"]["timeout_seconds"], left()))), max_out=c["execution"]["max_output_bytes"],
                                          backend="container", operator_class="generated"))
         out = res[0] if isinstance(res, list) and len(res) == 1 else None
     except Exception as e:
@@ -373,7 +381,7 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path, remaini
     if not isinstance(out, str):
         sr.update(state="EXECUTION_FAILED", reason="the capability produced no output for these inputs")
         return None
-    ver = CC.verify(c, env, out, timeout=max(1, min(CC.VERIFY_TIMEOUT_S, left)))
+    ver = CC.verify(c, env, out, timeout=max(1, min(CC.VERIFY_TIMEOUT_S, left())))
     sr.update(mode="retained_capability_execution", verdict=ver["verdict"], verification=ver)
     if ver["verdict"] != "PASS":
         sr.update(state="VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING", reason="Independent check " + ver["verdict"] + "; output withheld")
@@ -419,8 +427,10 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
                "submitted_at": _now(), "pid": os.getpid(), "prior_attempts": prior, "gap_ref": None, "replayed_steps": 0}
         O._stage(s, key, rec, "contract_persisted", contract_ref=ref)
         c0, t0 = O._counters(s), time.monotonic()
+        deadline = t0 + contract["budget"]["wall_s"]  # one absolute deadline per goal; every phase is clamped to it
+        left = lambda: deadline - time.monotonic()
         plan = plan_goal(s, contract)
-        problems = validate_plan(s, contract, plan) if plan["steps"] else ["no typed plan from the eligible capabilities"]
+        problems = validate_plan(s, contract, plan) if plan["steps"] else [plan.get("limit") or "no typed plan from the eligible capabilities"]
         rec["plan"] = plan
         if problems:
             ms = missing_step(s, contract)
@@ -443,7 +453,7 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
             if stop_path.exists():
                 rec.update(state="STOPPED", reason="STOP is set; nothing further ran")
                 break
-            remaining = b["wall_s"] - (time.monotonic() - t0)  # this step's deadline is clamped to what is left of the goal
+            remaining = left()
             if i >= b["max_steps"] or remaining <= 0 or (step["kind"] in ("registry", "discovered") and c["container_runs"] - c0["container_runs"] >= b["container_runs"]):
                 # ponytail: the container budget is checked before the step, so a would-be replay is also held back
                 rec.update(state="BUDGET_EXHAUSTED", reason=f"budget exhausted before step {step['step_id']}")
@@ -458,13 +468,13 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
                     out = _step_snapshot(store_root, contract, inputs, step, sr)
                 elif step["kind"] == "discovered":
                     files = [vals[r] if r.startswith("step:") else (inputs[int(r[6:])][0], inputs[int(r[6:])][2]) for r in step["inputs"]]
-                    out = _run_discovered(s, store_root, contract, step, files, sr, stop_path, remaining)
+                    out = _run_discovered(s, store_root, contract, step, files, sr, stop_path, left)
                     rec["replayed_steps"] += sr["mode"] == "saved_result_replay"
                 else:
                     files = []
                     for r in step["inputs"]:
                         files.append(vals[r] if r.startswith("step:") else (inputs[int(r[6:])][0], inputs[int(r[6:])][2]))
-                    t = O.run_task(store_root, step["op"], files, stop_path=stop_path, timeout_cap=remaining)
+                    t = O.run_task(store_root, step["op"], files, stop_path=stop_path, timeout_cap=remaining, left=left)
                     sr.update(task_id=t["task_id"], mode=t["mode"], state=t["state"], verdict=(t.get("verification") or {}).get("verdict"),
                               reason=t.get("reason") or (t.get("summary") or {}).get("verdict"), artifacts=t.get("artifacts", []))
                     a = next((x for x in sr["artifacts"] if x["name"] != "report.json"), None)

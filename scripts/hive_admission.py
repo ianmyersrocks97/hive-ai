@@ -101,6 +101,7 @@ def _recheck(store_root, rec, c, rerun):
         raise Refused(f"state is {rec['state']}, not CANDIDATE_PASSED")
     if rec["frozen_sha"] != _sha(O._json(fz)) or rec["exp_id"] != "d-" + rec["frozen_sha"][:20]:
         raise Refused("frozen protocol sha does not recompute")
+    D.check_frozen(rec, c)  # evaluator path/suite come from the contract, not from the store record
     cand = rec["candidate_sha256"]
     body_path = d / f"cand-{cand}.py"
     body = D._read_lf(body_path)
@@ -110,8 +111,6 @@ def _recheck(store_root, rec, c, rerun):
     bad = D.receipt_problems(rec, r, cand, "candidate")
     if bad or r["receipt_sha256"] != rec["receipt"]["receipt_sha256"]:
         raise Refused("candidate receipt does not recompute / match the record: " + ", ".join(bad or ["record sha"]))
-    if fz.get("contract") and fz["contract"]["sha256"] != CC.sha(c):
-        raise Refused("capability contract differs from the frozen one")
     if fz["evaluator"]["pin"] != CC.pin(c):
         raise Refused("evaluator pin differs from the frozen one")
     if r["verdict"] != "PASS" or r["pass_count"] != r["n"]:
