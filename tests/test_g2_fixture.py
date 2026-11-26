@@ -13,11 +13,19 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = ROOT / "capabilities" / "image.asset-match" / "suite"
+_BARE = ("baseline", "gen_private", "gen_public", "oracle")
+_saved, _path = {n: sys.modules.pop(n) for n in _BARE if n in sys.modules}, list(sys.path)
 sys.path.insert(0, str(SUITE))
 import baseline  # noqa: E402
 import gen_private as GP  # noqa: E402
 import gen_public as P  # noqa: E402
 import oracle  # noqa: E402
+# The suite's bare module names are shared with evaluator/m1, m2 and c3: keep our module objects, but leave sys.modules and sys.path as
+# they were, or a later test module's `import oracle` gets this suite's oracle (full-suite collection error at 9caa093).
+for _n in _BARE:
+    sys.modules.pop(_n, None)
+sys.modules.update(_saved)
+sys.path[:] = _path
 
 NAME = re.compile(r"[A-Za-z0-9._ -]{1,128}")
 
