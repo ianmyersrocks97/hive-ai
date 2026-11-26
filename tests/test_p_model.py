@@ -16,7 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import m2_stub_server as STUB  # noqa: E402
-from hive import m2_model as M, m2_workflow as W  # noqa: E402
+from hive import discovery as D, m2_model as M, m2_workflow as W  # noqa: E402
 
 QWEN = "qwen/qwen3.8-27b"
 GPT = "openai/gpt-oss-20b"
@@ -64,9 +64,9 @@ def test_non_default_backend_is_refused_until_its_approval_is_activated(tmp_path
 
 def test_draft_approval_is_well_formed_but_not_active():
     a = json.loads(DRAFT.read_text(encoding="utf-8"))
-    q = M.apply_backend(W.load_policy(), QWEN)
+    q = M.apply_backend(D.pol(), QWEN)  # the discovery (c3-proposal) policy: its caps are what the approval must carry (N4)
     assert set(M.approval_problems(DRAFT, q)) == {"approval is a DRAFT", "status is not active", "status must be 'active'", "approval sha256 not bound in the backend config"}  # only the draft/activation gates refuse; every pin check passes (F3 L4)
-    assert a["model_id"] == QWEN and a["model_file_sha256"] == q["model"]["sha256"] and a["caps"] == json.loads((ROOT / "build/m2/operator_inference_approval.json").read_text(encoding="utf-8"))["caps"]
+    assert a["model_id"] == QWEN and a["model_file_sha256"] == q["model"]["sha256"] and a["caps"] == D.APPROVAL_CAPS
     assert M.approval_problems(DRAFT, W.load_policy())  # and it does not approve gpt-oss (model id / sha / endpoint differ)
     assert "DRAFT" in a["statement"] and a.get("status") == "DRAFT"
 

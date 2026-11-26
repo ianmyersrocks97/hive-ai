@@ -112,7 +112,7 @@ def approval_problems(path=None, pol=None, manifest_path=None):
     if not isinstance(a, dict): return ["approval file is not an object"]
     bad = []
     m = pol["model"]
-    if "DRAFT" in path.name.upper() or "DRAFT" in json.dumps(a).upper(): bad.append("approval is a DRAFT")
+    if "DRAFT" in path.name.upper() or str(a.get("status", "")).upper() == "DRAFT": bad.append("approval is a DRAFT")
     if "status" in a and a["status"] != "active": bad.append("status is not active")
     if pol.get("approval_must_be_active"):
         if a.get("status") != "active": bad.append("status must be 'active'")
