@@ -41,13 +41,15 @@ def apply_backend(pol, backend_id=None, cfg=None):
     entries = {e["id"]: e for e in _dispatch_cfg(cfg)["backends"]["list"]}
     if backend_id not in entries: raise Refused(f"backend {backend_id!r} is not a qualified backend ({sorted(entries)})")
     m = dict(pol["model"]) if pol["model"]["id"] == backend_id else {}
-    m.update({k: v for k, v in entries[backend_id].items() if k != "approval_path"})
+    m.update({k: v for k, v in entries[backend_id].items() if k not in ("approval_path", "approval_sha256")})
     missing = [k for k in ("id", "file", "bytes", "sha256", "endpoint", "context") if not m.get(k)]
     if missing: raise Refused(f"backend {backend_id!r} is missing pins: {missing}")
     if urlparse(m["endpoint"]).hostname not in LOOPBACK: raise Invalidated(f"backend endpoint must be loopback, got {m['endpoint']}")
     p = copy.deepcopy(pol)
     p["model"] = m
     p["approval_path"] = entries[backend_id].get("approval_path") or pol["approval_path"]
+    if backend_id != _dispatch_cfg(cfg)["backends"]["default"]:  # a non-default backend needs an ACTIVE approval whose file sha256 is bound here (L4)
+        p["approval_sha256"], p["approval_must_be_active"] = entries[backend_id].get("approval_sha256"), True
     return p
 
 
@@ -102,12 +104,21 @@ def approval_problems(path=None, pol=None, manifest_path=None):
     """§13: every reason the gate refuses (empty = approved)."""
     pol = pol or W.load_policy()
     path = Path(path) if path else ROOT / pol["approval_path"]
-    try: a = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        raw = path.read_bytes()
+        a = json.loads(raw.decode("utf-8"))
     except FileNotFoundError: return ["approval file missing"]
     except (OSError, ValueError) as e: return [f"approval file unreadable: {type(e).__name__}"]
     if not isinstance(a, dict): return ["approval file is not an object"]
     bad = []
     m = pol["model"]
+    if "DRAFT" in path.name.upper() or "DRAFT" in json.dumps(a).upper(): bad.append("approval is a DRAFT")
+    if "status" in a and a["status"] != "active": bad.append("status is not active")
+    if pol.get("approval_must_be_active"):
+        if a.get("status") != "active": bad.append("status must be 'active'")
+        want = pol.get("approval_sha256")
+        if not want: bad.append("approval sha256 not bound in the backend config")
+        elif hashlib.sha256(raw).hexdigest() != want: bad.append("approval file sha256 differs from the bound sha256 (renamed or edited)")
     if a.get("schema") != pol["approval_schema"]: bad.append("schema")
     for k in ("approver", "approved_at", "statement"):
         if not (isinstance(a.get(k), str) and a[k].strip()): bad.append(f"{k} missing")
@@ -135,8 +146,10 @@ class Model:
         if backend and approval_path is None: approval_path = ROOT / self.pol["approval_path"]  # a non-default backend carries its own approval file
         m = self.pol["model"]
         self.pricing = pricing if pricing is not None else _dispatch_cfg(dispatch_cfg).get("pricing", {})
-        self.budget_usd = budget_usd if budget_usd is not None else self.pol.get("budget_usd")
-        self.ledger_path = Path(ledger_path) if ledger_path else self.out / "usage-ledger.jsonl"
+        blk = _dispatch_cfg(dispatch_cfg).get("budget") or {}  # project-level spend budget: a cap against ONE ledger shared by every run
+        self.budget_usd = budget_usd if budget_usd is not None else self.pol.get("budget_usd", blk.get("remaining_usd"))
+        lp = ledger_path or (ROOT / blk["ledger"] if blk.get("ledger") and not stub else None)  # stub runs keep their own ledger under `out`
+        self.ledger_path = Path(lp) if lp else self.out / "usage-ledger.jsonl"
         self.run_id = f"m2-{int(time.time())}-{id(self) & 0xffff:x}"
         self.endpoint = (endpoint or m["endpoint"]).rstrip("/")
         self.timeout = timeout or self.pol["call_timeout_s"]
@@ -198,8 +211,11 @@ class Model:
         """Atomically (ledger lock) check the remaining budget against the worst-case cost of this request and reserve it. Raises BudgetRefused BEFORE any HTTP request."""
         mid, task = self.pol["model"]["id"], f"{kind}#{attempt}"
         try:
-            ledger = UsageLedger(self.ledger_path, self._price_table())
-        except BudgetRefused as e:
+            table = self._price_table()
+            if self.budget_usd is None and any(float(v) > 0 for v in (table.get(mid) or {}).values()):
+                raise BudgetRefused(f"priced backend {mid!r} has no spend budget configured (budget.remaining_usd): refusing (fail closed)")
+            ledger = UsageLedger(self.ledger_path, table)
+        except (BudgetRefused, ValueError, TypeError) as e:
             self._refuse(kind, attempt, str(e))
         worst = ledger.cost_usd(UsageRecord(self.run_id, None, task, mid, len(raw) + PROMPT_TOKEN_MARGIN, 0, 0, int(self.pol["sampling"]["max_tokens"]), 0.0, False, "reservation_bound"))
         try:
@@ -211,7 +227,7 @@ class Model:
                     ledger.record(UsageRecord(self.run_id, None, task, mid, 0, 0, 0, 0, 0.0, False, "refusal: " + why[:200]))
                     self._refuse(kind, attempt, why)
                 return ledger, ledger.reserve(self.run_id, task, mid, worst)
-        except (OSError, TimeoutError, ValueError) as e:  # ledger lock/IO unavailable or torn: never dispatch unaccounted
+        except (OSError, TimeoutError, ValueError, KeyError, TypeError, AttributeError) as e:  # ledger lock/IO unavailable, torn or malformed: never dispatch unaccounted
             self._refuse(kind, attempt, f"usage ledger unavailable: {type(e).__name__}: {e}")
 
     def _settle(self, ledger, rid, kind, attempt, raw, usage, wall):

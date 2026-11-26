@@ -5,7 +5,8 @@
 Writes into <out_dir>:
   site-manifest-<commit>.json  {schema site-manifest-v1, commit, committed_at, excluded_prefixes, files:[{path,bytes,sha256}]}  (every file on disk, sorted by path)
   site-pages-<commit>.json     {schema site-pages-v1, commit, subset, pages:[{path,text}]}  (.html/.htm/.css files, sorted by path)
-  with --derive also reference-table-<commit>.json: the site.ref-extract oracle run over the pages (a derived real input for the reference check goal).
+  with --derive also raw-reference-table-<commit>.json (the site.ref-extract oracle over the pages, the direct input of the site.ref-resolve goal) and
+  reference-table-<commit>.json (the site.ref-resolve oracle over that raw table, the direct input of the reference check goal). Evaluator-side derivation only.
 <commit> and the excluded prefixes come from the scope file ("commit", "excluded_top_level", "excluded_files_over_5MB"). The subset rule keeps every
 page unless the serialised file would exceed LIMIT bytes; then whole top-level sections are dropped, largest page bytes first, until it fits, and the
 dropped sections are recorded in "subset". Undecodable files (not UTF-8) are listed in "subset.undecodable" and left out.
@@ -14,7 +15,6 @@ import argparse
 import hashlib
 import json
 import os
-import sys
 from datetime import datetime, timezone
 
 LIMIT = 1_900_000  # bytes of one export file; the engine's per-file input limit is 2 MiB
@@ -86,12 +86,21 @@ def main(argv=None):
     os.makedirs(a.out_dir, exist_ok=True)
     out = {"site-manifest": manifest, "site-pages": pages}
     if a.derive:
-        here = os.path.dirname(os.path.abspath(__file__))
-        sys.path.insert(0, os.path.join(os.path.dirname(here), "capabilities", "site.ref-extract", "suite"))
-        import oracle
         import base64
-        env = {"files": [{"name": "p.json", "format": "base64", "data": base64.b64encode(dump(pages).encode()).decode()}]}
-        out["reference-table"] = json.loads(oracle.expected(env))
+        import importlib.util
+        root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "capabilities")
+
+        def run_oracle(cap, doc):
+            spec = importlib.util.spec_from_file_location("oracle_" + cap.replace(".", "_"), os.path.join(root, cap, "suite", "oracle.py"))
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            r = m.expected({"files": [{"name": "p.json", "format": "base64", "data": base64.b64encode(dump(doc).encode()).decode()}]})
+            if r == "ERROR":
+                raise SystemExit(cap + " oracle returned ERROR")
+            return json.loads(r)
+
+        out["raw-reference-table"] = run_oracle("site.ref-extract", pages)
+        out["reference-table"] = run_oracle("site.ref-resolve", out["raw-reference-table"])
     for k, doc in out.items():
         path = os.path.join(a.out_dir, f"{k}-{doc['commit']}.json")
         with open(path, "w", encoding="utf-8", newline="\n") as f:

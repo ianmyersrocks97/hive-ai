@@ -187,13 +187,8 @@ def improve(store_root, cap_id, objective, key=None, **kw):
 
 
 def parse_objective(text):
-    """'failure_class:wrong_output' or 'latency_ms:250' -> the objective dict (validated again by the improve path)."""
+    """'failure_class:wrong_output' -> the objective dict (validated again by the improve path; there is no latency objective)."""
     kind, _, val = str(text).partition(":")
-    if kind == "latency_ms":
-        try:
-            val = float(val) if "." in val else int(val)
-        except ValueError:
-            raise Refused("latency_ms needs a number") from None
     return {"kind": kind, "value": val}
 
 

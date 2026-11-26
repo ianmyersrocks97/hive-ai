@@ -11,14 +11,16 @@ from hive import goal_runner as G
 from hive import operator_runtime as O
 from hive.storage import Store
 
-EXTRACT, CHECK, ALT, DIFF = "site.ref-extract", "site.ref-check", "site.ref-check-alt", "site.release-diff"
+EXTRACT, RESOLVE, CHECK, ALT, DIFF = "site.ref-extract", "site.ref-resolve", "site.ref-check", "site.ref-check-alt", "site.release-diff"
 MATCH, PROPS, RECON = "image.asset-match", "asset.properties", "report.reconcile"
 PAGES = b'{"schema":"site-pages-v1","commit":"c","pages":[]}'
 MAN = b'{"schema":"site-manifest-v1","commit":"c","committed_at":"2026-01-01T00:00:00Z","excluded_prefixes":[],"files":[]}'
 TAB = b'{"schema":"ref-table-v1","commit":"c","refs":[]}'
+RAW = b'{"schema":"raw-ref-table-v1","commit":"c","pages":0,"refs":[]}'
 PROPTAB = b'{"schema":"asset-properties-v1","assets":[]}'
 PICS = [("a.png", "file", b"A" * 30), ("b.png", "file", b"B" * 20), ("c.jpg", "file", b"C" * 10), ("d.png", "file", b"A" * 30)]
-G_L1 = "Extract every reference from these site pages into a reference table."
+G_L1 = "Scan the pages of this site for every raw reference."
+G_L1B = "Resolve these scanned page references into a reference table."
 G_L2 = "Check these references against the site manifest and list the broken links."
 G_L3 = "Produce the release change report for these two site manifests."
 G_H1 = "Check the references in these site pages against the site manifest and list the broken links."
@@ -57,24 +59,25 @@ def mk(goal, *ins): return G.make_contract(goal, [(n, "file", b) for n, b in ins
 
 
 L1 = lambda: mk(G_L1, ("site-pages-2633d9b.json", PAGES))
+L1B = lambda: mk(G_L1B, ("raw-reference-table-2633d9b.json", RAW))
 L2 = lambda: mk(G_L2, ("reference-table-2633d9b.json", TAB), ("site-manifest-2633d9b.json", MAN))
 L3 = lambda: mk(G_L3, ("site-manifest-2633d9b.json", MAN), ("site-manifest-0b3854a.json", MAN))
 H1 = lambda: mk(G_H1, ("site-pages-0b3854a.json", PAGES), ("site-manifest-0b3854a.json", MAN))
 
 
-@pytest.mark.parametrize("make,cap", [(L1, EXTRACT), (L2, CHECK), (L3, DIFF)])
+@pytest.mark.parametrize("make,cap", [(L1, EXTRACT), (L1B, RESOLVE), (L2, CHECK), (L3, DIFF)])
 def test_each_learning_goal_is_a_genuine_single_step_gap_that_names_its_contract(store, held, make, cap):
     c = make()
     assert G.plan_goal(store, c)["steps"] == []
     sig, partial = G.missing_step(store, c)
     assert partial == [] and CC.contract_for_gap(sig)["capability_id"] == cap
-    rec = G.run_goal(store.root, c, [(i["name"], "file", PAGES if i["type"] == "site_pages" else MAN if i["type"] == "site_manifest" else TAB) for i in c["inputs"]])
+    rec = G.run_goal(store.root, c, [(i["name"], "file", PAGES if i["type"] == "site_pages" else MAN if i["type"] == "site_manifest" else RAW if i["type"] == "raw_reference_table" else TAB) for i in c["inputs"]])
     assert rec["state"] == "UNRESOLVED" and rec["gap_ref"]
 
 
 def test_a_learning_goal_is_not_solved_by_the_other_site_capabilities(store, held):
-    retain(held, EXTRACT, CHECK, DIFF)
-    for make, want in ((L1, EXTRACT), (L2, CHECK), (L3, DIFF)):
+    retain(held, EXTRACT, RESOLVE, CHECK, DIFF)
+    for make, want in ((L1, EXTRACT), (L1B, RESOLVE), (L2, CHECK), (L3, DIFF)):
         plan = G.plan_goal(store, make())
         assert ops(plan) == [want] and G.validate_plan(store, make(), plan) == []
     held.pop(DIFF)
@@ -82,37 +85,39 @@ def test_a_learning_goal_is_not_solved_by_the_other_site_capabilities(store, hel
 
 
 def test_held_out_site_workflow_plans_from_raw_inputs_by_chaining(store, held):
-    retain(held, EXTRACT, CHECK)
+    retain(held, EXTRACT, RESOLVE, CHECK)
     c = H1()
     plan = G.plan_goal(store, c)
-    assert ops(plan) == [EXTRACT, CHECK] and plan["dag"] is True
-    s1, s2 = plan["steps"]
-    assert s1["inputs"] == ["input:0"] and sorted(s2["inputs"]) == sorted(["step:" + s1["step_id"], "input:1"]) and s2["report_name"] == "report.json"
-    assert G.validate_plan(store, c, plan) == [] and plan["estimate"]["steps"] == 2
+    assert ops(plan) == [EXTRACT, RESOLVE, CHECK] and plan["dag"] is True
+    s1, s2, s3 = plan["steps"]
+    assert s1["inputs"] == ["input:0"] and s2["inputs"] == ["step:" + s1["step_id"]] and sorted(s3["inputs"]) == sorted(["step:" + s2["step_id"], "input:1"]) and s3["report_name"] == "report.json"
+    assert G.validate_plan(store, c, plan) == [] and plan["estimate"]["steps"] == 3
     swapped = mk(G_H1, ("site-manifest-0b3854a.json", MAN), ("site-pages-0b3854a.json", PAGES))  # input order does not matter: the join is by type
-    assert ops(G.plan_goal(store, swapped)) == [EXTRACT, CHECK]
+    assert ops(G.plan_goal(store, swapped)) == [EXTRACT, RESOLVE, CHECK]
 
 
-@pytest.mark.parametrize("have", [[EXTRACT], [CHECK], []])
+@pytest.mark.parametrize("have", [[EXTRACT, RESOLVE], [EXTRACT, CHECK], [RESOLVE, CHECK], [EXTRACT], [CHECK], []])
 def test_held_out_site_workflow_is_unresolved_when_a_step_is_missing(store, held, have):
     retain(held, *have)
     assert G.plan_goal(store, H1())["steps"] == []
 
 
-def test_goal_b_reuse_and_extend_only_the_second_capability_is_the_gap(store, held):
-    retain(held, EXTRACT)
+def test_goal_b_reuse_and_extend_only_the_last_capability_is_the_gap(store, held):
+    retain(held, EXTRACT, RESOLVE)
     sig, partial = G.missing_step(store, H1())
-    assert [p["op"] for p in partial] == [EXTRACT] and CC.contract_for_gap(sig)["capability_id"] == CHECK
+    assert [p["op"] for p in partial] == [EXTRACT, RESOLVE] and CC.contract_for_gap(sig)["capability_id"] == CHECK
     assert sig["ins"] == ["reference_table", "site_manifest"] and sig["out"] == "broken_ref_report"
+    held.pop(RESOLVE)
+    assert G.missing_step(store, H1()) is None  # two capabilities missing: not a single typed gap, nothing is named for acquisition
 
 
 def test_same_interface_candidate_gives_the_planner_a_choice_with_a_stated_tie_break(store, held):
-    retain(held, EXTRACT, CHECK, ALT)
+    retain(held, EXTRACT, RESOLVE, CHECK, ALT)
     plan = G.plan_goal(store, H1())
-    assert ops(plan) == [EXTRACT, CHECK] and plan["ranking"]["considered"] == 2  # equal steps and cost: the op name decides
-    assert {tuple(a["ops"]) for a in plan["ranking"]["alternatives"]} == {(EXTRACT, CHECK), (EXTRACT, ALT)}
+    assert ops(plan) == [EXTRACT, RESOLVE, CHECK] and plan["ranking"]["considered"] == 2  # equal steps and cost: the op name decides
+    assert {tuple(a["ops"]) for a in plan["ranking"]["alternatives"]} == {(EXTRACT, RESOLVE, CHECK), (EXTRACT, RESOLVE, ALT)}
     held[CHECK] = {**held[CHECK], "execution": {**held[CHECK]["execution"], "timeout_seconds": 90}}
-    assert ops(G.plan_goal(store, H1())) == [EXTRACT, ALT]  # a cheaper declared cost wins
+    assert ops(G.plan_goal(store, H1())) == [EXTRACT, RESOLVE, ALT]  # a cheaper declared cost wins
     assert ops(G.plan_goal(store, L2()))[0] == ALT
 
 
@@ -132,6 +137,7 @@ def test_held_out_workflows_are_declared_in_the_type_table_with_their_chains(sto
     hw = {h["id"]: h for h in T["held_out_workflows"]}
     assert len(hw) >= 3 and all(len(h["expected_chain"]) >= 2 and h["deliverable"] in T["deliverables"] for h in hw.values())
     assert any(len(h["expected_chain"]) >= 3 and "image.asset-match" in h["expected_chain"] for h in hw.values())
+    assert hw["H1"]["expected_chain"] == [EXTRACT, RESOLVE, CHECK] and hw["H3"]["inputs"] == ["image_file x 19", "asset_property_table"]  # 19 pictures + 1 table = the 20-input goal cap
     for h in hw.values():
         assert all(CC.get(cap) for cap in h["expected_chain"])
     # no pairing is ambiguous: within every held-out workflow the typed inputs are distinct types, or the repeats feed one n-ary step

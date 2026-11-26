@@ -137,8 +137,6 @@ def test_acquisitions_receipt_overview(capsys, store, auth):
 
 def test_objective_parser_and_command_surface(capsys):
     assert K.parse_objective("failure_class:wrong_output") == {"kind": "failure_class", "value": "wrong_output"}
-    assert K.parse_objective("latency_ms:250") == {"kind": "latency_ms", "value": 250} and K.parse_objective("latency_ms:2.5")["value"] == 2.5
-    with pytest.raises(K.Refused):
-        K.parse_objective("latency_ms:fast")
+    assert K.parse_objective("latency_ms:250") == {"kind": "latency_ms", "value": "250"}  # parsed, then refused by the improve path (no latency objective)
     with pytest.raises(SystemExit):
         cli.parser().parse_args(["operator", "cap", "improve", "x"])  # --objective is required

@@ -1,4 +1,4 @@
-"""P-B: the site.* capability contracts and their independent suites (site.ref-extract, site.ref-check, site.release-diff, plus the same-interface site.ref-check-alt),
+"""P-B: the site.* capability contracts and their independent suites (site.ref-extract, site.ref-resolve, site.ref-check, site.release-diff, plus the same-interface site.ref-check-alt),
 the type rows that map ordinary goals to them, and the export script. Fixture author: a conductor-side agent (Sol-B), not Ian.
 No adapter is written here: the oracles are checked on hand-computed cases and against the by-construction truth of the generators."""
 from __future__ import annotations
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 from hive import capcontract as CC  # noqa: E402
 from hive import goal_runner as G  # noqa: E402
 
-CAPS = ["site.ref-extract", "site.ref-check", "site.release-diff"]
+CAPS = ["site.ref-extract", "site.ref-resolve", "site.ref-check", "site.release-diff"]
 
 
 def mods(cap):
@@ -43,13 +43,15 @@ def test_contract_is_valid_v2_pinned_stdlib_and_names_no_adapter(cap):
 
 
 def test_contract_interfaces():
-    e, k, d = (CC.get(c) for c in CAPS)
-    assert (e["inputs"]["types"], e["inputs"]["arity"], e["outputs"]["type"]) == (["site_pages"], [1, 1], "reference_table")
+    e, r, k, d = (CC.get(c) for c in CAPS)
+    assert (e["inputs"]["types"], e["inputs"]["arity"], e["outputs"]["type"]) == (["site_pages"], [1, 1], "raw_reference_table")
+    assert (r["inputs"]["types"], r["inputs"]["arity"], r["outputs"]["type"]) == (["raw_reference_table"], [1, 1], "reference_table")
     assert (k["inputs"]["types"], k["inputs"]["arity"], k["outputs"]["type"]) == (["reference_table", "site_manifest"], [2, 2], "broken_ref_report")
     assert (d["inputs"]["types"], d["inputs"]["arity"], d["outputs"]["type"]) == (["site_manifest"], [2, 2], "release_change_report")
+    assert set(e["permissions"]["imports"]["stdlib"]) == set(r["permissions"]["imports"]["stdlib"]) == {"json", "base64", "re"}  # the schema allows only these of the stdlib the task needs
     produced = {c["outputs"]["type"] for c in CC.contracts() if not c["capability_id"].startswith("site.")}
-    assert not produced & {"reference_table", "broken_ref_report", "release_change_report"}, "each site output type is a genuine gap"
-    assert len({CC.get(c)["outputs"]["artifact_name"] for c in CAPS + ["site.ref-check-alt"]}) == 4
+    assert not produced & {"raw_reference_table", "reference_table", "broken_ref_report", "release_change_report"}, "each site output type is a genuine gap"
+    assert len({CC.get(c)["outputs"]["artifact_name"] for c in CAPS + ["site.ref-check-alt"]}) == 5
 
 
 def test_alt_contract_has_the_identical_interface_and_the_same_suite():
@@ -144,41 +146,84 @@ def test_proposer_spec_is_present_and_has_no_hidden_answers(cap):
     assert not re.search(r"[0-9a-f]{40,}", spec), "no hashes or answers in the spec"
 
 
+@pytest.mark.parametrize("cap", ["site.ref-extract", "site.ref-resolve"])
+def test_split_capabilities_fit_one_small_proposal(cap):
+    """The first ref-extract did not fit one 2,000-token local answer (spec 5.6 KB, a full tokenizer). Each half now has a spec of at most about 2.5 KB and a small oracle."""
+    spec = (ROOT / CC.get(cap)["proposer"]["behaviour_spec_ref"]).read_text(encoding="utf-8")
+    assert len(spec) <= 2600, len(spec)
+    core = [ln for ln in (ROOT / "capabilities" / cap / "suite" / "oracle.py").read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.strip().startswith(("#", '"""'))]
+    assert len(core) <= 80, len(core)
+
+
 # ---------------------------------------------------------------- oracles on hand-computed cases
+def pages_env(pages, commit="abc"):
+    return {"files": [b64({"schema": "site-pages-v1", "commit": commit, "subset": {}, "pages": [{"path": p, "text": t} for p, t in pages]})]}
+
+
 def test_ref_extract_oracle_hand_cases():
     _, m = mods("site.ref-extract")
-    html = ("<A HREF=\"../img/Logo.png?v=2#x\"><img srcset='a.png 1x, /b.png 2x,'>\n<!-- <a href=ghost> --><script>x='<a href=g2>'</script>\n"
-            "<link href='#top'><a href=mailto:x@y><a href=\"../../../up.html\"><a href=\"%2e%2e/x%20y.html\">\n"
-            "<div style=\"background:url('p/q.png')\"></div><a href=\"./\"><a href=\" HTTP://e.com/a \"><a data-src=\"no\" href=\"\">"
-            "<style>/* url(no.png) */ i{background:url( \"s.png\" ) , url(data:x,y)}</style><a href=\"a%zz/é.png\">")
-    css = "/* url(no.png) */ a{background:url( \"../img/b.png\" )} b{background:url(//c.net/f.woff)}"
-    env = {"files": [b64({"schema": "site-pages-v1", "commit": "abc", "subset": {}, "pages": [
-        {"path": "docs/guide/a.html", "text": html}, {"path": "assets/s.css", "text": css}, {"path": "x.js", "text": "<a href=\"no\">"}]})]}
-    got = json.loads(m["oracle"].expected(env))
-    row = lambda page, kind, raw, cls, tgt: {"class": cls, "kind": kind, "page": page, "raw": raw, "target": tgt}
+    html = ("<A HREF=\"../img/Logo.png?v=2#x\"><img SRCSET='a.png 1x, /b.png 2x,'>\n<!-- <a href=\"ghost\"> --><script src=\"app.js\">x='<a href=\"g2\">'</script>\n"
+            "<link href='#top'><a href=\"mailto:x@y\"><a href = \" ../up.html \"><a data-src=\"no\" href=\"\" title='a'>\n"
+            "<div style=\"background:url('p/q.png')\"></div><a href=\"./\"><a href=\"HTTP://e.com/a\">"
+            "<style>/* url(no.png) */ i{background:url( \"s.png\" ) , url(data:x,y)}</style><a href=\"a%zz/\u00e9.png\"><p>url(no2.png) href=\"no3\"</p><a href=x.html>")
+    css = "/* url(no.png) */ a{background:url( \"../img/b.png\" )} b{background:url(//c.net/f.woff)} c{background:url(\"\")}"
     P = "docs/guide/a.html"
-    assert got["schema"] == "ref-table-v1" and got["commit"] == "abc" and got["pages"] == 3
-    assert got["refs"] == [
-        row("assets/s.css", "css-url", "../img/b.png", "local", "img/b.png"), row("assets/s.css", "css-url", "//c.net/f.woff", "external", None),
-        row(P, "href", "../img/Logo.png?v=2#x", "local", "docs/img/Logo.png"), row(P, "srcset", "a.png", "local", "docs/guide/a.png"), row(P, "srcset", "/b.png", "local", "b.png"),
-        row(P, "href", "#top", "anchor", None), row(P, "href", "mailto:x@y", "scheme", None), row(P, "href", "../../../up.html", "escapes-root", None),
-        row(P, "href", "%2e%2e/x%20y.html", "local", "docs/x y.html"), row(P, "css-url", "p/q.png", "local", "docs/guide/p/q.png"), row(P, "href", "./", "local", "docs/guide/"),
-        row(P, "href", "HTTP://e.com/a", "external", None), row(P, "css-url", "s.png", "local", "docs/guide/s.png"), row(P, "css-url", "data:x,y", "scheme", None),
-        row(P, "href", "a%zz/é.png", "local", "docs/guide/a%zz/é.png")]
-    assert m["oracle"].expected({"files": [b64({"schema": "site-pages-v1", "commit": "c", "pages": [{"path": "a.html", "text": "<img src=x.png>"}] * 2})]}) == "ERROR"
+    got = json.loads(m["oracle"].expected(pages_env([(P, html), ("assets/s.css", css), ("x.js", "<a href=\"no\">")])))
+    row = lambda page, kind, raw: {"kind": kind, "page": page, "raw": raw}
+    assert got["schema"] == "raw-ref-table-v1" and got["commit"] == "abc" and got["pages"] == 3
+    assert got["refs"] == [row("assets/s.css", "css-url", "../img/b.png"), row("assets/s.css", "css-url", "//c.net/f.woff"),
+                           row(P, "href", "../img/Logo.png?v=2#x"), row(P, "srcset", "a.png"), row(P, "srcset", "/b.png"), row(P, "src", "app.js"), row(P, "href", "#top"),
+                           row(P, "href", "mailto:x@y"), row(P, "href", "../up.html"), row(P, "css-url", "p/q.png"), row(P, "href", "./"), row(P, "href", "HTTP://e.com/a"),
+                           row(P, "css-url", "s.png"), row(P, "css-url", "data:x,y"), row(P, "href", "a%zz/\u00e9.png")]  # unquoted attribute values are outside the grammar
+    assert m["oracle"].expected(pages_env([("a.html", "<img src=\"x.png\">")] * 2)) == "ERROR"
     assert m["oracle"].expected({"files": [b64({"schema": "site-pages-v1", "commit": "c", "pages": []})] * 2}) == "ERROR"
-    assert json.loads(m["oracle"].expected({"files": [b64({"schema": "site-pages-v1", "commit": "c", "pages": [{"path": "e.html", "text": ""}]})]}))["refs"] == []
+    assert json.loads(m["oracle"].expected(pages_env([("e.html", "")])))["refs"] == []
 
 
-def test_ref_extract_unterminated_and_root_cases():
+def test_ref_extract_unterminated_and_edge_cases():
     _, m = mods("site.ref-extract")
-    txt = "<a href=x.html><!-- never closed <a href=y.html>"
-    txt2 = "<a href=\"unterminated.html>"
-    env = {"files": [b64({"schema": "site-pages-v1", "commit": "c", "pages": [{"path": "a/b.html", "text": txt}, {"path": "r.html", "text": "<a href=/><a href=../x.html><a href=.>"}, {"path": "u.HTM", "text": txt2}]})]}
-    got = json.loads(m["oracle"].expected(env))["refs"]
-    assert [(r["page"], r["raw"], r["class"], r["target"]) for r in got] == [("a/b.html", "x.html", "local", "a/x.html"), ("r.html", "/", "local", "/"),
-                                                                              ("r.html", "../x.html", "escapes-root", None), ("r.html", ".", "local", "/"),
-                                                                              ("u.HTM", "unterminated.html>", "local", "unterminated.html>")]
+    pages = [("a/b.html", "<a href=\"x.html\"><!-- never closed <a href=\"y.html\">"), ("s.htm", "<script>never closed <a href=\"z.html\">"),
+             ("u.HTM", "<STYLE>a{b:url(k.png)} never closed"), ("c.CSS", "a{b:url(  ' sp.png ' )} /* never closed url(no.png)"),
+             ("r.html", "<a\nhref='/'\n>< a href=\"no\"><a href=\"A\" HREF='B'><img srcset=\" , a.png,,b.png 480w\">")]
+    got = json.loads(m["oracle"].expected(pages_env(pages)))["refs"]
+    assert [(r["page"], r["kind"], r["raw"]) for r in got] == [("a/b.html", "href", "x.html"), ("c.CSS", "css-url", "sp.png"), ("r.html", "href", "/"), ("r.html", "href", "A"),
+                                                              ("r.html", "href", "B"), ("r.html", "srcset", "a.png"), ("r.html", "srcset", "b.png"), ("u.HTM", "css-url", "k.png")]
+
+
+def test_ref_resolve_oracle_hand_cases():
+    _, m = mods("site.ref-resolve")
+    P = "docs/guide/a.html"
+    want = [("../img/Logo.png?v=2#x", "local", "docs/img/Logo.png"), ("#top", "anchor", None), ("HTTPS://e.com/a", "external", None), ("//cdn.x/z.css", "external", None),
+            ("mailto:x@y", "scheme", None), ("data:image/png;base64,AAAA", "scheme", None), ("../../../up.html", "escapes-root", None), ("/../x.png", "escapes-root", None),
+            ("%2e%2e/x%20y.html", "local", "docs/x y.html"), ("./", "local", "docs/guide/"), (".", "local", "docs/guide/"), ("..", "local", "docs/"), ("../..", "local", "/"),
+            ("/", "local", "/"), ("a/./b/../c.png", "local", "docs/guide/a/c.png"), ("?q=1#f", "anchor", None), ("caf%c3%a9.png", "local", "docs/guide/caf\u00e9.png"),
+            ("50%.png", "local", "docs/guide/50%.png"), ("a%zz", "local", "docs/guide/a%zz"), ("Up/Case.PNG#?x", "local", "docs/guide/Up/Case.PNG"), ("sub//dir/", "local", "docs/guide/sub/dir/"),
+            ("c:/windows", "scheme", None), ("1abc:x", "local", "docs/guide/1abc:x"), ("", "anchor", None)]
+    doc = {"schema": "raw-ref-table-v1", "commit": "c1", "pages": 7, "extra": 1, "refs": [{"kind": "src", "page": P, "raw": r} for r, _, _ in want]}
+    got = json.loads(m["oracle"].expected({"files": [b64(doc)]}))
+    assert got["schema"] == "ref-table-v1" and got["commit"] == "c1" and got["pages"] == 7
+    assert [(r["raw"], r["class"], r["target"]) for r in got["refs"]] == want and all(r["kind"] == "src" and r["page"] == P for r in got["refs"])
+    root = json.loads(m["oracle"].expected({"files": [b64(dict(doc, refs=[{"kind": "href", "page": "top.html", "raw": "../x.png"}, {"kind": "href", "page": "top.html", "raw": "a.png"}]))]}))
+    assert [(r["class"], r["target"]) for r in root["refs"]] == [("escapes-root", None), ("local", "a.png")]
+    ok = dict(doc, refs=[])
+    bad = [{"files": []}, {"files": [b64(ok)] * 2}, {"files": [b64(dict(ok, schema="ref-table-v1"))]}, {"files": [b64(dict(ok, commit=3))]}, {"files": [b64(dict(ok, pages="7"))]},
+           {"files": [b64(dict(ok, pages=True))]}, {"files": [b64(dict(ok, refs="x"))]}, {"files": [b64(dict(ok, refs=[{"kind": "href", "page": "a", "raw": 1}]))]},
+           {"files": [b64(dict(ok, refs=[{"kind": "href", "page": "a"}]))]}, {"files": [{"name": "x", "format": "base64", "data": "!!"}]}]
+    assert [m["oracle"].expected(e) for e in bad] == ["ERROR"] * len(bad)
+
+
+def test_extract_then_resolve_gives_the_table_the_ref_check_oracle_reads():
+    _, e = mods("site.ref-extract")
+    _, r = mods("site.ref-resolve")
+    _, k = mods("site.ref-check")
+    pages = [("docs/a.html", "<a href=\"../img/logo.png\"><img src=\"gone.png\"><a href=\"https://x.org/\"><a href=\"../../esc.png\">"), ("img/s.css", "a{b:url(logo.png)}")]
+    raw = e["oracle"].expected(pages_env(pages, "c1"))
+    tab = r["oracle"].expected({"files": [{"name": "x", "format": "base64", "data": base64.b64encode(raw.encode()).decode()}]})
+    assert json.loads(tab)["schema"] == "ref-table-v1" and json.loads(tab)["pages"] == 2
+    man = {"schema": "site-manifest-v1", "commit": "c1", "excluded_prefixes": [], "files": [{"path": "img/logo.png", "bytes": 1, "sha256": "0" * 64}]}
+    got = json.loads(k["oracle"].expected({"files": [{"name": "t", "format": "base64", "data": base64.b64encode(tab.encode()).decode()}, b64(man)]}))
+    assert got["totals"] == {"refs": 5, "not_local": 1, "local_ok": 2, "out_of_scope": 0, "broken": 2}
+    assert [(b["page"], b["reason"]) for b in got["broken"]] == [("docs/a.html", "escapes-root"), ("docs/a.html", "missing")]
 
 
 def test_ref_check_oracle_hand_cases():
@@ -242,7 +287,7 @@ def test_export_script_is_deterministic_and_typed(tmp_path):
     snap = tmp_path / "snap"
     (snap / "docs").mkdir(parents=True)
     (snap / "index.html").write_text("<a href=\"docs/\"><img src=\"a.png\">", encoding="utf-8")
-    (snap / "docs" / "index.html").write_text("<link href=../s.css>", encoding="utf-8")
+    (snap / "docs" / "index.html").write_text("<link href=\"../s.css\">", encoding="utf-8")
     (snap / "s.css").write_text("a{background:url(i.png)}", encoding="utf-8")
     (snap / "a.png").write_bytes(b"\x89PNG")
     (snap / "bad.html").write_bytes(b"\xff\xfe<a>")
@@ -255,7 +300,7 @@ def test_export_script_is_deterministic_and_typed(tmp_path):
                            capture_output=True, text=True, timeout=120)
         assert r.returncode == 0, r.stderr
         outs.append({p.name: p.read_bytes() for p in out.iterdir()})
-    assert outs[0] == outs[1] and sorted(outs[0]) == ["reference-table-abc1234.json", "site-manifest-abc1234.json", "site-pages-abc1234.json"]
+    assert outs[0] == outs[1] and sorted(outs[0]) == ["raw-reference-table-abc1234.json", "reference-table-abc1234.json", "site-manifest-abc1234.json", "site-pages-abc1234.json"]
     man = json.loads(outs[0]["site-manifest-abc1234.json"])
     pages = json.loads(outs[0]["site-pages-abc1234.json"])
     assert man["schema"] == "site-manifest-v1" and man["committed_at"] == "2026-11-25T21:42:32Z" and man["excluded_prefixes"] == ["big/x.glb", "tv/"]
@@ -265,8 +310,11 @@ def test_export_script_is_deterministic_and_typed(tmp_path):
     assert json.loads(outs[0]["reference-table-abc1234.json"])["refs"][0]["target"] == "s.css"
     assert not outs[0]["site-manifest-abc1234.json"].count(b"\r")
     _, m = mods("site.ref-extract")
-    env = {"files": [{"name": "p.json", "format": "base64", "data": base64.b64encode(outs[0]["site-pages-abc1234.json"]).decode()}]}
-    assert m["oracle"].expected(env) == outs[0]["reference-table-abc1234.json"].decode()
+    _, rs = mods("site.ref-resolve")
+    f = lambda data: {"files": [{"name": "p.json", "format": "base64", "data": base64.b64encode(data).decode()}]}
+    raw = m["oracle"].expected(f(outs[0]["site-pages-abc1234.json"]))
+    assert raw == outs[0]["raw-reference-table-abc1234.json"].decode() and json.loads(raw)["schema"] == "raw-ref-table-v1"
+    assert rs["oracle"].expected(f(raw.encode())) == outs[0]["reference-table-abc1234.json"].decode()
 
 
 def test_export_script_drops_whole_sections_only_when_over_the_limit(tmp_path):
@@ -287,11 +335,13 @@ def test_export_script_drops_whole_sections_only_when_over_the_limit(tmp_path):
 
 
 # ---------------------------------------------------------------- type rows and goal mapping
-LEARN = [("Extract every reference from these site pages into a reference table.", "reference_table", ["site_pages"]),
+LEARN = [("Scan the pages of this site for every raw reference.", "raw_reference_table", ["site_pages"]),
+         ("Resolve these scanned page references into a reference table.", "reference_table", ["raw_reference_table"]),
          ("Check these references against the site manifest and list the broken links.", "broken_ref_report", ["reference_table", "site_manifest"]),
          ("Produce the release change report for these two site manifests.", "release_change_report", ["site_manifest", "site_manifest"])]
 HELD = [("Check the references in these site pages against the site manifest and list the broken links.", "broken_ref_report", ["site_pages", "site_manifest"])]
-FILES = {"site_pages": b'{"schema":"site-pages-v1","pages":[]}', "site_manifest": b'{"schema":"site-manifest-v1","files":[]}', "reference_table": b'{"schema":"ref-table-v1","refs":[]}'}
+FILES = {"site_pages": b'{"schema":"site-pages-v1","pages":[]}', "site_manifest": b'{"schema":"site-manifest-v1","files":[]}', "reference_table": b'{"schema":"ref-table-v1","refs":[]}',
+         "raw_reference_table": b'{"schema":"raw-ref-table-v1","refs":[]}'}
 
 
 @pytest.mark.parametrize("goal,deliverable,ins", LEARN + HELD)
@@ -303,8 +353,8 @@ def test_goal_sentences_map_to_exactly_one_new_deliverable_and_type_their_inputs
 
 def test_new_types_are_in_the_table_and_do_not_disturb_existing_mapping():
     T = G.types()
-    assert {"reference_table", "broken_ref_report", "release_change_report"} <= set(T["deliverables"])
-    for t, tag in (("site_pages", "site-pages-v1"), ("site_manifest", "site-manifest-v1"), ("reference_table", "ref-table-v1"), ("broken_ref_report", "broken-refs-v1"), ("release_change_report", "release-changes-v1")):
+    assert {"raw_reference_table", "reference_table", "broken_ref_report", "release_change_report"} <= set(T["deliverables"])
+    for t, tag in (("site_pages", "site-pages-v1"), ("site_manifest", "site-manifest-v1"), ("raw_reference_table", "raw-ref-table-v1"), ("reference_table", "ref-table-v1"), ("broken_ref_report", "broken-refs-v1"), ("release_change_report", "release-changes-v1")):
         assert T["types"][t]["schema_tag"] == tag
     existing = [("Convert this to canonical JSON", "canonical_rows"), ("Merge these into a summary", "group_summary"), ("Compare these two inventories and show what was added", "inventory_diff"),
                 ("Merge intervals in this file", "merged_intervals"), ("Find the duplicate images", "image_match_manifest"), ("Write a property table for these pictures", "asset_property_table"),
@@ -317,11 +367,11 @@ def test_new_types_are_in_the_table_and_do_not_disturb_existing_mapping():
 
 def test_site_keywords_do_not_match_any_other_deliverables_sample_goals():
     T = G.types()
-    for d in ("reference_table", "broken_ref_report", "release_change_report"):
+    for d in ("raw_reference_table", "reference_table", "broken_ref_report", "release_change_report"):
         pat = re.compile(T["types"][d]["keywords"])
         for goal, other, _ in LEARN + HELD:
             assert bool(pat.search(goal.lower())) == (other == d), (d, goal)
     assert not G.make_contract("Write a reconciliation report using these two files", [("a.csv", "file", b"id,group,bytes\na,g,1\n")]).get("state")
     for dd in T["deliverables"]:
-        if dd not in ("reference_table", "broken_ref_report", "release_change_report", "inventory_diff", "group_summary", "canonical_rows"):
+        if dd not in ("raw_reference_table", "reference_table", "broken_ref_report", "release_change_report", "inventory_diff", "group_summary", "canonical_rows"):
             assert not re.search(T["types"][dd].get("keywords") or "(?!)", "check these references and list the broken links")

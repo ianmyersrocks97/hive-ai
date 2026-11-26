@@ -33,6 +33,7 @@ KEY, LEDGER = "operator/discovery/", "operator/discovery_ledger"
 SCHEMA, RECEIPT_SCHEMA = "hive-c3-frozen-v2", "hive-c3-evaluation-receipt-v1"
 TERMINAL = {"CANDIDATE_PASSED", "NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED", "STOPPED", "MODEL_UNAVAILABLE"}
 BUDGET = {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 6000, "wall_s": 900, "max_tokens_per_call": 2000}
+IMPROVE_CAP_MULT = 2  # improvement spend per capability: at most this many discovery budgets in total (2 experiments per base version)
 APPROVAL_CAPS = {"model_calls": 6, "proposals": 3, "container_runs": 12, "input_tokens": 36000, "output_tokens": 6000, "wall_minutes": 15}
 SYSTEM = ("Reasoning: low\nYou write one pure Python 3 function. Reply with exactly one ```python code block that defines "
           "`def run(env: dict) -> str` and nothing after it. Use only the json module (`import json`); no file, network, os or sys access.")
@@ -212,7 +213,12 @@ def _spend(store, rec, **kw):
 
 
 def _left(store, rec, k):
-    if rec["frozen"].get("acq_run") or rec["frozen"].get("improve"):  # an acquisition attempt or an improvement is bounded by its frozen budget; the run's own ledger caps the sum
+    imp = rec["frozen"].get("improve")
+    if imp:  # an improvement has no run ledger (its spend still lands in the global discovery ledger via _spend): its own frozen budget AND a per-capability
+        # improvement total (IMPROVE_CAP_MULT x the discovery budget, summed over every improvement experiment of that capability) cap it
+        used = sum(e["ledger"].get(k, 0) for e in experiments(store) if (e["frozen"].get("improve") or {}).get("cap_id") == imp["cap_id"])  # includes this one
+        return min(rec["frozen"]["budget"][k] - rec["ledger"][k], IMPROVE_CAP_MULT * BUDGET[k] - used)
+    if rec["frozen"].get("acq_run"):  # an acquisition attempt is bounded by its frozen budget; the run's own ledger caps the sum
         return rec["frozen"]["budget"][k] - rec["ledger"][k]
     g = store.get(LEDGER) or _zero()
     return min(rec["frozen"]["budget"][k] - rec["ledger"][k], BUDGET[k] - g[k])
@@ -402,30 +408,27 @@ FAILURE_CLASSES = {"wrong_output": "the current version returns a wrong answer o
 
 
 def check_objective(o):
-    """The declared objective is an enum value or a number, never free outcome text: {"kind":"failure_class","value":<enum>} or {"kind":"latency_ms","value":<number>}."""
+    """The declared objective is an enum value, never free outcome text: {"kind":"failure_class","value":<enum>}. A latency objective is not
+    supported: it cannot be re-measured honestly at admission (REVIEW_P1 L3/M3)."""
     if not isinstance(o, dict) or set(o) != {"kind", "value"}:
         raise Refused("objective must be {kind, value}")
     k, v = o["kind"], o["value"]
     if k == "failure_class" and isinstance(v, str) and v in FAILURE_CLASSES:
         return {"kind": k, "value": v}
-    if k == "latency_ms" and type(v) in (int, float) and 1 <= v <= 600000:
-        return {"kind": k, "value": v}
-    raise Refused(f"objective must be failure_class in {sorted(FAILURE_CLASSES)} or latency_ms in 1..600000")
+    raise Refused(f"objective must be failure_class in {sorted(FAILURE_CLASSES)}")
 
 
 def objective_text(o):
-    return FAILURE_CLASSES[o["value"]] if o["kind"] == "failure_class" else f"make `run` faster: at most {o['value']} ms for the public example batch, and faster than the current code"
+    return FAILURE_CLASSES[o["value"]]
 
 
-def objective_result(o, old, new, new_ms):
-    """Did the declared objective improve? old = the previous-version baseline, new = the candidate's hidden-holdout receipt (a PASS: every case right)."""
-    if o["kind"] == "failure_class":
-        bad = (old["run_error"] is not None) if o["value"] == "run_error" else (old["run_error"] is None and old["pass_count"] < old["n"])
-        met = bad and not new["run_error"]
-        return {"met": bool(met), "why": f"previous version had {'a' if bad else 'no'} {o['value']} failure on the fresh holdout ({old['pass_count']}/{old['n']} passed)",
-                "old": {"pass_count": old["pass_count"], "n": old["n"], "run_error": old["run_error"]}, "new": {"pass_count": new["pass_count"], "n": new["n"]}}
-    met = new_ms <= o["value"] and new_ms < old["dev_ms"]
-    return {"met": bool(met), "why": f"dev batch {new_ms} ms vs previous {old['dev_ms']} ms, target {o['value']} ms", "old": {"dev_ms": old["dev_ms"]}, "new": {"dev_ms": new_ms}}
+def objective_result(o, old, new):
+    """Did the declared objective improve? old = the previous-version receipt on the fresh holdout, new = the candidate's receipt (a PASS). Pure function of the two
+    evaluator receipts: the authority recomputes it at admission. The text never carries holdout counts (they would leak to the proposer)."""
+    bad = (old["run_error"] is not None) if o["value"] == "run_error" else (old["run_error"] is None and old["pass_count"] < old["n"])
+    met = bad and not new["run_error"]
+    return {"met": bool(met), "why": f"previous version had {'a' if bad else 'no'} {o['value']} failure on the fresh holdout",
+            "old": {"pass_count": old["pass_count"], "n": old["n"], "run_error": old["run_error"]}, "new": {"pass_count": new["pass_count"], "n": new["n"]}}
 
 
 def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, budget=None):
@@ -524,6 +527,17 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         raise _End("INTERRUPTED", str(e))
     if _sha(_json(dev)) != fz["dev_set_sha256"] or CC.pin(c) != fz["evaluator"]["pin"]:
         raise _End("INTERRUPTED", "dev set or evaluator no longer matches the frozen protocol")
+    imp0 = fz.get("improve")
+    if imp0:  # a stored improvement is re-validated on every resume: enum objective, body = the admitted one, base still the active version
+        try:
+            if check_objective(imp0["objective"]) != imp0["objective"] or _sha(imp0["base_body"]) != imp0["base_impl_sha256"]:
+                raise Refused("stored improvement body or objective is not valid")
+            cur = CR.resolve_discovered(s, imp0["cap_id"])
+            if (cur["version"], cur["statement_sha"], cur["statement"]["impl_sha256"], cur["statement"]["body"]) != (
+                    imp0["base_version"], imp0["base_statement_sha"], imp0["base_impl_sha256"], imp0["base_body"]):
+                raise Refused("the base version is no longer the active admitted one")
+        except (Refused, KeyError, TypeError) as e:
+            raise _End("INTERRUPTED", f"improvement re-validation failed: {str(e)[:200]}")
     outdir.mkdir(parents=True, exist_ok=True)
     # -- baselines, measured up front (the unchanged-HIVE one is the planner refusing)
     if "unchanged_hive" not in rec["baselines"]:
@@ -567,13 +581,14 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         p["sampling"]["max_tokens"] = min(B["max_tokens_per_call"], _left(s, rec, "out_tokens"))
         model, why = None, "NO_EXECUTABLE_MODEL"
         if ex:  # validate identity and readiness BEFORE any call: qualified, context fits, endpoint lists it loaded
-            p["model"] = dict(p["model"], id=ex)
             need = (len(msgs[0]["content"] + msgs[1]["content"]) // 4 + 1) + p["sampling"]["max_tokens"]
             try:
                 if need > (d["context"].get(ex) or 0):
                     why = "CONTEXT_DOES_NOT_FIT"
                 else:
-                    why, model = "MODEL_NOT_LOADED", M.Model(outdir / "model", stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / APPROVAL)
+                    why = "MODEL_NOT_LOADED"
+                    if ex != p["model"]["id"]: p = M.apply_backend(p, ex, dispatch_cfg)  # a non-default backend brings its own pins, endpoint and approval (T18)
+                    model = M.Model(outdir / "model", stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / p["approval_path"], dispatch_cfg=dispatch_cfg)
                     if not stub_endpoint and not weights_ok:
                         model.check_weights("c3-run")
                         weights_ok = True
@@ -642,7 +657,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         prop["feedback"] = text
         _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], text, body)  # clearing every dev case outranks any dev failure
         if r["verdict"] == "PASS" and imp:
-            prop["objective"] = objective_result(imp["objective"], rec["baselines"]["previous"], r, prop["dev_ms"])
+            prop["objective"] = objective_result(imp["objective"], rec["baselines"]["previous"], r)
             prop["regression"] = {"fixtures": rec["baselines"]["previous"]["regression"], "new_passes_all": prop["dev"]["pass_count"] == prop["dev"]["n"]}
             if not prop["objective"]["met"]:  # valid but not better: not admitted; the evidence stays on the proposal
                 prop["feedback"] = f"it is correct but did not improve the objective ({prop['objective']['why']})"

@@ -1,7 +1,6 @@
 """Public dev cases and the shared deterministic builder for site.ref-extract.
 Fixture author: a conductor-side agent (Sol-B), NOT Ian. Written independently of any adapter and of any candidate tool. The expected table is computed by
-construction: each reference is generated from a known target (a site-root path, or a class such as external) and then written into a page with a known
-spelling, so the truth never comes from parsing; every case is also checked against the independent oracle by gen_private and the tests."""
+construction: each raw reference is generated from a known value and then written into a page with a known spelling, so the truth never comes from parsing; every case is also checked against the independent oracle by gen_private and the tests."""
 import base64
 import json
 import os
@@ -81,10 +80,7 @@ def make_ref(rng, page, targets):
 
 
 def quote(rng, v):
-    q = rng.choice(["dq", "dq", "sq", "bare"])
-    if q == "bare" and not any(c in v for c in " \t\n\"'>=<`") and not v.endswith("/"):
-        return v
-    return "'" + v + "'" if q == "sq" else '"' + v + '"'
+    return "'" + v + "'" if rng.random() < 0.35 else '"' + v + '"'
 
 
 def attr(rng, name, v, pad=False):
@@ -99,7 +95,7 @@ def ws(rng):
 
 def noise(rng):
     return rng.choice(["<!-- <a href=\"ghost.html\"> <img src=ghost.png> -->", "<script>var s = '<a href=\"ghost2.html\">'; var u = 'url(ghost.png)';</script>",
-                       "<script type=\"module\">document.write(\"<img src='g.png'>\")</script>", "<p data-src=\"ghost3.png\" poster=\"ghost4.png\" action=\"ghost5\">text href=\"ghost6\" src=x</p>",
+                       "<script type=\"module\">document.write(\"<img src='g.png'>\")</script>", "<p data-src=\"ghost3.png\" poster=\"ghost4.png\" action=\"ghost5\">text href=\"ghost6\" src=\"x\"</p>", "<style>/* url(ghost7.png) */</style>",
                        "<div>a < b and 1<2 </div>", "<!doctype html>", "</a>", "<p>url(ghost.png) in text</p>"])
 
 
@@ -119,7 +115,7 @@ def html_page(rng, page, targets):
     parts, rows = [], []
 
     def add(kind, r):
-        rows.append({"class": r[1], "kind": kind, "page": page, "raw": r[0], "target": r[2]})
+        rows.append({"kind": kind, "page": page, "raw": r[0]})
 
     for _ in range(rng.choice([0, 1, 2, 3, 4, 6])):
         t = rng.random()
@@ -171,7 +167,7 @@ def css_page(rng, page, targets):
             parts.append(f"/* url({r[0]}) */")
         sp = " " if rng.random() < 0.3 else ""
         parts.append(f".c{i}{{background:url({sp}{qq}{r[0]}{qq}{sp})}}")
-        rows.append({"class": r[1], "kind": "css-url", "page": page, "raw": r[0], "target": r[2]})
+        rows.append({"kind": "css-url", "page": page, "raw": r[0]})
     return "\n".join(parts), rows
 
 
@@ -217,7 +213,22 @@ def case(name, rng, n, error=None):
     return {"name": name, "env": env, "expected": expected}
 
 
+def tiny(name, pages, refs, commit="c0ffee1"):
+    """A hand-written worked case: `pages` as {path: text}, `refs` as [(page, kind, raw)] written out by hand (truth by construction, not by parsing)."""
+    doc = {"schema": oracle.SCHEMA_IN, "commit": commit, "pages": [{"path": p, "text": t} for p, t in pages.items()]}
+    f = {"name": "site-pages.json", "format": "base64", "data": base64.b64encode(json.dumps(doc).encode("utf-8")).decode("ascii")}
+    exp = oracle.render({"schema": oracle.SCHEMA_OUT, "commit": commit, "pages": len(pages), "refs": [{"kind": k, "page": p, "raw": r} for p, k, r in refs]})
+    return {"name": name, "env": {"files": [f]}, "expected": exp}
+
+
 def cases():
     rng = random.Random(20261129)
-    return [case("one-page", rng, 1), case("few-pages", rng, 4), case("many-pages", rng, 10), case("empty-and-noise", rng, 6),
+    tiny1 = tiny("worked-tiny", {
+        "docs/b.css": "/* url(no.png) */ a{background:url( 'x.png' )} b{background:url(../y.png)}",
+        "docs/a.html": "<A HREF='../i.png?v=1#t'><img srcset=\"s.png 1x, t.png 2x,\" alt=\"x\"><!-- <a href=\"no.html\"> -->\n"
+                       "<script>var u='<a href=\"no2.html\">'</script><p data-src=\"no3.png\" style=\"background:url(&quot;z.png&quot;)\">hi</p>",
+        "notes.txt": "<a href=\"no4.html\">"},
+        [("docs/a.html", "href", "../i.png?v=1#t"), ("docs/a.html", "srcset", "s.png"), ("docs/a.html", "srcset", "t.png"), ("docs/a.html", "css-url", "&quot;z.png&quot;"),
+         ("docs/b.css", "css-url", "x.png"), ("docs/b.css", "css-url", "../y.png")])
+    return [tiny1, case("few-pages", rng, 4), case("many-pages", rng, 10), case("empty-and-noise", rng, 6),
             case("duplicate-path-is-an-error", rng, 3, "duplicate-path"), case("wrong-schema-is-an-error", rng, 2, "wrong-schema")]
