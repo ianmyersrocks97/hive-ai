@@ -517,6 +517,11 @@ def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, pr
         s.close()
 
 
+def proposer_seed(frozen, n):
+    """Sampling seed of call n. Attempt 1 keeps the historical 2026300000+n; each later experiment on the gap gets fresh seeds, so retries explore instead of replaying the same sample."""
+    return 2026300000 + 100 * (int(frozen.get("attempt") or 1) - 1) + n
+
+
 def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model=None, dispatch_cfg=None):
     c = contract_of(rec)
     harness, gen_public = _load("harness", c), _load("gen_public", c)
@@ -602,7 +607,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
             raise _End("MODEL_UNAVAILABLE", f"fallback P0: {why}")
         _spend(s, rec, calls=1)  # counted at the start: an interrupted call is still a call
         try:
-            res = model.call(c["proposer"]["task_class"].replace("-", "_"), msgs, 2026300000 + n)
+            res = model.call(c["proposer"]["task_class"].replace("-", "_"), msgs, proposer_seed(fz, n))
         except M.Invalidated as e:  # the endpoint reported a different model id: refused, recorded, not used
             _dispatched(s, rec, outdir, d, model, error=f"reply verification failed: {str(e)[:200]}")
             raise _End("MODEL_UNAVAILABLE", f"fallback P0: reply verification failed: {str(e)[:200]}") from None

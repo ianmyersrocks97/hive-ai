@@ -122,6 +122,7 @@ def test_open_dedup_retry_depth_and_goal_link(env):
     s.set(D.KEY + exp["exp_id"], exp)
     second = D.open_experiment(s, r["gap_ref"], private_dir=env[2], seed=1)
     assert second["frozen"]["attempt"] == 2
+    assert D.proposer_seed(exp["frozen"], 1) == 2026300001 and D.proposer_seed(second["frozen"], 1) == 2026300101  # retries sample fresh seeds
     second["state"] = "BUDGET_EXHAUSTED"
     s.set(D.KEY + second["exp_id"], second)
     with pytest.raises(O.Refused, match="at most 2"):
