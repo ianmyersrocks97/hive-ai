@@ -2,7 +2,7 @@
  "schema": "hive-capability-contract-v2",
  "capability_id": "site.ref-extract",
  "version": "1.0.0",
- "purpose": "Extract every href, src, srcset, link, script and CSS url() reference from site pages into a reference table",
+ "purpose": "Scan site pages for every href, src, srcset, style and CSS url() value and list them as raw references (page, kind, raw)",
  "inputs": {
   "arity": [
    1,
@@ -20,10 +20,10 @@
   }
  },
  "outputs": {
-  "type": "reference_table",
+  "type": "raw_reference_table",
   "media_type": "application/json",
-  "artifact_name": "ref-table.json",
-  "canonical_form": "one JSON text (sort_keys, separators , and :) {schema ref-table-v1, commit, pages, refs [{class local|external|scheme|anchor|escapes-root, kind href|src|srcset|css-url, page, raw, target path or null}] by page then source order}; or the text ERROR"
+  "artifact_name": "raw-refs.json",
+  "canonical_form": "one JSON text (sort_keys, separators , and :) {schema raw-ref-table-v1, commit, pages, refs [{kind href|src|srcset|css-url, page, raw}] by page then source order}; or the text ERROR"
  },
  "execution": {
   "adapter_ref": null,

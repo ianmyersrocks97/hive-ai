@@ -1,16 +1,18 @@
-"""Independent oracle for site.ref-extract. Needs only the input env (so it also verifies unseen inputs at run time). Pure stdlib, shares no code with any candidate.
-Fixture author: a conductor-side agent (Sol-B), not Ian. The grammar below is exactly what spec.md tells the proposer."""
+"""Independent oracle for site.ref-extract (scan only). Needs only the input env. Pure stdlib, shares no code with any candidate.
+Fixture author: a conductor-side agent (Sol-B), not Ian. The grammar is exactly what spec.md tells the proposer."""
 import base64
 import json
 import re
 
-SCHEMA_IN, SCHEMA_OUT = "site-pages-v1", "ref-table-v1"
+SCHEMA_IN, SCHEMA_OUT = "site-pages-v1", "raw-ref-table-v1"
 WS = " \t\n\r\f"
-TAG = re.compile(r"<([A-Za-z][A-Za-z0-9:-]*)")
-ATTR = re.compile(r"[^\s\"'<>/=]+")
-CSSURL = re.compile(r"""url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]*))\s*\)""", re.I)
-SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
-PCT = re.compile(rb"%([0-9A-Fa-f]{2})")
+S, I = re.S, re.I
+COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", S)
+SCRIPT = re.compile(r"(<script\b[^>]*>).*?(?:</script>|\Z)", S | I)
+BLOCK = re.compile(r"<style\b[^>]*>(.*?)(?:</style>|\Z)|<[A-Za-z][^>]*>", S | I)
+ATTR = re.compile(r"""(?<=[\s"'/])(href|src|srcset|style)\s*=\s*(?:"([^"]*)"|'([^']*)')""", I)
+CSSCOMMENT = re.compile(r"/\*.*?(?:\*/|\Z)", S)
+CSSURL = re.compile(r"""url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]*))\s*\)""", I)
 
 
 def render(doc):
@@ -18,114 +20,25 @@ def render(doc):
 
 
 def css_urls(text):
-    out, i = [], 0
-    while True:  # comments are removed first; an unterminated comment runs to the end
-        a = text.find("/*", i)
-        if a < 0:
-            out.append(text[i:])
-            break
-        out.append(text[i:a])
-        b = text.find("*/", a + 2)
-        if b < 0:
-            break
-        i = b + 2
-    text = "".join(out)
-    res = []
-    for m in CSSURL.finditer(text):
-        v = next(g for g in m.groups() if g is not None)
-        res.append(v.strip(WS))
-    return res
+    vals = (next(g for g in m.groups() if g is not None).strip(WS) for m in CSSURL.finditer(CSSCOMMENT.sub("", text)))
+    return [("css-url", v) for v in vals if v]
 
 
 def html_refs(text):
-    """[(kind, raw)] in source order."""
-    ev, pos, n, low = [], 0, len(text), text.lower()
-    while True:
-        i = text.find("<", pos)
-        if i < 0:
-            return ev
-        if text.startswith("<!--", i):
-            j = text.find("-->", i + 4)
-            pos = n if j < 0 else j + 3
+    out = []
+    for m in BLOCK.finditer(SCRIPT.sub(r"\1", COMMENT.sub("", text))):
+        if m.group(1) is not None:
+            out += css_urls(m.group(1))
             continue
-        m = TAG.match(text, i)
-        if not m:
-            pos = i + 1
-            continue
-        name, j = m.group(1).lower(), m.end()
-        while j < n:
-            while j < n and (text[j] in WS or text[j] == "/"):
-                j += 1
-            if j >= n or text[j] == ">":
-                break
-            am = ATTR.match(text, j)
-            if not am:
-                j += 1
-                continue
-            an, j, val = am.group(0).lower(), am.end(), ""
-            k = j
-            while k < n and text[k] in WS:
-                k += 1
-            if k < n and text[k] == "=":
-                k += 1
-                while k < n and text[k] in WS:
-                    k += 1
-                if k < n and text[k] in "\"'":
-                    e = text.find(text[k], k + 1)
-                    e = n if e < 0 else e
-                    val, j = text[k + 1:e], min(e + 1, n)
-                else:
-                    e = k
-                    while e < n and text[e] not in WS and text[e] != ">":
-                        e += 1
-                    val, j = text[k:e], e
-            val = val.strip(WS)
-            if an in ("href", "src") and val:
-                ev.append((an, val))
-            elif an == "srcset":
-                for c in val.split(","):
-                    c = c.strip(WS)
-                    u = re.split(r"[ \t\n\r\f]+", c)[0] if c else ""
-                    if u:
-                        ev.append(("srcset", u))
-            elif an == "style":
-                ev += [("css-url", u) for u in css_urls(val) if u]
-        pos = j + 1 if j < n else n
-        if name in ("script", "style"):
-            e = low.find("</" + name, pos)
-            e = n if e < 0 else e
+        for a in ATTR.finditer(m.group(0)):
+            name, val = a.group(1).lower(), (a.group(2) if a.group(2) is not None else a.group(3)).strip(WS)
             if name == "style":
-                ev += [("css-url", u) for u in css_urls(text[pos:e]) if u]
-            pos = e
-
-
-def resolve(page, raw):
-    """-> (class, target). class: local | external | scheme | anchor | escapes-root."""
-    if raw.startswith("#"):
-        return "anchor", None
-    if raw.startswith("//"):
-        return "external", None
-    m = SCHEME.match(raw)
-    if m:
-        return ("external" if raw[:m.end() - 1].lower() in ("http", "https") else "scheme"), None
-    cut = min([x for x in (raw.find("?"), raw.find("#")) if x >= 0] or [len(raw)])
-    p = raw[:cut]
-    if p == "":
-        return "anchor", None
-    p = PCT.sub(lambda g: bytes([int(g.group(1), 16)]), p.encode("utf-8")).decode("utf-8", "replace")
-    segs = [] if p.startswith("/") else (page.split("/")[:-1])
-    parts = p.split("/")
-    for s in parts:
-        if s in ("", "."):
-            continue
-        if s == "..":
-            if not segs:
-                return "escapes-root", None
-            segs.pop()
-        else:
-            segs.append(s)
-    isdir = p.endswith("/") or parts[-1] in (".", "..")
-    return "local", "/".join(segs) + ("/" if isdir else "")
+                out += css_urls(val)
+            elif name == "srcset":
+                out += [("srcset", c.split()[0]) for c in (x.strip(WS) for x in val.split(",")) if c]
+            elif val:
+                out.append((name, val))
+    return out
 
 
 def expected(env):
@@ -144,13 +57,6 @@ def expected(env):
     rows = []
     for p in sorted(doc["pages"], key=lambda q: q["path"]):
         low = p["path"].lower()
-        if low.endswith((".html", ".htm")):
-            ev = html_refs(p["text"])
-        elif low.endswith(".css"):
-            ev = [("css-url", u) for u in css_urls(p["text"]) if u]
-        else:
-            continue
-        for kind, raw in ev:
-            cls, tgt = resolve(p["path"], raw)
-            rows.append({"class": cls, "kind": kind, "page": p["path"], "raw": raw, "target": tgt})
+        ev = html_refs(p["text"]) if low.endswith((".html", ".htm")) else css_urls(p["text"]) if low.endswith(".css") else []
+        rows += [{"kind": k, "page": p["path"], "raw": r} for k, r in ev]
     return render({"schema": SCHEMA_OUT, "commit": doc["commit"], "pages": len(doc["pages"]), "refs": rows})
