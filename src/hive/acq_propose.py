@@ -41,10 +41,14 @@ def adapter_bytes(content):
     return (body.strip("\n") + "\n").encode("utf-8") if body else None
 
 
-def query_messages(purpose, keywords):
-    """Optional: ask the model for up to 3 short search queries. The reply is only ever read through `parse_queries`."""
-    return [{"role": "system", "content": "Reply with at most 3 lines, each a GitHub repository search query of 2 to 6 plain words. No other text."},
-            {"role": "user", "content": f"Task: {purpose[:300]}\nKeywords: {keywords[:200]}"}]
+def query_messages(view):
+    """Ask the model for up to 3 short search queries. It sees only the contract purpose, behaviour spec and input/output types (view =
+    {purpose, behaviour_spec, inputs, output, media_type}); never fixtures, keys, permissions, policy or any card. Read only via parse_queries."""
+    user = (f"Purpose: {view['purpose'][:600]}\nInput types: {', '.join(view['inputs'])[:200]}\nOutput type: {view['output'][:100]} ({view['media_type'][:60]})\n"
+            f"Behaviour:\n{view['behaviour_spec'][:6000]}")
+    return [{"role": "system", "content": "Reply with at most 3 lines, each a GitHub repository search query of 2 to 6 plain words for an existing open-source "
+                                          "Python library that could do this. No other text."},
+            {"role": "user", "content": user}]
 
 
 def parse_queries(content):

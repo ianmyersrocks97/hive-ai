@@ -22,13 +22,20 @@ class RepoIntelError(ValueError):
     """Raised for invalid input or unsafe/selective-fetch violations."""
 
 
-def _run(repo_path, *args, binary=False):
-    return subprocess.run(
-        ["git", "-C", str(repo_path), *args],
-        check=True,
-        capture_output=True,
-        text=not binary,
-    )
+GIT_TIMEOUT_S = 60
+
+
+def _run(repo_path, *args, binary=False, timeout=None):
+    try:
+        return subprocess.run(
+            ["git", "-C", str(repo_path), *args],
+            check=True,
+            capture_output=True,
+            text=not binary,
+            timeout=timeout or GIT_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired:
+        raise RepoIntelError("git timed out") from None
 
 
 def _is_40_hex(value):
@@ -258,11 +265,15 @@ class SelectiveFetcher:
             raise RepoIntelError("blob is binary (NUL byte in first 8000 bytes)")
 
         # Verify git object id matches tree entry.
-        digest_proc = subprocess.run(
-            ["git", "hash-object", "--stdin"],
-            input=raw,
-            capture_output=True,
-        )
+        try:
+            digest_proc = subprocess.run(
+                ["git", "hash-object", "--stdin"],
+                input=raw,
+                capture_output=True,
+                timeout=GIT_TIMEOUT_S,
+            )
+        except subprocess.TimeoutExpired:
+            raise RepoIntelError("git timed out") from None
         object_sha = digest_proc.stdout.decode("utf-8").strip()
         if object_sha != entry.blob_sha:
             raise RepoIntelError(f"git blob sha mismatch: {object_sha} != {entry.blob_sha}")
@@ -272,7 +283,11 @@ class SelectiveFetcher:
         return content
 
 
-def clone_pinned(url, sha, dest, timeout=120):
+def _tree_bytes(p):
+    return sum(f.stat().st_size for f in Path(p).rglob("*") if f.is_file())
+
+
+def clone_pinned(url, sha, dest, timeout=120, max_bytes=None):
     """Bare, no-checkout fetch of exactly commit *sha* (depth 1, blobs on demand) into *dest*; hooks off, LFS skipped.
 
     *url* is https:// or a local git directory (tests). Afterwards SelectiveFetcher(dest, ...) reads blobs at *sha*.
@@ -297,4 +312,6 @@ def clone_pinned(url, sha, dest, timeout=120):
         subprocess.run(base + ["cat-file", "-e", sha + "^{commit}"], check=True, capture_output=True, timeout=30, env=env)
     except (subprocess.SubprocessError, OSError) as exc:
         raise RepoIntelError(f"pinned fetch failed: {type(exc).__name__}") from None
+    if max_bytes is not None and _tree_bytes(dest) > max_bytes:  # blobs are fetched lazily, so this is the history/tree metadata we actually took
+        raise RepoIntelError(f"clone exceeds {max_bytes} bytes")
     return dest

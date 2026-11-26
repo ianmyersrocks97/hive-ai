@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import time
 from pathlib import Path
 
@@ -58,6 +59,35 @@ def _keys(store):
 def runs(store, gap_key=None):
     rows = [store.get(k) for k in _keys(store)]
     return sorted((r for r in rows if gap_key in (None, r["gap_key"])), key=lambda r: r["opened_at"])
+
+
+def make_suggest(store_root, run_kw):
+    """The real query-suggestion call, through the same dispatch/qualification/approval path as the proposer (class from the contract's
+    proposer.task_class is c3-proposal). Returns suggest(messages) -> (content, usage); raises when no qualified model can run."""
+    from . import m2_model as M
+    from . import model_dispatch as MD
+
+    def suggest(messages):
+        c3 = "c3-proposal"
+        d = MD.plan(store_root, c3, run_kw.get("requested_model") or "openai/gpt-oss-20b", run_kw.get("dispatch_cfg"))
+        ex = d["executed_model"]
+        if not ex:
+            raise RuntimeError("no executable qualified model")
+        p = D.pol()
+        p["model"] = dict(p["model"], id=ex)
+        p["sampling"]["max_tokens"] = 200
+        stub = run_kw.get("stub_endpoint")
+        model = M.Model(Path(store_root) / "acquisition" / "suggest-model", stub=bool(stub), endpoint=stub, pol=p, approval_path=D.ROOT / D.APPROVAL)
+        if not stub:
+            model.check_weights("g2-suggest")
+        model.list_models()
+        if MD.loaded(model.endpoint, ex) is False:
+            raise RuntimeError(f"{ex} is listed but not loaded")
+        res = model.call("c3_proposal", messages, 2026400001)
+        if res["status"] != "ok":
+            raise RuntimeError("transport_failure")
+        return res["content"], res["usage"]
+    return suggest
 
 
 def run_dir(store_root, run_id): return Path(store_root) / "acquisition" / run_id
@@ -135,13 +165,42 @@ def _retained(s, sig):
     return [{"cap_id": k, "version": v["version"]} for k, v in sorted(ok.items()) if v["in"] == sig["in"] and v["out"] == sig["out"] and v["arity"][0] <= sig["arity"] <= v["arity"][1]]
 
 
+def _types():
+    return json.loads((CC.ROOT / "configs" / "capability_types.json").read_text(encoding="utf-8"))["types"]
+
+
+def _suggest(s, rec, hooks, c, T, kwq):
+    """One model call per run (counted in the ledger and the model-call budget, prompt capped): up to 3 validated queries, or [] with the reason."""
+    if not hooks.get("suggest"):
+        return [], "not configured"
+    view = {"purpose": c["purpose"], "behaviour_spec": CC.text_ref(c["proposer"]["behaviour_spec_ref"]), "inputs": c["inputs"]["types"], "output": c["outputs"]["type"],
+            "media_type": c["outputs"]["media_type"]}
+    msgs = AP.query_messages(view)
+    if AP.prompt_problems(msgs, rec["frozen"]["budget"]["max_prompt_tokens"]):
+        return [], "prompt over the input-token limit"
+    L = rec["ledger"]
+    if rec["frozen"]["budget"]["model_calls"] - L["model_calls"] < 1:
+        return [], "no model-call budget"
+    L["model_calls"] += 1  # counted at the start: a failed call is still a call
+    L["in_tokens"] += sum(AP.tokens(m["content"]) for m in msgs)
+    try:
+        content, usage = hooks["suggest"](msgs)
+    except Exception as e:
+        return [], f"{type(e).__name__}: {str(e)[:120]}"
+    L["out_tokens"] += int((usage or {}).get("completion_tokens") or AP.tokens(content or ""))
+    return [q for q in AP.parse_queries(content) if q not in kwq], "ok"
+
+
 def _search(s, rec, hooks, c, clock, stop_path):
     _gate(s, rec, clock, stop_path)
-    T = json.loads((CC.ROOT / "configs" / "capability_types.json").read_text(encoding="utf-8"))["types"]
+    T = _types()
+    c = CC.contract_for_gap(rec["frozen"]["signature"])
     kw = T.get(rec["frozen"]["signature"]["out"], {}).get("keywords", "")
-    queries = AG.queries_for(kw, rec["frozen"]["extra_queries"])[:4]
-    if not queries:
+    kwq = AG.queries_for(kw, rec["frozen"]["extra_queries"])[:4]
+    if not kwq:
         raise _End("NO_CANDIDATE", "the capability type declares no search keywords")
+    mq, mstatus = _suggest(s, rec, hooks, c, T, kwq)
+    queries = kwq + mq  # keyword queries run first, the model's after
     gh = hooks["github"]
     seen = {}
 
@@ -158,9 +217,10 @@ def _search(s, rec, hooks, c, clock, stop_path):
     try:
         res = AG.search_tiers(_retained(s, rec["frozen"]["signature"]), hooks.get("installed") or [], github, rec["frozen"]["require_new_external"])
     except AG.NetworkUnavailable as e:
+        rec["network_error"] = {"status": e.status, "detail": e.detail}  # GitHub's own short message; never headers or the token
         raise _End("NETWORK_UNAVAILABLE", str(e)) from None
     digest = lambda items: _sha(_json(sorted(json.dumps(i, sort_keys=True) for i in items)))
-    rec["search"] = {"queries": queries, "tiers": [{"tier": t["tier"], "found": len(t["found"]), "selectable": t["selectable"], "digest": digest(t["found"]),
+    rec["search"] = {"queries": queries, "query_sources": {"keywords": kwq, "model": mq, "model_status": mstatus}, "tiers": [{"tier": t["tier"], "found": len(t["found"]), "selectable": t["selectable"], "digest": digest(t["found"]),
                                                      **({"skipped": t["skipped"]} if "skipped" in t else {})} for t in res["tiers"]],
                      "candidates": [{k: v for k, v in r.items() if k != "tier"} for r in res["selectable"] if r["tier"] == "github"],
                      "retained": [r for r in res["selectable"] if r["tier"] == "retained"]}
@@ -168,6 +228,21 @@ def _search(s, rec, hooks, c, clock, stop_path):
 
 
 # ---------------------------------------------------------------- INSPECT / SELECT
+def _rmtree(p):
+    """Delete a clone (git object files are read-only on Windows: clear the flag and retry)."""
+    def fix(fn, path, exc):
+        try:
+            os.chmod(path, 0o700)
+            fn(path)
+        except OSError:
+            pass
+    shutil.rmtree(p, onerror=fix)
+
+
+def _dir_bytes(p):
+    return sum(f.stat().st_size for f in Path(p).rglob("*") if f.is_file())
+
+
 def _prerank(repos):
     """Cheap order before any clone: allowed API license, not archived, smaller, recently pushed. Popularity never enters."""
     return sorted(repos, key=lambda r: (r.get("archived", False), r.get("license_spdx") is None, r.get("size_kb", 0), r.get("pushed_at", "") == "", r["full_name"]))
@@ -185,13 +260,21 @@ def _inspect(s, rec, hooks, pol, root, clock, stop_path):
         _gate(s, rec, clock, stop_path)
         row = {"repo": repo["full_name"], "revision": None, "license": None, "card_sha256": None, "rejection": None, "meta": {k: repo[k] for k in ("license_spdx", "stars", "pushed_at", "size_kb")}}
         try:
+            if repo.get("size_kb", 0) > pol["limits"]["max_repo_kb"]:
+                row["rejection"] = f"REPO_TOO_LARGE: {repo.get('size_kb')} KB reported by GitHub (limit {pol['limits']['max_repo_kb']})"
+                rec["inspected"].append(row)
+                _stage(s, rec, "inspect", repo=row["repo"], rejection=row["rejection"])
+                continue
             row["revision"] = hooks["resolve"](repo["url"], "HEAD")
             dest = root / "repos" / row["revision"]
             if not (dest / "HEAD").exists():
                 hooks["clone"](repo["url"], row["revision"], dest)
+            if _dir_bytes(dest) > pol["limits"]["max_clone_bytes"]:
+                _rmtree(dest)
+                raise RI.RepoIntelError(f"REPO_TOO_LARGE: clone over {pol['limits']['max_clone_bytes']} bytes")
             card = AC.build_card(dest, row["revision"], repo["full_name"], pol, root / "cards", api_license=repo.get("license_spdx"), open_issues=repo.get("open_issues"))
             row.update(license=card["license"]["spdx"], card_sha256=card["card_sha256"], rejection=AC.admissible(card, pol))
-        except (RI.RepoIntelError, OSError, ValueError) as e:
+        except Exception as e:  # incl. RecursionError/MemoryError from hostile content: the candidate is rejected, the run goes on
             row["rejection"] = f"INSPECT_FAILED: {type(e).__name__}: {str(e)[:120]}"
         admissible += row["rejection"] is None
         rec["inspected"].append(row)
@@ -200,8 +283,7 @@ def _inspect(s, rec, hooks, pol, root, clock, stop_path):
 
 def _select(s, rec, root, pol):
     """Rank the admissible cards (interface fit first; popularity only breaks exact ties) and queue at most the attempt budget."""
-    T = json.loads((CC.ROOT / "configs" / "capability_types.json").read_text(encoding="utf-8"))["types"]
-    words = [w for w in T.get(rec["frozen"]["signature"]["out"], {}).get("keywords", "").replace("|", " ").split() if len(w) > 3]
+    words = AC.wanted_terms(CC.contract_for_gap(rec["frozen"]["signature"]), _types())
     meta = {c["full_name"]: c for c in rec["search"]["candidates"]}
     ranked = []
     for i in rec["inspected"]:
@@ -419,6 +501,6 @@ def manifest(s, rec):
     return {"schema": "hive-g2-run-v1", "run_id": rec["run_id"], "state": rec["state"], "reason": rec["reason"], "gap_key": rec["gap_key"], "contract": fz["contract"],
             "require_new_external": fz["require_new_external"], "budget": fz["budget"], "search": rec["search"], "inspected": rec["inspected"], "attempts": atts,
             "model": next((e["frozen"]["proposer"]["model"] for e in exps), None), "ledger": rec["ledger"], "cost_usd": 0.0, "cost_note": "local model, no paid calls",
-            "outcome": rec.get("outcome"), "opened_at": rec["opened_at"], "completed_at": rec.get("completed_at"),
+            "network_error": rec.get("network_error"), "outcome": rec.get("outcome"), "opened_at": rec["opened_at"], "completed_at": rec.get("completed_at"),
             "fixture_author": "conductor-side agent, not Ian (independent of any adapter and of every candidate tool)",
             "stages": [{k: v for k, v in x.items() if k != "at"} for x in rec["stages"]]}

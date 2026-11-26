@@ -471,7 +471,7 @@ def test_proposer_helpers():
     assert AP.adapter_bytes("```python\nprint(1)\n```") is None and AP.adapter_bytes(None) is None and AP.adapter_bytes("def run(env): return ''") is not None
     assert AP.adapter_bytes("```\ndef run(e): pass\n```ignore def run") == b"def run(e): pass\n"
     assert AP.parse_queries("1. near duplicate images\n- \"bad;query\"\n* dedupe image files\n" + "x\n" * 20) == ["near duplicate images", "dedupe image files", "x"]
-    assert AP.prompt_problems([{"content": "a" * 40000}]) and not AP.prompt_problems([{"content": "a" * 100}]) and isinstance(AP.query_messages("p", "k"), list)
+    assert AP.prompt_problems([{"content": "a" * 40000}]) and not AP.prompt_problems([{"content": "a" * 100}]) and isinstance(AP.query_messages({"purpose": "p", "behaviour_spec": "b", "inputs": ["x"], "output": "o", "media_type": "m"}), list)
 
 
 def test_card_excerpt_is_capped_and_fenced(world):

@@ -15,7 +15,11 @@ import json
 import re
 import secrets
 import shutil
+import sys
 import tempfile
+import threading
+import time
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -32,12 +36,45 @@ LIC_MAP = {"mit license": "MIT", "mit": "MIT", "apache software license": "Apach
 NO_BINARY = ("no matching distribution", "could not find a version", "no binary", "only-binary")
 
 
+STARTUP_MODULES = ("sitecustomize", "usercustomize")
+SCRATCH = ".hive-tmp"  # pip's temp/home inside the download mount (the 64 MB tmpfs is too small for big wheels); counted by the cap, removed after
+_LIC_TOKEN = re.compile(r"\s+(?:AND|OR)\s+|[()]", re.I)
+
+
+def license_of(h):
+    """Comma-joined SPDX ids of a wheel's declared licence, or None when it cannot be mapped. License-Expression alone decides when present
+    (every operand must map; WITH exceptions do not); otherwise EVERY License:: classifier must map, and a licence field that maps or names
+    a copyleft/proprietary licence must agree."""
+    ex = (h.get("license-expression") or [""])[0].strip()
+    if ex:
+        toks = [t.strip() for t in _LIC_TOKEN.split(ex) if t.strip()]
+        ids = [LIC_MAP.get(t.lower()) for t in toks]
+        return ",".join(sorted(set(ids))) if toks and all(ids) else None
+    cl = [c.split("::")[-1].strip() for c in h.get("classifier", []) if c.startswith("License ::")]
+    ids = [LIC_MAP.get(c.lower()) for c in cl]
+    field = (h.get("license") or [""])[0].strip()
+    if field and re.search(r"gpl|proprietary|commercial|copyleft", field, re.I):
+        return None
+    if field and field.lower() in LIC_MAP:
+        ids.append(LIC_MAP[field.lower()])
+    elif not cl:
+        return None
+    return ",".join(sorted(set(ids))) if ids and all(ids) else None
+
+
 class StageRejected(RuntimeError):
     """A candidate that cannot be staged: `code` is the stable rejection reason recorded against the attempt."""
 
     def __init__(self, code, detail=""):
         super().__init__(f"{code}: {detail}"[:300])
         self.code = code
+
+
+def safe_packages(names):
+    """Top-level import names a candidate may be given: identifiers only, never a standard-library name (or one differing only by case),
+    never a start-up hook. Repo/wheel content therefore cannot widen the import list to ctypes, importlib, builtins, shutil, ..."""
+    std = {n.lower() for n in sys.stdlib_module_names}
+    return sorted(m for m in names if m.isidentifier() and m.lower() not in std and m.lower() not in STARTUP_MODULES)
 
 
 def _sha(b): return hashlib.sha256(b if isinstance(b, bytes) else b.encode("utf-8")).hexdigest()
@@ -57,6 +94,8 @@ def vendor_tree(repo_path, sha, package_dir, policy, cache_dir):
         raise StageRejected("VENDOR_TREE_SIZE", f"{len(entries)} files or over {L['max_tree_bytes']} bytes")
     f = SelectiveFetcher(repo_path, ContentCache(Path(cache_dir) / "blobs"), max_bytes=L["max_file_bytes"])
     name, files = pkg.split("/")[-1], {}
+    if name.lower() in STARTUP_MODULES or name in sys.stdlib_module_names:
+        raise StageRejected("VENDOR_NAME_REFUSED", f"{name[:30]} would shadow or hook the interpreter")
     for e in sorted(entries, key=lambda x: x.path):
         try:
             files[name + e.path[len(pkg):]] = f.fetch(sha, e.path)
@@ -98,21 +137,63 @@ class Stager:
         L = self.S["download_limits"]
         img = PINNED_IMAGE["reference"].split("@", 1)[0] + "@" + PINNED_IMAGE["digest"]
         return ["docker", "run", "--pull=never", "--rm", "--name", name, "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
-                "--user=1000:1000", f"--memory={L['memory_mb']}m", f"--pids-limit={L['pids']}", "--tmpfs=/tmp:rw,noexec,nosuid,size=64m", "-e", "HOME=/tmp",
+                "--user=1000:1000", f"--memory={L['memory_mb']}m", f"--pids-limit={L['pids']}", "--tmpfs=/tmp:rw,noexec,nosuid,size=64m", "-e", f"HOME=/out/{SCRATCH}", "-e", f"TMPDIR=/out/{SCRATCH}",
                 "--mount", f"type=bind,src={Path(out_dir).resolve()},dst=/out", img,
                 "python", "-m", "pip", "download", "--disable-pip-version-check", "--no-cache-dir", "--only-binary=:all:",
                 "--index-url", "https://pypi.org/simple/", "-d", "/out", *reqs]
 
+    def precheck(self, reqs, fetch=None):
+        """Before any download: each direct requirement's smallest wheel for its newest release must fit the per-wheel cap, from the PyPI
+        JSON metadata. Skipped (not failed) when the metadata is unavailable: the download watchdog and the scan are the hard caps."""
+        fetch = fetch or self._pypi_fetch
+        for r in reqs:
+            name = re.split(r"[<>=!~]", r)[0]
+            try:
+                meta = json.loads(fetch(f"https://pypi.org/pypi/{name}/json"))
+                wheels = [u["size"] for u in meta.get("urls", []) if u.get("packagetype") == "bdist_wheel" and isinstance(u.get("size"), int)]
+            except Exception:
+                continue
+            if wheels and min(wheels) > self.S["max_wheel_bytes"]:
+                raise StageRejected("WHEEL_TOO_LARGE", f"{name[:40]}: smallest wheel {min(wheels)} bytes (limit {self.S['max_wheel_bytes']})")
+
+    def _pypi_fetch(self, url):
+        if not url.startswith("https://pypi.org/pypi/"):
+            raise ValueError("only pypi.org")
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "hive-acquire"}), timeout=self.S["pypi_timeout_s"]) as r:
+            data = r.read(self.S["pypi_json_max_bytes"] + 1)
+        if len(data) > self.S["pypi_json_max_bytes"]:
+            raise ValueError("too large")
+        return data
+
+    poll_s = 1.0
+
     def download(self, reqs, out_dir):
-        """Default downloader: network only inside this throwaway container. Test seam: stage(..., downloader=fn(reqs, out_dir))."""
+        """Default downloader: network only inside this throwaway container. A watchdog removes the container the moment the output
+        directory passes the wheelhouse cap, so pip cannot fill the host disk. Test seam: stage(..., downloader=fn(reqs, out_dir))."""
         if not reqs:
             return
-        name = self._name("dl")
+        name, over, done = self._name("dl"), [], threading.Event()
+        cap = self.S["max_wheelhouse_bytes"]
+        (Path(out_dir) / SCRATCH).mkdir(parents=True, exist_ok=True)
+
+        def watch():
+            while not done.wait(self.poll_s):
+                if sum(f.stat().st_size for f in Path(out_dir).rglob("*") if f.is_file()) > cap:
+                    over.append(1)
+                    self._run(["docker", "rm", "--force", name], 30)
+                    return
+        t = threading.Thread(target=watch, daemon=True)
+        t.start()
         try:
             rc, _, err = self._run(self.download_argv(reqs, out_dir, name), self.S["download_timeout_s"])
-            err = err.decode("utf-8", "replace") if isinstance(err, bytes) else err
         finally:
+            done.set()
+            t.join(5)
             self._run(["docker", "rm", "--force", name], 30)
+            shutil.rmtree(Path(out_dir) / SCRATCH, ignore_errors=True)  # never part of the scan, lock or any hash
+        err = err.decode("utf-8", "replace") if isinstance(err, bytes) else err
+        if over:
+            raise StageRejected("WHEELHOUSE_TOO_LARGE", f"download directory passed {cap} bytes; the container was removed")
         if rc:
             low = err.lower()
             raise StageRejected("COMPILED_OR_SDIST_ONLY" if any(k in low for k in NO_BINARY) else "DOWNLOAD_FAILED", err[-160:])
@@ -135,29 +216,47 @@ class Stager:
                     raise StageRejected("WHEEL_REFUSED", f"unsafe path in {p.name[:60]}")
                 if n.endswith(".pth"):
                     raise StageRejected("WHEEL_REFUSED", f".pth startup file in {p.name[:60]}")
-            if sum(i.file_size for i in z.infolist()) > 4 * self.S["max_wheelhouse_bytes"]:
+                if parts[0].endswith(".data") and (len(parts) < 2 or parts[1] not in ("purelib", "platlib")):
+                    raise StageRejected("WHEEL_REFUSED", f"{parts[0][:40]} entry outside purelib/platlib (would install outside site-packages)")
+                top = parts[2:] if parts[0].endswith(".data") else parts
+                if top and top[0].lower().removesuffix(".py") in STARTUP_MODULES:
+                    raise StageRejected("WHEEL_REFUSED", f"{top[0][:30]} runs at interpreter start-up")
+            if sum(i.file_size for i in z.infolist()) > self.S["max_unpacked_bytes"] or any(i.file_size > self.S["max_wheel_bytes"] for i in z.infolist()):
                 raise StageRejected("WHEEL_REFUSED", f"expands too large: {p.name[:60]}")
             meta = next((n for n in names if n.endswith(".dist-info/METADATA") and n.count("/") == 1), None)
             if meta is None:
                 raise StageRejected("WHEEL_REFUSED", f"no METADATA in {p.name[:60]}")
+            ep = next((n for n in names if n.endswith(".dist-info/entry_points.txt") and n.count("/") == 1), None)
+            if ep and re.search(r"^\s*\[(console_scripts|gui_scripts)\]\s*$", z.read(ep).decode("utf-8", "replace"), re.M):
+                raise StageRejected("WHEEL_REFUSED", f"script entry points in {p.name[:60]}")
             text = z.read(meta).decode("utf-8", "replace")
-            tops = sorted({n.split("/")[0][:-3] if n.endswith(".py") and "/" not in n else n.split("/")[0] for n in names
-                           if "/" in n or n.endswith(".py")} - {d for d in (n.split("/")[0] for n in names) if d.endswith((".dist-info", ".data"))})
+            roots = set()
+            for n in names:
+                parts = n.split("/")
+                if parts[0].endswith(".dist-info"):
+                    continue
+                if parts[0].endswith(".data"):
+                    parts = parts[2:]
+                if len(parts) > 1:
+                    roots.add(parts[0])
+                elif parts and parts[0].endswith(".py"):
+                    roots.add(parts[0][:-3])
+            tops = sorted(roots)
         h = {}
         for line in text.split("\n\n", 1)[0].splitlines():
             k, _, v = line.partition(":")
             h.setdefault(k.strip().lower(), []).append(v.strip())
-        cands = [h.get("license-expression", [""])[0]] + [c.split("::")[-1].strip() for c in h.get("classifier", []) if c.startswith("License ::")] + h.get("license", [])[:1]
-        lic = next((LIC_MAP[c.lower()] for c in cands if c.lower() in LIC_MAP), None)
-        if lic not in self.pol["licenses"]:
-            raise StageRejected("LICENSE_NOT_ALLOWED", f"{h.get('name', ['?'])[0][:40]}: {(cands[0] or 'unknown')[:40]}")
+        name = h.get("name", ["?"])[0][:40]
+        lic = license_of(h)
+        if lic is None or any(t not in self.pol["licenses"] for t in lic.split(",")):
+            raise StageRejected("LICENSE_NOT_ALLOWED", f"{name}: {(lic or 'unknown or unmapped')[:60]}")
         if not h.get("name") or not h.get("version"):
             raise StageRejected("WHEEL_REFUSED", "METADATA lacks name/version")
         return {"name": h["name"][0].lower().replace("_", "-"), "version": h["version"][0], "license": lic, "file": p.name,
                 "sha256": _sha(p.read_bytes()), "bytes": p.stat().st_size, "top_level": tops}
 
     def scan_all(self, wheel_dir):
-        ws = sorted(Path(wheel_dir).glob("*"))
+        ws = sorted(w for w in Path(wheel_dir).glob("*") if w.name != SCRATCH)
         if len(ws) > self.S["max_wheels"]:
             raise StageRejected("TOO_MANY_WHEELS", str(len(ws)))
         if sum(w.stat().st_size for w in ws) > self.S["max_wheelhouse_bytes"]:
@@ -221,6 +320,22 @@ class Stager:
         rc, out, _ = self.docker("image", "inspect", "--format", "{{.Id}}", ref)
         return out.strip() if rc == 0 else None
 
+    def tar_sha256(self, tar):
+        h = hashlib.sha256()
+        with open(tar, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        return h.hexdigest()
+
+    def verify_tar(self, env):
+        """The saved image tar hashes to its recorded sha256 (checked even when the image is already present)."""
+        try:
+            got = self.tar_sha256(env["tar_path"])
+        except OSError:
+            raise StageRejected("IMAGE_MISSING", "the image tar is unreadable") from None
+        if got != env["image_tar_sha256"]:
+            raise StageRejected("IMAGE_TAR_MISMATCH", "tar differs from its recorded sha256")
+
     def ensure(self, env):
         """The admitted image, present locally with exactly its recorded ID: inspect, else verify the tar hash and `docker load` it.
         Never rebuilds (a rebuild changes the ID). Raises StageRejected otherwise."""
@@ -259,6 +374,8 @@ class Stager:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
             ctx = Path(t)
             (ctx / "wheelhouse").mkdir()
+            if downloader is None:
+                self.precheck(reqs)
             (downloader or self.download)(reqs, ctx / "wheelhouse")
             wheels = self.scan_all(ctx / "wheelhouse")
             have = {w["name"] for w in wheels}
@@ -269,7 +386,7 @@ class Stager:
             for p, b in files.items():
                 _w(ctx / "vendor" / p, b)
             tag, iid = self.build(ctx, PINNED_IMAGE, bool(wheels))
-        packages = sorted(m for m in ({f.split("/")[0] for f in files} | {m for w in wheels for m in w["top_level"]}) if m.isidentifier())
+        packages = safe_packages({f.split("/")[0] for f in files} | {m for w in wheels for m in w["top_level"]})
         self.smoke(iid, packages)
         tar = store_dir / (iid.split(":")[1][:16] + ".tar")
         tar_sha = self.save(tag, tar)

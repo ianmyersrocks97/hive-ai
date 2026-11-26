@@ -69,7 +69,8 @@ def env_info():
 
 def real_hooks(store):
     pol = A.policy()
-    return {"github": AG.GitHubSearch(Path(store) / "acquisition" / "github-cache", pol), "resolve": RI.resolve_ref, "clone": RI.clone_pinned, "stager": ST.Stager(pol), "policy": pol}
+    return {"github": AG.GitHubSearch(Path(store) / "acquisition" / "github-cache", pol), "resolve": RI.resolve_ref,
+            "clone": lambda url, sha, dest: RI.clone_pinned(url, sha, dest, max_bytes=pol["limits"]["max_clone_bytes"]), "stager": ST.Stager(pol), "policy": pol}
 
 
 def phase_run(a):
@@ -108,8 +109,10 @@ def phase_run(a):
         contract, ins = goal_for(a.exec_seed)
         return G.run_goal(store_root, contract, ins)
     t0 = time.monotonic()
-    rec = A.run(store, rid, hooks=real_hooks(store), private_dir=a.private, seed=a.private_seed, run_kw=dict({"requested_model": a.model} if a.model else {}, **({"stub_endpoint": a.stub_endpoint} if a.stub_endpoint else {})),
-                admit=admit, execute=execute)
+    run_kw = dict({"requested_model": a.model} if a.model else {}, **({"stub_endpoint": a.stub_endpoint} if a.stub_endpoint else {}))
+    hooks = real_hooks(store)
+    hooks.setdefault("suggest", A.make_suggest(store, run_kw))  # one model call per run for extra search queries
+    rec = A.run(store, rid, hooks=hooks, private_dir=a.private, seed=a.private_seed, run_kw=run_kw, admit=admit, execute=execute)
     s = Store(store)
     try:
         m = A.manifest(s, rec)

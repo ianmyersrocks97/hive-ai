@@ -251,7 +251,7 @@ def test_ranking_ignores_popularity(tmp_path):
     c, _, _ = card_of(tmp_path, GOOD)
     other = dict(c, purpose="unrelated", interfaces=[])
     assert AC.score(c, ["perceptual", "image"], {"stars": 1}) > AC.score(other, ["perceptual", "image"], {"stars": 10**6})
-    assert AC.score(c, ["image"], {"stars": 2}) > AC.score(c, ["image"], {"stars": 1})
+    assert AC.score(c, ["image"], {"stars": 2}) == AC.score(c, ["image"], {"stars": 1})  # stars are not used at all
 
 
 def test_new_modules_name_no_task():

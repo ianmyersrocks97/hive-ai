@@ -119,8 +119,10 @@ def _recheck(store_root, rec, c, rerun):
         raise Refused("candidate receipt does not recompute / match the record: " + ", ".join(bad or ["record sha"]))
     if fz["evaluator"]["pin"] != CC.pin(c):
         raise Refused("evaluator pin differs from the frozen one")
-    if "environment" in fz and CC.ensure_image(fz["environment"], CC.images_dir(store_root)) != fz["environment"]["id"]:
-        raise Refused("the staged image is not present with its frozen ID")
+    if "environment" in fz:
+        CC.verify_tar(fz["environment"], CC.images_dir(store_root))  # the tar is hashed at every admission, image present or not
+        if CC.ensure_image(fz["environment"], CC.images_dir(store_root)) != fz["environment"]["id"]:
+            raise Refused("the staged image is not present with its frozen ID")
     if r["verdict"] != "PASS" or r["pass_count"] != r["n"]:
         raise Refused("receipt is not a full pass")
     sb = rec["baselines"]["scripted"]

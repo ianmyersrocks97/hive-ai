@@ -167,7 +167,7 @@ def test_download_container_is_least_privilege(tmp_path):
     j = " ".join(a)
     assert "--only-binary=:all:" in a and "--cap-drop=ALL" in a and "--read-only" in a and "--user=1000:1000" in a
     assert a[a.index("--index-url") + 1] == "https://pypi.org/simple/" and "--network=none" not in a  # the one step that has network
-    assert j.count("--mount") == 1 and "dst=/out" in j and "/var/run/docker.sock" not in j and "-e HOME=/tmp" in j
+    assert j.count("--mount") == 1 and "dst=/out" in j and "/var/run/docker.sock" not in j and "-e HOME=/out/.hive-tmp" in j and "-e TMPDIR=/out/.hive-tmp" in j
     assert PINNED_IMAGE["digest"] in j and "--pull=never" in a
 
 

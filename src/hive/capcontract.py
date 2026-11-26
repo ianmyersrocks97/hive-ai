@@ -273,7 +273,8 @@ def import_policy(c, packages=()):
     if not is_v2(c):
         return ["json"]
     p = c["permissions"]["imports"]
-    return sorted(set(p["stdlib"]) | (set(packages) if p["staged"] else set()))
+    std = set(sys.stdlib_module_names)
+    return sorted(set(p["stdlib"]) | ({x for x in packages if x not in std and x.lower() not in {n.lower() for n in std}} if p["staged"] else set()))
 
 
 def exec_args(c, env=None):
@@ -297,6 +298,16 @@ def ensure_image(env, images_dir):
         raise Refused(f"staged image unavailable: {e}") from None
 
 
+def verify_tar(env, images_dir):
+    """Admission-time check, every time and whether or not the image is present: the saved tar hashes to the sha256 the statement will sign."""
+    from . import acq_stage
+    pol = json.loads((ROOT / "configs" / "acquisition_policy.json").read_text(encoding="utf-8"))
+    try:
+        acq_stage.Stager(pol).verify_tar(dict(env, tar_path=str(Path(images_dir) / env["tar_name"])))
+    except acq_stage.StageRejected as e:
+        raise Refused(f"staged image tar not verified: {e}") from None
+
+
 ENV_KEYS = {"id", "base", "lock_sha256", "wheelhouse_manifest_sha256", "image_tar_sha256", "tar_name", "packages", "vendored_tree_sha256"}
 
 
@@ -318,7 +329,7 @@ def check_environment(env):
     if not isinstance(env, dict) or set(env) != ENV_KEYS or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(env["id"])):
         raise Refused("statement environment record is malformed")
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}\.tar", str(env["tar_name"])) or not isinstance(env["packages"], list) \
-            or not all(isinstance(x, str) and x.isidentifier() for x in env["packages"]):
+            or not all(isinstance(x, str) and x.isidentifier() and x.lower() not in {n.lower() for n in sys.stdlib_module_names} for x in env["packages"]):
         raise Refused("statement environment record is malformed")
     b = env["base"] if isinstance(env["base"], dict) else {}
     if (b.get("reference"), b.get("digest")) != (PINNED_IMAGE["reference"], PINNED_IMAGE["digest"]):

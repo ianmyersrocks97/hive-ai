@@ -21,7 +21,25 @@ TOKEN_ENV = "HIVE_GITHUB_TOKEN"
 
 
 class NetworkUnavailable(RuntimeError):
-    """Rate limit not clearing, bad status, oversized or malformed body: the run ends NETWORK_UNAVAILABLE (never silently empty)."""
+    """Rate limit not clearing, bad status, oversized or malformed body: the run ends NETWORK_UNAVAILABLE (never silently empty).
+    `status` and `detail` (GitHub's own short message, sanitised) are kept for the run manifest; never headers, never the token."""
+
+    def __init__(self, msg, status=None, detail=None):
+        super().__init__(msg)
+        self.status, self.detail = status, detail
+
+
+def why(status, body):
+    """GitHub's JSON "message" for a non-200 reply: control characters stripped, token redacted, at most 200 characters."""
+    try:
+        m = json.loads(body.decode("utf-8")).get("message", "")
+    except (ValueError, AttributeError, UnicodeDecodeError):
+        m = ""
+    m = re.sub(r"[\x00-\x1f\x7f]", " ", m if isinstance(m, str) else "")
+    tok = os.environ.get(TOKEN_ENV)
+    if tok:
+        m = m.replace(tok, "***")
+    return " ".join(m.split())[:200]
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -94,15 +112,16 @@ class GitHubSearch:
                     return json.loads(body.decode("utf-8"))
                 except ValueError:
                     raise NetworkUnavailable("malformed JSON") from None
+            detail = why(status, body)
             if status in (403, 429) and attempt < self.lim["max_retries"]:
                 h = {k.lower(): v for k, v in h.items()}
                 wait = float(h["retry-after"]) if h.get("retry-after", "").isdigit() else (
                     max(0.0, float(h["x-ratelimit-reset"]) - self.now()) if h.get("x-ratelimit-reset", "").isdigit() else 2.0 ** (attempt + 1) * 5)
                 if wait > self.lim["max_wait_s"]:
-                    raise NetworkUnavailable(f"rate limited for {int(wait)}s")
+                    raise NetworkUnavailable(f"rate limited for {int(wait)}s (GitHub status {status}: {detail})", status, detail)
                 self.sleep(wait)
                 continue
-            raise NetworkUnavailable(f"GitHub status {status}")
+            raise NetworkUnavailable(f"GitHub status {status}" + (f": {detail}" if detail else ""), status, detail)
         raise NetworkUnavailable("rate limited")
 
     def search(self, query, per_page=10):

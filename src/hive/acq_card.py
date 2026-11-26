@@ -57,14 +57,14 @@ def _deps(files):
             d = tomllib.loads(files["pyproject.toml"].decode("utf-8"))
             out += [_parse_dep(x) for x in d.get("project", {}).get("dependencies", []) if isinstance(x, str)]
             backend = str(d.get("build-system", {}).get("build-backend", ""))
-        except (ValueError, UnicodeDecodeError):
-            pass
+        except Exception:  # hostile TOML (RecursionError, MemoryError, anything): no dependencies read, never a crash
+            out, backend = [], ""
     if "setup.cfg" in files and not out:
         cp = configparser.ConfigParser(interpolation=None)
         try:
             cp.read_string(files["setup.cfg"].decode("utf-8"))
             out += [_parse_dep(x) for x in cp.get("options", "install_requires", fallback="").splitlines() if x.strip()]
-        except (configparser.Error, UnicodeDecodeError):
+        except Exception:
             pass
     if "requirements.txt" in files and not out:
         out += [_parse_dep(x) for x in files["requirements.txt"].decode("utf-8", "replace").splitlines()
@@ -94,13 +94,14 @@ def _signatures(fetch, paths, pkg, limit):
     for p in [x for x in paths if x.startswith(pkg + "/") and x.endswith(".py") and x.count("/") == pkg.count("/") + 1][:30]:
         try:
             tree = ast.parse(fetch(p).decode("utf-8", "replace"))
-        except (RepoIntelError, SyntaxError, ValueError):
+            mod, found = p[:-3].split("/")[-1], []
+            for n in tree.body:
+                if isinstance(n, ast.FunctionDef) and not n.name.startswith("_"):
+                    doc = (ast.get_docstring(n) or "").strip().splitlines()
+                    found.append({"module": mod, "sig": clean(f"{n.name}({ast.unparse(n.args)})", 160), "doc": clean(doc[0] if doc else "", 120)})
+        except Exception:  # parse/unparse of hostile source (RecursionError, MemoryError, ...): this file contributes nothing
             continue
-        mod = p[:-3].split("/")[-1]
-        for n in tree.body:
-            if isinstance(n, ast.FunctionDef) and not n.name.startswith("_"):
-                doc = (ast.get_docstring(n) or "").strip().splitlines()
-                out.append({"module": mod, "sig": clean(f"{n.name}({ast.unparse(n.args)})", 160), "doc": clean(doc[0] if doc else "", 120)})
+        out += found
         if len(out) >= limit:
             break
     return out[:limit]
@@ -193,12 +194,36 @@ def admissible(card, policy):
     return None
 
 
+_STOP = {"that", "with", "from", "into", "this", "files", "file", "text", "write", "same", "plain", "each", "their", "over", "and", "the", "for", "one",
+         "any", "are", "its", "use", "after", "before", "list"}
+
+
+def wanted_terms(contract, types):
+    """Search/score terms taken only from the contract and the type table: purpose, input/output type names, media type, the input types' accepted
+    file formats and the output type's keywords. Nothing task-specific lives in code."""
+    parts = [contract["purpose"], contract["outputs"]["type"], contract["outputs"]["media_type"], *contract["inputs"]["types"]]
+    for t in contract["inputs"]["types"]:
+        parts += list((types.get(t) or {}).get("accepts_formats", []))
+    parts.append(((types.get(contract["outputs"]["type"]) or {}).get("keywords") or "").replace("|", " "))
+    out = []
+    for tok in re.findall(r"[a-z0-9]+", " ".join(parts).lower()):
+        if len(tok) >= 3 and tok not in _STOP and tok not in out:
+            out.append(tok)
+    return out
+
+
 def score(card, wanted, meta=None):
-    """Sort key (higher is better): interface fit, then fewer deps, then recent push; stars only break exact ties. `wanted` = keywords."""
-    text = " ".join([card["purpose"]] + [i["sig"] + " " + i["doc"] for i in card["interfaces"]]).lower()
-    fit = sum(1 for w in wanted if w.lower() in text)
-    m = meta or {}
-    return (fit, -len(card["deps"]), min(len(card["interfaces"]), 10), m.get("pushed_at", ""), m.get("stars", 0))
+    """Sort key (higher is better): evidence fit, then fewer deps, then recent push. Popularity (stars) is not used. Fit counts each wanted
+    term found in the card's evidence: signatures and docstrings twice (an interface that names the data), README purpose, dependency names
+    and package names once each."""
+    low = lambda t: str(t).lower()
+    sigs = " ".join(low(i["module"] + " " + i["sig"] + " " + i["doc"]) for i in card["interfaces"])
+    purpose = low(card["purpose"])
+    deps = " ".join(low(d["name"] or "") for d in card["deps"])
+    pk = " ".join(low(p) for p in card["packages"])
+    hit = lambda text: sum(1 for w in wanted if w.lower() in text)
+    fit = 2 * hit(sigs) + hit(purpose) + hit(deps) + hit(pk)
+    return (fit, -len(card["deps"]), min(len(card["interfaces"]), 10), (meta or {}).get("pushed_at", ""))
 
 
 def excerpt(card, max_chars=3000):
