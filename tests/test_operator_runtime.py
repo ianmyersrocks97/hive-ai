@@ -181,9 +181,8 @@ def test_failed_verification_is_not_replayed(root, runs, monkeypatch):
 
 
 def test_verifier_timeout_is_unverifiable(root, runs, monkeypatch):
-    import subprocess
-    def boom(*a, **k): raise subprocess.TimeoutExpired("x", 60)
-    monkeypatch.setattr(O.subprocess, "run", boom)
+    from hive import bounded
+    monkeypatch.setattr(bounded, "run_bounded", lambda *a, **k: (1, "", "", True))  # the verifier process hit its deadline (tree killed)
     r = _state(root)
     assert r["state"] == "REVIEW_PENDING" and r["verification"]["verdict"] == "UNVERIFIABLE"
 

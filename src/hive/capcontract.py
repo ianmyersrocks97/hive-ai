@@ -11,12 +11,12 @@ import copy
 import importlib.util
 import json
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from . import operator_runtime as O
+from .bounded import run_bounded
 from .operator_runtime import Refused, _sha
 
 ROOT = O.ROOT
@@ -266,7 +266,7 @@ def recheck(st):
         raise Refused("static check failed: " + ", ".join(bad))
 
 
-def verify(c, env, output):
+def verify(c, env, output, timeout=VERIFY_TIMEOUT_S):
     """Independent output check: the contract's oracle in a separate `python -I` process (mirrors operator_runtime.independent_verify)."""
     oracle, _, fn = c["verification"]["oracle"].partition("#")
     ident = {"evaluator": oracle, "pin": pin(c), "process": "separate python -I"}
@@ -274,11 +274,12 @@ def verify(c, env, output):
         job = Path(tmp) / "job.json"
         job.write_text(json.dumps({"env": env, "output": output}), encoding="utf-8")
         try:
-            p = subprocess.run([sys.executable, "-I", "-c", _VERIFY, str(ROOT / _rel(oracle)), str(job), fn], capture_output=True, text=True,
-                               timeout=VERIFY_TIMEOUT_S, cwd=tmp)  # slice 3 seam: becomes a bounded tree-kill run
-        except (subprocess.TimeoutExpired, OSError) as e:
+            rc, out, _, timed_out = run_bounded([sys.executable, "-I", "-c", _VERIFY, str(ROOT / _rel(oracle)), str(job), fn], timeout=min(timeout, VERIFY_TIMEOUT_S), cwd=tmp)
+        except OSError as e:
             return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process did not complete: {type(e).__name__}")
+    if timed_out:
+        return dict(ident, verdict="UNVERIFIABLE", reason="evaluator process did not complete: timed out (process tree killed)")
     try:
-        return dict(ident, **json.loads(p.stdout.strip().splitlines()[-1]))
+        return dict(ident, **json.loads(out.strip().splitlines()[-1]))
     except (ValueError, IndexError):
-        return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process failed (exit {p.returncode})")
+        return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process failed (exit {rc})")

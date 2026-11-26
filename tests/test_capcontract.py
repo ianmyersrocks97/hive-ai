@@ -343,7 +343,7 @@ def test_g1_evaluator_is_generic_over_its_suite_folder(tmp_path):
 
 
 # ---------------------------------------------------------------- no task literals in the core
-CORE = ["src/hive/goal_runner.py", "src/hive/discovery.py", "src/hive/capability_registry.py", "src/hive/capcontract.py", "scripts/hive_admission.py"]
+CORE = ["src/hive/goal_runner.py", "src/hive/discovery.py", "src/hive/capability_registry.py", "src/hive/capcontract.py", "src/hive/bounded.py", "scripts/hive_admission.py"]
 TASK = re.compile(r"inventory|canonical_rows|inventory_diff|inventory-diff|evaluator/c3|interval", re.I)
 
 

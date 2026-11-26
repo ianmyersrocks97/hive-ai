@@ -13,8 +13,10 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 from . import capcontract as CC
+from .bounded import run_bounded
 from . import experiment_compare as EC
 from . import m2_model as M
 from . import model_dispatch as MD
@@ -107,10 +109,12 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None)
     V = c["verification"]
     dev = _load("gen_public", c).cases()
     try:
-        p = subprocess.run([sys.executable, "-I", str(CC.ROOT / V["gen_private"]), "--out", str(private_dir or PRIVATE)] + (["--seed", str(seed)] if seed is not None else []),
-                           capture_output=True, text=True, timeout=120, check=True)
-        acc = json.loads(p.stdout.strip().splitlines()[-1])
-    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        rc, out, _, timed_out = run_bounded([sys.executable, "-I", str(CC.ROOT / V["gen_private"]), "--out", str(private_dir or PRIVATE)] + (["--seed", str(seed)] if seed is not None else []),
+                                            timeout=120)
+        if rc or timed_out:
+            raise ValueError("generator failed")
+        acc = json.loads(out.strip().splitlines()[-1])
+    except (OSError, ValueError, IndexError):
         raise Refused("the acceptance set could not be generated") from None
     base = _read_lf(CC.ROOT / V["baseline"])
     frozen = {"schema": SCHEMA, "gap": {"key": gap_key, "signature": ms, "partial_plan": gap.get("partial_plan")},
@@ -196,15 +200,18 @@ def extract_code(content):
     return body.strip("\n") + "\n" if body else None
 
 
-def _dev_run(body, dev, harness):
-    out = json.loads(EC.run_isolated(harness.wrap(body), json.dumps([c["env"] for c in dev]), {}, timeout=60, backend="container", operator_class="generated"))
+def _dev_run(body, dev, harness, timeout=60):
+    out = json.loads(EC.run_isolated(harness.wrap(body), json.dumps([c["env"] for c in dev]), {}, timeout=timeout, backend="container", operator_class="generated"))
     fails = [f"case {c['name']}: expected {c['expected'][:300]} got {str(o)[:300]}" for c, o in zip(dev, out) if o != c["expected"]]
     return {"n": len(dev), "pass_count": len(dev) - len(fails)}, "\n".join(fails[:3])[:1500]
 
 
 # ---------------------------------------------------------------- evaluator
 def _launch(args, evaluator):
-    return subprocess.run([sys.executable, "-I", str(CC.ROOT / evaluator)] + args, capture_output=True, text=True, timeout=400)
+    """The evaluator as its own tree-killed process; the host deadline is the evaluator's own --timeout plus grace (default 400 s)."""
+    t = int(args[args.index("--timeout") + 1]) + 30 if "--timeout" in args else 400
+    rc, out, err, timed_out = run_bounded([sys.executable, "-I", str(CC.ROOT / evaluator)] + args, timeout=t)
+    return SimpleNamespace(returncode=rc, stdout=out, stderr=err, timed_out=timed_out)
 
 
 def receipt_problems(rec, r, cand_sha, label):
@@ -222,13 +229,13 @@ def receipt_problems(rec, r, cand_sha, label):
     return bad
 
 
-def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None):
+def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None, timeout=None):
     body = _read_lf(body_path)
     cand = _sha(body)
     out = Path(outdir) / f"receipt-{label}-{cand[:12]}.json"
     out.unlink(missing_ok=True)
     args = ["--exp", rec["exp_id"], "--frozen-sha", rec["frozen_sha"], "--candidate-file", str(body_path), "--candidate-sha", cand, "--private", str(private_dir or PRIVATE),
-            "--set", rec["frozen"]["acceptance"]["set_sha256"], "--out", str(out), "--label", label] + (["--baseline-receipt", str(baseline_receipt)] if baseline_receipt else [])
+            "--set", rec["frozen"]["acceptance"]["set_sha256"], "--out", str(out), "--label", label] + (["--baseline-receipt", str(baseline_receipt)] if baseline_receipt else []) + (["--timeout", str(timeout)] if timeout else [])
     if rec["frozen"]["evaluator"].get("suite"):  # evaluators that take their task from a suite folder
         args += ["--suite", str(CC.ROOT / rec["frozen"]["evaluator"]["suite"])]
     p = _launch(args, rec["frozen"]["evaluator"]["path"])
@@ -239,6 +246,11 @@ def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None)
     if bad:
         raise RuntimeError("receipt rejected: " + ", ".join(bad))
     return r, out
+
+
+def _wall(store, rec, cap):
+    """A step timeout clamped to what is left of the experiment wall budget (>= 1 s; _gate already refused when none is left)."""
+    return max(1, min(cap, int(_left(store, rec, "wall_s"))))
 
 
 def _summ(r): return {k: r[k] for k in ("pass_count", "n", "verdict", "receipt_sha256", "candidate_sha256")}
@@ -298,7 +310,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
     if "unchanged_hive" not in rec["baselines"]:
         from . import goal_runner as G
         sig = fz["gap"]["signature"]
-        steps = G.plan_goal(s, {"deliverable": sig["out"], "budget": {"max_steps": 6}, "inputs": [{"type": G.types()["file_input_type"]}] * sig["arity"]})["steps"]
+        steps = G.plan_goal(s, {"deliverable": sig["out"], "budget": {"max_steps": 6}, "inputs": [{"type": c["inputs"]["types"][0]}] * sig["arity"]})["steps"]
         rec["baselines"]["unchanged_hive"] = {"pass_count": 0 if not steps else None, "n": fz["acceptance"]["n"], "basis": f"planner returned {len(steps)} steps for the gap"}
         _save(s, rec)
     if "scripted" not in rec["baselines"]:
@@ -306,7 +318,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         _spend(s, rec, container_runs=1)
         bp = outdir / "baseline.py"
         _write_lf(bp, _read_lf(CC.ROOT / c["verification"]["baseline"]))
-        r, path = _evaluate(rec, outdir, bp, "scripted_baseline", private_dir)
+        r, path = _evaluate(rec, outdir, bp, "scripted_baseline", private_dir, timeout=_wall(s, rec, 120))
         rec["baselines"]["scripted"] = dict(_summ(r), receipt_path=path.name, label="hand-written")
         _save(s, rec)
     requested, weights_ok = requested_model or fz["proposer"]["model"], False
@@ -376,7 +388,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         _gate(s, rec, clock, stop_path, container_runs=1)
         _spend(s, rec, container_runs=1)
         try:
-            prop["dev"], rec["feedback"] = _dev_run(body, dev, harness)
+            prop["dev"], rec["feedback"] = _dev_run(body, dev, harness, _wall(s, rec, 60))
         except Exception as e:  # crash/timeout/bad output: nothing passed
             prop["dev"], rec["feedback"] = {"n": len(dev), "pass_count": 0, "error": f"{type(e).__name__}: {str(e)[:200]}"}, f"it crashed or timed out: {type(e).__name__}"
         _save(s, rec)
@@ -384,7 +396,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
             continue
         _gate(s, rec, clock, stop_path, container_runs=1)
         _spend(s, rec, container_runs=1)
-        r, path = _evaluate(rec, outdir, outdir / f"cand-{h}.py", "candidate", private_dir, outdir / rec["baselines"]["scripted"]["receipt_path"])
+        r, path = _evaluate(rec, outdir, outdir / f"cand-{h}.py", "candidate", private_dir, outdir / rec["baselines"]["scripted"]["receipt_path"], _wall(s, rec, 120))
         prop["acceptance"] = _summ(r)
         rec["feedback"] = f"it passed all dev cases but failed {r['n'] - r['pass_count']} of {r['n']} hidden acceptance cases (details withheld)"
         if r["verdict"] == "PASS":

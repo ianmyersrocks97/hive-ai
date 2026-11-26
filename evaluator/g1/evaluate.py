@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import sys
+import threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -78,7 +79,12 @@ def main(argv=None, run_container=None):
         ap.add_argument("--" + k, required=True)
     ap.add_argument("--baseline-receipt")
     ap.add_argument("--timeout", type=int, default=120)
-    r = evaluate(ap.parse_args(argv), run_container)
+    a = ap.parse_args(argv)
+    if run_container is None:  # standalone process: die at the deadline even if the parent is gone (a daemon timer, never in tests' in-process calls)
+        t = threading.Timer(a.timeout + 30, lambda: os._exit(3))
+        t.daemon = True
+        t.start()
+    r = evaluate(a, run_container)
     print(json.dumps({"verdict": r["verdict"], "pass_count": r["pass_count"], "n": r["n"], "receipt_sha256": r["receipt_sha256"]}))
 
 

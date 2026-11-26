@@ -53,7 +53,7 @@ def parser():
     op_run.add_argument("--allowed-root", required=True)
     op_goal = op_cmd.add_parser("goal", help="Submit a goal; a typed plan is built from registered capabilities and executed")
     op_goal.add_argument("text"); op_goal.add_argument("sources", nargs="+"); op_goal.add_argument("--allowed-root", required=True)
-    op_goal.add_argument("--deliverable", choices=["canonical_rows", "group_summary", "inventory_diff"])
+    op_goal.add_argument("--deliverable", choices=__import__("hive.goal_runner", fromlist=["types"]).types()["deliverables"])
     op_goal.add_argument("--allow-discovery", action="store_true", help="Let an unresolved typed gap open ONE bounded C3 discovery experiment")
     op_disc = op_cmd.add_parser("discover", help="C3 capability-gap discovery experiments").add_subparsers(dest="disc_command", required=True)
     op_disc.add_parser("run", help="Run or resume one frozen experiment to a terminal state").add_argument("exp_id")

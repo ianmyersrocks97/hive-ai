@@ -10,6 +10,7 @@ import secrets
 import stat
 import threading
 from datetime import datetime, timezone
+from html import escape as html_escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -649,7 +650,10 @@ def create_console_server(store_path, *, allowed_root, host="127.0.0.1", port=87
                 return self.reply(403, {"error": "local authentication required"})
             try:
                 if parsed.path in {"/", "/console.js", "/console.css"}:
-                    html = Path(__file__).with_name("console.html").read_text(encoding="utf-8")
+                    from . import goal_runner as G
+                    T = G.types()  # goal deliverable choices come from the type table, not the page
+                    html = Path(__file__).with_name("console.html").read_text(encoding="utf-8").replace("<!--DELIVERABLE_OPTIONS-->", "".join(
+                        f'<option value="{d}">{html_escape(T["types"][d].get("label", d))}</option>' for d in T["deliverables"]))
                     if parsed.path == "/":
                         body, mime = html.encode(), "text/html; charset=utf-8"
                     elif parsed.path == "/console.js":

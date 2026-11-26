@@ -1,0 +1,5 @@
+Merge integer intervals. Input env: {"files":[{"format":"text","text":INPUT_0}]} where text is a plain-text file. Each line is either blank, a comment (first non-blank character is `#`), or one interval `START-END`: two optionally negative base-10 integers (ASCII digits) joined by `-`, with optional spaces or tabs around either number and around the `-` (examples: `1-3`, `-5--2`, `7 - 7`). Lines are split on `\n`; a trailing `\r` is ignored. Both endpoints are inclusive.
+
+Output: ONE string, the sorted union of all intervals as `a-b,c-d,...` (no spaces, no trailing newline), ascending, where overlapping intervals AND adjacent integer intervals are merged (`1-3` and `4-6` give `1-6`; `1-2` and `4-5` stay separate). A single point prints as `5-5`. No intervals at all gives the empty string.
+
+Errors: if any non-blank, non-comment line is not a valid interval, or has START greater than END (`5-2`), the whole output is the single sentinel `ERROR line N`, where N is the 1-based number of the FIRST such line counting every line (comments and blank lines included). Nothing else is printed in that case.

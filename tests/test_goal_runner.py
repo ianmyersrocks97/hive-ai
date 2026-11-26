@@ -67,10 +67,10 @@ def test_contract_valid_and_deterministic(env):
     assert c3["deliverable"] == "group_summary" and c3["budget"]["container_runs"] == 1
 
 
-@pytest.mark.parametrize("goal", ["do something nice", "merge and convert everything"])
+@pytest.mark.parametrize("goal", ["do something nice", "merge and convert everything", "merge or added everything"])
 def test_ambiguous_goal_needs_clarification(env, goal):
     c, _ = G.prepare(*env, goal, ["one.csv"])
-    assert c["state"] == "NEEDS_CLARIFICATION" and set(c["supported_deliverables"]) == {"canonical_rows", "group_summary", "inventory_diff"}
+    assert c["state"] == "NEEDS_CLARIFICATION" and set(c["supported_deliverables"]) == {"canonical_rows", "group_summary", "inventory_diff", "merged_intervals"}
 
 
 def test_instructions_in_file_content_are_ignored(env):

@@ -1,0 +1,89 @@
+{
+ "schema": "hive-capability-contract-v1",
+ "capability_id": "text.interval-merge",
+ "version": "1.0.0",
+ "purpose": "Merge the integer intervals of a plain-text file (one start-end per line) into the sorted union, adjacent integers merged",
+ "inputs": {
+  "arity": [
+   1,
+   1
+  ],
+  "types": [
+   "interval_text"
+  ],
+  "envelope": "files-v1",
+  "format": "text"
+ },
+ "outputs": {
+  "type": "merged_intervals",
+  "media_type": "text/plain",
+  "artifact_name": "merged.txt",
+  "canonical_form": "one line a-b,c-d,... ascending, overlapping or adjacent integer ranges merged; empty string for no intervals; or ERROR line N"
+ },
+ "execution": {
+  "adapter_ref": null,
+  "adapter_language": "python3-run-env-str",
+  "environment_ref": {
+   "image": "python:3.11-slim",
+   "digest": "sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535"
+  },
+  "timeout_seconds": 60,
+  "max_output_bytes": 1048576,
+  "resources": {
+   "memory_mb": 128,
+   "cpus": 1,
+   "pids": 32
+  }
+ },
+ "permissions": {
+  "network": false,
+  "filesystem": "none",
+  "imports": [
+   "json"
+  ],
+  "secrets": false
+ },
+ "verification": {
+  "suite_ref": "capabilities/text.interval-merge/suite",
+  "evaluator": {
+   "path": "evaluator/g1/evaluate.py",
+   "pin_files": [
+    "evaluator/g1/evaluate.py",
+    "capabilities/text.interval-merge/suite/oracle.py",
+    "evaluator/g1/harness.py",
+    "capabilities/text.interval-merge/suite/gen_private.py",
+    "capabilities/text.interval-merge/suite/gen_public.py"
+   ],
+   "suite_arg": true
+  },
+  "harness": "evaluator/g1/harness.py",
+  "oracle": "capabilities/text.interval-merge/suite/oracle.py#expected",
+  "gen_public": "capabilities/text.interval-merge/suite/gen_public.py",
+  "gen_private": "capabilities/text.interval-merge/suite/gen_private.py",
+  "baseline": "capabilities/text.interval-merge/suite/baseline.py",
+  "baseline_notes": {
+   "matched_budget_m2_views_search": "not expressible: no M2 view produces merged_intervals; not run"
+  },
+  "criterion": "pass_count == n"
+ },
+ "proposer": {
+  "task_class": "c3-proposal",
+  "behaviour_spec_ref": "capabilities/text.interval-merge/suite/spec.md"
+ },
+ "provenance": {
+  "source_revision": "g1",
+  "license": "n/a",
+  "authors": [
+   "hive"
+  ]
+ },
+ "dependencies": [],
+ "compatibility": {
+  "contract_min": "1.0.0",
+  "engine_min": "g1"
+ },
+ "revocation": {
+  "authority": "hive-admission",
+  "state_source": "operator/capreg chain"
+ }
+}

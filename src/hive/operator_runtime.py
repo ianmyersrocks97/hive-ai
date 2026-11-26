@@ -324,13 +324,16 @@ def independent_verify(op, files, output, pol=None):
         job = Path(tmp) / "job.json"
         job.write_text(json.dumps({"op": op, "files": files, "output": output}), encoding="utf-8")
         try:
-            p = subprocess.run([sys.executable, "-I", "-c", _VERIFY, str(path), str(job)], capture_output=True, text=True, timeout=60, cwd=tmp)
-        except (subprocess.TimeoutExpired, OSError) as e:
+            from .bounded import run_bounded
+            rc, out, _, timed_out = run_bounded([sys.executable, "-I", "-c", _VERIFY, str(path), str(job)], timeout=60, cwd=tmp)
+        except OSError as e:
             return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process did not complete: {type(e).__name__}")
+    if timed_out:
+        return dict(ident, verdict="UNVERIFIABLE", reason="evaluator process did not complete: timed out (process tree killed)")
     try:
-        return dict(ident, **json.loads(p.stdout.strip().splitlines()[-1]))
+        return dict(ident, **json.loads(out.strip().splitlines()[-1]))
     except (ValueError, IndexError):
-        return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process failed (exit {p.returncode})")
+        return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process failed (exit {rc})")
 
 
 # ---------------------------------------------------------------- tasks
@@ -389,7 +392,7 @@ def _write(path, data):
     os.replace(tmp, path)
 
 
-def run_task(store_root, op, files, *, stop_path=None):
+def run_task(store_root, op, files, *, stop_path=None, timeout_cap=None):
     """files: [(display name, bytes)]. Returns the task record. Same op+inputs => saved-result replay (no execution)."""
     store_root = Path(store_root)
     stop_path = Path(stop_path or store_root / "STOP")
@@ -445,7 +448,7 @@ def run_task(store_root, op, files, *, stop_path=None):
         t0 = time.monotonic()
         _bump(s, container_runs=1)  # counted at start: an interrupted run is still a run
         try:
-            out = EC.run_isolated(body, json.dumps(env), {}, timeout=pol["container_timeout_s"], backend="container", operator_class="generated")
+            out = EC.run_isolated(body, json.dumps(env), {}, timeout=max(1, int(min(pol["container_timeout_s"], timeout_cap or pol["container_timeout_s"]))), backend="container", operator_class="generated")
         except Exception as e:
             _bump(s, executions=1)
             rec.update(state="EXECUTION_FAILED", reason=f"{type(e).__name__}: {str(e)[:300]}")

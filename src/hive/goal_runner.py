@@ -4,7 +4,7 @@ Deterministic only (parser deterministic-v1): zero model calls. Instructions are
 input file contents. The explicit-operation interface in operator_runtime is unchanged and is what every registry step uses."""
 from __future__ import annotations
 
-import json, os, re, time
+import itertools, json, os, re, time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -65,7 +65,13 @@ def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_dis
     if deliverable is not None and deliverable not in T["deliverables"]:
         raise Refused(f"unsupported deliverable {str(deliverable)[:40]!r}; supported: {', '.join(T['deliverables'])}")
     if deliverable is None:
-        hits = [d for d in T["deliverables"] if re.search(T["types"][d].get("keywords") or "(?!)", goal_text.lower())]
+        spans = {}  # deliverable -> matched keyword spans; a match inside another deliverable's longer match does not count
+        for d in T["deliverables"]:
+            m = [x.span() for x in re.finditer(T["types"][d].get("keywords") or "(?!)", goal_text.lower())]
+            if m:
+                spans[d] = m
+        inside = lambda s, d: any(o != d and a <= s[0] and s[1] <= b and b - a > s[1] - s[0] for o in spans for a, b in spans[o])
+        hits = [d for d in spans if not all(inside(s, d) for s in spans[d])]
         if len(hits) != 1:
             return {"state": "NEEDS_CLARIFICATION", "reason": "goal matched " + (", ".join(hits) if hits else "no deliverable"),
                     "supported_deliverables": {d: T["types"][d]["description"] for d in T["deliverables"]}}
@@ -76,18 +82,23 @@ def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_dis
     for name, kind, data in inputs:
         if not isinstance(name, str) or not NAME.fullmatch(name):
             raise Refused(f"bad input name {str(name)[:40]!r}")
+        ftype = T["file_input_type"]
         if kind == "folder":
             data = O.snapshot_dir(data)  # may raise Refused (empty/too large); hash of the snapshot taken at intake
         elif kind == "file":
             if not isinstance(data, bytes):
                 raise Refused(f"{name}: file content required")
-            O._fmt(name)
+            ext = Path(name).suffix.lower()[1:]  # the deliverable's type row may name the input types it accepts (`from`) by file format
+            ftype = next((x for x in T["types"][deliverable].get("from", []) if ext in T["types"][x].get("accepts_formats", ())), None)
+            if ftype is None:
+                O._fmt(name)
+                ftype = T["file_input_type"]
             if len(data) > O.MAX_FILE:
                 raise Refused(f"{name}: exceeds the 2 MiB limit")
         else:
             raise Refused(f"bad input kind {str(kind)[:20]!r}")
         total += len(data)
-        ins.append({"name": name, "type": "folder" if kind == "folder" else T["file_input_type"], "sha256": _sha(data), "bytes": len(data)})
+        ins.append({"name": name, "type": "folder" if kind == "folder" else ftype, "sha256": _sha(data), "bytes": len(data)})
     if total > pol["max_total_bytes"]:
         raise Refused("inputs exceed 2 MiB in total")
     dflt, b = T["default_budget"], dict(T["default_budget"])
@@ -135,6 +146,23 @@ def eligible_caps(store):
     return ok, ex + dex
 
 
+MAX_BRANCHES = 8  # input choices explored per op per state
+
+
+def _takes(match, lo, hi):
+    """Input choices for one op, the old pick first: arity-1 ops one branch per matching item (item order); n-ary ops the
+    combinations of size hi down to lo (match[:hi] first). At most MAX_BRANCHES."""
+    if hi == 1:
+        return [[x] for x in match[:MAX_BRANCHES]]
+    out = []
+    for n in range(min(hi, len(match)), lo - 1, -1):
+        for combo in itertools.combinations(match, n):
+            if len(out) == MAX_BRANCHES:
+                return out
+            out.append(list(combo))
+    return out
+
+
 def plan_goal(store, contract):
     """Bounded BFS (fewest steps, op-name tie-break) from the input types to a single item of the deliverable type that
     consumes every input. steps == [] means no plan."""
@@ -142,7 +170,7 @@ def plan_goal(store, contract):
     goal, maxs = contract["deliverable"], contract["budget"]["max_steps"]
     start = tuple((i["type"], f"input:{n}") for n, i in enumerate(contract["inputs"]))
     steps = []
-    queue = deque([(start, ())])
+    queue, seen = deque([(start, ())]), {frozenset(start)}
     while queue:
         items, path = queue.popleft()
         if path and len(items) == 1 and items[0][0] == goal:
@@ -154,18 +182,19 @@ def plan_goal(store, contract):
             c = ok[op]
             lo, hi = c["arity"]
             match = [x for x in items if _sub(T, x[0], c["in"])]
-            take = match[:1] if hi == 1 else match[:hi]  # ponytail: arity-1 ops take the first match; symmetric orders are not explored
-            if len(take) < lo:
-                continue
-            sid = f"s{len(path) + 1}"
-            step = {"step_id": sid, "op": op, "kind": c["kind"], "capability": op, "inputs": [x[1] for x in take],
-                    "expected_output": c["out"], "verifier": c["verifier"],
-                    "allowance": {"container_runs": 1 if c["kind"] in ("registry", "discovered") else 0, "timeout_s": O.load_policy()["container_timeout_s"]},
-                    "after": [x[1][5:] for x in take if x[1].startswith("step:")]}
-            step.update({"adapter": c["adapter"]} if c["kind"] == "builtin_adapter" else {"genome": c["genome"]})
-            if c["kind"] == "discovered":
-                step.update(version=c["version"], statement_sha=c["statement_sha"])
-            queue.append((tuple(x for x in items if x not in take) + ((c["out"], "step:" + sid),), path + (step,)))
+            for take in _takes(match, lo, hi):
+                sid = f"s{len(path) + 1}"
+                step = {"step_id": sid, "op": op, "kind": c["kind"], "capability": op, "inputs": [x[1] for x in take],
+                        "expected_output": c["out"], "verifier": c["verifier"],
+                        "allowance": {"container_runs": 1 if c["kind"] in ("registry", "discovered") else 0, "timeout_s": O.load_policy()["container_timeout_s"]},
+                        "after": [x[1][5:] for x in take if x[1].startswith("step:")]}
+                step.update({"adapter": c["adapter"]} if c["kind"] == "builtin_adapter" else {"genome": c["genome"]})
+                if c["kind"] == "discovered":
+                    step.update(version=c["version"], statement_sha=c["statement_sha"])
+                nxt = tuple(x for x in items if x not in take) + ((c["out"], "step:" + sid),)
+                if frozenset(nxt) not in seen:  # the same item set is never explored twice (BFS keeps the shortest, op-name-first path)
+                    seen.add(frozenset(nxt))
+                    queue.append((nxt, path + (step,)))
     return {"schema": PLAN_SCHEMA, "steps": steps, "excluded": ex}
 
 
@@ -301,7 +330,7 @@ def _step_snapshot(store_root, contract, inputs, step, rec):
     return name, data
 
 
-def _run_discovered(s, store_root, contract, step, files, sr, stop_path):
+def _run_discovered(s, store_root, contract, step, files, sr, stop_path, remaining=None):
     """C4: run an admitted discovered capability on the step's inputs. resolve_discovered re-verifies signature, chain, body hash, harness,
     pin and image on EVERY use. Same capability statement + same inputs -> saved-result replay; otherwise one container run, then the
     independent oracle in its own process. Only PASS is exported (the contract's artifact + report.json under output/goal/<goal_id>/)."""
@@ -330,9 +359,10 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path):
         sr.update(state="STOPPED", reason="STOP is set")
         return None
     O._bump(s, container_runs=1)  # counted at start: an interrupted run is still a run
+    left = float("inf") if remaining is None else remaining  # the step never outlives the goal's wall budget
     try:
         res = json.loads(EC.run_isolated(CC.load_module("harness", c, c["verification"]["harness"]).wrap(st["body"]), json.dumps([env]), {},
-                                         timeout=c["execution"]["timeout_seconds"], max_out=c["execution"]["max_output_bytes"],
+                                         timeout=max(1, int(min(c["execution"]["timeout_seconds"], left))), max_out=c["execution"]["max_output_bytes"],
                                          backend="container", operator_class="generated"))
         out = res[0] if isinstance(res, list) and len(res) == 1 else None
     except Exception as e:
@@ -343,7 +373,7 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path):
     if not isinstance(out, str):
         sr.update(state="EXECUTION_FAILED", reason="the capability produced no output for these inputs")
         return None
-    ver = CC.verify(c, env, out)
+    ver = CC.verify(c, env, out, timeout=max(1, min(CC.VERIFY_TIMEOUT_S, left)))
     sr.update(mode="retained_capability_execution", verdict=ver["verdict"], verification=ver)
     if ver["verdict"] != "PASS":
         sr.update(state="VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING", reason="Independent check " + ver["verdict"] + "; output withheld")
@@ -413,7 +443,8 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
             if stop_path.exists():
                 rec.update(state="STOPPED", reason="STOP is set; nothing further ran")
                 break
-            if i >= b["max_steps"] or time.monotonic() - t0 > b["wall_s"] or (step["kind"] in ("registry", "discovered") and c["container_runs"] - c0["container_runs"] >= b["container_runs"]):
+            remaining = b["wall_s"] - (time.monotonic() - t0)  # this step's deadline is clamped to what is left of the goal
+            if i >= b["max_steps"] or remaining <= 0 or (step["kind"] in ("registry", "discovered") and c["container_runs"] - c0["container_runs"] >= b["container_runs"]):
                 # ponytail: the container budget is checked before the step, so a would-be replay is also held back
                 rec.update(state="BUDGET_EXHAUSTED", reason=f"budget exhausted before step {step['step_id']}")
                 break
@@ -426,13 +457,14 @@ def run_goal(store_root, contract, inputs, *, stop_path=None):
                 if step["kind"] == "builtin_adapter":
                     out = _step_snapshot(store_root, contract, inputs, step, sr)
                 elif step["kind"] == "discovered":
-                    out = _run_discovered(s, store_root, contract, step, [vals[r] for r in step["inputs"]], sr, stop_path)
+                    files = [vals[r] if r.startswith("step:") else (inputs[int(r[6:])][0], inputs[int(r[6:])][2]) for r in step["inputs"]]
+                    out = _run_discovered(s, store_root, contract, step, files, sr, stop_path, remaining)
                     rec["replayed_steps"] += sr["mode"] == "saved_result_replay"
                 else:
                     files = []
                     for r in step["inputs"]:
                         files.append(vals[r] if r.startswith("step:") else (inputs[int(r[6:])][0], inputs[int(r[6:])][2]))
-                    t = O.run_task(store_root, step["op"], files, stop_path=stop_path)
+                    t = O.run_task(store_root, step["op"], files, stop_path=stop_path, timeout_cap=remaining)
                     sr.update(task_id=t["task_id"], mode=t["mode"], state=t["state"], verdict=(t.get("verification") or {}).get("verdict"),
                               reason=t.get("reason") or (t.get("summary") or {}).get("verdict"), artifacts=t.get("artifacts", []))
                     a = next((x for x in sr["artifacts"] if x["name"] != "report.json"), None)
