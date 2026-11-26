@@ -1,13 +1,11 @@
 """C3 capability-gap discovery: one frozen, bounded experiment per gap, judged by an independent evaluator process.
 
 Proposer side only. This module never reads the private acceptance cases or their answers (it passes a directory NAME to
-evaluator/c3/gen_private.py and evaluator/c3/evaluate.py, which run as separate `python -I` processes) and never produces a verdict:
+the contract's private-case generator and evaluator, which run as separate `python -I` processes) and never produces a verdict:
 it launches the evaluator and re-checks the hashes of the receipt it wrote. A passing candidate is NOT registered or executed
 in goals here; admission is the next gate (C4)."""
 from __future__ import annotations
 
-import contextlib
-import importlib.util
 import json
 import os
 import re
@@ -16,6 +14,7 @@ import sys
 import time
 from pathlib import Path
 
+from . import capcontract as CC
 from . import experiment_compare as EC
 from . import m2_model as M
 from . import model_dispatch as MD
@@ -25,48 +24,29 @@ from .operator_runtime import Refused, _json, _now, _sha, _txn
 from .storage import Store, _alive
 
 ROOT = O.ROOT
-EVAL_DIR = ROOT / "evaluator" / "c3"
 APPROVAL = "build/c-series/c3_inference_approval.json"
 PRIVATE = ROOT / ".hive" / "c3-private"  # only ever handed to the evaluator-side scripts as an argument
 KEY, LEDGER = "operator/discovery/", "operator/discovery_ledger"
-SCHEMA, RECEIPT_SCHEMA = "hive-c3-frozen-v1", "hive-c3-evaluation-receipt-v1"
+SCHEMA, RECEIPT_SCHEMA = "hive-c3-frozen-v2", "hive-c3-evaluation-receipt-v1"
 TERMINAL = {"CANDIDATE_PASSED", "NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED", "STOPPED", "MODEL_UNAVAILABLE"}
 BUDGET = {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 6000, "wall_s": 900, "max_tokens_per_call": 2000}
 APPROVAL_CAPS = {"model_calls": 6, "proposals": 3, "container_runs": 12, "input_tokens": 36000, "output_tokens": 6000, "wall_minutes": 15}
-PIN_FILES = ["evaluate.py", "oracle.py", "harness.py", "gen_private.py", "gen_public.py"]
 SYSTEM = ("Reasoning: low\nYou write one pure Python 3 function. Reply with exactly one ```python code block that defines "
           "`def run(env: dict) -> str` and nothing after it. Use only the json module (`import json`); no file, network, os or sys access.")
 
 
-_BARE = ("oracle", "gen_public", "gen_private", "harness", "evaluate", "baseline_script")
+# The bare-name evaluator import shim lives in capcontract (generic over whatever folder a contract names); defaults = first contract.
+eval_scope, _load = CC.scope, CC.load_module
+c3_scope = eval_scope  # name kept for the existing tests
 
 
-@contextlib.contextmanager
-def c3_scope():
-    """evaluator/c3 modules import each other by bare name (also at call time in evaluate()), and evaluator/m1 + m2
-    reuse those names: hide cached bare modules inside the scope and restore them after, so neither family ever sees
-    the other's (the pinned evaluator files stay unchanged). In-process calls into evaluate() must run in this scope."""
-    saved, path = {n: sys.modules.pop(n) for n in _BARE if n in sys.modules}, list(sys.path)
-    sys.path.insert(0, str(EVAL_DIR))
-    try:
-        yield
-    finally:
-        sys.path[:] = path  # the c3 modules also insert their own folder; drop that too
-        for n in _BARE:
-            sys.modules.pop(n, None)
-        sys.modules.update(saved)
-
-
-def _load(name):
-    with c3_scope():
-        spec = importlib.util.spec_from_file_location("c3_" + name, EVAL_DIR / f"{name}.py")
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod
-
-
-def evaluator_pin():
-    return _sha("".join(f"{n}:{_sha((EVAL_DIR / n).read_bytes().replace(bytes([13, 10]), bytes([10])))}\n" for n in PIN_FILES))
+def contract_of(rec):
+    """The repo contract an experiment was frozen against (v1 records predate the contract field: found by gap signature)."""
+    fz = rec["frozen"]
+    c = CC.get(fz["contract"]["capability_id"]) if fz.get("contract") else CC.contract_for_gap(fz["gap"]["signature"])
+    if c is None:
+        raise Refused("no capability contract matches this experiment")
+    return c
 
 
 def _read_lf(path):
@@ -120,29 +100,31 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None)
             raise Refused("retry depth reached: at most 2 experiments per gap")
         return len(prior) + 1
     check()
-    from . import goal_runner as G
-    out = gap["missing_step"]["out"]
-    dev = _load("gen_public").cases()
+    ms = gap["missing_step"]
+    c = CC.contract_for_gap(ms)
+    if c is None:
+        raise Refused("no capability contract declares this gap")
+    V = c["verification"]
+    dev = _load("gen_public", c).cases()
     try:
-        p = subprocess.run([sys.executable, "-I", str(EVAL_DIR / "gen_private.py"), "--out", str(private_dir or PRIVATE)] + (["--seed", str(seed)] if seed is not None else []),
+        p = subprocess.run([sys.executable, "-I", str(CC.ROOT / V["gen_private"]), "--out", str(private_dir or PRIVATE)] + (["--seed", str(seed)] if seed is not None else []),
                            capture_output=True, text=True, timeout=120, check=True)
         acc = json.loads(p.stdout.strip().splitlines()[-1])
     except (OSError, subprocess.SubprocessError, ValueError, IndexError):
         raise Refused("the acceptance set could not be generated") from None
-    base = _read_lf(EVAL_DIR / "baseline_script.py")
-    ms = gap["missing_step"]
+    base = _read_lf(CC.ROOT / V["baseline"])
     frozen = {"schema": SCHEMA, "gap": {"key": gap_key, "signature": ms, "partial_plan": gap.get("partial_plan")},
-              "behaviour_spec": G.types()["types"][out]["behaviour_spec"],
-              "io_envelope": {"input": "env {\"files\":[{\"format\":\"json\",\"text\":BEFORE},{\"format\":\"json\",\"text\":AFTER}]} (input:0 = before, input:1 = after)",
-                              "candidate": "def run(env: dict) -> str"},
-              "output_canonical_form": "json.dumps(obj, sort_keys=True, separators=(',', ':'))",
+              "contract": {"capability_id": c["capability_id"], "sha256": CC.sha(c)},
+              "behaviour_spec": CC.text_ref(c["proposer"]["behaviour_spec_ref"]),
+              "io_envelope": {"input": CC.envelope_text(c), "candidate": "def run(env: dict) -> str"},
+              "output_canonical_form": c["outputs"]["canonical_form"],
               "dev_set_sha256": _sha(_json(dev)), "acceptance": {"set_sha256": acc["set_sha256"], "n": acc["n"], "note": "hash only; cases and answers stay in .hive/c3-private"},
-              "evaluator": {"path": "evaluator/c3/evaluate.py", "pin": evaluator_pin()},
+              "evaluator": {"path": V["evaluator"]["path"], "pin": CC.pin(c), **({"suite": V["suite_ref"]} if V["evaluator"].get("suite_arg") else {})},
               "baselines": {"unchanged_hive": "no capability for the gap: expected 0/n (measured by the planner refusing)",
-                            "scripted": {"path": "evaluator/c3/baseline_script.py", "sha256": _sha(base), "label": "hand-written, evaluated like a candidate"},
-                            "matched_budget_m2_views_search": "not expressible: no M2 view produces inventory_diff (views: identity, parse_whole, split_rows, aggregate, to_json, each); not run"},
-              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "openai/gpt-oss-20b", "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 2000, Reasoning: low"},
-              "admission_criteria": ["static check clean", "perfect on the 6 public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
+                            "scripted": {"path": V["baseline"], "sha256": _sha(base), "label": "hand-written, evaluated like a candidate"},
+                            **V["baseline_notes"]},
+              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 2000, Reasoning: low"},
+              "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"],
               "attempt": None}
     with _txn(store):
@@ -221,8 +203,8 @@ def _dev_run(body, dev, harness):
 
 
 # ---------------------------------------------------------------- evaluator
-def _launch(args):
-    return subprocess.run([sys.executable, "-I", str(EVAL_DIR / "evaluate.py")] + args, capture_output=True, text=True, timeout=400)
+def _launch(args, evaluator):
+    return subprocess.run([sys.executable, "-I", str(CC.ROOT / evaluator)] + args, capture_output=True, text=True, timeout=400)
 
 
 def receipt_problems(rec, r, cand_sha, label):
@@ -247,7 +229,9 @@ def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None)
     out.unlink(missing_ok=True)
     args = ["--exp", rec["exp_id"], "--frozen-sha", rec["frozen_sha"], "--candidate-file", str(body_path), "--candidate-sha", cand, "--private", str(private_dir or PRIVATE),
             "--set", rec["frozen"]["acceptance"]["set_sha256"], "--out", str(out), "--label", label] + (["--baseline-receipt", str(baseline_receipt)] if baseline_receipt else [])
-    p = _launch(args)
+    if rec["frozen"]["evaluator"].get("suite"):  # evaluators that take their task from a suite folder
+        args += ["--suite", str(CC.ROOT / rec["frozen"]["evaluator"]["suite"])]
+    p = _launch(args, rec["frozen"]["evaluator"]["path"])
     if not out.exists():
         raise RuntimeError(f"evaluator produced no receipt (exit {p.returncode}): {(p.stderr or p.stdout)[-200:]}")
     r = json.loads(out.read_text(encoding="utf-8"))
@@ -302,23 +286,26 @@ def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, pr
 
 
 def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model=None, dispatch_cfg=None):
-    harness, gen_public = _load("harness"), _load("gen_public")
+    c = contract_of(rec)
+    harness, gen_public = _load("harness", c), _load("gen_public", c)
     dev, B, fz = gen_public.cases(), rec["frozen"]["budget"], rec["frozen"]
-    if _sha(_json(dev)) != fz["dev_set_sha256"] or evaluator_pin() != fz["evaluator"]["pin"]:
+    if fz.get("contract") and fz["contract"]["sha256"] != CC.sha(c):
+        raise _End("INTERRUPTED", "the capability contract no longer matches the frozen protocol")
+    if _sha(_json(dev)) != fz["dev_set_sha256"] or CC.pin(c) != fz["evaluator"]["pin"]:
         raise _End("INTERRUPTED", "dev set or evaluator no longer matches the frozen protocol")
     outdir.mkdir(parents=True, exist_ok=True)
     # -- baselines, measured up front (the unchanged-HIVE one is the planner refusing)
     if "unchanged_hive" not in rec["baselines"]:
         from . import goal_runner as G
         sig = fz["gap"]["signature"]
-        steps = G.plan_goal(s, {"deliverable": sig["out"], "budget": {"max_steps": 6}, "inputs": [{"type": "inventory_file"}] * sig["arity"]})["steps"]
+        steps = G.plan_goal(s, {"deliverable": sig["out"], "budget": {"max_steps": 6}, "inputs": [{"type": G.types()["file_input_type"]}] * sig["arity"]})["steps"]
         rec["baselines"]["unchanged_hive"] = {"pass_count": 0 if not steps else None, "n": fz["acceptance"]["n"], "basis": f"planner returned {len(steps)} steps for the gap"}
         _save(s, rec)
     if "scripted" not in rec["baselines"]:
         _gate(s, rec, clock, stop_path, container_runs=1)
         _spend(s, rec, container_runs=1)
         bp = outdir / "baseline.py"
-        _write_lf(bp, _read_lf(EVAL_DIR / "baseline_script.py"))
+        _write_lf(bp, _read_lf(CC.ROOT / c["verification"]["baseline"]))
         r, path = _evaluate(rec, outdir, bp, "scripted_baseline", private_dir)
         rec["baselines"]["scripted"] = dict(_summ(r), receipt_path=path.name, label="hand-written")
         _save(s, rec)
@@ -330,7 +317,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         msgs = prompt(rec, dev)
         _gate(s, rec, clock, stop_path, calls=1, proposals=1, in_tokens=len(msgs[0]["content"] + msgs[1]["content"]) // 4 + 1, out_tokens=256)
         n = rec["ledger"]["calls"] + 1
-        d = dict(MD.plan(outdir.parents[1], "c3-proposal", requested, dispatch_cfg), call_id=f"{rec['exp_id']}:{n}")
+        d = dict(MD.plan(outdir.parents[1], c["proposer"]["task_class"], requested, dispatch_cfg), call_id=f"{rec['exp_id']}:{n}")
         p, ex = pol(), d["executed_model"]
         p["sampling"]["max_tokens"] = min(B["max_tokens_per_call"], _left(s, rec, "out_tokens"))
         model, why = None, "NO_EXECUTABLE_MODEL"
@@ -355,7 +342,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
             raise _End("MODEL_UNAVAILABLE", f"fallback P0: {why}")
         _spend(s, rec, calls=1)  # counted at the start: an interrupted call is still a call
         try:
-            res = model.call("c3_proposal", msgs, 2026300000 + n)
+            res = model.call(c["proposer"]["task_class"].replace("-", "_"), msgs, 2026300000 + n)
         except M.Invalidated as e:  # the endpoint reported a different model id: refused, recorded, not used
             _dispatched(s, rec, outdir, d, model, error=f"reply verification failed: {str(e)[:200]}")
             raise _End("MODEL_UNAVAILABLE", f"fallback P0: reply verification failed: {str(e)[:200]}") from None

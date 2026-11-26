@@ -77,7 +77,8 @@ Unit checks: `python -m pytest tests/test_operator_runtime.py -p no:cacheprovide
 - Discovery (local LM Studio only; `lms load openai/gpt-oss-20b --context-length 32768 --gpu max` first): `operator discover run <exp_id>`, `operator discover list`.
   Budget, approval and evaluator pins are frozen at open (`build/c-series/c3_inference_approval.json`); `lms unload --all` afterwards.
 - Admission (authority key stays outside the repo in `%USERPROFILE%/.hive-admission`): `python scripts/hive_admission.py init` once, then
-  `admit --store <store> --exp <exp_id>`, `revoke --store <store> --cap inventory-diff --version N --reason "..."`, `rollback --store <store> --cap inventory-diff`.
+  `admit --store <store> --exp <exp_id>`, `revoke --store <store> --cap inventory-diff --version N --reason "..."`, `rollback --store <store> --cap inventory-diff`
+  (`--cap` is required for revoke and rollback; there is no default capability; `admit` takes the capability from the experiment's contract).
   Admitted capabilities are reused on new inputs with zero model calls; a revoked one leaves the goal UNRESOLVED with no execution.
 - Dispatch: `configs/model_dispatch.json` (class `c3-proposal`: shadow | canary | active, qualified models, P0 fallback). Default is shadow.
 - Full journey: `python scripts/c6_acceptance.py` (writes `build/c-series/c6-run/summary.json`; needs Docker and LM Studio).

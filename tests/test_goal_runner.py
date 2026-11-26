@@ -201,7 +201,7 @@ def test_inventory_diff_gap_recorded_and_deduped(env, runs):
     s = Store(store)
     g = s.get(r["gap_ref"])
     assert g["unmet_type"] == "inventory_diff" and g["input_types"] == ["inventory_file", "inventory_file"] and g["status"] == "OPEN"
-    assert g["discovery"] == "not started (C3)" and g["goal_ids"] == [c["contract_id"]] and g["count"] == 1 and "convert" in g["capability_inventory"]["eligible"]
+    assert g["discovery"] == "not started (C3)" and g["goal_ids"] == [c["contract_id"]] and g["count"] == 1 and "convert" in g["capability_catalog"]["eligible"]
     s.close()
     c2, inputs2, r2 = go(env, "compare these", ["one.csv", "three.json"])
     assert r2["gap_ref"] == r["gap_ref"]

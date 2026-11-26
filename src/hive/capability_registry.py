@@ -6,17 +6,18 @@ the repo and store) can make. This module only VERIFIES (public key in configs/a
 model or the runtime writer produces can pass verify. Every use re-verifies the whole chain and the current statement."""
 from __future__ import annotations
 
-import json
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
+from . import capcontract as CC
 from . import operator_runtime as O
+from .capcontract import canon
 from .operator_runtime import Refused, _now, _sha, _txn
 
 CHAIN = "operator/capreg/"
-SCHEMA, EVENT_SCHEMA = "hive-capability-admission-v1", "hive-capability-event-v1"
+SCHEMA, EVENT_SCHEMA = CC.V2, "hive-capability-event-v1"  # SCHEMA = what new admissions write; v1 statements are still read
 PRINCIPAL = NAMESPACE = "hive-admission"
 SIGNERS = O.ROOT / "configs" / "admission_signers"
 SIGNED = ("admit", "revoke", "rollback")
@@ -24,9 +25,6 @@ SIGNED = ("admit", "revoke", "rollback")
 
 class Unavailable(Refused):
     """No eligible version (nothing admitted, all revoked, or no earlier version to roll back to)."""
-
-
-def canon(o): return json.dumps(o, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 def keygen(): return shutil.which("ssh-keygen") or ""
@@ -134,7 +132,7 @@ def _state(store, cap_id):
                 raise Refused(f"event {n}: statement artifact missing or altered") from None
             if not verify_sig(canon(st), e.get("signature")) or e.get("statement_sha") != _sha(canon(st)):
                 raise Refused(f"event {n}: admission signature does not verify (unauthorized or altered)")
-            if st.get("schema") != SCHEMA or st.get("cap_id") != cap_id or not isinstance(st.get("version"), int):
+            if st.get("schema") not in (CC.V1, CC.V2) or st.get("cap_id") != cap_id or not isinstance(st.get("version"), int):
                 raise Refused(f"event {n}: malformed statement")
             adm[st["version"]], cur = (st, e), st["version"]
         else:
@@ -152,25 +150,6 @@ def _state(store, cap_id):
     return adm, revoked, cur
 
 
-def _check_statement(st):
-    """Current-file checks on EVERY use: nothing in the statement is trusted without recomputing it from the files in the repo."""
-    from . import discovery as D
-    from .adapters.isolation import PINNED_IMAGE
-    if _sha(st["body"]) != st["impl_sha256"]:
-        raise Refused("implementation body does not match its admitted sha256")
-    h = D._load("harness")
-    hp = D.EVAL_DIR / "harness.py"
-    if D._sha(D._read_lf(hp)) != st["harness"]["sha256"]:
-        raise Refused("evaluator harness differs from the admitted one")
-    if st["verifier"]["pin"] != D.evaluator_pin():
-        raise Refused("evaluator pin differs from the admitted one")
-    if (st["env"]["image"], st["env"]["digest"]) != (PINNED_IMAGE["reference"], PINNED_IMAGE["digest"]):
-        raise Refused("execution image differs from the admitted one")
-    bad = h.static_problems(st["body"])
-    if bad:
-        raise Refused("static check failed: " + ", ".join(bad))
-
-
 def resolve_discovered(store, cap_id):
     """The verified current statement (+ event ref) or Refused / Unavailable. Never returns anything unverified."""
     if head(store, cap_id) is None:
@@ -180,7 +159,7 @@ def resolve_discovered(store, cap_id):
         raise Unavailable(f"{cap_id}: no eligible version (all admitted versions revoked)")
     st, e = adm[cur]
     try:
-        _check_statement(st)
+        CC.recheck(st)
     except KeyError as k:
         raise Refused(f"statement field missing: {k}") from None
     return {"cap_id": cap_id, "version": cur, "statement": st, "statement_sha": e["statement_sha"], "event_ref": e["ref"]}
@@ -208,6 +187,7 @@ def eligible_discovered(store):
             ex.append({"op": cid, "reason": "refused: " + str(e)[:200]})
             continue
         st = r["statement"]
-        ok[cid] = {"kind": "discovered", "in": st["in_type"], "out": st["out_type"], "arity": st["arity"], "verifier": st["verifier"]["path"],
+        c = CC.normalize(st)
+        ok[cid] = {"kind": "discovered", "in": c["inputs"]["types"][0], "out": c["outputs"]["type"], "arity": c["inputs"]["arity"], "verifier": c["verification"]["oracle"].partition("#")[0],
                    "version": r["version"], "statement_sha": r["statement_sha"], "genome": r["statement_sha"]}
     return ok, ex

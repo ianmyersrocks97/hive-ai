@@ -1,0 +1,88 @@
+{
+ "schema": "hive-capability-contract-v1",
+ "capability_id": "inventory-diff",
+ "version": "1.0.0",
+ "purpose": "Row-level diff of two canonical inventories: added, removed, changed rows and an unchanged count",
+ "inputs": {
+  "arity": [
+   2,
+   2
+  ],
+  "types": [
+   "canonical_rows"
+  ],
+  "envelope": "files-v1",
+  "format": "json"
+ },
+ "outputs": {
+  "type": "inventory_diff",
+  "media_type": "application/json",
+  "artifact_name": "diff.json",
+  "canonical_form": "json.dumps(obj, sort_keys=True, separators=(',', ':'))"
+ },
+ "execution": {
+  "adapter_ref": null,
+  "adapter_language": "python3-run-env-str",
+  "environment_ref": {
+   "image": "python:3.11-slim",
+   "digest": "sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535"
+  },
+  "timeout_seconds": 120,
+  "max_output_bytes": 1048576,
+  "resources": {
+   "memory_mb": 128,
+   "cpus": 1,
+   "pids": 32
+  }
+ },
+ "permissions": {
+  "network": false,
+  "filesystem": "none",
+  "imports": [
+   "json"
+  ],
+  "secrets": false
+ },
+ "verification": {
+  "suite_ref": "evaluator/c3",
+  "evaluator": {
+   "path": "evaluator/c3/evaluate.py",
+   "pin_files": [
+    "evaluator/c3/evaluate.py",
+    "evaluator/c3/oracle.py",
+    "evaluator/c3/harness.py",
+    "evaluator/c3/gen_private.py",
+    "evaluator/c3/gen_public.py"
+   ]
+  },
+  "harness": "evaluator/c3/harness.py",
+  "oracle": "evaluator/c3/oracle.py#expected",
+  "gen_public": "evaluator/c3/gen_public.py",
+  "gen_private": "evaluator/c3/gen_private.py",
+  "baseline": "evaluator/c3/baseline_script.py",
+  "baseline_notes": {
+   "matched_budget_m2_views_search": "not expressible: no M2 view produces inventory_diff (views: identity, parse_whole, split_rows, aggregate, to_json, each); not run"
+  },
+  "criterion": "pass_count == n"
+ },
+ "proposer": {
+  "task_class": "c3-proposal",
+  "behaviour_spec_ref": "configs/capability_types.json#types.inventory_diff.behaviour_spec"
+ },
+ "provenance": {
+  "source_revision": "626b2ec",
+  "license": "n/a",
+  "authors": [
+   "hive"
+  ]
+ },
+ "dependencies": [],
+ "compatibility": {
+  "contract_min": "1.0.0",
+  "engine_min": "g1"
+ },
+ "revocation": {
+  "authority": "hive-admission",
+  "state_source": "operator/capreg chain"
+ }
+}

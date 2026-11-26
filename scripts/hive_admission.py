@@ -2,8 +2,8 @@
 
   python scripts/hive_admission.py init [--key-dir DIR] [--signers FILE]
   python scripts/hive_admission.py admit --store S --exp EXP_ID [--key PATH]
-  python scripts/hive_admission.py revoke --store S --cap inventory-diff --version N --reason R [--key PATH]
-  python scripts/hive_admission.py rollback --store S --cap inventory-diff [--key PATH]
+  python scripts/hive_admission.py revoke --store S --cap CAP_ID --version N --reason R [--key PATH]
+  python scripts/hive_admission.py rollback --store S --cap CAP_ID [--key PATH]
 
 The private key lives OUTSIDE the repo and the store (default %USERPROFILE%/.hive-admission/admission_ed25519). Stdlib + OpenSSH
 `ssh-keygen -Y sign/verify`. No model calls."""
@@ -20,14 +20,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from hive import capability_registry as CR  # noqa: E402
+from hive import capcontract as CC  # noqa: E402
 from hive import discovery as D  # noqa: E402
-from hive import experiment_compare as EC  # noqa: E402
 from hive import operator_runtime as O  # noqa: E402
-from hive.adapters.isolation import PINNED_IMAGE  # noqa: E402
 from hive.operator_runtime import Refused, _now, _sha  # noqa: E402
 from hive.storage import Store  # noqa: E402
 
-CAP_ID = "inventory-diff"
 DEFAULT_KEY = Path(os.environ.get("USERPROFILE") or Path.home()) / ".hive-admission" / "admission_ed25519"
 
 
@@ -54,8 +52,8 @@ def init(key_dir=None, signers=None):
     return {"key": str(key), "signers": str(out), "fingerprint": fp[1] if len(fp) > 1 else None}
 
 
-def _reject(store, exp_id, reason):
-    CR.append(store, CAP_ID, "rejected", exp_id=exp_id, reason=reason[:300])
+def _reject(store, cap, exp_id, reason):
+    CR.append(store, cap, "rejected", exp_id=exp_id, reason=reason[:300])
     raise Refused(reason)
 
 
@@ -68,38 +66,35 @@ def admit(store_root, exp_id, key=None, *, rerun=None):
         rec = next((e for e in D.experiments(s) if e["exp_id"] == exp_id), None)
         if rec is None:
             raise Refused(f"unknown experiment {exp_id}")
+        c = D.contract_of(rec)  # no contract = nothing to name the chain: refused without a chain event
+        cap = c["capability_id"]
         try:
-            body, r, base_r, rr = _recheck(store_root, rec, rerun)
+            body, r, base_r, rr = _recheck(store_root, rec, c, rerun)
         except (Refused, OSError, ValueError, KeyError, RuntimeError) as e:
-            _reject(s, exp_id, f"admission refused: {type(e).__name__ if not isinstance(e, Refused) else 'check'}: {str(e)[:240]}")
-        hist = CR.versions(s, CAP_ID)
+            _reject(s, cap, exp_id, f"admission refused: {type(e).__name__ if not isinstance(e, Refused) else 'check'}: {str(e)[:240]}")
+        hist = CR.versions(s, cap)
         fz, gap = rec["frozen"], rec["gap_key"]
         prev = max(hist) if hist else None
-        st = {"schema": CR.SCHEMA, "cap_id": CAP_ID, "version": (prev or 0) + 1, "in_type": fz["gap"]["signature"]["in"], "out_type": fz["gap"]["signature"]["out"],
-              "arity": [2, 2], "ordered": True, "impl_sha256": _sha(body), "body": body,
-              "harness": {"path": "evaluator/c3/harness.py", "sha256": _sha(D._read_lf(D.EVAL_DIR / "harness.py"))},
-              "env": {"image": PINNED_IMAGE["reference"], "digest": PINNED_IMAGE["digest"], "backend": "container", "network": "none"},
-              "permissions": {"imports": ["json"], "network": False, "files": False},
-              "limits": {"timeout_s": O.load_policy()["container_timeout_s"], "max_out": EC.MAX_OUT},
-              "verifier": {"path": "evaluator/c3/oracle.py", "evaluator": "evaluator/c3/evaluate.py", "pin": D.evaluator_pin()},
+        st = {"schema": CR.SCHEMA, "cap_id": cap, "version": (prev or 0) + 1, "contract": c, "contract_sha256": CC.sha(c),
+              "impl_sha256": _sha(body), "body": body, "harness_sha256": CC.harness_sha(c), "pin": CC.pin(c),
               "evaluation": {"exp_id": exp_id, "frozen_sha": rec["frozen_sha"], "receipt_sha256": r["receipt_sha256"], "pass_count": r["pass_count"], "n": r["n"],
                              "admission_rerun_receipt_sha256": rr["receipt_sha256"], "case_result_sha256_match": True},
-              "lineage": {"prev_version_statement_sha": _prev_sha(s), "gap_key": gap, "proposer_model": fz["proposer"]["model"]},
+              "lineage": {"prev_version_statement_sha": _prev_sha(s, cap), "gap_key": gap, "proposer_model": fz["proposer"]["model"]},
               "authority": {"principal": CR.PRINCIPAL, **CR.authority_info()}, "admitted_at": _now()}
         sig = CR.sign(CR.canon(st), key)
-        ref = CR.append(s, CAP_ID, "admit", statement=st, statement_sha=_sha(CR.canon(st)), signature=sig, exp_id=exp_id,
+        ref = CR.append(s, cap, "admit", statement=st, statement_sha=_sha(CR.canon(st)), signature=sig, exp_id=exp_id,
                         rerun_receipt=s.put_artifact(rr))
-        return {"cap_id": CAP_ID, "version": st["version"], "statement_sha": _sha(CR.canon(st)), "event_ref": ref, "rerun_receipt_sha256": rr["receipt_sha256"]}
+        return {"cap_id": cap, "version": st["version"], "statement_sha": _sha(CR.canon(st)), "event_ref": ref, "rerun_receipt_sha256": rr["receipt_sha256"]}
     finally:
         s.close()
 
 
-def _prev_sha(s):
-    ev = [e for e in CR.history(s, CAP_ID) if e["type"] == "admit"]
+def _prev_sha(s, cap):
+    ev = [e for e in CR.history(s, cap) if e["type"] == "admit"]
     return ev[-1]["statement_sha"] if ev else None
 
 
-def _recheck(store_root, rec, rerun):
+def _recheck(store_root, rec, c, rerun):
     """Every check the spec lists, from the files on disk. Raises Refused / RuntimeError with the reason."""
     fz, d = rec["frozen"], Path(store_root) / "discovery" / rec["exp_id"]
     if rec["state"] != "CANDIDATE_PASSED":
@@ -115,7 +110,9 @@ def _recheck(store_root, rec, rerun):
     bad = D.receipt_problems(rec, r, cand, "candidate")
     if bad or r["receipt_sha256"] != rec["receipt"]["receipt_sha256"]:
         raise Refused("candidate receipt does not recompute / match the record: " + ", ".join(bad or ["record sha"]))
-    if fz["evaluator"]["pin"] != D.evaluator_pin():
+    if fz.get("contract") and fz["contract"]["sha256"] != CC.sha(c):
+        raise Refused("capability contract differs from the frozen one")
+    if fz["evaluator"]["pin"] != CC.pin(c):
         raise Refused("evaluator pin differs from the frozen one")
     if r["verdict"] != "PASS" or r["pass_count"] != r["n"]:
         raise Refused("receipt is not a full pass")
@@ -135,7 +132,7 @@ def revoke(store_root, cap, version, reason, key=None):
     return _signed(store_root, cap, "revoke", key, version=int(version), reason=reason[:300])
 
 
-def rollback(store_root, cap=CAP_ID, key=None):
+def rollback(store_root, cap, key=None):
     s = Store(store_root)
     try:
         frm, to = CR.rollback_target(s, cap)  # raises Unavailable with the reason when there is nothing to roll back to
@@ -162,7 +159,7 @@ def main(argv=None):
     for n in ("admit", "revoke", "rollback"):
         p = sub.add_parser(n); p.add_argument("--store", required=True); p.add_argument("--key")
         if n == "admit": p.add_argument("--exp", required=True)
-        else: p.add_argument("--cap", default=CAP_ID)
+        else: p.add_argument("--cap", required=True)
         if n == "revoke": p.add_argument("--version", required=True, type=int); p.add_argument("--reason", required=True)
     args = ap.parse_args(argv)
     try:

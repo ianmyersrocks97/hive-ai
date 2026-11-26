@@ -4,11 +4,12 @@ Deterministic only (parser deterministic-v1): zero model calls. Instructions are
 input file contents. The explicit-operation interface in operator_runtime is unchanged and is what every registry step uses."""
 from __future__ import annotations
 
-import json, os, re, subprocess, sys, tempfile, time
+import json, os, re, time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from . import capcontract as CC
 from . import operator_runtime as O
 from .operator_runtime import Refused, _json, _now, _sha, _txn
 from .storage import Store
@@ -16,9 +17,6 @@ from .storage import Store
 TYPES_PATH = O.ROOT / "configs" / "capability_types.json"
 CONTRACT_SCHEMA, PLAN_SCHEMA = "hive-task-contract-v1", "hive-typed-plan-v1"
 PARSER = "deterministic-v1"
-KEYWORDS = [("canonical_rows", r"convert|canonical|normali[sz]"),
-            ("group_summary", r"merge|combine|summar|per group|total"),
-            ("inventory_diff", r"compare|diff|reconcil|changes between|added|removed")]
 NAME = re.compile(r"[A-Za-z0-9._ -]{1,128}")
 STEP_OK = "VERIFIED"
 
@@ -67,7 +65,7 @@ def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_dis
     if deliverable is not None and deliverable not in T["deliverables"]:
         raise Refused(f"unsupported deliverable {str(deliverable)[:40]!r}; supported: {', '.join(T['deliverables'])}")
     if deliverable is None:
-        hits = [d for d, rx in KEYWORDS if re.search(rx, goal_text.lower())]
+        hits = [d for d in T["deliverables"] if re.search(T["types"][d].get("keywords") or "(?!)", goal_text.lower())]
         if len(hits) != 1:
             return {"state": "NEEDS_CLARIFICATION", "reason": "goal matched " + (", ".join(hits) if hits else "no deliverable"),
                     "supported_deliverables": {d: T["types"][d]["description"] for d in T["deliverables"]}}
@@ -89,7 +87,7 @@ def make_contract(goal_text, inputs, *, deliverable=None, budget=None, allow_dis
         else:
             raise Refused(f"bad input kind {str(kind)[:20]!r}")
         total += len(data)
-        ins.append({"name": name, "type": "folder" if kind == "folder" else "inventory_file", "sha256": _sha(data), "bytes": len(data)})
+        ins.append({"name": name, "type": "folder" if kind == "folder" else T["file_input_type"], "sha256": _sha(data), "bytes": len(data)})
     if total > pol["max_total_bytes"]:
         raise Refused("inputs exceed 2 MiB in total")
     dflt, b = T["default_budget"], dict(T["default_budget"])
@@ -274,7 +272,7 @@ def record_gap(store, contract, plan, missing=None):
                                "success_criteria": contract["success_criteria"], "status": "OPEN", "discovery": "not started (C3)"}
         if missing:
             g["missing_step"], g["partial_plan"] = missing
-        g["capability_inventory"] = {"eligible": {op: {"in": c["in"], "out": c["out"], "arity": c["arity"], "kind": c["kind"]} for op, c in ok.items()},
+        g["capability_catalog"] = {"eligible": {op: {"in": c["in"], "out": c["out"], "arity": c["arity"], "kind": c["kind"]} for op, c in ok.items()},
                                      "excluded": plan.get("excluded", [])}
         g["count"] += 1
         if contract["contract_id"] not in g["goal_ids"]:
@@ -303,50 +301,19 @@ def _step_snapshot(store_root, contract, inputs, step, rec):
     return name, data
 
 
-_VERIFY_DIFF = r"""
-import importlib.util, json, sys
-spec = importlib.util.spec_from_file_location("hive_c4_oracle", sys.argv[1]); o = importlib.util.module_from_spec(spec); spec.loader.exec_module(o)
-job = json.load(open(sys.argv[2], encoding="utf-8"))
-try:
-    exp = o.expected(job["env"])
-    res = {"verdict": "PASS" if exp == job["output"] else "FAIL", "expected_sha256": __import__("hashlib").sha256(exp.encode()).hexdigest()}
-except Exception as e:
-    res = {"verdict": "UNVERIFIABLE", "reason": type(e).__name__ + ": " + str(e)[:200]}
-print(json.dumps(res))
-"""
-
-
-def _verify_diff(st, env, output):
-    """Independent output check: evaluator/c3/oracle.py in a separate `python -I` process (mirrors operator_runtime.independent_verify)."""
-    from . import discovery as D
-    ident = {"evaluator": st["verifier"]["path"], "pin": D.evaluator_pin(), "process": "separate python -I"}
-    if ident["pin"] != st["verifier"]["pin"]:
-        return dict(ident, verdict="UNVERIFIABLE", reason="evaluator differs from the admitted pin")
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        job = Path(tmp) / "job.json"
-        job.write_text(json.dumps({"env": env, "output": output}), encoding="utf-8")
-        try:
-            p = subprocess.run([sys.executable, "-I", "-c", _VERIFY_DIFF, str(O.ROOT / st["verifier"]["path"]), str(job)], capture_output=True, text=True, timeout=60, cwd=tmp)
-        except (subprocess.TimeoutExpired, OSError) as e:
-            return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process did not complete: {type(e).__name__}")
-    try:
-        return dict(ident, **json.loads(p.stdout.strip().splitlines()[-1]))
-    except (ValueError, IndexError):
-        return dict(ident, verdict="UNVERIFIABLE", reason=f"evaluator process failed (exit {p.returncode})")
-
-
 def _run_discovered(s, store_root, contract, step, files, sr, stop_path):
     """C4: run an admitted discovered capability on the step's inputs. resolve_discovered re-verifies signature, chain, body hash, harness,
     pin and image on EVERY use. Same capability statement + same inputs -> saved-result replay; otherwise one container run, then the
-    independent oracle in its own process. Only PASS is exported (diff.json + report.json under output/goal/<goal_id>/)."""
-    from . import capability_registry as CR, discovery as D, experiment_compare as EC
+    independent oracle in its own process. Only PASS is exported (the contract's artifact + report.json under output/goal/<goal_id>/)."""
+    from . import capability_registry as CR, experiment_compare as EC
     store_root = Path(store_root)
     r = CR.resolve_discovered(s, step["op"])  # Refused -> step REFUSED, nothing executed
     st = r["statement"]
     if r["statement_sha"] != step.get("statement_sha"):
         raise Refused("the admitted version changed since the plan was made")
-    env = {"files": [{"format": "json", "text": d.decode("utf-8")} for _, d in files]}
-    tid = "u-" + _sha(_json({"cap": r["statement_sha"], "pin": D.evaluator_pin(), "inputs": [_sha(d) for _, d in files]}))[:20]
+    c = CC.normalize(st)
+    env = CC.build_env(c, [d.decode("utf-8") for _, d in files])
+    tid = "u-" + _sha(_json({"cap": r["statement_sha"], "pin": CC.pin(c), "inputs": [_sha(d) for _, d in files]}))[:20]
     sr.update(capability={"cap_id": step["op"], "version": r["version"], "statement_sha": r["statement_sha"]}, task_id=tid)
     outdir, ukey = store_root / "output" / "goal" / contract["contract_id"], "operator/capuse/" + tid
     saved = s.get(ukey)
@@ -358,14 +325,15 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path):
             arts.append(dict(a, ref=(outdir / a["name"]).relative_to(store_root).as_posix()))
         sr.update(mode="saved_result_replay", state=STEP_OK, verdict="PASS", reason=None, verification=saved["verification"], artifacts=arts)
         O._bump(s, replays=1)
-        return step["step_id"] + ".json", (outdir / "diff.json").read_bytes()
+        return step["step_id"] + Path(arts[0]["name"]).suffix, (outdir / arts[0]["name"]).read_bytes()
     if stop_path.exists():
         sr.update(state="STOPPED", reason="STOP is set")
         return None
     O._bump(s, container_runs=1)  # counted at start: an interrupted run is still a run
     try:
-        res = json.loads(EC.run_isolated(D._load("harness").wrap(st["body"]), json.dumps([env]), {}, timeout=st["limits"]["timeout_s"],
-                                         max_out=st["limits"]["max_out"], backend="container", operator_class="generated"))
+        res = json.loads(EC.run_isolated(CC.load_module("harness", c, c["verification"]["harness"]).wrap(st["body"]), json.dumps([env]), {},
+                                         timeout=c["execution"]["timeout_seconds"], max_out=c["execution"]["max_output_bytes"],
+                                         backend="container", operator_class="generated"))
         out = res[0] if isinstance(res, list) and len(res) == 1 else None
     except Exception as e:
         O._bump(s, executions=1)
@@ -375,7 +343,7 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path):
     if not isinstance(out, str):
         sr.update(state="EXECUTION_FAILED", reason="the capability produced no output for these inputs")
         return None
-    ver = _verify_diff(st, env, out)
+    ver = CC.verify(c, env, out)
     sr.update(mode="retained_capability_execution", verdict=ver["verdict"], verification=ver)
     if ver["verdict"] != "PASS":
         sr.update(state="VERIFICATION_FAILED" if ver["verdict"] == "FAIL" else "REVIEW_PENDING", reason="Independent check " + ver["verdict"] + "; output withheld")
@@ -383,12 +351,12 @@ def _run_discovered(s, store_root, contract, step, files, sr, stop_path):
     report = {"goal_id": contract["contract_id"], "step": step["step_id"], "capability": sr["capability"], "inputs": [{"name": n, "sha256": _sha(d)} for n, d in files],
               "output_sha256": _sha(out), "verification": {k: ver.get(k) for k in ("verdict", "evaluator", "pin", "expected_sha256")}}
     arts = []
-    for name, data in (("diff.json", out.encode("utf-8")), ("report.json", json.dumps(report, sort_keys=True, indent=1).encode("utf-8"))):
+    for name, data in ((c["outputs"]["artifact_name"], out.encode("utf-8")), ("report.json", json.dumps(report, sort_keys=True, indent=1).encode("utf-8"))):
         O._write(outdir / name, data)
         arts.append({"name": name, "ref": (outdir / name).relative_to(store_root).as_posix(), "sha256": _sha(data)})
     s.set(ukey, {"artifacts": arts, "verification": sr["verification"], "statement_sha": r["statement_sha"], "at": _now()})
     sr.update(state=STEP_OK, reason=None, artifacts=arts)
-    return step["step_id"] + ".json", out.encode("utf-8")
+    return step["step_id"] + Path(arts[0]["name"]).suffix, out.encode("utf-8")
 
 
 def goal_artifact(store_root, ref):

@@ -34,7 +34,7 @@ def fake_runs(monkeypatch):
     calls = []
     monkeypatch.setattr(EC, "run_isolated", lambda *a, **k: (calls.append(1), fake_container(*a, **k))[1])
 
-    def launch(args):  # the evaluator, in-process, with the same fake container
+    def launch(args, evaluator=None):  # the evaluator, in-process, with the same fake container
         with D.c3_scope():
             D._load("evaluate").main(args, run_container=lambda src, text: (calls.append(1), fake_container(src, text))[1])
         return SimpleNamespace(returncode=0, stdout="", stderr="")
@@ -260,8 +260,8 @@ def test_discovery_cannot_forge_a_verdict(env, monkeypatch, fake_runs, tmp_path)
     srv, url = stub([CORRECT], tmp_path)
     good_launch = D._launch
 
-    def forge(args):
-        good_launch(args)
+    def forge(args, evaluator=None):
+        good_launch(args, evaluator)
         out = Path(args[args.index("--out") + 1])
         r = json.loads(out.read_text(encoding="utf-8"))
         if r["label"] == "candidate":

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import hive_admission as H  # noqa: E402
 from hive import capability_registry as CR  # noqa: E402
+from hive import capcontract as CC  # noqa: E402
 from hive import discovery as D  # noqa: E402
 from hive import experiment_compare as EC  # noqa: E402
 from hive import goal_runner as G  # noqa: E402
@@ -144,7 +145,7 @@ def test_valid_admission_runs_on_new_inputs(auth, store, runs):
     assert len(D.experiments(Store(store))) == 1  # no discovery opened
     # statement carries the spec'd fields
     st = Store(store).read_artifact(chain(store)[-1]["statement_ref"])
-    assert st["schema"] == "hive-capability-admission-v1" and st["arity"] == [2, 2] and st["env"]["network"] == "none" and st["lineage"]["prev_version_statement_sha"] is None
+    assert st["schema"] == "hive-capability-admission-v2" and st["contract"]["inputs"]["arity"] == [2, 2] and st["contract"]["permissions"]["network"] is False and st["contract_sha256"] == CC.sha(st["contract"]) and st["lineage"]["prev_version_statement_sha"] is None
     assert st["evaluation"]["admission_rerun_receipt_sha256"] and st["authority"]["principal"] == "hive-admission"
 
 
@@ -170,7 +171,7 @@ def test_corrupt_or_unauthorized_refused(auth, store, runs, tmp_path, monkeypatc
         ev = chain(store)[-1]
         (Path(store) / ev["statement_ref"]).write_bytes((Path(store) / ev["statement_ref"]).read_bytes().replace(b"inventory_diff", b"inventory_dxff"))
     elif name == "statement_forged":
-        forge(store, lambda st: st["limits"].update(timeout_s=999))
+        forge(store, lambda st: st["contract"]["execution"].update(timeout_seconds=999))
     elif name == "body_vs_hash":  # the authority itself signs an inconsistent statement: still refused on use
         s = Store(store)
         ev = CR.history(s, "inventory-diff")[-1]
@@ -191,7 +192,7 @@ def test_corrupt_or_unauthorized_refused(auth, store, runs, tmp_path, monkeypatc
         other = H.init(str(tmp_path / "k3"), str(tmp_path / "s3"))
         monkeypatch.setattr(CR, "SIGNERS", Path(other["signers"]))
     elif name == "pin":
-        monkeypatch.setattr(D, "evaluator_pin", lambda: "0" * 64)
+        monkeypatch.setattr(CC, "pin", lambda c: "0" * 64)
     elif name == "image_digest":
         monkeypatch.setitem(ISO.PINNED_IMAGE, "digest", "sha256:" + "0" * 64)
     elif name == "unsigned":  # event written by the ordinary runtime writer without the authority
@@ -221,7 +222,7 @@ def test_receipt_mismatch_rejected_and_never_eligible(auth, store, runs):
 
 
 def test_evaluator_pin_changed_blocks_admit(auth, store, monkeypatch):
-    monkeypatch.setattr(D, "evaluator_pin", lambda: "0" * 64)
+    monkeypatch.setattr(CC, "pin", lambda c: "0" * 64)
     with pytest.raises(Refused):
         admit(store, auth)
     assert not eligible(store)[0]
