@@ -3,6 +3,7 @@ import copy
 import json
 import shutil
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -153,6 +154,7 @@ def test_admission_of_locally_revoked_body_allowed_elsewhere_global_refused_ever
     _independent(b)  # a copy keeps the template's identity (conservative); B must be its own store
     H.revoke(a, CAP, 1, "bad body", auth)
     assert live(a) is None
+    time.sleep(1.1)  # an independent admission: a statement byte-identical to A's (same template experiment, same second) IS A's lineage and stays revoked
     H.admit(b, TA.EXP, auth, rerun=TA.rerun_fake(b))  # store-local revoke of the body in A does not bar B
     assert live(b) == 1
     c = tmp_path / "C"
