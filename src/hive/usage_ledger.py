@@ -39,6 +39,90 @@ class UsageRecord:
     source: str
 
 
+def _win_api():
+    """kernel32 with explicit pointer-sized signatures (HANDLE is 64-bit)."""
+    import ctypes
+    from ctypes import wintypes as w
+
+    class OVERLAPPED(ctypes.Structure):
+        _fields_ = [("Internal", ctypes.c_size_t), ("InternalHigh", ctypes.c_size_t), ("Offset", w.DWORD),
+                    ("OffsetHigh", w.DWORD), ("hEvent", ctypes.c_void_p)]
+
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    H, P, D, B = ctypes.c_void_p, ctypes.POINTER(OVERLAPPED), w.DWORD, w.BOOL
+    k.CreateFileW.argtypes = [w.LPCWSTR, D, D, ctypes.c_void_p, D, D, H]
+    k.CreateFileW.restype = H
+    k.CreateEventW.argtypes = [ctypes.c_void_p, B, B, w.LPCWSTR]
+    k.CreateEventW.restype = H
+    k.LockFileEx.argtypes = [H, D, D, D, D, P]
+    k.LockFileEx.restype = B
+    k.UnlockFileEx.argtypes = [H, D, D, D, P]
+    k.UnlockFileEx.restype = B
+    k.WaitForSingleObject.argtypes = [H, D]
+    k.WaitForSingleObject.restype = D
+    k.CancelIoEx.argtypes = [H, P]
+    k.CancelIoEx.restype = B
+    k.GetOverlappedResult.argtypes = [H, P, ctypes.POINTER(D), B]
+    k.GetOverlappedResult.restype = B
+    k.CloseHandle.argtypes = [H]
+    k.CloseHandle.restype = B
+    return k, OVERLAPPED
+
+
+def _win_lock(lock_path: Path, timeout_s: float) -> int:
+    """Kernel-queued exclusive lock on byte 0 of the lock file (FIFO-ish, no poll starvation); returns the file handle."""
+    import ctypes
+    from ctypes import wintypes as w
+
+    k, OVERLAPPED = _win_api()
+
+    def fail():
+        return ctypes.WinError(ctypes.get_last_error())
+
+    h = k.CreateFileW(str(lock_path), 0xC0000000, 7, None, 4, 0x40000000, None)  # R|W, share all, OPEN_ALWAYS, OVERLAPPED
+    if h is None or h == ctypes.c_void_p(-1).value:
+        raise fail()
+    ev = k.CreateEventW(None, True, False, None)
+    if not ev:
+        err = fail()
+        k.CloseHandle(h)
+        raise err
+    ov = OVERLAPPED()
+    ov.hEvent = ev
+    done = ctypes.c_ulong(0)
+    try:
+        if not k.LockFileEx(h, 2, 0, 1, 0, ctypes.byref(ov)):  # LOCKFILE_EXCLUSIVE_LOCK
+            if ctypes.get_last_error() != 997:  # ERROR_IO_PENDING
+                raise fail()
+            if k.WaitForSingleObject(ev, max(0, int(timeout_s * 1000))) != 0:
+                k.CancelIoEx(h, ctypes.byref(ov))
+                if not k.GetOverlappedResult(h, ctypes.byref(ov), ctypes.byref(done), True):
+                    if ctypes.get_last_error() == 995:  # ERROR_OPERATION_ABORTED: cancelled before the grant
+                        raise TimeoutError(f"timed out waiting for lock on {lock_path}")
+                    raise fail()
+                # else: granted in the race with the cancel; we hold the lock
+            elif not k.GetOverlappedResult(h, ctypes.byref(ov), ctypes.byref(done), True):
+                raise fail()
+    except BaseException:
+        k.CloseHandle(ev)
+        k.CloseHandle(h)
+        raise
+    k.CloseHandle(ev)
+    return h
+
+
+def _win_unlock(h: int) -> None:
+    import ctypes
+
+    k, OVERLAPPED = _win_api()
+    ov = OVERLAPPED()
+    try:
+        k.UnlockFileEx(h, 0, 1, 0, ctypes.byref(ov))
+    finally:
+        k.CloseHandle(h)  # closing the handle releases the lock regardless
+
+
+
 class UsageLedger:
     """Append-only JSONL ledger with a hash chain over line bytes."""
 
@@ -163,18 +247,17 @@ class UsageLedger:
                     self._release_lock()
 
     def _acquire_lock(self) -> None:
+        if os.name == "nt":
+            self.lock_fd = _win_lock(self.lock_path, self.lock_timeout_s)
+            return
+        # ponytail: POSIX flock is still a non-fair poll (10 ms); a queued blocking flock + alarm if starvation shows up there
+        import fcntl
+
         fd = os.open(str(self.lock_path), os.O_CREAT | os.O_RDWR, 0o644)
         deadline = time.monotonic() + self.lock_timeout_s
         while True:
             try:
-                if os.name == "nt":
-                    import msvcrt
-
-                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
-                else:
-                    import fcntl
-
-                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 self.lock_fd = fd
                 return
             except OSError:
@@ -187,15 +270,13 @@ class UsageLedger:
         fd, self.lock_fd = self.lock_fd, None
         if fd is None:
             return
+        if os.name == "nt":
+            _win_unlock(fd)
+            return
+        import fcntl
+
         try:
-            if os.name == "nt":
-                import msvcrt
-
-                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
-            else:
-                import fcntl
-
-                fcntl.flock(fd, fcntl.LOCK_UN)
+            fcntl.flock(fd, fcntl.LOCK_UN)
         finally:
             os.close(fd)
 

@@ -159,12 +159,47 @@ def test_concurrent_processes_chain(tmp_path: Path) -> None:
     env["PYTHONPATH"] = str(src_root)
     env["LEDGER_PATH"] = str(ledger_path)
 
-    procs = [subprocess.Popen([sys.executable, "-c", code], env=env) for _ in range(4)]
+    procs = [subprocess.Popen([sys.executable, "-c", code], env=env, stderr=subprocess.PIPE) for _ in range(4)]
     for proc in procs:
-        proc.wait()
+        _, err = proc.communicate()
+        assert proc.returncode == 0, err.decode(errors="replace")
 
     lines = ledger_path.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 100
 
     ledger = UsageLedger(ledger_path, PRICING)
     assert ledger.verify_chain() is True
+
+
+def test_lock_is_not_starved_by_a_tight_reacquire_loop(tmp_path: Path) -> None:
+    """6 processes x 40 records with a 2 s lock timeout: a polling lock starves waiters until they time out."""
+    ledger_path = tmp_path / "ledger.jsonl"
+    src_root = Path(__file__).resolve().parents[1] / "src"
+    n, m = 6, 40
+    code = (
+        "import sys, os, time\n"
+        "sys.path.insert(0, os.environ['PYTHONPATH'])\n"
+        "from hive.usage_ledger import UsageLedger, UsageRecord\n"
+        "pricing = {'gpt-4': {'fresh_input': 30.0, 'cached_read': 2.5, 'cache_write': 4.0, 'output': 60.0}}\n"
+        "ledger = UsageLedger(os.environ['LEDGER_PATH'], pricing)\n"
+        "ledger.lock_timeout_s = 2.0\n"
+        f"while time.time() < float(os.environ['GO_AT']): pass\n"
+        f"for i in range({m}):\n"
+        "    ledger.record(UsageRecord(run_id='r', parent_run_id=None, task_id='t', model='gpt-4',\n"
+        "      fresh_input_tokens=1, cached_read_tokens=0, cache_write_tokens=0, output_tokens=0,\n"
+        "      wall_seconds=0.0, measured=True, source='x'))\n"
+    )
+    env = dict(os.environ, PYTHONPATH=str(src_root), LEDGER_PATH=str(ledger_path))
+    import time as _t
+
+    env["GO_AT"] = str(_t.time() + 2.0)  # line the children up so they really contend
+    procs = [subprocess.Popen([sys.executable, "-c", code], env=env, stderr=subprocess.PIPE) for _ in range(n)]
+    for proc in procs:
+        _, err = proc.communicate(timeout=120)
+        assert proc.returncode == 0, err.decode(errors="replace")
+
+    ledger = UsageLedger(ledger_path, PRICING)
+    rows = [json.loads(x) for x in ledger_path.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == n * m
+    assert ledger.verify_chain() is True
+    assert [r["seq"] for r in rows] == list(range(n * m))
