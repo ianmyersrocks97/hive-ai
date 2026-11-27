@@ -1,0 +1,291 @@
+{
+ "caps": {
+  "site.ref-extract": {
+   "active_version_after_v2": 1,
+   "chain": [
+    {
+     "exp_id": "d-2499df9576c7b17dde17",
+     "ref": "artifacts/658bf807d6224c29442dc2c24fe0c8e90f5bb5d9fcbe2c9385afaefcd45db056.json",
+     "statement_sha": "7129a81316dc9524d2789ad3f71a52718991d72447149116fe4ac08b817e75e6",
+     "type": "admit"
+    },
+    {
+     "exp_id": "d-3a95ab1fff38a59de5f5",
+     "ref": "artifacts/482476cd67c3c63237edc009705adba4c68ef8b7b9c7844c2e4ca356bca127a2.json",
+     "statement_sha": null,
+     "type": "rejected"
+    }
+   ],
+   "comparison": {
+    "a_authored_v1_body_separate_run_identical": true,
+    "authored_sha256": "fafea1c9b99e08eaead20ed0e71982b12b40ccfdf722cfbcf664a9cac689f5bc",
+    "b_shipped_export": "raw-reference-table-0b3854a.json",
+    "b_shipped_identical": true,
+    "goal_output_sha256": "fafea1c9b99e08eaead20ed0e71982b12b40ccfdf722cfbcf664a9cac689f5bc",
+    "shipped_sha256": "fafea1c9b99e08eaead20ed0e71982b12b40ccfdf722cfbcf664a9cac689f5bc"
+   },
+   "counters_steps_3_5": {
+    "after": {
+     "container_runs": 2,
+     "discovery_ledger_calls": 0,
+     "experiments": 2,
+     "model_calls": 0,
+     "proposal_calls": 0
+    },
+    "before": {
+     "container_runs": 0,
+     "discovery_ledger_calls": 0,
+     "experiments": 2,
+     "model_calls": 0,
+     "proposal_calls": 0
+    }
+   },
+   "not_a_cache": {
+    "after": {
+     "container_runs": 2,
+     "discovery_ledger_calls": 0,
+     "experiments": 2,
+     "model_calls": 0,
+     "proposal_calls": 0
+    },
+    "before": {
+     "container_runs": 1,
+     "discovery_ledger_calls": 0,
+     "experiments": 2,
+     "model_calls": 0,
+     "proposal_calls": 0
+    },
+    "capability": {
+     "cap_id": "site.ref-extract",
+     "statement_sha": "7129a81316dc9524d2789ad3f71a52718991d72447149116fe4ac08b817e75e6",
+     "version": 1
+    },
+    "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -I C:\\hive-work\\cmp\\scripts\\c5_lifecycle.py --phase goal --store C:\\hive-work\\demo\\c5-c9681d6 --cap site.ref-extract --release 2633d9b --out C:\\hive-work\\cmp\\build\\coop\\c5\\goal-site.ref-extract-old.json",
+    "mode": "retained_capability_execution",
+    "new_experiments": 0,
+    "new_model_calls": 0,
+    "output_differs": true,
+    "output_sha256": "7285dceda4a765faa82b5f7432f4eb31bdec849940376f3cbe8f813d5c9e8eb9",
+    "reason": null,
+    "returncode": 0,
+    "state": "VERIFIED",
+    "verdict": "PASS",
+    "verified": true
+   },
+   "note": "v2 not admitted: steps 3-5 below run against the ACTIVE version (v1), labelled as such; rollback has no previous version",
+   "reuse": {
+    "after": {
+     "container_runs": 1,
+     "discovery_ledger_calls": 0,
+     "experiments": 2,
+     "model_calls": 0,
+     "proposal_calls": 0
+    },
+    "before": {
+     "container_runs": 0,
+     "discovery_ledger_calls": 0,
+     "experiments": 2,
+     "model_calls": 0,
+     "proposal_calls": 0
+    },
+    "capability": {
+     "cap_id": "site.ref-extract",
+     "statement_sha": "7129a81316dc9524d2789ad3f71a52718991d72447149116fe4ac08b817e75e6",
+     "version": 1
+    },
+    "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -I C:\\hive-work\\cmp\\scripts\\c5_lifecycle.py --phase goal --store C:\\hive-work\\demo\\c5-c9681d6 --cap site.ref-extract --release 0b3854a --out C:\\hive-work\\cmp\\build\\coop\\c5\\goal-site.ref-extract-new.json",
+    "executed_version": 1,
+    "mode": "retained_capability_execution",
+    "new_experiments": 0,
+    "new_model_calls": 0,
+    "output_sha256": "fafea1c9b99e08eaead20ed0e71982b12b40ccfdf722cfbcf664a9cac689f5bc",
+    "reason": null,
+    "returncode": 0,
+    "state": "VERIFIED",
+    "verdict": "PASS",
+    "verified": true
+   },
+   "rollback": {
+    "refused": "site.ref-extract: no earlier admitted, unrevoked version to roll back to (only: [1])"
+   },
+   "v1": {
+    "cap_id": "site.ref-extract",
+    "event_ref": "artifacts/658bf807d6224c29442dc2c24fe0c8e90f5bb5d9fcbe2c9385afaefcd45db056.json",
+    "rerun_receipt_sha256": "d600452c825576b109935065a731812994c58571182f55abd804188017936691",
+    "route": "operator-authored",
+    "statement_sha": "7129a81316dc9524d2789ad3f71a52718991d72447149116fe4ac08b817e75e6",
+    "version": 1
+   },
+   "v2_admitted": false,
+   "v2_attempts": [
+    {
+     "admission": null,
+     "admission_refused": "admission refused: check: the capability already has an admitted version: only an explicit improvement can add another",
+     "campaign": "site.ref-extract.r1.hosted",
+     "exp_id": "d-3a95ab1fff38a59de5f5",
+     "fresh_hidden": "24/24",
+     "model_calls": 0,
+     "proposals": 0,
+     "reason": "independent evaluator PASS; awaiting admission",
+     "receipt": "C:\\hive-work\\demo\\backend-screen-12b1ba4\\stores\\site.ref-extract.r1.hosted\\campaign\\site.ref-extract\\final-receipt.json",
+     "receipt_sha256": "16901d5604b5a2ed6da8914ae7db64a66214344031ea78d54ec52fb4b5196b50",
+     "state": "ADMIT_REFUSED"
+    }
+   ]
+  },
+  "site.ref-resolve": {
+   "active_version_after_v2": 1,
+   "chain": [
+    {
+     "exp_id": "d-119fe42851a2dcbca095",
+     "ref": "artifacts/d71711bd9a7b4224452ef95393a005274ee3ef03b95f769200d6f553ac7b1b13.json",
+     "statement_sha": "013de988f42dc15264c3ed993695ec5aed889f6cbaf27456812183259e60b87d",
+     "type": "admit"
+    },
+    {
+     "exp_id": "d-007c3b1a4d8c8d4d068e",
+     "ref": "artifacts/bfa6f8fdd679715c04bf868fa4f9ad7b3e1d9ec0e065ba0e9d6c0bf50d69d46f.json",
+     "statement_sha": null,
+     "type": "rejected"
+    }
+   ],
+   "comparison": {
+    "a_authored_v1_body_separate_run_identical": true,
+    "authored_sha256": "0cb3548174f5165c4cfb83c146b68fbd1fdaeafb7b4f335c40b240e5692df932",
+    "b_shipped_export": "reference-table-0b3854a.json",
+    "b_shipped_identical": true,
+    "goal_output_sha256": "0cb3548174f5165c4cfb83c146b68fbd1fdaeafb7b4f335c40b240e5692df932",
+    "shipped_sha256": "0cb3548174f5165c4cfb83c146b68fbd1fdaeafb7b4f335c40b240e5692df932"
+   },
+   "counters_steps_3_5": {
+    "after": {
+     "container_runs": 4,
+     "discovery_ledger_calls": 0,
+     "experiments": 4,
+     "model_calls": 0,
+     "proposal_calls": 0
+    },
+    "before": {
+     "container_runs": 2,
+     "discovery_ledger_calls": 0,
+     "experiments": 4,
+     "model_calls": 0,
+     "proposal_calls": 0
+    }
+   },
+   "not_a_cache": {
+    "after": {
+     "container_runs": 4,
+     "discovery_ledger_calls": 0,
+     "experiments": 4,
+     "model_calls": 0,
+     "proposal_calls": 0
+    },
+    "before": {
+     "container_runs": 3,
+     "discovery_ledger_calls": 0,
+     "experiments": 4,
+     "model_calls": 0,
+     "proposal_calls": 0
+    },
+    "capability": {
+     "cap_id": "site.ref-resolve",
+     "statement_sha": "013de988f42dc15264c3ed993695ec5aed889f6cbaf27456812183259e60b87d",
+     "version": 1
+    },
+    "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -I C:\\hive-work\\cmp\\scripts\\c5_lifecycle.py --phase goal --store C:\\hive-work\\demo\\c5-c9681d6 --cap site.ref-resolve --release 2633d9b --out C:\\hive-work\\cmp\\build\\coop\\c5\\goal-site.ref-resolve-old.json",
+    "mode": "retained_capability_execution",
+    "new_experiments": 0,
+    "new_model_calls": 0,
+    "output_differs": true,
+    "output_sha256": "ddf48e86dedd4ad3920bac58d23587e02f1f1cb662b218dd519a8d488aec2262",
+    "reason": null,
+    "returncode": 0,
+    "state": "VERIFIED",
+    "verdict": "PASS",
+    "verified": true
+   },
+   "note": "v2 not admitted: steps 3-5 below run against the ACTIVE version (v1), labelled as such; rollback has no previous version",
+   "reuse": {
+    "after": {
+     "container_runs": 3,
+     "discovery_ledger_calls": 0,
+     "experiments": 4,
+     "model_calls": 0,
+     "proposal_calls": 0
+    },
+    "before": {
+     "container_runs": 2,
+     "discovery_ledger_calls": 0,
+     "experiments": 4,
+     "model_calls": 0,
+     "proposal_calls": 0
+    },
+    "capability": {
+     "cap_id": "site.ref-resolve",
+     "statement_sha": "013de988f42dc15264c3ed993695ec5aed889f6cbaf27456812183259e60b87d",
+     "version": 1
+    },
+    "command": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -I C:\\hive-work\\cmp\\scripts\\c5_lifecycle.py --phase goal --store C:\\hive-work\\demo\\c5-c9681d6 --cap site.ref-resolve --release 0b3854a --out C:\\hive-work\\cmp\\build\\coop\\c5\\goal-site.ref-resolve-new.json",
+    "executed_version": 1,
+    "mode": "retained_capability_execution",
+    "new_experiments": 0,
+    "new_model_calls": 0,
+    "output_sha256": "0cb3548174f5165c4cfb83c146b68fbd1fdaeafb7b4f335c40b240e5692df932",
+    "reason": null,
+    "returncode": 0,
+    "state": "VERIFIED",
+    "verdict": "PASS",
+    "verified": true
+   },
+   "rollback": {
+    "refused": "site.ref-resolve: no earlier admitted, unrevoked version to roll back to (only: [1])"
+   },
+   "v1": {
+    "cap_id": "site.ref-resolve",
+    "event_ref": "artifacts/d71711bd9a7b4224452ef95393a005274ee3ef03b95f769200d6f553ac7b1b13.json",
+    "rerun_receipt_sha256": "a04d7252a50545efa77bb8845110a274e3a6d603566b1319b15de37e2b6bf185",
+    "route": "operator-authored",
+    "statement_sha": "013de988f42dc15264c3ed993695ec5aed889f6cbaf27456812183259e60b87d",
+    "version": 1
+   },
+   "v2_admitted": false,
+   "v2_attempts": [
+    {
+     "admission": null,
+     "admission_refused": "admission refused: check: the capability already has an admitted version: only an explicit improvement can add another",
+     "campaign": "site.ref-resolve.r1.hosted",
+     "exp_id": "d-007c3b1a4d8c8d4d068e",
+     "fresh_hidden": "24/24",
+     "model_calls": 0,
+     "proposals": 0,
+     "reason": "independent evaluator PASS; awaiting admission",
+     "receipt": "C:\\hive-work\\demo\\backend-screen-12b1ba4\\stores\\site.ref-resolve.r1.hosted\\campaign\\site.ref-resolve\\final-receipt.json",
+     "receipt_sha256": "4461f7803856afacf7501aa4281df28180ce0f015654f843c0384111698b69c9",
+     "state": "ADMIT_REFUSED"
+    }
+   ]
+  }
+ },
+ "commands": {
+  "run": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts/c5_lifecycle.py --phase run"
+ },
+ "counters_end": {
+  "container_runs": 4,
+  "discovery_ledger_calls": 0,
+  "experiments": 4,
+  "model_calls": 0,
+  "proposal_calls": 0
+ },
+ "counters_start": {
+  "container_runs": 0,
+  "discovery_ledger_calls": 0,
+  "experiments": 0,
+  "model_calls": 0,
+  "proposal_calls": 0
+ },
+ "new_release": "0b3854a",
+ "old_release": "2633d9b",
+ "schema": "hive-c5-lifecycle-v1",
+ "store": "C:\\hive-work\\demo\\c5-c9681d6"
+}

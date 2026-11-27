@@ -10,6 +10,7 @@ import base64
 import json
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import time
@@ -119,7 +120,7 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None, proposer_model=None, authored=None, authored_body=None, coop=None, seed_base=None, policy=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None, proposer_model=None, authored=None, authored_body=None, coop=None, seed_base=None, policy=None, sealed_final=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps.
     `improve` (set only by open_improvement) is the ONE explicit-request bypass of "one finished run per gap": see check().
@@ -146,7 +147,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
         prior = experiments(store, gap_key)
         if capability_id:
             prior = [e for e in prior if (e["frozen"].get("contract") or {}).get("capability_id") == capability_id]
-        if authored:  # operator-authored route: its own gap per capability; one open at a time, at most 12 tries (a passed-but-unadmitted one does not block)
+        if authored or sealed_final:  # operator-authored / sealed-final acceptance route: its own gap per capability; one open at a time, at most 12 tries (a passed-but-unadmitted one does not block)
             if any(e["state"] not in TERMINAL for e in prior) or len(prior) >= 12:
                 raise Refused("this capability has an open authored experiment, or 12 already")
             return len(prior) + 1
@@ -210,9 +211,9 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                             "scripted": {"path": V["baseline"], "sha256": _sha(base), "label": "hand-written, evaluated like a candidate"},
                             **V["baseline_notes"]},
               **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:5000], "tool_modules": sorted(tool_modules or [])} if derived else {}),
-              **({"acq_run": acq_run} if acq_run else {}), **({"improve": improve} if improve else {}), **({"authored": authored} if authored else {}),
+              **({"acq_run": acq_run} if acq_run else {}), **({"improve": improve} if improve else {}), **({"authored": authored} if authored else {}), **({"sealed_final": sealed_final} if sealed_final else {}),
               **({"coop": cpf} if coop else {}), **({"seed_base": int(seed_base)} if seed_base else {}), **({"eval_policy": SEALED_POLICY} if policy else {}),
-              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "operator-authored" if authored else proposer_model if proposer_model and M.is_hosted(proposer_model) else "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
+              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "operator-authored" if authored else sealed_final["proposer_model"] if sealed_final else proposer_model if proposer_model and M.is_hosted(proposer_model) else "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"] if not policy else
                                     ["static check clean", f"perfect on the {len(dev)} public dev cases ends the experiment as a public final candidate", "within budget",
@@ -223,7 +224,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
         sha = _sha(_json(frozen))
         rec = {"exp_id": "d-" + sha[:20], "frozen_sha": sha, "frozen": frozen, "gap_key": gap_key, "state": "OPEN", "opened_at": _now(), "pid": None,
                "ledger": _zero(), "proposals": [], "calls": [], "baselines": {}, "feedback": "", "stages": [{"stage": "frozen", "at": _now()}]}
-        if authored:
+        if authored or sealed_final:
             rec["authored_body"] = authored_body
         if seed_best is not None:
             rec["best"] = {"sha256": _sha(seed_best["body"]), "dev_pass": seed_best["dev_pass"], "body": seed_best["body"]}
@@ -255,7 +256,7 @@ def _left(store, rec, k):
         # improvement total (IMPROVE_CAP_MULT x the discovery budget, summed over every improvement experiment of that capability) cap it
         used = sum(e["ledger"].get(k, 0) for e in experiments(store) if (e["frozen"].get("improve") or {}).get("cap_id") == imp["cap_id"])  # includes this one
         return min(rec["frozen"]["budget"][k] - rec["ledger"][k], IMPROVE_CAP_MULT * BUDGET[k] - used)
-    if rec["frozen"].get("acq_run") or rec["frozen"].get("authored"):  # an acquisition attempt is bounded by its frozen budget; the run's own ledger caps the sum
+    if rec["frozen"].get("acq_run") or rec["frozen"].get("authored") or rec["frozen"].get("sealed_final"):  # an acquisition attempt is bounded by its frozen budget; the run's own ledger caps the sum
         return rec["frozen"]["budget"][k] - rec["ledger"][k]
     g = store.get(LEDGER) or _zero()
     return min(rec["frozen"]["budget"][k] - rec["ledger"][k], BUDGET[k] - g[k])
@@ -668,7 +669,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         rec["baselines"]["previous"] = dict(_summ(r), receipt_path=path.name, run_error=r["run_error"], dev_ms=round((time.perf_counter() - t0) * 1000, 1),
                                             regression=[k["name"] for k, g in zip(dev, ok) if g])
         _save(s, rec)
-    if fz.get("authored"):
+    if fz.get("authored") or fz.get("sealed_final"):
         return _authored(s, rec, outdir, clock, stop_path, private_dir, c, harness, dev)
     requested, weights_ok = requested_model or "openai/gpt-oss-20b", False  # the backend comes ONLY from the explicit request (never from a record field)
     if requested != fz["proposer"]["model"] and (M.is_hosted(requested, dispatch_cfg) or M.is_hosted(fz["proposer"]["model"], dispatch_cfg)):
@@ -912,32 +913,84 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         hidden(prop, h, body)
 
 
-def open_authored(store, cap_id, author, body):
-    """Operator-authored route: freeze an experiment for an existing contract whose body the operator wrote. No proposer, no model call (budget calls 0).
-    The same gates then run in run_experiment -> _authored. Only pinned-environment contracts (a derived one needs a staged tool environment)."""
+def _authored_gap(store, cap_id):
+    """The capability's own authored-route gap (shared by the authored and sealed-final acceptance routes). Returns the gap key."""
     c = CC.get(cap_id)
     if CC.is_v2(c) and c["execution"]["environment_ref"]["kind"] == "derived":
         raise Refused("operator-authored bodies do not support derived-environment capabilities")
-    author = str(author or "").strip()
-    if not re.fullmatch(r"[A-Za-z0-9 ._@-]{1,64}", author):
-        raise Refused("author label must be 1-64 chars of letters, digits, space . _ @ -")
-    if not isinstance(body, str) or not body.strip() or len(body) > 200000:
-        raise Refused("body must be non-empty Python text (<= 200000 chars)")
     ts, ar = c["inputs"]["types"], c["inputs"]["arity"]
-    sig = {"in": min(ts), "ins": sorted(ts), "arity": len(ts), "out": c["outputs"]["type"]} if len(set(ts)) > 1 else         {"in": ts[0], "arity": ar[0], "ordered": True, "out": c["outputs"]["type"]}
+    sig = {"in": min(ts), "ins": sorted(ts), "arity": len(ts), "out": c["outputs"]["type"]} if len(set(ts)) > 1 else \
+        {"in": ts[0], "arity": ar[0], "ordered": True, "out": c["outputs"]["type"]}
     gap_key = "operator/gap/authored-" + _sha(cap_id)[:16]
     with _txn(store):
         g = store.get(gap_key) or {"unmet_type": sig["out"], "input_types": sorted(ts), "goal_ids": [], "count": 0, "status": "OPEN", "discovery": "operator-authored route"}
         g["missing_step"] = sig
         store.set(gap_key, g)
+    return gap_key
+
+
+def open_authored(store, cap_id, author, body):
+    """Operator-authored route: freeze an experiment for an existing contract whose body the operator wrote. No proposer, no model call (budget calls 0).
+    The same gates then run in run_experiment -> _authored. Only pinned-environment contracts (a derived one needs a staged tool environment)."""
+    author = str(author or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9 ._@-]{1,64}", author):
+        raise Refused("author label must be 1-64 chars of letters, digits, space . _ @ -")
+    if not isinstance(body, str) or not body.strip() or len(body) > 200000:
+        raise Refused("body must be non-empty Python text (<= 200000 chars)")
+    gap_key = _authored_gap(store, cap_id)
     return open_experiment(store, gap_key, capability_id=cap_id, authored={"route": "operator-authored", "author": author, "body_sha256": _sha(body)}, authored_body=body,
                            budget={"calls": 0, "proposals": 1, "in_tokens": 0, "out_tokens": 0})
+
+
+def _ro_get(db_path, key):
+    """One kv value from a store this process must not modify (sqlite read-only + immutable: no WAL/shm file is created)."""
+    con = sqlite3.connect("file:" + Path(db_path).resolve().as_posix() + "?mode=ro&immutable=1", uri=True)
+    try:
+        row = con.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
+    finally:
+        con.close()
+    return json.loads(row[0]) if row else None
+
+
+def open_sealed_acceptance(store, campaign_store, receipt_path):
+    """Sealed-final acceptance route: a final candidate a sealed campaign froze (receipt + body, read-only) is opened as a STANDARD experiment in `store`
+    (fresh private hidden set, scripted baseline, static + dev + separate-process hidden gate) and run through _authored: no proposer, no model call (budget calls 0).
+    The campaign's model is recorded in frozen["proposer"]["model"] and frozen["sealed_final"]; the signed statement keeps route "learned"."""
+    campaign_store = Path(campaign_store)
+    try:
+        r = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
+        if r.get("schema") != "hive-sealed-final-receipt-v1" or r.get("policy") != SEALED:
+            raise Refused("not a sealed-final receipt")
+        if _sha(json.dumps({k: v for k, v in r.items() if k != "receipt_sha256"}, sort_keys=True, separators=(",", ":"))) != r.get("receipt_sha256"):
+            raise Refused("sealed-final receipt does not recompute its sha")
+        bp = (campaign_store / str(r.get("body_path"))).resolve()
+        if campaign_store.resolve() not in bp.parents:
+            raise Refused("receipt body path leaves the campaign store")
+        body = _read_lf(bp)
+        if not r.get("final_sha256") or _sha(body) != r["final_sha256"]:
+            raise Refused("campaign body does not hash to the receipt's final_sha256")
+        e = _ro_get(campaign_store / "hive.sqlite3", KEY + str(r.get("exp_id")))
+    except Refused:
+        raise
+    except (OSError, ValueError, KeyError, sqlite3.Error) as ex:
+        raise Refused(f"sealed-final receipt or campaign store unreadable: {type(ex).__name__}") from None
+    fz = (e or {}).get("frozen") or {}
+    if e is None or fz.get("eval_policy") != SEALED_POLICY or e.get("frozen_sha") != r.get("frozen_sha") or e.get("exp_id") != r["exp_id"]:
+        raise Refused("campaign experiment is missing, not sealed-policy, or does not match the receipt's frozen_sha")
+    cap = r.get("capability")
+    if (fz.get("contract") or {}).get("capability_id") != cap:
+        raise Refused("receipt capability does not match the campaign experiment")
+    gap_key = _authored_gap(store, cap)
+    sf = {"receipt_sha256": r["receipt_sha256"], "campaign_exp_id": e["exp_id"], "campaign_frozen_sha": e["frozen_sha"], "body_sha256": r["final_sha256"],
+          "proposer_model": fz["proposer"]["model"], "screen": "backend_screen_v1"}
+    return open_experiment(store, gap_key, capability_id=cap, sealed_final=sf, authored_body=body, budget={"calls": 0, "proposals": 1, "in_tokens": 0, "out_tokens": 0})
 
 
 def _authored(s, rec, outdir, clock, stop_path, private_dir, c, harness, dev):
     """The authored body through the SAME gates as a proposed candidate (static check, public dev cases, separate-process evaluator + receipt re-check).
     Spends container runs only: never a model call or a proposal."""
-    fz, a, body = rec["frozen"], rec["frozen"]["authored"], rec.get("authored_body") or ""
+    fz, body = rec["frozen"], rec.get("authored_body") or ""
+    a = fz.get("authored") or fz["sealed_final"]
     h = _sha(body)
     if h != a["body_sha256"]:
         raise _End("INTERRUPTED", "authored body does not match the frozen protocol")
@@ -964,7 +1017,8 @@ def _authored(s, rec, outdir, clock, stop_path, private_dir, c, harness, dev):
         raise _End("NO_QUALIFYING_CANDIDATE", f"hidden acceptance {r['pass_count']}/{r['n']} (details withheld)")
     rec.update(candidate_sha256=h, receipt=dict(_summ(r), path=path.name), report={
         "candidate_sha256": h, "evaluator_receipt_sha256": r["receipt_sha256"], "pass_count": r["pass_count"], "n": r["n"], "baselines": rec["baselines"],
-        "note": f"Operator-authored by {a['author']}: NOT autonomous discovery. Awaiting admission."})
+        "note": f"Operator-authored by {a['author']}: NOT autonomous discovery. Awaiting admission." if "author" in a else
+        f"Sealed-final body from campaign experiment {a['campaign_exp_id']} (model {a['proposer_model']}), re-gated on a fresh hidden set. Awaiting admission."})
     raise _End("CANDIDATE_PASSED", "independent evaluator PASS; awaiting admission")
 
 

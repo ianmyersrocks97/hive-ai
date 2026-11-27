@@ -84,6 +84,8 @@ def admit(store_root, exp_id, key=None, *, rerun=None):
               "authority": {"principal": CR.PRINCIPAL, **CR.authority_info()}, "admitted_at": _now()}
         if fz.get("authored"):  # signed provenance: a human wrote this body; it is never counted as learned
             st["route"], st["author"] = "operator-authored", fz["authored"]["author"]
+        if fz.get("sealed_final"):  # signed provenance of the campaign final this body came from; the route stays "learned"
+            st["sealed_final"] = fz["sealed_final"]
         if fz.get("improve"):  # signed lineage of an improvement: what it replaced and the objective it met
             st["improvement"] = {"base_version": fz["improve"]["base_version"], "base_statement_sha": fz["improve"]["base_statement_sha"], "base_impl_sha256": fz["improve"]["base_impl_sha256"],
                                  "objective": ieval["objective"], "objective_result": ieval["objective_result"], "regression": ieval["regression"]}  # recomputed here, never read from the record

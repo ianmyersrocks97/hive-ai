@@ -76,6 +76,19 @@ Full suite once on `8829dc7`, network/model calls off: 1961 passed / 5 failed / 
 Rollback: omit `policy=`/`coop=` (legacy path byte-identical); targeted `git revert` of `8829dc7 12b1ba4 a57d38e c9f612a` if a patch rollback is needed. Restart/revocation receipt: not applicable (nothing admitted).
 Next gate (needs owner go): put the 4 hosted sealed-final artifacts through the existing signed admission path, then C5 (restart, fresh input through the operator path, independent verification, revocation/rollback). Budget left: 39 HIVE calls, $2.36 NIM, ~$18 coding before the $350 alert. Separately reopenable: a frozen refusal comparison (decoded vs placeholder view on local gpt-oss). Masking and C7 stay parked; no mixed-backend claim (one stronger backend winning is not evidence that mixing helps).
 
+## 8b. Admission + C5 (owner go, 26 Nov; 0 model calls; `build/coop/c5/`)
+- New sealed-final acceptance route `discovery.open_sealed_acceptance`. It verifies the frozen campaign receipt (sha recompute, body sha, sealed campaign record and frozen_sha, read-only sqlite), then runs the body through the standard authored-route gates: a fresh private hidden set, scripted baseline, static, dev, and separate-process hidden gate. `hive_admission._recheck` is unchanged. The signed statement keeps route "learned" and adds `sealed_final` provenance (campaign exp_id, receipt sha, model `nvidia/nemotron-3.5-super-vl-120b-a12b`). Tests: `tests/test_sealed_acceptance.py` (tamper, wrong body, non-sealed campaign, failing body not admitted, 0 model dispatches); together with authored, admission and sealed-final tests, 38 passed.
+- Both r1 hosted finals passed a **second, fresh hidden set 24/24** (extract and resolve).
+- **Store `C:/hive-work/demo/c5l-c9681d6` (learned first):**
+  - Each cap was admitted as v1, route learned (statements `21d2c66b…` extract, `360bfa17…` resolve).
+  - A fresh-process ordinary operator goal on the unseen real release `0b3854a` VERIFIED via retained execution of the learned v1, with 0 new experiments and 0 model calls.
+  - The output is byte-identical to the human-authored body run separately and to the release's own export (`raw-reference-table-0b3854a.json`, `reference-table-0b3854a.json`).
+  - Not a cache: the 2633d9b input gives a different, VERIFIED output.
+  - Signed revoke (`be6c02fa…`, `03da7547…`): the next goal is UNRESOLVED ("no typed plan from the eligible capabilities"), with 0 capability runs and 0 calls.
+- **Store `C:/hive-work/demo/c5-c9681d6` (authored v1 first, the existing route):** reuse VERIFIED with the same byte-identical comparisons. Admitting the learned body as v2 was **refused by the existing chain rule** ("only an explicit improvement can add another version", and v1 already passes everything). It is kept, not bypassed, so signed rollback to a previous version is not demonstrated (no learned v2 exists over v1).
+- Finding (pre-existing, not changed): `hive_admission.revoke` writes one global `capability_revocations.json` keyed by cap id + version, so a revoke in one store would revoke the same version number in every store. For this test the revocation list was a scratch copy (`D:/tmp/c5l-signers`, signed with the real key); `configs/` is untouched. A store-scoped revocation list is the fix if this matters.
+- Decisions: the hosted extract/resolve are **admitted as learned capabilities in the C5 store only**. Default routing and the repo/demo operator stores are unchanged.
+
 ## 9. Full-suite receipt
 Run once on `8829dc7`, `HIVE_REAL_DOCKER=1`, no live model/network (`build/coop/suite/run-full-final.cmd`, log `build/coop/suite/full-suite-final.log`): **1961 passed, 5 failed, 7 skipped in 1:29:06.**
 - Skips (7): 3 symlink privilege, nltk-only mask test (runs in the tagger venv), and 3 opt-in live tests (`HIVE_LIVE_NET`, `HIVE_LIVE_NIM`, `HIVE_LIVE_MODEL`).
