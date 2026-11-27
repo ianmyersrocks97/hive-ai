@@ -19,7 +19,7 @@ Default state: `coop=None`, `policy=None` -> frozen dict, `exp_id` and prompt by
 | Output tokens | 453,112 recorded (pilot) | probes 8,701; screen 37,170 | | in-tokens are recorded for every call (none missing) |
 | Container runs | | replay 67; probes 6; screen 22 | | replay re-executed stored candidates only |
 | Hosted NIM $ | $1.34 measured + $0.42 estimated | ~$0.89 measured (probes $0.147) | **$2.64 of the cumulative $5** | $2.36 left under the same approval |
-| Coding agents | ~$313 (estimate) | $15.33 list, this session (Opus conductor + 6 Sonnet workers) | **~$328 of $400** | $350 alert, $50 reserve |
+| Coding agents | ~$313 (estimate) | $19.35 list, this session (Opus conductor + 6 Sonnet workers + 1 Sonnet review) | **~$332 of $400** | $350 alert, $50 reserve |
 | GPU | | device-level nvidia-smi every 2 s | | per-process GPU-seconds NOT measured |
 
 ## 3. Offline selector replay (0 HIVE calls; `build/coop/replay/REPLAY_REPORT.md`)
@@ -74,7 +74,7 @@ Full suite once on `8829dc7`, network/model calls off: 1961 passed / 5 failed / 
 
 ## 8. Rollback, blocker, next gate
 Rollback: omit `policy=`/`coop=` (legacy path byte-identical); targeted `git revert` of `8829dc7 12b1ba4 a57d38e c9f612a` if a patch rollback is needed. Restart/revocation receipt: not applicable (nothing admitted).
-Next gate (needs owner go): put the 4 hosted sealed-final artifacts through the existing signed admission path, then C5 (restart, fresh input through the operator path, independent verification, revocation/rollback). Budget left: 39 HIVE calls, $2.36 NIM, ~$22 coding before the $350 alert. Separately reopenable: a frozen refusal comparison (decoded vs placeholder view on local gpt-oss). Masking and C7 stay parked; no mixed-backend claim (one stronger backend winning is not evidence that mixing helps).
+Next gate (needs owner go): put the 4 hosted sealed-final artifacts through the existing signed admission path, then C5 (restart, fresh input through the operator path, independent verification, revocation/rollback). Budget left: 39 HIVE calls, $2.36 NIM, ~$18 coding before the $350 alert. Separately reopenable: a frozen refusal comparison (decoded vs placeholder view on local gpt-oss). Masking and C7 stay parked; no mixed-backend claim (one stronger backend winning is not evidence that mixing helps).
 
 ## 9. Full-suite receipt
 Run once on `8829dc7`, `HIVE_REAL_DOCKER=1`, no live model/network (`build/coop/suite/run-full-final.cmd`, log `build/coop/suite/full-suite-final.log`): **1961 passed, 5 failed, 7 skipped in 1:29:06.**
