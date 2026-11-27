@@ -104,6 +104,7 @@ def main(argv=None):
     ap.add_argument("--model", default="openai/gpt-oss-20b")
     ap.add_argument("--max-wall-s", type=float, default=21600)
     ap.add_argument("--order", choices=("grouped", "interleaved"), default="grouped")
+    ap.add_argument("--first-repeat", type=int, default=1, help="repeat r uses seed_base 10000*r; start higher for fresh seeds")
     ap.add_argument("--stub", action="store_true", help="dry test: canned replies from scripts/m2_stub_server.py, no model")
     a = ap.parse_args(argv)
     caps, recipes = a.caps.split(","), a.recipes.split(",")
