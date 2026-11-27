@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import copy
 import json
 import sys
 import time
@@ -29,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import g2_qualify as Q  # noqa: E402
-from hive import capability_registry as CR, capcontract as CC, discovery as D, goal_runner as G, operator_runtime as O  # noqa: E402
+from hive import capability_registry as CR, capcontract as CC, discovery as D, goal_runner as G, model_choice as MC, operator_runtime as O  # noqa: E402
 from hive.storage import Store  # noqa: E402
 
 MATCH, PROPS, RECON = "image.asset-match", "asset.properties", "report.reconcile"
@@ -94,6 +95,14 @@ def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None, poli
     have = retained(store, cap)
     if have:
         return dict(out, state="ALREADY_RETAINED", retained=have)
+    mc = None
+    if a.model == "auto":  # opt-in: HIVE ranks the eligible backends from measured outcomes and records the choice in each frozen protocol; a failed campaign only HINTS the next one
+        mc = MC.choose(cap)
+        if mc["backend"] is None:
+            return dict(out, state="MODEL_UNAVAILABLE", model_choice=mc)
+        a = copy.copy(a)
+        a.model = mc["backend"]
+        out["model_choice"] = mc
     # The goal records the typed gap without auto-opening discovery: the store-wide ad-hoc discovery allowance (discovery.BUDGET via the
     # global ledger) belongs to operator one-offs. G3 acquisitions run as a declared campaign (acq_run = CAMPAIGN) with the same frozen
     # per-experiment budget an acquisition attempt gets (within discovery.APPROVAL_CAPS), recorded in the manifest.
@@ -103,10 +112,10 @@ def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None, poli
     if not r.get("gap_ref"):
         return dict(out, state="GOAL_NOT_QUEUED")
     if policy:
-        return _sealed_campaign(a, store, out, r["gap_ref"], seed_base)
+        return _escalate(_sealed_campaign(a, store, out, r["gap_ref"], seed_base, mc), mc)
     s = Store(store)
     try:
-        exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, coop=coop, seed_base=seed_base)["exp_id"]
+        exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, coop=coop, seed_base=seed_base, model_choice=mc)["exp_id"]
     finally:
         s.close()
     attempts, kw = [], dict({"requested_model": a.model} if a.model else {}, **({"stub_endpoint": a.stub_endpoint} if a.stub_endpoint else {}))
@@ -121,7 +130,7 @@ def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None, poli
         s = Store(store)
         try:
             best = d.get("best")
-            exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, coop=coop, seed_base=seed_base,
+            exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, coop=coop, seed_base=seed_base, model_choice=mc,
                                     seed_best={"body": best["body"], "dev_pass": best["dev_pass"], "feedback": d.get("feedback") or ""} if best else None)["exp_id"]
         finally:
             s.close()
@@ -134,6 +143,15 @@ def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None, poli
             out["state"] = "ADMITTED"
         else:
             out["next"] = f"python scripts/hive_admission.py admit --store {store} --exp {exp_id} --key <external key>   (then repeat this phase: already-retained gaps are skipped)"
+    return _escalate(out, mc)
+
+
+def _escalate(out, mc):
+    """Auto mode only: a campaign without a dev-perfect public final (or MODEL_UNAVAILABLE) names the next ranked backend as "escalate_to". It starts nothing:
+    another campaign is a separate, owner-gated call (caps and spend gates are unchanged)."""
+    if mc and out["state"] not in ("PUBLIC_CANDIDATE_FROZEN", "CANDIDATE_PASSED", "ADMITTED"):
+        names = [r["backend"] for r in mc["rank"]]
+        out["escalate_to"] = next(iter(names[names.index(mc["backend"]) + 1:]), None)
     return out
 
 
@@ -144,7 +162,7 @@ def receipt_path(store, cap):
     return Path(store) / "campaign" / cap / "final-receipt.json"
 
 
-def _sealed_campaign(a, store, out, gap_ref, seed_base):
+def _sealed_campaign(a, store, out, gap_ref, seed_base, mc=None):
     """<= 3 experiments (carry-best by PUBLIC dev pass), stop at the first dev-perfect candidate, then ONE frozen final (best public dev pass; tie: earliest experiment,
     then sha) and its receipt + sha, written before anything is scored. No hidden gate, no hidden data, no admission. Nothing usable -> UNRESOLVED (the receipt says so).
     Restart: a finished campaign returns its receipt without a call; an unfinished one resumes its experiments (the ledgers are kept, nothing is dispatched twice)."""
@@ -166,7 +184,7 @@ def _sealed_campaign(a, store, out, gap_ref, seed_base):
             best = recs[-1].get("best") if recs else None
             s = Store(store)
             try:
-                exp = D.open_experiment(s, gap_ref, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, seed_base=seed_base, policy=D.SEALED,
+                exp = D.open_experiment(s, gap_ref, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, seed_base=seed_base, policy=D.SEALED, model_choice=mc,
                                         seed_best={"body": best["body"], "dev_pass": best["dev_pass"], "feedback": recs[-1].get("feedback") or ""} if best else None)["exp_id"]
             finally:
                 s.close()
@@ -288,7 +306,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, default=404, help="acquire: picture set the two acquisition goals are made from")
     ap.add_argument("--unseen-seed", type=int, default=505)
-    ap.add_argument("--model")
+    ap.add_argument("--model", help="a backend id, or 'auto' = HIVE chooses from measured outcomes (model_choice); default none = unchanged")
     ap.add_argument("--private")
     ap.add_argument("--admit-key")
     ap.add_argument("--acquire-manifest")

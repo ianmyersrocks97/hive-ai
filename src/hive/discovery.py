@@ -120,7 +120,7 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None, proposer_model=None, authored=None, authored_body=None, coop=None, seed_base=None, policy=None, sealed_final=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None, proposer_model=None, authored=None, authored_body=None, coop=None, seed_base=None, policy=None, sealed_final=None, model_choice=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps.
     `improve` (set only by open_improvement) is the ONE explicit-request bypass of "one finished run per gap": see check().
@@ -128,6 +128,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
     experiment" and retry-depth checks then count only that capability's experiments. Default None: the first contract, as before.
     `coop` (a coop.RECIPES id) freezes a cooperative round: 3 independent candidates, one hidden-gate run. `seed_base` shifts the proposer seeds (a repeat of the
     same protocol). Both default None: frozen dict, exp_id and behaviour are then exactly as before.
+    `model_choice` (opt-in auto mode, model_choice.choose) is recorded in the frozen protocol; None = frozen dict and exp_id as before.
     `policy` = SEALED freezes the public-feedback / sealed-final protocol: no hidden set is generated or gated by the runtime (frozen gets "eval_policy"); at most 3 experiments per campaign."""
     if policy is not None:
         if policy != SEALED or coop is not None or improve or authored:
@@ -212,7 +213,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                             **V["baseline_notes"]},
               **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:5000], "tool_modules": sorted(tool_modules or [])} if derived else {}),
               **({"acq_run": acq_run} if acq_run else {}), **({"improve": improve} if improve else {}), **({"authored": authored} if authored else {}), **({"sealed_final": sealed_final} if sealed_final else {}),
-              **({"coop": cpf} if coop else {}), **({"seed_base": int(seed_base)} if seed_base else {}), **({"eval_policy": SEALED_POLICY} if policy else {}),
+              **({"coop": cpf} if coop else {}), **({"seed_base": int(seed_base)} if seed_base else {}), **({"model_choice": model_choice} if model_choice else {}), **({"eval_policy": SEALED_POLICY} if policy else {}),
               "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "operator-authored" if authored else sealed_final["proposer_model"] if sealed_final else proposer_model if proposer_model and M.is_hosted(proposer_model) else "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"] if not policy else
