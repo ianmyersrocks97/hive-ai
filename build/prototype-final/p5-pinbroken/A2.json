@@ -1,0 +1,81 @@
+{
+ "cmd": [
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+  "-m",
+  "hive",
+  "--store",
+  "C:\\hive-work\\demo\\proto1",
+  "operator",
+  "goal",
+  "Check the references in this site snapshot against its files and list the broken links.",
+  "0b3854a",
+  "0b3854a.scope.json",
+  "--allowed-root",
+  "C:/hive-work/demo/g1-inputs"
+ ],
+ "cwd": "C:/hive-work/demo/g1-inputs",
+ "deliverable": [],
+ "evaluator_match": false,
+ "exit": 0,
+ "goal": "A2",
+ "goal_id": "g-510dc13d89cd34821d48",
+ "new_experiments": 0,
+ "plan": [],
+ "raw": {
+  "contract_ref": "artifacts/f6e876fffd2a04b0faf03bc7515bf39b85747661d8b7ee3821000845f8659777.json",
+  "fallbacks": [],
+  "gap_ref": "operator/gap/8367c3b423632290",
+  "goal_id": "g-510dc13d89cd34821d48",
+  "pid": 33624,
+  "plan": {
+   "excluded": [
+    {
+     "op": "convert",
+     "reason": "no retained capability imported for this operation (run: hive operator import)"
+    },
+    {
+     "op": "merge",
+     "reason": "no retained capability imported for this operation (run: hive operator import)"
+    },
+    {
+     "op": "image.asset-match",
+     "reason": "image.asset-match: no eligible version (all admitted versions revoked)"
+    },
+    {
+     "op": "site.ref-check",
+     "reason": "refused: evaluator pin differs from the admitted one"
+    },
+    {
+     "op": "site.release-diff",
+     "reason": "refused: evaluator pin differs from the admitted one"
+    }
+   ],
+   "schema": "hive-typed-plan-v1",
+   "steps": []
+  },
+  "prior_attempts": [],
+  "reason": "no typed plan from the eligible capabilities",
+  "replayed_steps": 0,
+  "stages": [
+   {
+    "at": "2026-11-27T20:59:32+00:00",
+    "contract_ref": "artifacts/f6e876fffd2a04b0faf03bc7515bf39b85747661d8b7ee3821000845f8659777.json",
+    "stage": "contract_persisted"
+   },
+   {
+    "at": "2026-11-27T20:59:33+00:00",
+    "gap": "operator/gap/8367c3b423632290",
+    "reason": "no typed plan from the eligible capabilities",
+    "stage": "unresolved"
+   }
+  ],
+  "state": "UNRESOLVED",
+  "steps": [],
+  "submitted_at": "2026-11-27T20:59:32+00:00"
+ },
+ "reason": "no typed plan from the eligible capabilities",
+ "state": "UNRESOLVED",
+ "stderr_tail": "",
+ "usage": null,
+ "wall_s": 1.0
+}

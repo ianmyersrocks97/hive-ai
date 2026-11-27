@@ -1,0 +1,458 @@
+{
+ "cmd": [
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+  "-m",
+  "hive",
+  "--store",
+  "C:\\hive-work\\demo\\proto1",
+  "operator",
+  "goal",
+  "Check the references in this site snapshot against its files and list the broken links.",
+  "2633d9b",
+  "2633d9b.scope.json",
+  "--allowed-root",
+  "C:/hive-work/demo/g1-inputs"
+ ],
+ "cwd": "C:/hive-work/demo/g1-inputs",
+ "deliverable": [
+  {
+   "bytes": null,
+   "name": "broken-refs.json",
+   "sha256": "514f45800d4ba4cfa43317d23119fcfcbf38761c8e24a6e3decafe50e5d64c99"
+  },
+  {
+   "bytes": null,
+   "name": "report.json",
+   "sha256": "534a6c41272080804fc4473bd736a6732481afbc59c71ed1084fdb662569d235"
+  }
+ ],
+ "evaluator_match": true,
+ "exit": 0,
+ "goal": "A1",
+ "goal_id": "g-bcaa9de40af643436f5c",
+ "new_experiments": 0,
+ "plan": [
+  "site.pack-manifest",
+  "site.pack-pages",
+  "site.ref-extract",
+  "site.ref-resolve",
+  "site.ref-check"
+ ],
+ "raw": {
+  "completed_at": "2026-11-27T21:13:39+00:00",
+  "contract_ref": "artifacts/c753f47b6e7034c6b270f424cdef0fd59602439add7a42f811cac827bebc2e45.json",
+  "deliverable": [
+   {
+    "name": "broken-refs.json",
+    "ref": "output/goal/g-bcaa9de40af643436f5c/broken-refs.json",
+    "sha256": "514f45800d4ba4cfa43317d23119fcfcbf38761c8e24a6e3decafe50e5d64c99"
+   },
+   {
+    "name": "report.json",
+    "ref": "output/goal/g-bcaa9de40af643436f5c/report.json",
+    "sha256": "534a6c41272080804fc4473bd736a6732481afbc59c71ed1084fdb662569d235"
+   }
+  ],
+  "fallbacks": [],
+  "gap_ref": null,
+  "goal_id": "g-bcaa9de40af643436f5c",
+  "mode": "executed",
+  "pid": 34876,
+  "plan": {
+   "dag": true,
+   "estimate": {
+    "container_runs": 3,
+    "steps": 5,
+    "worst_cpu_s": 180,
+    "worst_wall_s": 180
+   },
+   "excluded": [
+    {
+     "op": "convert",
+     "reason": "no retained capability imported for this operation (run: hive operator import)"
+    },
+    {
+     "op": "merge",
+     "reason": "no retained capability imported for this operation (run: hive operator import)"
+    },
+    {
+     "op": "image.asset-match",
+     "reason": "image.asset-match: no eligible version (all admitted versions revoked)"
+    }
+   ],
+   "ranking": {
+    "alternatives": [
+     {
+      "cost": 180,
+      "expression": "site.ref-check(site.ref-resolve(site.ref-extract(site.pack-pages(input:0,input:1))),site.pack-manifest(input:0,input:1))",
+      "ops": [
+       "site.pack-manifest",
+       "site.pack-pages",
+       "site.ref-extract",
+       "site.ref-resolve",
+       "site.ref-check"
+      ]
+     }
+    ],
+    "by": "steps, estimated cost, op names",
+    "chosen": 0,
+    "considered": 1,
+    "expansions": 15
+   },
+   "schema": "hive-typed-plan-v1",
+   "steps": [
+    {
+     "adapter": "site-pack-v1",
+     "after": [],
+     "allowance": {
+      "container_runs": 0,
+      "timeout_s": 120
+     },
+     "capability": "site.pack-manifest",
+     "expected_output": "site_manifest",
+     "inputs": [
+      "input:0",
+      "input:1"
+     ],
+     "kind": "builtin_adapter",
+     "op": "site.pack-manifest",
+     "report_name": "s1.report.json",
+     "step_id": "s1",
+     "verifier": "packing only: deterministic read of the folder; no extraction, resolution or classification"
+    },
+    {
+     "adapter": "site-pack-v1",
+     "after": [],
+     "allowance": {
+      "container_runs": 0,
+      "timeout_s": 120
+     },
+     "capability": "site.pack-pages",
+     "expected_output": "site_pages",
+     "inputs": [
+      "input:0",
+      "input:1"
+     ],
+     "kind": "builtin_adapter",
+     "op": "site.pack-pages",
+     "report_name": "s2.report.json",
+     "step_id": "s2",
+     "verifier": "packing only: deterministic read of the folder; no extraction, resolution or classification"
+    },
+    {
+     "after": [
+      "s2"
+     ],
+     "allowance": {
+      "container_runs": 1,
+      "timeout_s": 60
+     },
+     "capability": "site.ref-extract",
+     "expected_output": "raw_reference_table",
+     "genome": "04e4ff7d2a25d8ca755ba4a3f32096000b19c652a32104fa918389c2c9e694e5",
+     "inputs": [
+      "step:s2"
+     ],
+     "kind": "discovered",
+     "op": "site.ref-extract",
+     "report_name": "s3.report.json",
+     "statement_sha": "04e4ff7d2a25d8ca755ba4a3f32096000b19c652a32104fa918389c2c9e694e5",
+     "step_id": "s3",
+     "verifier": "capabilities/site.ref-extract/suite/oracle.py",
+     "version": 1
+    },
+    {
+     "after": [
+      "s3"
+     ],
+     "allowance": {
+      "container_runs": 1,
+      "timeout_s": 60
+     },
+     "capability": "site.ref-resolve",
+     "expected_output": "reference_table",
+     "genome": "6ce5561a28e892c6bc96f4eeb09384b1d7516c42c3a7ff40c0afc259fdd8e5a5",
+     "inputs": [
+      "step:s3"
+     ],
+     "kind": "discovered",
+     "op": "site.ref-resolve",
+     "report_name": "s4.report.json",
+     "statement_sha": "6ce5561a28e892c6bc96f4eeb09384b1d7516c42c3a7ff40c0afc259fdd8e5a5",
+     "step_id": "s4",
+     "verifier": "capabilities/site.ref-resolve/suite/oracle.py",
+     "version": 1
+    },
+    {
+     "after": [
+      "s4",
+      "s1"
+     ],
+     "allowance": {
+      "container_runs": 1,
+      "timeout_s": 60
+     },
+     "capability": "site.ref-check",
+     "expected_output": "broken_ref_report",
+     "genome": "8a96095ae8d6cab767be3ec6c174f52b4a0de4635dfcfc516f4ac8e1edf99dbe",
+     "inputs": [
+      "step:s4",
+      "step:s1"
+     ],
+     "kind": "discovered",
+     "op": "site.ref-check",
+     "report_name": "report.json",
+     "statement_sha": "8a96095ae8d6cab767be3ec6c174f52b4a0de4635dfcfc516f4ac8e1edf99dbe",
+     "step_id": "s5",
+     "verifier": "capabilities/site.ref-check/suite/oracle.py",
+     "version": 1
+    }
+   ]
+  },
+  "prior_attempts": [],
+  "reason": null,
+  "replayed_steps": 1,
+  "stages": [
+   {
+    "at": "2026-11-27T21:13:36+00:00",
+    "contract_ref": "artifacts/c753f47b6e7034c6b270f424cdef0fd59602439add7a42f811cac827bebc2e45.json",
+    "stage": "contract_persisted"
+   },
+   {
+    "at": "2026-11-27T21:13:36+00:00",
+    "stage": "planned",
+    "steps": [
+     "site.pack-manifest",
+     "site.pack-pages",
+     "site.ref-extract",
+     "site.ref-resolve",
+     "site.ref-check"
+    ]
+   },
+   {
+    "at": "2026-11-27T21:13:36+00:00",
+    "stage": "step_start",
+    "step": "s1"
+   },
+   {
+    "at": "2026-11-27T21:13:36+00:00",
+    "stage": "step_done",
+    "state": "VERIFIED",
+    "step": "s1"
+   },
+   {
+    "at": "2026-11-27T21:13:36+00:00",
+    "stage": "step_start",
+    "step": "s2"
+   },
+   {
+    "at": "2026-11-27T21:13:36+00:00",
+    "stage": "step_done",
+    "state": "VERIFIED",
+    "step": "s2"
+   },
+   {
+    "at": "2026-11-27T21:13:36+00:00",
+    "stage": "step_start",
+    "step": "s3"
+   },
+   {
+    "at": "2026-11-27T21:13:38+00:00",
+    "stage": "step_done",
+    "state": "VERIFIED",
+    "step": "s3"
+   },
+   {
+    "at": "2026-11-27T21:13:38+00:00",
+    "stage": "step_start",
+    "step": "s4"
+   },
+   {
+    "at": "2026-11-27T21:13:39+00:00",
+    "stage": "step_done",
+    "state": "VERIFIED",
+    "step": "s4"
+   },
+   {
+    "at": "2026-11-27T21:13:39+00:00",
+    "stage": "step_start",
+    "step": "s5"
+   },
+   {
+    "at": "2026-11-27T21:13:39+00:00",
+    "stage": "step_done",
+    "state": "VERIFIED",
+    "step": "s5"
+   },
+   {
+    "at": "2026-11-27T21:13:39+00:00",
+    "stage": "done",
+    "state": "VERIFIED"
+   }
+  ],
+  "state": "VERIFIED",
+  "steps": [
+   {
+    "adapter": "site-pack-v1",
+    "artifacts": [
+     {
+      "name": "s1.json",
+      "ref": "output/goal/g-bcaa9de40af643436f5c/s1.json",
+      "sha256": "8244969a0b41748b703d30a1f451f483b52d44e8c2b657f12f012867df642b63"
+     }
+    ],
+    "genome": null,
+    "kind": "builtin_adapter",
+    "mode": "builtin_adapter",
+    "op": "site.pack-manifest",
+    "reason": null,
+    "state": "VERIFIED",
+    "step_id": "s1",
+    "task_id": null,
+    "verdict": "PASS"
+   },
+   {
+    "adapter": "site-pack-v1",
+    "artifacts": [
+     {
+      "name": "s2.json",
+      "ref": "output/goal/g-bcaa9de40af643436f5c/s2.json",
+      "sha256": "a05291aab060decf141dac1b4867e2caace21ee3b8ec5c493deec74d5323f6f1"
+     }
+    ],
+    "genome": null,
+    "kind": "builtin_adapter",
+    "mode": "builtin_adapter",
+    "op": "site.pack-pages",
+    "reason": null,
+    "state": "VERIFIED",
+    "step_id": "s2",
+    "task_id": null,
+    "verdict": "PASS"
+   },
+   {
+    "adapter": null,
+    "artifacts": [
+     {
+      "name": "raw-refs.json",
+      "ref": "output/goal/g-bcaa9de40af643436f5c/raw-refs.json",
+      "sha256": "7285dceda4a765faa82b5f7432f4eb31bdec849940376f3cbe8f813d5c9e8eb9"
+     },
+     {
+      "name": "s3.report.json",
+      "ref": "output/goal/g-bcaa9de40af643436f5c/s3.report.json",
+      "sha256": "74d4c7bde2a791d137ad4d26b7e629f4d4b329281650a795dfb793c0a9998e0a"
+     }
+    ],
+    "capability": {
+     "cap_id": "site.ref-extract",
+     "statement_sha": "04e4ff7d2a25d8ca755ba4a3f32096000b19c652a32104fa918389c2c9e694e5",
+     "version": 1
+    },
+    "genome": "04e4ff7d2a25d8ca755ba4a3f32096000b19c652a32104fa918389c2c9e694e5",
+    "kind": "discovered",
+    "mode": "retained_capability_execution",
+    "op": "site.ref-extract",
+    "reason": null,
+    "state": "VERIFIED",
+    "step_id": "s3",
+    "task_id": "u-87625127050a23c69c9d",
+    "verdict": "PASS",
+    "verification": {
+     "evaluator": "capabilities/site.ref-extract/suite/oracle.py",
+     "expected_sha256": "7285dceda4a765faa82b5f7432f4eb31bdec849940376f3cbe8f813d5c9e8eb9",
+     "pin": "c8dddc4bb903519a275f2c2d6aea1fa11d76441c6c63977782d3c435bb887dc8",
+     "process": "separate python -I",
+     "verdict": "PASS"
+    }
+   },
+   {
+    "adapter": null,
+    "artifacts": [
+     {
+      "name": "ref-table.json",
+      "ref": "output/goal/g-bcaa9de40af643436f5c/ref-table.json",
+      "sha256": "ddf48e86dedd4ad3920bac58d23587e02f1f1cb662b218dd519a8d488aec2262"
+     },
+     {
+      "name": "s4.report.json",
+      "ref": "output/goal/g-bcaa9de40af643436f5c/s4.report.json",
+      "sha256": "1ccd6cb9cb2cdd61960a96d6dc891ea6ae772cb85d5114bd824ad4bdf0e41853"
+     }
+    ],
+    "capability": {
+     "cap_id": "site.ref-resolve",
+     "statement_sha": "6ce5561a28e892c6bc96f4eeb09384b1d7516c42c3a7ff40c0afc259fdd8e5a5",
+     "version": 1
+    },
+    "genome": "6ce5561a28e892c6bc96f4eeb09384b1d7516c42c3a7ff40c0afc259fdd8e5a5",
+    "kind": "discovered",
+    "mode": "retained_capability_execution",
+    "op": "site.ref-resolve",
+    "reason": null,
+    "state": "VERIFIED",
+    "step_id": "s4",
+    "task_id": "u-a6599b58ff62f8631abd",
+    "verdict": "PASS",
+    "verification": {
+     "evaluator": "capabilities/site.ref-resolve/suite/oracle.py",
+     "expected_sha256": "ddf48e86dedd4ad3920bac58d23587e02f1f1cb662b218dd519a8d488aec2262",
+     "pin": "c412dae5735095fc0e0fc43efe2f2a9095f17cfb6252fd82ebce38e91b503594",
+     "process": "separate python -I",
+     "verdict": "PASS"
+    }
+   },
+   {
+    "adapter": null,
+    "artifacts": [
+     {
+      "name": "broken-refs.json",
+      "ref": "output/goal/g-bcaa9de40af643436f5c/broken-refs.json",
+      "sha256": "514f45800d4ba4cfa43317d23119fcfcbf38761c8e24a6e3decafe50e5d64c99"
+     },
+     {
+      "name": "report.json",
+      "ref": "output/goal/g-bcaa9de40af643436f5c/report.json",
+      "sha256": "534a6c41272080804fc4473bd736a6732481afbc59c71ed1084fdb662569d235"
+     }
+    ],
+    "capability": {
+     "cap_id": "site.ref-check",
+     "statement_sha": "8a96095ae8d6cab767be3ec6c174f52b4a0de4635dfcfc516f4ac8e1edf99dbe",
+     "version": 1
+    },
+    "genome": "8a96095ae8d6cab767be3ec6c174f52b4a0de4635dfcfc516f4ac8e1edf99dbe",
+    "kind": "discovered",
+    "mode": "saved_result_replay",
+    "op": "site.ref-check",
+    "reason": null,
+    "state": "VERIFIED",
+    "step_id": "s5",
+    "task_id": "u-250d1ba5d83e4030838f",
+    "verdict": "PASS",
+    "verification": {
+     "evaluator": "capabilities/site.ref-check/suite/oracle.py",
+     "expected_sha256": "514f45800d4ba4cfa43317d23119fcfcbf38761c8e24a6e3decafe50e5d64c99",
+     "pin": "553c9ccd42df2c5b77a2f3668017299d4123ce171f95e6edd061d2334d5ef63c",
+     "process": "separate python -I",
+     "verdict": "PASS"
+    }
+   }
+  ],
+  "submitted_at": "2026-11-27T21:13:36+00:00",
+  "usage": {
+   "container_runs": 2,
+   "model_calls": 0,
+   "proposal_calls": 0
+  }
+ },
+ "reason": null,
+ "state": "VERIFIED",
+ "stderr_tail": "",
+ "usage": {
+  "container_runs": 2,
+  "model_calls": 0,
+  "proposal_calls": 0
+ },
+ "wall_s": 3.7
+}

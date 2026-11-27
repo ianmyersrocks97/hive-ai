@@ -1,0 +1,4194 @@
+{
+ "attempts": [
+  {
+   "adapter_sha256": null,
+   "admission": null,
+   "card_sha256": "efb17db9b0d0b6a1c86628e09c9da0b658d1841eca0e0ca0ae4dceba7d06542d",
+   "environment": {
+    "id": "sha256:206398306ba88867f2c8548385c6533378842cf5e0410fcb0a49ddbb29c529fd",
+    "image_tar_sha256": "bb97dd67d672c1b1cc9ff37b04230b7ec927aeafcec3aa9767b3c34dc16fe1d0",
+    "lock_sha256": "b60d0131db87dbce9706d28721f5acd19917e4545fb096d9e9c1af5f45c945d5",
+    "optional": [],
+    "optional_skipped": [],
+    "packages": [
+     "PIL",
+     "photohash"
+    ],
+    "vendored_tree_sha256": "29fa549a3b899529d80b5adc2d424b101568094eea6bb679332566a498bdb212"
+   },
+   "exp_id": "d-d38eba1d90fd64a7b2b5",
+   "license": "MIT",
+   "n": 0,
+   "refunded": false,
+   "rejection": "NO_QUALIFYING_CANDIDATE: 3 distinct proposals evaluated, none passed",
+   "repo": "bunchesofdonald/photohash",
+   "results": {
+    "baselines": {
+     "scripted": {
+      "candidate_sha256": "240b7f1e02a70696ff674905b988793d3aa07485ace177185d5cb408c9e08cab",
+      "label": "hand-written",
+      "n": 24,
+      "pass_count": 3,
+      "receipt_path": "receipt-scripted_baseline-240b7f1e02a7.json",
+      "receipt_sha256": "c2716d2985217b9082f5f28419945176f48c3509ce5cd81103a84090b70bb15a",
+      "verdict": "FAIL"
+     },
+     "unchanged_hive": {
+      "basis": "planner returned 0 steps for the gap",
+      "n": 24,
+      "pass_count": 0
+     }
+    },
+    "ledger": {
+     "calls": 3,
+     "container_runs": 3,
+     "estimated_tokens": false,
+     "in_tokens": 15705,
+     "out_tokens": 2230,
+     "proposals": 3,
+     "wall_s": 53.73399999999674
+    },
+    "proposals": [
+     {
+      "acceptance": null,
+      "dev": null,
+      "feedback": "Your latest proposal was refused by the static check before it ran: forbidden name open; import outside the allowed modules",
+      "files": {
+       "cand": "cand-810780c379d2c0feb182db94dcfdade4d7e5004199b4622143f4b9bd5d03bef2.py",
+       "reply": "reply-1.txt"
+      },
+      "n": 1,
+      "sha256": "810780c379d2c0feb182db94dcfdade4d7e5004199b4622143f4b9bd5d03bef2",
+      "static": [
+       "forbidden name open",
+       "import outside the allowed modules"
+      ]
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 0
+      },
+      "feedback": "case two-copies-and-one-other: raised AttributeError: module 'PIL.Image' has no attribute 'ANTIALIAS' (adapter line 33: if photohash.is_look_alike(info[a][\"path\"], info[b][\"path\"], tolerance=6):)\ncase three-pictures: raised AttributeError: module 'PIL.Image' has no attribute 'ANTIALIAS' (adapter line 33: if photohash.is_look_alike(info[a][\"path\"], info[b][\"path\"], tolerance=6):)\ncase one-picture-a",
+      "files": {
+       "cand": "cand-74c7c8cada19ef5022de42ac1a7866030f20d6b3e1826ed9a1fef55a46dd02f2.py",
+       "reply": "reply-2.txt"
+      },
+      "n": 2,
+      "sha256": "74c7c8cada19ef5022de42ac1a7866030f20d6b3e1826ed9a1fef55a46dd02f2",
+      "static": []
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 8
+      },
+      "feedback": "case three-pictures: at groups expected length 2 got length 1, first differing index 1\ncase real-flat-icons-size-families: at groups[0] expected {\"id\": \"g001\", \"keeper\": \"tile_3645 - Copy.png\", \"members\": [\"Logo final_1243 - Copy.PNG\", \"Scan_3658 - Copy.png\", \"asset_3667 copy.PNG\", \"tile_3645 - Copy.png\"]} got {\"id\": \"g001\", \"keeper\": \"tile_3645 - Copy.png\", \"members\": [\"Logo final_1243 - Copy.PNG",
+      "files": {
+       "cand": "cand-6d8008f1455f42fb0110bdd98f7c72fbfca3b0af8ebaa559e5811293cd4a3f96.py",
+       "reply": "reply-3.txt"
+      },
+      "n": 3,
+      "sha256": "6d8008f1455f42fb0110bdd98f7c72fbfca3b0af8ebaa559e5811293cd4a3f96",
+      "static": []
+     }
+    ],
+    "reason": "3 distinct proposals evaluated, none passed",
+    "receipt": null,
+    "state": "NO_QUALIFYING_CANDIDATE"
+   },
+   "retry_of": null,
+   "revision": "2a43d23a879f1484cd59775f940853eb38168b17",
+   "state": "FAILED"
+  },
+  {
+   "adapter_sha256": null,
+   "admission": null,
+   "card_sha256": "efb17db9b0d0b6a1c86628e09c9da0b658d1841eca0e0ca0ae4dceba7d06542d",
+   "environment": {
+    "id": "sha256:206398306ba88867f2c8548385c6533378842cf5e0410fcb0a49ddbb29c529fd",
+    "image_tar_sha256": "bb97dd67d672c1b1cc9ff37b04230b7ec927aeafcec3aa9767b3c34dc16fe1d0",
+    "lock_sha256": "b60d0131db87dbce9706d28721f5acd19917e4545fb096d9e9c1af5f45c945d5",
+    "optional": [],
+    "optional_skipped": [],
+    "packages": [
+     "PIL",
+     "photohash"
+    ],
+    "vendored_tree_sha256": "29fa549a3b899529d80b5adc2d424b101568094eea6bb679332566a498bdb212"
+   },
+   "exp_id": "d-cf3017899d862a433e79",
+   "license": "MIT",
+   "n": 1,
+   "refunded": false,
+   "rejection": "NO_QUALIFYING_CANDIDATE: 3 distinct proposals evaluated, none passed",
+   "repo": "bunchesofdonald/photohash",
+   "results": {
+    "baselines": {
+     "scripted": {
+      "candidate_sha256": "240b7f1e02a70696ff674905b988793d3aa07485ace177185d5cb408c9e08cab",
+      "label": "hand-written",
+      "n": 24,
+      "pass_count": 1,
+      "receipt_path": "receipt-scripted_baseline-240b7f1e02a7.json",
+      "receipt_sha256": "547f44d88ee280d61afb09719c025b540d916106877b12a053a55b508706dd24",
+      "verdict": "FAIL"
+     },
+     "unchanged_hive": {
+      "basis": "planner returned 0 steps for the gap",
+      "n": 24,
+      "pass_count": 0
+     }
+    },
+    "ledger": {
+     "calls": 3,
+     "container_runs": 4,
+     "estimated_tokens": false,
+     "in_tokens": 17619,
+     "out_tokens": 2661,
+     "proposals": 3,
+     "wall_s": 60.85899999999674
+    },
+    "proposals": [
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 8
+      },
+      "feedback": "case three-pictures: at groups expected length 2 got length 1, first differing index 1\ncase real-flat-icons-size-families: at groups[0] expected {\"id\": \"g001\", \"keeper\": \"tile_3645 - Copy.png\", \"members\": [\"Logo final_1243 - Copy.PNG\", \"Scan_3658 - Copy.png\", \"asset_3667 copy.PNG\", \"tile_3645 - Copy.png\"]} got {\"id\": \"g001\", \"keeper\": \"tile_3645 - Copy.png\", \"members\": [\"Logo final_1243 - Copy.PNG",
+      "files": {
+       "cand": "cand-f35ca00a9129d1f0c81b77efc830165abae8ab85ee09af86b2a786905e15f233.py",
+       "reply": "reply-1.txt"
+      },
+      "n": 1,
+      "sha256": "f35ca00a9129d1f0c81b77efc830165abae8ab85ee09af86b2a786905e15f233",
+      "static": []
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 5
+      },
+      "feedback": "case three-pictures: at groups expected length 2 got length 1, first differing index 1\ncase one-picture-and-lookalikes: at groups expected length 1 got length 0, first differing index 0\ncase many-variants: at groups[0] expected {\"id\": \"g001\", \"keeper\": \"screenshot_9042-final.PNG\", \"members\": [\"DSC_2951-final.JPG\", \"screenshot_2384-final.png\", \"screenshot_9042-final.PNG\"]} got {\"id\": \"g001\", \"keepe",
+      "files": {
+       "cand": "cand-d7fc1fee3b83d036c68bb98acd786cede6af6133a39d04dc9a6dfadd82baa3e8.py",
+       "reply": "reply-2.txt"
+      },
+      "n": 2,
+      "sha256": "d7fc1fee3b83d036c68bb98acd786cede6af6133a39d04dc9a6dfadd82baa3e8",
+      "static": []
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 8
+      },
+      "feedback": "case three-pictures: at groups expected length 2 got length 1, first differing index 1\ncase real-flat-icons-size-families: at groups[0] expected {\"id\": \"g001\", \"keeper\": \"tile_3645 - Copy.png\", \"members\": [\"Logo final_1243 - Copy.PNG\", \"Scan_3658 - Copy.png\", \"asset_3667 copy.PNG\", \"tile_3645 - Copy.png\"]} got {\"id\": \"g001\", \"keeper\": \"tile_3645 - Copy.png\", \"members\": [\"Logo final_1243 - Copy.PNG",
+      "files": {
+       "cand": "cand-877000fce6789ddae71e7f669ab61a8e4ad8fbfdacdf27a7129d8a811c7997a5.py",
+       "reply": "reply-3.txt"
+      },
+      "n": 3,
+      "sha256": "877000fce6789ddae71e7f669ab61a8e4ad8fbfdacdf27a7129d8a811c7997a5",
+      "static": []
+     }
+    ],
+    "reason": "3 distinct proposals evaluated, none passed",
+    "receipt": null,
+    "state": "NO_QUALIFYING_CANDIDATE"
+   },
+   "retry_of": 0,
+   "revision": "2a43d23a879f1484cd59775f940853eb38168b17",
+   "state": "FAILED"
+  },
+  {
+   "adapter_sha256": null,
+   "admission": null,
+   "card_sha256": "a5bd6f9edbb7f2e4a6e2c15a50d4a263cd3e50277c19b6af197f744be4b0b9c0",
+   "environment": null,
+   "exp_id": null,
+   "license": "MIT",
+   "n": 2,
+   "refunded": true,
+   "rejection": "WHEELHOUSE_TOO_LARGE: WHEELHOUSE_TOO_LARGE: download directory passed 157286400 bytes; the container was removed",
+   "repo": "fazliddindehkanoff/face-match",
+   "results": null,
+   "retry_of": null,
+   "revision": "b58468a9c45bdee0725c0f1acd11599f9d9eb6c8",
+   "state": "REJECTED"
+  },
+  {
+   "adapter_sha256": null,
+   "admission": null,
+   "card_sha256": "a4917e8bd9e0387a6a8cd21e40959176609553dce53ffcd036c73dad75c6bcaa",
+   "environment": {
+    "id": "sha256:c5d9e026c051482a9729c3d3112e3aa3ee63dd08adb26975d48d60b0da1f6775",
+    "image_tar_sha256": "46ec3a083388e8b41293dec1586cc73c363fab6cff0ef5d522637064a664aaef",
+    "lock_sha256": "2d2470b64a2f4f9afddb357ab5b85359f5b17e9dc50df23653df561ca7ed058c",
+    "optional": [
+     "pillow==13.0.0",
+     "wand==0.7.3"
+    ],
+    "optional_skipped": [],
+    "packages": [
+     "PIL",
+     "dhash",
+     "wand"
+    ],
+    "vendored_tree_sha256": "3162ca585eb7158000ea283c2737edad6ebf6c17624df330c7ec7af6022445b6"
+   },
+   "exp_id": "d-fb8260ba4b98fec19c59",
+   "license": "MIT",
+   "n": 3,
+   "refunded": false,
+   "rejection": "NO_QUALIFYING_CANDIDATE: 3 distinct proposals evaluated, none passed",
+   "repo": "benhoyt/dhash",
+   "results": {
+    "baselines": {
+     "scripted": {
+      "candidate_sha256": "240b7f1e02a70696ff674905b988793d3aa07485ace177185d5cb408c9e08cab",
+      "label": "hand-written",
+      "n": 24,
+      "pass_count": 0,
+      "receipt_path": "receipt-scripted_baseline-240b7f1e02a7.json",
+      "receipt_sha256": "d2cebe1da26537cfd676be3b926219d15294e52ad4b618de567ceffaae024f68",
+      "verdict": "FAIL"
+     },
+     "unchanged_hive": {
+      "basis": "planner returned 0 steps for the gap",
+      "n": 24,
+      "pass_count": 0
+     }
+    },
+    "ledger": {
+     "calls": 3,
+     "container_runs": 4,
+     "estimated_tokens": false,
+     "in_tokens": 16979,
+     "out_tokens": 2492,
+     "proposals": 3,
+     "wall_s": 54.53200000000652
+    },
+    "proposals": [
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 2
+      },
+      "feedback": "case two-copies-and-one-other: at groups[0] expected {\"id\": \"g001\", \"keeper\": \"IMG_4862.PNG\", \"members\": [\"DSC_8774-final.jpeg\", \"IMG_4862.PNG\", \"Logo final_4995-final.png\", \"holiday_1959-final.png\"]} got {\"id\": \"g001\", \"keeper\": \"IMG_4862.PNG\", \"members\": [\"IMG_4862.PNG\", \"holiday_1959-final.png\"]}\ncase three-pictures: at groups expected length 2 got length 0, first differing index 0\ncase one-pic",
+      "files": {
+       "cand": "cand-a0ecbbd82093c5d4abd9c74bd7ae8933c78c3b766f20ba4821a628f6dfe9a7c1.py",
+       "reply": "reply-1.txt"
+      },
+      "n": 1,
+      "sha256": "a0ecbbd82093c5d4abd9c74bd7ae8933c78c3b766f20ba4821a628f6dfe9a7c1",
+      "static": []
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 4
+      },
+      "feedback": "case two-copies-and-one-other: at groups[0] expected {\"id\": \"g001\", \"keeper\": \"IMG_4862.PNG\", \"members\": [\"DSC_8774-final.jpeg\", \"IMG_4862.PNG\", \"Logo final_4995-final.png\", \"holiday_1959-final.png\"]} got {\"id\": \"g001\", \"keeper\": \"IMG_4862.PNG\", \"members\": [\"IMG_4862.PNG\", \"holiday_1959-final.png\"]}\ncase three-pictures: at groups expected length 2 got length 1, first differing index 1\ncase one-pic",
+      "files": {
+       "cand": "cand-a66003502e2f16dc62435ed3db1c96a847ac3ac341f857b4d985fc511d823bcf.py",
+       "reply": "reply-2.txt"
+      },
+      "n": 2,
+      "sha256": "a66003502e2f16dc62435ed3db1c96a847ac3ac341f857b4d985fc511d823bcf",
+      "static": []
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 5
+      },
+      "feedback": "case three-pictures: at groups expected length 2 got length 1, first differing index 1\ncase one-picture-and-lookalikes: at groups expected length 1 got length 0, first differing index 0\ncase mirror-is-not-a-match: at groups[0] expected {\"id\": \"g001\", \"keeper\": \"Scan_2657.png\", \"members\": [\"Scan_2657.png\", \"Scan_8056 copy.jpg\", \"banner_2982 copy.jpg\"]} got {\"id\": \"g001\", \"keeper\": \"Scan_2657.png\", ",
+      "files": {
+       "cand": "cand-a362953e1fcd7b8b4f5ca4af0e52447fb987adb8f49cf3f324179b1f0a20f286.py",
+       "reply": "reply-3.txt"
+      },
+      "n": 3,
+      "sha256": "a362953e1fcd7b8b4f5ca4af0e52447fb987adb8f49cf3f324179b1f0a20f286",
+      "static": []
+     }
+    ],
+    "reason": "3 distinct proposals evaluated, none passed",
+    "receipt": null,
+    "state": "NO_QUALIFYING_CANDIDATE"
+   },
+   "retry_of": null,
+   "revision": "b2271b8c3b7d30fc9abdbcaf5988338a7b6bc76e",
+   "state": "FAILED"
+  },
+  {
+   "adapter_sha256": null,
+   "admission": null,
+   "card_sha256": "a4917e8bd9e0387a6a8cd21e40959176609553dce53ffcd036c73dad75c6bcaa",
+   "environment": {
+    "id": "sha256:c5d9e026c051482a9729c3d3112e3aa3ee63dd08adb26975d48d60b0da1f6775",
+    "image_tar_sha256": "46ec3a083388e8b41293dec1586cc73c363fab6cff0ef5d522637064a664aaef",
+    "lock_sha256": "2d2470b64a2f4f9afddb357ab5b85359f5b17e9dc50df23653df561ca7ed058c",
+    "optional": [
+     "pillow==13.0.0",
+     "wand==0.7.3"
+    ],
+    "optional_skipped": [],
+    "packages": [
+     "PIL",
+     "dhash",
+     "wand"
+    ],
+    "vendored_tree_sha256": "3162ca585eb7158000ea283c2737edad6ebf6c17624df330c7ec7af6022445b6"
+   },
+   "exp_id": "d-997fbcf9501a6337e05e",
+   "license": "MIT",
+   "n": 4,
+   "refunded": false,
+   "rejection": "NO_QUALIFYING_CANDIDATE: 3 distinct proposals evaluated, none passed",
+   "repo": "benhoyt/dhash",
+   "results": {
+    "baselines": {
+     "scripted": {
+      "candidate_sha256": "240b7f1e02a70696ff674905b988793d3aa07485ace177185d5cb408c9e08cab",
+      "label": "hand-written",
+      "n": 24,
+      "pass_count": 4,
+      "receipt_path": "receipt-scripted_baseline-240b7f1e02a7.json",
+      "receipt_sha256": "1110c461481ad15587391e776dd5801867edb1ec28e6ea0f6e17c8ed601645a3",
+      "verdict": "FAIL"
+     },
+     "unchanged_hive": {
+      "basis": "planner returned 0 steps for the gap",
+      "n": 24,
+      "pass_count": 0
+     }
+    },
+    "ledger": {
+     "calls": 3,
+     "container_runs": 4,
+     "estimated_tokens": false,
+     "in_tokens": 18228,
+     "out_tokens": 3038,
+     "proposals": 3,
+     "wall_s": 57.92200000002049
+    },
+    "proposals": [
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 7
+      },
+      "feedback": "case three-pictures: at groups expected length 2 got length 1, first differing index 1\ncase one-picture-and-lookalikes: at groups expected length 1 got length 0, first differing index 0\ncase mirror-is-not-a-match: at groups[0] expected {\"id\": \"g001\", \"keeper\": \"Scan_2657.png\", \"members\": [\"Scan_2657.png\", \"Scan_8056 copy.jpg\", \"banner_2982 copy.jpg\"]} got {\"id\": \"g001\", \"keeper\": \"Scan_2657.png\", ",
+      "files": {
+       "cand": "cand-bfaacc89ef8f47f0d0b40cd5b571eb754fedd1ddb94bfdcd1f38481631d0cb19.py",
+       "reply": "reply-1.txt"
+      },
+      "n": 1,
+      "sha256": "bfaacc89ef8f47f0d0b40cd5b571eb754fedd1ddb94bfdcd1f38481631d0cb19",
+      "static": []
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 8
+      },
+      "feedback": "case three-pictures: at groups expected length 2 got length 1, first differing index 1\ncase mirror-is-not-a-match: at groups[0] expected {\"id\": \"g001\", \"keeper\": \"Scan_2657.png\", \"members\": [\"Scan_2657.png\", \"Scan_8056 copy.jpg\", \"banner_2982 copy.jpg\"]} got {\"id\": \"g001\", \"keeper\": \"Scan_2657.png\", \"members\": [\"Scan_2657.png\", \"banner_2982 copy.jpg\"]}\ncase many-variants: at groups[1] expected {\"i",
+      "files": {
+       "cand": "cand-5ea3631064b5f867d9d9a0b0205d04b625b165ec435f098755b0e116beb61d21.py",
+       "reply": "reply-2.txt"
+      },
+      "n": 2,
+      "sha256": "5ea3631064b5f867d9d9a0b0205d04b625b165ec435f098755b0e116beb61d21",
+      "static": []
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 0
+      },
+      "feedback": "case two-copies-and-one-other: raised AttributeError: module 'PIL' has no attribute 'ImageEnhance' (adapter line 49: enhancer = PIL.ImageEnhance.Brightness(img))\ncase three-pictures: raised AttributeError: module 'PIL' has no attribute 'ImageEnhance' (adapter line 49: enhancer = PIL.ImageEnhance.Brightness(img))\ncase one-picture-and-lookalikes: raised AttributeError: module 'PIL' has no attribute ",
+      "files": {
+       "cand": "cand-35f8fabe29f81b99937686f712ae2524cacdeaa27aebbb5848310008815fe316.py",
+       "reply": "reply-3.txt"
+      },
+      "n": 3,
+      "sha256": "35f8fabe29f81b99937686f712ae2524cacdeaa27aebbb5848310008815fe316",
+      "static": []
+     }
+    ],
+    "reason": "3 distinct proposals evaluated, none passed",
+    "receipt": null,
+    "state": "NO_QUALIFYING_CANDIDATE"
+   },
+   "retry_of": 3,
+   "revision": "b2271b8c3b7d30fc9abdbcaf5988338a7b6bc76e",
+   "state": "FAILED"
+  },
+  {
+   "adapter_sha256": null,
+   "admission": null,
+   "card_sha256": "a4917e8bd9e0387a6a8cd21e40959176609553dce53ffcd036c73dad75c6bcaa",
+   "environment": {
+    "id": "sha256:c5d9e026c051482a9729c3d3112e3aa3ee63dd08adb26975d48d60b0da1f6775",
+    "image_tar_sha256": "46ec3a083388e8b41293dec1586cc73c363fab6cff0ef5d522637064a664aaef",
+    "lock_sha256": "2d2470b64a2f4f9afddb357ab5b85359f5b17e9dc50df23653df561ca7ed058c",
+    "optional": [
+     "pillow==13.0.0",
+     "wand==0.7.3"
+    ],
+    "optional_skipped": [],
+    "packages": [
+     "PIL",
+     "dhash",
+     "wand"
+    ],
+    "vendored_tree_sha256": "3162ca585eb7158000ea283c2737edad6ebf6c17624df330c7ec7af6022445b6"
+   },
+   "exp_id": "d-b0982ff7b8fa5921020e",
+   "license": "MIT",
+   "n": 5,
+   "refunded": false,
+   "rejection": "NO_QUALIFYING_CANDIDATE: 3 distinct proposals evaluated, none passed",
+   "repo": "benhoyt/dhash",
+   "results": {
+    "baselines": {
+     "scripted": {
+      "candidate_sha256": "240b7f1e02a70696ff674905b988793d3aa07485ace177185d5cb408c9e08cab",
+      "label": "hand-written",
+      "n": 24,
+      "pass_count": 2,
+      "receipt_path": "receipt-scripted_baseline-240b7f1e02a7.json",
+      "receipt_sha256": "8003c69502fb992ffe75ba5512e886857db0daddc39480491bd7daf1a4fb7e8d",
+      "verdict": "FAIL"
+     },
+     "unchanged_hive": {
+      "basis": "planner returned 0 steps for the gap",
+      "n": 24,
+      "pass_count": 0
+     }
+    },
+    "ledger": {
+     "calls": 3,
+     "container_runs": 4,
+     "estimated_tokens": false,
+     "in_tokens": 18333,
+     "out_tokens": 3102,
+     "proposals": 3,
+     "wall_s": 57.73499999998603
+    },
+    "proposals": [
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 0
+      },
+      "feedback": "case two-copies-and-one-other: raised AttributeError: module 'PIL' has no attribute 'ImageEnhance' (adapter line 54: enhancer = PIL.ImageEnhance.Brightness(img))\ncase three-pictures: raised AttributeError: module 'PIL' has no attribute 'ImageEnhance' (adapter line 54: enhancer = PIL.ImageEnhance.Brightness(img))\ncase one-picture-and-lookalikes: raised AttributeError: module 'PIL' has no attribute ",
+      "files": {
+       "cand": "cand-1d89a35ebfc646a4345660ef10ce1307e8eb1c000d3e68fba66801bceb9c2bc3.py",
+       "reply": "reply-1.txt"
+      },
+      "n": 1,
+      "sha256": "1d89a35ebfc646a4345660ef10ce1307e8eb1c000d3e68fba66801bceb9c2bc3",
+      "static": []
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 8
+      },
+      "feedback": "case three-pictures: at groups expected length 2 got length 1, first differing index 1\ncase mirror-is-not-a-match: at groups[0] expected {\"id\": \"g001\", \"keeper\": \"Scan_2657.png\", \"members\": [\"Scan_2657.png\", \"Scan_8056 copy.jpg\", \"banner_2982 copy.jpg\"]} got {\"id\": \"g001\", \"keeper\": \"Scan_2657.png\", \"members\": [\"Scan_2657.png\", \"banner_2982 copy.jpg\"]}\ncase many-variants: at groups[1] expected {\"i",
+      "files": {
+       "cand": "cand-0b3cc1754977097a9d7f4f147ffbec2ce54a5ef061b55fb3659375fec9a92208.py",
+       "reply": "reply-2.txt"
+      },
+      "n": 2,
+      "sha256": "0b3cc1754977097a9d7f4f147ffbec2ce54a5ef061b55fb3659375fec9a92208",
+      "static": []
+     },
+     {
+      "acceptance": null,
+      "dev": {
+       "n": 11,
+       "pass_count": 0
+      },
+      "feedback": "case two-copies-and-one-other: raised AttributeError: module 'PIL' has no attribute 'ImageEnhance' (adapter line 48: enhancer = PIL.ImageEnhance.Brightness(cr))\ncase three-pictures: raised AttributeError: module 'PIL' has no attribute 'ImageEnhance' (adapter line 48: enhancer = PIL.ImageEnhance.Brightness(cr))\ncase one-picture-and-lookalikes: raised AttributeError: module 'PIL' has no attribute 'I",
+      "files": {
+       "cand": "cand-3fa1b2f74b5daf5c07ab45a844c77146e07f07590d547b2c6c8453c4cc912090.py",
+       "reply": "reply-3.txt"
+      },
+      "n": 3,
+      "sha256": "3fa1b2f74b5daf5c07ab45a844c77146e07f07590d547b2c6c8453c4cc912090",
+      "static": []
+     }
+    ],
+    "reason": "3 distinct proposals evaluated, none passed",
+    "receipt": null,
+    "state": "NO_QUALIFYING_CANDIDATE"
+   },
+   "retry_of": 4,
+   "revision": "b2271b8c3b7d30fc9abdbcaf5988338a7b6bc76e",
+   "state": "FAILED"
+  }
+ ],
+ "budget": {
+  "attempts": 3,
+  "builds": 3,
+  "container_runs": 24,
+  "github_requests": 30,
+  "inspect": 8,
+  "max_out_tokens": 4096,
+  "max_prompt_tokens": 8000,
+  "model_calls": 16,
+  "stage_rejects": 3,
+  "wall_s": 2400
+ },
+ "commands": [
+  "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe scripts/g2_qualify.py --phase run --store C:/hive-work/demo/proto1 --out build/prototype-final/p3-acq"
+ ],
+ "completed_at": "2026-11-27T20:55:27+00:00",
+ "contract": {
+  "capability_id": "image.asset-match",
+  "sha256": "617377d86c068bceffbebb34d64c067f57bcf3c6c3e0e8ce54b8586edc7790f5"
+ },
+ "cost_note": "local model, no paid calls",
+ "cost_usd": 0.0,
+ "environment": {
+  "docker": "29.8.2",
+  "git_commit": "4a08166b7f15428c2991a69710c4e4fecf8b17a4",
+  "git_dirty": true,
+  "pillow_host": "12.3.0",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9"
+ },
+ "executed_models": [
+  "openai/gpt-oss-20b"
+ ],
+ "fixture_author": "conductor-side agent, not Ian (independent of any adapter and of every candidate tool)",
+ "gap_key": "operator/gap/6609675befd89aee",
+ "inspected": [
+  {
+   "card_sha256": "6130ae69a6c25bc0f5e6753d8e8c6bb47a1444b43ffaf7029479914b999a2aeb",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2025-10-03T16:36:39Z",
+    "size_kb": 7,
+    "stars": 2
+   },
+   "pre_score": {
+    "best_pos": {
+     "perceptual hash image matching": 0
+    },
+    "license_spdx": "MIT",
+    "n_queries": 1,
+    "overlap": 8,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching",
+     "similarity",
+     "tool",
+     "tell",
+     "they"
+    ],
+    "pos_score": 1.0,
+    "pushed_at": "2025-10-03T16:36:39Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "rank": 0,
+    "relevance": 7.0,
+    "score": 6.9921,
+    "size_kb": 7,
+    "size_penalty": 0.0079,
+    "stars": 2
+   },
+   "rejection": "NO_IMPORTABLE_PACKAGE",
+   "repo": "Imranch4/image-similarity-checker",
+   "revision": "189504a23d911bee1e375837ebea73c6375db0b0"
+  },
+  {
+   "card_sha256": "a5bd6f9edbb7f2e4a6e2c15a50d4a263cd3e50277c19b6af197f744be4b0b9c0",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2025-01-14T22:14:07Z",
+    "size_kb": 12,
+    "stars": 2
+   },
+   "pre_score": {
+    "best_pos": {
+     "image similarity python library": 7
+    },
+    "license_spdx": "MIT",
+    "n_queries": 1,
+    "overlap": 7,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching",
+     "similarity",
+     "tool",
+     "matches"
+    ],
+    "pos_score": 0.125,
+    "pushed_at": "2025-01-14T22:14:07Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "rank": 1,
+    "relevance": 5.625,
+    "score": 5.6116,
+    "size_kb": 12,
+    "size_penalty": 0.0134,
+    "stars": 2
+   },
+   "rejection": null,
+   "repo": "fazliddindehkanoff/face-match",
+   "revision": "b58468a9c45bdee0725c0f1acd11599f9d9eb6c8"
+  },
+  {
+   "card_sha256": "2862dacc0ae6509e63f2e04958eb16c35da140c27a0fd7ba0526f6d18b0634c7",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2024-01-21T15:29:45Z",
+    "size_kb": 63,
+    "stars": 49
+   },
+   "pre_score": {
+    "best_pos": {
+     "image similarity python library": 1
+    },
+    "license_spdx": "MIT",
+    "n_queries": 1,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "similarity"
+    ],
+    "pos_score": 0.5,
+    "pushed_at": "2024-01-21T15:29:45Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "rank": 2,
+    "relevance": 4.0,
+    "score": 3.9311,
+    "size_kb": 63,
+    "size_penalty": 0.0689,
+    "stars": 49
+   },
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "ChsHub/SSIM-PIL",
+   "revision": "7f1b3eba4144b8ada5ac63585ce324610f5b025c"
+  },
+  {
+   "card_sha256": "0dbf900e396424e1e36670227ef48d95cc8cea5afd2cce175b97f22c74063a89",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2023-05-15T09:30:50Z",
+    "size_kb": 134,
+    "stars": 423
+   },
+   "pre_score": {
+    "best_pos": {
+     "near-duplicate": 0
+    },
+    "license_spdx": "MIT",
+    "n_queries": 1,
+    "overlap": 2,
+    "overlap_terms": [
+     "duplicate",
+     "near"
+    ],
+    "pos_score": 1.0,
+    "pushed_at": "2023-05-15T09:30:50Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "rank": 3,
+    "relevance": 4.0,
+    "score": 3.8581,
+    "size_kb": 134,
+    "size_penalty": 0.1419,
+    "stars": 423
+   },
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "seomoz/simhash-py",
+   "revision": "cb966253b5ad7a056b3bc9a5d24a4c9ca8153fb8"
+  },
+  {
+   "card_sha256": "a4917e8bd9e0387a6a8cd21e40959176609553dce53ffcd036c73dad75c6bcaa",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2024-05-27T22:04:38Z",
+    "size_kb": 18,
+    "stars": 379
+   },
+   "pre_score": {
+    "best_pos": {
+     "image hashing python": 2
+    },
+    "license_spdx": "MIT",
+    "n_queries": 1,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate"
+    ],
+    "pos_score": 0.3333,
+    "pushed_at": "2024-05-27T22:04:38Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "rank": 4,
+    "relevance": 3.8333,
+    "score": 3.8132,
+    "size_kb": 18,
+    "size_penalty": 0.0201,
+    "stars": 379
+   },
+   "rejection": null,
+   "repo": "benhoyt/dhash",
+   "revision": "b2271b8c3b7d30fc9abdbcaf5988338a7b6bc76e"
+  },
+  {
+   "card_sha256": "efb17db9b0d0b6a1c86628e09c9da0b658d1841eca0e0ca0ae4dceba7d06542d",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2022-09-16T17:08:05Z",
+    "size_kb": 221,
+    "stars": 218
+   },
+   "pre_score": {
+    "best_pos": {
+     "image hashing python": 0
+    },
+    "license_spdx": "MIT",
+    "n_queries": 1,
+    "overlap": 2,
+    "overlap_terms": [
+     "image",
+     "images"
+    ],
+    "pos_score": 1.0,
+    "pushed_at": "2022-09-16T17:08:05Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "rank": 5,
+    "relevance": 4.0,
+    "score": 3.7745,
+    "size_kb": 221,
+    "size_penalty": 0.2255,
+    "stars": 218
+   },
+   "rejection": null,
+   "repo": "bunchesofdonald/photohash",
+   "revision": "2a43d23a879f1484cd59775f940853eb38168b17"
+  },
+  {
+   "card_sha256": "319e9558e5f60a9b0c1949bbe4054002e0fefe7419449a31f42c428c360e5f36",
+   "license": "MIT",
+   "meta": {
+    "license_spdx": "MIT",
+    "pushed_at": "2026-11-23T18:30:12Z",
+    "size_kb": 222,
+    "stars": 1
+   },
+   "pre_score": {
+    "best_pos": {
+     "image similarity python library": 8
+    },
+    "license_spdx": "MIT",
+    "n_queries": 1,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "similarity"
+    ],
+    "pos_score": 0.1111,
+    "pushed_at": "2026-11-23T18:30:12Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "rank": 6,
+    "relevance": 3.6111,
+    "score": 3.3846,
+    "size_kb": 222,
+    "size_penalty": 0.2265,
+    "stars": 1
+   },
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "lmmx/czkawka",
+   "revision": "349974d3acc9232b5bf2d4cc386ca2247dcd9579"
+  },
+  {
+   "card_sha256": "892847ab23bfda91435d89d371c8ad2a4e7386d4551170eda8a33fab6b0678ce",
+   "license": "Apache-2.0",
+   "meta": {
+    "license_spdx": "Apache-2.0",
+    "pushed_at": "2025-08-15T15:19:22Z",
+    "size_kb": 23040,
+    "stars": 5690
+   },
+   "pre_score": {
+    "best_pos": {
+     "duplicate images": 0,
+     "image hashing python": 1
+    },
+    "license_spdx": "Apache-2.0",
+    "n_queries": 2,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate"
+    ],
+    "pos_score": 1.5,
+    "pushed_at": "2025-08-15T15:19:22Z",
+    "queries": [
+     "duplicate images",
+     "image hashing python"
+    ],
+    "rank": 7,
+    "relevance": 7.0,
+    "score": 3.3563,
+    "size_kb": 23040,
+    "size_penalty": 3.6437,
+    "stars": 5690
+   },
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "idealo/imagededup",
+   "revision": "f0534a6ec10c02379c627696fbd486841068631c"
+  }
+ ],
+ "ledger": {
+  "attempts": 2,
+  "builds": 2,
+  "container_runs": 19,
+  "cost_usd": 0.0,
+  "github_requests": 7,
+  "in_tokens": 87576,
+  "model_calls": 16,
+  "out_tokens": 13560,
+  "wall_s": 642.375
+ },
+ "model": "openai/gpt-oss-20b",
+ "network_error": null,
+ "opened_at": "2026-11-27T20:44:44+00:00",
+ "outcome": null,
+ "persistence": {
+  "d-997fbcf9501a6337e05e": {
+   "dir": "discovery/d-997fbcf9501a6337e05e",
+   "expected": 6,
+   "missing": []
+  },
+  "d-b0982ff7b8fa5921020e": {
+   "dir": "discovery/d-b0982ff7b8fa5921020e",
+   "expected": 6,
+   "missing": []
+  },
+  "d-cf3017899d862a433e79": {
+   "dir": "discovery/d-cf3017899d862a433e79",
+   "expected": 6,
+   "missing": []
+  },
+  "d-d38eba1d90fd64a7b2b5": {
+   "dir": "discovery/d-d38eba1d90fd64a7b2b5",
+   "expected": 6,
+   "missing": []
+  },
+  "d-fb8260ba4b98fec19c59": {
+   "dir": "discovery/d-fb8260ba4b98fec19c59",
+   "expected": 6,
+   "missing": []
+  }
+ },
+ "reason": "6 candidate attempts, none verified",
+ "require_new_external": false,
+ "run_id": "a-d6ce0a6792b40b4d3d42",
+ "schema": "hive-g2-run-v1",
+ "search": {
+  "candidates": [
+   {
+    "archived": false,
+    "description": ":crystal_ball: Scalable reverse image search built on Kubernetes and Elasticsearch",
+    "fork": false,
+    "full_name": "dsys/match",
+    "hits": [
+     {
+      "pos": 0,
+      "q": "match images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 17,
+    "pushed_at": "2020-07-25T18:01:58Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 628,
+    "stars": 1263,
+    "topics": [
+     "elasticsearch",
+     "image-signatures",
+     "kubernetes-cluster"
+    ],
+    "url": "https://github.com/dsys/match"
+   },
+   {
+    "archived": false,
+    "description": "\ud83c\udf87 Quickly search over billions of images",
+    "fork": false,
+    "full_name": "rhsimplex/image-match",
+    "hits": [
+     {
+      "pos": 1,
+      "q": "match images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 64,
+    "pushed_at": "2022-12-06T11:29:04Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 1574,
+    "stars": 2976,
+    "topics": [
+     "image-analysis",
+     "image-signatures",
+     "python",
+     "search"
+    ],
+    "url": "https://github.com/rhsimplex/image-match"
+   },
+   {
+    "archived": false,
+    "description": "\ud83e\udd17 image matching webui",
+    "fork": false,
+    "full_name": "Vincentqyw/image-matching-webui",
+    "hits": [
+     {
+      "pos": 2,
+      "q": "match images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 7,
+    "pushed_at": "2026-11-23T17:17:45Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 255867,
+    "stars": 1315,
+    "topics": [
+     "aspanformer",
+     "deep-learning",
+     "feature-matching",
+     "gradio",
+     "image-matching",
+     "keypoint-matching",
+     "kornia",
+     "lightglue",
+     "loftr",
+     "pose-estimation",
+     "sift",
+     "superglue",
+     "superpoint",
+     "topicfm",
+     "visual-localization"
+    ],
+    "url": "https://github.com/Vincentqyw/image-matching-webui"
+   },
+   {
+    "archived": false,
+    "description": "A PyTorch library for implementing flow matching algorithms, featuring continuous and discrete flow matching implementations. It includes practical examples for both text and image modalities.",
+    "fork": false,
+    "full_name": "facebookresearch/flow_matching",
+    "hits": [
+     {
+      "pos": 3,
+      "q": "match images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 30,
+    "pushed_at": "2026-01-05T21:56:33Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 7629,
+    "stars": 4863,
+    "topics": [],
+    "url": "https://github.com/facebookresearch/flow_matching"
+   },
+   {
+    "archived": false,
+    "description": "automatic color-grading and image data augmentation",
+    "fork": false,
+    "full_name": "hahnec/color-matcher",
+    "hits": [
+     {
+      "pos": 4,
+      "q": "match images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "GPL-3.0",
+    "open_issues": 7,
+    "pushed_at": "2026-02-24T20:43:21Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 124542,
+    "stars": 715,
+    "topics": [
+     "augmentation",
+     "automatic",
+     "color",
+     "color-grading",
+     "colour",
+     "histogram",
+     "histogram-equalization",
+     "image",
+     "image-augmentation",
+     "kantorovich",
+     "match",
+     "matching",
+     "mkl",
+     "monge",
+     "photography",
+     "reinhard",
+     "stopmotion",
+     "transfer"
+    ],
+    "url": "https://github.com/hahnec/color-matcher"
+   },
+   {
+    "archived": false,
+    "description": "Multiview matching with deep-learning and hand-crafted local features for COLMAP and other SfM software. Supports high-resolution formats and images with rotations. Both CLI and GUI are supported.",
+    "fork": false,
+    "full_name": "3DOM-FBK/deep-image-matching",
+    "hits": [
+     {
+      "pos": 5,
+      "q": "match images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 14,
+    "pushed_at": "2026-02-19T11:43:30Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 566871,
+    "stars": 559,
+    "topics": [
+     "aerial-photogrammetry",
+     "colmap",
+     "deep-learning",
+     "high-resolution-image",
+     "historical-images",
+     "image-matching",
+     "image-retrieval",
+     "keypoint-matching",
+     "keypoints",
+     "lightglue",
+     "local-feature-matching",
+     "loftr",
+     "multiview",
+     "photogrammetry",
+     "rotations",
+     "slam",
+     "structure-from-motion",
+     "superglue",
+     "terrestrial-photogrammetry"
+    ],
+    "url": "https://github.com/3DOM-FBK/deep-image-matching"
+   },
+   {
+    "archived": false,
+    "description": "Source code and datadset for \"Deep learning algorithm for feature matching of cross modality remote sensing images\"",
+    "fork": false,
+    "full_name": "lan-cz/cnn-matching",
+    "hits": [
+     {
+      "pos": 6,
+      "q": "match images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 9,
+    "pushed_at": "2022-01-01T04:15:38Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 6616,
+    "stars": 202,
+    "topics": [],
+    "url": "https://github.com/lan-cz/cnn-matching"
+   },
+   {
+    "archived": false,
+    "description": "GIM: Learning Generalizable Image Matcher From Internet Videos (ICLR 2024 Spotlight)",
+    "fork": false,
+    "full_name": "xuelunshen/gim",
+    "hits": [
+     {
+      "pos": 7,
+      "q": "match images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 8,
+    "pushed_at": "2025-08-03T08:22:53Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 378288,
+    "stars": 914,
+    "topics": [
+     "camera-pose-estimation",
+     "image-matching"
+    ],
+    "url": "https://github.com/xuelunshen/gim"
+   },
+   {
+    "archived": false,
+    "description": "Face Detection,Template Matching , SURF , SIFT to detect features and keypoints in images .",
+    "fork": false,
+    "full_name": "vishalgolcha/ImageMatching",
+    "hits": [
+     {
+      "pos": 8,
+      "q": "match images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2017-01-18T17:52:52Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 26098,
+    "stars": 64,
+    "topics": [],
+    "url": "https://github.com/vishalgolcha/ImageMatching"
+   },
+   {
+    "archived": false,
+    "description": "Using Deep learning to locate the Synthetic Aperture Radar(SAR) images to the counterpart of Optical images.",
+    "fork": false,
+    "full_name": "LiaoYun0x0/Feature-Matching-and-Position-Matching-between-Optical-and-SAR",
+    "hits": [
+     {
+      "pos": 9,
+      "q": "match images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 14,
+    "pushed_at": "2021-07-21T02:29:15Z",
+    "queries": [
+     "match images"
+    ],
+    "size_kb": 7350,
+    "stars": 59,
+    "topics": [],
+    "url": "https://github.com/LiaoYun0x0/Feature-Matching-and-Position-Matching-between-Optical-and-SAR"
+   },
+   {
+    "archived": false,
+    "description": "\ud83d\ude0e Finding duplicate images made easy!",
+    "fork": false,
+    "full_name": "idealo/imagededup",
+    "hits": [
+     {
+      "pos": 0,
+      "q": "duplicate images"
+     },
+     {
+      "pos": 1,
+      "q": "image hashing python"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 39,
+    "pushed_at": "2025-08-15T15:19:22Z",
+    "queries": [
+     "duplicate images",
+     "image hashing python"
+    ],
+    "size_kb": 23040,
+    "stars": 5690,
+    "topics": [
+     "computer-vision",
+     "e-commerce",
+     "hashing",
+     "idealo",
+     "image-deduplication",
+     "image-preprocessing",
+     "neural-network",
+     "python",
+     "pytorch"
+    ],
+    "url": "https://github.com/idealo/imagededup"
+   },
+   {
+    "archived": false,
+    "description": "A script to find and delete duplicate images using pHash.",
+    "fork": false,
+    "full_name": "philipbl/duplicate-images",
+    "hits": [
+     {
+      "pos": 1,
+      "q": "duplicate images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 37,
+    "pushed_at": "2023-12-26T14:57:26Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 11013,
+    "stars": 521,
+    "topics": [],
+    "url": "https://github.com/philipbl/duplicate-images"
+   },
+   {
+    "archived": false,
+    "description": "difPy - Python package for finding duplicate and similar images",
+    "fork": false,
+    "full_name": "elisemercury/Duplicate-Image-Finder",
+    "hits": [
+     {
+      "pos": 2,
+      "q": "duplicate images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 4,
+    "pushed_at": "2025-11-17T18:07:26Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 29310,
+    "stars": 550,
+    "topics": [
+     "difpy",
+     "duplicate",
+     "find",
+     "images",
+     "pictures",
+     "python",
+     "similarity"
+    ],
+    "url": "https://github.com/elisemercury/Duplicate-Image-Finder"
+   },
+   {
+    "archived": false,
+    "description": "Repository to find Duplicate Images and Similar Images with the help of Python.",
+    "fork": false,
+    "full_name": "somil98/Duplicate-Remover",
+    "hits": [
+     {
+      "pos": 3,
+      "q": "duplicate images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 5,
+    "pushed_at": "2024-05-13T21:32:48Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 2,
+    "stars": 48,
+    "topics": [],
+    "url": "https://github.com/somil98/Duplicate-Remover"
+   },
+   {
+    "archived": false,
+    "description": "\ud83c\udfde\ud83c\udf09 Find and Delete Duplicate Images / Photos",
+    "fork": false,
+    "full_name": "magamig/duplicate-images-finder",
+    "hits": [
+     {
+      "pos": 4,
+      "q": "duplicate images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 3,
+    "pushed_at": "2024-08-30T23:53:06Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 12461,
+    "stars": 92,
+    "topics": [
+     "computer-vision",
+     "duplicate-images",
+     "image-recognition",
+     "lowe",
+     "sift"
+    ],
+    "url": "https://github.com/magamig/duplicate-images-finder"
+   },
+   {
+    "archived": false,
+    "description": "duplicate photo finder for Immich - find and remove similar images",
+    "fork": false,
+    "full_name": "RazgrizHsu/immich-deduper",
+    "hits": [
+     {
+      "pos": 5,
+      "q": "duplicate images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "GPL-3.0",
+    "open_issues": 4,
+    "pushed_at": "2026-11-09T22:50:18Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 34552,
+    "stars": 694,
+    "topics": [
+     "duplicate",
+     "duplicate-detection",
+     "duplicate-finder",
+     "immich",
+     "photo-deduplication",
+     "similar-images"
+    ],
+    "url": "https://github.com/RazgrizHsu/immich-deduper"
+   },
+   {
+    "archived": false,
+    "description": "Identifying and removing near-duplicate images using perceptual hashing.",
+    "fork": false,
+    "full_name": "knjcode/imgdupes",
+    "hits": [
+     {
+      "pos": 6,
+      "q": "duplicate images"
+     },
+     {
+      "pos": 2,
+      "q": "near-duplicate"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 13,
+    "pushed_at": "2026-07-21T12:35:40Z",
+    "queries": [
+     "duplicate images",
+     "near-duplicate"
+    ],
+    "size_kb": 948,
+    "stars": 395,
+    "topics": [
+     "dedupe",
+     "deduplicate",
+     "image",
+     "perceptual-hashes",
+     "perceptual-hashing"
+    ],
+    "url": "https://github.com/knjcode/imgdupes"
+   },
+   {
+    "archived": false,
+    "description": "Find equal or similar images in a directory containing (many) image files",
+    "fork": false,
+    "full_name": "lene/DuplicateImages",
+    "hits": [
+     {
+      "pos": 7,
+      "q": "duplicate images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 1,
+    "pushed_at": "2026-11-21T08:09:27Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 33003,
+    "stars": 52,
+    "topics": [],
+    "url": "https://github.com/lene/DuplicateImages"
+   },
+   {
+    "archived": false,
+    "description": "Fast Near-Duplicate Image Search and Delete using pHash, t-SNE and KDTree.",
+    "fork": false,
+    "full_name": "umbertogriffo/fast-near-duplicate-image-search",
+    "hits": [
+     {
+      "pos": 8,
+      "q": "duplicate images"
+     },
+     {
+      "pos": 1,
+      "q": "near-duplicate"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 5,
+    "pushed_at": "2022-11-22T05:07:01Z",
+    "queries": [
+     "duplicate images",
+     "near-duplicate"
+    ],
+    "size_kb": 29862,
+    "stars": 163,
+    "topics": [
+     "computer-vision",
+     "duplicate-detection",
+     "duplicates-removed",
+     "hashing",
+     "image-deduplication",
+     "image-processing",
+     "kd-tree",
+     "kdtree",
+     "near-duplicate",
+     "nearest-neighbor-search",
+     "nearest-neighbors",
+     "perceptual-hashing",
+     "phash",
+     "t-sne"
+    ],
+    "url": "https://github.com/umbertogriffo/fast-near-duplicate-image-search"
+   },
+   {
+    "archived": false,
+    "description": "\u56fe\u7247\u67e5\u91cd\u3001\u56fe\u7247\u53bb\u91cd\u3001Find/Delete duplicated images",
+    "fork": false,
+    "full_name": "chinalu/imagedups",
+    "hits": [
+     {
+      "pos": 9,
+      "q": "duplicate images"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "GPL-3.0",
+    "open_issues": 0,
+    "pushed_at": "2020-10-22T08:20:16Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "size_kb": 25,
+    "stars": 110,
+    "topics": [
+     "deduplication",
+     "duplicate",
+     "duplicated-files",
+     "fdupes"
+    ],
+    "url": "https://github.com/chinalu/imagedups"
+   },
+   {
+    "archived": false,
+    "description": "Simhash and near-duplicate detection",
+    "fork": false,
+    "full_name": "seomoz/simhash-py",
+    "hits": [
+     {
+      "pos": 0,
+      "q": "near-duplicate"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 11,
+    "pushed_at": "2023-05-15T09:30:50Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 134,
+    "stars": 423,
+    "topics": [],
+    "url": "https://github.com/seomoz/simhash-py"
+   },
+   {
+    "archived": true,
+    "description": "Locality Sensitive Hashing using MinHash in Python/Cython to detect near duplicate text documents",
+    "fork": false,
+    "full_name": "mattilyra/LSH",
+    "hits": [
+     {
+      "pos": 3,
+      "q": "near-duplicate"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 14,
+    "pushed_at": "2023-06-11T08:03:23Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 525,
+    "stars": 290,
+    "topics": [
+     "cython",
+     "deduplication",
+     "duplicate-documents",
+     "lsh",
+     "minhash"
+    ],
+    "url": "https://github.com/mattilyra/LSH"
+   },
+   {
+    "archived": true,
+    "description": "Code for CVPR 2022 paper '3D Moments from Near-Duplicate Photos'",
+    "fork": false,
+    "full_name": "google-research/3d-moments",
+    "hits": [
+     {
+      "pos": 4,
+      "q": "near-duplicate"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 4,
+    "pushed_at": "2022-08-30T03:06:08Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 24041,
+    "stars": 251,
+    "topics": [],
+    "url": "https://github.com/google-research/3d-moments"
+   },
+   {
+    "archived": false,
+    "description": "Near Duplicate Video Detection (Perceptual Video Hashing) - Get a 64-bit comparable hash-value for any video. ",
+    "fork": false,
+    "full_name": "akamhy/videohash",
+    "hits": [
+     {
+      "pos": 5,
+      "q": "near-duplicate"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 21,
+    "pushed_at": "2024-07-12T22:43:13Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 5688,
+    "stars": 388,
+    "topics": [
+     "duplicate-detection",
+     "duplicate-video-finder",
+     "duplicate-videos",
+     "ffmpeg",
+     "find-similar-videos-by-content",
+     "ndvd",
+     "ndvr",
+     "near-duplicate-video",
+     "near-duplicate-video-clip-detection",
+     "python",
+     "video",
+     "video-deduplication",
+     "video-similarity-search",
+     "visual-claim"
+    ],
+    "url": "https://github.com/akamhy/videohash"
+   },
+   {
+    "archived": false,
+    "description": "Near-duplicate image detection using Locality Sensitive Hashing",
+    "fork": false,
+    "full_name": "mendesk/image-ndd-lsh",
+    "hits": [
+     {
+      "pos": 6,
+      "q": "near-duplicate"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2026-08-25T20:53:55Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 16840,
+    "stars": 75,
+    "topics": [
+     "detection",
+     "duplicate",
+     "image",
+     "locality-sensitive-hashing",
+     "lsh"
+    ],
+    "url": "https://github.com/mendesk/image-ndd-lsh"
+   },
+   {
+    "archived": false,
+    "description": "Near-Duplicate Detection in Python.",
+    "fork": false,
+    "full_name": "parkr/near-dup-detection",
+    "hits": [
+     {
+      "pos": 7,
+      "q": "near-duplicate"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 3,
+    "pushed_at": "2021-07-23T16:30:50Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 196,
+    "stars": 24,
+    "topics": [],
+    "url": "https://github.com/parkr/near-dup-detection"
+   },
+   {
+    "archived": false,
+    "description": "CLI utility to find near duplicate images and remove all but the best copy.",
+    "fork": false,
+    "full_name": "markusressel/py-image-dedup",
+    "hits": [
+     {
+      "pos": 8,
+      "q": "near-duplicate"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "AGPL-3.0",
+    "open_issues": 5,
+    "pushed_at": "2026-11-27T10:53:21Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 19693,
+    "stars": 172,
+    "topics": [
+     "dedup",
+     "deduplication",
+     "duplicate-detection",
+     "duplicate-images",
+     "find-duplicates",
+     "hacktoberfest",
+     "image-analysis",
+     "image-comparison",
+     "python",
+     "python-3",
+     "python3"
+    ],
+    "url": "https://github.com/markusressel/py-image-dedup"
+   },
+   {
+    "archived": false,
+    "description": "A cluster implementation of simhash near-duplicate detection",
+    "fork": false,
+    "full_name": "seomoz/simhash-cluster",
+    "hits": [
+     {
+      "pos": 9,
+      "q": "near-duplicate"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 1,
+    "pushed_at": "2015-03-11T22:27:28Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "size_kb": 154,
+    "stars": 32,
+    "topics": [],
+    "url": "https://github.com/seomoz/simhash-cluster"
+   },
+   {
+    "archived": false,
+    "description": "Same old webscraper. The package is available on PyPi. Go ahead and try it out!",
+    "fork": false,
+    "full_name": "debdutgoswami/instagram-profile-picture",
+    "hits": [
+     {
+      "pos": 0,
+      "q": "same picture"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 4,
+    "pushed_at": "2023-05-23T00:22:18Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 7522,
+    "stars": 11,
+    "topics": [
+     "hacktoberfest",
+     "hacktoberfest2020",
+     "instagram",
+     "pypi",
+     "webscraping"
+    ],
+    "url": "https://github.com/debdutgoswami/instagram-profile-picture"
+   },
+   {
+    "archived": false,
+    "description": "Nicely crop photos with same photo as blurred background to fit the max 2048 x 2048 Instagram picture.",
+    "fork": false,
+    "full_name": "princefishthrower/instagramize",
+    "hits": [
+     {
+      "pos": 1,
+      "q": "same picture"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2025-07-01T04:58:17Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 42229,
+    "stars": 4,
+    "topics": [],
+    "url": "https://github.com/princefishthrower/instagramize"
+   },
+   {
+    "archived": true,
+    "description": "A script to generate a profile picture and a banner that show the same image on Discord.",
+    "fork": false,
+    "full_name": "marie-bnl/discord-pfp-banner-generator",
+    "hits": [
+     {
+      "pos": 2,
+      "q": "same picture"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 0,
+    "pushed_at": "2023-09-20T13:20:00Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 375,
+    "stars": 10,
+    "topics": [],
+    "url": "https://github.com/marie-bnl/discord-pfp-banner-generator"
+   },
+   {
+    "archived": false,
+    "description": "Renames photos to the EXIF date in the same format as phones do",
+    "fork": false,
+    "full_name": "bentster/picture-renamer",
+    "hits": [
+     {
+      "pos": 3,
+      "q": "same picture"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2019-04-21T14:12:33Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 3,
+    "stars": 2,
+    "topics": [],
+    "url": "https://github.com/bentster/picture-renamer"
+   },
+   {
+    "archived": false,
+    "description": "Super simple script that creates a post of a picture in a subreddit",
+    "fork": false,
+    "full_name": "MoritzFuchshofer/SameRedditPictureEveryDay",
+    "hits": [
+     {
+      "pos": 4,
+      "q": "same picture"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2019-06-21T12:49:22Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 7,
+    "stars": 0,
+    "topics": [],
+    "url": "https://github.com/MoritzFuchshofer/SameRedditPictureEveryDay"
+   },
+   {
+    "archived": false,
+    "description": "Turn one hidden activation of Qwen3-VL into a picture with FLUX.2 [klein], no text in the image path, read back directly by the same model",
+    "fork": false,
+    "full_name": "SauersML/vlens",
+    "hits": [
+     {
+      "pos": 5,
+      "q": "same picture"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 0,
+    "pushed_at": "2026-11-02T22:27:14Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 34217,
+    "stars": 18,
+    "topics": [],
+    "url": "https://github.com/SauersML/vlens"
+   },
+   {
+    "archived": false,
+    "description": "",
+    "fork": false,
+    "full_name": "seoyoung1011/FindSamePicture",
+    "hits": [
+     {
+      "pos": 6,
+      "q": "same picture"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2020-12-01T10:23:08Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 196,
+    "stars": 0,
+    "topics": [],
+    "url": "https://github.com/seoyoung1011/FindSamePicture"
+   },
+   {
+    "archived": false,
+    "description": "AI generated tool to find similar pictures in a directory and to rename them to form sequences",
+    "fork": false,
+    "full_name": "piotrcurious/same_picture_finder",
+    "hits": [
+     {
+      "pos": 7,
+      "q": "same picture"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2026-03-21T10:24:54Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 12,
+    "stars": 0,
+    "topics": [],
+    "url": "https://github.com/piotrcurious/same_picture_finder"
+   },
+   {
+    "archived": true,
+    "description": "check if picture already saved in your dir",
+    "fork": false,
+    "full_name": "guan4tou2/check-same-picture",
+    "hits": [
+     {
+      "pos": 8,
+      "q": "same picture"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2021-09-11T11:27:09Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 3,
+    "stars": 0,
+    "topics": [],
+    "url": "https://github.com/guan4tou2/check-same-picture"
+   },
+   {
+    "archived": false,
+    "description": "This project helps to detect the mathematical formula from the given picture and the same formula is extracted and converted into the latex code",
+    "fork": false,
+    "full_name": "Mukalingam/Mathematical_formula_Extractor",
+    "hits": [
+     {
+      "pos": 9,
+      "q": "same picture"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 2,
+    "pushed_at": "2021-10-13T09:04:00Z",
+    "queries": [
+     "same picture"
+    ],
+    "size_kb": 18857,
+    "stars": 12,
+    "topics": [],
+    "url": "https://github.com/Mukalingam/Mathematical_formula_Extractor"
+   },
+   {
+    "archived": false,
+    "description": "This repository is mainly about comparing two images. The technique used is SSIM. i.e. Structural Similarity Index Measure  We use some of the inbuilt functions available in python's skimage library to measure the SSIM value. Along with SSIM we also measure the MSE ( Mean Square Error )  To know mor",
+    "fork": false,
+    "full_name": "aravindiiitb/python-compare-images",
+    "hits": [
+     {
+      "pos": 0,
+      "q": "image similarity python library"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2017-10-16T18:25:31Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 569,
+    "stars": 38,
+    "topics": [
+     "image-processing",
+     "images",
+     "python",
+     "scikit-image",
+     "ssim"
+    ],
+    "url": "https://github.com/aravindiiitb/python-compare-images"
+   },
+   {
+    "archived": false,
+    "description": "Structural similarity image comparison with compatibility to the python image library PIL.",
+    "fork": false,
+    "full_name": "ChsHub/SSIM-PIL",
+    "hits": [
+     {
+      "pos": 1,
+      "q": "image similarity python library"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 4,
+    "pushed_at": "2024-01-21T15:29:45Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 63,
+    "stars": 49,
+    "topics": [],
+    "url": "https://github.com/ChsHub/SSIM-PIL"
+   },
+   {
+    "archived": false,
+    "description": "Compare images with the image-similarity-measure Python library",
+    "fork": false,
+    "full_name": "kirshiyin89/imagesimilarities",
+    "hits": [
+     {
+      "pos": 2,
+      "q": "image similarity python library"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 1,
+    "pushed_at": "2021-12-11T15:01:53Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 4,
+    "stars": 5,
+    "topics": [],
+    "url": "https://github.com/kirshiyin89/imagesimilarities"
+   },
+   {
+    "archived": false,
+    "description": "Image Similarity library for Python",
+    "fork": false,
+    "full_name": "doda-zz/similus",
+    "hits": [
+     {
+      "pos": 3,
+      "q": "image similarity python library"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2016-06-24T15:24:35Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 9,
+    "stars": 11,
+    "topics": [],
+    "url": "https://github.com/doda-zz/similus"
+   },
+   {
+    "archived": false,
+    "description": "A Python console application that calculates the similarity rate between 3 images. Using OpenCV and Matplotlib libraries.",
+    "fork": false,
+    "full_name": "jabrimehdi/image-similarity",
+    "hits": [
+     {
+      "pos": 4,
+      "q": "image similarity python library"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2021-10-16T13:45:59Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 23,
+    "stars": 3,
+    "topics": [
+     "histogram",
+     "matplotlib",
+     "matplotlib-pyplot",
+     "opencv",
+     "python",
+     "similarity",
+     "similarity-measures",
+     "similarity-score"
+    ],
+    "url": "https://github.com/jabrimehdi/image-similarity"
+   },
+   {
+    "archived": false,
+    "description": "find similar face from image dataset using python and facerecognition library",
+    "fork": false,
+    "full_name": "ntshvicky/face-similarity",
+    "hits": [
+     {
+      "pos": 5,
+      "q": "image similarity python library"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2020-06-16T19:35:10Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 31698,
+    "stars": 3,
+    "topics": [
+     "face-detection",
+     "face-recognition",
+     "face-similarity",
+     "image-s",
+     "python"
+    ],
+    "url": "https://github.com/ntshvicky/face-similarity"
+   },
+   {
+    "archived": false,
+    "description": "A project implemented with use of OpenCV (Python Library) and Django (Python Web Framework) to find the percentage similarity of a set of morphed images with the original Image.",
+    "fork": false,
+    "full_name": "abhishekmali/ImageAnalyzer",
+    "hits": [
+     {
+      "pos": 6,
+      "q": "image similarity python library"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2020-04-01T11:05:55Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 43,
+    "stars": 2,
+    "topics": [],
+    "url": "https://github.com/abhishekmali/ImageAnalyzer"
+   },
+   {
+    "archived": false,
+    "description": "FaceMatch: An AI-powered tool for finding facial similarity using the DeepFace library by comparing image embeddings",
+    "fork": false,
+    "full_name": "fazliddindehkanoff/face-match",
+    "hits": [
+     {
+      "pos": 7,
+      "q": "image similarity python library"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 1,
+    "pushed_at": "2025-01-14T22:14:07Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 12,
+    "stars": 2,
+    "topics": [
+     "django",
+     "face-compare",
+     "face-recognition",
+     "face-similarity",
+     "python"
+    ],
+    "url": "https://github.com/fazliddindehkanoff/face-match"
+   },
+   {
+    "archived": false,
+    "description": "Python bindings for the Czkawka Rust library, a fast image similarity engine",
+    "fork": false,
+    "full_name": "lmmx/czkawka",
+    "hits": [
+     {
+      "pos": 8,
+      "q": "image similarity python library"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 3,
+    "pushed_at": "2026-11-23T18:30:12Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 222,
+    "stars": 1,
+    "topics": [
+     "czkawka",
+     "image-processing",
+     "image-similarity",
+     "perceptual-hashing"
+    ],
+    "url": "https://github.com/lmmx/czkawka"
+   },
+   {
+    "archived": false,
+    "description": "A project implemented with use of OpenCV (Python Library) and Django (Python Web Framework) to find the percentage similarity of a set of morphed images with the original Image.",
+    "fork": false,
+    "full_name": "aayushjoshi1813/ImageAnalyzer",
+    "hits": [
+     {
+      "pos": 9,
+      "q": "image similarity python library"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2020-09-11T06:19:39Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "size_kb": 43,
+    "stars": 0,
+    "topics": [],
+    "url": "https://github.com/aayushjoshi1813/ImageAnalyzer"
+   },
+   {
+    "archived": false,
+    "description": "A Python Perceptual Image Hashing Module",
+    "fork": false,
+    "full_name": "bunchesofdonald/photohash",
+    "hits": [
+     {
+      "pos": 0,
+      "q": "image hashing python"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 1,
+    "pushed_at": "2022-09-16T17:08:05Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 221,
+    "stars": 218,
+    "topics": [],
+    "url": "https://github.com/bunchesofdonald/photohash"
+   },
+   {
+    "archived": false,
+    "description": "Python library to calculate the difference hash (perceptual hash) for a given image, useful for detecting duplicates",
+    "fork": false,
+    "full_name": "benhoyt/dhash",
+    "hits": [
+     {
+      "pos": 2,
+      "q": "image hashing python"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 1,
+    "pushed_at": "2024-05-27T22:04:38Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 18,
+    "stars": 379,
+    "topics": [
+     "difference-hash",
+     "hash",
+     "image",
+     "image-processing",
+     "perceptual-hashing",
+     "python"
+    ],
+    "url": "https://github.com/benhoyt/dhash"
+   },
+   {
+    "archived": false,
+    "description": "Implementation of perceptual image hash calculation in Python",
+    "fork": false,
+    "full_name": "commonsmachinery/blockhash-python",
+    "hits": [
+     {
+      "pos": 3,
+      "q": "image hashing python"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 4,
+    "pushed_at": "2023-10-31T02:21:34Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 5925,
+    "stars": 131,
+    "topics": [],
+    "url": "https://github.com/commonsmachinery/blockhash-python"
+   },
+   {
+    "archived": false,
+    "description": "Tool to detect (and get rid of) similar images using perceptual hashing (pHash lib)",
+    "fork": false,
+    "full_name": "mk-fg/image-deduplication-tool",
+    "hits": [
+     {
+      "pos": 4,
+      "q": "image hashing python"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "WTFPL",
+    "open_issues": 0,
+    "pushed_at": "2016-11-06T21:27:19Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 14,
+    "stars": 83,
+    "topics": [
+     "ctypes",
+     "image-comparison",
+     "image-deduplication",
+     "perceptual-hashing",
+     "phash",
+     "python"
+    ],
+    "url": "https://github.com/mk-fg/image-deduplication-tool"
+   },
+   {
+    "archived": false,
+    "description": "Columbia Image and Face Search tool for MEMEX",
+    "fork": false,
+    "full_name": "ColumbiaDVMM/ColumbiaImageSearch",
+    "hits": [
+     {
+      "pos": 5,
+      "q": "image hashing python"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "Apache-2.0",
+    "open_issues": 0,
+    "pushed_at": "2020-02-06T16:58:54Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 32016,
+    "stars": 58,
+    "topics": [
+     "columbia-university",
+     "face-api",
+     "face-detection",
+     "face-recognition",
+     "hashing",
+     "hbase",
+     "image",
+     "image-search",
+     "kafka",
+     "lmdb",
+     "lopq",
+     "memex",
+     "python",
+     "rest-api",
+     "spark"
+    ],
+    "url": "https://github.com/ColumbiaDVMM/ColumbiaImageSearch"
+   },
+   {
+    "archived": false,
+    "description": "Face hashing using neural networks, mapping images to Hamming codes.",
+    "fork": false,
+    "full_name": "treble-maker123/deep-face-hashing",
+    "hits": [
+     {
+      "pos": 6,
+      "q": "image hashing python"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2018-12-21T00:15:28Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 3976,
+    "stars": 10,
+    "topics": [
+     "computer-vision",
+     "deep-learning",
+     "face-recognition",
+     "python",
+     "pytorch"
+    ],
+    "url": "https://github.com/treble-maker123/deep-face-hashing"
+   },
+   {
+    "archived": false,
+    "description": " A discord bot for automatically detecting duplicate images using perceptual image hashing and similar techniques.",
+    "fork": false,
+    "full_name": "Ben-Brady/PureImage",
+    "hits": [
+     {
+      "pos": 7,
+      "q": "image hashing python"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 1,
+    "pushed_at": "2022-07-26T10:31:10Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 661,
+    "stars": 6,
+    "topics": [
+     "bot",
+     "discord",
+     "discord-bot",
+     "duplicate-detection",
+     "image-classification",
+     "image-processing",
+     "python"
+    ],
+    "url": "https://github.com/Ben-Brady/PureImage"
+   },
+   {
+    "archived": false,
+    "description": "Python implementation of \"A non-alternating graph hashing algorithm for large scale image search\" paper.",
+    "fork": false,
+    "full_name": "sobhanhemati/Efficient-Spectral-Hashing-ESH-",
+    "hits": [
+     {
+      "pos": 8,
+      "q": "image hashing python"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2022-04-03T18:14:53Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 27,
+    "stars": 8,
+    "topics": [],
+    "url": "https://github.com/sobhanhemati/Efficient-Spectral-Hashing-ESH-"
+   },
+   {
+    "archived": false,
+    "description": "Python Visual Hash, generate a visual random image associated with a string.",
+    "fork": false,
+    "full_name": "luxcem/vizhash",
+    "hits": [
+     {
+      "pos": 9,
+      "q": "image hashing python"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "LGPL-3.0",
+    "open_issues": 0,
+    "pushed_at": "2017-04-23T11:46:18Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "size_kb": 43,
+    "stars": 11,
+    "topics": [],
+    "url": "https://github.com/luxcem/vizhash"
+   },
+   {
+    "archived": false,
+    "description": "A Python tool to compare two images and tell how similar they are using three methods : Perceptual Hash ( pHash ) , Structural Similarity Index ( SSIM ) , and ORB Feature Matching .",
+    "fork": false,
+    "full_name": "Imranch4/image-similarity-checker",
+    "hits": [
+     {
+      "pos": 0,
+      "q": "perceptual hash image matching"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": "MIT",
+    "open_issues": 0,
+    "pushed_at": "2025-10-03T16:36:39Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "size_kb": 7,
+    "stars": 2,
+    "topics": [],
+    "url": "https://github.com/Imranch4/image-similarity-checker"
+   },
+   {
+    "archived": false,
+    "description": "Finds duplicate files by content - perceptual image hashing, audio fingerprinting and semantic text matching.",
+    "fork": false,
+    "full_name": "Namans12/duplicate-app",
+    "hits": [
+     {
+      "pos": 1,
+      "q": "perceptual hash image matching"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2026-07-27T15:07:21Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "size_kb": 159,
+    "stars": 0,
+    "topics": [],
+    "url": "https://github.com/Namans12/duplicate-app"
+   },
+   {
+    "archived": false,
+    "description": "MSc Dissertation: A cascading image deduplication pipeline using SHA-256 byte matching, perceptual hashing (pHash), and SSIM.",
+    "fork": false,
+    "full_name": "joeaoregan/TUS-26-Dissertation-Cloud-Native-Image-Deduplication",
+    "hits": [
+     {
+      "pos": 2,
+      "q": "perceptual hash image matching"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2026-08-28T22:04:24Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "size_kb": 9935,
+    "stars": 1,
+    "topics": [],
+    "url": "https://github.com/joeaoregan/TUS-26-Dissertation-Cloud-Native-Image-Deduplication"
+   },
+   {
+    "archived": false,
+    "description": "Python image organizer for sorting landscape and portrait photos, finding duplicates and matching visually similar images using perceptual hashing.",
+    "fork": false,
+    "full_name": "AmerAlreyahi/Image-Modifier-",
+    "hits": [
+     {
+      "pos": 3,
+      "q": "perceptual hash image matching"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2026-03-01T01:40:09Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "size_kb": 4,
+    "stars": 1,
+    "topics": [
+     "duplicate-finder",
+     "image-organizer",
+     "image-processing",
+     "imagehash",
+     "perceptual-hashing",
+     "pillow",
+     "python",
+     "tkinter"
+    ],
+    "url": "https://github.com/AmerAlreyahi/Image-Modifier-"
+   },
+   {
+    "archived": false,
+    "description": "Computer vision suite for detecting duplicate, near-duplicate, transformed, and manipulated images using feature matching, perceptual hashing, and structural similarity analysis.",
+    "fork": false,
+    "full_name": "alifiyaslatewala/duplicate-vision",
+    "hits": [
+     {
+      "pos": 4,
+      "q": "perceptual hash image matching"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2026-10-07T11:09:13Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "size_kb": 38,
+    "stars": 0,
+    "topics": [],
+    "url": "https://github.com/alifiyaslatewala/duplicate-vision"
+   },
+   {
+    "archived": false,
+    "description": "An automated computer vision pipeline and Streamlit-based web application designed to compare e-commerce video and image assets against a reference baseline using perceptual hashing (pHash) for automated content matching and quality sorting",
+    "fork": false,
+    "full_name": "itxahmadtariq01-cmd/ecomradar-production",
+    "hits": [
+     {
+      "pos": 5,
+      "q": "perceptual hash image matching"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2026-08-22T15:02:34Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "size_kb": 71659,
+    "stars": 0,
+    "topics": [],
+    "url": "https://github.com/itxahmadtariq01-cmd/ecomradar-production"
+   },
+   {
+    "archived": false,
+    "description": "This project implements an image similarity search bot for Telegram using Python. It scrapes images from public Telegram channels via Telethon, computes perceptual hashes for each image, and stores them in a local database. Users can submit an image to the bot, which compares it against the dataset ",
+    "fork": false,
+    "full_name": "VivekGrovr/telegram-reverse-search-bot",
+    "hits": [
+     {
+      "pos": 6,
+      "q": "perceptual hash image matching"
+     }
+    ],
+    "language": "Python",
+    "license_spdx": null,
+    "open_issues": 0,
+    "pushed_at": "2026-01-28T09:34:15Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "size_kb": 13,
+    "stars": 0,
+    "topics": [],
+    "url": "https://github.com/VivekGrovr/telegram-reverse-search-bot"
+   }
+  ],
+  "queries": [
+   "match images",
+   "duplicate images",
+   "near-duplicate",
+   "same picture",
+   "image similarity python library",
+   "image hashing python",
+   "perceptual hash image matching"
+  ],
+  "query_sources": {
+   "keywords": [
+    "match images",
+    "duplicate images",
+    "near-duplicate",
+    "same picture"
+   ],
+   "model": [
+    "image similarity python library",
+    "image hashing python",
+    "perceptual hash image matching"
+   ],
+   "model_params": {
+    "max_tokens": 200,
+    "model": "openai/gpt-oss-20b",
+    "seed": 2026400001,
+    "temperature": 0
+   },
+   "model_status": "ok"
+  },
+  "retained": [],
+  "tiers": [
+   {
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "found": 0,
+    "selectable": true,
+    "tier": "retained"
+   },
+   {
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "found": 0,
+    "selectable": true,
+    "tier": "installed"
+   },
+   {
+    "digest": "ae9d59e45629504a41b147822e73129746003e807e1bfa0e4c1c624fc8ce04e4",
+    "found": 64,
+    "selectable": true,
+    "tier": "github"
+   }
+  ]
+ },
+ "seeds_sha256": {
+  "exec": "c17edaae86e4016a583e098582f6dbf3eccade8ef83747df9ba617ded9d31309",
+  "private": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91",
+  "run": "16dc368a89b428b2485484313ba67a3912ca03f2b2b42429174a4f8b3dc84e44"
+ },
+ "skipped_before_inspection": [
+  {
+   "pre_score": {
+    "best_pos": {
+     "match images": 0
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 6,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching",
+     "built",
+     "matches"
+    ],
+    "pos_score": 1.0,
+    "pushed_at": "2020-07-25T18:01:58Z",
+    "queries": [
+     "match images"
+    ],
+    "relevance": 6.0,
+    "score": 5.448,
+    "size_kb": 628,
+    "size_penalty": 0.552,
+    "stars": 1263
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "dsys/match"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "match images": 1
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 5,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching",
+     "matches"
+    ],
+    "pos_score": 0.5,
+    "pushed_at": "2022-12-06T11:29:04Z",
+    "queries": [
+     "match images"
+    ],
+    "relevance": 5.0,
+    "score": 3.9255,
+    "size_kb": 1574,
+    "size_penalty": 1.0745,
+    "stars": 2976
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "rhsimplex/image-match"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "match images": 2
+    },
+    "license_spdx": "Apache-2.0",
+    "n_queries": 1,
+    "overlap": 5,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching",
+     "poses"
+    ],
+    "pos_score": 0.3333,
+    "pushed_at": "2026-11-23T17:17:45Z",
+    "queries": [
+     "match images"
+    ],
+    "relevance": 4.8333,
+    "score": -1.5433,
+    "size_kb": 255867,
+    "size_penalty": 6.3766,
+    "stars": 1315
+   },
+   "reason": "REPO_TOO_LARGE: 255867 KB reported by GitHub (limit 51200)",
+   "repo": "Vincentqyw/image-matching-webui"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "match images": 3
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 5,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching",
+     "example"
+    ],
+    "pos_score": 0.25,
+    "pushed_at": "2026-01-05T21:56:33Z",
+    "queries": [
+     "match images"
+    ],
+    "relevance": 4.75,
+    "score": 2.2868,
+    "size_kb": 7629,
+    "size_penalty": 2.4632,
+    "stars": 4863
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "facebookresearch/flow_matching"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "match images": 4
+    },
+    "license_spdx": "GPL-3.0",
+    "n_queries": 1,
+    "overlap": 7,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching",
+     "colour",
+     "colours",
+     "matches"
+    ],
+    "pos_score": 0.2,
+    "pushed_at": "2026-02-24T20:43:21Z",
+    "queries": [
+     "match images"
+    ],
+    "relevance": 5.7,
+    "score": 0.1495,
+    "size_kb": 124542,
+    "size_penalty": 5.5505,
+    "stars": 715
+   },
+   "reason": "REPO_TOO_LARGE: 124542 KB reported by GitHub (limit 51200)",
+   "repo": "hahnec/color-matcher"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "match images": 5
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 5,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching",
+     "formats"
+    ],
+    "pos_score": 0.1667,
+    "pushed_at": "2026-02-19T11:43:30Z",
+    "queries": [
+     "match images"
+    ],
+    "relevance": 4.6667,
+    "score": -2.6255,
+    "size_kb": 566871,
+    "size_penalty": 7.2922,
+    "stars": 559
+   },
+   "reason": "REPO_TOO_LARGE: 566871 KB reported by GitHub (limit 51200)",
+   "repo": "3DOM-FBK/deep-image-matching"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "match images": 6
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching"
+    ],
+    "pos_score": 0.1429,
+    "pushed_at": "2022-01-01T04:15:38Z",
+    "queries": [
+     "match images"
+    ],
+    "relevance": 4.1429,
+    "score": 1.8234,
+    "size_kb": 6616,
+    "size_penalty": 2.3195,
+    "stars": 202
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "lan-cz/cnn-matching"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "match images": 7
+    },
+    "license_spdx": "MIT",
+    "n_queries": 1,
+    "overlap": 5,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching",
+     "poses"
+    ],
+    "pos_score": 0.125,
+    "pushed_at": "2025-08-03T08:22:53Z",
+    "queries": [
+     "match images"
+    ],
+    "relevance": 4.625,
+    "score": -2.2014,
+    "size_kb": 378288,
+    "size_penalty": 6.8264,
+    "stars": 914
+   },
+   "reason": "REPO_TOO_LARGE: 378288 KB reported by GitHub (limit 51200)",
+   "repo": "xuelunshen/gim"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "match images": 8
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching"
+    ],
+    "pos_score": 0.1111,
+    "pushed_at": "2017-01-18T17:52:52Z",
+    "queries": [
+     "match images"
+    ],
+    "relevance": 4.1111,
+    "score": 0.3294,
+    "size_kb": 26098,
+    "size_penalty": 3.7817,
+    "stars": 64
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "vishalgolcha/ImageMatching"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "duplicate images": 1
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate"
+    ],
+    "pos_score": 0.5,
+    "pushed_at": "2023-12-26T14:57:26Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "relevance": 4.0,
+    "score": 1.1558,
+    "size_kb": 11013,
+    "size_penalty": 2.8442,
+    "stars": 521
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "philipbl/duplicate-images"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "duplicate images": 3
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate",
+     "similarity"
+    ],
+    "pos_score": 0.25,
+    "pushed_at": "2024-05-13T21:32:48Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "relevance": 4.25,
+    "score": 4.2477,
+    "size_kb": 2,
+    "size_penalty": 0.0023,
+    "stars": 48
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "somil98/Duplicate-Remover"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "duplicate images": 5
+    },
+    "license_spdx": "GPL-3.0",
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate",
+     "similarity"
+    ],
+    "pos_score": 0.1667,
+    "pushed_at": "2026-11-09T22:50:18Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "relevance": 4.1667,
+    "score": 0.0718,
+    "size_kb": 34552,
+    "size_penalty": 4.0949,
+    "stars": 694
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says GPL-3.0",
+   "repo": "RazgrizHsu/immich-deduper"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "duplicate images": 6,
+     "near-duplicate": 2
+    },
+    "license_spdx": null,
+    "n_queries": 2,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate",
+     "near"
+    ],
+    "pos_score": 0.4762,
+    "pushed_at": "2026-07-21T12:35:40Z",
+    "queries": [
+     "duplicate images",
+     "near-duplicate"
+    ],
+    "relevance": 6.4762,
+    "score": 5.7198,
+    "size_kb": 948,
+    "size_penalty": 0.7564,
+    "stars": 395
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "knjcode/imgdupes"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "duplicate images": 7
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate",
+     "similarity"
+    ],
+    "pos_score": 0.125,
+    "pushed_at": "2026-11-21T08:09:27Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "relevance": 4.125,
+    "score": 0.0815,
+    "size_kb": 33003,
+    "size_penalty": 4.0435,
+    "stars": 52
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "lene/DuplicateImages"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "duplicate images": 9
+    },
+    "license_spdx": "GPL-3.0",
+    "n_queries": 1,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate"
+    ],
+    "pos_score": 0.1,
+    "pushed_at": "2020-10-22T08:20:16Z",
+    "queries": [
+     "duplicate images"
+    ],
+    "relevance": 3.6,
+    "score": 3.5722,
+    "size_kb": 25,
+    "size_penalty": 0.0278,
+    "stars": 110
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says GPL-3.0",
+   "repo": "chinalu/imagedups"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "near-duplicate": 3
+    },
+    "license_spdx": "MIT",
+    "n_queries": 1,
+    "overlap": 2,
+    "overlap_terms": [
+     "duplicate",
+     "near"
+    ],
+    "pos_score": 0.25,
+    "pushed_at": "2023-06-11T08:03:23Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "relevance": 3.25,
+    "score": 2.7723,
+    "size_kb": 525,
+    "size_penalty": 0.4777,
+    "stars": 290
+   },
+   "reason": "ARCHIVED",
+   "repo": "mattilyra/LSH"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "near-duplicate": 4
+    },
+    "license_spdx": "Apache-2.0",
+    "n_queries": 1,
+    "overlap": 2,
+    "overlap_terms": [
+     "duplicate",
+     "near"
+    ],
+    "pos_score": 0.2,
+    "pushed_at": "2022-08-30T03:06:08Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "relevance": 3.2,
+    "score": -0.4907,
+    "size_kb": 24041,
+    "size_penalty": 3.6907,
+    "stars": 251
+   },
+   "reason": "ARCHIVED",
+   "repo": "google-research/3d-moments"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "near-duplicate": 6
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate",
+     "near"
+    ],
+    "pos_score": 0.1429,
+    "pushed_at": "2026-08-25T20:53:55Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "relevance": 4.1429,
+    "score": 0.8431,
+    "size_kb": 16840,
+    "size_penalty": 3.2998,
+    "stars": 75
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "mendesk/image-ndd-lsh"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "near-duplicate": 8
+    },
+    "license_spdx": "AGPL-3.0",
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate",
+     "near"
+    ],
+    "pos_score": 0.1111,
+    "pushed_at": "2026-11-27T10:53:21Z",
+    "queries": [
+     "near-duplicate"
+    ],
+    "relevance": 4.1111,
+    "score": 0.6403,
+    "size_kb": 19693,
+    "size_penalty": 3.4708,
+    "stars": 172
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says AGPL-3.0",
+   "repo": "markusressel/py-image-dedup"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "same picture": 1
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "picture",
+     "crops",
+     "pictures",
+     "crop"
+    ],
+    "pos_score": 0.5,
+    "pushed_at": "2025-07-01T04:58:17Z",
+    "queries": [
+     "same picture"
+    ],
+    "relevance": 4.5,
+    "score": 0.1796,
+    "size_kb": 42229,
+    "size_penalty": 4.3204,
+    "stars": 4
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "princefishthrower/instagramize"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "same picture": 2
+    },
+    "license_spdx": "MIT",
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "picture",
+     "images",
+     "pictures"
+    ],
+    "pos_score": 0.3333,
+    "pushed_at": "2023-09-20T13:20:00Z",
+    "queries": [
+     "same picture"
+    ],
+    "relevance": 4.3333,
+    "score": 3.9732,
+    "size_kb": 375,
+    "size_penalty": 0.3601,
+    "stars": 10
+   },
+   "reason": "ARCHIVED",
+   "repo": "marie-bnl/discord-pfp-banner-generator"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "same picture": 3
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 5,
+    "overlap_terms": [
+     "picture",
+     "renames",
+     "pictures",
+     "formats",
+     "rename"
+    ],
+    "pos_score": 0.25,
+    "pushed_at": "2019-04-21T14:12:33Z",
+    "queries": [
+     "same picture"
+    ],
+    "relevance": 4.75,
+    "score": 4.7466,
+    "size_kb": 3,
+    "size_penalty": 0.0034,
+    "stars": 2
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "bentster/picture-renamer"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "same picture": 4
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 2,
+    "overlap_terms": [
+     "picture",
+     "pictures"
+    ],
+    "pos_score": 0.2,
+    "pushed_at": "2019-06-21T12:49:22Z",
+    "queries": [
+     "same picture"
+    ],
+    "relevance": 3.2,
+    "score": 3.1921,
+    "size_kb": 7,
+    "size_penalty": 0.0079,
+    "stars": 0
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "MoritzFuchshofer/SameRedditPictureEveryDay"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "same picture": 6
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 0,
+    "overlap_terms": [],
+    "pos_score": 0.1429,
+    "pushed_at": "2020-12-01T10:23:08Z",
+    "queries": [
+     "same picture"
+    ],
+    "relevance": 2.1429,
+    "score": 1.9408,
+    "size_kb": 196,
+    "size_penalty": 0.2021,
+    "stars": 0
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "seoyoung1011/FindSamePicture"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "same picture": 7
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 8,
+    "overlap_terms": [
+     "picture",
+     "renames",
+     "renamed",
+     "similarity",
+     "pictures",
+     "tool",
+     "formats",
+     "rename"
+    ],
+    "pos_score": 0.125,
+    "pushed_at": "2026-03-21T10:24:54Z",
+    "queries": [
+     "same picture"
+    ],
+    "relevance": 6.125,
+    "score": 6.1116,
+    "size_kb": 12,
+    "size_penalty": 0.0134,
+    "stars": 0
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "piotrcurious/same_picture_finder"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "same picture": 8
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 2,
+    "overlap_terms": [
+     "picture",
+     "pictures"
+    ],
+    "pos_score": 0.1111,
+    "pushed_at": "2021-09-11T11:27:09Z",
+    "queries": [
+     "same picture"
+    ],
+    "relevance": 3.1111,
+    "score": 3.1077,
+    "size_kb": 3,
+    "size_penalty": 0.0034,
+    "stars": 0
+   },
+   "reason": "ARCHIVED",
+   "repo": "guan4tou2/check-same-picture"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image similarity python library": 0
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "similarity",
+     "square"
+    ],
+    "pos_score": 1.0,
+    "pushed_at": "2017-10-16T18:25:31Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "relevance": 5.0,
+    "score": 4.49,
+    "size_kb": 569,
+    "size_penalty": 0.51,
+    "stars": 38
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "aravindiiitb/python-compare-images"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image similarity python library": 2
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "similarity"
+    ],
+    "pos_score": 0.3333,
+    "pushed_at": "2021-12-11T15:01:53Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "relevance": 3.8333,
+    "score": 3.8288,
+    "size_kb": 4,
+    "size_penalty": 0.0045,
+    "stars": 5
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "kirshiyin89/imagesimilarities"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image similarity python library": 3
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "similarity"
+    ],
+    "pos_score": 0.25,
+    "pushed_at": "2016-06-24T15:24:35Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "relevance": 3.75,
+    "score": 3.7399,
+    "size_kb": 9,
+    "size_penalty": 0.0101,
+    "stars": 11
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "doda-zz/similus"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image similarity python library": 4
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 5,
+    "overlap_terms": [
+     "image",
+     "application",
+     "images",
+     "similarity",
+     "libraries"
+    ],
+    "pos_score": 0.2,
+    "pushed_at": "2021-10-16T13:45:59Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "relevance": 4.7,
+    "score": 4.6744,
+    "size_kb": 23,
+    "size_penalty": 0.0256,
+    "stars": 3
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "jabrimehdi/image-similarity"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image similarity python library": 5
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "similarity"
+    ],
+    "pos_score": 0.1667,
+    "pushed_at": "2020-06-16T19:35:10Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "relevance": 3.6667,
+    "score": -0.3317,
+    "size_kb": 31698,
+    "size_penalty": 3.9984,
+    "stars": 3
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "ntshvicky/face-similarity"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image similarity python library": 6
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "similarity",
+     "percent"
+    ],
+    "pos_score": 0.1429,
+    "pushed_at": "2020-04-01T11:05:55Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "relevance": 4.1429,
+    "score": 4.0954,
+    "size_kb": 43,
+    "size_penalty": 0.0475,
+    "stars": 2
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "abhishekmali/ImageAnalyzer"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image similarity python library": 9
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "similarity",
+     "percent"
+    ],
+    "pos_score": 0.1,
+    "pushed_at": "2020-09-11T06:19:39Z",
+    "queries": [
+     "image similarity python library"
+    ],
+    "relevance": 4.1,
+    "score": 4.0525,
+    "size_kb": 43,
+    "size_penalty": 0.0475,
+    "stars": 0
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "aayushjoshi1813/ImageAnalyzer"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image hashing python": 4
+    },
+    "license_spdx": "WTFPL",
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "similarity",
+     "tool"
+    ],
+    "pos_score": 0.2,
+    "pushed_at": "2016-11-06T21:27:19Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "relevance": 4.2,
+    "score": 4.1843,
+    "size_kb": 14,
+    "size_penalty": 0.0157,
+    "stars": 83
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says WTFPL",
+   "repo": "mk-fg/image-deduplication-tool"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image hashing python": 6
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 2,
+    "overlap_terms": [
+     "image",
+     "images"
+    ],
+    "pos_score": 0.1429,
+    "pushed_at": "2018-12-21T00:15:28Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "relevance": 3.1429,
+    "score": 1.3127,
+    "size_kb": 3976,
+    "size_penalty": 1.8302,
+    "stars": 10
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "treble-maker123/deep-face-hashing"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image hashing python": 7
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 4,
+    "overlap_terms": [
+     "image",
+     "images",
+     "duplicate",
+     "similarity"
+    ],
+    "pos_score": 0.125,
+    "pushed_at": "2022-07-26T10:31:10Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "relevance": 4.125,
+    "score": 3.5502,
+    "size_kb": 661,
+    "size_penalty": 0.5748,
+    "stars": 6
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "Ben-Brady/PureImage"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image hashing python": 8
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "largest"
+    ],
+    "pos_score": 0.1111,
+    "pushed_at": "2022-04-03T18:14:53Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "relevance": 3.6111,
+    "score": 3.5811,
+    "size_kb": 27,
+    "size_penalty": 0.03,
+    "stars": 8
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "sobhanhemati/Efficient-Spectral-Hashing-ESH-"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "image hashing python": 9
+    },
+    "license_spdx": "LGPL-3.0",
+    "n_queries": 1,
+    "overlap": 2,
+    "overlap_terms": [
+     "image",
+     "images"
+    ],
+    "pos_score": 0.1,
+    "pushed_at": "2017-04-23T11:46:18Z",
+    "queries": [
+     "image hashing python"
+    ],
+    "relevance": 3.1,
+    "score": 3.0525,
+    "size_kb": 43,
+    "size_penalty": 0.0475,
+    "stars": 11
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says LGPL-3.0",
+   "repo": "luxcem/vizhash"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "perceptual hash image matching": 1
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 6,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "duplicate",
+     "matching",
+     "semantic"
+    ],
+    "pos_score": 0.5,
+    "pushed_at": "2026-07-27T15:07:21Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "relevance": 5.5,
+    "score": 5.3334,
+    "size_kb": 159,
+    "size_penalty": 0.1666,
+    "stars": 0
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "Namans12/duplicate-app"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "perceptual hash image matching": 2
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 6,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "matching",
+     "bytes",
+     "byte"
+    ],
+    "pos_score": 0.3333,
+    "pushed_at": "2026-08-28T22:04:24Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "relevance": 5.3333,
+    "score": 2.5974,
+    "size_kb": 9935,
+    "size_penalty": 2.7359,
+    "stars": 1
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "joeaoregan/TUS-26-Dissertation-Cloud-Native-Image-Deduplication"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "perceptual hash image matching": 3
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 7,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "duplicate",
+     "matching",
+     "similarity",
+     "sort"
+    ],
+    "pos_score": 0.25,
+    "pushed_at": "2026-03-01T01:40:09Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "relevance": 5.75,
+    "score": 5.7455,
+    "size_kb": 4,
+    "size_penalty": 0.0045,
+    "stars": 1
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "AmerAlreyahi/Image-Modifier-"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "perceptual hash image matching": 4
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 8,
+    "overlap_terms": [
+     "image",
+     "match",
+     "images",
+     "duplicate",
+     "near",
+     "matching",
+     "similarity",
+     "suite"
+    ],
+    "pos_score": 0.2,
+    "pushed_at": "2026-10-07T11:09:13Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "relevance": 6.2,
+    "score": 6.1579,
+    "size_kb": 38,
+    "size_penalty": 0.0421,
+    "stars": 0
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "alifiyaslatewala/duplicate-vision"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "perceptual hash image matching": 5
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 8,
+    "overlap_terms": [
+     "image",
+     "match",
+     "application",
+     "images",
+     "matching",
+     "base",
+     "quality",
+     "sort"
+    ],
+    "pos_score": 0.1667,
+    "pushed_at": "2026-08-22T15:02:34Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "relevance": 6.1667,
+    "score": 1.2472,
+    "size_kb": 71659,
+    "size_penalty": 4.9195,
+    "stars": 0
+   },
+   "reason": "REPO_TOO_LARGE: 71659 KB reported by GitHub (limit 51200)",
+   "repo": "itxahmadtariq01-cmd/ecomradar-production"
+  },
+  {
+   "pre_score": {
+    "best_pos": {
+     "perceptual hash image matching": 6
+    },
+    "license_spdx": null,
+    "n_queries": 1,
+    "overlap": 3,
+    "overlap_terms": [
+     "image",
+     "images",
+     "similarity"
+    ],
+    "pos_score": 0.1429,
+    "pushed_at": "2026-01-28T09:34:15Z",
+    "queries": [
+     "perceptual hash image matching"
+    ],
+    "relevance": 3.6429,
+    "score": 3.6283,
+    "size_kb": 13,
+    "size_penalty": 0.0146,
+    "stars": 0
+   },
+   "reason": "SKIPPED_LICENSE_METADATA: search metadata says no licence",
+   "repo": "VivekGrovr/telegram-reverse-search-bot"
+  }
+ ],
+ "stages": [
+  {
+   "stage": "opened"
+  },
+  {
+   "stage": "start"
+  },
+  {
+   "queries": [
+    "match images",
+    "duplicate images",
+    "near-duplicate",
+    "same picture",
+    "image similarity python library",
+    "image hashing python",
+    "perceptual hash image matching"
+   ],
+   "requests": 7,
+   "stage": "search"
+  },
+  {
+   "ranked": [
+    "Imranch4/image-similarity-checker",
+    "fazliddindehkanoff/face-match",
+    "ChsHub/SSIM-PIL",
+    "seomoz/simhash-py",
+    "benhoyt/dhash",
+    "bunchesofdonald/photohash",
+    "lmmx/czkawka",
+    "idealo/imagededup",
+    "seomoz/simhash-cluster",
+    "parkr/near-dup-detection",
+    "umbertogriffo/fast-near-duplicate-image-search",
+    "LiaoYun0x0/Feature-Matching-and-Position-Matching-between-Optical-and-SAR",
+    "SauersML/vlens",
+    "debdutgoswami/instagram-profile-picture",
+    "akamhy/videohash",
+    "elisemercury/Duplicate-Image-Finder",
+    "commonsmachinery/blockhash-python",
+    "magamig/duplicate-images-finder",
+    "Mukalingam/Mathematical_formula_Extractor",
+    "ColumbiaDVMM/ColumbiaImageSearch"
+   ],
+   "skipped": 44,
+   "stage": "rank"
+  },
+  {
+   "rejection": "NO_IMPORTABLE_PACKAGE",
+   "repo": "Imranch4/image-similarity-checker",
+   "stage": "inspect"
+  },
+  {
+   "rejection": null,
+   "repo": "fazliddindehkanoff/face-match",
+   "stage": "inspect"
+  },
+  {
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "ChsHub/SSIM-PIL",
+   "stage": "inspect"
+  },
+  {
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "seomoz/simhash-py",
+   "stage": "inspect"
+  },
+  {
+   "rejection": null,
+   "repo": "benhoyt/dhash",
+   "stage": "inspect"
+  },
+  {
+   "rejection": null,
+   "repo": "bunchesofdonald/photohash",
+   "stage": "inspect"
+  },
+  {
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "lmmx/czkawka",
+   "stage": "inspect"
+  },
+  {
+   "rejection": "COMPILED_OR_SDIST_ONLY: needs a build step, wheels-only staging cannot install it",
+   "repo": "idealo/imagededup",
+   "stage": "inspect"
+  },
+  {
+   "queue": [
+    "bunchesofdonald/photohash",
+    "fazliddindehkanoff/face-match",
+    "benhoyt/dhash"
+   ],
+   "stage": "select"
+  },
+  {
+   "n": 0,
+   "repo": "bunchesofdonald/photohash",
+   "stage": "attempt"
+  },
+  {
+   "image": "sha256:206398306ba88867f2c8548385c6533378842cf5e0410fcb0a49ddbb29c529fd",
+   "n": 0,
+   "stage": "stage",
+   "tar_sha256": "bb97dd67d672c1b1cc9ff37b04230b7ec927aeafcec3aa9767b3c34dc16fe1d0"
+  },
+  {
+   "exp_id": "d-d38eba1d90fd64a7b2b5",
+   "n": 0,
+   "stage": "adapt"
+  },
+  {
+   "n": 0,
+   "stage": "verify_failed",
+   "state": "NO_QUALIFYING_CANDIDATE"
+  },
+  {
+   "n": 0,
+   "repo": "bunchesofdonald/photohash",
+   "stage": "retry_queued"
+  },
+  {
+   "n": 1,
+   "repo": "bunchesofdonald/photohash",
+   "stage": "attempt"
+  },
+  {
+   "exp_id": "d-cf3017899d862a433e79",
+   "n": 1,
+   "stage": "adapt"
+  },
+  {
+   "n": 1,
+   "stage": "verify_failed",
+   "state": "NO_QUALIFYING_CANDIDATE"
+  },
+  {
+   "n": 2,
+   "repo": "fazliddindehkanoff/face-match",
+   "stage": "attempt"
+  },
+  {
+   "code": "WHEELHOUSE_TOO_LARGE",
+   "n": 2,
+   "stage": "stage_rejected"
+  },
+  {
+   "n": 3,
+   "repo": "benhoyt/dhash",
+   "stage": "attempt"
+  },
+  {
+   "image": "sha256:c5d9e026c051482a9729c3d3112e3aa3ee63dd08adb26975d48d60b0da1f6775",
+   "n": 3,
+   "stage": "stage",
+   "tar_sha256": "46ec3a083388e8b41293dec1586cc73c363fab6cff0ef5d522637064a664aaef"
+  },
+  {
+   "exp_id": "d-fb8260ba4b98fec19c59",
+   "n": 3,
+   "stage": "adapt"
+  },
+  {
+   "n": 3,
+   "stage": "verify_failed",
+   "state": "NO_QUALIFYING_CANDIDATE"
+  },
+  {
+   "n": 3,
+   "repo": "benhoyt/dhash",
+   "stage": "retry_queued"
+  },
+  {
+   "n": 4,
+   "repo": "benhoyt/dhash",
+   "stage": "attempt"
+  },
+  {
+   "exp_id": "d-997fbcf9501a6337e05e",
+   "n": 4,
+   "stage": "adapt"
+  },
+  {
+   "n": 4,
+   "stage": "verify_failed",
+   "state": "NO_QUALIFYING_CANDIDATE"
+  },
+  {
+   "n": 4,
+   "repo": "benhoyt/dhash",
+   "stage": "retry_queued"
+  },
+  {
+   "n": 5,
+   "repo": "benhoyt/dhash",
+   "stage": "attempt"
+  },
+  {
+   "exp_id": "d-b0982ff7b8fa5921020e",
+   "n": 5,
+   "stage": "adapt"
+  },
+  {
+   "n": 5,
+   "stage": "verify_failed",
+   "state": "NO_QUALIFYING_CANDIDATE"
+  },
+  {
+   "stage": "candidates_exhausted"
+  },
+  {
+   "manifest_sha256": "1cffa53f879f04132972d9481ee6e8b1525fe03c78f420a58f0a09f1499fa230",
+   "stage": "record_outcome"
+  }
+ ],
+ "state": "CANDIDATES_EXHAUSTED",
+ "wall_s_this_invocation": 642.6
+}
