@@ -202,6 +202,7 @@ def main(argv=None):
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--dry-run", action="store_true", help="the default: stub server, canned replies, no model, no network")
     g.add_argument("--live", action="store_true", help="real local model and hosted NIM (needs the active approvals, NVIDIA_API_KEY and the hosted ledger)")
+    ap.add_argument("--admission", help="opt-in: a frozen resource profile JSON; the screen stops cleanly (no reservation, no calls) when the PC is over it")
     a = ap.parse_args(argv)
     out, priv = Path(a.out).resolve(), Path(a.private_root).resolve()
     if priv == out or out in priv.parents or priv in out.parents:
@@ -223,7 +224,22 @@ def main(argv=None):
             if c["status"] == "started":
                 c.update(status="incomplete", reason="interrupted before its final receipt (not rerun)")
     save(a, m, mark)
+    prof, last = (json.loads(Path(a.admission).read_text(encoding="utf-8")) if a.admission else None), None
     for block in m["blocks"]:
+        adm = None
+        if prof and block["block_id"] not in load_state(a.out, m)["blocks"]:
+            import resource_profile as RP
+            s0 = last
+            if s0 is None:
+                s0 = RP.sample()
+                time.sleep(10)
+            s1 = RP.sample()
+            ok, reasons = RP.admission(prof, s0, s1)
+            adm = {"s0": s0, "s1": s1, "ok": ok, "reasons": reasons}
+            if not ok:
+                stopped = f"{block['block_id']}: admission: {reasons}"
+                save(a, m, lambda s, b=block["block_id"]: s.setdefault("admission_stops", {}).update({b: adm}))
+                break
         st, why = reserve_block(a, m, cfg, ledger, block)
         if why:
             stopped = f"{block['block_id']}: {why}"
@@ -240,6 +256,11 @@ def main(argv=None):
             run_campaign(a, m, block, backend, block["cap"])
             st = load_state(a.out, m)
             write_batch(a, st)
+        if prof:
+            import resource_profile as RP
+            last = RP.sample()
+            adm = dict(adm or {}, after=last)
+            save(a, m, lambda s, b=block["block_id"]: s["blocks"][b].update(admission=adm))
         save(a, m, lambda s, b=block["block_id"]: s["blocks"][b].update(status="incomplete" if any(c["status"] != "final" for c in s["campaigns"].values() if c["block_id"] == b) else "done"))
     st = load_state(a.out, m)
     write_batch(a, st)
