@@ -1,6 +1,6 @@
 """Cooperative-round pilot: caps x recipes x repeats, one fresh store per run, through scripts/g3_qualify.acquire_gap (the production campaign driver).
 
-  python scripts/coop_pilot.py --out DIR --private-root DIR [--caps a,b] [--recipes incumbent,sample3,diverse3] [--repeats 3] [--inputs DIR]
+  python scripts/coop_pilot.py --out DIR --private-root DIR [--caps a,b] [--recipes incumbent,sample3,diverse3] [--repeats 3] [--first-repeat 1] [--order grouped|interleaved] [--inputs DIR]
                                [--model ID] [--max-wall-s 21600] [--stub]
 
 Fixed order (cap, recipe, repeat), no retries; a run that exhausts its budget is recorded as it is. Writes <out>/rows.jsonl (one JSON row per run, appended as each run ends),
@@ -103,6 +103,7 @@ def main(argv=None):
     ap.add_argument("--inputs", default="D:/HIVE-operator-inputs/mom-site/exports")
     ap.add_argument("--model", default="openai/gpt-oss-20b")
     ap.add_argument("--max-wall-s", type=float, default=21600)
+    ap.add_argument("--order", choices=("grouped", "interleaved"), default="grouped")
     ap.add_argument("--stub", action="store_true", help="dry test: canned replies from scripts/m2_stub_server.py, no model")
     a = ap.parse_args(argv)
     caps, recipes = a.caps.split(","), a.recipes.split(",")
@@ -118,16 +119,17 @@ def main(argv=None):
         raise SystemExit(f"{rows} already has rows: use a fresh --out (no retries, no resume)")
     srv_mod = __import__("m2_stub_server") if a.stub else None
     t0 = time.monotonic()
-    for cap in caps:
-        for recipe in recipes:
-            for rep in range(1, a.repeats + 1):
-                if time.monotonic() - t0 > a.max_wall_s:
-                    row = {"run": f"{cap}.{recipe}.r{rep}", "cap": cap, "recipe": recipe, "repeat": rep, "state": "not-run", "reason": f"--max-wall-s {a.max_wall_s} reached"}
-                else:
-                    row = one_run(a, cap, recipe, rep, srv_mod)
-                with open(rows, "a", encoding="utf-8", newline="\n") as f:
-                    f.write(json.dumps(row, sort_keys=True) + "\n")
-                print(row["run"], row["state"], flush=True)
+    grid = [(c, r, k) for c in caps for r in recipes for k in range(a.first_repeat, a.first_repeat + a.repeats)]
+    if a.order == "interleaved":  # repeat-major, recipe innermost: server drift over time spreads evenly across recipes
+        grid = [(c, r, k) for k in range(a.first_repeat, a.first_repeat + a.repeats) for c in caps for r in recipes]
+    for cap, recipe, rep in grid:
+        if time.monotonic() - t0 > a.max_wall_s:
+            row = {"run": f"{cap}.{recipe}.r{rep}", "cap": cap, "recipe": recipe, "repeat": rep, "state": "not-run", "reason": f"--max-wall-s {a.max_wall_s} reached"}
+        else:
+            row = one_run(a, cap, recipe, rep, srv_mod)
+        with open(rows, "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(row, sort_keys=True) + "\n")
+        print(row["run"], row["state"], flush=True)
     return 0
 
 
