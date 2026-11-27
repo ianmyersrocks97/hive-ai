@@ -41,8 +41,8 @@ def instruction(cp, branch):
     return (cp["instructions"] or [None] * cp["branches"])[branch]
 
 
-def diff_envs(gen_public, diff_seed, k):
-    """k extra input envs from the capability's PUBLIC generator case(name, rng, n[, error]); `expected` is dropped here. None when it has no such generator."""
+def diff_cases(gen_public, diff_seed, k):
+    """k extra input cases [{"env", "expected"}] from the capability's PUBLIC generator case(name, rng, n[, error]). None when it has no such generator."""
     case = getattr(gen_public, "case", None)
     if case is None or "rng" not in inspect.signature(case).parameters:
         return None
@@ -51,9 +51,14 @@ def diff_envs(gen_public, diff_seed, k):
     out = []
     for i in range(k):
         err = errors[i - (k - 3)] if i >= k - 3 and i - (k - 3) < len(errors) else None
-        c = case(f"diff-{i}", random.Random(diff_seed + i), SIZES[i % len(SIZES)], *([err] if err else []))
-        out.append(c["env"])
+        out.append(case(f"diff-{i}", random.Random(diff_seed + i), SIZES[i % len(SIZES)], *([err] if err else [])))
     return out
+
+
+def diff_envs(gen_public, diff_seed, k):
+    """k extra input envs from the capability's PUBLIC generator; `expected` is dropped here. None when it has no such generator."""
+    cs = diff_cases(gen_public, diff_seed, k)
+    return None if cs is None else [c["env"] for c in cs]
 
 
 def digest(envs):
@@ -187,3 +192,66 @@ def view_info(mask, recipe, branch):
     v = view_of(recipe, branch)
     r = mask["realized"].get(v)
     return {"view": v, "masked_words": r["masked_words"] if r else 0, "mask_rate": r["rate"] if r else 0.0}
+
+
+# ---------------------------------------------------------------- offline selector replay (zero model calls): frozen variants S0-S3
+CHECK_ID = "coop-construct-check-v1"
+VARIANTS = {"S0": "S0-v1", "S1": "S1-v1", "S2": "S2-v1", "S3": "S3-v1"}  # S0 recorded; S1 wider voter pool; S2 public construct check; S3 both
+
+
+def _h(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def receipt(cand, inputs, raw, expected, failure=None):
+    """One candidate run over the frozen differential inputs, checked against the generator's `expected` (kept here, never given to the candidate).
+    failure = 'timeout' | 'error' when the run itself raised. Per input: answer (sha of the output string, None = abstain: raised / non-string) and match."""
+    n = len(expected)
+    r = {"checker": CHECK_ID, "cand": cand, "inputs": inputs, "n": n, "failure": failure, "outcome": failure or "ok", "answers": [None] * n, "canon": [None] * n, "match": [None] * n}
+    if failure:
+        return r
+    out, errs = (raw.get("out"), raw.get("err")) if isinstance(raw, dict) else (raw, [None] * n)
+    if not (isinstance(out, list) and isinstance(errs, list) and len(out) == len(errs) == n):
+        r["outcome"] = "malformed"
+        return r
+    r["canon"] = [_h(c) for c in canon(raw, n)]
+    r["answers"] = [_h(o) if isinstance(o, str) and not e else None for o, e in zip(out, errs)]
+    r["match"] = [isinstance(o, str) and not e and o == x for o, e, x in zip(out, errs, expected)]
+    return r
+
+
+def receipt_ok(r, cand, inputs, n):
+    """A receipt counts only for the candidate body, input digest and checker version it was made for, and only when the run completed."""
+    return isinstance(r, dict) and r.get("checker") == CHECK_ID and r.get("cand") == cand and r.get("inputs") == inputs and r.get("n") == n         and r.get("outcome") == "ok" and all(isinstance(r.get(k), list) and len(r[k]) == n for k in ("answers", "match", "canon"))
+
+
+def agreement_v1(answers):
+    """{sha: per-input answers (None = abstain)} -> {sha: sum over inputs of how many OTHER voters gave the identical answer}. Abstentions give and receive nothing."""
+    return {h: sum(sum(1 for g, p in answers.items() if g != h and p[i] == a[i]) for i in range(len(a)) if a[i] is not None) for h, a in answers.items()}
+
+
+def pool_select(variant, cands, receipts, inputs, n):
+    """Replay one round. cands: [{sha, static, dev_pass, dev_ms, agreement (recorded), duplicate_of?}]; receipts: {sha: receipt}. Winner eligibility is S0's: any
+    non-static candidate, ranked dev pass first (so a dev-failing voter only wins a pool with no dev pass, and is then never gated). One entry and one vote per body.
+    S0/S2 use the recorded agreement (dev-perfect voters only); S1/S3 recompute it over every non-static candidate with a valid run (abstaining on raised/non-string
+    outputs). S2/S3 rank by public construct-check matches after dev pass and before agreement; a candidate without a valid check ranks below every candidate with one."""
+    seen, pool = set(), []
+    for c in sorted(cands, key=lambda c: c["sha"]):
+        if not (c.get("static") or c.get("duplicate_of") or c["sha"] in seen):
+            seen.add(c["sha"])
+            pool.append(c)
+    good = {c["sha"]: receipts[c["sha"]] for c in pool if receipt_ok(receipts.get(c["sha"]), c["sha"], inputs, n)}
+    wide, chk = variant in ("S1", "S3"), variant in ("S2", "S3")
+    if wide:
+        agree, voters = agreement_v1({h: r["answers"] for h, r in good.items()}), sorted(good)
+        abst = {h: sum(a is None for a in good[h]["answers"]) for h in voters if None in good[h]["answers"]}
+    else:
+        agree = {c["sha"]: c["agreement"] if isinstance(c.get("agreement"), int) else 0 for c in pool}
+        voters, abst = sorted(c["sha"] for c in pool if isinstance(c.get("agreement"), int)), {}
+
+    def k(c):
+        h = c["sha"]
+        mid = [-sum(good[h]["match"]) if h in good else 1] if chk else []  # no valid check receipt ranks below any valid one (even 0 matches)
+        return [-c["dev_pass"]] + mid + [-agree[h] if h in agree else 0, c.get("dev_ms") or 0.0, h]
+    win = min(pool, key=k) if pool else None
+    return {"selected": win["sha"] if win else None, "key": k(win) if win else None, "voters": voters, "abstentions": abst}
