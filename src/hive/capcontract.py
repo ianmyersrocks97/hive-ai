@@ -235,6 +235,27 @@ def pin(c):
 def harness_sha(c): return lf_sha(_rel(c["verification"]["harness"]))
 
 
+# A contract may declare verification.real_holdout: a sealed, owner-approved real-data set that a candidate must pass once before admission.
+HOLDOUT_OPEN, HOLDOUT_RECEIPT = "real_holdout/open/", "real_holdout/receipt/"
+
+
+def holdout_receipt_sha(r): return _sha(json.dumps({k: v for k, v in r.items() if k != "receipt_sha256"}, sort_keys=True, separators=(",", ":")))
+
+
+def holdout_problem(store, c, cand):
+    """Why the candidate may not be admitted for want of its real-holdout PASS receipt (None when the contract declares none, or the receipt is good)."""
+    h = c["verification"].get("real_holdout")
+    if not h:
+        return None
+    r = store.get(HOLDOUT_RECEIPT + c["capability_id"] + "/" + cand)
+    if not r:
+        return "the contract declares a real holdout and this candidate has no PASS receipt from it"
+    if (r.get("receipt_sha256") != holdout_receipt_sha(r) or r.get("candidate_sha256") != cand or r.get("approval_sha256") != h["approval_sha256"]
+            or r.get("verdict") != "PASS" or r.get("pass_count") != r.get("n") or not r.get("n")):
+        return "the real-holdout receipt is not a PASS bound to this candidate and the contract's approval pin"
+    return None
+
+
 def text_ref(ref):
     """Text behind `file.md` or `file.json#dotted.path` (repo relative)."""
     f, _, key = ref.partition("#")

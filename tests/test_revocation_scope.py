@@ -23,10 +23,20 @@ pytestmark = pytest.mark.skipif(not TA.SRC.exists() or not CR.keygen(), reason="
 CAP = "inventory-diff"
 
 
+def _independent(root):
+    """Give a store copied from the shared template its own identity (the template may already carry one from an earlier test)."""
+    s = Store(root)
+    try:
+        s.db.execute("DELETE FROM kv WHERE key = ?", (CR.STORE_UUID_KEY,))
+    finally:
+        s.close()
+
+
 def mk(tmp_path, name, auth, other_body=False):
     """A store with v1 admitted. other_body: v1 is the scripted baseline body (signed with the test key) instead of the experiment's candidate."""
     root = tmp_path / name
     shutil.copytree(TA.SRC, root)
+    _independent(root)
     if not other_body:
         H.admit(root, TA.EXP, auth, rerun=TA.rerun_fake(root))
         return root
@@ -140,12 +150,14 @@ def test_stale_plan_refuses_at_execution(ab, auth):
 def test_admission_of_locally_revoked_body_allowed_elsewhere_global_refused_everywhere(tmp_path, auth):
     a, b = mk(tmp_path, "A", auth), tmp_path / "B"
     shutil.copytree(TA.SRC, b)  # B: nothing admitted yet, same candidate body as A's v1
+    _independent(b)  # a copy keeps the template's identity (conservative); B must be its own store
     H.revoke(a, CAP, 1, "bad body", auth)
     assert live(a) is None
     H.admit(b, TA.EXP, auth, rerun=TA.rerun_fake(b))  # store-local revoke of the body in A does not bar B
     assert live(b) == 1
     c = tmp_path / "C"
     shutil.copytree(TA.SRC, c)
+    _independent(c)
     H.revoke(a, CAP, 1, "bad body everywhere", auth, global_scope=True)
     with pytest.raises(Refused):
         H.admit(c, TA.EXP, auth, rerun=TA.rerun_fake(c))

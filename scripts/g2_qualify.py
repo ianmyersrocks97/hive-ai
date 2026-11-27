@@ -101,7 +101,8 @@ def phase_run(a):
             finally:
                 s.close()
     admit = None
-    if a.admit_key:
+    hold = CC.get(CAP)["verification"].get("real_holdout")  # contract 2.0.0: admission needs the candidate's real-holdout PASS receipt first
+    if a.admit_key and (not hold or a.resume):  # first pass with a holdout: stop at AWAITING_ADMISSION (the receipt needs the candidate); the resume admits
         import hive_admission as H
         admit = lambda store_root, exp_id: H.admit(store_root, exp_id, a.admit_key)
 
@@ -123,7 +124,8 @@ def phase_run(a):
     (out / "manifest.json").write_text(json.dumps(m, sort_keys=True, indent=1), encoding="utf-8", newline="\n")
     exp = next((x["exp_id"] for x in rec["attempts"] if x["state"] == "PASSED"), None)
     print(json.dumps({"run_id": rid, "state": rec["state"], "reason": rec["reason"], "exp_id": exp, "manifest": str(out / "manifest.json"),
-                      "next": (f"python scripts/hive_admission.py admit --store {store} --exp {exp} --key <external key>   (then: --phase run --store {store} --resume {rid})"
+                      "next": ((f"python -I evaluator/g2/real_holdout.py --suite capabilities/{CAP}/suite --store {store} --candidate-file <cand-body.py> --candidate-sha <sha> (env {hold['dir_env']}; opens once); then " if hold else "")
+                               + f"python scripts/hive_admission.py admit --store {store} --exp {exp} --key <external key>   (then: --phase run --store {store} --resume {rid})"
                                if rec["state"] == "AWAITING_ADMISSION" else None)}, indent=1))
     return 0 if rec["state"] == "DONE" else 3
 

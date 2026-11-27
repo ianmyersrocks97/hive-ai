@@ -1,7 +1,7 @@
 {
  "schema": "hive-capability-contract-v2",
  "capability_id": "image.asset-match",
- "version": "1.0.0",
+ "version": "2.0.0",
  "purpose": "Group image files that are the same underlying picture despite renames, resizes, re-encodes, small crops and brightness shifts, and write a normalised manifest",
  "inputs": {
   "arity": [
@@ -73,7 +73,8 @@
     "capabilities/image.asset-match/suite/oracle.py",
     "evaluator/g2/harness.py",
     "capabilities/image.asset-match/suite/gen_private.py",
-    "capabilities/image.asset-match/suite/gen_public.py"
+    "capabilities/image.asset-match/suite/gen_public.py",
+    "evaluator/g2/real_holdout.py"
    ],
    "suite_arg": true
   },
@@ -85,7 +86,11 @@
   "baseline_notes": {
    "matched_budget_m2_views_search": "not expressible: no M2 view reads images; not run"
   },
-  "criterion": "pass_count == n"
+  "criterion": "pass_count == n",
+  "real_holdout": {
+   "approval_sha256": "1cb5a483c7e07bd74be9e8a0472f3d8829b784b96eb8d12ffee50f4ff5de089f",
+   "dir_env": "HIVE_IMAGE_REAL_DIR"
+  }
  },
  "proposer": {
   "task_class": "c3-proposal",

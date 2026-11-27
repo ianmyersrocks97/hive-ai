@@ -14,26 +14,17 @@ import oracle  # noqa: E402
 
 
 def gap(env, groups):
-    """(max distance inside a truth group, min distance between pictures of different groups)."""
-    names = [f["name"] for f in env["files"]]
-    sig = [oracle.signature(oracle.decode(f)) for f in env["files"]]
-    grp = {n: i for i, g in enumerate(groups) for n in g}
-    intra, inter = 0.0, 9e9
-    for i in range(len(names)):
-        for j in range(i + 1, len(names)):
-            d = oracle.distance(sig[i], sig[j])
-            if grp[names[i]] == grp[names[j]]:
-                intra = max(intra, d)
-            else:
-                inter = min(inter, d)
-    return intra, inter
+    return gen_public.gap(env, groups)  # call-time lookup: loaders that exec this file by path may have another suite's gen_public cached
 
 
 def generate(seed, n=24, report=None):
     rng, cases = random.Random(seed), []
     while len(cases) < n:
-        env, groups, sizes = gen_public.build(rng, rng.randint(2, 5), hard=rng.random() < 0.6)
-        if len(env["files"]) > 20:
+        if rng.random() < 0.5:  # real-like families (alpha, flat icons, size families, byte copies) as often as the synthetic scenes
+            env, groups, sizes = gen_public.build_real(rng, rng.randint(2, 5), hard=rng.random() < 0.7)
+        else:
+            env, groups, sizes = gen_public.build(rng, rng.randint(2, 5), hard=rng.random() < 0.6)
+        if not gen_public.within_limits(env):
             continue
         intra, inter = gap(env, groups)
         if intra * 1.25 >= oracle.THRESH or inter <= oracle.THRESH * 1.25:

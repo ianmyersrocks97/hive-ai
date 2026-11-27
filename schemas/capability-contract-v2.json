@@ -374,6 +374,24 @@
     },
     "criterion": {
      "const": "pass_count == n"
+    },
+    "real_holdout": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "approval_sha256",
+      "dir_env"
+     ],
+     "properties": {
+      "approval_sha256": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9-]{8,64}$"
+      },
+      "dir_env": {
+       "type": "string",
+       "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+      }
+     }
     }
    }
   },

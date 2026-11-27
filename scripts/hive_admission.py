@@ -132,6 +132,13 @@ def _recheck(store_root, rec, c, rerun):
             raise Refused("the staged image is not present with its frozen ID")
     if r["verdict"] != "PASS" or r["pass_count"] != r["n"]:
         raise Refused("receipt is not a full pass")
+    s = Store(store_root)
+    try:
+        why = CC.holdout_problem(s, c, cand)
+    finally:
+        s.close()
+    if why:
+        raise Refused(why)
     ieval = _chain_and_improvement(store_root, rec, c, body, fz, d, rerun)
     sb = rec["baselines"]["scripted"]
     base_r = json.loads((d / f"receipt-scripted_baseline-{sb['candidate_sha256'][:12]}.json").read_text(encoding="utf-8"))

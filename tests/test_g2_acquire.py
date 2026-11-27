@@ -381,6 +381,20 @@ print(json.dumps({"state": r["state"], "reason": r["reason"], "mode": r["steps"]
 """
 
 
+def grant_holdout(store, exp_id):
+    """Contract 2.0.0 declares a real holdout: stand in for the owner's one opening with a PASS receipt bound to this experiment's candidate."""
+    s = Store(store)
+    try:
+        cand = next(e for e in D.experiments(s) if e["exp_id"] == exp_id)["candidate_sha256"]
+        c = CC.get(CAP)
+        r = {"schema": "hive-real-holdout-receipt-v1", "capability_id": CAP, "candidate_sha256": cand, "approval_sha256": c["verification"]["real_holdout"]["approval_sha256"],
+             "n": 3, "case_pass": [True] * 3, "pass_count": 3, "verdict": "PASS"}
+        r["receipt_sha256"] = CC.holdout_receipt_sha(r)
+        s.set(CC.HOLDOUT_RECEIPT + CAP + "/" + cand, r)
+    finally:
+        s.close()
+
+
 @needs_ssh
 def test_full_path_admit_execute_and_reuse_in_a_fresh_process(world, tmp_path, monkeypatch):
     names = ["o0/a", "o1/b"]
@@ -392,6 +406,9 @@ def test_full_path_admit_execute_and_reuse_in_a_fresh_process(world, tmp_path, m
     exp_id = next(a["exp_id"] for a in rec["attempts"] if a["state"] == "PASSED")
     info = H.init(str(tmp_path / "keys"), str(tmp_path / "signers"))
     monkeypatch.setattr(CR, "SIGNERS", Path(info["signers"]))
+    with pytest.raises(Refused, match="real holdout"):
+        H.admit(str(world.store), exp_id, str(info["key"]))  # no holdout receipt yet: refused
+    grant_holdout(world.store, exp_id)
     out = H.admit(str(world.store), exp_id, str(info["key"]))  # the key holder, out of band
     assert out["cap_id"] == CAP
     unseen = world.gpv.generate(77, 1)[0]["env"]
@@ -442,6 +459,7 @@ def test_qualify_script_run_resume_admit_and_reuse_phases(world, tmp_path, monke
     m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert m["state"] == "AWAITING_ADMISSION" and m["require_new_external"] and "not Ian" in m["fixture_author"] and m["commands"] and m["environment"]["python"] and m["seeds_sha256"]["run"]
     rid = m["run_id"]
+    grant_holdout(world.store, next(e["exp_id"] for e in json.loads((out / "manifest.json").read_text(encoding="utf-8"))["attempts"] if e["state"] == "PASSED"))
     assert Q.main(["--phase", "run", "--resume", rid, "--admit-key", str(info["key"])] + base) == 0
     m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert m["state"] == "DONE" and m["outcome"]["goal_state"] == "VERIFIED" and m["cost_usd"] == 0.0

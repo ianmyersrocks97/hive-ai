@@ -409,7 +409,7 @@ def test_open_experiment_freezes_environment_prompt_and_evaluator_args(tmp_path,
     dev = D._load("gen_public", c).cases()
     msgs = D.prompt(rec, dev)
     assert "tinytool" in msgs[0]["content"] and "os, " not in msgs[0]["content"] and "UNTRUSTED REPOSITORY DATA" in msgs[1]["content"]
-    assert "<base64" in msgs[1]["content"] and len(msgs[1]["content"]) < 12000  # pixels are never inlined
+    assert "<base64" in msgs[1]["content"] and len(msgs[1]["content"]) < 16000  # pixels are never inlined (the 8000-token prompt limit is asserted in test_g2_acquire)
     assert D.prompt(dict(rec, frozen=dict(fz, card_excerpt="")), dev)[1]["content"].count("UNTRUSTED") == 0
     h = D._load("harness", c)
     assert D._static(h, c, rec, BODY) == [] and D._static(h, c, rec, "import PIL\ndef run(e): return ''") != []

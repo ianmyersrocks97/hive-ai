@@ -1,6 +1,7 @@
-"""Independent oracle for image.asset-match. Needs only the input env (so it also verifies unseen inputs at run time). Host side, Pillow + stdlib.
-Algorithm: a perceptual distance of its own (central 84 percent of the picture, 24x24 grayscale, per-image mean/std normalised, mean absolute
-difference) and union-find over pairs closer than THRESH. It shares no code with any candidate. THRESH sits inside a measured gap: the
+"""Independent oracle for image.asset-match (contract 2.0.0: transparency counts). Needs only the input env (so it also verifies unseen inputs at run time). Host side, Pillow + stdlib.
+Algorithm: a perceptual distance of its own (central 84 percent of the picture, 24x24 grayscale, per-image mean/std normalised, root-mean-square
+difference), taken on the picture composited over white AND over black (distance = the larger of the two; opaque pictures give the same
+signature twice), and union-find over pairs closer than THRESH. It shares no code with any candidate. THRESH sits inside a measured gap: the
 generator refuses to write a case set unless the worst same-picture distance is below THRESH/1.25 and the best different-picture distance is
 above THRESH*1.25 (see gen_private.py)."""
 import base64
@@ -9,7 +10,7 @@ import json
 
 from PIL import Image
 
-THRESH = 0.54
+THRESH = 0.70
 SIDE = 24
 
 
@@ -19,20 +20,34 @@ def decode(f):
     return base64.b64decode(f["data"], validate=True)
 
 
-def signature(raw):
-    im = Image.open(io.BytesIO(raw))
-    im.load()
-    im = im.convert("L")
+def _sig(im):
     w, h = im.size
     box = (round(w * 0.08), round(h * 0.08), round(w * 0.92), round(h * 0.92))
-    px = list(im.crop(box).resize((SIDE, SIDE), Image.BOX).tobytes())
+    px = list(im.convert("L").crop(box).resize((SIDE, SIDE), Image.BOX).tobytes())
     m = sum(px) / len(px)
     sd = (sum((p - m) ** 2 for p in px) / len(px)) ** 0.5
     return [0.0] * len(px) if sd < 1e-6 else [(p - m) / sd for p in px]
 
 
+def signature(raw):
+    """(signature over white, signature over black). What a viewer sees: transparent pixels show the backdrop."""
+    im = Image.open(io.BytesIO(raw))
+    im.load()
+    if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info:
+        im = im.convert("RGBA")
+        out = []
+        for bg in (255, 0):
+            back = Image.new("RGBA", im.size, (bg, bg, bg, 255))
+            out.append(_sig(Image.alpha_composite(back, im)))
+        return tuple(out)
+    s = _sig(im)
+    return (s, s)
+
+
 def distance(a, b):
-    return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
+    """Root-mean-square difference of the z-scored signatures (= sqrt(2 * (1 - correlation))), the larger of the white and black backdrops. The
+    v1 mean-absolute difference could not separate sparse silhouettes (generator gap rule met on about 1 case in 7); RMS can."""
+    return max((sum((x - y) ** 2 for x, y in zip(u, v)) / len(u)) ** 0.5 for u, v in zip(a, b))
 
 
 def render(groups, sizes):
