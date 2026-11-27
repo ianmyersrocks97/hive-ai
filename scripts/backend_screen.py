@@ -225,6 +225,7 @@ def main(argv=None):
                 c.update(status="incomplete", reason="interrupted before its final receipt (not rerun)")
     save(a, m, mark)
     prof, last = (json.loads(Path(a.admission).read_text(encoding="utf-8")) if a.admission else None), None
+    prof = prof and prof.get("admission", prof)  # a frozen hive-admission-profile-v1 document carries its thresholds under "admission"
     for block in m["blocks"]:
         adm = None
         if prof and block["block_id"] not in load_state(a.out, m)["blocks"]:
