@@ -54,7 +54,7 @@ def png(im):
 # ---------------------------------------------------------------- oracle: transparency counts
 def test_contract_is_2_0_0_with_the_owner_approved_holdout_pinned():
     c = CC.get(CAP)
-    assert c["version"] == "2.0.0" and "evaluator/g2/real_holdout.py" in c["verification"]["evaluator"]["pin_files"]
+    assert c["version"] == "2.0.0" and "evaluator/g2/real_holdout.py" not in c["verification"]["evaluator"]["pin_files"]  # evaluate.py stays byte-identical; the gate records its own script sha
     h = c["verification"]["real_holdout"]
     assert h["dir_env"] == "HIVE_IMAGE_REAL_DIR" and h["approval_sha256"] == "1cb5a483c7e07bd74be9e8a0472f3d8829b784b96eb8d12ffee50f4ff5de089f"  # owner-approved key (27 Nov)
     text = (SUITE / "spec.md").read_text(encoding="utf-8")

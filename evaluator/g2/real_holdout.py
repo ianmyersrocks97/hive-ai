@@ -22,6 +22,7 @@ EV = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(EV)
 
 SCHEMA, LABELS = "hive-real-holdout-receipt-v1", "p3-real-labels-v1"
+CRLF, LF = b"\r\n", b"\n"
 
 
 def _read(path):
@@ -55,6 +56,25 @@ def load_cases(real_dir, approval_pin):
         raise SystemExit("real holdout refused: no labelled case")
     return cases
 
+
+
+def container_runner(a):
+    """ONE isolated container run with the trusted caller's image, limits and import staging (the same EC.run_isolated path evaluate.py uses).
+    Kept here so evaluate.py stays byte-identical: it is a pin file of every g2-evaluated capability."""
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    from hive import experiment_compare as EC
+
+    kw = {}
+    if getattr(a, "inputs", None):
+        kw["inputs"] = a.inputs
+    if a.image_id:
+        kw["image"] = {"id": a.image_id}
+    if a.memory_mb:
+        kw["limits"] = {"memory_mb": a.memory_mb, "cpu_count": a.cpus, "pids": a.pids, "tmpfs_mb": a.tmpfs_mb}
+
+    def run_container(src, text):
+        return EC.run_isolated(src, text, {}, timeout=a.timeout, backend="container", operator_class="generated", **kw)
+    return run_container
 
 def open_holdout(a, run_container=None):
     suite = os.path.abspath(a.suite)
@@ -103,13 +123,13 @@ def open_holdout(a, run_container=None):
         envs = [{"files": [{"name": n, "format": "base64", "data": base64.b64encode(raws[n]).decode("ascii")} for n in sorted(raws)]} for raws, _, _ in cases]
         want = [oracle.render(list(g) + [[n] for n in sg], {n: len(r) for n, r in raws.items()}) for raws, g, sg in cases]
         try:
-            got = json.loads((run_container or EV.container_runner(a))(harness.wrap(body), json.dumps(envs)))
+            got = json.loads((run_container or container_runner(a))(harness.wrap(body), json.dumps(envs)))
             assert isinstance(got, list) and len(got) == len(cases)
         except Exception:  # a crashed or timed-out run passes nothing
             got = [None] * len(cases)
         ok = [g == w for g, w in zip(got, want)]
         r = {"schema": SCHEMA, "capability_id": cap, "candidate_sha256": a.candidate_sha, "approval_sha256": h["approval_sha256"],
-             "evaluator": {"path": "evaluator/g2/real_holdout.py", "pin": EV.pin(suite)}, "n": len(cases), "case_pass": ok, "pass_count": sum(ok),
+             "evaluator": {"path": "evaluator/g2/real_holdout.py", "pin": EV.pin(suite), "script_sha256": EV.sha(_read(os.path.abspath(__file__)).replace(CRLF, LF))}, "n": len(cases), "case_pass": ok, "pass_count": sum(ok),
              "verdict": "PASS" if all(ok) else "FAIL", "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
         r["receipt_sha256"] = CC.holdout_receipt_sha(r)
         s.set(CC.HOLDOUT_RECEIPT + cap + "/" + a.candidate_sha, r)

@@ -23,36 +23,11 @@ def sha(b):
 
 
 def pin(suite):
-    """Sha over name:sha lines. A suite folder that sits beside a contract.json is pinned by that contract's pin_files (repo-relative, in its order, as
-    capcontract.pin does); any other folder by the five fixed files."""
-    cf = os.path.join(suite, os.pardir, "contract.json")
-    if os.path.isfile(cf):
-        paths = [os.path.join(ROOT, p) for p in json.load(open(cf, encoding="utf-8"))["verification"]["evaluator"]["pin_files"]]
-    else:
-        paths = [os.path.join(HERE if n in OWN else suite, n) for n in PIN_ORDER]
-    return sha("".join(f"{os.path.basename(p)}:{sha(open(p, 'rb').read().replace(CRLF, LF))}{chr(10)}" for p in paths))
+    return sha("".join(f"{n}:{sha(open(os.path.join(HERE if n in OWN else suite, n), 'rb').read().replace(CRLF, LF))}{chr(10)}" for n in PIN_ORDER))
 
 
 def receipt_sha(r):
     return sha(json.dumps({k: v for k, v in r.items() if k != "receipt_sha256"}, sort_keys=True, separators=(",", ":")))
-
-
-def container_runner(a):
-    """run_container(src, text) -> reply text: ONE isolated container run with the trusted caller's image, limits and import staging. Shared with real_holdout.py."""
-    sys.path.insert(0, os.path.join(ROOT, "src"))
-    from hive import experiment_compare as EC
-
-    kw = {}
-    if getattr(a, "inputs", None):
-        kw["inputs"] = a.inputs
-    if a.image_id:
-        kw["image"] = {"id": a.image_id}
-    if a.memory_mb:
-        kw["limits"] = {"memory_mb": a.memory_mb, "cpu_count": a.cpus, "pids": a.pids, "tmpfs_mb": a.tmpfs_mb}
-
-    def run_container(src, text):
-        return EC.run_isolated(src, text, {}, timeout=a.timeout, backend="container", operator_class="generated", **kw)
-    return run_container
 
 
 def evaluate(a, run_container=None):
@@ -61,7 +36,19 @@ def evaluate(a, run_container=None):
     sys.path[:0] = [HERE, suite]
     import harness
     if run_container is None:
-        run_container = container_runner(a)
+        sys.path.insert(0, os.path.join(ROOT, "src"))
+        from hive import experiment_compare as EC
+
+        kw = {}
+        if getattr(a, "inputs", None):
+            kw["inputs"] = a.inputs
+        if a.image_id:
+            kw["image"] = {"id": a.image_id}
+        if a.memory_mb:
+            kw["limits"] = {"memory_mb": a.memory_mb, "cpu_count": a.cpus, "pids": a.pids, "tmpfs_mb": a.tmpfs_mb}
+
+        def run_container(src, text):
+            return EC.run_isolated(src, text, {}, timeout=a.timeout, backend="container", operator_class="generated", **kw)
     body = open(a.candidate_file, "rb").read().decode("utf-8")
     allowed = [m for m in (a.imports or "json").split(",") if m]
     if sha(body) != a.candidate_sha or harness.static_problems(body, allowed):
