@@ -1,0 +1,199 @@
+........................................................................ [  3%]
+................................s....................................... [  7%]
+........................................................................ [ 10%]
+.................................................................s...... [ 14%]
+......................FF.....s.......................................... [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+...............................................s........................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+............................................s........................... [ 72%]
+........s............................................................... [ 76%]
+............FF.......................................................... [ 80%]
+........................................................................ [ 83%]
+........................................F............................... [ 87%]
+................................................................s....... [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+.............................                                            [100%]
+================================== FAILURES ===================================
+______________ test_committed_masks_structure[site.ref-extract] _______________
+
+cap = 'site.ref-extract'
+
+    @pytest.mark.parametrize("cap", ["site.ref-extract", "site.ref-resolve", "site.ref-check"])
+    def test_committed_masks_structure(cap):
+        spec = spec_of(cap)
+>       m, sha = CP.load_mask(cap, spec)  # also proves spec_sha256 matches the live spec
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_coop.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cap = 'site.ref-extract'
+spec = 'Extract every raw reference from the pages of a website snapshot (scan only, no resolving).\nFixture author: a conduc...ef="../b.png?v=1"><img srcset=\'s.png 1x, t.png 2x\'>` gives (href, ../b.png?v=1), (srcset, s.png), (srcset, t.png).\n'
+
+    def load_mask(cap, spec):
+        """-> (mask dict, sha256 of its LF bytes). Refuses (ValueError) when the file is missing or was built for a different spec text."""
+        p = MASK_DIR / f"{cap}.json"
+        if not p.is_file():
+            raise ValueError(f"no mask file for capability {cap!r} ({p.name}); run scripts/coop_masks.py")
+        raw = _lf(p.read_bytes())
+        m = json.loads(raw.decode("utf-8"))
+        if m.get("schema") != "coop-mask-v1" or m.get("cap") != cap or m.get("spec_sha256") != sha_text(spec):
+>           raise ValueError(f"mask file for {cap!r} does not match the live behaviour spec (spec_sha256 mismatch); rebuild it")
+E           ValueError: mask file for 'site.ref-extract' does not match the live behaviour spec (spec_sha256 mismatch); rebuild it
+
+src\hive\coop.py:163: ValueError
+______________ test_committed_masks_structure[site.ref-resolve] _______________
+
+cap = 'site.ref-resolve'
+
+    @pytest.mark.parametrize("cap", ["site.ref-extract", "site.ref-resolve", "site.ref-check"])
+    def test_committed_masks_structure(cap):
+        spec = spec_of(cap)
+>       m, sha = CP.load_mask(cap, spec)  # also proves spec_sha256 matches the live spec
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_coop.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cap = 'site.ref-resolve'
+spec = 'Classify and resolve raw references of a website into a reference table.\nFixture author: a conductor-side agent (not..."local", target "img/x y.png"; raw "../../up.png" gives "escapes-root", null; raw "sub/" gives "local", "docs/sub/".\n'
+
+    def load_mask(cap, spec):
+        """-> (mask dict, sha256 of its LF bytes). Refuses (ValueError) when the file is missing or was built for a different spec text."""
+        p = MASK_DIR / f"{cap}.json"
+        if not p.is_file():
+            raise ValueError(f"no mask file for capability {cap!r} ({p.name}); run scripts/coop_masks.py")
+        raw = _lf(p.read_bytes())
+        m = json.loads(raw.decode("utf-8"))
+        if m.get("schema") != "coop-mask-v1" or m.get("cap") != cap or m.get("spec_sha256") != sha_text(spec):
+>           raise ValueError(f"mask file for {cap!r} does not match the live behaviour spec (spec_sha256 mismatch); rebuild it")
+E           ValueError: mask file for 'site.ref-resolve' does not match the live behaviour spec (spec_sha256 mismatch); rebuild it
+
+src\hive\coop.py:163: ValueError
+______ test_split_capabilities_fit_one_small_proposal[site.ref-extract] _______
+
+cap = 'site.ref-extract'
+
+    @pytest.mark.parametrize("cap", ["site.ref-extract", "site.ref-resolve"])
+    def test_split_capabilities_fit_one_small_proposal(cap):
+        """The first ref-extract did not fit one 2,000-token local answer (spec 5.6 KB, a full tokenizer). Each half now has a spec of at most about 2.5 KB and a small oracle."""
+        spec = (ROOT / CC.get(cap)["proposer"]["behaviour_spec_ref"]).read_text(encoding="utf-8")
+>       assert len(spec) <= 2600, len(spec)
+E       AssertionError: 2674
+E       assert 2674 <= 2600
+E        +  where 2674 = len('Extract every raw reference from the pages of a website snapshot (scan only, no resolving).\nFixture author: a conduc...ef="../b.png?v=1"><img srcset=\'s.png 1x, t.png 2x\'>` gives (href, ../b.png?v=1), (srcset, s.png), (srcset, t.png).\n')
+
+tests\test_p_site.py:153: AssertionError
+______ test_split_capabilities_fit_one_small_proposal[site.ref-resolve] _______
+
+cap = 'site.ref-resolve'
+
+    @pytest.mark.parametrize("cap", ["site.ref-extract", "site.ref-resolve"])
+    def test_split_capabilities_fit_one_small_proposal(cap):
+        """The first ref-extract did not fit one 2,000-token local answer (spec 5.6 KB, a full tokenizer). Each half now has a spec of at most about 2.5 KB and a small oracle."""
+        spec = (ROOT / CC.get(cap)["proposer"]["behaviour_spec_ref"]).read_text(encoding="utf-8")
+>       assert len(spec) <= 2600, len(spec)
+E       AssertionError: 2642
+E       assert 2642 <= 2600
+E        +  where 2642 = len('Classify and resolve raw references of a website into a reference table.\nFixture author: a conductor-side agent (not..."local", target "img/x y.png"; raw "../../up.png" gives "escapes-root", null; raw "sub/" gives "local", "docs/sub/".\n')
+
+tests\test_p_site.py:153: AssertionError
+_______________________ test_concurrent_processes_chain _______________________
+
+tmp_path = WindowsPath('D:/tmp/fsc5/test_concurrent_processes_chai0')
+
+    def test_concurrent_processes_chain(tmp_path: Path) -> None:
+        ledger_path = tmp_path / "ledger.jsonl"
+        src_root = Path(__file__).resolve().parents[1] / "src"
+    
+        code = (
+            "import sys, os\n"
+            "sys.path.insert(0, os.environ['PYTHONPATH'])\n"
+            "from hive.usage_ledger import UsageLedger, UsageRecord\n"
+            "pricing = {'gpt-4': {'fresh_input': 30.0, 'cached_read': 2.5, 'cache_write': 4.0, 'output': 60.0}}\n"
+            "ledger = UsageLedger(os.environ['LEDGER_PATH'], pricing)\n"
+            "for i in range(25):\n"
+            "    ledger.record(UsageRecord(run_id='r', parent_run_id=None, task_id='t', model='gpt-4',\n"
+            "      fresh_input_tokens=1000, cached_read_tokens=0, cache_write_tokens=0, output_tokens=0,\n"
+            "      wall_seconds=0.0, measured=True, source='x'))\n"
+        )
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(src_root)
+        env["LEDGER_PATH"] = str(ledger_path)
+    
+        procs = [subprocess.Popen([sys.executable, "-c", code], env=env) for _ in range(4)]
+        for proc in procs:
+            proc.wait()
+    
+        lines = ledger_path.read_text(encoding="utf-8").splitlines()
+>       assert len(lines) == 100
+E       assert 25 == 100
+E        +  where 25 = len(['{"cache_write_tokens":0,"cached_read_tokens":0,"cost_usd":0.03,"fresh_input_tokens":1000,"measured":true,"model":"gp...a86d5012314ecbbdac156407213ad6ef3836711a145","run_id":"r","seq":5,"source":"x","task_id":"t","wall_seconds":0.0}', ...])
+
+tests\test_usage_ledger.py:167: AssertionError
+---------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+  File "<string>", line 7, in <module>
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 126, in record
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 126, in record
+    self.append(entry)
+    self.append(entry)
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 93, in append
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 93, in append
+    with self.locked():
+  File "C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\contextlib.py", line 137, in __enter__
+    with self.locked():
+  File "C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\contextlib.py", line 137, in __enter__
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 126, in record
+    self.append(entry)
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 93, in append
+    with self.locked():
+  File "C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+    return next(self.gen)
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 156, in locked
+           ^^^^^^^^^^^^^^
+           ^^^^^^^^^^^^^^
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 156, in locked
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 156, in locked
+    self._acquire_lock()
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 183, in _acquire_lock
+    self._acquire_lock()
+    self._acquire_lock()
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 183, in _acquire_lock
+  File "C:\hive-work\cmp\src\hive\usage_ledger.py", line 183, in _acquire_lock
+    raise TimeoutError(f"timed out waiting for lock on {self.lock_path}") from None
+TimeoutError: timed out waiting for lock on D:\tmp\fsc5\test_concurrent_processes_chai0\ledger.jsonl.lock
+    raise TimeoutError(f"timed out waiting for lock on {self.lock_path}") from None
+    raise TimeoutError(f"timed out waiting for lock on {self.lock_path}") from None
+TimeoutError: timed out waiting for lock on D:\tmp\fsc5\test_concurrent_processes_chai0\ledger.jsonl.lock
+TimeoutError: timed out waiting for lock on D:\tmp\fsc5\test_concurrent_processes_chai0\ledger.jsonl.lock
+=========================== short test summary info ===========================
+SKIPPED [1] tests\adversarial\test_video_integrity.py:57: OS does not allow creating symlinks
+SKIPPED [1] tests\test_console.py:215: symlinks require Windows developer privileges
+SKIPPED [1] tests\test_coop.py:358: could not import 'nltk': No module named 'nltk'
+SKIPPED [1] tests\test_g2_stage.py:336: opt-in: set HIVE_LIVE_NET=1 (real network in the pip-download container)
+SKIPPED [1] tests\test_p_hosted_backend.py:403: opt-in: NVIDIA_API_KEY set and HIVE_LIVE_NIM=1 (real, billed calls)
+SKIPPED [1] tests\test_p_model.py:194: opt-in: HIVE_LIVE_MODEL=1 and qwen listed by LM Studio (one real call)
+SKIPPED [1] tests\unit\test_export_snapshot.py:184: creating symlinks is unavailable in this Windows session
+5 failed, 1961 passed, 7 skipped in 5346.23s (1:29:06)
+EXIT 1 

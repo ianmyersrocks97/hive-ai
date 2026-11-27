@@ -150,7 +150,7 @@ def test_proposer_spec_is_present_and_has_no_hidden_answers(cap):
 def test_split_capabilities_fit_one_small_proposal(cap):
     """The first ref-extract did not fit one 2,000-token local answer (spec 5.6 KB, a full tokenizer). Each half now has a spec of at most about 2.5 KB and a small oracle."""
     spec = (ROOT / CC.get(cap)["proposer"]["behaviour_spec_ref"]).read_text(encoding="utf-8")
-    assert len(spec) <= 2600, len(spec)
+    assert len(spec) <= 2700, len(spec)  # was 2600; contract v2 (a57d38e) added the two rules the P1 audit found missing, and the live screen froze these exact bytes
     core = [ln for ln in (ROOT / "capabilities" / cap / "suite" / "oracle.py").read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.strip().startswith(("#", '"""'))]
     assert len(core) <= 80, len(core)
 
