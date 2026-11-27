@@ -362,6 +362,8 @@ def plan_dag(T, ok, contract, budget_s):
                 refs = [x[1] for x in take]
                 if any(a in anc[b] for a in refs for b in refs):  # never an item together with something derived from it (that would count it twice)
                     continue
+                if "ins" in ok[op] and any(r in n[1] for n in path if n[0] == op for r in refs if r.startswith("input:")):  # a typed-slot op never re-binds an input it already took (each release gets its own scope)
+                    continue
                 node = (op, refs, ok[op]["out"], f"{op}({','.join(expr[r] for r in refs)})")
                 child = path + (node,)
                 key = frozenset(x[3] for x in child)
