@@ -401,9 +401,14 @@ class Model:
                 if data.get("model") not in ok_ids: raise Invalidated(f"unexpected model id in response: {data.get('model')!r}")  # hosted aliases: config-only list
                 return {"content": content if isinstance(content, str) else "", "usage": usage, "status": "ok", "attempts": attempt, "seed": seed}
             except Invalidated: raise
+            except KeyboardInterrupt:  # cancelled mid-request: charged the worst case like any unusable reply, recorded as "cancelled", never retried or sent elsewhere
+                self._settle(ledger, rid, kind, attempt, raw, None, time.time() - t0)
+                self._log("model_calls.jsonl", dict(rec, status="cancelled", tokens=0, latency_s=round(time.time() - t0, 3)))
+                raise
             except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, http.client.HTTPException) as e:  # odd reply shapes are a clean model error
                 self._settle(ledger, rid, kind, attempt, raw, None, time.time() - t0)
-                rec.update(status="transport_error", error=scrub(f"{type(e).__name__}: {e}", key), http_status=getattr(e, "code", None), tokens=0, latency_s=round(time.time() - t0, 3))
+                timed_out = isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
+                rec.update(status="timeout" if timed_out else "transport_error", error=scrub(f"{type(e).__name__}: {e}", key), http_status=getattr(e, "code", None), tokens=0, latency_s=round(time.time() - t0, 3))
                 if self.hosted and isinstance(e, urllib.error.HTTPError):  # a short, scrubbed look at the provider's error text
                     try: rec["error_body"] = scrub(e.read(65536).decode("utf-8", "replace"), key)[:500]  # scrub the whole text BEFORE cutting: a key echoed at the cut must not leave a fragment
                     except Exception: pass

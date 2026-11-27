@@ -87,8 +87,9 @@ EXP_BUDGET = {"calls": 3, "proposals": 3, "container_runs": 10, "in_tokens": 240
               "max_prompt_tokens": 8000}
 
 
-def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None):
-    """coop: a discovery coop recipe id (cooperative round per experiment); seed_base: shifts every proposer seed (a distinct repeat). Both None = as before."""
+def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None, policy=None):
+    """coop: a discovery coop recipe id (cooperative round per experiment); seed_base: shifts every proposer seed (a distinct repeat). Both None = as before.
+    policy: D.SEALED = public-feedback / sealed-final campaign (see _sealed_campaign): no hidden gate, no admission, one frozen final receipt."""
     out = {"label": label, "capability": cap, "goal": goal}
     have = retained(store, cap)
     if have:
@@ -101,6 +102,8 @@ def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None):
                campaign=CAMPAIGN, experiment_budget=EXP_BUDGET)
     if not r.get("gap_ref"):
         return dict(out, state="GOAL_NOT_QUEUED")
+    if policy:
+        return _sealed_campaign(a, store, out, r["gap_ref"], seed_base)
     s = Store(store)
     try:
         exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, coop=coop, seed_base=seed_base)["exp_id"]
@@ -132,6 +135,80 @@ def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None):
         else:
             out["next"] = f"python scripts/hive_admission.py admit --store {store} --exp {exp_id} --key <external key>   (then repeat this phase: already-retained gaps are skipped)"
     return out
+
+
+SEALED_SCHEMA = "hive-sealed-final-receipt-v1"
+
+
+def receipt_path(store, cap):
+    return Path(store) / "campaign" / cap / "final-receipt.json"
+
+
+def _sealed_campaign(a, store, out, gap_ref, seed_base):
+    """<= 3 experiments (carry-best by PUBLIC dev pass), stop at the first dev-perfect candidate, then ONE frozen final (best public dev pass; tie: earliest experiment,
+    then sha) and its receipt + sha, written before anything is scored. No hidden gate, no hidden data, no admission. Nothing usable -> UNRESOLVED (the receipt says so).
+    Restart: a finished campaign returns its receipt without a call; an unfinished one resumes its experiments (the ledgers are kept, nothing is dispatched twice)."""
+    cap, rp, t0 = out["capability"], receipt_path(store, out["capability"]), D._now()
+    if rp.exists():
+        r = json.loads(rp.read_text(encoding="utf-8"))
+        return dict(out, state=r["state"], attempts=[], final_receipt={"path": str(rp), "sha256": r["receipt_sha256"]}, resumed=True)
+    kw = dict({"requested_model": a.model} if a.model else {}, **({"stub_endpoint": a.stub_endpoint} if a.stub_endpoint else {}))
+    s = Store(store)
+    try:
+        prior = [e["exp_id"] for e in D.experiments(s, gap_ref) if e["frozen"].get("eval_policy") and e["frozen"].get("acq_run") == CAMPAIGN]
+    finally:
+        s.close()
+    attempts, recs = [], []
+    for n in range(3):
+        if n < len(prior):
+            exp = prior[n]
+        else:
+            best = recs[-1].get("best") if recs else None
+            s = Store(store)
+            try:
+                exp = D.open_experiment(s, gap_ref, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, seed_base=seed_base, policy=D.SEALED,
+                                        seed_best={"body": best["body"], "dev_pass": best["dev_pass"], "feedback": recs[-1].get("feedback") or ""} if best else None)["exp_id"]
+            finally:
+                s.close()
+        t1 = time.monotonic()
+        d = D.run_experiment(store, exp, **kw)
+        recs.append(d)
+        attempts.append({"exp_id": exp, "state": d["state"], "reason": d.get("reason"), "ledger": d["ledger"], "wall_s": round(time.monotonic() - t1, 1),
+                         "best_dev_pass": (d.get("best") or {}).get("dev_pass"), "seeded_with_best": n > 0})
+        # an unavailable model (one charged timeout, no retry) ends that experiment only; the campaign goes on to its next experiment
+        if d["state"] == "PUBLIC_CANDIDATE_FROZEN" or d["state"] not in ("NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED", "MODEL_UNAVAILABLE"):
+            break
+    out.update(attempts=attempts, cost=tally_attempts(attempts))
+    if recs[-1]["state"] not in D.TERMINAL:  # interrupted: resumable, no final yet (and so nothing may be scored)
+        return dict(out, state="INCOMPLETE")
+    cands = sorted((-p["dev"]["pass_count"], i, p["sha256"], rec["exp_id"], p["dev"]["n"]) for i, rec in enumerate(recs) for p in rec["proposals"]
+                   if not p.get("static") and (p.get("dev") or {}).get("pass_count", 0) > 0)
+    fin = None
+    if cands:
+        neg, i, h, exp, dn = cands[0]
+        bp = Path(store) / "discovery" / exp / f"cand-{h}.py"
+        if D._sha(D._read_lf(bp)) == h:
+            fin = (h, -neg, dn, exp, bp, recs[i])
+    calls, models = [], set()
+    for rec in recs:
+        mc = Path(store) / "discovery" / rec["exp_id"] / "model" / "model_calls.jsonl"
+        calls += [{k: r.get(k) for k in ("seed", "request_sha256", "response_model", "status", "ts")} for r in map(json.loads, mc.read_text(encoding="utf-8").splitlines())] if mc.exists() else []
+        models |= {d.get("reported_model") for d in rec.get("dispatches", []) if d.get("reported_model")}
+    state = "UNRESOLVED" if fin is None else "PUBLIC_CANDIDATE_FROZEN" if fin[1] == fin[2] else "FINAL_FROZEN"
+    if recs[-1]["state"] == "STOPPED":  # operator STOP: the best-so-far is kept but labelled, so the pair is reported as interrupted, never rerun
+        state = "INTERRUPTED_" + state
+    rcpt = {"schema": SEALED_SCHEMA, "policy": D.SEALED, "label": out["label"], "capability": cap, "state": state, "campaign": CAMPAIGN,
+            "final_sha256": fin and fin[0], "final_dev_pass": fin and fin[1], "dev_n": fin and fin[2], "exp_id": fin and fin[3], "frozen_sha": fin and fin[5]["frozen_sha"],
+            "body_path": fin and str(fin[4].relative_to(store)).replace("\\", "/"), "experiments": [x["exp_id"] for x in attempts], "ledger": out["cost"],
+            "backend": {"requested": a.model or "openai/gpt-oss-20b", "frozen": recs[0]["frozen"]["proposer"]["model"], "returned_models": sorted(models)},
+            "calls": calls, "seed_base": seed_base, "manifest": getattr(a, "manifest", None), "started_at": t0, "finalized_at": D._now()}
+    rcpt["receipt_sha256"] = sha(json.dumps(rcpt, sort_keys=True, separators=(",", ":")))
+    rp.parent.mkdir(parents=True, exist_ok=True)
+    tmp = rp.with_suffix(".tmp")
+    tmp.write_bytes(json.dumps(rcpt, sort_keys=True, indent=1).encode("utf-8"))
+    tmp.replace(rp)  # the receipt is whole or absent; its sha is also returned, so the caller can record it before any scoring
+    rp.with_suffix(".sha256").write_text(rcpt["receipt_sha256"], encoding="utf-8")
+    return dict(out, state=state, final_receipt={"path": str(rp), "sha256": rcpt["receipt_sha256"]})
 
 
 def tally_attempts(attempts):

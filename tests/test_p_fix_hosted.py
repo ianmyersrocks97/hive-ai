@@ -284,3 +284,35 @@ def test_f6_a_trickling_reply_hits_a_total_wall_time_limit(tmp_path, patched):
     assert m.call("propose", MSGS, 1)["status"] == "transport_failure"
     assert time.time() - t0 < 4
     assert "in total" in (tmp_path / "o" / "model_calls.jsonl").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- request timeout and cancellation: explicit status, charged the reservation, no retry, no other backend
+def _ledger_rows(p): return [r for r in _rows(p) if r.get("kind") != "genesis"]
+
+
+def test_request_timeout_is_an_explicit_status_charged_the_worst_case_and_not_retried(tmp_path, patched):
+    led = tmp_path / "ledger.jsonl"
+    slow = Raw(200, lambda auth: (time.sleep(1.5), b"{}")[1])
+    m = live_model(tmp_path, slow, ledger_path=led, timeout=0.4)
+    m.pol["transport_retries"] = 0
+    assert m.call("propose", MSGS, 1)["status"] == "transport_failure"
+    assert [r["status"] for r in m.ledger()] == ["timeout"]  # one attempt, its own status (not a generic transport_error)
+    rows = _ledger_rows(led)
+    assert [r.get("kind", "usage") for r in rows] == ["reservation", "usage"] and rows[1]["source"] == "estimate" and abs(rows[1]["cost_usd"] - _worst(m)) < 1e-12
+    assert m.pol["model"]["id"] == NIM  # still the same backend: nothing else was tried
+
+
+def test_cancel_mid_request_is_recorded_charged_the_worst_case_and_never_retried(tmp_path, patched, monkeypatch):
+    srv = Hosted()
+    led = tmp_path / "ledger.jsonl"
+    m = live_model(tmp_path, srv, ledger_path=led)
+    m.pol["transport_retries"] = 3  # even with retries allowed a cancel is final
+
+    def interrupted(self, req, timeout): raise KeyboardInterrupt
+    monkeypatch.setattr(M.Model, "_fetch", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        m.call("propose", MSGS, 1)
+    assert [r["status"] for r in m.ledger()] == ["cancelled"] and srv.posts() == []
+    rows = _ledger_rows(led)
+    assert [r.get("kind", "usage") for r in rows] == ["reservation", "usage"] and rows[1]["source"] == "estimate" and abs(rows[1]["cost_usd"] - _worst(m)) < 1e-12
+    assert HostedLedger(led, m.pricing).outstanding_reserved_usd() == 0  # the reservation was settled, not left dangling

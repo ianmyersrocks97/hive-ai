@@ -6,6 +6,7 @@ it launches the evaluator and re-checks the hashes of the receipt it wrote. A pa
 in goals here; admission is the next gate (C4)."""
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -32,7 +33,14 @@ APPROVAL = "build/c-series/c3_inference_approval.json"
 PRIVATE = ROOT / ".hive" / "c3-private"  # only ever handed to the evaluator-side scripts as an argument
 KEY, LEDGER = "operator/discovery/", "operator/discovery_ledger"
 SCHEMA, RECEIPT_SCHEMA = "hive-c3-frozen-v2", "hive-c3-evaluation-receipt-v1"
-TERMINAL = {"CANDIDATE_PASSED", "NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED", "STOPPED", "MODEL_UNAVAILABLE"}
+TERMINAL = {"CANDIDATE_PASSED", "NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED", "STOPPED", "MODEL_UNAVAILABLE", "PUBLIC_CANDIDATE_FROZEN"}
+# Opt-in evaluation policy: the runtime never touches the hidden set. A dev-perfect candidate ends the experiment as a public final candidate; scoring is the evaluator's, after freeze.
+SEALED = "public_feedback_sealed_final_v1"
+SEALED_POLICY = {"id": SEALED, "hidden_gate": False, "feedback": "public dev only", "carry_best": "public dev pass", "check": "public dev cases + static check",
+                 "selector": "best public dev pass, then earliest experiment, then sha", "final_state": "PUBLIC_CANDIDATE_FROZEN", "max_experiments": 3,
+                 "prompt_view": "decoded-public-v1"}
+DECODED_CAP = 400  # sealed-policy view: chars shown per public file when the files together exceed DECODED_FULL
+DECODED_FULL = 8000  # ponytail: one total threshold (extract fits whole, resolve is cut); a per-cap token budget if more caps use the view
 BUDGET = {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 6000, "wall_s": 900, "max_tokens_per_call": 4096}
 IMPROVE_CAP_MULT = 2  # improvement spend per capability: at most this many discovery budgets in total (2 experiments per base version)
 APPROVAL_CAPS = {"model_calls": 6, "proposals": 3, "container_runs": 12, "input_tokens": 36000, "output_tokens": 6000, "wall_minutes": 15}
@@ -111,14 +119,18 @@ def _zero(): return {"calls": 0, "proposals": 0, "container_runs": 0, "in_tokens
 
 
 # ---------------------------------------------------------------- frozen protocol
-def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None, proposer_model=None, authored=None, authored_body=None, coop=None, seed_base=None):
+def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None, environment=None, card_excerpt=None, acq_run=None, tool_modules=None, seed_best=None, improve=None, capability_id=None, proposer_model=None, authored=None, authored_body=None, coop=None, seed_base=None, policy=None):
     """Freeze the protocol, make the acceptance set (hash only comes back) and persist the experiment BEFORE any generation.
     Refuses when the gap has an open or passed experiment, has had 2 already, or is not a gap with a missing step. Never opens gaps.
     `improve` (set only by open_improvement) is the ONE explicit-request bypass of "one finished run per gap": see check().
     `capability_id` names which of several contracts sharing the gap's interface to acquire (same-interface alternatives, T03); the "open or passed
     experiment" and retry-depth checks then count only that capability's experiments. Default None: the first contract, as before.
     `coop` (a coop.RECIPES id) freezes a cooperative round: 3 independent candidates, one hidden-gate run. `seed_base` shifts the proposer seeds (a repeat of the
-    same protocol). Both default None: frozen dict, exp_id and behaviour are then exactly as before."""
+    same protocol). Both default None: frozen dict, exp_id and behaviour are then exactly as before.
+    `policy` = SEALED freezes the public-feedback / sealed-final protocol: no hidden set is generated or gated by the runtime (frozen gets "eval_policy"); at most 3 experiments per campaign."""
+    if policy is not None:
+        if policy != SEALED or coop is not None or improve or authored:
+            raise Refused(f"policy must be {SEALED!r}, alone (no coop, improve or authored)")
     if coop is not None and coop not in CP.RECIPES:
         raise Refused(f"unknown coop recipe {coop!r} (known: {sorted(CP.RECIPES)})")
     if seed_best is not None:
@@ -145,8 +157,10 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
             if len(mine) >= 2:
                 raise Refused("retry depth reached: at most 2 improvement experiments per base version")
             return len(prior) + 1
-        if any(e["state"] not in TERMINAL or e["state"] == "CANDIDATE_PASSED" for e in prior):
+        if any(e["state"] not in TERMINAL or e["state"] in ("CANDIDATE_PASSED", "PUBLIC_CANDIDATE_FROZEN") for e in prior):
             raise Refused("this gap already has an open or passed experiment")
+        if policy and sum(1 for e in prior if e["frozen"].get("acq_run") == acq_run and e["frozen"].get("eval_policy")) >= SEALED_POLICY["max_experiments"]:
+            raise Refused("campaign boundary: at most 3 experiments per sealed-final campaign")
         if acq_run:  # an acquisition run owns up to 3 candidate attempts; a gap takes at most 2 runs
             if sum(1 for e in prior if e["frozen"].get("acq_run") == acq_run) >= 12 or len(prior) >= 24:
                 raise Refused("retry depth reached: at most 12 experiments (candidates plus retries) per acquisition run and 24 per gap")
@@ -172,11 +186,14 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
         CC.check_environment(environment)
     dev = _load("gen_public", c).cases()
     try:
-        rc, out, _, timed_out = run_bounded([sys.executable, "-I", str(CC.ROOT / V["gen_private"]), "--out", str(private_dir or PRIVATE)] + (["--seed", str(seed)] if seed is not None else []),
-                                            timeout=120)
-        if rc or timed_out:
-            raise ValueError("generator failed")
-        acc = json.loads(out.strip().splitlines()[-1])
+        if policy:  # sealed final: no hidden set exists for the runtime; the evaluator builds the block's fixtures separately (evaluator/coop/sealed_final.py)
+            acc = {"set_sha256": None, "n": None}
+        else:
+            rc, out, _, timed_out = run_bounded([sys.executable, "-I", str(CC.ROOT / V["gen_private"]), "--out", str(private_dir or PRIVATE)] + (["--seed", str(seed)] if seed is not None else []),
+                                                timeout=120)
+            if rc or timed_out:
+                raise ValueError("generator failed")
+            acc = json.loads(out.strip().splitlines()[-1])
     except (OSError, ValueError, IndexError):
         raise Refused("the acceptance set could not be generated") from None
     if improve and acc["set_sha256"] in {e["frozen"]["acceptance"]["set_sha256"] for e in experiments(store, gap_key)}:
@@ -187,17 +204,19 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
               "behaviour_spec": CC.text_ref(c["proposer"]["behaviour_spec_ref"]),
               "io_envelope": {"input": CC.envelope_text(c), "candidate": "def run(env: dict) -> str"},
               "output_canonical_form": c["outputs"]["canonical_form"],
-              "dev_set_sha256": _sha(_json(dev)), "acceptance": {"set_sha256": acc["set_sha256"], "n": acc["n"], "note": "hash only; cases and answers stay in .hive/c3-private"},
+              "dev_set_sha256": _sha(_json(dev)), "acceptance": {"set_sha256": acc["set_sha256"], "n": acc["n"], "note": "hash only; cases and answers stay in .hive/c3-private"} if not policy else {"note": "sealed final: no hidden set at run time"},
               "evaluator": {"path": V["evaluator"]["path"], "pin": CC.pin(c), **({"suite": V["suite_ref"]} if V["evaluator"].get("suite_arg") else {})},
               "baselines": {"unchanged_hive": "no capability for the gap: expected 0/n (measured by the planner refusing)",
                             "scripted": {"path": V["baseline"], "sha256": _sha(base), "label": "hand-written, evaluated like a candidate"},
                             **V["baseline_notes"]},
               **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:5000], "tool_modules": sorted(tool_modules or [])} if derived else {}),
               **({"acq_run": acq_run} if acq_run else {}), **({"improve": improve} if improve else {}), **({"authored": authored} if authored else {}),
-              **({"coop": cpf} if coop else {}), **({"seed_base": int(seed_base)} if seed_base else {}),
+              **({"coop": cpf} if coop else {}), **({"seed_base": int(seed_base)} if seed_base else {}), **({"eval_policy": SEALED_POLICY} if policy else {}),
               "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "operator-authored" if authored else proposer_model if proposer_model and M.is_hosted(proposer_model) else "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
-                                     "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"],
+                                     "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"] if not policy else
+                                    ["static check clean", f"perfect on the {len(dev)} public dev cases ends the experiment as a public final candidate", "within budget",
+                                     "scored once, by the evaluator, after the campaign's final receipt exists; no admission"],
               "attempt": None}
     with _txn(store):
         frozen["attempt"] = check()
@@ -263,9 +282,17 @@ def _gate(store, rec, clock, stop_path, **need):
 
 
 # ---------------------------------------------------------------- proposals
-def _show(env):
-    """An env for the prompt: long base64 payloads are shown as their length, never inlined (the proposer needs the shape, not the pixels)."""
-    return {"files": [dict(f, data=f"<base64 {len(f['data'])} chars>") if "data" in f else f for f in env["files"]]}
+def _show(env, cap=None):
+    """An env for the prompt: long base64 payloads are shown as their length, never inlined (the proposer needs the shape, not the pixels).
+    cap (sealed policy prompt view "decoded-public-v1"): each file's public UTF-8 text instead, cut at `cap` chars."""
+    def one(f):
+        if "data" not in f:
+            return f
+        if cap is None:
+            return dict(f, data=f"<base64 {len(f['data'])} chars>")
+        t = base64.b64decode(f["data"]).decode("utf-8", "replace")
+        return {k: v for k, v in f.items() if k != "data"} | {"text": t[:cap] + (f"...(truncated, {len(t)} chars)" if len(t) > cap else "")}
+    return {"files": [one(f) for f in env["files"]]}
 
 
 def system_for(c, rec):
@@ -280,7 +307,11 @@ def system_for(c, rec):
 def prompt(rec, dev):
     """Frozen behaviour spec + public dev cases + the previous candidate's dev failures (+ the bounded tool excerpt for a staged environment)."""
     c = contract_of(rec)
-    ex = "\n".join(f"- {k['name']}\n  input: {json.dumps(_show(k['env']) if CC.is_v2(c) else k['env'], separators=(',', ':'))}\n  expected: {k['expected']}" for k in dev)
+    dec = None
+    if rec["frozen"].get("eval_policy") and CC.is_v2(c):  # whole files when all public text fits DECODED_FULL, else DECODED_CAP per file
+        tot = sum(len(base64.b64decode(f["data"])) for k in dev for f in k["env"]["files"] if "data" in f)
+        dec = DECODED_FULL if tot <= DECODED_FULL else DECODED_CAP
+    ex = "\n".join(f"- {k['name']}\n  input: {json.dumps(_show(k['env'], dec) if CC.is_v2(c) else k['env'], separators=(',', ':'), ensure_ascii=dec is None)}\n  expected: {k['expected']}" for k in dev)
     user = f"{CC.text_ref(c['proposer']['behaviour_spec_ref'])}\n\nWorked cases (input env -> expected return value):\n{ex}\n"
     if CC.is_v2(c) and c["permissions"]["filesystem"] == "read-only-inputs":
         user += ("\nInput files are available BOTH as base64 `data` and as a read-only file at the entry's `path` (same bytes). Use `path` with libraries that "
@@ -615,9 +646,9 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         from . import goal_runner as G
         sig = fz["gap"]["signature"]
         steps = G.plan_goal(s, {"deliverable": sig["out"], "budget": {"max_steps": 6}, "inputs": [{"type": t} for t in sig.get("ins") or [c["inputs"]["types"][0]] * sig["arity"]]})["steps"]
-        rec["baselines"]["unchanged_hive"] = {"pass_count": 0 if not steps else None, "n": fz["acceptance"]["n"], "basis": f"planner returned {len(steps)} steps for the gap"}
+        rec["baselines"]["unchanged_hive"] = {"pass_count": 0 if not steps else None, "n": fz["acceptance"].get("n"), "basis": f"planner returned {len(steps)} steps for the gap"}
         _save(s, rec)
-    if "scripted" not in rec["baselines"]:
+    if "scripted" not in rec["baselines"] and not fz.get("eval_policy"):  # the scripted baseline is a hidden-set run: not under the sealed policy
         _gate(s, rec, clock, stop_path, container_runs=1)
         _spend(s, rec, container_runs=1)
         bp = outdir / "baseline.py"
@@ -642,6 +673,12 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
     requested, weights_ok = requested_model or "openai/gpt-oss-20b", False  # the backend comes ONLY from the explicit request (never from a record field)
     if requested != fz["proposer"]["model"] and (M.is_hosted(requested, dispatch_cfg) or M.is_hosted(fz["proposer"]["model"], dispatch_cfg)):
         raise M.Refused(f"a hosted backend needs the request ({requested!r}) to equal the frozen protocol's backend ({fz['proposer']['model']!r})")
+    sealed = fz.get("eval_policy")
+    if sealed is not None:  # the policy, its selector and its check are code constants: a stored record cannot swap them, nor the backend
+        if sealed != SEALED_POLICY:
+            raise _End("INTERRUPTED", "eval_policy no longer matches the frozen protocol")
+        if requested != fz["proposer"]["model"]:
+            raise M.Refused(f"a sealed-final experiment is bound to its frozen backend {fz['proposer']['model']!r}, not {requested!r}")
     seen = {p["sha256"] for p in rec["proposals"]} | ({_sha(imp["base_body"])} if imp else set())
 
     def ask(msgs, temperature=None, **extra):
@@ -869,6 +906,9 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         dev_check(prop, body)
         if prop["dev"]["pass_count"] != prop["dev"]["n"]:
             continue
+        if sealed:  # public final: dev-perfect ends the experiment; no hidden gate, no acceptance field, nothing hidden-derived anywhere
+            rec.update(candidate_sha256=h, final={"sha256": h, "dev_pass": prop["dev"]["pass_count"], "n": prop["dev"]["n"]})
+            raise _End("PUBLIC_CANDIDATE_FROZEN", "dev-perfect: frozen as the public final candidate; hidden scoring is the evaluator's, after freeze")
         hidden(prop, h, body)
 
 

@@ -230,6 +230,8 @@ def cases():
         "notes.txt": "<a href=\"no4.html\">"},
         [("docs/a.html", "href", "../i.png?v=1#t"), ("docs/a.html", "srcset", "s.png"), ("docs/a.html", "srcset", "t.png"), ("docs/a.html", "css-url", "&quot;z.png&quot;"),
          ("docs/b.css", "css-url", "x.png"), ("docs/b.css", "css-url", "../y.png")])
+    style_first = tiny("style-body-before-tag", {"s/p.html": "<style>.a{background:url(bg.png)}</style><a href=\"l.html\"><img src=\"i.png\">"},
+                       [("s/p.html", "css-url", "bg.png"), ("s/p.html", "href", "l.html"), ("s/p.html", "src", "i.png")])
     return [tiny1, case("few-pages", rng, 4), case("many-pages", rng, 10), case("empty-and-noise", rng, 6),
             case("duplicate-path-is-an-error", rng, 3, "duplicate-path"), case("wrong-schema-is-an-error", rng, 2, "wrong-schema"),
-            case("two-files-is-an-error", rng, 1, "two-files")]
+            case("two-files-is-an-error", rng, 1, "two-files"), style_first]

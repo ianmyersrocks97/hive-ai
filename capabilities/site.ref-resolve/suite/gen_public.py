@@ -133,6 +133,7 @@ def cases():
         ("../img/Logo.png?v=2#x", "local", "docs/img/Logo.png"), ("#top", "anchor", None), ("HTTPS://e.com/a", "external", None), ("mailto:x@y", "scheme", None),
         ("../../../up.html", "escapes-root", None), ("%2e%2e/x%20y.html", "local", "docs/x y.html"), ("./", "local", "docs/guide/"), ("/a/./b/../c.png", "local", "a/c.png"),
         ("?q=1", "anchor", None), ("caf%C3%A9.png", "local", "docs/guide/café.png"), ("50%.png", "local", "docs/guide/50%.png"), ("..", "local", "docs/")])
+    t2 = tiny("literal-non-ascii", "docs/a.html", [("café/ñ ü.png?x=é", "local", "docs/café/ñ ü.png"), ("caf%C3%A9/日本.html#é", "local", "docs/café/日本.html")])
     return [t1, case("few-pages", rng, 3), case("many-pages", rng, 8), case("empty-and-dups", rng, 5),
             case("wrong-schema-is-an-error", rng, 2, "wrong-schema"), case("two-files-is-an-error", rng, 2, "two-files"),
-            case("bad-row-is-an-error", rng, 1, "bad-row"), case("pages-not-int-is-an-error", rng, 1, "pages-not-int")]
+            case("bad-row-is-an-error", rng, 1, "bad-row"), case("pages-not-int-is-an-error", rng, 1, "pages-not-int"), t2]

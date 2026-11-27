@@ -10,7 +10,7 @@ HTML, rows in source order (case-insensitive):
 2. A start tag is `<` + letter + text up to the first `>` (values never contain `>`). Text outside tags is never read.
 3. In a start tag read only attributes href, src, srcset, style, written name="v" or name='v' (spaces around `=` allowed; the name must follow whitespace, a quote or `/`, so data-src is not src). Trim ASCII whitespace from v; empty v gives no row.
    href -> kind "href"; src -> "src"; srcset -> split on `,`, trim each piece, URL = piece up to its first whitespace (so 2x and 480w are dropped), skip empty, each URL kind "srcset"; style -> each url() (rule below) kind "css-url".
-4. The body of `<style ...>` up to `</style>` (unterminated: to the end) is CSS: each url() is a "css-url" row. The style tag's own attributes are not read.
+4. The body of `<style ...>` up to `</style>` (unterminated: to the end) is CSS: each url() is a "css-url" row, emitted at the position of its `<style>` tag in the page's source order (before the rows of any later tag, never deferred to the end of the page). The style tag's own attributes are not read.
 CSS page: each url() is a "css-url" row.
 url() rule: delete `/* ... */` comments (unterminated: to the end), then every `url(` (any case) + optional whitespace + "double", 'single' or unquoted text (no `)`, quote or whitespace) + optional whitespace + `)` is a row, raw = inner text trimmed. Non-matching `url(` or empty text: no row.
 
