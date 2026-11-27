@@ -2,7 +2,7 @@
 
   python scripts/hive_admission.py init [--key-dir DIR] [--signers FILE]
   python scripts/hive_admission.py admit --store S --exp EXP_ID [--key PATH]
-  python scripts/hive_admission.py revoke --store S --cap CAP_ID --version N --reason R [--key PATH]
+  python scripts/hive_admission.py revoke --store S --cap CAP_ID --version N --reason R [--global] [--key PATH]
   python scripts/hive_admission.py rollback --store S --cap CAP_ID [--key PATH]
 
 The private key lives OUTSIDE the repo and the store (default %USERPROFILE%/.hive-admission/admission_ed25519). Stdlib + OpenSSH
@@ -153,7 +153,7 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun):
     s = Store(store_root)
     try:
         adm, revoked, cur = CR._state(s, cap)  # verifies every signed event
-        if cand in CR.revoked_impls(cap):  # holds even when the chain head was deleted or rewound
+        if cand in CR.revoked_impls(cap, s):  # holds even when the chain head was deleted or rewound
             raise Refused("this implementation is listed in configs/capability_revocations.json")
         if any(e["type"] == "admit" and e.get("exp_id") == rec["exp_id"] for e in CR.history(s, cap)):
             raise Refused("this experiment was already admitted")
@@ -202,18 +202,20 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun):
     return {"objective": obj, "objective_result": res, "regression": {"fixtures": [k["name"] for k in dev], "new_passes_all": True}}
 
 
-def revoke(store_root, cap, version, reason, key=None):
+def revoke(store_root, cap, version, reason, key=None, *, global_scope=False):
     version = int(version)
     s = Store(store_root)
     try:
         adm = CR._state(s, cap)[0]  # chain must verify before anything is recorded
+        uid = CR.store_uuid(s)
     finally:
         s.close()
     st, e = adm.get(version, ({}, {}))
     _outside(key or DEFAULT_KEY, ROOT, store_root)
     path = CR.revocations_path()
     before = path.read_bytes() if path.is_file() else None
-    CR.record_revocation(cap, version, st.get("impl_sha256"), e.get("statement_sha"), reason)  # first, so a crash can only over-revoke
+    CR.record_revocation(cap, version, st.get("impl_sha256"), e.get("statement_sha"), reason,
+                         scope="global" if global_scope else "store", store_uuid=uid)  # first, so a crash can only over-revoke
     try:
         return _signed(store_root, cap, "revoke", key, version=version, reason=reason[:300])
     except Exception:  # signing refused: nothing changes
@@ -249,11 +251,11 @@ def main(argv=None):
         p = sub.add_parser(n); p.add_argument("--store", required=True); p.add_argument("--key")
         if n == "admit": p.add_argument("--exp", required=True)
         else: p.add_argument("--cap", required=True)
-        if n == "revoke": p.add_argument("--version", required=True, type=int); p.add_argument("--reason", required=True)
+        if n == "revoke": p.add_argument("--version", required=True, type=int); p.add_argument("--reason", required=True); p.add_argument("--global", dest="global_scope", action="store_true")
     args = ap.parse_args(argv)
     try:
         out = (init(args.key_dir, args.signers) if args.cmd == "init" else admit(args.store, args.exp, args.key) if args.cmd == "admit"
-               else revoke(args.store, args.cap, args.version, args.reason, args.key) if args.cmd == "revoke" else rollback(args.store, args.cap, args.key))
+               else revoke(args.store, args.cap, args.version, args.reason, args.key, global_scope=args.global_scope) if args.cmd == "revoke" else rollback(args.store, args.cap, args.key))
     except Refused as e:
         print(json.dumps({"ok": False, "reason": str(e)}), file=sys.stderr)
         return 2

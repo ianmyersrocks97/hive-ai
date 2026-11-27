@@ -41,18 +41,22 @@ def load_evidence(path=None):
     return check_evidence(json.loads(raw.decode("utf-8"))), hashlib.sha256(raw).hexdigest()
 
 
-def eligible(cfg=None):
-    """[{"id", "hosted"}] in ladder order (default first): MD-qualified (measured + evidence) AND the backend's approval passes M.approval_problems."""
+def eligible(cfg=None, rejected=None):
+    """[{"id", "hosted"}] in ladder order (default first): MD-qualified (measured + evidence) AND the backend's approval passes M.approval_problems.
+    `rejected` (a list, optional) receives [{"backend", "reason"}] for each filtered-out backend: not_qualified | approval_refused | unknown_pins."""
     from . import discovery as D  # late: discovery imports this package's m2_model/model_dispatch at load
     cfg = MD.load(cfg)
     ok = {m for m, e in cfg["qualified"].items() if isinstance(e, dict) and e.get("measured") is True and e.get("evidence")}
     out = []
     for b in M.list_backends(cfg):
-        if b not in ok: continue
+        if b not in ok:
+            if rejected is not None: rejected.append({"backend": b, "reason": "not_qualified"})
+            continue
         try:
             if not M.approval_problems(None, M.apply_backend(D.pol(), b, cfg)): out.append({"id": b, "hosted": M.is_hosted(b, cfg)})
+            elif rejected is not None: rejected.append({"backend": b, "reason": "approval_refused"})
         except Exception:  # unknown/incomplete pins or a refused endpoint: not eligible
-            continue
+            if rejected is not None: rejected.append({"backend": b, "reason": "unknown_pins"})
     return out
 
 
@@ -78,8 +82,51 @@ def rank(evidence, cap, elig):
     return out + [{"backend": e["id"], "reason": "no_evidence_for_backend"} for e in rest]
 
 
-def choose(cap, evidence=None, cfg=None, elig=None):
-    """{"backend", "reason", "rank", "evidence_sha256"}; backend None when nothing is eligible (the caller ends MODEL_UNAVAILABLE)."""
+POLICY_VERSION = "model-route-v1"
+
+
+def choose(cap, evidence=None, cfg=None, elig=None, store_id=None):
+    """{"policy_version", "backend", "reason", "rank", "rejected", "evidence_sha256", "store_id"}; backend None when nothing is eligible (the caller ends MODEL_UNAVAILABLE).
+    `rejected` = backends eligible() filtered out, with reason codes (only known when eligibility is computed here, else [])."""
     ev, h = (evidence, None) if evidence is not None else load_evidence()
-    rk = rank(ev, cap, eligible(cfg) if elig is None else elig)
-    return {"backend": rk[0]["backend"] if rk else None, "reason": rk[0]["reason"] if rk else "no_eligible_backend", "rank": rk, "evidence_sha256": h}
+    rej = []
+    rk = rank(ev, cap, eligible(cfg, rej) if elig is None else elig)
+    return {"policy_version": POLICY_VERSION, "backend": rk[0]["backend"] if rk else None, "reason": rk[0]["reason"] if rk else "no_eligible_backend", "rank": rk,
+            "rejected": rej, "evidence_sha256": h, "store_id": store_id}
+
+
+# --- bounded fallback: classify how a proposer experiment ended (strings produced by discovery.run_experiment's _End) --------------------------------
+_RETRY_EXC = ("ConnectionError", "ConnectionRefusedError", "ConnectionResetError", "URLError", "TimeoutError", "OSError", "timeout", "RemoteDisconnected")
+_STOP_TEXT = ("weight", "sha", "integrity", "loopback", "endpoint refused", "unexpected model id in response")
+
+
+def classify(state, reason):
+    """(class, code): class is "retryable" | "stop". Retryable only for MODEL_UNAVAILABLE caused by transport / endpoint unreachable / model not loaded or not listed /
+    context does not fit. Everything else, anything unknown, and every refusal (approval, data policy, budget) or identity/integrity failure is "stop" (fail closed)."""
+    r = str(reason or "")
+    if state != "MODEL_UNAVAILABLE": return "stop", str(state or "unknown").lower()
+    if "reply verification failed" in r: return "stop", "reply_verification_failed"
+    if "transport_failure" in r: return "retryable", "transport_failure"
+    if "CONTEXT_DOES_NOT_FIT" in r: return "retryable", "context_does_not_fit"
+    if r.endswith("NO_EXECUTABLE_MODEL"): return "retryable", "no_executable_model"
+    m = re.search(r"MODEL_NOT_LOADED: (\w+): ?(.*)", r)
+    if not m: return "stop", "unknown"
+    exc, msg = m.groups()
+    if "Refused" in exc or "Refused" in msg or any(x in msg.lower() for x in _STOP_TEXT): return "stop", "refused_or_integrity"
+    if exc in _RETRY_EXC or "not loaded" in msg or "unexpected model ids" in msg: return "retryable", "model_not_loaded"
+    return "stop", "unknown"
+
+
+def classify_failure(state, reason): return classify(state, reason)[0]
+
+
+def frozen_route(store_root, exp_id):
+    """The backend frozen in that experiment's `model_choice` (auto-routed), else None = today's incumbent (legacy experiments are unchanged)."""
+    from . import discovery as D
+    from .storage import Store
+    s = Store(store_root)
+    try:
+        rec = s.get(D.KEY + exp_id) or {}
+    finally:
+        s.close()
+    return ((rec.get("frozen") or {}).get("model_choice") or {}).get("backend")

@@ -10,6 +10,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import uuid
 from pathlib import Path
 
 from . import capcontract as CC
@@ -72,7 +73,7 @@ def revocations_path():
 
 
 def revocations():
-    """Entries of configs/capability_revocations.json (missing file = none). A malformed file fails closed: Refused."""
+    """Entries of configs/capability_revocations.json (missing file = none). A malformed entry or unknown scope fails closed: Refused."""
     p = revocations_path()
     if not p.is_file():
         return []
@@ -80,21 +81,45 @@ def revocations():
         ents = json.loads(p.read_text(encoding="utf-8"))["revoked"]
         if not isinstance(ents, list) or not all(isinstance(e, dict) and isinstance(e.get("cap_id"), str) and isinstance(e.get("version"), int) for e in ents):
             raise ValueError("shape")
+        for e in ents:  # no scope = legacy = global; anything but store/global is unknown
+            if "scope" in e and e["scope"] not in ("store", "global"):
+                raise ValueError("scope")
+            if e.get("scope") == "store" and not isinstance(e.get("store_uuid"), str):
+                raise ValueError("store_uuid")
     except (OSError, ValueError, KeyError, TypeError):
         raise Refused("configs/capability_revocations.json is unreadable or malformed") from None
     return ents
 
 
-def revoked_impls(cap_id=None):
-    """Revoked bodies, per capability: revoking one capability's body never revokes another capability that happens to share it."""
-    return {e["impl_sha256"] for e in revocations() if e.get("impl_sha256") and cap_id in (None, e["cap_id"])}
+STORE_UUID_KEY = "operator/store_uuid"
 
 
-def record_revocation(cap_id, version, impl_sha256, statement_sha, reason):
-    """Authority side only (scripts/hive_admission.py, next to the signed revoke): add one entry; sorted, stable, LF, idempotent."""
-    ents = [e for e in revocations() if (e["cap_id"], e["version"]) != (cap_id, version)]
-    ents.append({"cap_id": cap_id, "version": version, "impl_sha256": impl_sha256, "statement_sha": statement_sha, "reason": reason[:300], "at": _now()})
-    ents.sort(key=lambda e: (e["cap_id"], e["version"]))
+def store_uuid(store):
+    """Stable identity of this store, kept in its sqlite kv: made once, then only read (moves and copies keep it)."""
+    store.db.execute("INSERT OR IGNORE INTO kv(key, value) VALUES (?, ?)", (STORE_UUID_KEY, json.dumps(uuid.uuid4().hex)))
+    return json.loads(store.db.execute("SELECT value FROM kv WHERE key = ?", (STORE_UUID_KEY,)).fetchone()["value"])
+
+
+def revoked_impls(cap_id=None, store=None):
+    """Revoked bodies, per capability: revoking one capability's body never revokes another capability that happens to share it.
+    Global/legacy bodies always; store-scoped bodies only for `store` (none when store is None)."""
+    uid = store_uuid(store) if store is not None else None
+    return {e["impl_sha256"] for e in revocations() if e.get("impl_sha256") and cap_id in (None, e["cap_id"])
+            and (e.get("scope", "global") == "global" or e["store_uuid"] == uid)}
+
+
+def record_revocation(cap_id, version, impl_sha256, statement_sha, reason, *, scope="global", store_uuid=None):
+    """Authority side only (scripts/hive_admission.py, next to the signed revoke). Append-only: older entries are never dropped or rewritten;
+    an identical (scope, store_uuid, cap_id, version, statement_sha) entry is not added twice."""
+    if scope not in ("store", "global") or (scope == "store" and not store_uuid):
+        raise Refused("revocation scope must be global, or store with a store_uuid")
+    store_uuid = store_uuid if scope == "store" else None
+    ents = revocations()
+    key = (scope, store_uuid, cap_id, version, statement_sha)
+    if any((e.get("scope", "global"), e.get("store_uuid"), e["cap_id"], e["version"], e.get("statement_sha")) == key for e in ents):
+        return
+    ents.append({"scope": scope, "store_uuid": store_uuid, "cap_id": cap_id, "version": version, "impl_sha256": impl_sha256, "statement_sha": statement_sha,
+                 "reason": reason[:300], "at": _now()})
     revocations_path().parent.mkdir(parents=True, exist_ok=True)
     revocations_path().write_bytes((json.dumps({"revoked": ents}, indent=1, sort_keys=True) + "\n").encode())
 
@@ -182,8 +207,17 @@ def _state(store, cap_id):
                 if sp["to_version"] not in adm or sp["to_version"] in revoked:
                     raise Refused(f"event {n}: rollback target is not an admitted, unrevoked version")
                 cur = sp["to_version"]
-    bad = revoked_impls(cap_id)  # owner-written list: a listed version or body is revoked whatever the chain head says
-    revoked |= {e["version"] for e in revocations() if e["cap_id"] == cap_id} | {v for v, (st, _e) in adm.items() if st.get("impl_sha256") in bad}
+    bad, uid = revoked_impls(cap_id, store), store_uuid(store)  # owner-written list: a listed version or body is revoked whatever the chain head says
+    for e in revocations():
+        if e["cap_id"] != cap_id:
+            continue
+        if e.get("scope", "global") == "global":
+            revoked.add(e["version"])
+        else:  # store scope: this store's uuid + version, or the exact admission statement (a copied lineage cannot resurrect it)
+            revoked |= {v for v, (_st, ev) in adm.items() if (e["store_uuid"] == uid and v == e["version"]) or (e.get("statement_sha") and ev.get("statement_sha") == e["statement_sha"])}
+            if e["store_uuid"] == uid:
+                revoked.add(e["version"])
+    revoked |= {v for v, (st, _e) in adm.items() if st.get("impl_sha256") in bad}
     if cur in revoked:
         cur = None
     return adm, revoked, cur

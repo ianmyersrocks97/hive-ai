@@ -97,7 +97,7 @@ def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None, poli
         return dict(out, state="ALREADY_RETAINED", retained=have)
     mc = None
     if a.model == "auto":  # opt-in: HIVE ranks the eligible backends from measured outcomes and records the choice in each frozen protocol; a failed campaign only HINTS the next one
-        mc = MC.choose(cap)
+        mc = MC.choose(cap, store_id=_store_id(store))
         if mc["backend"] is None:
             return dict(out, state="MODEL_UNAVAILABLE", model_choice=mc)
         a = copy.copy(a)
@@ -118,19 +118,23 @@ def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None, poli
         exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, coop=coop, seed_base=seed_base, model_choice=mc)["exp_id"]
     finally:
         s.close()
-    attempts, kw = [], dict({"requested_model": a.model} if a.model else {}, **({"stub_endpoint": a.stub_endpoint} if a.stub_endpoint else {}))
+    attempts, kw, fb = [], dict({"requested_model": a.model} if a.model else {}, **({"stub_endpoint": a.stub_endpoint} if a.stub_endpoint else {})), None
     for n in range(3):  # at most three experiments per gap; each later one is seeded with the best candidate so far (repair / carry-best)
         t0 = time.monotonic()
         d = D.run_experiment(store, exp, private_dir=a.private, **kw)
         attempts.append({"exp_id": exp, "state": d["state"], "reason": d.get("reason"), "ledger": d["ledger"], "wall_s": round(time.monotonic() - t0, 1),
                          "receipt": d.get("receipt") and {k: d["receipt"].get(k) for k in ("pass_count", "n", "verdict", "receipt_sha256")},
-                         "best_dev_pass": (d.get("best") or {}).get("dev_pass"), "seeded_with_best": n > 0})
-        if d["state"] == "CANDIDATE_PASSED" or n == 2 or d["state"] not in ("NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED"):
+                         "best_dev_pass": (d.get("best") or {}).get("dev_pass"), "seeded_with_best": n > 0, **({"fallback": fb[1]} if fb and n == fb[2] else {})})
+        alt = None if fb or n == 2 else _fallback(mc, d)
+        if d["state"] == "CANDIDATE_PASSED" or n == 2 or (d["state"] not in ("NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED") and not alt):
             break
+        nxt, bud = (alt[0], dict(EXP_BUDGET, calls=1, proposals=1)) if alt else (mc, dict(EXP_BUDGET))
+        if alt:  # ONE alternate experiment (calls=1, proposals=1) inside the existing slot count, frozen to the alternate backend
+            fb, a, kw, mc = (alt[0], alt[1], n + 1), _with_model(a, alt[0]["backend"]), dict(kw, requested_model=alt[0]["backend"]), alt[0]
         s = Store(store)
         try:
             best = d.get("best")
-            exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, coop=coop, seed_base=seed_base, model_choice=mc,
+            exp = D.open_experiment(s, r["gap_ref"], private_dir=a.private, budget=bud, acq_run=CAMPAIGN, proposer_model=a.model, coop=coop, seed_base=seed_base, model_choice=nxt,
                                     seed_best={"body": best["body"], "dev_pass": best["dev_pass"], "feedback": d.get("feedback") or ""} if best else None)["exp_id"]
         finally:
             s.close()
@@ -146,12 +150,44 @@ def acquire_gap(a, store, label, cap, goal, ins, coop=None, seed_base=None, poli
     return _escalate(out, mc)
 
 
+def _store_id(store):
+    try:
+        s = Store(store)
+        try:
+            return CR.store_uuid(s)
+        finally:
+            s.close()
+    except Exception:  # identity is a receipt nicety, never a reason to fail routing
+        return None
+
+
+def _with_model(a, model):
+    a = copy.copy(a)
+    a.model = model
+    return a
+
+
+def _fallback(mc, d):
+    """Auto-routed goals only (mc is None when the model was pinned): after a RETRYABLE end, ONE alternate = the next ranked backend after the current one.
+    -> (model_choice copy frozen to the alternate, {"from", "to", "reason_code"}) or None. Callers allow it once per goal."""
+    if not mc or d["state"] != "MODEL_UNAVAILABLE":
+        return None
+    cls, code = MC.classify(d["state"], d.get("reason"))
+    names = [r["backend"] for r in mc["rank"]]
+    if cls != "retryable" or mc["backend"] not in names or mc["backend"] == names[-1]:
+        return None
+    alt = names[names.index(mc["backend"]) + 1]
+    return (dict(mc, backend=alt, fallback_of={"backend": mc["backend"], "class": cls, "reason_code": code}),
+            {"from": mc["backend"], "to": alt, "reason_code": code})
+
+
 def _escalate(out, mc):
     """Auto mode only: a campaign without a dev-perfect public final (or MODEL_UNAVAILABLE) names the next ranked backend as "escalate_to". It starts nothing:
     another campaign is a separate, owner-gated call (caps and spend gates are unchanged)."""
     if mc and out["state"] not in ("PUBLIC_CANDIDATE_FROZEN", "CANDIDATE_PASSED", "ADMITTED"):
-        names = [r["backend"] for r in mc["rank"]]
-        out["escalate_to"] = next(iter(names[names.index(mc["backend"]) + 1:]), None)
+        names = [r["backend"] for r in mc["rank"]]  # never name a backend this campaign already used (original or fallback)
+        used = {mc["backend"], (mc.get("fallback_of") or {}).get("backend")} | {x["fallback"]["to"] for x in out.get("attempts", []) if x.get("fallback")}
+        out["escalate_to"] = next((x for x in names[names.index(mc["backend"]) + 1:] if x not in used), None)
     return out
 
 
@@ -176,15 +212,18 @@ def _sealed_campaign(a, store, out, gap_ref, seed_base, mc=None):
         prior = [e["exp_id"] for e in D.experiments(s, gap_ref) if e["frozen"].get("eval_policy") and e["frozen"].get("acq_run") == CAMPAIGN]
     finally:
         s.close()
-    attempts, recs = [], []
+    attempts, recs, fb, alt = [], [], None, None
     for n in range(3):
         if n < len(prior):
             exp = prior[n]
         else:
             best = recs[-1].get("best") if recs else None
+            bud = dict(EXP_BUDGET)
+            if alt:  # ONE alternate experiment (calls=1, proposals=1) in this slot, frozen to the next ranked backend
+                fb, mc, bud, a, kw = (alt[1], n), alt[0], dict(EXP_BUDGET, calls=1, proposals=1), _with_model(a, alt[0]["backend"]), dict(kw, requested_model=alt[0]["backend"])
             s = Store(store)
             try:
-                exp = D.open_experiment(s, gap_ref, budget=dict(EXP_BUDGET), acq_run=CAMPAIGN, proposer_model=a.model, seed_base=seed_base, policy=D.SEALED, model_choice=mc,
+                exp = D.open_experiment(s, gap_ref, budget=bud, acq_run=CAMPAIGN, proposer_model=a.model, seed_base=seed_base, policy=D.SEALED, model_choice=mc,
                                         seed_best={"body": best["body"], "dev_pass": best["dev_pass"], "feedback": recs[-1].get("feedback") or ""} if best else None)["exp_id"]
             finally:
                 s.close()
@@ -192,9 +231,13 @@ def _sealed_campaign(a, store, out, gap_ref, seed_base, mc=None):
         d = D.run_experiment(store, exp, **kw)
         recs.append(d)
         attempts.append({"exp_id": exp, "state": d["state"], "reason": d.get("reason"), "ledger": d["ledger"], "wall_s": round(time.monotonic() - t1, 1),
-                         "best_dev_pass": (d.get("best") or {}).get("dev_pass"), "seeded_with_best": n > 0})
-        # an unavailable model (one charged timeout, no retry) ends that experiment only; the campaign goes on to its next experiment
+                         "best_dev_pass": (d.get("best") or {}).get("dev_pass"), "seeded_with_best": n > 0, **({"fallback": fb[0]} if fb and n == fb[1] else {})})
+        # an unavailable model (one charged timeout, no retry) ends that experiment only; the campaign goes on to its next experiment.
+        # Auto mode: a retryable outage moves the NEXT slot to the next ranked backend once; any other outage ends the campaign (no more dispatching).
+        alt = None if fb else _fallback(mc, d)
         if d["state"] == "PUBLIC_CANDIDATE_FROZEN" or d["state"] not in ("NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED", "MODEL_UNAVAILABLE"):
+            break
+        if mc and d["state"] == "MODEL_UNAVAILABLE" and not alt:
             break
     out.update(attempts=attempts, cost=tally_attempts(attempts))
     if recs[-1]["state"] not in D.TERMINAL:  # interrupted: resumable, no final yet (and so nothing may be scored)
@@ -306,7 +349,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, default=404, help="acquire: picture set the two acquisition goals are made from")
     ap.add_argument("--unseen-seed", type=int, default=505)
-    ap.add_argument("--model", help="a backend id, or 'auto' = HIVE chooses from measured outcomes (model_choice); default none = unchanged")
+    ap.add_argument("--model", default="auto", help="a backend id (authoritative; protocols unchanged), or 'auto' (default) = HIVE chooses from measured outcomes (model_choice)")
     ap.add_argument("--private")
     ap.add_argument("--admit-key")
     ap.add_argument("--acquire-manifest")

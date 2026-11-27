@@ -178,11 +178,11 @@ def goal_receipt(store_root, goal_id):
 
 
 # ---------------------------------------------------------------- signed lifecycle (the authority does the signing)
-def revoke(store_root, cap_id, reason, version=None, key=None):
+def revoke(store_root, cap_id, reason, version=None, key=None, *, global_scope=False):
     H = _admission()
     if version is None:
         version = _open(store_root, lambda s: CR.resolve_discovered(s, cap_id)["version"])
-    return H.revoke(store_root, cap_id, version, reason, key)
+    return H.revoke(store_root, cap_id, version, reason, key, global_scope=global_scope)
 
 
 def rollback(store_root, cap_id, key=None):
