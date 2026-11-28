@@ -94,6 +94,25 @@ def parser():
             q.add_argument("--reason", required=True); q.add_argument("--version", type=int, help="default: the active version")
         if name == "improve":
             q.add_argument("--objective", required=True, help="failure_class:wrong_output | failure_class:run_error")
+    # --- WO-02: durable supervisor (all new) ---
+    job = sub.add_parser("job", help="Supervisor job queue (new)")
+    job_cmd = job.add_subparsers(dest="job_command", required=True)
+    j_sub = job_cmd.add_parser("submit", help="Queue a goal for the supervisor")
+    j_sub.add_argument("text"); j_sub.add_argument("sources", nargs="+"); j_sub.add_argument("--allowed-root", required=True)
+    j_sub.add_argument("--deliverable", choices=__import__("hive.goal_runner", fromlist=["types"]).types()["deliverables"])
+    j_sub.add_argument("--allow-discovery", action="store_true")
+    j_st = job_cmd.add_parser("status"); j_st.add_argument("job", nargs="?"); j_st.add_argument("--json", action="store_true")
+    j_res = job_cmd.add_parser("result"); j_res.add_argument("job"); j_res.add_argument("--json", action="store_true")
+    job_cmd.add_parser("stop").add_argument("job")
+    j_pref = job_cmd.add_parser("prefs", help="Operator preferences: report_format, max_job_wall_s").add_subparsers(dest="prefs_command", required=True)
+    j_pref.add_parser("get").add_argument("key", nargs="?")
+    j_set = j_pref.add_parser("set"); j_set.add_argument("key"); j_set.add_argument("value")
+    sup = sub.add_parser("supervisor", help="Durable supervisor loop (new)")
+    sup_cmd = sup.add_subparsers(dest="sup_command", required=True)
+    s_run = sup_cmd.add_parser("run"); s_run.add_argument("--once", action="store_true"); s_run.add_argument("--max-idle-s", type=float)
+    for name in ("pause", "resume", "stop", "status"):
+        sup_cmd.add_parser(name)
+    # --- end WO-02 ---
     loop = sub.add_parser("loop"); loop.add_argument("--config"); loop.add_argument("--limit", type=int)
     sub.add_parser("status"); sub.add_parser("stop"); sub.add_parser("resume")
     review = sub.add_parser("review", aliases=["inspect"]); review.add_argument("--run", required=True)
@@ -187,6 +206,12 @@ def main(argv=None):
         elif args.command == "campaign":
             from .m2_model import campaign_attempts
             output = campaign_attempts()
+        elif args.command in ("job", "supervisor"):
+            from . import supervisor as SV
+            output = SV.cli(args)
+            if isinstance(output, str):  # markdown report
+                print(output)
+                return 0
         elif args.command == "console":
             from .console import serve_console
             serve_console(args.store, allowed_root=args.allowed_root, port=args.port, approval_path=args.approval)

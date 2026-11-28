@@ -82,3 +82,24 @@ Unit checks: `python -m pytest tests/test_operator_runtime.py -p no:cacheprovide
   Admitted capabilities are reused on new inputs with zero model calls; a revoked one leaves the goal UNRESOLVED with no execution.
 - Dispatch: `configs/model_dispatch.json` (class `c3-proposal`: shadow | canary | active, qualified models, P0 fallback). Default is shadow.
 - Full journey: `python scripts/c6_acceptance.py` (writes `build/c-series/c6-run/summary.json`; needs Docker and LM Studio).
+
+## Supervisor (new, WO-02)
+
+One deterministic process owns a durable job queue, leases, restart recovery, verified episodes and the maintenance cadence. Waiting never calls a model.
+Every command below is **new**. Job records live in the store's kv (`supervisor/job/<id>`); the orchestrator `jobs` table is untouched.
+
+- `python -m hive --store S job submit "<text>" <files> --allowed-root <dir> [--deliverable D] [--allow-discovery]` (new): queue a goal (same refusals as `operator goal`).
+- `job status [JOB] [--json]`, `job result JOB [--json]` (new): `result` renders per the `report_format` preference unless `--json`.
+- `job stop JOB` (new): QUEUED or WAITING_RESOURCE becomes STOPPED; RUNNING writes `S/supervisor/stop/<job>` (the goal's stop file) and becomes STOPPED.
+- `job prefs get [KEY]` / `job prefs set KEY VALUE` (new): only `report_format` (json|markdown) and `max_job_wall_s` (tighten-only: lowers the goal wall budget, never raises a contract, discovery or campaign limit). Each job records `prefs_used`.
+- `supervisor run [--once] [--max-idle-s N]`, `supervisor pause|resume|stop|status` (new). A global `S/STOP` file also holds new claims.
+
+States: QUEUED, RUNNING, VERIFYING, COMPLETE, FAILED, WAITING_RESOURCE, STOPPED (MAINTENANCE is the state of a `supervisor/maintenance/<n>` record). Only explicit transitions are allowed.
+Checkpoints: claimed, prepared (contract + goal id stored), executing, executed (goal receipt stored), recorded.
+
+Recovery (at start and on every loop, for a RUNNING/VERIFYING job whose lease pid is dead; every claim bumps the lease generation and stale writers are ignored):
+- executed: record from the stored receipt, no re-execution.
+- executing: adopt the goal's stored terminal state; if the goal never started or is a non-terminal goal without discovery/acquisition, re-run it (stored plan when present, 0 model calls, `resumed: true`); a non-terminal goal that may have discovery/acquisition side effects becomes FAILED `uncertain side effect: needs reconciliation`. A goal that ended DISCOVERY_QUEUED resumes its experiment through `discovery.run_experiment`.
+- Admission: free disk below 1 GiB, or a discovery job while another is active, gives WAITING_RESOURCE; after 20 re-checks it is FAILED with the reason.
+
+Episodes: COMPLETE or FAILED writes `episode:<job>` (verified only for VERIFIED goals; failures are `failure_history`). Maintenance opportunity: 8 episodes since the last one, or 4 h with at least 1 new episode, only when the queue is empty; it yields to a new job. Default cycle is deterministic (failure-signature ranking + storage bytes, "no justified change"); `hive.maintenance.run_cycle` is used if present.
