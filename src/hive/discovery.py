@@ -41,6 +41,7 @@ SEALED_POLICY = {"id": SEALED, "hidden_gate": False, "feedback": "public dev onl
                  "selector": "best public dev pass, then earliest experiment, then sha", "final_state": "PUBLIC_CANDIDATE_FROZEN", "max_experiments": 3,
                  "prompt_view": "decoded-public-v1"}
 DECODED_CAP = 400  # sealed-policy view: chars shown per public file when the files together exceed DECODED_FULL
+IMPROVE_BODY_MAX = 16000  # improvement prompt: whole admitted parent body up to this many chars, marked when cut
 DECODED_FULL = 8000  # ponytail: one total threshold (extract fits whole, resolve is cut); a per-cap token budget if more caps use the view
 BUDGET = {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 6000, "wall_s": 900, "max_tokens_per_call": 4096}
 EXTRA_DEV = "operator/discovery_extra_dev/"  # public development cases of an improvement, by sha (never a hidden case)
@@ -312,7 +313,7 @@ def prompt(rec, dev):
     """Frozen behaviour spec + public dev cases + the previous candidate's dev failures (+ the bounded tool excerpt for a staged environment)."""
     c = contract_of(rec)
     dec = None
-    if rec["frozen"].get("eval_policy") and CC.is_v2(c):  # whole files when all public text fits DECODED_FULL, else DECODED_CAP per file
+    if (rec["frozen"].get("eval_policy") or rec["frozen"].get("improve")) and CC.is_v2(c):  # (improvement: the public dev cases, same rule) whole files when all public text fits DECODED_FULL, else DECODED_CAP per file
         tot = sum(len(base64.b64decode(f["data"])) for k in dev for f in k["env"]["files"] if "data" in f)
         dec = DECODED_FULL if tot <= DECODED_FULL else DECODED_CAP
     ex = "\n".join(f"- {k['name']}\n  input: {json.dumps(_show(k['env'], dec) if CC.is_v2(c) else k['env'], separators=(',', ':'), ensure_ascii=dec is None)}\n  expected: {k['expected']}" for k in dev)
@@ -325,8 +326,11 @@ def prompt(rec, dev):
         user += f"\n{rec['frozen']['card_excerpt']}\n"
     imp = rec["frozen"].get("improve")
     if imp:  # spec + current admitted code + the declared objective (enum or number only); never the hidden holdout
+        body = imp["base_body"]
+        if len(body) > IMPROVE_BODY_MAX:
+            body = body[:IMPROVE_BODY_MAX] + f"\n# ...(truncated, {len(imp['base_body'])} chars)"
         user += (f"\nThis is an IMPROVEMENT of an already-admitted implementation. Keep it correct on every case above.\n"
-                 f"Current admitted code:\n```python\n{imp['base_body'][:6000]}\n```\nObjective: {objective_text(imp['objective'])}\n")
+                 f"Current admitted code:\n```python\n{body}\n```\nObjective: {objective_text(imp['objective'])}\n")
     system = system_for(c, rec)
     if rec["feedback"]:
         fb = f"\nYour previous candidate failed on the cases above (truncated):\n{rec['feedback']}\n"
