@@ -48,8 +48,9 @@ def held(monkeypatch):
 
 
 def retain(held, *ids):
+    """Admitted capabilities: each under the contract it was admitted with. site.ref-resolve was admitted under 1.0.0 (one input); the repo contract is 1.1.0 now."""
     for i in ids:
-        held[i] = CC.get(i)
+        held[i] = CC.load(CC.CAPS / i / "contract-1.0.0.json") if i == RESOLVE else CC.get(i)
 
 
 def ops(plan): return [s["op"] for s in plan["steps"]]
@@ -59,13 +60,13 @@ def mk(goal, *ins): return G.make_contract(goal, [(n, "file", b) for n, b in ins
 
 
 L1 = lambda: mk(G_L1, ("site-pages-2633d9b.json", PAGES))
-L1B = lambda: mk(G_L1B, ("raw-reference-table-2633d9b.json", RAW))
+L1B = lambda: mk(G_L1B, ("raw-reference-table-2633d9b.json", RAW))  # what the admitted 1.0.0 resolve takes
 L2 = lambda: mk(G_L2, ("reference-table-2633d9b.json", TAB), ("site-manifest-2633d9b.json", MAN))
 L3 = lambda: mk(G_L3, ("site-manifest-2633d9b.json", MAN), ("site-manifest-0b3854a.json", MAN))
 H1 = lambda: mk(G_H1, ("site-pages-0b3854a.json", PAGES), ("site-manifest-0b3854a.json", MAN))
 
 
-@pytest.mark.parametrize("make,cap", [(L1, EXTRACT), (L1B, RESOLVE), (L2, CHECK), (L3, DIFF)])
+@pytest.mark.parametrize("make,cap", [(L1, EXTRACT), (L2, CHECK), (L3, DIFF)])
 def test_each_learning_goal_is_a_genuine_single_step_gap_that_names_its_contract(store, held, make, cap):
     c = make()
     assert G.plan_goal(store, c)["steps"] == []
@@ -73,6 +74,15 @@ def test_each_learning_goal_is_a_genuine_single_step_gap_that_names_its_contract
     assert partial == [] and CC.contract_for_gap(sig)["capability_id"] == cap
     rec = G.run_goal(store.root, c, [(i["name"], "file", PAGES if i["type"] == "site_pages" else MAN if i["type"] == "site_manifest" else RAW if i["type"] == "raw_reference_table" else TAB) for i in c["inputs"]])
     assert rec["state"] == "UNRESOLVED" and rec["gap_ref"]
+
+
+def test_resolve_gap_is_the_repo_contracts_two_input_signature(store, held):
+    """The repo's site.ref-resolve is 1.1.0 (raw table + site pages); the 1.0.0 one-input goal is served only by an already-admitted v1 (retain)."""
+    c = {"deliverable": "reference_table", "budget": {"max_steps": 6}, "inputs": [{"type": "raw_reference_table"}, {"type": "site_pages"}]}
+    assert G.plan_goal(store, c)["steps"] == []
+    sig, partial = G.missing_step(store, c)
+    assert partial == [] and sig["ins"] == ["raw_reference_table", "site_pages"] and CC.contract_for_gap(sig)["capability_id"] == RESOLVE
+    assert CC.contract_for_gap(G.missing_step(store, L1B())[0]) is None  # no repo contract takes the raw table alone any more
 
 
 def test_a_learning_goal_is_not_solved_by_the_other_site_capabilities(store, held):

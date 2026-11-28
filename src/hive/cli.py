@@ -93,7 +93,9 @@ def parser():
         if name == "revoke":
             q.add_argument("--reason", required=True); q.add_argument("--version", type=int, help="default: the active version")
         if name == "improve":
-            q.add_argument("--objective", required=True, help="failure_class:wrong_output | failure_class:run_error")
+            g = q.add_mutually_exclusive_group(required=True)
+            g.add_argument("--objective", help="failure_class:wrong_output | failure_class:run_error")
+            g.add_argument("--upgrade", action="store_true", help="a new version under the repo's newer contract (same capability and output type, higher semver)")
     # --- WO-02: durable supervisor (all new) ---
     job = sub.add_parser("job", help="Supervisor job queue (new)")
     job_cmd = job.add_subparsers(dest="job_command", required=True)
@@ -104,6 +106,9 @@ def parser():
     j_st = job_cmd.add_parser("status"); j_st.add_argument("job", nargs="?"); j_st.add_argument("--json", action="store_true")
     j_res = job_cmd.add_parser("result"); j_res.add_argument("job"); j_res.add_argument("--json", action="store_true")
     job_cmd.add_parser("stop").add_argument("job")
+    j_fb = job_cmd.add_parser("feedback", help="Report a verified-but-wrong result as a failure episode (never changes the job record)")
+    j_fb.add_argument("job"); j_fb.add_argument("--capability", required=True); j_fb.add_argument("--verdict", required=True, choices=["wrong"])
+    j_fb.add_argument("--evidence", required=True, help="a file path or the evidence text")
     j_pref = job_cmd.add_parser("prefs", help="Operator preferences: report_format, max_job_wall_s").add_subparsers(dest="prefs_command", required=True)
     j_pref.add_parser("get").add_argument("key", nargs="?")
     j_set = j_pref.add_parser("set"); j_set.add_argument("key"); j_set.add_argument("value")
@@ -295,7 +300,7 @@ def main(argv=None):
                 elif sub_c == "author":
                     output = K.author(args.store, args.cap_id, args.body, args.author, args.key)
                 else:
-                    output = K.improve(args.store, args.cap_id, K.parse_objective(args.objective), args.key)
+                    output = K.improve(args.store, args.cap_id, K.parse_objective(args.objective) if args.objective else None, args.key, **({"upgrade": True} if args.upgrade else {}))
                 print(json.dumps(output, indent=2, allow_nan=False) if args.json else K.render(kind, output))
                 return 0
             elif c == "snapshot-dir":

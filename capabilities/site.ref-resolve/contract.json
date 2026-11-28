@@ -1,20 +1,21 @@
 {
  "schema": "hive-capability-contract-v2",
  "capability_id": "site.ref-resolve",
- "version": "1.0.0",
- "purpose": "Classify raw references (local, external, scheme, anchor, escapes-root), percent-decode and resolve local ones to site-root paths, giving a reference table",
+ "version": "1.1.0",
+ "purpose": "Classify raw references (local, external, scheme, anchor, escapes-root), percent-decode and resolve local ones to site-root paths, honouring each HTML page's <base href>, giving a reference table",
  "inputs": {
   "arity": [
-   1,
-   1
+   2,
+   2
   ],
   "types": [
-   "raw_reference_table"
+   "raw_reference_table",
+   "site_pages"
   ],
   "envelope": "files-v2",
   "format": "base64",
   "limits": {
-   "max_files": 1,
+   "max_files": 2,
    "max_file_bytes": 2097152,
    "max_total_bytes": 2097152
   }
@@ -23,7 +24,7 @@
   "type": "reference_table",
   "media_type": "application/json",
   "artifact_name": "ref-table.json",
-  "canonical_form": "one JSON text (sort_keys, separators , and :) {schema ref-table-v1, commit, pages, refs [{class local|external|scheme|anchor|escapes-root, kind, page, raw, target path or null}] in input order}; or the text ERROR"
+  "canonical_form": "one JSON text (sort_keys, separators , and :) {schema ref-table-v1, commit, pages, refs [{class local|external|scheme|anchor|escapes-root, kind, page, raw, target path or null}] in input order}; or the text ERROR; 1.1.0 takes the raw table and the site pages (site-pages-v1, told apart by schema) and resolves each HTML page's relative references against that page's <base href>"
  },
  "execution": {
   "adapter_ref": null,
@@ -55,23 +56,23 @@
   "secrets": false
  },
  "verification": {
-  "suite_ref": "capabilities/site.ref-resolve/suite",
+  "suite_ref": "capabilities/site.ref-resolve/suite-1.1",
   "evaluator": {
    "path": "evaluator/g2/evaluate.py",
    "pin_files": [
     "evaluator/g2/evaluate.py",
-    "capabilities/site.ref-resolve/suite/oracle.py",
+    "capabilities/site.ref-resolve/suite-1.1/oracle.py",
     "evaluator/g2/harness.py",
-    "capabilities/site.ref-resolve/suite/gen_private.py",
-    "capabilities/site.ref-resolve/suite/gen_public.py"
+    "capabilities/site.ref-resolve/suite-1.1/gen_private.py",
+    "capabilities/site.ref-resolve/suite-1.1/gen_public.py"
    ],
    "suite_arg": true
   },
   "harness": "evaluator/g2/harness.py",
-  "oracle": "capabilities/site.ref-resolve/suite/oracle.py#expected",
-  "gen_public": "capabilities/site.ref-resolve/suite/gen_public.py",
-  "gen_private": "capabilities/site.ref-resolve/suite/gen_private.py",
-  "baseline": "capabilities/site.ref-resolve/suite/baseline.py",
+  "oracle": "capabilities/site.ref-resolve/suite-1.1/oracle.py#expected",
+  "gen_public": "capabilities/site.ref-resolve/suite-1.1/gen_public.py",
+  "gen_private": "capabilities/site.ref-resolve/suite-1.1/gen_private.py",
+  "baseline": "capabilities/site.ref-resolve/suite-1.1/baseline.py",
   "baseline_notes": {
    "matched_budget_m2_views_search": "not expressible: no M2 view reads these inputs; not run"
   },
@@ -79,7 +80,7 @@
  },
  "proposer": {
   "task_class": "c3-proposal",
-  "behaviour_spec_ref": "capabilities/site.ref-resolve/suite/spec.md"
+  "behaviour_spec_ref": "capabilities/site.ref-resolve/suite-1.1/spec.md"
  },
  "provenance": {
   "source_revision": "p-b",
@@ -91,7 +92,7 @@
  },
  "dependencies": [],
  "compatibility": {
-  "contract_min": "1.0.0",
+  "contract_min": "1.1.0",
   "engine_min": "g3"
  },
  "revocation": {

@@ -154,9 +154,9 @@ def day_full(s, day):
 
 
 def _pending(s, cap, version):
-    """The target's non-terminal qualified improvement experiment (to resume), if any."""
+    """The target's non-terminal qualified (or upgrade) improvement experiment (to resume), if any."""
     return next((x["exp_id"] for x in D.experiments(s) if x.get("state") not in D.TERMINAL and (x["frozen"].get("improve") or {}).get("cap_id") == cap
-                 and x["frozen"]["improve"]["base_version"] == version and x["frozen"]["improve"].get("qualification")), None)
+                 and x["frozen"]["improve"]["base_version"] == version and (x["frozen"]["improve"].get("qualification") or x["frozen"]["improve"].get("upgrade"))), None)
 
 
 def _target(s, row):
@@ -168,12 +168,17 @@ def _target(s, row):
         cur = CR.resolve_discovered(s, cap)
     except Refused:
         return None, f"{cap} has no admitted active version"
+    try:  # a repo contract newer than the admitted one: the only improvement that can still be opened is an upgrade, and it needs no qualification set
+        D.upgrade_of(CC.normalize(cur["statement"]), CC.get(cap))
+        upgrade = True
+    except (Refused, KeyError, TypeError):
+        upgrade = False
     q, cases = s.get(QUAL + cap), _devcases(s, cap)
-    if not q or not cases:
+    if not upgrade and (not q or not cases):
         return None, f"{cap} has no registered qualification set and dev cases"
     if sum(1 for x in D.experiments(s) if (x["frozen"].get("improve") or {}).get("cap_id") == cap and x["frozen"]["improve"]["base_version"] == cur["version"]) >= MAX_PER_BASE:
         return None, f"{cap} version {cur['version']} already had {MAX_PER_BASE} improvement experiments"
-    return {"cap": cap, "version": cur["version"], "qual": q, "cases": cases}, None
+    return {"cap": cap, "version": cur["version"], "qual": q, "cases": cases, **({"upgrade": True} if upgrade else {})}, None
 
 
 # ---------------------------------------------------------------- tmp cleanup
@@ -234,9 +239,9 @@ def run_cycle(store_root, ctx):
     if target:
         out.update(decision="improvement attempted", why=None, target={"capability": target["cap"], "base_version": target["version"], "signature": row["signature"]})
         try:
-            qual = {"private_dir": target["qual"]["private_dir"], "set_sha": target["qual"]["set_sha"]}
+            qual = None if target.get("upgrade") else {"private_dir": target["qual"]["private_dir"], "set_sha": target["qual"]["set_sha"]}
             res = (_resume(store_root, target["pending"], qual) if target["pending"] else
-                   A.improve(store_root, target["cap"], OBJECTIVE, admit=_admit(), requested_model=MODEL, qualification=qual, extra_dev=target["cases"]))
+                   A.improve(store_root, target["cap"], OBJECTIVE, admit=_admit(), requested_model=MODEL, **({"upgrade": True} if qual is None else {"qualification": qual, "extra_dev": target["cases"]})))
             out["improvement"] = {k: res.get(k) for k in ("state", "exp_id", "version", "active_version")}
             out["improvement_record"] = _record(store_root, res, row)
         except (Refused, M2.Refused, RuntimeError, OSError, ValueError) as e:
@@ -253,7 +258,7 @@ def run_cycle(store_root, ctx):
 
 def _resume(store_root, exp_id, qual):
     """Run an unfinished experiment on (resumes; opens nothing). Mirrors the tail of acquire.improve for the qualified path."""
-    done = D.run_experiment(store_root, exp_id, requested_model=MODEL, qualification_dir=qual["private_dir"])
+    done = D.run_experiment(store_root, exp_id, requested_model=MODEL, qualification_dir=qual["private_dir"] if qual else None)
     s = Store(store_root)
     try:
         cap, out = done["frozen"]["improve"]["cap_id"], {"cap_id": done["frozen"]["improve"]["cap_id"], "exp_id": exp_id, "version": None, "reason": done.get("reason")}
@@ -262,7 +267,7 @@ def _resume(store_root, exp_id, qual):
         if done["state"] == "CANDIDATE_PASSED":
             s.close()
             try:
-                res = _admit()(str(store_root), exp_id, qualification_dir=qual["private_dir"])
+                res = _admit()(str(store_root), exp_id, **({"qualification_dir": qual["private_dir"]} if qual else {}))
             except Refused as e:
                 s = Store(store_root)
                 return dict(out, state="ADMISSION_REFUSED", reason=str(e)[:240], active_version=A._active(s, cap))
@@ -287,7 +292,7 @@ def _record(store_root, res, row):
         att = (qe.get("attempts") or [None])[-1]
         r = {"improvement_id": "imp-" + res["exp_id"], "exp_id": res["exp_id"], "producer_model": fz["proposer"]["model"],
              "assistance_level": "MIXED" if M2.is_hosted(fz["proposer"]["model"]) else "LOCAL_HIVE", "parent_version": imp["base_version"],
-             "motivating_episode_ids": row["episode_ids"], "hypothesis": imp.get("hypothesis"), "change_type": "implementation repair",
+             "motivating_episode_ids": row["episode_ids"], "hypothesis": imp.get("hypothesis"), "change_type": "contract upgrade" if imp.get("upgrade") else "implementation repair",
              "candidate_hash": rec.get("candidate_sha256") or (best or {}).get("sha256"),
              "development_evidence": {"extra_dev_sha": imp.get("extra_dev_sha"), "proposals": [{"n": p["n"], "sha256": p["sha256"], "dev": p.get("dev")} for p in rec["proposals"]],
                                       "regression": (rec.get("improve_eval") or {}).get("regression")},
@@ -295,7 +300,7 @@ def _record(store_root, res, row):
              "retention_evidence": None,
              "resource_delta": {k: rec["ledger"].get(k) for k in ("calls", "in_tokens", "out_tokens", "wall_s", "container_runs")},
              "admission_receipt": {"state": res["state"], "version": res.get("version"), "comparison": res.get("comparison"), "reason": res.get("reason")},
-             "rollback_target": imp["base_version"], "recorded_at": _now()}
+             "rollback_target": imp["base_version"], "recorded_at": _now(), **({"upgrade": imp["upgrade"]} if imp.get("upgrade") else {})}
         ref = s.put_artifact(r)
         s.set(IMPR + res["exp_id"], dict(r, artifact_ref=ref))
         return {"improvement_id": r["improvement_id"], "artifact_ref": ref}

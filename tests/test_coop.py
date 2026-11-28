@@ -12,6 +12,8 @@ from hive import coop as CP  # noqa: E402
 from hive import discovery as D  # noqa: E402
 from hive import m2_model as M  # noqa: E402
 from hive.storage import Store  # noqa: E402
+
+pytestmark = pytest.mark.usefixtures("ref_resolve_1_0_0")  # the committed coop masks are built from the 1.0.0 resolve spec (see conftest)
 from test_discovery import CORRECT, WRONGS, env, fake_runs, get, opened, run, stub  # noqa: E402,F401
 
 VARIANT = CORRECT.replace("```python\n", "```python\n# variant\n", 1)  # same behaviour, different sha

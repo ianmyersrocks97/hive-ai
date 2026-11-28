@@ -11,6 +11,8 @@ from hive import goal_runner as G
 from hive import operator_runtime as O
 from hive.storage import Store
 
+pytestmark = pytest.mark.usefixtures("ref_resolve_1_0_0")  # these pin site.ref-resolve 1.0.0 (see conftest)
+
 DIFF, GOAL = "site.release-diff", "Compare these two site releases: list the changed files."
 
 

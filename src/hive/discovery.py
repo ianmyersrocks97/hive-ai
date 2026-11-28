@@ -528,24 +528,52 @@ FAILURE_CLASSES = {"wrong_output": "the current version returns a wrong answer o
                    "run_error": "the current version crashes or times out on some inputs: make it robust on all of them"}
 
 
+UPGRADE_OBJECTIVE = {"kind": "contract_upgrade", "value": "passes_new_hidden_set"}  # the only objective of an upgrade (open_improvement(upgrade=True))
+UPGRADE_TEXT = ("the specification above is NEWER than the one this code was written for (its inputs may differ): write a version that satisfies the specification "
+                "above and every case above")
+
+
+def _semver(v):
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", str(v))
+    if not m:
+        raise Refused(f"contract version {str(v)[:20]!r} is not semver")
+    return tuple(int(x) for x in m.groups())
+
+
+def upgrade_of(old, new):
+    """The frozen/signed record of replacing an admitted statement's contract `old` by the repo contract `new`, or Refused: same capability id and output type,
+    strictly higher semver (compatibility.contract_min is not a gate: a higher minimum is exactly what a newer contract says)."""
+    if (old["capability_id"], old["outputs"]["type"]) != (new["capability_id"], new["outputs"]["type"]):
+        raise Refused("an upgrade must keep the capability id and the output type")
+    if _semver(new["version"]) <= _semver(old["version"]):
+        raise Refused(f"the repo contract {new['version']} is not newer than the admitted {old['version']}")
+    return {"from_version": old["version"], "to_version": new["version"], "from_contract_sha": CC.sha(old), "to_contract_sha": CC.sha(new)}
+
+
 def check_objective(o):
     """The declared objective is an enum value, never free outcome text: {"kind":"failure_class","value":<enum>}. A latency objective is not
-    supported: it cannot be re-measured honestly at admission (REVIEW_P1 L3/M3)."""
+    supported: it cannot be re-measured honestly at admission (REVIEW_P1 L3/M3). An upgrade's own objective is UPGRADE_OBJECTIVE."""
     if not isinstance(o, dict) or set(o) != {"kind", "value"}:
         raise Refused("objective must be {kind, value}")
     k, v = o["kind"], o["value"]
+    if o == UPGRADE_OBJECTIVE:
+        return dict(UPGRADE_OBJECTIVE)
     if k == "failure_class" and isinstance(v, str) and v in FAILURE_CLASSES:
         return {"kind": k, "value": v}
     raise Refused(f"objective must be failure_class in {sorted(FAILURE_CLASSES)}")
 
 
 def objective_text(o):
-    return FAILURE_CLASSES[o["value"]]
+    return UPGRADE_TEXT if o["kind"] == "contract_upgrade" else FAILURE_CLASSES[o["value"]]
 
 
 def objective_result(o, old, new):
     """Did the declared objective improve? old = the previous-version receipt on the fresh holdout, new = the candidate's receipt (a PASS). Pure function of the two
-    evaluator receipts: the authority recomputes it at admission. The text never carries holdout counts (they would leak to the proposer)."""
+    evaluator receipts: the authority recomputes it at admission. The text never carries holdout counts (they would leak to the proposer).
+    An upgrade (UPGRADE_OBJECTIVE) is met when the candidate passes the newer contract's fresh hidden set, whatever the previous version scored."""
+    if o["kind"] == "contract_upgrade":
+        return {"met": new["pass_count"] == new["n"] and not new["run_error"], "why": "the candidate passes the newer contract's fresh hidden set",
+                "old": {"pass_count": old["pass_count"], "n": old["n"], "run_error": old["run_error"]}, "new": {"pass_count": new["pass_count"], "n": new["n"]}}
     bad = (old["run_error"] is not None) if o["value"] == "run_error" else (old["run_error"] is None and old["pass_count"] < old["n"])
     met = bad and not new["run_error"]
     return {"met": bool(met), "why": f"previous version had {'a' if bad else 'no'} {o['value']} failure on the fresh holdout",
@@ -643,15 +671,22 @@ def extra_dev_of(store, imp):
     return ex
 
 
-def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, budget=None, proposer_model=None, qualification=None, extra_dev=None):
+def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, budget=None, proposer_model=None, qualification=None, extra_dev=None, upgrade=False):
     """Open ONE bounded experiment to improve the CURRENT verified version of cap_id. Same contract, evaluator, pin and caps as acquisition; the hidden
     holdout is a fresh generator set (new seed unless a test passes one) that no proposer sees. Refuses if the capability is not admitted and active,
-    if the repo contract is not the admitted one, or if the objective is not an enum/number. Records the bypass of 'one finished run per gap'."""
-    obj = check_objective(objective)
+    if the repo contract is not the admitted one, or if the objective is not an enum/number. Records the bypass of 'one finished run per gap'.
+    `upgrade=True` is the one way past a repo contract that moved on: allowed only for the same capability id and output type under a strictly higher semver
+    (upgrade_of). The objective is then UPGRADE_OBJECTIVE (the argument is ignored), the experiment is frozen against the repo contract on its own gap, the previous
+    version is baselined on the new hidden set, and `improve.upgrade` = {from_version, to_version, from_contract_sha, to_contract_sha}. No qualification set."""
+    obj = UPGRADE_OBJECTIVE if upgrade else check_objective(objective)
     cur = CR.resolve_discovered(store, cap_id)  # verifies the whole signed chain and the current statement
     st = cur["statement"]
     c = CC.get(cap_id)
-    if c is None or st.get("contract_sha256") != CC.sha(c):
+    if upgrade:
+        if qualification is not None:
+            raise Refused("an upgrade takes no qualification set")
+        up = upgrade_of(CC.normalize(st), c)  # the admitted statement's own contract, never the repo's
+    elif c is None or st.get("contract_sha256") != CC.sha(c):
         raise Refused("the repo contract is not the admitted one")
     exp_id = store.read_artifact(cur["event_ref"]).get("exp_id")
     orig = next((e for e in experiments(store) if e["exp_id"] == exp_id), None)
@@ -661,6 +696,10 @@ def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, b
     fz = orig["frozen"]
     imp = {"cap_id": cap_id, "base_version": cur["version"], "base_statement_sha": cur["statement_sha"], "base_impl_sha256": st["impl_sha256"], "base_body": st["body"],
            "objective": obj, "explicit_request": True, "bypass": "one finished run per gap (this explicit improvement request only)"}
+    if upgrade:
+        imp["upgrade"] = up
+        imp["hypothesis"] = "the repo contract is newer than the admitted version's; a version that passes the newer contract's hidden set supersedes it"
+        imp["success_criterion"] = "passes every development case and the fresh hidden set of the newer contract"
     if qualification is not None:  # {private_dir, set_sha}: only {set_sha, n} is frozen (no path, no content); the hypothesis and criterion are fixed text without counts
         if not (isinstance(qualification, dict) and isinstance(qualification.get("set_sha"), str) and qualification.get("private_dir")):
             raise Refused("qualification must be {private_dir, set_sha}")
@@ -674,8 +713,9 @@ def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, b
         extra_dev_check(c, ex)
         imp["extra_dev_sha"] = _sha(_json(ex))
         store.set(EXTRA_DEV + imp["extra_dev_sha"], ex)
-    return open_experiment(store, st["lineage"]["gap_key"], private_dir=private_dir, seed=seed, budget=b, environment=fz.get("environment"), card_excerpt=fz.get("card_excerpt"),
-                           tool_modules=fz.get("tool_modules"), improve=imp, proposer_model=proposer_model)
+    # an upgrade has its own gap, made from the repo contract's interface (the lineage gap still names the old one)
+    return open_experiment(store, _authored_gap(store, cap_id) if upgrade else st["lineage"]["gap_key"], private_dir=private_dir, seed=seed, budget=b, environment=fz.get("environment"),
+                           card_excerpt=fz.get("card_excerpt"), tool_modules=fz.get("tool_modules"), improve=imp, proposer_model=proposer_model, **({"capability_id": cap_id} if upgrade else {}))
 
 
 def comparison(store, rec, *, admitted=None, reason=None):
@@ -699,6 +739,8 @@ def comparison(store, rec, *, admitted=None, reason=None):
         last = next(iter(reversed((rec.get("qualification_eval") or {}).get("attempts") or [])), None)
         r["qualification"] = {"set_sha": imp["qualification"]["set_sha"], "n": imp["qualification"]["n"], "extra_dev_sha": imp.get("extra_dev_sha"),
                               "last": {k: last[k] for k in ("previous_pass", "candidate_pass", "gained", "regressed", "met")} if last else None}
+    if imp.get("upgrade"):
+        r["upgrade"] = imp["upgrade"]
     r["receipt_sha256"] = _sha(json.dumps({k: v for k, v in r.items() if k != "receipt_sha256"}, sort_keys=True, separators=(",", ":")))
     ref = store.put_artifact(r)
     store.set("operator/improve/" + rec["exp_id"], {"ref": ref, "verdict": r["verdict"], "receipt_sha256": r["receipt_sha256"]})
@@ -824,7 +866,12 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
                 raise _End("NO_QUALIFYING_CANDIDATE", f"qualification baseline unusable: {str(e)[:160]}")
             rec["qualification_eval"] = {"previous": {"receipt_path": qpath.name, "receipt_sha256": qr["receipt_sha256"]}, "attempts": []}
         t0 = time.perf_counter()
-        ok, _ = _dev_ok(imp["base_body"], dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
+        try:
+            ok, _ = _dev_ok(imp["base_body"], dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
+        except (RuntimeError, OSError, ValueError, KeyError, TypeError):
+            if not imp.get("upgrade"):
+                raise
+            ok = [False] * len(dev)  # the previous version was written for the older contract: it may not even run on the new inputs (recorded as failing every case)
         rec["baselines"]["previous"] = dict(_summ(r), receipt_path=path.name, run_error=r["run_error"], dev_ms=round((time.perf_counter() - t0) * 1000, 1),
                                             regression=[k["name"] for k, g in zip(dev, ok) if g])
         _save(s, rec)

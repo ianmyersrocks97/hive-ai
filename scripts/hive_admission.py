@@ -104,6 +104,8 @@ def admit(store_root, exp_id, key=None, *, rerun=None, qualification_dir=None, a
             if fq:
                 st["improvement"]["qualification"] = ieval["qualification"]
                 st["improvement"]["assistance"] = assistance
+            if ieval.get("upgrade"):  # recomputed here from the two contracts, never read from the record
+                st["improvement"]["upgrade"] = ieval["upgrade"]
         if v3 and c["execution"]["environment_ref"]["kind"] == "derived":
             st["environment"] = fz["environment"]
             for k in ("tool", "acquisition"):  # provenance recorded by the acquisition driver (S4), when present
@@ -198,6 +200,13 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun, qualification
         s.close()
     if c_now["version"] != imp["base_version"] or c_now["statement_sha"] != imp["base_statement_sha"]:
         raise Refused("improvement is stale: the active version is no longer the one it was made from")
+    old_c, up = CC.normalize(c_now["statement"]), None  # the admitted statement's own contract
+    if imp.get("upgrade") or imp["objective"] == D.UPGRADE_OBJECTIVE:  # an upgrade is both or neither: the objective, and a record that recomputes from the two contracts
+        up = D.upgrade_of(old_c, c)
+        if imp.get("upgrade") != up or imp["objective"] != D.UPGRADE_OBJECTIVE or imp.get("qualification"):
+            raise Refused("improvement: the upgrade record does not recompute from the admitted and the repo contract")
+    elif c_now["statement"].get("contract_sha256") != CC.sha(c):  # a repo contract that moved on is reached only through an upgrade
+        raise Refused("improvement: the repo contract is not the admitted one (an upgrade must say so)")
     base = c_now["statement"]["body"]
     if not (_sha(imp["base_body"]) == imp["base_impl_sha256"] == c_now["statement"]["impl_sha256"] == _sha(base)):
         raise Refused("improvement base body does not match the admitted version")
@@ -239,7 +248,8 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun, qualification
     ok, _ = D._dev_ok(body, dev, D._load("harness", c), 60, **CC.exec_args(c, fz.get("environment")))
     if not all(ok):
         raise Refused("improvement: a regression fixture failed")
-    return dict({"objective": obj, "objective_result": res, "regression": {"fixtures": [k["name"] for k in dev], "new_passes_all": True}}, **({"qualification": q} if q else {}))
+    return dict({"objective": obj, "objective_result": res, "regression": {"fixtures": [k["name"] for k in dev], "new_passes_all": True}}, **({"qualification": q} if q else {}),
+                **({"upgrade": up} if up else {}))
 
 
 def extra_dev_problem(c, cases):

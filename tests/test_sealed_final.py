@@ -21,6 +21,9 @@ from hive.storage import Store  # noqa: E402
 from test_coop import PINNED_FROZEN_SHA, _core  # noqa: E402
 from test_discovery import CORRECT, GOOD, OTHER, WRONGS, env, fake_runs, get, opened, stub  # noqa: E402,F401
 import g3_qualify as Q  # noqa: E402
+from conftest import pin_ref_resolve_1_0_0  # noqa: E402
+
+pytestmark = pytest.mark.usefixtures("ref_resolve_1_0_0")  # these pin site.ref-resolve 1.0.0 (see conftest)
 
 spec = importlib.util.spec_from_file_location("sealed_final", ROOT / "evaluator" / "coop" / "sealed_final.py")  # by path: the folder also holds coverage.py
 SF = importlib.util.module_from_spec(spec)
@@ -264,6 +267,7 @@ def screen(tmp_path_factory):
         pytest.skip("the site export inputs are not on this machine")
     import backend_screen as BS
     mp = pytest.MonkeyPatch()
+    pin_ref_resolve_1_0_0(mp)  # the screen's resolve blocks are the 1.0.0 suite (one input)
     mp.setattr(D, "_dev_run", lambda b, dev, h, timeout=60, **kw: ({"n": len(dev), "pass_count": 0}, "case x: wrong"))  # no containers: the dry run is about the protocol
     root = tmp_path_factory.mktemp("screen")
     argv = ["--out", str(root / "out"), "--private-root", str(root / "private"), "--inputs", str(INPUTS), "--dry-run"]

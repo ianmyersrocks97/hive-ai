@@ -200,6 +200,39 @@ def stop_job(store_root, jid):
     return _with(store_root, go)
 
 
+def feedback(store_root, jid, capability, verdict, evidence):
+    """Operator-reported weakness: a job VERIFIED but its result was wrong (the defect is only visible against external truth). Appends the failure-history episode
+    `episode:fb-<job>` (metadata kind operator_feedback, source operator, signature OPERATOR:<cap>:wrong) and links it in the supervisor episode index, so the
+    sleep cycle ranks it like any other failure. Read-only on the job: its own record, episode and receipt are never touched. One feedback per job."""
+    if verdict != "wrong":
+        raise ValueError("verdict must be 'wrong'")
+    if not isinstance(capability, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", capability):
+        raise ValueError("capability must be a capability id")
+    try:
+        text = Path(evidence).read_text(encoding="utf-8", errors="replace") if Path(evidence).is_file() else str(evidence)
+    except (OSError, ValueError):
+        text = str(evidence)
+    fid, eid = "fb-" + jid, f"episode:fb-{jid}"
+
+    def go(s):
+        r = get_job(s, jid)
+        if r["selected_recipe"] and capability not in r["selected_recipe"]:
+            raise ValueError(f"{capability} is not a step of job {jid}")
+        sig = f"OPERATOR:{capability}:wrong"
+        value = {"job_id": fid, "feedback_for": jid, "goal": r["goal"], "family": family(r["selected_recipe"] or [capability]), "outcome": "FAILED", "verified": False,
+                 "failed_step": {"step_id": None, "capability": capability, "version": (r.get("capability_versions") or {}).get(capability), "failure_class": "OPERATOR", "signature": sig},
+                 "evidence": {"sha256": _sha(text), "text": text[:2000]}, "verdict": verdict}
+        mem = MemoryStore(s)
+        if mem.get(eid) is None:
+            mem.store_verified(key=eid, value=value, source="operator", verified=False, metadata={"kind": "operator_feedback"})
+        with O._txn(s):
+            idx = s.get(EPI, [])
+            if all(e["job_id"] != fid for e in idx):
+                s.set(EPI, idx + [{"job_id": fid, "outcome": "FAILED", "family": value["family"], "signature": sig, "at": time.time()}])
+        return {"episode_id": eid, "signature": sig, "job_id": jid}
+    return _with(store_root, go)
+
+
 def control_flags(s, **flags):
     with O._txn(s):
         c = s.get(CTL, {}); c.update(flags); s.set(CTL, c)
@@ -508,6 +541,8 @@ def cli(args):
         return result(r, args.job, args.json)
     if c == "stop":
         return stop_job(r, args.job)
+    if c == "feedback":
+        return feedback(r, args.job, args.capability, args.verdict, args.evidence)
     if args.prefs_command == "set":
         return _with(r, lambda s: set_pref(s, args.key, args.value))
     return _with(r, lambda s: prefs(s) if not args.key else {args.key: prefs(s).get(args.key)})
