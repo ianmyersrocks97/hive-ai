@@ -162,6 +162,8 @@ def _recheck(store_root, rec, c, rerun, **qkw):
         raise Refused("scripted baseline receipt invalid: " + ", ".join(bad or ["record sha"]))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         rr, _ = (rerun or (lambda rec, out, bp: D._evaluate(rec, out, bp, "admission_rerun", None)))(rec, t, body_path)
+    if rr["candidate_sha256"] != cand:
+        raise Refused("the admission re-run did not evaluate the verified body")
     if rr["verdict"] != "PASS" or rr["case_result_sha256"] != r["case_result_sha256"]:
         raise Refused("admission re-run did not reproduce the PASS with identical per-case hashes")
     return body, r, base_r, rr, ieval
@@ -209,6 +211,8 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun, qualification
             bp = Path(t) / "previous.py"
             D._write_lf(bp, base)
             pr, _ = D._evaluate(rec, t, bp, "admission_previous", None)
+        if pr["candidate_sha256"] != imp["base_impl_sha256"]:
+            raise Refused("the previous-version re-run did not evaluate the verified body")
         if (pr["pass_count"], pr["n"], pr["run_error"]) != (prev["pass_count"], prev["n"], prev["run_error"]):
             raise Refused("previous-version receipt does not reproduce")
     r = json.loads((d / rec["receipt"]["path"]).read_text(encoding="utf-8"))
@@ -226,13 +230,22 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun, qualification
     if imp.get("extra_dev_sha"):  # the disclosed reproduction(s) are public dev cases too
         s = Store(store_root)
         try:
-            dev = dev + D.extra_dev_of(s, imp)
+            ex = D.extra_dev_of(s, imp)
+            dev = dev + ex
         finally:
             s.close()
+    if imp.get("extra_dev_sha") and extra_dev_problem(c, ex):
+        raise Refused("an extra dev case's expected answer is not the oracle's")
     ok, _ = D._dev_ok(body, dev, D._load("harness", c), 60, **CC.exec_args(c, fz.get("environment")))
     if not all(ok):
         raise Refused("improvement: a regression fixture failed")
     return dict({"objective": obj, "objective_result": res, "regression": {"fixtures": [k["name"] for k in dev], "new_passes_all": True}}, **({"qualification": q} if q else {}))
+
+
+def extra_dev_problem(c, cases):
+    """TRUSTED side only: True when any extra dev case's `expected` differs from the oracle's answer to its env."""
+    oracle = D._load("oracle", c)
+    return any(oracle.expected(k["env"]) != k["expected"] for k in cases)
 
 
 def qualification_hashes(c, qdir, qsha):
@@ -263,6 +276,7 @@ def _qualification_recheck(store_root, rec, c, imp, cand, d, qdir, qual_rerun):
         if not reg or reg.get("set_sha") != qa["set_sha"]:
             raise Refused("the qualification registry does not hold the frozen set")
         qdir = reg["private_dir"]
+    D.check_qual_pin(c["capability_id"], qa["set_sha"])  # the repo's pin file, not the store, says which sealed set counts
     want = qualification_hashes(c, qdir, qa["set_sha"])
     if len(want) != qa["n"]:
         raise Refused("the qualification set is not the frozen one")
@@ -276,6 +290,9 @@ def _qualification_recheck(store_root, rec, c, imp, cand, d, qdir, qual_rerun):
         D._write_lf(pb, imp["base_body"])
         got = {"previous": run(rec, t, pb, "qualification_previous", (qdir, qa["set_sha"], qa["n"]))[0],
                "candidate": run(rec, t, d / f"cand-{cand}.py", "qualification_candidate", (qdir, qa["set_sha"], qa["n"]))[0]}
+    for k, h in (("previous", base), ("candidate", cand)):
+        if got[k]["candidate_sha256"] != h:
+            raise Refused(f"the qualification {k} re-run did not evaluate the verified body")
     for k in got:
         if got[k]["case_result_sha256"] != saved[k]["case_result_sha256"] or got[k]["run_error"] != saved[k]["run_error"]:
             raise Refused(f"the qualification {k} re-run does not reproduce the recorded receipt")
@@ -338,6 +355,7 @@ def main(argv=None):
     a = sub.add_parser("init"); a.add_argument("--key-dir"); a.add_argument("--signers")
     q = sub.add_parser("qual-hashes", help="answer hashes of a sealed qualification set (used by discovery's gate; prints no case content)")
     q.add_argument("--cap", required=True); q.add_argument("--private", required=True); q.add_argument("--set", required=True)
+    sub.add_parser("dev-check", help="reads extra dev cases as JSON on stdin; prints {ok} when every expected answer is the oracle's").add_argument("--cap", required=True)
     for n in ("admit", "revoke", "rollback"):
         p = sub.add_parser(n); p.add_argument("--store", required=True); p.add_argument("--key")
         if n == "admit": p.add_argument("--exp", required=True); p.add_argument("--qualification-dir"); p.add_argument("--assistance", choices=ASSISTANCE)
@@ -345,7 +363,7 @@ def main(argv=None):
         if n == "revoke": p.add_argument("--version", required=True, type=int); p.add_argument("--reason", required=True); p.add_argument("--global", dest="global_scope", action="store_true")
     args = ap.parse_args(argv)
     try:
-        out = (init(args.key_dir, args.signers) if args.cmd == "init" else {"hashes": qualification_hashes(CC.get(args.cap) or _unknown(args.cap), args.private, args.set)} if args.cmd == "qual-hashes" else admit(args.store, args.exp, args.key, qualification_dir=args.qualification_dir, assistance=args.assistance) if args.cmd == "admit"
+        out = (init(args.key_dir, args.signers) if args.cmd == "init" else {"hashes": qualification_hashes(CC.get(args.cap) or _unknown(args.cap), args.private, args.set)} if args.cmd == "qual-hashes" else {"ok": not extra_dev_problem(CC.get(args.cap) or _unknown(args.cap), json.loads(sys.stdin.read()))} if args.cmd == "dev-check" else admit(args.store, args.exp, args.key, qualification_dir=args.qualification_dir, assistance=args.assistance) if args.cmd == "admit"
                else revoke(args.store, args.cap, args.version, args.reason, args.key, global_scope=args.global_scope) if args.cmd == "revoke" else rollback(args.store, args.cap, args.key))
     except Refused as e:
         print(json.dumps({"ok": False, "reason": str(e)}), file=sys.stderr)

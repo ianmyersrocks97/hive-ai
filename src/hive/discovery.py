@@ -566,11 +566,37 @@ def qualification_hashes(c, qdir, qsha):
     return h
 
 
+QUAL_PINS = ROOT / "configs" / "qualification_pins.json"  # a committed trust root (like configs/admission_signers): the store never decides which sealed set counts
+
+
+def check_qual_pin(cap_id, set_sha):
+    """Refuse a qualification set whose sha is not pinned for this capability in the repo's pin file."""
+    try:
+        d = json.loads(QUAL_PINS.read_text(encoding="utf-8-sig"))
+        pins = d["pins"].get(cap_id) or [] if d["schema"] == "hive-qualification-pins-v1" else []
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pins = []
+    if set_sha not in pins:
+        raise Refused(f"the qualification set is not pinned for {cap_id} in configs/qualification_pins.json")
+
+
+def extra_dev_check(c, cases):
+    """Every extra dev case's `expected` must be the contract oracle's answer. Asked of the admission authority's script (python -I); this module never loads the oracle."""
+    rc, out, _, timed_out = run_bounded([sys.executable, "-I", str(ROOT / "scripts" / "hive_admission.py"), "dev-check", "--cap", c["capability_id"]], timeout=120, input=_json(cases))
+    try:
+        if rc or timed_out or json.loads(out).get("ok") is not True:
+            raise ValueError
+    except (ValueError, AttributeError):
+        raise Refused("an extra dev case's expected answer is not the oracle's") from None
+
+
 def qualification_gate(want, prev, new):
     """The gate, a pure function of two evaluator receipts and the oracle answer hashes: no regression (every case the previous version passed is still
     passed) AND at least one case the previous version failed is now passed. A run error passes nothing. Per-case results must agree with each receipt's
-    own pass_count, else Refused (a receipt that does not add up is never trusted)."""
+    own pass_count, else Refused (a receipt that does not add up is never trusted). A previous version whose own run errored is no baseline: Refused."""
     n = len(want)
+    if prev.get("run_error") is not None:
+        raise Refused("the previous version's qualification run errored: there is no baseline to gate against")
 
     def bits(r):
         h = r.get("case_result_sha256")
@@ -634,12 +660,14 @@ def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, b
     if qualification is not None:  # {private_dir, set_sha}: only {set_sha, n} is frozen (no path, no content); the hypothesis and criterion are fixed text without counts
         if not (isinstance(qualification, dict) and isinstance(qualification.get("set_sha"), str) and qualification.get("private_dir")):
             raise Refused("qualification must be {private_dir, set_sha}")
+        check_qual_pin(cap_id, qualification["set_sha"])
         imp["qualification"] = {"set_sha": qualification["set_sha"], "n": len(qualification_hashes(c, qualification["private_dir"], qualification["set_sha"]))}
         imp["hypothesis"] = "the admitted version mishandles inputs that the public development cases and the withheld qualification set exercise; a repair fixes them"
         imp["success_criterion"] = ("passes every development case including the disclosed reproduction, passes the fresh holdout, and on the withheld qualification set "
                                     "keeps every case the previous version passed and passes at least one it failed")
     if extra_dev is not None:
         ex = check_extra_dev(extra_dev, _load("gen_public", c).cases())
+        extra_dev_check(c, ex)
         imp["extra_dev_sha"] = _sha(_json(ex))
         store.set(EXTRA_DEV + imp["extra_dev_sha"], ex)
     return open_experiment(store, st["lineage"]["gap_key"], private_dir=private_dir, seed=seed, budget=b, environment=fz.get("environment"), card_excerpt=fz.get("card_excerpt"),
@@ -777,6 +805,8 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         _save(s, rec)
     imp = fz.get("improve")
     if imp and "previous" not in rec["baselines"]:  # the admitted version on the fresh holdout and the public dev cases (its regression fixtures)
+        if qual and _left(s, rec, "wall_s") < 120:  # the authority re-runs with 120 s: not worth starting without them
+            raise _End("INTERRUPTED", "less than 120 s of wall budget left before the previous-version qualification run (resumable)")
         _gate(s, rec, clock, stop_path, container_runs=2 + bool(qual))
         _spend(s, rec, container_runs=2 + bool(qual))
         op = outdir / "previous.py"
@@ -784,7 +814,10 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         r, path = _evaluate(rec, outdir, op, "previous_version", private_dir, timeout=_wall(s, rec, 120))
         if qual:  # the previous version on the sealed set: one more container run, receipt kept outside discovery/
             qr, qpath = _evaluate(rec, qout, op, "qualification_previous", None, timeout=_wall(s, rec, 120), qual=(qualification_dir, qual["set_sha"], qual["n"]))
-            qualification_gate(qwant, qr, qr)  # receipt must add up before anything is built on it
+            try:
+                qualification_gate(qwant, qr, qr)  # receipt must add up (and not be a run error) before anything is built on it
+            except Refused as e:
+                raise _End("NO_QUALIFYING_CANDIDATE", f"qualification baseline unusable: {str(e)[:160]}")
             rec["qualification_eval"] = {"previous": {"receipt_path": qpath.name, "receipt_sha256": qr["receipt_sha256"]}, "attempts": []}
         t0 = time.perf_counter()
         ok, _ = _dev_ok(imp["base_body"], dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))

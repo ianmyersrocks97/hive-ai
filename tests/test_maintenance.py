@@ -1,6 +1,8 @@
 """WO-03 sleep cycle (hive.maintenance): ranking, allowance, registration, yielding, record, cleanup, CLI. No model call, no container: A.improve is replaced by a recorder."""
 import json
 import os
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -11,7 +13,7 @@ from hive import cli
 from hive import discovery as D
 from hive import maintenance as MT
 from hive.memory_store import MemoryStore
-from hive.operator_runtime import Refused
+from hive.operator_runtime import Refused, _now
 from hive.storage import Store
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +21,21 @@ CAP = "site.ref-extract"
 REPRO = ROOT / "build" / "campaign-5d" / "a4" / "repro_env.json"
 
 
-def gen(tmp_path, n=3, seed=5):
+@pytest.fixture(autouse=True)
+def pins(tmp_path, monkeypatch):
+    """The repo's pin file is a trust root: these tests pin the sets they generate in a scratch file (gen() adds each one)."""
+    monkeypatch.setattr(D, "QUAL_PINS", tmp_path / "pins.json")
+    monkeypatch.setattr(MT, "_day_start", lambda day: time.time() - 3600 + day * 86400)
+
+
+def pin(tmp_path, sha, cap=CAP):
+    f = tmp_path / "pins.json"
+    d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"schema": "hive-qualification-pins-v1", "pins": {}}
+    d["pins"].setdefault(cap, []).append(sha)
+    f.write_text(json.dumps(d), encoding="utf-8")
+
+
+def gen(tmp_path, n=3, seed=5, pinned=True):
     """A small sealed set from the real site.ref-extract suite, written the way gen_private writes it."""
     gp = D._load("gen_private", CC.get(CAP))
     cases = gp.generate(seed, n)
@@ -27,6 +43,8 @@ def gen(tmp_path, n=3, seed=5):
     d = tmp_path / "q" / sha
     d.mkdir(parents=True)
     (d / "cases.json").write_text(json.dumps(cases, sort_keys=True, separators=(",", ":")), encoding="utf-8", newline="\n")
+    if pinned:
+        pin(tmp_path, sha)
     return str(tmp_path / "q"), sha
 
 
@@ -46,8 +64,8 @@ def episodes(store, spec):
     return out
 
 
-def fake_experiment(store, n, cap, base_version):
-    store.set(D.KEY + f"d-{n}", {"exp_id": f"d-{n}", "opened_at": f"2026-11-28T00:00:0{n}", "gap_key": "g", "frozen": {"improve": {"cap_id": cap, "base_version": base_version}}})
+def fake_experiment(store, n, cap, base_version, **extra):
+    store.set(D.KEY + f"d-{n}", dict({"exp_id": f"d-{n}", "opened_at": _now(), "gap_key": "g", "frozen": {"improve": {"cap_id": cap, "base_version": base_version}}}, **extra))
 
 
 @pytest.fixture
@@ -177,17 +195,19 @@ def test_a_target_runs_one_gated_improvement_and_counts_the_day(ready, monkeypat
     assert [k["name"] for k in c["extra_dev"]] == ["repro"] and out["improvement"]["state"] == "REJECTED" and out["improvement_record"]["improvement_id"] == "imp-d-1"
     s = Store(ready.root)
     try:
-        assert s.get(MT.DAY + "0") == {"n": 1} and s.get(MT.LAST)["decision"] == "improvement attempted"
+        assert s.get(MT.LAST)["decision"] == "improvement attempted"
     finally:
         s.close()
 
 
 def test_allowance_four_a_day_two_per_base_version_and_six_attempts(ready, monkeypatch):
-    for _ in range(4):
-        assert ready.cycle()["decision"] == "improvement attempted"  # the fake opens no experiment, so only the DAY limit is under test
-    assert len(ready.calls) == 4
+    assert ready.cycle()["decision"] == "improvement attempted" and len(ready.calls) == 1
+    s = Store(ready.root)
+    for n in range(1, 5):
+        fake_experiment(s, n, "other", 9)  # four improvement experiments opened today (the count comes from the records, there is no counter)
+    s.close()
     out = ready.cycle()
-    assert out["decision"] == "no justified change" and "4 model-using" in out["why"] and len(ready.calls) == 4
+    assert out["decision"] == "no justified change" and "4 model-using" in out["why"] and len(ready.calls) == 1
     monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 1, "remaining": 100, "per_day": [{"remaining": 0}, {"remaining": 5}]})
     assert "fewer than 6" in ready.cycle()["why"]  # today's remaining attempts, not the total
     monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 2, "remaining": 100, "per_day": [{"remaining": 9}, {"remaining": 9}]})
@@ -280,3 +300,83 @@ def test_cli_register_status_and_run_once(tmp_path, capsys, monkeypatch):
     out = json.loads(capsys.readouterr().out)
     assert out["decision"] == "no justified change" and out["ranking"] == []
     assert cli.main(base + ["maintenance", "run-once"]) == 0 and capsys.readouterr().out.startswith("maintenance: no justified change")
+
+
+# ---------------------------------------------------------------- R-01 review fixes
+def test_the_committed_pin_file_pins_the_site_ref_extract_set():
+    d = json.loads((ROOT / "configs" / "qualification_pins.json").read_text(encoding="utf-8"))
+    assert d == {"schema": "hive-qualification-pins-v1", "pins": {CAP: ["ecc1b0fd9c1bc026a2802d097c3f2fd995471e470ca188a68934ce49e133ad09"]}}
+
+
+def test_register_qualification_refuses_a_set_that_is_not_pinned(tmp_path, store):
+    qdir, qsha = gen(tmp_path, pinned=False)  # a real, hashing set the repo does not pin
+    store.close()
+    with pytest.raises(Refused, match="pinned"):
+        MT.register_qualification(tmp_path / "s", CAP, qdir, qsha)
+    s = Store(tmp_path / "s")
+    try:
+        assert s.get(MT.QUAL + CAP) is None
+    finally:
+        s.close()
+
+
+def test_register_devcases_validates_the_capability_before_writing_anything(tmp_path, store):
+    store.close()
+    with pytest.raises(Refused):
+        MT.register_devcases(tmp_path / "s", "no.such-cap", REPRO)
+    s = Store(tmp_path / "s")
+    try:
+        assert s.get(MT.DEVC + "no.such-cap") is None and not list((tmp_path / "s").rglob("*.json"))  # no kv row, no artifact
+    finally:
+        s.close()
+
+
+def test_register_devcases_refuses_an_expected_that_is_not_the_oracles(tmp_path, store, monkeypatch):
+    store.close()
+    real = MT.devcases_from_file
+    monkeypatch.setattr(MT, "devcases_from_file", lambda cap, path: [dict(k, expected='{"wrong":1}') for k in real(cap, path)])
+    with pytest.raises(Refused, match="oracle"):
+        MT.register_devcases(tmp_path / "s", CAP, REPRO)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="junctions are Windows-only")
+def test_cleanup_never_deletes_outside_the_store_through_a_tmp_junction(tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    victim = outside / "keep.txt"
+    victim.write_text("x")
+    old = time.time() - 7200
+    os.utime(victim, (old, old))
+    store = tmp_path / "store"
+    store.mkdir()
+    subprocess.run(["cmd", "/c", "mklink", "/J", str(store / "tmp"), str(outside)], check=True, capture_output=True)
+    MT.cleanup(store)
+    assert victim.exists(), "cleanup deleted a file outside the store"
+
+
+def test_a_target_with_an_unfinished_experiment_resumes_it_even_when_the_day_is_full(ready, monkeypatch):
+    s = Store(ready.root)
+    fake_experiment(s, 1, CAP, 1, state="INTERRUPTED")
+    rec = s.get(D.KEY + "d-1")
+    rec["frozen"]["improve"]["qualification"] = {"set_sha": ready.qsha, "n": 3}
+    s.set(D.KEY + "d-1", rec)
+    for n in range(2, 6):
+        fake_experiment(s, n, "other", 9)  # the day's four slots are gone
+    s.close()
+    ran = []
+    monkeypatch.setattr(MT.D, "run_experiment", lambda root, exp, **kw: ran.append((exp, kw)) or dict(rec, state="INTERRUPTED", reason="r", ledger={}))
+    out = ready.cycle()
+    assert out["decision"] == "improvement attempted" and not ready.calls  # nothing new opened, no A.improve
+    assert ran[0][0] == "d-1" and ran[0][1]["qualification_dir"] and out["improvement"]["state"] == "INTERRUPTED"
+
+
+def test_run_once_asks_the_queue_live_not_from_a_snapshot(tmp_path, store, monkeypatch):
+    from hive import supervisor as SV
+    store.close()
+    state = {"q": False}
+    monkeypatch.setattr(SV, "job_ids", lambda s: ["j"])
+    monkeypatch.setattr(SV, "get_job", lambda s, j: {"state": "QUEUED" if state["q"] else "DONE"})
+    ctx = MT.default_ctx(tmp_path / "s")
+    assert ctx["queue_waiting"]() is False
+    state["q"] = True
+    assert ctx["queue_waiting"]() is True  # a job queued after the ctx was built is seen

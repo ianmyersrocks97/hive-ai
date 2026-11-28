@@ -35,8 +35,12 @@ FIXED = "rejected by the withheld qualification gate"
 def reply(body): return "```python\n" + body + "```"
 
 
+def pin(tmp_path, *shas):
+    (tmp_path / "pins.json").write_text(json.dumps({"schema": "hive-qualification-pins-v1", "pins": {CAP: list(shas)}}), encoding="utf-8")
+
+
 @pytest.fixture
-def qset(tmp_path):
+def qset(tmp_path, monkeypatch):
     from hive import capcontract as CC
     c = CC.get(CAP)
     gp = D._load("gen_private", c)
@@ -46,6 +50,8 @@ def qset(tmp_path):
     d.mkdir(parents=True)
     (d / "cases.json").write_text(json.dumps(cases, sort_keys=True, separators=(",", ":")), encoding="utf-8", newline="\n")
     cases = json.loads((d / "cases.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(D, "QUAL_PINS", tmp_path / "pins.json")  # the repo's pin file is a trust root; scratch one for the generated set
+    pin(tmp_path, sha)
     return SimpleNamespace(dir=str(tmp_path / "qpriv"), sha=sha, cases=cases, text=json.dumps([k["env"] for k in cases]))
 
 
@@ -72,6 +78,8 @@ def engine(monkeypatch, tmp_path, qset, extra):
             return out
         new = "# v2" in src
         if text == qset.text:
+            if not new and getattr(run, "prev_error", False):
+                raise RuntimeError("the previous version crashes on the sealed set")
             bad = set(OLD_BAD)
             if "# v2 gain" in src: bad -= {0}
             elif "# v2 regress" in src: bad = (bad - {0}) | {5}
@@ -173,7 +181,9 @@ def test_gate_function_cases():
     assert D.qualification_gate(want, r([1, 1, 0, 0]), r([1, 1, 0, 0]))["met"] is False  # no gain
     assert D.qualification_gate(want, r([1, 1, 1, 1]), r([1, 1, 1, 1]))["met"] is False  # nothing left to gain
     err = {"case_result_sha256": [None] * 4, "n": 4, "run_error": "boom", "pass_count": 0}
-    assert D.qualification_gate(want, err, r([1, 0, 0, 0]))["met"] is True  # a crash passes nothing, so anything is a gain
+    with pytest.raises(Refused, match="no baseline"):  # a previous version that errored is no baseline: refused, not "passed nothing"
+        D.qualification_gate(want, err, r([1, 0, 0, 0]))
+    assert D.qualification_gate(want, r([1, 1, 0, 0]), dict(err))["met"] is False  # a crashing candidate still just passes nothing
     with pytest.raises(Refused):  # a receipt whose pass_count the oracle hashes do not support is never trusted
         D.qualification_gate(want, r([1, 1, 0, 0]), dict(r([1, 1, 1, 0]), pass_count=4))
 
@@ -360,6 +370,84 @@ def test_registry_for_another_set_is_refused(store, auth, tmp_path, qset, extra)
     osha = gp.set_sha(other)
     (tmp_path / "other" / osha).mkdir(parents=True)
     (tmp_path / "other" / osha / "cases.json").write_text(json.dumps(other, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+    pin(tmp_path, qset.sha, osha)
     MT.register_qualification(store, CAP, str(tmp_path / "other"), osha)
     with pytest.raises(Refused, match="registry"):
         H.admit(store, exp, auth, rerun=TA.rerun_fake(store))
+
+
+# ---------------------------------------------------------------- R-01 review fixes
+def _open(store, tmp_path, qset, extra, **kw):
+    s = Store(store)
+    try:
+        return D.open_improvement(s, CAP, FC, private_dir=tmp_path / "priv", qualification={"private_dir": qset.dir, "set_sha": qset.sha}, extra_dev=extra, **kw)
+    finally:
+        s.close()
+
+
+def test_an_unpinned_set_is_refused_when_opening_an_improvement(store, tmp_path, qset, extra):
+    pin(tmp_path, "0" * 64)  # the repo pins some other set for this capability
+    s = Store(store)
+    try:
+        with pytest.raises(Refused, match="pinned"):
+            D.open_improvement(s, CAP, FC, qualification={"private_dir": qset.dir, "set_sha": qset.sha}, extra_dev=extra)
+        assert len(D.experiments(s)) == 1  # nothing was opened
+    finally:
+        s.close()
+
+
+def test_the_authority_refuses_a_set_that_is_no_longer_pinned(store, auth, tmp_path, qset, extra):
+    exp = passed_unadmitted(store, tmp_path, qset, extra)
+    pin(tmp_path, "0" * 64)  # a store record cannot decide which sealed set counts; the pin file does
+    with pytest.raises(Refused):
+        H.admit(store, exp, auth, rerun=TA.rerun_fake(store), qualification_dir=qset.dir)
+    assert active(store)["version"] == 1
+    pin(tmp_path, qset.sha)
+    assert H.admit(store, exp, auth, rerun=TA.rerun_fake(store), qualification_dir=qset.dir)["version"] == 2
+
+
+def test_a_previous_version_that_errors_on_the_sealed_set_ends_the_experiment_without_admission(store, auth, tmp_path, qset, extra, engine):
+    engine.prev_error = True
+    out = improve(store, auth, tmp_path, qset, extra, ["gain"])
+    assert out["state"] == "REJECTED" and "baseline" in out["reason"] and chain_types(store) == ["admit", "rejected"] and active(store)["version"] == 1
+    assert exp_of(store, out)["state"] == "NO_QUALIFYING_CANDIDATE" and exp_of(store, out)["ledger"]["calls"] == 0
+
+
+def test_a_wrong_extra_dev_expected_is_refused_when_opening(store, tmp_path, qset, extra):
+    bad = [dict(extra[0], expected='{"wrong": 1}')]
+    s = Store(store)
+    try:
+        with pytest.raises(Refused, match="oracle"):
+            D.open_improvement(s, CAP, FC, qualification={"private_dir": qset.dir, "set_sha": qset.sha}, extra_dev=bad)
+        assert len(D.experiments(s)) == 1
+    finally:
+        s.close()
+
+
+def test_the_authority_recomputes_extra_dev_expected_from_the_oracle(store, auth, tmp_path, qset, extra, monkeypatch):
+    exp = passed_unadmitted(store, tmp_path, qset, extra)
+    monkeypatch.setattr(D, "extra_dev_of", lambda s, imp: [dict(extra[0], expected='{"wrong": 1}')])
+    with pytest.raises(Refused, match="oracle"):
+        H.admit(store, exp, auth, rerun=TA.rerun_fake(store), qualification_dir=qset.dir)
+
+
+def test_the_authority_refuses_a_rerun_that_did_not_evaluate_the_verified_body(store, auth, tmp_path, qset, extra):
+    exp = passed_unadmitted(store, tmp_path, qset, extra)
+    other = "0" * 64
+    fake = TA.rerun_fake(store)
+    with pytest.raises(Refused, match="verified body"):  # the admission re-run
+        H.admit(store, exp, auth, rerun=lambda rec, out, bp: (dict(fake(rec, out, bp)[0], candidate_sha256=other), None), qualification_dir=qset.dir)
+
+    def qr(rec, out, bp, label, qual):
+        r, p = D._evaluate(rec, out, bp, label, None, qual=qual)
+        return (dict(r, candidate_sha256=other) if label == "qualification_candidate" else r), p
+    with pytest.raises(Refused, match="verified body"):  # the qualification re-run
+        H.admit(store, exp, auth, rerun=fake, qualification_dir=qset.dir, qual_rerun=qr)
+    assert active(store)["version"] == 1
+    assert H.admit(store, exp, auth, rerun=fake, qualification_dir=qset.dir)["version"] == 2
+
+
+def test_with_under_120s_of_wall_left_the_previous_qualification_run_is_not_started(store, tmp_path, qset, extra):
+    rec = _open(store, tmp_path, qset, extra, budget={"wall_s": 100})
+    done = D.run_experiment(store, rec["exp_id"], private_dir=tmp_path / "priv", qualification_dir=qset.dir)
+    assert done["state"] == "INTERRUPTED" and "120 s" in done["reason"] and done["ledger"]["container_runs"] == 1 and "previous" not in done["baselines"]  # only the scripted baseline ran

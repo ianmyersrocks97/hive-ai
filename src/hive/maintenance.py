@@ -12,6 +12,7 @@ import base64
 import json
 import os
 import time
+from datetime import datetime
 from collections import Counter
 from pathlib import Path
 
@@ -24,7 +25,7 @@ from .memory_store import MemoryStore
 from .operator_runtime import Refused, _json, _now, _sha
 from .storage import Store
 
-QUAL, DEVC, IMPR, DAY, LAST = "maintenance/qualification/", "maintenance/devcases/", "maintenance/improvement/", "maintenance/day/", "maintenance/last"
+QUAL, DEVC, IMPR, LAST = "maintenance/qualification/", "maintenance/devcases/", "maintenance/improvement/", "maintenance/last"
 MODEL = "openai/gpt-oss-20b"  # the local proposer; a hosted backend is refused at the model layer (WO-01)
 OBJECTIVE = {"kind": "failure_class", "value": "wrong_output"}
 MAX_PER_BASE, MAX_PER_DAY, MIN_ATTEMPTS, TMP_AGE_S = 2, 4, 6, 3600
@@ -36,6 +37,7 @@ def register_qualification(store_root, cap_id, private_dir, set_sha, source="ope
     c = CC.get(cap_id)
     if c is None:
         raise Refused(f"unknown capability {cap_id!r}")
+    D.check_qual_pin(cap_id, set_sha)
     n = len(D.qualification_hashes(c, private_dir, set_sha))
     rec = {"private_dir": str(Path(private_dir).resolve()), "set_sha": set_sha, "n": n, "registered_at": _now(), "source": source}
     s = Store(store_root)
@@ -69,7 +71,12 @@ def devcases_from_file(cap_id, path):
 
 def register_devcases(store_root, cap_id, path):
     c = CC.get(cap_id)
-    cases = D.check_extra_dev(devcases_from_file(cap_id, path), D._load("gen_public", c).cases()) if c else None
+    if c is None:
+        raise Refused(f"unknown capability {cap_id!r}")
+    cases = D.check_extra_dev(devcases_from_file(cap_id, path), D._load("gen_public", c).cases())
+    oracle = D._load("oracle", c)
+    if any(oracle.expected(k["env"]) != k["expected"] for k in cases):
+        raise Refused("a dev case's expected answer is not the oracle's")
     s = Store(store_root)
     try:
         ref = s.put_artifact({"schema": "hive-devcases-v1", "cap_id": cap_id, "cases": cases})
@@ -120,17 +127,36 @@ def _today():
     return day, min(left, a["remaining"])
 
 
+def _day_start(day):
+    return M2.campaign_limits()["_t0"] + day * 86400
+
+
+def improvements_today(s, day):
+    """Improvement experiments of THIS store opened in the current campaign day, counted from the experiment records themselves (no separate counter).
+    Per store: the global cap across stores is the campaign attempt ledger."""
+    t0 = _day_start(day)
+    return sum(1 for x in D.experiments(s) if x["frozen"].get("improve") and datetime.fromisoformat(x["opened_at"]).timestamp() >= t0)
+
+
 def allowance(s):
-    """(ok, why, day). Campaign attempts and the per-day model-using improvement counter; the per-base-version limit is checked per target."""
+    """(ok, why, day). Campaign attempts only; the per-day improvement count (`day_full`) and the per-base-version limit are checked per target."""
     try:
         day, left = _today()
     except Refused as e:
         return False, f"campaign attempts unavailable: {str(e)[:120]}", None
     if left < MIN_ATTEMPTS:
         return False, f"fewer than {MIN_ATTEMPTS} campaign attempts remain today", day
-    if (s.get(DAY + str(day)) or {}).get("n", 0) >= MAX_PER_DAY:
-        return False, f"{MAX_PER_DAY} model-using improvement experiments already ran this campaign day", day
     return True, None, day
+
+
+def day_full(s, day):
+    return improvements_today(s, day) >= MAX_PER_DAY and f"{MAX_PER_DAY} model-using improvement experiments already ran this campaign day"
+
+
+def _pending(s, cap, version):
+    """The target's non-terminal qualified improvement experiment (to resume), if any."""
+    return next((x["exp_id"] for x in D.experiments(s) if x.get("state") not in D.TERMINAL and (x["frozen"].get("improve") or {}).get("cap_id") == cap
+                 and x["frozen"]["improve"]["base_version"] == version and x["frozen"]["improve"].get("qualification")), None)
 
 
 def _target(s, row):
@@ -156,7 +182,7 @@ def cleanup(store_root, now=None):
     root, now = Path(store_root).resolve(), time.time() if now is None else now
     size = sum(f.stat().st_size for f in root.rglob("*") if f.is_file() and not f.is_symlink())
     tmp, gone, emptied = root / "tmp", 0, set()
-    if tmp.is_dir() and not tmp.is_symlink():
+    if tmp.is_dir() and not tmp.is_symlink() and tmp.resolve().is_relative_to(root):  # a Windows junction is not a symlink: resolve it
         tr = tmp.resolve()
         for f in sorted(tmp.rglob("*"), key=lambda p: -len(p.parts)):
             try:
@@ -191,24 +217,26 @@ def run_cycle(store_root, ctx):
         if not ranking:
             why = "no failure episodes"
         elif ok:
-            for row in ranking:
-                target, why = _target(s, row)
-                if target:
-                    break
+            with D._txn(s):  # the day count and the decision are read together (the experiment record itself is the count)
+                for row in ranking:
+                    target, why = _target(s, row)
+                    if target:
+                        target["pending"] = _pending(s, target["cap"], target["version"])
+                        if not target["pending"] and (full := day_full(s, day)):  # a resume burns no new slot, so it is allowed past the limit
+                            target, why = None, full
+                    if target:
+                        break
         out = {"ranking": ranking, "decision": "no justified change", "why": why}
-        if target:
-            if waiting():
-                return {"yielded": True, "at_step": "improve"}
-            with D._txn(s):  # counted BEFORE the call: a crash still used the day's allowance
-                k = DAY + str(day)
-                s.set(k, {"n": (s.get(k) or {}).get("n", 0) + 1})
+        if target and waiting():
+            return {"yielded": True, "at_step": "improve"}
     finally:
         s.close()
     if target:
         out.update(decision="improvement attempted", why=None, target={"capability": target["cap"], "base_version": target["version"], "signature": row["signature"]})
         try:
-            res = A.improve(store_root, target["cap"], OBJECTIVE, admit=_admit(), requested_model=MODEL,
-                            qualification={"private_dir": target["qual"]["private_dir"], "set_sha": target["qual"]["set_sha"]}, extra_dev=target["cases"])
+            qual = {"private_dir": target["qual"]["private_dir"], "set_sha": target["qual"]["set_sha"]}
+            res = (_resume(store_root, target["pending"], qual) if target["pending"] else
+                   A.improve(store_root, target["cap"], OBJECTIVE, admit=_admit(), requested_model=MODEL, qualification=qual, extra_dev=target["cases"]))
             out["improvement"] = {k: res.get(k) for k in ("state", "exp_id", "version", "active_version")}
             out["improvement_record"] = _record(store_root, res, row)
         except (Refused, M2.Refused, RuntimeError, OSError, ValueError) as e:
@@ -221,6 +249,31 @@ def run_cycle(store_root, ctx):
     finally:
         s.close()
     return out
+
+
+def _resume(store_root, exp_id, qual):
+    """Run an unfinished experiment on (resumes; opens nothing). Mirrors the tail of acquire.improve for the qualified path."""
+    done = D.run_experiment(store_root, exp_id, requested_model=MODEL, qualification_dir=qual["private_dir"])
+    s = Store(store_root)
+    try:
+        cap, out = done["frozen"]["improve"]["cap_id"], {"cap_id": done["frozen"]["improve"]["cap_id"], "exp_id": exp_id, "version": None, "reason": done.get("reason")}
+        if done["state"] not in D.TERMINAL:
+            return dict(out, state=done["state"], active_version=A._active(s, cap))
+        if done["state"] == "CANDIDATE_PASSED":
+            s.close()
+            try:
+                res = _admit()(str(store_root), exp_id, qualification_dir=qual["private_dir"])
+            except Refused as e:
+                s = Store(store_root)
+                return dict(out, state="ADMISSION_REFUSED", reason=str(e)[:240], active_version=A._active(s, cap))
+            s = Store(store_root)
+            r, ref = D.comparison(s, s.get(D.KEY + exp_id), admitted=res)
+            return dict(out, state="ADMITTED", version=res["version"], active_version=A._active(s, cap), comparison={"ref": ref, "receipt_sha256": r["receipt_sha256"]})
+        r, ref = D.comparison(s, done, reason=done.get("reason") or done["state"])
+        CR.append(s, cap, "rejected", exp_id=exp_id, reason=f"improvement {done['state']}: {str(done.get('reason'))[:200]}")
+        return dict(out, state="REJECTED", active_version=A._active(s, cap), comparison={"ref": ref, "receipt_sha256": r["receipt_sha256"]})
+    finally:
+        s.close()
 
 
 def _record(store_root, res, row):
@@ -253,13 +306,18 @@ def _record(store_root, res, row):
 # ---------------------------------------------------------------- CLI
 def default_ctx(store_root):
     from . import supervisor as SV
+    def waiting():  # a live look at the queue every time it is asked, never a snapshot
+        s = Store(store_root)
+        try:
+            return any(SV.get_job(s, j)["state"] == "QUEUED" for j in SV.job_ids(s))
+        finally:
+            s.close()
     s = Store(store_root)
     try:
         eps = s.get(SV.EPI, [])
-        waiting = any(SV.get_job(s, j)["state"] == "QUEUED" for j in SV.job_ids(s))
     finally:
         s.close()
-    return {"episodes": eps, "queue_waiting": lambda: waiting}
+    return {"episodes": eps, "queue_waiting": waiting}
 
 
 def status(store_root):
@@ -272,7 +330,7 @@ def status(store_root):
             day = left = None
         return {"qualification_registered": {c: {"set_sha": s.get(QUAL + c)["set_sha"], "n": s.get(QUAL + c)["n"]} for c in rows(QUAL)},
                 "devcases_registered": {c: s.get(DEVC + c)["n"] for c in rows(DEVC)}, "campaign_day": day, "attempts_left_today": left,
-                "improvements_today": (s.get(DAY + str(day)) or {}).get("n", 0) if day is not None else None, "improvements": rows(IMPR), "last_cycle": s.get(LAST)}
+                "improvements_today": improvements_today(s, day) if day is not None else None, "improvements": rows(IMPR), "last_cycle": s.get(LAST)}
     finally:
         s.close()
 
