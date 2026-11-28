@@ -38,3 +38,7 @@ Pair 2 is chronologically reversed: 0b3854a (2026-11-26) is NEWER than e3fcce6 (
 The one affected row everywhere: `apps/coach/index.html` `./signin.html?return_to=%2Fpose.html` -> `apps/coach/signin.html` (missing), reason `page-added` (the coach page is new in each newer release and its sign-in link is broken: the V-06 hidden-link finding). Semantics 1.0.0 vs 1.1.0 change only the unaffected count (the 57 `play/*` base-href rows were never on a changed page). No real pair has a removed file, so `target-removed` is covered by the generators and hand cases only, not by real data. The page-modified reason is also 0 on real data.
 
 Order-independence (swapped file order) and refusal of the older release's broken report were asserted for all 8 real answers. sha256 only in `IMPACT_ANSWERS.json`.
+
+## V-08b (evaluator): site.change-impact public dev cases
+gen_public.py cases(): added wrong-schema, two-broken, bad-changes, bad-json "-is-an-error" cases (appended, so earlier cases and rng draws are unchanged); renamed "older-release-report-is-an-error" to "commit-mismatch-is-an-error" (same case, name now matches the hidden class). Private generator, oracle, contract, evaluator, spec untouched.
+Checks: public cases deterministic; oracle matches all 12 public expected answers; private set (seed 1) deterministic; baseline on it passes 1/24 (crashes on errors, so it still fails acceptance as designed). pytest test_p_dev_split + test_change_impact_route: 15 passed. basetemp removed, no .hive left.

@@ -167,4 +167,6 @@ def hand_cases():
 def cases():
     rng = random.Random(20261128)
     return ([case("small-release", rng, 4), case("several-pages", rng, 12), case("larger-release", rng, 30)] + hand_cases()
-            + [case("older-release-report-is-an-error", rng, 4, "commit-mismatch"), case("one-file-is-an-error", rng, 3, "one-file"), case("bad-row-is-an-error", rng, 3, "bad-row")])
+            + [case("commit-mismatch-is-an-error", rng, 4, "commit-mismatch"), case("one-file-is-an-error", rng, 3, "one-file"), case("bad-row-is-an-error", rng, 3, "bad-row"),
+               case("wrong-schema-is-an-error", rng, 3, "wrong-schema"), case("two-broken-is-an-error", rng, 3, "two-broken"),
+               case("bad-changes-is-an-error", rng, 3, "bad-changes"), case("bad-json-is-an-error", rng, 3, "bad-json")])
