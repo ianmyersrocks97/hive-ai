@@ -33,6 +33,44 @@ def _alive(pid):
     except (PermissionError, OSError):
         return True
 
+def _start_token(pid):
+    """Process creation time of `pid` as a string (Windows GetProcessTimes; POSIX /proc/<pid>/stat field 22); None when it cannot be read (e.g. access denied)."""
+    if not isinstance(pid, int) or pid <= 0:
+        return None
+    if os.name == 'nt':
+        import ctypes
+        from ctypes import wintypes as w
+        kernel = ctypes.windll.kernel32
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        kernel.GetProcessTimes.argtypes = [ctypes.c_void_p] + [ctypes.POINTER(w.FILETIME)] * 4
+        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+        handle = kernel.OpenProcess(0x1000, False, pid)
+        if not handle:
+            return None
+        try:
+            created, *rest = (w.FILETIME() for _ in range(4))
+            if not kernel.GetProcessTimes(handle, ctypes.byref(created), *(ctypes.byref(x) for x in rest)):
+                return None
+            return str((created.dwHighDateTime << 32) | created.dwLowDateTime)
+        finally:
+            kernel.CloseHandle(handle)
+    try:
+        with open(f'/proc/{pid}/stat', encoding='utf-8') as f:
+            return f.read().rsplit(')', 1)[1].split()[19]
+    except (OSError, IndexError):
+        return None
+
+def _lease_alive(pid, token, heartbeat_at, now, stale_s):
+    """A lease holder is alive when its pid is alive AND its start time equals the stored token (a reused pid has another start time).
+    When the token cannot be confirmed (none stored, or unreadable: access-denied stays "alive" as in _alive) only the heartbeat decides:
+    dead once heartbeat_at is older than stale_s."""
+    if not _alive(pid):
+        return False
+    cur = _start_token(pid)
+    if token and cur:
+        return token == cur
+    return heartbeat_at is None or now - heartbeat_at <= stale_s
+
 class Store:
     def __init__(self, root):
         self.root = Path(root)

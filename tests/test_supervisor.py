@@ -297,6 +297,7 @@ def test_maintenance_yields_to_queued_job(env):
     submit(env)
     seed_episodes(s, 8)
     assert s.maintenance_due()
+    s._hold()
     s.maintenance()
     assert kv(store, "supervisor/maintenance/1")["state"] == "YIELDED" and s.maintenance_due()  # still due
     assert s.step() == "ran"  # the queued job wins over maintenance
@@ -309,6 +310,7 @@ def test_maintenance_uses_wo03_module_when_present(env, monkeypatch):
     monkeypatch.setattr(S.importlib.util, "find_spec", lambda name: True)
     s = sup(env)
     seed_episodes(s, 8, "COMPLETE")
+    s._hold()
     s.maintenance()
     assert kv(env[0], "supervisor/maintenance/1")["result"]["decision"] == "custom"
 
@@ -398,3 +400,186 @@ def test_real_subprocess_kill_mid_execution_then_restart(env, tmp_path):
     assert (hook / "done").read_text() == "x"  # executed to completion exactly once
     assert len([e for e in kv(store, "operator/log") if e["op"] == "goal"]) == 1
     assert len(kv(store, "supervisor/episodes")) == 1
+
+
+# ---------------------------------------------------------------- WO-07: R-03 review defects
+def discovery_receipt():
+    r = fake_receipt("STEP_FAILED")
+    r.update(state="DISCOVERY_QUEUED", experiment_id="exp1", reason=None)
+    return r
+
+
+def no_episode(store, jid):
+    s = Store(store)
+    try: return MemoryStore(s).get("episode:" + jid) is None and not s.get(S.EPI)
+    finally: s.close()
+
+
+def test_stop_mid_discovery_gets_the_job_stop_path_and_leaves_no_ghost_episode(env, monkeypatch):
+    store, _ = env
+    seen = []
+    monkeypatch.setattr(S, "execute_goal", lambda *a, **k: discovery_receipt())
+    jid = submit(env, allow_discovery=True)
+
+    def disc(root, exp, stop_path=None):
+        seen.append(stop_path); S.stop_job(store, jid)  # the operator stops the job while the experiment runs
+        return {"state": "STOPPED"}
+    monkeypatch.setattr(S, "run_discovery", disc)
+    sup(env).run(once=True)
+    assert seen == [store / "supervisor" / "stop" / jid]
+    r = job(store, jid)
+    assert r["state"] == "STOPPED" and r["episode_id"] is None and no_episode(store, jid)
+
+
+def test_record_checks_the_lease_before_starting_discovery(env, monkeypatch):
+    store, _ = env
+    monkeypatch.setattr(S, "execute_goal", lambda *a, **k: discovery_receipt())
+    jid = submit(env, allow_discovery=True)
+    with monkeypatch.context() as m:
+        m.setattr(S.Supervisor, "_record", crash)
+        with pytest.raises(KeyboardInterrupt):
+            sup(env).run(once=True)
+    kill_lease(store, jid)
+    sup(env).claim(jid, takeover=True)  # generation 2 now owns the job
+    monkeypatch.setattr(S, "run_discovery", lambda *a, **k: pytest.fail("discovery started without the lease"))
+    c = sup(env)
+    with pytest.raises(S.Stale):  # the stale generation-1 caller: Stale is raised, not swallowed into a note
+        c._record(S.get_job(c.s, jid), 1)
+
+
+def test_stale_finish_writes_no_ghost_episode(env):
+    store, _ = env
+    jid = submit(env)
+    a = sup(env); gen1 = a.claim(jid)
+    kill_lease(store, jid)
+    sup(env).claim(jid, takeover=True)
+    with pytest.raises(S.Stale):
+        a._finish(S.get_job(a.s, jid), gen1, "FAILED", "x", None)
+    assert no_episode(store, jid)
+
+
+def test_crash_between_finish_cas_and_episode_is_backfilled(env, monkeypatch):
+    store, _ = env
+    jid = submit(env)
+    with monkeypatch.context() as m:
+        m.setattr(S.Supervisor, "_episode", crash)
+        with pytest.raises(KeyboardInterrupt):
+            sup(env).run(once=True)
+    assert job(store, jid)["state"] == "COMPLETE" and no_episode(store, jid)
+    sup(env).run(once=True)  # recover() backfills the missing episode
+    s = Store(store); ep = MemoryStore(s).get("episode:" + jid); s.close()
+    assert ep and ep["verified"] and [e["job_id"] for e in kv(store, "supervisor/episodes")] == [jid]
+    sup(env).run(once=True)
+    assert len(kv(store, "supervisor/episodes")) == 1
+
+
+def test_paused_or_stopped_supervisor_never_recovers(env):
+    store, _ = env
+    jid = submit(env)
+    sup(env).claim(jid)
+    kill_lease(store, jid)
+    S.control(store, pause=True)
+    assert sup(env).run(once=True) == "paused"
+    S.control(store, pause=False, stop=True)
+    assert sup(env).run(once=True) == "stop"
+    r = job(store, jid)
+    assert r["state"] == "RUNNING" and r["lease"]["generation"] == 1 and not r["resumed"]
+
+
+def test_busy_gpu_wait_does_not_count_but_disk_wait_does(env):
+    store, _ = env
+    a, b = submit(env, allow_discovery=True), submit(env, allow_discovery=True)
+    sup(env).claim(a)
+    t = [0.0]
+    for _ in range(4):
+        sup(env, clock=lambda: t[0], max_waits=1, wait_s=10).run(once=True)
+        t[0] += 11
+    r = job(store, b)
+    assert r["state"] == "WAITING_RESOURCE" and r["waits"] == 0
+
+
+def test_queue_waiting_counts_waiting_resource_jobs(env):
+    jid = submit(env)
+    s = sup(env, disk_floor=1 << 60)
+    s.next_job()
+    assert job(env[0], jid)["state"] == "WAITING_RESOURCE" and s._queue_waiting()
+
+
+def test_singleton_lease_refuses_a_live_second_supervisor_and_takes_over_a_dead_one(env):
+    store, _ = env
+    a, b = sup(env), sup(env)
+    assert a.step() == "idle"
+    with pytest.raises(S.AlreadyRunning, match="already running"):
+        b.step()
+    a.close()  # releases the lease
+    assert b.step() == "idle" and kv(store, S.INST)["owner"] == b.owner
+    s = Store(store); s.set(S.INST, {"owner": "ghost", "pid": dead_pid(), "token": None, "heartbeat_at": 0}); s.close()
+    c = sup(env)
+    assert c.step() == "idle" and kv(store, S.INST)["owner"] == c.owner  # dead holder: taken over
+
+
+def test_maintenance_is_fenced_to_the_instance_and_numbered_in_one_txn(env):
+    store, _ = env
+    s = sup(env)
+    seed_episodes(s, 8)
+    s._hold()
+    s.s.set(S.INST, {"owner": "someone-else", "pid": os.getpid(), "token": None, "heartbeat_at": s.clock()})
+    with pytest.raises(S.Stale):
+        s.maintenance()
+    assert kv(store, "supervisor/maintenance/1") is None  # no record written by a displaced instance
+    s.s.set(S.INST, {"owner": s.owner, "pid": os.getpid(), "token": None, "heartbeat_at": s.clock()})
+    s.maintenance()
+    assert kv(store, "supervisor/maintenance/1")["state"] == "COMPLETE" and kv(store, S.MAINT)["n"] == 1
+
+
+def test_maintenance_crash_is_recorded_failed_and_does_not_crash_loop(env, monkeypatch):
+    store, _ = env
+    mod = types.ModuleType("hive.maintenance")
+    def boom(root, ctx): raise RuntimeError("boom")
+    mod.run_cycle = boom
+    monkeypatch.setitem(sys.modules, "hive.maintenance", mod)
+    monkeypatch.setattr(S.importlib.util, "find_spec", lambda name: True)
+    t = [100.0]
+    s = sup(env, clock=lambda: t[0])
+    seed_episodes(s, 8)
+    assert s.step() == "maintenance"  # the loop continues: step returns, nothing raised
+    m = kv(store, "supervisor/maintenance/1")
+    assert m["state"] == "FAILED" and "RuntimeError: boom" in m["error"]
+    assert kv(store, S.MAINT)["last_at"] == 100.0 and not s.maintenance_due() and s.step() == "idle"
+
+
+def test_start_token_pid_reuse_is_dead_and_unconfirmable_token_uses_heartbeat(env):
+    from hive.storage import _start_token
+    store, _ = env
+    assert _start_token(os.getpid()) and _start_token(dead_pid()) is None
+    jid = submit(env)
+    sup(env).claim(jid)
+    lease = job(store, jid)["lease"]
+    s = sup(env)
+    assert lease["token"] == _start_token(os.getpid()) and s._live(lease)
+    assert not s._live(dict(lease, token="1"))  # same pid, different start time: a reused pid
+    now = s.clock()
+    assert s._live({"pid": os.getpid(), "token": None, "heartbeat_at": now})
+    assert not s._live({"pid": os.getpid(), "token": None, "heartbeat_at": now - 21})  # older than 10 x poll (2 s)
+    S._with(store, lambda st: S._mut(st, jid, lambda r: r["lease"].update(token="1")))
+    sup(env).run(once=True)  # recovery treats the reused pid as dead and takes the job over
+    r = job(store, jid)
+    assert r["state"] == "COMPLETE" and r["lease"]["generation"] == 2
+
+
+def test_executing_adopts_only_a_goal_created_after_the_checkpoint(env, monkeypatch):
+    store, _ = env
+    jid = submit(env)
+    with monkeypatch.context() as m:
+        m.setattr(S, "execute_goal", crash)
+        with pytest.raises(KeyboardInterrupt):
+            sup(env).run(once=True)
+    r = job(store, jid)
+    assert r["checkpoint"] == "executing" and r["executing_at"]
+    s = Store(store)  # a terminal goal under the same content-derived key, from some earlier run
+    s.set("operator/goal/" + r["goal_id"], {"goal_id": r["goal_id"], "state": "VERIFIED", "plan": None, "steps": [], "submitted_at": "2000-01-01T00:00:00+00:00"}); s.close()
+    calls = []
+    monkeypatch.setattr(S, "execute_goal", lambda *a, **k: calls.append(1) or fake_receipt())
+    kill_lease(store, jid)
+    sup(env).run(once=True)
+    assert calls == [1] and job(store, jid)["state"] == "COMPLETE"

@@ -32,6 +32,12 @@ def lim(tmp_path, monkeypatch):
 
 
 @pytest.fixture
+def ready(lim):
+    M.init_attempts()  # the attempt ledger must be initialised once before any live call
+    return lim
+
+
+@pytest.fixture
 def patched(monkeypatch):
     monkeypatch.setattr(M, "HOSTED_HOSTS", {"127.0.0.1": "NVIDIA_API_KEY"})
     monkeypatch.setattr(M, "HOSTED_SCHEMES", ("http", "https"))
@@ -63,7 +69,7 @@ def test_hosted_refused_under_local_runtime_before_key_or_network(tmp_path, patc
     assert srv.seen == [] and not (tmp_path / "attempts.jsonl").exists()
 
 
-def test_development_profile_still_allows_hosted(tmp_path, patched, monkeypatch, lim):
+def test_development_profile_still_allows_hosted(tmp_path, patched, monkeypatch, ready):
     srv = H.Hosted()
     monkeypatch.setenv("HIVE_RUNTIME_PROFILE", "development")
     r = H.live_model(tmp_path, srv).call("propose", H.MSGS, 1)
@@ -79,7 +85,7 @@ def test_auto_route_never_ranks_hosted_under_local_runtime(monkeypatch):
     assert not any(e["hosted"] for e in MC.eligible(rejected=rej)) and any(r["reason"] == "hosted_disabled" for r in rej)
 
 
-def test_failed_dispatch_and_retries_count_and_stub_does_not(tmp_path, patched, monkeypatch, lim):
+def test_failed_dispatch_and_retries_count_and_stub_does_not(tmp_path, patched, monkeypatch, ready):
     monkeypatch.setenv("HIVE_RUNTIME_PROFILE", "development")
     srv = H.Hosted("e401")
     m = H.live_model(tmp_path, srv)
@@ -88,15 +94,20 @@ def test_failed_dispatch_and_retries_count_and_stub_does_not(tmp_path, patched, 
     a = M.campaign_attempts()
     assert a["used"] == r["attempts"] >= 1 and a["remaining"] == 256 - a["used"]
     rows = [json.loads(l) for l in (tmp_path / "attempts.jsonl").read_text().splitlines()]
-    assert [x["kind"] for x in rows[:2]] == ["reserve", "outcome"] and rows[1]["status"] == "HTTPError" and rows[1]["prev_sha256"]
+    assert [x["kind"] for x in rows[:3]] == ["genesis", "reserve", "outcome"] and rows[2]["status"] == "HTTPError" and rows[2]["prev_sha256"]
     before = a["used"]
     stub = M.Model(tmp_path / "s", stub=True, endpoint=srv.url, pol=D.pol())
     stub.call("propose", H.MSGS, 1)
     assert M.campaign_attempts()["used"] == before
 
 
+def last_spend_kind(model):
+    return json.loads(model.ledger_path.read_text(encoding="utf-8").splitlines()[-1]).get("kind")
+
+
 def test_total_and_day_caps_refuse(tmp_path, monkeypatch):
     monkeypatch.setenv("HIVE_CAMPAIGN_LIMITS", str(limits(tmp_path, total=5, day_caps=(2, 2, 2))))
+    M.init_attempts()
     d0, d1 = T0_S + 10, T0_S + 86400 + 10
     M.reserve_attempt("m", now=d0); M.reserve_attempt("m", now=d0)
     with pytest.raises(M.Refused, match="day 0"): M.reserve_attempt("m", now=d0)
@@ -112,13 +123,17 @@ def test_total_and_day_caps_refuse(tmp_path, monkeypatch):
 def test_refused_attempt_releases_the_spend_reservation_and_sends_nothing(tmp_path, patched, monkeypatch):
     monkeypatch.setenv("HIVE_RUNTIME_PROFILE", "development")
     monkeypatch.setenv("HIVE_CAMPAIGN_LIMITS", str(limits(tmp_path, total=0)))
+    M.init_attempts()
     srv = H.Hosted()
-    with pytest.raises(M.Refused, match="cap 0"): H.live_model(tmp_path, srv).call("propose", H.MSGS, 1)
-    assert srv.seen == []
+    m = H.live_model(tmp_path, srv)
+    with pytest.raises(M.Refused, match="cap 0"): m.call("propose", H.MSGS, 1)
+    assert srv.seen == [] and last_spend_kind(m) == "release"
 
 
-def test_two_processes_do_not_overspend(tmp_path):
+def test_two_processes_do_not_overspend(tmp_path, monkeypatch):
     lp = limits(tmp_path, total=7, day_caps=(100,))
+    monkeypatch.setenv("HIVE_CAMPAIGN_LIMITS", str(lp))
+    M.init_attempts()
     code = ("import sys; sys.path.insert(0, r'%s'); from hive import m2_model as M\n"
             "n = 0\nfor _ in range(6):\n    try: M.reserve_attempt('m', now=%d + 5); n += 1\n    except M.Refused: pass\nprint(n)" % (ROOT / "src", T0_S))
     env = dict(os.environ, HIVE_CAMPAIGN_LIMITS=str(lp), PYTHONPATH=str(ROOT / "src"))
@@ -126,7 +141,7 @@ def test_two_processes_do_not_overspend(tmp_path):
     won = sum(int(p.communicate(timeout=120)[0]) for p in ps)
     assert won == 7
     rows = (tmp_path / "attempts.jsonl").read_text().splitlines()
-    assert len(rows) == 7 and [json.loads(r)["seq"] for r in rows] == list(range(7))  # chain intact, no lost or duplicate line
+    assert len(rows) == 8 and [json.loads(r)["seq"] for r in rows] == list(range(8))  # chain intact, no lost or duplicate line
 
 
 def test_cli_campaign_attempts_is_read_only(lim, capsys, monkeypatch):
@@ -134,3 +149,62 @@ def test_cli_campaign_attempts_is_read_only(lim, capsys, monkeypatch):
     assert cli.main(["campaign", "attempts", "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["used"] == 0 and out["total"] == 256 and not (lim / "attempts.jsonl").exists()
+
+
+# ---------------------------------------------------------------- WO-07: attempt-ledger integrity
+@pytest.mark.parametrize("junk", ['[1, 2]\n', '"text"\n', '{"kind": "reserve", "id"'])
+def test_non_object_line_or_torn_tail_is_refused_and_the_spend_reservation_released(tmp_path, patched, monkeypatch, ready, junk):
+    srv = H.Hosted()
+    m = H.live_model(tmp_path, srv)
+    with (ready / "attempts.jsonl").open("a", encoding="utf-8", newline="\n") as f: f.write(junk)
+    with pytest.raises(M.Refused): m.call("propose", H.MSGS, 1)
+    assert srv.seen == [] and last_spend_kind(m) == "release"
+    with pytest.raises(M.Refused): M.campaign_attempts()  # the read-only report refuses too, never an AttributeError
+
+
+def test_deleted_truncated_or_rewound_ledger_refuses_instead_of_resetting_the_count(ready):
+    now, p = T0_S + 5, ready / "attempts.jsonl"
+    for _ in range(3): M.reserve_attempt("m", now=now)
+    assert M.campaign_attempts()["used"] == 3 and M.campaign_attempts()["intact"]
+    keep, head = p.read_bytes(), p.with_name(p.name + ".head").read_bytes()
+    lines = keep.splitlines(keepends=True)
+    p.write_bytes(b"".join(lines[:-1]))  # cut the last reservation off
+    with pytest.raises(M.Refused, match="head mismatch|truncated"): M.reserve_attempt("m", now=now)
+    p.unlink()  # deleted
+    with pytest.raises(M.Refused, match="missing"): M.reserve_attempt("m", now=now)
+    assert not p.exists()  # a refused call never recreates (resets) it
+    p.write_bytes(keep); p.with_name(p.name + ".head").unlink()  # head file gone
+    with pytest.raises(M.Refused, match="head file"): M.reserve_attempt("m", now=now)
+    p.with_name(p.name + ".head").write_bytes(head)
+    M.reserve_attempt("m", now=now)  # restored: counts on from 3
+    assert M.campaign_attempts()["used"] == 4
+
+
+def test_init_creates_the_ledger_once_and_never_resets_it(lim, capsys):
+    from hive import cli
+    assert not (lim / "attempts.jsonl").exists()
+    assert cli.main(["campaign", "attempts", "--init", "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["used"] == 0 and out["intact"] and (lim / "attempts.jsonl.head").exists()
+    M.reserve_attempt("m", now=T0_S + 5)
+    with pytest.raises(M.Refused, match="already exists"): M.init_attempts()
+    assert cli.main(["campaign", "attempts", "--init"]) == 2  # a second --init is an error, the count is kept
+    assert M.campaign_attempts()["used"] == 1
+
+
+def test_adopt_migrates_an_existing_ledger_keeping_its_count(lim, capsys):
+    from hive import cli
+    from hive.usage_ledger import UsageLedger
+    old = UsageLedger(lim / "attempts.jsonl", {})  # the pre-genesis format: reserve/outcome rows, no head file
+    for i in range(3):
+        old.append({"kind": "reserve", "id": f"a{i}", "day": 0, "ts": T0_S + i, "model": "m"})
+    old.append({"kind": "outcome", "id": "a0", "status": "ok"})
+    with pytest.raises(M.Refused): M.reserve_attempt("m", now=T0_S + 5)  # unmigrated: refused
+    with pytest.raises(M.Refused, match="no head|already exists|--adopt"): M.init_attempts()
+    assert cli.main(["campaign", "attempts", "--init", "--adopt", "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["used"] == 3 and out["per_day"][0]["used"] == 3 and out["intact"]
+    assert (lim / "attempts.jsonl.pre-genesis").exists()
+    M.reserve_attempt("m", now=T0_S + 5)
+    assert M.campaign_attempts()["used"] == 4
+    with pytest.raises(M.Refused): M.init_attempts(adopt=True)  # nothing left to migrate

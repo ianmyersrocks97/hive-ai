@@ -10,7 +10,7 @@ from pathlib import Path
 from . import goal_runner as G
 from . import operator_runtime as O
 from .memory_store import MemoryStore
-from .storage import Store, _alive
+from .storage import Store, _alive, _lease_alive, _start_token
 
 CAMPAIGN = "c5d-20261128"
 TRANS = {"QUEUED": {"RUNNING", "WAITING_RESOURCE", "STOPPED"},
@@ -21,9 +21,14 @@ TRANS = {"QUEUED": {"RUNNING", "WAITING_RESOURCE", "STOPPED"},
 TERMINAL = {"COMPLETE", "FAILED", "STOPPED"}
 LEASED = ("RUNNING", "VERIFYING")
 PREF_KEYS = {"report_format": ("json", "markdown"), "max_job_wall_s": None}
-IDX, EPI, CTL, SUP, MAINT = "supervisor/jobs", "supervisor/episodes", "supervisor/control", "supervisor/state", "supervisor/maint"
+IDX, EPI, CTL, SUP, MAINT, INST = "supervisor/jobs", "supervisor/episodes", "supervisor/control", "supervisor/state", "supervisor/maint", "supervisor/instance"
 EVERY_N, EVERY_S = 8, 4 * 3600
 UNCERTAIN = "uncertain side effect: needs reconciliation"
+BUSY = "another discovery/GPU job is active"  # a wait for this does not count against max_waits (disk-floor waits do)
+
+
+class AlreadyRunning(RuntimeError):
+    """Another live supervisor holds the singleton lease (kv supervisor/instance)."""
 
 
 class Stale(Exception):
@@ -34,11 +39,11 @@ def execute_goal(store_root, contract, inputs, **kw):  # seam: tests replace thi
     return G.run_goal(store_root, contract, inputs, **kw)
 
 
-def run_discovery(store_root, exp_id):  # seam: same call the operator CLI makes
+def run_discovery(store_root, exp_id, stop_path=None):  # seam: same call the operator CLI makes, plus the job's stop file
     from . import discovery as D
     from . import model_choice as M
     D.recover(store_root)
-    return D.run_experiment(store_root, exp_id, requested_model=M.frozen_route(store_root, exp_id), private_blobs=[])
+    return D.run_experiment(store_root, exp_id, stop_path=stop_path, requested_model=M.frozen_route(store_root, exp_id), private_blobs=[])
 
 
 def _now(): return O._now()
@@ -255,11 +260,39 @@ def supervisor_status(s):
 class Supervisor:
     def __init__(self, store_root, clock=time.time, sleep=time.sleep, disk_floor=1 << 30, max_waits=20, wait_s=30):
         self.root, self.clock, self.sleep, self.floor, self.max_waits, self.wait_s = Path(store_root), clock, sleep, disk_floor, max_waits, wait_s
-        self.s, self.owner = Store(store_root), f"sup-{os.getpid()}-{uuid.uuid4().hex[:6]}"
+        self.s, self.owner, self.poll_s = Store(store_root), f"sup-{os.getpid()}-{uuid.uuid4().hex[:6]}", 2
 
-    def close(self): self.s.close()
+    def close(self):
+        try:
+            with O._txn(self.s):
+                if (self.s.get(INST) or {}).get("owner") == self.owner:
+                    self.s.set(INST, None)
+        except Exception:
+            pass  # a stale instance record is taken over once its pid dies
+        self.s.close()
+
+    def _live(self, lease):
+        """Lease/instance liveness: pid alive and start-time token matches; an unconfirmable token falls back to heartbeat_at <= 10 x poll interval."""
+        return _lease_alive(lease.get("pid"), lease.get("token"), lease.get("heartbeat_at"), self.clock(), 10 * self.poll_s)
+
+    def _hold(self):
+        """Take or refresh the singleton lease (CAS in one txn). A live holder that is not us refuses; a dead one is taken over."""
+        with O._txn(self.s):
+            cur = self.s.get(INST)
+            if cur and cur.get("owner") != self.owner and self._live(cur):
+                raise AlreadyRunning(f"another supervisor is already running (pid {cur.get('pid')}); this one exits")
+            self.s.set(INST, {"owner": self.owner, "pid": os.getpid(), "token": _start_token(os.getpid()), "heartbeat_at": self.clock()})
+
+    def _inst_set(self, *pairs):
+        """Write kv pairs only while we still hold the singleton lease (fenced to the instance)."""
+        with O._txn(self.s):
+            if (self.s.get(INST) or {}).get("owner") != self.owner:
+                raise Stale("supervisor instance")
+            for k, v in pairs:
+                self.s.set(k, v)
 
     def run(self, once=False, max_idle_s=None, poll_s=2):
+        self.poll_s = poll_s
         idle_since = self.clock()
         try:
             while True:
@@ -276,14 +309,15 @@ class Supervisor:
             self.close()
 
     def step(self):
+        self._hold()
         self.s.set(SUP, {"pid": os.getpid(), "owner": self.owner, "heartbeat_at": self.clock()})
-        self.recover()
         c = self.s.get(CTL, {})
         if c.get("stop"):
             control_flags(self.s, stop=False)
             return "stop"
-        if c.get("pause") or (self.root / "STOP").exists():  # a global STOP file also holds new claims
+        if c.get("pause") or (self.root / "STOP").exists():  # a global STOP file also holds new claims; paused or stopped never recovers, re-runs or resumes anything
             return "paused"
+        self.recover()
         jid = self.next_job()
         if jid:
             try:
@@ -292,7 +326,11 @@ class Supervisor:
                 return "idle"
             self.drive(jid, gen); return "ran"
         if self.maintenance_due():
-            self.maintenance(); return "maintenance"
+            try:
+                self.maintenance()
+            except Stale:
+                return "idle"  # the instance lease moved: another supervisor owns maintenance now
+            return "maintenance"
         return "idle"
 
     # ---- admission and claiming
@@ -300,9 +338,9 @@ class Supervisor:
         free = shutil.disk_usage(self.root).free
         if free < self.floor:
             return f"free disk {free} bytes is below the {self.floor} byte floor"
-        if rec["scope"]["allow_discovery"] and any(o["scope"]["allow_discovery"] and o["state"] in LEASED and _alive(o["lease"]["pid"])
+        if rec["scope"]["allow_discovery"] and any(o["scope"]["allow_discovery"] and o["state"] in LEASED and self._live(o["lease"])
                                                    for o in (get_job(self.s, j) for j in job_ids(self.s)) if o["job_id"] != rec["job_id"]):
-            return "another discovery/GPU job is active"
+            return BUSY
         return None
 
     def next_job(self):
@@ -317,7 +355,7 @@ class Supervisor:
 
     def _wait(self, jid, why):
         def f(r):
-            r["waits"] += 1
+            r["waits"] += why != BUSY  # waiting for another discovery/GPU job is not a resource failure
             if r["waits"] > self.max_waits:
                 _move(r, "FAILED", why, reason=f"resource wait limit ({self.max_waits}) exceeded: {why}")
             else:
@@ -332,22 +370,25 @@ class Supervisor:
     def claim(self, jid, takeover=False):
         def f(r):
             if takeover:
-                if r["state"] not in LEASED or _alive(r["lease"]["pid"]):
+                if r["state"] not in LEASED or self._live(r["lease"]):
                     raise Stale(jid)
                 r["history"].append({"state": r["state"], "at": _now(), "detail": f"lease of pid {r['lease']['pid']} was dead; taken over"})
             else:
                 _move(r, "RUNNING", "claimed", checkpoint="claimed", prefs_used=None)
-            r["lease"] = {"owner": self.owner, "pid": os.getpid(), "generation": r["lease"]["generation"] + 1, "heartbeat_at": self.clock()}
+            r["lease"] = {"owner": self.owner, "pid": os.getpid(), "generation": r["lease"]["generation"] + 1, "heartbeat_at": self.clock(), "token": _start_token(os.getpid())}
         return _mut(self.s, jid, f)["lease"]["generation"]
 
     def recover(self):
         for jid in job_ids(self.s):
             r = get_job(self.s, jid)
-            if r["state"] in LEASED and not _alive(r["lease"]["pid"]):
+            if r["state"] in LEASED and not self._live(r["lease"]):
                 try:
                     self.drive(jid, self.claim(jid, takeover=True), recovering=True)
                 except Stale:
                     continue
+            elif r["state"] in ("COMPLETE", "FAILED"):  # _finish commits the job first, the episode second: a crash between leaves a terminal job with no episode
+                if MemoryStore(self.s).get("episode:" + jid) is None:
+                    self._episode(r, self.s.read_artifact(r["receipt_ref"]) if r.get("receipt_ref") else None)
 
     # ---- one job, checkpoint by checkpoint
     def drive(self, jid, gen, recovering=False):
@@ -394,7 +435,7 @@ class Supervisor:
         self._executed(r, gen, receipt, time.monotonic() - t0, O._counters(self.s)["model_calls"] - c0["model_calls"])
 
     def _execute(self, r, gen):
-        _mut(self.s, r["job_id"], lambda x: x.update(checkpoint="executing"), gen)
+        _mut(self.s, r["job_id"], lambda x: x.update(checkpoint="executing", executing_at=_now()), gen)
         self._run(r, gen)
 
     def _executed(self, r, gen, receipt, elapsed, calls):
@@ -412,6 +453,8 @@ class Supervisor:
     def _resume_executing(self, r, gen):
         """Crash between 'executing' and 'executed': adopt a terminal goal, re-run only a provably side-effect-free one, otherwise FAIL explicitly."""
         g = self.s.get("operator/goal/" + str(r["goal_id"]))
+        if g and g.get("state") not in ("PLANNING", "RUNNING", "PLANNED") and r.get("executing_at") and g.get("submitted_at") and str(g["submitted_at"]) < r["executing_at"]:
+            g = None  # the goal key is content-derived: a terminal record older than this job's executing checkpoint belongs to some other run
         _mut(self.s, r["job_id"], lambda x: x.update(resumed=True), gen)
         if g and g.get("state") not in ("PLANNING", "RUNNING", "PLANNED"):  # terminal (DISCOVERY_QUEUED included: _record resumes its experiment)
             self._executed(r, gen, g, 0.0, 0)
@@ -426,11 +469,14 @@ class Supervisor:
         receipt = self.s.read_artifact(r["receipt_ref"])
         note = None
         if receipt.get("state") == "DISCOVERY_QUEUED" and receipt.get("experiment_id"):
+            _mut(self.s, r["job_id"], lambda x: None, gen)  # still the lease holder? (Stale propagates; nothing starts for a stopped or taken-over job)
             try:  # run_experiment owns its at-most-once guards, so a repeat after a crash is safe
                 c0 = O._counters(self.s)["model_calls"]
-                out = run_discovery(self.root, receipt["experiment_id"])
+                out = run_discovery(self.root, receipt["experiment_id"], stop_path=self.root / "supervisor" / "stop" / r["job_id"])
                 note = f"discovery experiment {receipt['experiment_id']}: {(out or {}).get('state')}"
                 _mut(self.s, r["job_id"], lambda x: x["actual_usage"].update(model_calls=x["actual_usage"]["model_calls"] + O._counters(self.s)["model_calls"] - c0), gen)
+            except Stale:
+                raise
             except Exception as e:
                 note = f"discovery experiment failed: {type(e).__name__}: {str(e)[:160]}"
         st = receipt.get("state")
@@ -441,13 +487,14 @@ class Supervisor:
         vr = {"verified": bool(receipt) and receipt.get("state") == "VERIFIED", "goal_state": (receipt or {}).get("state"),
               "steps": [{k: x.get(k) for k in ("step_id", "op", "state", "verdict")} for x in (receipt or {}).get("steps", [])]}
         art = [{"name": a["name"], "sha256": a["sha256"]} for a in (receipt or {}).get("deliverable") or [] if isinstance(a, dict) and "sha256" in a]
-        r = dict(r, state=final, reason=reason, verification_result=vr)
-        eid = self._episode(r, receipt) if final in ("COMPLETE", "FAILED") else None
+        eid = "episode:" + r["job_id"] if final in ("COMPLETE", "FAILED") else None
         def f(x):
             if x["state"] == "RUNNING":
                 _move(x, "VERIFYING", "finishing")  # a failure before execution still passes RUNNING -> VERIFYING -> final
             _move(x, final, reason, reason=reason, checkpoint="recorded", verification_result=vr, episode_id=eid, output_manifest_hash=_sha(json.dumps(sorted(a["sha256"] + a["name"] for a in art))) if art else None)
-        _mut(self.s, r["job_id"], f, gen)
+        done = _mut(self.s, r["job_id"], f, gen)  # fenced CAS first: a stale or stopped job raises here and writes no episode
+        if eid:
+            self._episode(done, receipt)  # a crash before this line is backfilled by recover()
 
     # ---- episodes
     def _episode(self, r, receipt):
@@ -484,22 +531,29 @@ class Supervisor:
         return self._due()[1]
 
     def _queue_waiting(self):
-        return any(get_job(self.s, j)["state"] == "QUEUED" for j in job_ids(self.s))
+        return any(get_job(self.s, j)["state"] in ("QUEUED", "WAITING_RESOURCE") for j in job_ids(self.s))
 
     def maintenance(self):
-        n = self._due()[0]["n"] + 1
-        key = f"supervisor/maintenance/{n}"
-        rec = {"n": n, "state": "MAINTENANCE", "started_at": self.clock(), "episodes": len(self.s.get(EPI, []))}
-        self.s.set(key, rec)
+        with O._txn(self.s):  # number the record and write it in one txn, fenced to the instance lease
+            if (self.s.get(INST) or {}).get("owner") != self.owner:
+                raise Stale("supervisor instance")
+            n = self._due()[0]["n"] + 1
+            key = f"supervisor/maintenance/{n}"
+            rec = {"n": n, "state": "MAINTENANCE", "started_at": self.clock(), "episodes": len(self.s.get(EPI, []))}
+            self.s.set(key, rec)
         ctx = {"clock": self.clock, "queue_waiting": self._queue_waiting, "episodes": self.s.get(EPI, [])}
-        if importlib.util.find_spec("hive.maintenance"):
-            out = importlib.import_module("hive.maintenance").run_cycle(self.root, ctx)
-        else:
-            out = self._default_cycle(ctx)
-        rec.update(state="YIELDED" if (out or {}).get("yielded") else "COMPLETE", result=out, finished_at=self.clock())
-        self.s.set(key, rec)
-        if rec["state"] == "COMPLETE":  # a yielded cycle stays due and runs at the next empty-queue boundary
-            self.s.set(MAINT, {"n": n, "last_at": self.clock(), "last_count": len(ctx["episodes"])})
+        try:
+            if importlib.util.find_spec("hive.maintenance"):
+                out = importlib.import_module("hive.maintenance").run_cycle(self.root, ctx)
+            else:
+                out = self._default_cycle(ctx)
+            rec.update(state="YIELDED" if (out or {}).get("yielded") else "COMPLETE", result=out, finished_at=self.clock())
+        except Exception as e:  # a broken cycle must not crash-loop the supervisor: record it and count it as run
+            rec.update(state="FAILED", error=f"{type(e).__name__}: {str(e)[:300]}", finished_at=self.clock())
+        pairs = [(key, rec)]
+        if rec["state"] != "YIELDED":  # a yielded cycle stays due and runs at the next empty-queue boundary
+            pairs.append((MAINT, {"n": n, "last_at": self.clock(), "last_count": len(ctx["episodes"])}))
+        self._inst_set(*pairs)
         return rec
 
     def _default_cycle(self, ctx):

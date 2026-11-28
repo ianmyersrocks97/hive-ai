@@ -348,6 +348,8 @@ class UsageLedger:
                 entry = json.loads(line.decode("utf-8"))
             except (json.JSONDecodeError, UnicodeDecodeError):
                 return False
+            if not isinstance(entry, dict):
+                return False
             if entry.get("prev_sha256") != prev or entry.get("seq", n) != n:
                 return False
             prev = hashlib.sha256(line).hexdigest()

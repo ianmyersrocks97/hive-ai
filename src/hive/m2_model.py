@@ -46,16 +46,22 @@ def campaign_limits():
 
 
 def _attempt_rows(path):
-    try: return [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    """The ledger's rows; a torn or non-JSON line, or a line that is not an object, is Refused (never an AttributeError further down)."""
+    try: rows = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
     except FileNotFoundError: return []
+    except ValueError as e: raise Refused(f"campaign attempt ledger is torn or corrupt: {type(e).__name__}: {e}") from None
+    if not all(isinstance(r, dict) for r in rows): raise Refused("campaign attempt ledger has a line that is not a JSON object")
+    return rows
 
 
 def campaign_attempts(now=None):
     """Read-only totals: {total, used, remaining, today, per_day: [{day, cap, used, remaining}], ledger}. Every reservation counts (ok, failed or crashed)."""
     lim, now = campaign_limits(), time.time() if now is None else now
+    try: HostedLedger(lim["_path"], {}).check(); problem = None  # missing, emptied, truncated or chain-broken: every live call is refused
+    except Exception as e: problem = f"{type(e).__name__}: {e}"
     res = [r for r in _attempt_rows(lim["_path"]) if r.get("kind") == "reserve"]
     days = [{"day": i, "cap": c, "used": (u := sum(1 for r in res if r.get("day") == i)), "remaining": max(0, c - u)} for i, c in enumerate(lim["day_caps"])]
-    return {"total": lim["total"], "used": len(res), "remaining": max(0, lim["total"] - len(res)), "today": max(0, int((now - lim["_t0"]) // 86400)), "per_day": days, "ledger": str(lim["_path"])}
+    return {"total": lim["total"], "used": len(res), "remaining": max(0, lim["total"] - len(res)), "today": max(0, int((now - lim["_t0"]) // 86400)), "per_day": days, "ledger": str(lim["_path"]), "intact": problem is None, "problem": problem}
 
 
 def reserve_attempt(model_id, now=None):
@@ -64,15 +70,42 @@ def reserve_attempt(model_id, now=None):
     lim, now = campaign_limits(), time.time() if now is None else now
     day = max(0, int((now - lim["_t0"]) // 86400))
     try:
-        led = UsageLedger(lim["_path"], {})
+        led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
         with led.locked():
+            if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+            led.check()
             res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
             if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
             if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
             aid = uuid.uuid4().hex
             led.append({"kind": "reserve", "id": aid, "day": day, "ts": round(now, 3), "model": model_id})
-    except (OSError, TimeoutError, ValueError) as e: raise Refused(f"campaign attempt ledger unavailable: {type(e).__name__}: {e}") from None  # never dispatch uncounted
+    except (OSError, TimeoutError, ValueError, KeyError, TypeError, AttributeError) as e: raise Refused(f"campaign attempt ledger unavailable: {type(e).__name__}: {e}") from None  # never dispatch uncounted
     return led, aid
+
+
+def init_attempts(adopt=False):
+    """Create the attempt ledger (genesis line + head file); used once. Refuses when it already exists (never reset). adopt=True instead MIGRATES an existing
+    pre-genesis ledger: its reserve/outcome rows are re-chained behind a genesis line (count kept) and the old file is saved as <ledger>.pre-genesis."""
+    lim = campaign_limits()
+    led = HostedLedger(lim["_path"], {})
+    try:
+        with led.locked():
+            if not adopt:
+                led.init()
+                return campaign_attempts()
+            if not led.path.exists() or led.head_path.exists(): raise Refused("--adopt migrates an existing ledger without a head file; there is none to migrate")
+            if not UsageLedger(led.path, {}).verify_chain(): raise Refused("existing attempt ledger hash chain is broken: not migrated")
+            rows = _attempt_rows(led.path)
+            new = HostedLedger(led.path.with_name(led.path.name + ".new"), {})
+            if new.path.exists() or new.head_path.exists(): raise Refused(f"{new.path} exists: remove the leftover from an earlier migration")
+            new.init()
+            for r in rows: new.append({k: v for k, v in r.items() if k not in ("prev_sha256", "seq")})
+            new.check()
+            os.replace(led.path, led.path.with_name(led.path.name + ".pre-genesis"))
+            os.replace(new.head_path, led.head_path)
+            os.replace(new.path, led.path)
+    except (OSError, TimeoutError, ValueError) as e: raise Refused(f"campaign attempt ledger not initialised: {type(e).__name__}: {e}") from None
+    return campaign_attempts()
 
 
 def outcome_attempt(led, aid, status):
@@ -447,8 +480,8 @@ class Model:
             aled = aid = None
             if not self.stub:  # every live dispatch (local or hosted, retries included) counts against the campaign
                 try: aled, aid = reserve_attempt(self.pol["model"]["id"])
-                except Refused:
-                    ledger.release(rid)  # nothing left the process
+                except Exception:  # Refused, or anything unexpected: nothing left the process, so the spend reservation is voided
+                    ledger.release(rid)
                     raise
             t0, rec = time.time(), {"kind": kind, "campaign": campaign, "round": rnd, "attempt": attempt, "seed": seed, "model": self.pol["model"]["id"],
                                     "endpoint": self.endpoint, "request_sha256": hashlib.sha256(raw).hexdigest(), "request_bytes": len(raw), "request_body": raw.decode("utf-8")}

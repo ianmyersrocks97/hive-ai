@@ -168,6 +168,8 @@ def parser():
     pressure_report.add_argument("--output")
     camp = sub.add_parser("campaign", help="Campaign limits (read-only)").add_subparsers(dest="campaign_command", required=True).add_parser("attempts", help="HIVE runtime attempts: total, per day, remaining")
     camp.add_argument("--json", action="store_true")
+    camp.add_argument("--init", action="store_true", help="create the attempt ledger once (refuses if it exists)")
+    camp.add_argument("--adopt", action="store_true", help="with --init: migrate an existing pre-genesis ledger, keeping its count")
     queue = sub.add_parser("queue", help="Inspect the durable authorized engineering backlog")
     queue_commands = queue.add_subparsers(dest="queue_command", required=True)
     queue_commands.add_parser("status")
@@ -219,8 +221,8 @@ def main(argv=None):
             config = load_prototype_config(args.approval, args.store, manifest["allowed_root"])
             output = run_structured_mission(manifest, args.store, executor_config=config)
         elif args.command == "campaign":
-            from .m2_model import campaign_attempts
-            output = campaign_attempts()
+            from .m2_model import campaign_attempts, init_attempts
+            output = init_attempts(args.adopt) if args.init else campaign_attempts()
         elif args.command in ("job", "supervisor"):
             from . import supervisor as SV
             output = SV.cli(args)
