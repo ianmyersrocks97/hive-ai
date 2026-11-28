@@ -52,3 +52,52 @@ def test_prompt_fits_max_prompt_tokens():
     r["frozen"]["budget"]["max_prompt_tokens"] = 8000
     msgs = D.prompt(r, DEV)
     assert sum(len(m["content"]) for m in msgs) // 4 + 1 <= 8000
+
+
+# ---- WO-08: the improvement prompt fits the 8000-token request budget
+RES = "site.ref-resolve"
+RC = CC.get(RES)  # the repo contract (1.1.0)
+RDEV = D._load("gen_public", RC).cases()
+V1 = (Path(__file__).resolve().parents[1] / "capabilities" / RES / "suite" / "baseline.py").read_text(encoding="utf-8")
+V1_BODY = V1 + "# pad\n" * 500  # a resolve v1 body of ~4 kB, the size the sleep cycle saw
+
+
+def rrec(body=V1_BODY, previous_passes=(), feedback=None, best=None):
+    r = {"frozen": {"contract": {"capability_id": RES}, "budget": {}, "improve": {"base_body": body, "objective": OBJ, "upgrade": {}}},
+         "feedback": feedback, "baselines": {"previous": {"regression": list(previous_passes)}}}
+    if best:
+        r["best"] = best
+    return r
+
+
+def est(msgs):
+    return sum(len(m["content"]) for m in msgs) // 4 + 1
+
+
+def test_real_upgrade_prompt_fits_budget_first_and_feedback_call():
+    first = D.prompt(rrec(), RDEV)
+    assert est(first) <= D.IMPROVE_PROMPT_TOKENS and len(RDEV) > 5
+    fb = D.prompt(rrec(feedback="first diff: case x expected A got B " * 20, best={"dev_pass": 3, "body": "z = 1\n" * 900}), RDEV)
+    assert est(fb) <= D.IMPROVE_PROMPT_TOKENS
+    print("tokens", est(first), est(fb))
+
+
+def test_parent_failing_cases_come_first_and_whole():
+    passes = [k["name"] for k in RDEV[:-3]]  # the parent fails only the last three
+    t = D.prompt(rrec(previous_passes=passes), RDEV)[1]["content"]
+    pos = [t.index("- " + k["name"] + "\n") for k in RDEV[-3:]]
+    assert pos == sorted(pos) and all(p < t.index("- " + RDEV[0]["name"] + "\n") for p in pos)
+    for k in RDEV[-3:]:  # whole: the full expected text is there
+        assert str(k["expected"]) in t
+
+
+def test_feedback_and_best_body_are_kept_and_omitted_cases_named():
+    fbk = "FIRSTDIFF-MARK " * 30
+    t = D.prompt(rrec(feedback=fbk, best={"dev_pass": 1, "body": "BESTBODY = 1\n" * 100}), RDEV)[1]["content"]
+    assert fbk in t and "BESTBODY" in t
+    assert all(("- " + k["name"] + "\n") in t for k in RDEV)  # every case at least by name
+    assert "omitted for length; your code is still checked on it" in D.prompt(rrec("q = 1\n" * 3000, feedback=fbk), RDEV)[1]["content"]
+
+
+def test_no_qualification_data_never_mentions_qualification():
+    assert "qualif" not in D.prompt(rrec(), RDEV)[1]["content"].lower()

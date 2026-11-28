@@ -41,6 +41,8 @@ SEALED_POLICY = {"id": SEALED, "hidden_gate": False, "feedback": "public dev onl
                  "selector": "best public dev pass, then earliest experiment, then sha", "final_state": "PUBLIC_CANDIDATE_FROZEN", "max_experiments": 3,
                  "prompt_view": "decoded-public-v1"}
 DECODED_CAP = 400  # sealed-policy view: chars shown per public file when the files together exceed DECODED_FULL
+IMPROVE_PROMPT_TOKENS = 8000  # improvement prompt: the whole request (system + user) in estimated tokens (len // 4 + 1, as ask() gates on)
+IMPROVE_EXPECTED_CAP = 300  # improvement prompt: chars of a shortened case's expected output
 IMPROVE_BODY_MAX = 16000  # improvement prompt: whole admitted parent body up to this many chars, marked when cut
 DECODED_FULL = 8000  # ponytail: one total threshold (extract fits whole, resolve is cut); a per-cap token budget if more caps use the view
 BUDGET = {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 6000, "wall_s": 900, "max_tokens_per_call": 4096}
@@ -310,29 +312,54 @@ def system_for(c, rec):
             "Names like compile, eval, exec, getattr, type, vars are refused even as attributes, so no re.compile: pass pattern strings straight to re.finditer/re.sub/re.findall.")
 
 
+def _case_line(c, k, dec, ecap=None):
+    e = str(k["expected"])
+    e = e if ecap is None or len(e) <= ecap else e[:ecap] + f"...(truncated, {len(e)} chars)"
+    return f"- {k['name']}\n  input: {json.dumps(_show(k['env'], dec) if CC.is_v2(c) else k['env'], separators=(',', ':'), ensure_ascii=dec is None)}\n  expected: {e}"
+
+
+def _fit_cases(c, dev, dec, rec, room):
+    """Improvement prompt: the worked cases in at most `room` chars. Cases the parent fails come first (the rest after, public order); each is whole while
+    it fits, else its input cut by the DECODED_CAP rule and the head of its expected output, else its name only. Later cases keep a name line in reserve."""
+    ok = set(((rec.get("baselines") or {}).get("previous") or {}).get("regression") or ())  # what the parent passes; no baseline yet: public order
+    order = [k for k in dev if k["name"] not in ok] + [k for k in dev if k["name"] in ok]
+    omit = lambda k: f"- {k['name']}\n  (omitted for length; your code is still checked on it)"
+    out, left = [], room - 1
+    for i, k in enumerate(order):
+        avail = left - sum(len(omit(j)) + 1 for j in order[i + 1:])
+        for t in (_case_line(c, k, dec), _case_line(c, k, DECODED_CAP, IMPROVE_EXPECTED_CAP), omit(k)):
+            if len(t) + 1 <= avail:
+                break
+        out.append(t)
+        left -= len(t) + 1
+    return "\n".join(out)
+
+
 def prompt(rec, dev):
     """Frozen behaviour spec + public dev cases + the previous candidate's dev failures (+ the bounded tool excerpt for a staged environment)."""
     c = contract_of(rec)
+    imp = rec["frozen"].get("improve")
     dec = None
-    if (rec["frozen"].get("eval_policy") or rec["frozen"].get("improve")) and CC.is_v2(c):  # (improvement: the public dev cases, same rule) whole files when all public text fits DECODED_FULL, else DECODED_CAP per file
+    if (rec["frozen"].get("eval_policy") or imp) and CC.is_v2(c):  # (improvement: the public dev cases, same rule) whole files when all public text fits DECODED_FULL, else DECODED_CAP per file
         tot = sum(len(base64.b64decode(f["data"])) for k in dev for f in k["env"]["files"] if "data" in f)
         dec = DECODED_FULL if tot <= DECODED_FULL else DECODED_CAP
-    ex = "\n".join(f"- {k['name']}\n  input: {json.dumps(_show(k['env'], dec) if CC.is_v2(c) else k['env'], separators=(',', ':'), ensure_ascii=dec is None)}\n  expected: {k['expected']}" for k in dev)
-    user = f"{CC.text_ref(c['proposer']['behaviour_spec_ref'])}\n\nWorked cases (input env -> expected return value):\n{ex}\n"
+    head = f"{CC.text_ref(c['proposer']['behaviour_spec_ref'])}\n\nWorked cases (input env -> expected return value):\n"
+    tail = ""
     if CC.is_v2(c) and c["permissions"]["filesystem"] == "read-only-inputs":
-        user += ("\nInput files are available BOTH as base64 `data` and as a read-only file at the entry's `path` (same bytes). Use `path` with libraries that "
+        tail += ("\nInput files are available BOTH as base64 `data` and as a read-only file at the entry's `path` (same bytes). Use `path` with libraries that "
                  "take file paths: pass the `path` strings straight to the tool. Do NOT import os, tempfile or similar and do not call open(): such code is refused "
                  "before it runs. Nothing else on the filesystem is readable or writable except a small non-executable /tmp.\n")
     if rec["frozen"].get("card_excerpt"):
-        user += f"\n{rec['frozen']['card_excerpt']}\n"
-    imp = rec["frozen"].get("improve")
+        tail += f"\n{rec['frozen']['card_excerpt']}\n"
     if imp:  # spec + current admitted code + the declared objective (enum or number only); never the hidden holdout
         body = imp["base_body"]
         if len(body) > IMPROVE_BODY_MAX:
             body = body[:IMPROVE_BODY_MAX] + f"\n# ...(truncated, {len(imp['base_body'])} chars)"
-        user += (f"\nThis is an IMPROVEMENT of an already-admitted implementation. Keep it correct on every case above.\n"
+        tail += (f"\nThis is an IMPROVEMENT of an already-admitted implementation. Keep it correct on every case above.\n"
                  f"Current admitted code:\n```python\n{body}\n```\nObjective: {objective_text(imp['objective'])}\n")
     system = system_for(c, rec)
+    ex = None if imp else "\n".join(_case_line(c, k, dec) for k in dev)
+    carry = fb = ""
     if rec["feedback"]:
         fb = f"\nYour previous candidate failed on the cases above (truncated):\n{rec['feedback']}\n"
         best = rec.get("best")
@@ -340,10 +367,13 @@ def prompt(rec, dev):
             lim = rec["frozen"]["budget"].get("max_prompt_tokens")
             carry = (f"\nYour best previous candidate (dev {best['dev_pass']} of {len(dev)} passed) was:\n```python\n{best['body'][:6000]}\n```\n"
                      "Fix it; keep what works.\n")
-            if not lim or (len(system) + len(user) + len(carry) + len(fb)) // 4 + 1 <= lim:  # over the prompt limit: drop the body, never overflow
-                user += carry
-        user += fb
-    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+            # an improvement always keeps the body and the feedback (priority over the cases, which shrink); others drop the body over the limit
+            if not imp and lim and (len(system) + len(head) + len(ex) + 1 + len(tail) + len(carry) + len(fb)) // 4 + 1 > lim:
+                carry = ""
+    if imp:  # whole request (system + user) <= IMPROVE_PROMPT_TOKENS by len // 4 + 1
+        room = 4 * IMPROVE_PROMPT_TOKENS - 1 - len(system) - len(head) - len(tail) - len(carry) - len(fb)
+        ex = _fit_cases(c, dev, dec, rec, max(room, 0))
+    return [{"role": "system", "content": system}, {"role": "user", "content": head + ex + "\n" + tail + carry + fb}]
 
 
 def extract_code(content):
