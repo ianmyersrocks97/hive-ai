@@ -1,0 +1,20 @@
+{
+ "schema": "hive-resource-envelope-v1",
+ "campaign": "c5d-20261128",
+ "frozen_at": "2026-11-28T03:22:07-08:00",
+ "measured": {
+  "gpu": "RTX 5070 Ti 16303 MiB; 12599 MiB used with gpt-oss-20b loaded (LM Studio, ctx 32768, parallel 4) and normal desktop, 0% idle util",
+  "ram": "63.9 GB total, 13.0 GB free with normal background apps (MOM Channel Surf server, judge, continuous_video pipeline, MCP servers); LM Studio working set 14.77 GB",
+  "obs_reference": "12b1ba4 P3 probes (26 Nov): OBS Full shot + NVENC recording + gpt-oss = VRAM 13.4/16.3 GB, 0/32521 skipped frames",
+  "disk": "C: ~2.5-2.9 GB free, D: 6.3 GB free after deleting HIVE pytest temp (ops/cleanup-1.log)"
+ },
+ "caps": {
+  "gpu_concurrency": "one inference workload at a time (gpt-oss-20b only; no second model load)",
+  "hive_vram": "the loaded gpt-oss-20b (~12 GiB incl. KV at ctx 32768); no larger model",
+  "hive_ram": "<= 12 GiB beyond the resident LM Studio process (measured free RAM is 13 GB, so the plan's 48 GiB is not available)",
+  "containers": "contract limits (256-512 MB, 1-2 CPUs each), one container run at a time per experiment",
+  "managed_disk": "<= 2 GiB additional HIVE-owned material for the campaign (actual free disk, far below the plan's 20 GiB); supervisor refuses jobs under 1 GiB free",
+  "context": "bounded prompts; discovery caps 36000 in / 6000 out tokens per experiment, 4096 per call"
+ },
+ "note": "S0, S1 and S2 comparisons use this same envelope, model, weights sha and contract limits."
+}
