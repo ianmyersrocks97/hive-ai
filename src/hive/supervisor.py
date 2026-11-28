@@ -208,23 +208,23 @@ def feedback(store_root, jid, capability, verdict, evidence):
         raise ValueError("verdict must be 'wrong'")
     if not isinstance(capability, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", capability):
         raise ValueError("capability must be a capability id")
-    try:
-        text = Path(evidence).read_text(encoding="utf-8", errors="replace") if Path(evidence).is_file() else str(evidence)
-    except (OSError, ValueError):
-        text = str(evidence)
+    text = str(evidence)[:2000]  # the text as given, capped; a path string is stored as that string (no file is ever read)
     fid, eid = "fb-" + jid, f"episode:fb-{jid}"
 
     def go(s):
         r = get_job(s, jid)
-        if r["selected_recipe"] and capability not in r["selected_recipe"]:
+        if r["state"] != "COMPLETE" or not (r.get("verification_result") or {}).get("verified"):
+            raise ValueError(f"job {jid} is not a COMPLETE verified job: feedback reports a verified-but-wrong result")
+        if capability not in (r["selected_recipe"] or []):
             raise ValueError(f"{capability} is not a step of job {jid}")
         sig = f"OPERATOR:{capability}:wrong"
         value = {"job_id": fid, "feedback_for": jid, "goal": r["goal"], "family": family(r["selected_recipe"] or [capability]), "outcome": "FAILED", "verified": False,
                  "failed_step": {"step_id": None, "capability": capability, "version": (r.get("capability_versions") or {}).get(capability), "failure_class": "OPERATOR", "signature": sig},
                  "evidence": {"sha256": _sha(text), "text": text[:2000]}, "verdict": verdict}
         mem = MemoryStore(s)
-        if mem.get(eid) is None:
-            mem.store_verified(key=eid, value=value, source="operator", verified=False, metadata={"kind": "operator_feedback"})
+        if mem.get(eid) is not None:
+            return {"duplicate": True}  # one feedback per job: nothing is stored
+        mem.store_verified(key=eid, value=value, source="operator", verified=False, metadata={"kind": "operator_feedback"})
         with O._txn(s):
             idx = s.get(EPI, [])
             if all(e["job_id"] != fid for e in idx):

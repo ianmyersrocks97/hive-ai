@@ -153,10 +153,15 @@ def day_full(s, day):
     return improvements_today(s, day) >= MAX_PER_DAY and f"{MAX_PER_DAY} model-using improvement experiments already ran this campaign day"
 
 
-def _pending(s, cap, version):
-    """The target's non-terminal qualified (or upgrade) improvement experiment (to resume), if any."""
-    return next((x["exp_id"] for x in D.experiments(s) if x.get("state") not in D.TERMINAL and (x["frozen"].get("improve") or {}).get("cap_id") == cap
-                 and x["frozen"]["improve"]["base_version"] == version and (x["frozen"]["improve"].get("qualification") or x["frozen"]["improve"].get("upgrade"))), None)
+def _pending(s, cap, version, upgrade=False):
+    """The target's non-terminal improvement experiment of the SAME kind (qualified or upgrade) whose frozen contract is the one that kind needs now: the repo's
+    current contract (an upgrade's own to_contract_sha, a qualified repair's admitted == repo contract). Anything else is never resumed (it could only fail again)."""
+    want = CC.sha(CC.get(cap))
+    def ok(x):
+        i = x["frozen"].get("improve") or {}
+        return (x.get("state") not in D.TERMINAL and i.get("cap_id") == cap and i["base_version"] == version and bool(i.get("upgrade")) == upgrade
+                and (upgrade or i.get("qualification")) and (x["frozen"].get("contract") or {}).get("sha256") == want)
+    return next((x["exp_id"] for x in D.experiments(s) if ok(x)), None)
 
 
 def _target(s, row):
@@ -226,7 +231,7 @@ def run_cycle(store_root, ctx):
                 for row in ranking:
                     target, why = _target(s, row)
                     if target:
-                        target["pending"] = _pending(s, target["cap"], target["version"])
+                        target["pending"] = _pending(s, target["cap"], target["version"], bool(target.get("upgrade")))
                         if not target["pending"] and (full := day_full(s, day)):  # a resume burns no new slot, so it is allowed past the limit
                             target, why = None, full
                     if target:

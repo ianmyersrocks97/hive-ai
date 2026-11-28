@@ -153,3 +153,27 @@ def test_held_out_workflows_are_declared_in_the_type_table_with_their_chains(sto
     # no pairing is ambiguous: within every held-out workflow the typed inputs are distinct types, or the repeats feed one n-ary step
     assert len(set(hw["H1"]["inputs"])) == len(hw["H1"]["inputs"])
     assert len(hw["H2"]["inputs"]) == 1 and len(set(hw["H3"]["inputs"])) == 2
+
+
+# ---------------------------------------------------------------- WO-06b: fan-out of a produced item, two-input resolve (v2)
+FOLDER = {"deliverable": "broken_ref_report", "budget": {"max_steps": 8}, "inputs": [{"type": "folder"}, {"type": "site_scope"}]}
+FOLDER_CHAIN = ["site.pack-manifest", "site.pack-pages", EXTRACT, RESOLVE, CHECK]
+
+
+def test_v2_resolve_plans_h1_and_the_folder_job(store, held):
+    retain(held, EXTRACT, CHECK)
+    held[RESOLVE] = CC.get(RESOLVE)  # active version is v2: raw table + site pages
+    c = H1()
+    plan = G.plan_goal(store, c)
+    assert ops(plan) == [EXTRACT, RESOLVE, CHECK] and G.validate_plan(store, c, plan) == []
+    assert plan["steps"][1]["inputs"] == ["step:s1", "input:0"]  # site_pages fans out to extract and resolve
+    f = G.plan_goal(store, FOLDER)
+    assert ops(f) == FOLDER_CHAIN and G.validate_plan(store, FOLDER, f) == []
+    assert [s["inputs"] for s in f["steps"] if s["op"] in (EXTRACT, RESOLVE)] == [["step:s2"], ["step:s3", "step:s2"]]  # a produced item feeds two consumers
+
+
+def test_v1_plans_are_byte_identical_to_54aa168(store, held):
+    import hashlib, json
+    retain(held, EXTRACT, RESOLVE, CHECK)
+    sha = lambda p: hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest()[:16]
+    assert (sha(G.plan_goal(store, H1())), sha(G.plan_goal(store, FOLDER))) == ("4eb4a7f6ad6efbee", "98107d856e424ed5")

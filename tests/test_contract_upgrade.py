@@ -253,7 +253,13 @@ def submit_job(w):
     allowed = w.tmp / "allowed"
     allowed.mkdir()
     (allowed / "one.csv").write_bytes(b"id,group,bytes\na.txt,docs,10\n")
-    return SV.submit(w.root, "Convert this to canonical JSON", ["one.csv"], allowed)["job_id"]
+    jid = SV.submit(w.root, "Convert this to canonical JSON", ["one.csv"], allowed)["job_id"]
+    s = Store(w.root)
+    try:  # feedback is only for a COMPLETE verified job that ran the capability
+        SV._mut(s, jid, lambda r: r.update(state="COMPLETE", selected_recipe=[RES], verification_result={"verified": True}))
+    finally:
+        s.close()
+    return jid
 
 
 def test_feedback_adds_a_ranked_failure_episode_and_leaves_the_job_alone(world, capsys):
@@ -265,7 +271,8 @@ def test_feedback_adds_a_ranked_failure_episode_and_leaves_the_job_alone(world, 
         s.close()
     assert cli.main(["--store", str(world.root), "job", "feedback", jid, "--capability", RES, "--verdict", "wrong", "--evidence", "refs resolve against the wrong base"]) == 0
     assert json.loads(capsys.readouterr().out)["episode_id"] == "episode:fb-" + jid
-    cli.main(["--store", str(world.root), "job", "feedback", jid, "--capability", RES, "--verdict", "wrong", "--evidence", "again"])  # idempotent
+    assert cli.main(["--store", str(world.root), "job", "feedback", jid, "--capability", RES, "--verdict", "wrong", "--evidence", "again"]) == 0  # a repeat stores nothing
+    assert json.loads(capsys.readouterr().out) == {"duplicate": True}
     s = Store(world.root)
     try:
         assert json.dumps(SV.get_job(s, jid), sort_keys=True) == before
@@ -316,3 +323,180 @@ def test_cycle_picks_the_contract_upgrade_for_the_top_ranked_target(world, monke
     again = MT.run_cycle(world.root, {"episodes": eps, "queue_waiting": lambda: False, "now": 0})  # yield and limits still apply
     assert again["decision"] == "no justified change" or again["improvement"]["state"] != "ADMITTED"
     assert MT.run_cycle(world.root, {"episodes": eps, "queue_waiting": lambda: True, "now": 0}) == {"yielded": True, "at_step": "rank"}
+
+
+# ---------------------------------------------------------------- WO-06b: review defects
+def test_contract_move_does_not_reset_the_per_base_counter(tmp_path, repo, engine, auth):
+    root, priv = tmp_path / "store", tmp_path / "priv"
+    s = Store(root); O.import_bundle(s); s.close()
+    gk = goal(root)["gap_ref"]  # repo 1.0.0, nothing admitted: a learned gap (not the authored one)
+    s = Store(root)
+    try:
+        exp = D.open_experiment(s, gk, private_dir=priv)["exp_id"]
+    finally:
+        s.close()
+    srv, url = STUB.serve_thread({"R": [reply("1.0.0")]})
+    try:
+        assert D.run_experiment(root, exp, stub_endpoint=url, private_dir=priv)["state"] == "CANDIDATE_PASSED"
+        assert H.admit(root, exp, auth)["version"] == 1
+        for n in range(2):  # two plain improvements of base v1 (repo still 1.0.0)
+            out = A.improve(root, RES, FC, admit=lambda r, e: H.admit(r, e, auth), stub_endpoint=url, private_dir=priv, budget={"calls": 1, "proposals": 1})
+            assert out["state"] in ("REJECTED", "ADMISSION_REFUSED"), out
+    finally:
+        srv.shutdown()
+    s = Store(root)
+    try:
+        with pytest.raises(Refused, match="retry depth"):
+            D.open_improvement(s, RES, FC, private_dir=priv)
+        repo["c"] = V11  # the repo contract moves: the upgrade runs on its own gap, but the counter is per capability and base version
+        with pytest.raises(Refused, match="retry depth"):
+            D.open_improvement(s, RES, FC, upgrade=True, private_dir=priv)
+    finally:
+        s.close()
+
+
+def fake_exp(s, eid, state, cap_sha, *, upgrade=None, qualification=None, version=1):
+    imp = {"cap_id": RES, "base_version": version, **({"upgrade": upgrade} if upgrade else {}), **({"qualification": qualification} if qualification else {})}
+    s.set(D.KEY + eid, {"exp_id": eid, "state": state, "opened_at": "2026-01-01T00:00:0%dZ" % len(eid), "gap_key": "g", "ledger": {}, "frozen": {"improve": imp, "contract": {"sha256": cap_sha}}})
+
+
+def test_pending_resumes_only_the_same_kind_on_the_current_contract(world):
+    s, cur, old = Store(world.root), CC.sha(V11), CC.sha(V10)
+    try:
+        fake_exp(s, "a", "INTERRUPTED", old, qualification={"set_sha": "x", "n": 1})  # a qualified one frozen on a contract that has since moved
+        assert MT._pending(s, RES, 1, True) is None and MT._pending(s, RES, 1, False) is None
+        fake_exp(s, "bb", "INTERRUPTED", cur, qualification={"set_sha": "x", "n": 1})
+        assert MT._pending(s, RES, 1, False) == "bb" and MT._pending(s, RES, 1, True) is None  # a qualified one is not resumed as an upgrade
+        fake_exp(s, "ccc", "INTERRUPTED", cur, upgrade={"to_version": "1.1.0"})
+        assert MT._pending(s, RES, 1, True) == "ccc" and MT._pending(s, RES, 1, False) == "bb"
+        fake_exp(s, "dddd", "CANDIDATE_PASSED", cur, upgrade={"to_version": "1.1.0"})
+        assert MT._pending(s, RES, 2, True) is None  # another base version
+    finally:
+        s.close()
+
+
+def test_a_stale_frozen_contract_on_resume_ends_terminally(world):
+    s = Store(world.root)
+    try:
+        exp = D.open_improvement(s, RES, FC, upgrade=True, private_dir=world.tmp / "priv")["exp_id"]
+    finally:
+        s.close()
+    newer = copy.deepcopy(V11)
+    newer["version"] = "1.2.0"  # the repo contract moved again after the experiment was frozen
+    world.repo["c"] = newer
+    rec = D.run_experiment(world.root, exp, private_dir=world.tmp / "priv")
+    assert rec["state"] == "NO_QUALIFYING_CANDIDATE" and rec["state"] in D.TERMINAL and rec["reason"].startswith("frozen contract no longer current")
+
+
+def test_upgrade_objective_is_refused_outside_an_upgrade(world):
+    with pytest.raises(Refused):
+        D.check_objective(D.UPGRADE_OBJECTIVE)
+    assert D.check_objective(D.UPGRADE_OBJECTIVE, True) == D.UPGRADE_OBJECTIVE
+    s = Store(world.root)
+    try:
+        with pytest.raises(Refused, match="upgrade"):
+            D.open_improvement(s, RES, D.UPGRADE_OBJECTIVE, private_dir=world.tmp / "priv")
+    finally:
+        s.close()
+
+
+def set_job(root, jid, **kw):
+    s = Store(root)
+    try:
+        SV._mut(s, jid, lambda r: r.update(**kw))
+    finally:
+        s.close()
+
+
+def test_feedback_needs_a_complete_verified_job_stores_text_as_given_and_reports_a_duplicate(world, tmp_path):
+    allowed = world.tmp / "allowed"
+    allowed.mkdir()
+    (allowed / "one.csv").write_bytes(b"id,group,bytes\na.txt,docs,10\n")
+    jid = SV.submit(world.root, "Convert this to canonical JSON", ["one.csv"], allowed)["job_id"]
+    with pytest.raises(ValueError, match="COMPLETE verified"):
+        SV.feedback(world.root, jid, RES, "wrong", "x")  # still QUEUED
+    set_job(world.root, jid, state="COMPLETE", selected_recipe=[RES], verification_result={"verified": False})
+    with pytest.raises(ValueError, match="COMPLETE verified"):
+        SV.feedback(world.root, jid, RES, "wrong", "x")  # complete but not verified
+    set_job(world.root, jid, verification_result={"verified": True}, selected_recipe=["other.cap"])
+    with pytest.raises(ValueError, match="not a step"):
+        SV.feedback(world.root, jid, RES, "wrong", "x")
+    set_job(world.root, jid, selected_recipe=[RES])
+    secret = tmp_path / "secret.txt"
+    secret.write_text("FILE CONTENT MUST NOT BE READ", encoding="utf-8")
+    assert SV.feedback(world.root, jid, RES, "wrong", str(secret))["episode_id"] == "episode:fb-" + jid
+    assert SV.feedback(world.root, jid, RES, "wrong", "again") == {"duplicate": True}
+    s = Store(world.root)
+    try:
+        assert MemoryStore(s).get("episode:fb-" + jid)["value"]["evidence"]["text"] == str(secret) and len(s.get(SV.EPI)) == 1
+    finally:
+        s.close()
+    jid2 = SV.submit(world.root, "Convert again", ["one.csv"], allowed)["job_id"]
+    set_job(world.root, jid2, state="COMPLETE", selected_recipe=[RES], verification_result={"verified": True})
+    SV.feedback(world.root, jid2, RES, "wrong", "y" * 5000)
+    s = Store(world.root)
+    try:
+        assert len(MemoryStore(s).get("episode:fb-" + jid2)["value"]["evidence"]["text"]) == 2000
+    finally:
+        s.close()
+
+
+def test_revoked_iface_is_the_pinned_versions_not_the_newest(monkeypatch):
+    stmt = lambda v, c: {"schema": CC.V3, "cap_id": RES, "version": v, "contract": c}
+    monkeypatch.setattr(CR, "head", lambda store, op: "h")
+    monkeypatch.setattr(CR, "_state", lambda store, op: ({1: (stmt(1, V10), None), 2: (stmt(2, V11), None)}, {1, 2}, None))
+    i1, i2 = G._revoked_iface(None, RES, 1), G._revoked_iface(None, RES, 2)
+    assert i1[0] == tuple(V10["inputs"]["types"]) and i2[0] == tuple(V11["inputs"]["types"]) and i1 != i2
+    assert G._revoked_iface(None, RES) == i2 and G._revoked_iface(None, RES, 9) is None
+
+
+def test_an_infrastructure_error_in_the_upgrade_baseline_interrupts_and_resumes(world, monkeypatch):
+    s = Store(world.root)
+    try:
+        exp = D.open_improvement(s, RES, FC, upgrade=True, private_dir=world.tmp / "priv")["exp_id"]
+    finally:
+        s.close()
+    real = D._dev_ok
+
+    def down(*a, **k):
+        raise RuntimeError("docker is down")
+    monkeypatch.setattr(D, "_dev_ok", down)
+    rec = D.run_experiment(world.root, exp, private_dir=world.tmp / "priv")
+    assert rec["state"] == "INTERRUPTED" and "docker is down" in rec["reason"] and "previous" not in rec["baselines"]  # not recorded as "fails every case"
+    monkeypatch.setattr(D, "_dev_ok", real)
+    srv, url = STUB.serve_thread({"R": [reply("1.1.0")]})
+    try:
+        assert D.run_experiment(world.root, exp, stub_endpoint=url, private_dir=world.tmp / "priv")["state"] == "CANDIDATE_PASSED"
+    finally:
+        srv.shutdown()
+
+
+def test_authored_gap_follows_the_repo_contracts_input_types(world):
+    s = Store(world.root)
+    try:
+        world.repo["c"] = V10
+        assert s.get(D._authored_gap(s, RES))["input_types"] == sorted(V10["inputs"]["types"])
+        world.repo["c"] = V11
+        assert s.get(D._authored_gap(s, RES))["input_types"] == sorted(V11["inputs"]["types"])
+    finally:
+        s.close()
+
+
+def test_an_upgrade_that_breaks_a_held_out_workflow_is_refused(world, monkeypatch):
+    real = G.eligible_caps
+
+    def caps(store):
+        ok, ex = real(store)
+        for cid in ("site.ref-extract", "site.ref-check"):
+            c = CC.load(CC.CAPS / cid / "contract.json")
+            ts = c["inputs"]["types"]
+            ok[cid] = {"kind": "discovered", "in": ts[0], "out": c["outputs"]["type"], "arity": c["inputs"]["arity"], "verifier": "v", "version": 1, "statement_sha": "s",
+                       "genome": "s", "ordered": True, "cost": 10, "timeout_s": 60, "types": list(ts), **({"ins": list(ts)} if len(set(ts)) > 1 else {})}
+        return ok, ex
+    monkeypatch.setattr(G, "eligible_caps", caps)
+    H._held_out_check(world.root, RES, V11)  # the real 1.1.0 interface keeps H1 planning (extract, resolve, check)
+    bad = copy.deepcopy(V11)
+    bad["version"] = "1.2.0"
+    bad["inputs"]["types"] = ["raw_reference_table", "image_file"]
+    with pytest.raises(Refused, match="held-out workflow H1"):
+        H._held_out_check(world.root, RES, bad)

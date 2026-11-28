@@ -156,8 +156,9 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                 raise Refused("this capability has an open authored experiment, or 12 already")
             return len(prior) + 1
         if improve:  # explicit authorised improvement of an admitted capability: a passed prior run is expected; an open one is not
-            mine = [e for e in prior if (e["frozen"].get("improve") or {}).get("base_version") == improve["base_version"]]
-            if any(e["state"] not in TERMINAL for e in prior):
+            mine = [e for e in experiments(store) if (e["frozen"].get("improve") or {}).get("cap_id") == improve["cap_id"]
+                    and e["frozen"]["improve"]["base_version"] == improve["base_version"]]  # whatever the gap: a contract move must not reset the counter
+            if any(e["state"] not in TERMINAL for e in prior + mine):
                 raise Refused("this gap already has an open experiment")
             if len(mine) >= 2:
                 raise Refused("retry depth reached: at most 2 improvement experiments per base version")
@@ -550,13 +551,15 @@ def upgrade_of(old, new):
     return {"from_version": old["version"], "to_version": new["version"], "from_contract_sha": CC.sha(old), "to_contract_sha": CC.sha(new)}
 
 
-def check_objective(o):
+def check_objective(o, upgrade=False):
     """The declared objective is an enum value, never free outcome text: {"kind":"failure_class","value":<enum>}. A latency objective is not
     supported: it cannot be re-measured honestly at admission (REVIEW_P1 L3/M3). An upgrade's own objective is UPGRADE_OBJECTIVE."""
     if not isinstance(o, dict) or set(o) != {"kind", "value"}:
         raise Refused("objective must be {kind, value}")
     k, v = o["kind"], o["value"]
-    if o == UPGRADE_OBJECTIVE:
+    if o == UPGRADE_OBJECTIVE:  # only a record that carries improve.upgrade may name it
+        if not upgrade:
+            raise Refused("the contract_upgrade objective belongs to an upgrade")
         return dict(UPGRADE_OBJECTIVE)
     if k == "failure_class" and isinstance(v, str) and v in FAILURE_CLASSES:
         return {"kind": k, "value": v}
@@ -801,6 +804,8 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
     try:
         check_frozen(rec, c)
     except Refused as e:
+        if fz.get("improve"):  # the repo contract moved on: this experiment can never run again, so it ends (a resumable state would loop the sleep cycle)
+            raise _End("NO_QUALIFYING_CANDIDATE", "frozen contract no longer current: " + str(e)[:160])
         raise _End("INTERRUPTED", str(e))
     if _sha(_json(dev)) != fz["dev_set_sha256"] or CC.pin(c) != fz["evaluator"]["pin"]:
         raise _End("INTERRUPTED", "dev set or evaluator no longer matches the frozen protocol")
@@ -825,7 +830,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         qout.mkdir(parents=True, exist_ok=True)
     if imp0:  # a stored improvement is re-validated on every resume: enum objective, body = the admitted one, base still the active version
         try:
-            if check_objective(imp0["objective"]) != imp0["objective"] or _sha(imp0["base_body"]) != imp0["base_impl_sha256"]:
+            if check_objective(imp0["objective"], bool(imp0.get("upgrade"))) != imp0["objective"] or _sha(imp0["base_body"]) != imp0["base_impl_sha256"]:
                 raise Refused("stored improvement body or objective is not valid")
             cur = CR.resolve_discovered(s, imp0["cap_id"])
             if (cur["version"], cur["statement_sha"], cur["statement"]["impl_sha256"], cur["statement"]["body"]) != (
@@ -868,7 +873,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         t0 = time.perf_counter()
         try:
             ok, _ = _dev_ok(imp["base_body"], dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
-        except (RuntimeError, OSError, ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError):  # RuntimeError / OSError (Docker down, a failed run) are not "fails every case": they interrupt, resumable
             if not imp.get("upgrade"):
                 raise
             ok = [False] * len(dev)  # the previous version was written for the older contract: it may not even run on the new inputs (recorded as failing every case)
@@ -1153,7 +1158,7 @@ def _authored_gap(store, cap_id):
     gap_key = "operator/gap/authored-" + _sha(cap_id)[:16]
     with _txn(store):
         g = store.get(gap_key) or {"unmet_type": sig["out"], "input_types": sorted(ts), "goal_ids": [], "count": 0, "status": "OPEN", "discovery": "operator-authored route"}
-        g["missing_step"] = sig
+        g["missing_step"], g["input_types"] = sig, sorted(ts)
         store.set(gap_key, g)
     return gap_key
 

@@ -305,8 +305,9 @@ MAX_DAG_EXPANSIONS = 600  # states expanded per DAG search
 MAX_DAG_PLANS = 64  # complete plans collected per search
 
 
-def _dag_takes(T, c, items):
-    """Input choices for one op over the available items (inputs stay available after use; produced outputs are used once). A typed-slot op takes one
+def _dag_takes(T, c, items, used=frozenset()):
+    """Input choices for one op over the available items (inputs and produced outputs stay available after use for a typed-slot or arity-1 op, so one
+    produced item can fan out to several consumers; an n-ary op takes a produced output only while it is unused). A typed-slot op takes one
     item per slot (by type, any order of arrival); an arity-1 op one branch per matching item; an n-ary op every matching item. At most MAX_BRANCHES."""
     if "ins" in c:
         pools = [[x for x in items if _sub(T, x[0], t)] for t in c["ins"]]
@@ -321,6 +322,7 @@ def _dag_takes(T, c, items):
     match = [x for x in items if _sub(T, x[0], c["in"])]
     if hi == 1:
         return [[x] for x in match[:MAX_BRANCHES]]
+    match = [x for x in match if x[1] not in used or x[1].startswith("input:")]
     return [match[:hi]] if len(match[:hi]) >= lo else []  # an n-ary op takes every matching item (a fan-out consumer never sees a subset)
 
 
@@ -353,14 +355,14 @@ def plan_dag(T, ok, contract, budget_s):
             break
         used = {r for node in path for r in node[1]}
         expr = {r: r for _, r in ins} | {f"step:s{i + 1}": node[3] for i, node in enumerate(path)}
-        items = ins + [(node[2], f"step:s{i + 1}") for i, node in enumerate(path) if f"step:s{i + 1}" not in used]
+        items = ins + [(node[2], f"step:s{i + 1}") for i, node in enumerate(path)]
         anc = {r: set() for _, r in ins}  # what each item is derived from (transitively)
         for i, node in enumerate(path):
             anc[f"step:s{i + 1}"] = set(node[1]).union(*(anc[r] for r in node[1]))
         for op in ops:
-            for take in _dag_takes(T, ok[op], items):
+            for take in _dag_takes(T, ok[op], items, used):
                 refs = [x[1] for x in take]
-                if any(a in anc[b] for a in refs for b in refs):  # never an item together with something derived from it (that would count it twice)
+                if "ins" not in ok[op] and any(a in anc[b] for a in refs for b in refs):  # never an item together with something derived from it (that would count it twice)
                     continue
                 if "ins" in ok[op] and any(r in n[1] for n in path if n[0] == op for r in refs if r.startswith("input:")):  # a typed-slot op never re-binds an input it already took (each release gets its own scope)
                     continue
@@ -371,10 +373,11 @@ def plan_dag(T, ok, contract, budget_s):
                     continue
                 seen.add(key)
                 used2 = used | set(refs)
-                outs = [x for x in items if x[1].startswith("step:") and x[1] not in refs] + [(node[2], f"step:s{len(child)}")]
+                outs = [x for x in items if x[1].startswith("step:") and x[1] not in used2] + [(node[2], f"step:s{len(child)}")]
                 if len(outs) == 1 and outs[0][0] == goal and all(r in used2 for _, r in ins):
                     uses = [r for x in child for r in x[1] if r.startswith("input:")]
-                    if len(set(uses)) < len(uses) or any("ins" in ok[x[0]] for x in child):
+                    sres = [r for x in child for r in x[1] if r.startswith("step:")]
+                    if len(set(uses)) < len(uses) or len(set(sres)) < len(sres) or any("ins" in ok[x[0]] for x in child):
                         found.append(child)
                         cap = min(cap, len(child))  # fewest steps first: nothing deeper than the first complete depth is searched
                 elif len(child) < cap:
@@ -464,7 +467,7 @@ def validate_plan(store, contract, plan):
     try:
         for sid in by:
             check(sid)
-        once = [r for r in consumed if r.startswith("step:")] if dag else consumed  # DAG: inputs are immutable and may feed several steps
+        once = [] if dag else consumed  # DAG: inputs are immutable and a produced output may feed several steps
         if len(set(once)) != len(once):
             raise ValueError("an input or step output is used twice")
         left = [("input:%d" % n) for n in range(len(contract["inputs"]))] + ["step:" + s for s in by]
@@ -767,9 +770,10 @@ def _iface(c):
     return tuple(c["types"]), tuple(c["arity"]), c["out"]
 
 
-def _revoked_iface(store, op):
+def _revoked_iface(store, op, version=None):
     """Interface (types, arity, output type) of a discovered capability whose EVERY admitted version was revoked by a signed event; None for anything else
-    (chain gone, signature / chain failure, still eligible): those are integrity problems, not a reason to substitute."""
+    (chain gone, signature / chain failure, still eligible): those are integrity problems, not a reason to substitute. `version` = the version the step pinned
+    (its interface is the one a substitute must match; unpinned: the newest admitted)."""
     from . import capability_registry as CR
     if CR.head(store, op) is None:
         return None
@@ -777,7 +781,10 @@ def _revoked_iface(store, op):
         adm, _, cur = CR._state(store, op)
         if cur is not None or not adm:
             return None
-        c = CC.normalize(adm[max(adm)][0])
+        v = max(adm) if version is None else version
+        if v not in adm:
+            return None
+        c = CC.normalize(adm[v][0])
         return tuple(c["inputs"]["types"]), tuple(c["inputs"]["arity"]), c["outputs"]["type"]
     except (Refused, KeyError, TypeError, ValueError):
         return None
@@ -820,11 +827,12 @@ def _refresh_stored(store, contract, plan):
         raise Refused("stored plan is malformed")
     budget_s, subs, bad, steps = O.load_policy()["container_timeout_s"], [], [], []
     uses = [r for x in raw for r in x["inputs"] if r.startswith("input:")]
-    dag = len(set(uses)) < len(uses) or any("ins" in ok[x["op"]] for x in raw if x["op"] in ok)  # a fan-out / typed-slot plan, derived from the steps themselves
+    sres = [r for x in raw for r in x["inputs"] if r.startswith("step:")]
+    dag = len(set(uses)) < len(uses) or len(set(sres)) < len(sres) or any("ins" in ok[x["op"]] for x in raw if x["op"] in ok)  # a fan-out / typed-slot plan, derived from the steps themselves
     for n, x in enumerate(raw):
         op, pin, last = x["op"], None, n == len(raw) - 1
         if op not in ok and op not in types()["capabilities"]:
-            iface = _revoked_iface(store, op)
+            iface = _revoked_iface(store, op, x.get("version"))
             if iface is None:
                 bad.append({"step_id": x["step_id"], "op": op[:100], "reason": "pinned capability is missing, damaged or failed verification"})
             else:
