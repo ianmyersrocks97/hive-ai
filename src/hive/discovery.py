@@ -1063,8 +1063,6 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
 def _authored_gap(store, cap_id):
     """The capability's own authored-route gap (shared by the authored and sealed-final acceptance routes). Returns the gap key."""
     c = CC.get(cap_id)
-    if CC.is_v2(c) and c["execution"]["environment_ref"]["kind"] == "derived":
-        raise Refused("operator-authored bodies do not support derived-environment capabilities")
     ts, ar = c["inputs"]["types"], c["inputs"]["arity"]
     sig = {"in": min(ts), "ins": sorted(ts), "arity": len(ts), "out": c["outputs"]["type"]} if len(set(ts)) > 1 else \
         {"in": ts[0], "arity": ar[0], "ordered": True, "out": c["outputs"]["type"]}
@@ -1076,16 +1074,16 @@ def _authored_gap(store, cap_id):
     return gap_key
 
 
-def open_authored(store, cap_id, author, body):
+def open_authored(store, cap_id, author, body, environment=None):
     """Operator-authored route: freeze an experiment for an existing contract whose body the operator wrote. No proposer, no model call (budget calls 0).
-    The same gates then run in run_experiment -> _authored. Only pinned-environment contracts (a derived one needs a staged tool environment)."""
+    The same gates then run in run_experiment -> _authored. A derived-environment contract needs `environment`: an existing staged-image record (open_experiment validates it; no build happens)."""
     author = str(author or "").strip()
     if not re.fullmatch(r"[A-Za-z0-9 ._@-]{1,64}", author):
         raise Refused("author label must be 1-64 chars of letters, digits, space . _ @ -")
     if not isinstance(body, str) or not body.strip() or len(body) > 200000:
         raise Refused("body must be non-empty Python text (<= 200000 chars)")
     gap_key = _authored_gap(store, cap_id)
-    return open_experiment(store, gap_key, capability_id=cap_id, authored={"route": "operator-authored", "author": author, "body_sha256": _sha(body)}, authored_body=body,
+    return open_experiment(store, gap_key, capability_id=cap_id, authored={"route": "operator-authored", "author": author, "body_sha256": _sha(body)}, authored_body=body, environment=environment,
                            budget={"calls": 0, "proposals": 1, "in_tokens": 0, "out_tokens": 0})
 
 

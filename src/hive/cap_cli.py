@@ -194,14 +194,14 @@ def improve(store_root, cap_id, objective, key=None, **kw):
     return A.improve(store_root, cap_id, objective, admit=lambda root, exp: H.admit(root, exp, key), **kw)
 
 
-def author(store_root, cap_id, body_file, author, key=None):
+def author(store_root, cap_id, body_file, author, key=None, environment=None):
     """Operator-authored route: the human-written body goes through the same experiment/evaluator/receipt gates as a proposed one (0 model calls), then
     the existing signed admission. Refused with the gate's reason (evidence kept on the experiment) when any gate fails."""
     H = _admission()
     body = D._read_lf(body_file)
     s = Store(store_root)
     try:
-        exp = D.open_authored(s, cap_id, author, body)["exp_id"]
+        exp = D.open_authored(s, cap_id, author, body, environment)["exp_id"]
     finally:
         s.close()
     rec = D.run_experiment(store_root, exp)
