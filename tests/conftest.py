@@ -10,3 +10,23 @@ def _isolated_runtime(monkeypatch, tmp_path_factory):
     lim.write_text(json.dumps({"t0": "2026-11-28T07:48:24Z", "total": 100000, "day_caps": [100000] * 5, "ledger": str(lim.with_name("attempts.jsonl"))}), encoding="utf-8")
     monkeypatch.setenv("HIVE_RUNTIME_PROFILE", "development")
     monkeypatch.setenv("HIVE_CAMPAIGN_LIMITS", str(lim))
+
+
+def pin_ref_resolve_1_0_0(mp):
+    """Substitute site.ref-resolve 1.0.0 (one input, suite/) in the repo contract scan, so get / contracts / contracts_for_gap all agree. `mp` is a MonkeyPatch."""
+    import copy
+    from hive import capcontract as CC
+    real, v1 = CC._scan, CC.load(CC.CAPS / "site.ref-resolve" / "contract-1.0.0.json")
+
+    def scan():
+        good, bad = real()
+        if "site.ref-resolve" in good:
+            good["site.ref-resolve"] = copy.deepcopy(v1)
+        return good, bad
+    mp.setattr(CC, "_scan", scan)
+
+
+@pytest.fixture
+def ref_resolve_1_0_0(monkeypatch):
+    """For tests that pin site.ref-resolve 1.0.0: the repo contract is 1.1.0 since c5d WO-06 (the 1.0.0 file is contract-1.0.0.json, what admitted v1 statements embed)."""
+    pin_ref_resolve_1_0_0(monkeypatch)

@@ -16,6 +16,13 @@ from test_discovery import env, opened  # noqa: E402,F401
 EXT, RES = "site.ref-extract", "site.ref-resolve"
 
 
+@pytest.fixture(autouse=True)
+def resolve_1_0_0(monkeypatch):
+    """These tests pin the 1.0.0 resolve suite (the g1 authored body was written for it); the repo contract is 1.1.0 since c5d WO-06."""
+    v1, get = CC.load(CC.CAPS / RES / "contract-1.0.0.json"), CC.get
+    monkeypatch.setattr(CC, "get", lambda cap: v1 if cap == RES else get(cap))
+
+
 def cases(cap):
     return D._load("gen_public", CC.get(cap)).cases()
 

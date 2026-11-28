@@ -13,6 +13,8 @@ from hive.storage import Store
 from test_capability_admission import auth  # noqa: F401
 from test_discovery import CORRECT, env, fake_runs, submit  # noqa: F401
 
+pytestmark = pytest.mark.usefixtures("ref_resolve_1_0_0")  # these pin site.ref-resolve 1.0.0 (see conftest)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 GOOD = CORRECT.removeprefix("```python\n").removesuffix("```")

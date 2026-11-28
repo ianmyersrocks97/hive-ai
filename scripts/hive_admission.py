@@ -104,6 +104,8 @@ def admit(store_root, exp_id, key=None, *, rerun=None, qualification_dir=None, a
             if fq:
                 st["improvement"]["qualification"] = ieval["qualification"]
                 st["improvement"]["assistance"] = assistance
+            if ieval.get("upgrade"):  # recomputed here from the two contracts, never read from the record
+                st["improvement"]["upgrade"] = ieval["upgrade"]
         if v3 and c["execution"]["environment_ref"]["kind"] == "derived":
             st["environment"] = fz["environment"]
             for k in ("tool", "acquisition"):  # provenance recorded by the acquisition driver (S4), when present
@@ -169,6 +171,34 @@ def _recheck(store_root, rec, c, rerun, **qkw):
     return body, r, base_r, rr, ieval
 
 
+def _held_out_check(store_root, cap, c):
+    """Refuse an upgrade whose interface breaks a held-out workflow (configs/capability_types.json) that names this capability and plans now."""
+    from hive import goal_runner as G
+    T = G.types()
+    s = Store(store_root)
+    try:
+        ok, ex = G.eligible_caps(s)
+        _held_out_plans(G, T, s, cap, c, ok, ex)
+    finally:
+        s.close()
+
+
+def _held_out_plans(G, T, s, cap, c, ok, ex):
+    if cap not in ok:
+        return
+    new = dict(ok[cap], **{"in": c["inputs"]["types"][0], "out": c["outputs"]["type"], "arity": c["inputs"]["arity"], "types": list(c["inputs"]["types"])})
+    new.pop("ins", None)
+    if len(set(c["inputs"]["types"])) > 1:
+        new["ins"] = list(c["inputs"]["types"])
+    for h in T.get("held_out_workflows", []):
+        if cap not in h["expected_chain"]:
+            continue
+        ins = [{"type": t.partition(" x ")[0]} for t in h["inputs"] for _ in range(int(t.partition(" x ")[2] or 1))]
+        goal = {"deliverable": h["deliverable"], "budget": {"max_steps": T["default_budget"]["max_steps"]}, "inputs": ins}
+        if G._plan_goal(s, goal, ok, ex)["steps"] and not G._plan_goal(s, goal, dict(ok, **{cap: new}), ex)["steps"]:
+            raise Refused(f"improvement: held-out workflow {h['id']} no longer plans with {cap} {c['version']}'s interface")
+
+
 def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun, qualification_dir=None, qual_rerun=None):
     """Whether this is a first admission or an improvement is read from the signed registry chain, never from a record flag. A candidate equal to any
     admitted or revoked version, or an experiment already admitted, is refused; a capability that already has a version needs a valid improvement whose
@@ -198,10 +228,18 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun, qualification
         s.close()
     if c_now["version"] != imp["base_version"] or c_now["statement_sha"] != imp["base_statement_sha"]:
         raise Refused("improvement is stale: the active version is no longer the one it was made from")
+    old_c, up = CC.normalize(c_now["statement"]), None  # the admitted statement's own contract
+    if imp.get("upgrade") or imp["objective"] == D.UPGRADE_OBJECTIVE:  # an upgrade is both or neither: the objective, and a record that recomputes from the two contracts
+        up = D.upgrade_of(old_c, c)
+        if imp.get("upgrade") != up or imp["objective"] != D.UPGRADE_OBJECTIVE or imp.get("qualification"):
+            raise Refused("improvement: the upgrade record does not recompute from the admitted and the repo contract")
+        _held_out_check(store_root, cap, c)  # the sleep cycle upgrades on its own: no held-out workflow that planned with the old interface may stop planning
+    elif c_now["statement"].get("contract_sha256") != CC.sha(c):  # a repo contract that moved on is reached only through an upgrade
+        raise Refused("improvement: the repo contract is not the admitted one (an upgrade must say so)")
     base = c_now["statement"]["body"]
     if not (_sha(imp["base_body"]) == imp["base_impl_sha256"] == c_now["statement"]["impl_sha256"] == _sha(base)):
         raise Refused("improvement base body does not match the admitted version")
-    obj = D.check_objective(imp["objective"])
+    obj = D.check_objective(imp["objective"], up is not None)
     prev = json.loads((d / f"receipt-previous_version-{imp['base_impl_sha256'][:12]}.json").read_text(encoding="utf-8"))
     bad = D.receipt_problems(rec, prev, imp["base_impl_sha256"], "previous_version")
     if bad:
@@ -239,7 +277,8 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun, qualification
     ok, _ = D._dev_ok(body, dev, D._load("harness", c), 60, **CC.exec_args(c, fz.get("environment")))
     if not all(ok):
         raise Refused("improvement: a regression fixture failed")
-    return dict({"objective": obj, "objective_result": res, "regression": {"fixtures": [k["name"] for k in dev], "new_passes_all": True}}, **({"qualification": q} if q else {}))
+    return dict({"objective": obj, "objective_result": res, "regression": {"fixtures": [k["name"] for k in dev], "new_passes_all": True}}, **({"qualification": q} if q else {}),
+                **({"upgrade": up} if up else {}))
 
 
 def extra_dev_problem(c, cases):

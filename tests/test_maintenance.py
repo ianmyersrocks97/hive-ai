@@ -359,6 +359,7 @@ def test_a_target_with_an_unfinished_experiment_resumes_it_even_when_the_day_is_
     fake_experiment(s, 1, CAP, 1, state="INTERRUPTED")
     rec = s.get(D.KEY + "d-1")
     rec["frozen"]["improve"]["qualification"] = {"set_sha": ready.qsha, "n": 3}
+    rec["frozen"]["contract"] = {"capability_id": CAP, "sha256": MT.CC.sha(MT.CC.get(CAP))}  # a resume needs the contract the experiment was frozen on to be the current one
     s.set(D.KEY + "d-1", rec)
     for n in range(2, 6):
         fake_experiment(s, n, "other", 9)  # the day's four slots are gone

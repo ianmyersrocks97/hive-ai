@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 from hive import capcontract as CC  # noqa: E402
 from hive import goal_runner as G  # noqa: E402
 
+pytestmark = pytest.mark.usefixtures("ref_resolve_1_0_0")  # these pin site.ref-resolve 1.0.0 (see conftest)
+
 CAPS = ["site.ref-extract", "site.ref-resolve", "site.ref-check", "site.release-diff"]
 
 

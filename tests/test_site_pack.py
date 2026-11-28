@@ -13,6 +13,8 @@ from hive import goal_runner as G
 from hive import operator_runtime as O
 from hive.storage import Store
 
+pytestmark = pytest.mark.usefixtures("ref_resolve_1_0_0")  # these pin site.ref-resolve 1.0.0 (see conftest)
+
 MS = Path("D:/HIVE-operator-inputs/mom-site")
 COMMITS = {"2633d9b": "2026-11-25T21:42:32Z", "0b3854a": "2026-11-26T07:25:30Z"}  # committed_at: git log of the site repo, as in PROTOTYPE_DOMAIN.md
 GOAL = "Check the references in this site folder against its manifest and list the broken links."
