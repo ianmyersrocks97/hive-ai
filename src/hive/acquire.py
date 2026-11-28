@@ -608,18 +608,20 @@ def manifest(s, rec):
 
 
 # ---------------------------------------------------------------- improve (T14)
-def improve(store_root, cap_id, objective, *, admit=None, stop_path=None, stub_endpoint=None, private_dir=None, holdout_seed=None, requested_model=None, dispatch_cfg=None, budget=None):
+def improve(store_root, cap_id, objective, *, admit=None, stop_path=None, stub_endpoint=None, private_dir=None, holdout_seed=None, requested_model=None, dispatch_cfg=None, budget=None, qualification=None, extra_dev=None):
     """An explicit, authorised request for a NEW VERSION of an already-admitted capability (the only bypass of 'one finished run per gap').
     objective = {"kind": "failure_class", "value": "wrong_output"|"run_error"}.
     Opens one bounded experiment (same budgets/caps as acquisition), runs it, and only when every mandatory check passed AND the objective improved asks
     `admit(store_root, exp_id)` (the signed authority, e.g. hive_admission.admit) for version N+1. Otherwise the result is REJECTED, the evidence is kept,
-    an unsigned `rejected` event is chained and the current version stays active. Returns {state, cap_id, exp_id, version, active_version, comparison, reason}."""
+    an unsigned `rejected` event is chained and the current version stays active. Returns {state, cap_id, exp_id, version, active_version, comparison, reason}.
+    `qualification` = {private_dir, set_sha} (a sealed set, WO-03) and `extra_dev` = public dev cases [{name, env, expected}]: both default None, and then nothing differs.
+    With a qualification set, `admit` is called with the extra keyword `qualification_dir`."""
     s = Store(store_root)
     try:
-        rec = D.open_improvement(s, cap_id, objective, private_dir=private_dir, seed=holdout_seed, budget=budget, proposer_model=requested_model)
+        rec = D.open_improvement(s, cap_id, objective, private_dir=private_dir, seed=holdout_seed, budget=budget, proposer_model=requested_model, qualification=qualification, extra_dev=extra_dev)
     finally:
         s.close()
-    done = D.run_experiment(store_root, rec["exp_id"], stop_path=stop_path, stub_endpoint=stub_endpoint, private_dir=private_dir, requested_model=requested_model, dispatch_cfg=dispatch_cfg)
+    done = D.run_experiment(store_root, rec["exp_id"], stop_path=stop_path, stub_endpoint=stub_endpoint, private_dir=private_dir, requested_model=requested_model, dispatch_cfg=dispatch_cfg, **({"qualification_dir": qualification["private_dir"]} if qualification else {}))
     s = Store(store_root)
     try:
         out = {"cap_id": cap_id, "exp_id": done["exp_id"], "version": None, "reason": done.get("reason")}
@@ -631,7 +633,7 @@ def improve(store_root, cap_id, objective, *, admit=None, stop_path=None, stub_e
                 return dict(out, state="AWAITING_ADMISSION", active_version=_active(s, cap_id), reason="verified and improved; the key holder runs hive_admission.py admit --exp " + done["exp_id"])
             s.close()  # the authority opens the store itself
             try:
-                res = admit(str(store_root), done["exp_id"])
+                res = admit(str(store_root), done["exp_id"], **({"qualification_dir": qualification["private_dir"]} if qualification else {}))
             except Refused as e:
                 s = Store(store_root)
                 return dict(out, state="ADMISSION_REFUSED", reason=str(e)[:240], active_version=_active(s, cap_id))

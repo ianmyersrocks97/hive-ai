@@ -43,6 +43,8 @@ SEALED_POLICY = {"id": SEALED, "hidden_gate": False, "feedback": "public dev onl
 DECODED_CAP = 400  # sealed-policy view: chars shown per public file when the files together exceed DECODED_FULL
 DECODED_FULL = 8000  # ponytail: one total threshold (extract fits whole, resolve is cut); a per-cap token budget if more caps use the view
 BUDGET = {"calls": 6, "proposals": 3, "container_runs": 12, "in_tokens": 36000, "out_tokens": 6000, "wall_s": 900, "max_tokens_per_call": 4096}
+EXTRA_DEV = "operator/discovery_extra_dev/"  # public development cases of an improvement, by sha (never a hidden case)
+QUAL_FEEDBACK = "rejected by the withheld qualification gate"  # the ONLY thing a proposer ever hears about the qualification set
 IMPROVE_CAP_MULT = 2  # improvement spend per capability: at most this many discovery budgets in total (2 experiments per base version)
 APPROVAL_CAPS = {"model_calls": 6, "proposals": 3, "container_runs": 12, "input_tokens": 36000, "output_tokens": 6000, "wall_minutes": 15}
 SYSTEM = ("Reasoning: low\nYou write one pure Python 3 function. Reply with exactly one ```python code block that defines "
@@ -444,11 +446,13 @@ def _launch(args, evaluator):
     return SimpleNamespace(returncode=rc, stdout=out, stderr=err, timed_out=timed_out)
 
 
-def receipt_problems(rec, r, cand_sha, label):
-    """Re-check a receipt the evaluator wrote. Discovery cannot make or change a verdict; it only refuses receipts that do not match."""
+def receipt_problems(rec, r, cand_sha, label, acc=None):
+    """Re-check a receipt the evaluator wrote. Discovery cannot make or change a verdict; it only refuses receipts that do not match.
+    `acc` = {set_sha256, n} of a sealed qualification set (default: the experiment's own fresh holdout)."""
     fz, bad = rec["frozen"], []
+    acc = acc or fz["acceptance"]
     want = {"schema": RECEIPT_SCHEMA, "label": label, "exp_id": rec["exp_id"], "frozen_sha": rec["frozen_sha"], "candidate_sha256": cand_sha,
-            "acceptance_set_sha256": fz["acceptance"]["set_sha256"], "n": fz["acceptance"]["n"]}
+            "acceptance_set_sha256": acc["set_sha256"], "n": acc["n"]}
     bad += [k for k, v in want.items() if r.get(k) != v]
     if (r.get("evaluator") or {}).get("pin") != fz["evaluator"]["pin"]:
         bad.append("evaluator pin")
@@ -461,7 +465,20 @@ def receipt_problems(rec, r, cand_sha, label):
     return bad
 
 
-def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None, timeout=None):
+def _read_receipt(rec, path, cand_sha, label, acc=None):
+    """A saved evaluator receipt, re-verified (schema fields, pin, its own sha). Raises Refused when it does not hold."""
+    try:
+        r = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise Refused(f"receipt {label} is missing or unreadable") from None
+    bad = receipt_problems(rec, r, cand_sha, label, acc)
+    if bad:
+        raise Refused(f"receipt {label} does not hold: " + ", ".join(bad))
+    return r
+
+
+def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None, timeout=None, qual=None):
+    """`qual` = (private_dir, set_sha, n) runs the SAME evaluator, unchanged, over a sealed qualification set instead of the experiment's holdout."""
     c = contract_of(rec)
     check_frozen(rec, c)
     V = c["verification"]
@@ -469,8 +486,9 @@ def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None,
     cand = _sha(body)
     out = Path(outdir) / f"receipt-{label}-{cand[:12]}.json"
     out.unlink(missing_ok=True)
-    args = ["--exp", rec["exp_id"], "--frozen-sha", rec["frozen_sha"], "--candidate-file", str(body_path), "--candidate-sha", cand, "--private", str(private_dir or PRIVATE),
-            "--set", rec["frozen"]["acceptance"]["set_sha256"], "--out", str(out), "--label", label] + (["--baseline-receipt", str(baseline_receipt)] if baseline_receipt else []) + (["--timeout", str(timeout)] if timeout else [])
+    acc = {"set_sha256": qual[1], "n": qual[2]} if qual else rec["frozen"]["acceptance"]
+    args = ["--exp", rec["exp_id"], "--frozen-sha", rec["frozen_sha"], "--candidate-file", str(body_path), "--candidate-sha", cand, "--private", str((qual[0] if qual else private_dir) or PRIVATE),
+            "--set", acc["set_sha256"], "--out", str(out), "--label", label] + (["--baseline-receipt", str(baseline_receipt)] if baseline_receipt else []) + (["--timeout", str(timeout)] if timeout else [])
     if CC.is_v2(c):  # trusted caller passes the import policy, resource limits and staged image; the proposer chooses none of them
         env, R = rec["frozen"].get("environment"), c["execution"]["resources"]
         args += ["--imports", ",".join(CC.import_policy(c, (env or {}).get("packages", ()))), "--memory-mb", str(R["memory_mb"]), "--cpus", str(R["cpus"]),
@@ -487,7 +505,7 @@ def _evaluate(rec, outdir, body_path, label, private_dir, baseline_receipt=None,
     if not out.exists():
         raise RuntimeError(f"evaluator produced no receipt (exit {p.returncode}): {(p.stderr or p.stdout)[-200:]}")
     r = json.loads(out.read_text(encoding="utf-8"))
-    bad = receipt_problems(rec, r, cand, label)
+    bad = receipt_problems(rec, r, cand, label, acc if qual else None)
     if bad:
         raise RuntimeError("receipt rejected: " + ", ".join(bad))
     return r, out
@@ -530,7 +548,72 @@ def objective_result(o, old, new):
             "old": {"pass_count": old["pass_count"], "n": old["n"], "run_error": old["run_error"]}, "new": {"pass_count": new["pass_count"], "n": new["n"]}}
 
 
-def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, budget=None, proposer_model=None):
+# ---------------------------------------------------------------- qualification (WO-03): a sealed, independent set that gates an improvement
+def qualification_hashes(c, qdir, qsha):
+    """sha256 of the oracle's answer to every case of a sealed qualification set, from the admission authority's own script in a separate `python -I` process:
+    this module never reads private cases or the oracle (the set must hash to its name there, else Refused). A candidate passes case i exactly when its
+    receipt's case_result_sha256[i] equals the i-th hash. Only hashes come back; nothing of the set is returned or logged."""
+    rc, out, _, timed_out = run_bounded([sys.executable, "-I", str(ROOT / "scripts" / "hive_admission.py"), "qual-hashes", "--cap", c["capability_id"],
+                                         "--private", str(qdir), "--set", str(qsha)], timeout=120)
+    try:
+        if rc or timed_out:
+            raise ValueError
+        h = json.loads(out)["hashes"]
+        if not (isinstance(h, list) and h and all(isinstance(x, str) for x in h)):
+            raise ValueError
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise Refused("the qualification set is unreadable or does not match its hash") from None
+    return h
+
+
+def qualification_gate(want, prev, new):
+    """The gate, a pure function of two evaluator receipts and the oracle answer hashes: no regression (every case the previous version passed is still
+    passed) AND at least one case the previous version failed is now passed. A run error passes nothing. Per-case results must agree with each receipt's
+    own pass_count, else Refused (a receipt that does not add up is never trusted)."""
+    n = len(want)
+
+    def bits(r):
+        h = r.get("case_result_sha256")
+        if r.get("run_error") is not None or not isinstance(h, list) or len(h) != n:
+            ok = [False] * n
+        else:
+            ok = [x == w for x, w in zip(h, want)]
+        if r.get("n") != n or sum(ok) != r.get("pass_count"):
+            raise Refused("a qualification receipt does not agree with the oracle answers")
+        return ok
+    p, q = bits(prev), bits(new)
+    gained, regressed = sum(1 for a, b in zip(p, q) if b and not a), sum(1 for a, b in zip(p, q) if a and not b)
+    return {"met": regressed == 0 and gained >= 1, "n": n, "previous_pass": sum(p), "candidate_pass": sum(q), "gained": gained, "regressed": regressed}
+
+
+def check_extra_dev(extra, base):
+    """Public development cases added to an improvement: [{name, env, expected}], names unique and distinct from the contract's own dev cases."""
+    if not (isinstance(extra, list) and 1 <= len(extra) <= 8):
+        raise Refused("extra_dev must be 1 to 8 cases")
+    seen, out = {k["name"] for k in base}, []
+    for k in extra:
+        if not (isinstance(k, dict) and set(k) == {"name", "env", "expected"} and isinstance(k["name"], str) and 0 < len(k["name"]) <= 80
+                and isinstance(k["env"], dict) and isinstance(k["expected"], str)) or k["name"] in seen:
+            raise Refused("extra_dev case is malformed or its name repeats")
+        seen.add(k["name"])
+        out.append({"name": k["name"], "env": k["env"], "expected": k["expected"]})
+    if len(_json(out)) > 400000:
+        raise Refused("extra_dev is too large")
+    return out
+
+
+def extra_dev_of(store, imp):
+    """The frozen improvement's extra public dev cases ([] when none), re-verified against their frozen sha."""
+    sha = imp.get("extra_dev_sha")
+    if not sha:
+        return []
+    ex = store.get(EXTRA_DEV + sha)
+    if not isinstance(ex, list) or _sha(_json(ex)) != sha:
+        raise Refused("the extra dev cases are missing or do not match their frozen sha")
+    return ex
+
+
+def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, budget=None, proposer_model=None, qualification=None, extra_dev=None):
     """Open ONE bounded experiment to improve the CURRENT verified version of cap_id. Same contract, evaluator, pin and caps as acquisition; the hidden
     holdout is a fresh generator set (new seed unless a test passes one) that no proposer sees. Refuses if the capability is not admitted and active,
     if the repo contract is not the admitted one, or if the objective is not an enum/number. Records the bypass of 'one finished run per gap'."""
@@ -548,6 +631,17 @@ def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, b
     fz = orig["frozen"]
     imp = {"cap_id": cap_id, "base_version": cur["version"], "base_statement_sha": cur["statement_sha"], "base_impl_sha256": st["impl_sha256"], "base_body": st["body"],
            "objective": obj, "explicit_request": True, "bypass": "one finished run per gap (this explicit improvement request only)"}
+    if qualification is not None:  # {private_dir, set_sha}: only {set_sha, n} is frozen (no path, no content); the hypothesis and criterion are fixed text without counts
+        if not (isinstance(qualification, dict) and isinstance(qualification.get("set_sha"), str) and qualification.get("private_dir")):
+            raise Refused("qualification must be {private_dir, set_sha}")
+        imp["qualification"] = {"set_sha": qualification["set_sha"], "n": len(qualification_hashes(c, qualification["private_dir"], qualification["set_sha"]))}
+        imp["hypothesis"] = "the admitted version mishandles inputs that the public development cases and the withheld qualification set exercise; a repair fixes them"
+        imp["success_criterion"] = ("passes every development case including the disclosed reproduction, passes the fresh holdout, and on the withheld qualification set "
+                                    "keeps every case the previous version passed and passes at least one it failed")
+    if extra_dev is not None:
+        ex = check_extra_dev(extra_dev, _load("gen_public", c).cases())
+        imp["extra_dev_sha"] = _sha(_json(ex))
+        store.set(EXTRA_DEV + imp["extra_dev_sha"], ex)
     return open_experiment(store, st["lineage"]["gap_key"], private_dir=private_dir, seed=seed, budget=b, environment=fz.get("environment"), card_excerpt=fz.get("card_excerpt"),
                            tool_modules=fz.get("tool_modules"), improve=imp, proposer_model=proposer_model)
 
@@ -569,6 +663,10 @@ def comparison(store, rec, *, admitted=None, reason=None):
          "objective_result": ev.get("objective") or (best or {}).get("objective"), "regression": ev.get("regression") or (best or {}).get("regression"),
          "proposals": [{k: p.get(k) for k in ("n", "sha256", "static", "dev", "acceptance", "objective")} for p in rec["proposals"]],
          "ledger": rec["ledger"], "state": rec["state"], "at": _now()}
+    if imp.get("qualification"):  # operator-side evidence (a store artifact, never a proposer input): the last attempt's counts
+        last = next(iter(reversed((rec.get("qualification_eval") or {}).get("attempts") or [])), None)
+        r["qualification"] = {"set_sha": imp["qualification"]["set_sha"], "n": imp["qualification"]["n"], "extra_dev_sha": imp.get("extra_dev_sha"),
+                              "last": {k: last[k] for k in ("previous_pass", "candidate_pass", "gained", "regressed", "met")} if last else None}
     r["receipt_sha256"] = _sha(json.dumps({k: v for k, v in r.items() if k != "receipt_sha256"}, sort_keys=True, separators=(",", ":")))
     ref = store.put_artifact(r)
     store.set("operator/improve/" + rec["exp_id"], {"ref": ref, "verdict": r["verdict"], "receipt_sha256": r["receipt_sha256"]})
@@ -576,8 +674,9 @@ def comparison(store, rec, *, admitted=None, reason=None):
 
 
 # ---------------------------------------------------------------- run
-def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, private_dir=None, requested_model=None, dispatch_cfg=None, private_blobs=None):
-    """Run or resume one experiment to a terminal state. Budget is the frozen one, minus whatever the ledgers already show spent."""
+def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, private_dir=None, requested_model=None, dispatch_cfg=None, private_blobs=None, qualification_dir=None):
+    """Run or resume one experiment to a terminal state. Budget is the frozen one, minus whatever the ledgers already show spent.
+    `qualification_dir` = where the sealed qualification set lives; required (every run and resume) when the experiment froze one."""
     store_root = Path(store_root)
     stop_path = Path(stop_path or store_root / "STOP")
     s = Store(store_root)
@@ -594,7 +693,7 @@ def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, pr
         _save(s, rec)
         clock, outdir = [time.monotonic()], store_root / "discovery" / exp_id
         try:
-            _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model, dispatch_cfg, private_blobs)
+            _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model, dispatch_cfg, private_blobs, qualification_dir)
         except _End as e:
             rec.update(state=e.state, reason=e.reason)
         except M.CapReached as e:
@@ -621,7 +720,7 @@ def proposer_seed(frozen, n):
     return 2026300000 + int(frozen.get("seed_base") or 0) + 100 * (int(frozen.get("attempt") or 1) - 1) + n
 
 
-def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model=None, dispatch_cfg=None, private_blobs=None):
+def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model=None, dispatch_cfg=None, private_blobs=None, qualification_dir=None):
     c = contract_of(rec)
     harness, gen_public = _load("harness", c), _load("gen_public", c)
     dev, B, fz = gen_public.cases(), rec["frozen"]["budget"], rec["frozen"]
@@ -631,7 +730,25 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         raise _End("INTERRUPTED", str(e))
     if _sha(_json(dev)) != fz["dev_set_sha256"] or CC.pin(c) != fz["evaluator"]["pin"]:
         raise _End("INTERRUPTED", "dev set or evaluator no longer matches the frozen protocol")
+    qual = qwant = qout = None
     imp0 = fz.get("improve")
+    if imp0 and imp0.get("extra_dev_sha"):  # the disclosed reproduction(s) join the PUBLIC dev cases (feedback, carry-best, regression)
+        try:
+            dev = dev + extra_dev_of(s, imp0)
+        except Refused as e:
+            raise _End("INTERRUPTED", str(e))
+    if imp0 and imp0.get("qualification"):  # a sealed set: re-verified on every run and resume; only its answer hashes live in memory, never in a prompt or record
+        qual = imp0["qualification"]
+        try:
+            if not qualification_dir:
+                raise Refused("this experiment froze a qualification set: its private directory must be supplied")
+            qwant = qualification_hashes(c, qualification_dir, qual["set_sha"])
+            if len(qwant) != qual["n"]:
+                raise Refused("the qualification set is not the frozen one")
+        except Refused as e:
+            raise _End("INTERRUPTED", f"qualification: {str(e)[:160]}")
+        qout = outdir.parents[1] / "qualification" / rec["exp_id"]  # outside discovery/: nothing a proposer prompt is built from
+        qout.mkdir(parents=True, exist_ok=True)
     if imp0:  # a stored improvement is re-validated on every resume: enum objective, body = the admitted one, base still the active version
         try:
             if check_objective(imp0["objective"]) != imp0["objective"] or _sha(imp0["base_body"]) != imp0["base_impl_sha256"]:
@@ -660,11 +777,15 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         _save(s, rec)
     imp = fz.get("improve")
     if imp and "previous" not in rec["baselines"]:  # the admitted version on the fresh holdout and the public dev cases (its regression fixtures)
-        _gate(s, rec, clock, stop_path, container_runs=2)
-        _spend(s, rec, container_runs=2)
+        _gate(s, rec, clock, stop_path, container_runs=2 + bool(qual))
+        _spend(s, rec, container_runs=2 + bool(qual))
         op = outdir / "previous.py"
         _write_lf(op, imp["base_body"])
         r, path = _evaluate(rec, outdir, op, "previous_version", private_dir, timeout=_wall(s, rec, 120))
+        if qual:  # the previous version on the sealed set: one more container run, receipt kept outside discovery/
+            qr, qpath = _evaluate(rec, qout, op, "qualification_previous", None, timeout=_wall(s, rec, 120), qual=(qualification_dir, qual["set_sha"], qual["n"]))
+            qualification_gate(qwant, qr, qr)  # receipt must add up before anything is built on it
+            rec["qualification_eval"] = {"previous": {"receipt_path": qpath.name, "receipt_sha256": qr["receipt_sha256"]}, "attempts": []}
         t0 = time.perf_counter()
         ok, _ = _dev_ok(imp["base_body"], dev, harness, _wall(s, rec, 60), **CC.exec_args(c, fz.get("environment")))
         rec["baselines"]["previous"] = dict(_summ(r), receipt_path=path.name, run_error=r["run_error"], dev_ms=round((time.perf_counter() - t0) * 1000, 1),
@@ -753,6 +874,21 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         _note_feedback(rec, prop["n"], prop["dev"]["pass_count"], prop["dev"]["n"], text, body)
         _save(s, rec)
 
+    def qualification_verdict(h, body):
+        """Run the candidate on the sealed set (gated and charged first), apply the gate against the previous version's receipt. -> ({met, why}, gate)."""
+        _gate(s, rec, clock, stop_path, container_runs=1)
+        _spend(s, rec, container_runs=1)
+        qe = rec["qualification_eval"]
+        prev = _read_receipt(rec, qout / qe["previous"]["receipt_path"], imp["base_impl_sha256"], "qualification_previous", {"set_sha256": qual["set_sha"], "n": qual["n"]})
+        cr, cpath = _evaluate(rec, qout, outdir / f"cand-{h}.py", "qualification_candidate", None, timeout=_wall(s, rec, 120), qual=(qualification_dir, qual["set_sha"], qual["n"]))
+        try:
+            g = qualification_gate(qwant, prev, cr)
+        except Refused:
+            g = {"met": False, "n": qual["n"], "previous_pass": None, "candidate_pass": None, "gained": None, "regressed": None}
+        qe["attempts"].append(dict(g, candidate_sha256=h, set_sha=qual["set_sha"], receipt_path=cpath.name, receipt_sha256=cr["receipt_sha256"]))
+        _save(s, rec)
+        return {"met": g["met"], "why": "withheld qualification gate"}, g
+
     def hidden(prop, h, body):
         """The independent hidden gate for ONE dev-perfect candidate: raises _End("CANDIDATE_PASSED") on PASS, else records the withheld-details feedback."""
         _gate(s, rec, clock, stop_path, container_runs=1)
@@ -763,9 +899,17 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         prop["feedback"] = text
         _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], text, body)  # clearing every dev case outranks any dev failure
         if r["verdict"] == "PASS" and imp:
-            prop["objective"] = objective_result(imp["objective"], rec["baselines"]["previous"], r)
+            if qual:  # replaces objective_result: the withheld qualification gate. Counts stay in the trusted record, never in proposals or feedback.
+                prop["objective"], _ = qualification_verdict(h, body)
+            else:
+                prop["objective"] = objective_result(imp["objective"], rec["baselines"]["previous"], r)
             prop["regression"] = {"fixtures": rec["baselines"]["previous"]["regression"], "new_passes_all": prop["dev"]["pass_count"] == prop["dev"]["n"]}
-            if not prop["objective"]["met"]:  # valid but not better: not admitted; the evidence stays on the proposal
+            if qual and not prop["objective"]["met"]:
+                prop["feedback"] = QUAL_FEEDBACK
+                _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], prop["feedback"], body)
+                _save(s, rec)
+                return
+            if not qual and not prop["objective"]["met"]:  # valid but not better: not admitted; the evidence stays on the proposal
                 prop["feedback"] = f"it is correct but did not improve the objective ({prop['objective']['why']})"
                 _note_feedback(rec, prop["n"], prop["dev"]["n"] + 1, prop["dev"]["n"], prop["feedback"], body)
                 _save(s, rec)
@@ -779,6 +923,8 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
             if imp:
                 rec["improve_eval"] = {"objective": prop["objective"], "regression": prop["regression"],
                                        "new": {"candidate_sha256": h, "dev_ms": prop["dev_ms"], "receipt_sha256": r["receipt_sha256"]}}
+                if qual:
+                    rec["improve_eval"]["qualification"] = rec["qualification_eval"]["attempts"][-1]
             raise _End("CANDIDATE_PASSED", "independent evaluator PASS; awaiting admission")
         _save(s, rec)
 

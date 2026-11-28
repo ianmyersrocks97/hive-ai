@@ -113,6 +113,16 @@ def parser():
     for name in ("pause", "resume", "stop", "status"):
         sup_cmd.add_parser(name)
     # --- end WO-02 ---
+    # --- WO-03: sleep cycle + sealed qualification registry (operator only) ---
+    mt = sub.add_parser("maintenance", help="Sleep cycle: qualification registry, one manual cycle, status")
+    mt_cmd = mt.add_subparsers(dest="maint_command", required=True)
+    m_q = mt_cmd.add_parser("register-qualification", help="Register a sealed qualification set (verified against its sha; content is never stored)")
+    m_q.add_argument("cap_id"); m_q.add_argument("--private-dir", required=True); m_q.add_argument("--set", required=True)
+    m_d = mt_cmd.add_parser("register-devcases", help="Register public development cases; expected answers come from the contract's oracle")
+    m_d.add_argument("cap_id"); m_d.add_argument("file")
+    m_r = mt_cmd.add_parser("run-once", help="One manual maintenance cycle (same limits as the supervisor's)"); m_r.add_argument("--json", action="store_true")
+    mt_cmd.add_parser("status")
+    # --- end WO-03 ---
     loop = sub.add_parser("loop"); loop.add_argument("--config"); loop.add_argument("--limit", type=int)
     sub.add_parser("status"); sub.add_parser("stop"); sub.add_parser("resume")
     review = sub.add_parser("review", aliases=["inspect"]); review.add_argument("--run", required=True)
@@ -210,6 +220,12 @@ def main(argv=None):
             from . import supervisor as SV
             output = SV.cli(args)
             if isinstance(output, str):  # markdown report
+                print(output)
+                return 0
+        elif args.command == "maintenance":
+            from . import maintenance as MT
+            output = MT.cli(args)
+            if isinstance(output, str):
                 print(output)
                 return 0
         elif args.command == "console":

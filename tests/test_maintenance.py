@@ -1,0 +1,282 @@
+"""WO-03 sleep cycle (hive.maintenance): ranking, allowance, registration, yielding, record, cleanup, CLI. No model call, no container: A.improve is replaced by a recorder."""
+import json
+import os
+import time
+from pathlib import Path
+
+import pytest
+
+from hive import capcontract as CC
+from hive import cli
+from hive import discovery as D
+from hive import maintenance as MT
+from hive.memory_store import MemoryStore
+from hive.operator_runtime import Refused
+from hive.storage import Store
+
+ROOT = Path(__file__).resolve().parents[1]
+CAP = "site.ref-extract"
+REPRO = ROOT / "build" / "campaign-5d" / "a4" / "repro_env.json"
+
+
+def gen(tmp_path, n=3, seed=5):
+    """A small sealed set from the real site.ref-extract suite, written the way gen_private writes it."""
+    gp = D._load("gen_private", CC.get(CAP))
+    cases = gp.generate(seed, n)
+    sha = gp.set_sha(cases)
+    d = tmp_path / "q" / sha
+    d.mkdir(parents=True)
+    (d / "cases.json").write_text(json.dumps(cases, sort_keys=True, separators=(",", ":")), encoding="utf-8", newline="\n")
+    return str(tmp_path / "q"), sha
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path / "s")
+    yield s
+    s.close()
+
+
+def episodes(store, spec):
+    """spec = [(job_id, signature, capability)] failed episodes, with their verified failure-history entries."""
+    mem, out = MemoryStore(store), []
+    for jid, sig, cap in spec:
+        mem.store_verified(key="episode:" + jid, value={"job_id": jid, "failed_step": {"capability": cap, "signature": sig}}, source="t", verified=False)
+        out.append({"job_id": jid, "outcome": "FAILED", "family": "f", "signature": sig, "at": 0})
+    return out
+
+
+def fake_experiment(store, n, cap, base_version):
+    store.set(D.KEY + f"d-{n}", {"exp_id": f"d-{n}", "opened_at": f"2026-11-28T00:00:0{n}", "gap_key": "g", "frozen": {"improve": {"cap_id": cap, "base_version": base_version}}})
+
+
+@pytest.fixture
+def ready(tmp_path, store, monkeypatch):
+    """Everything a target needs: an active version, a registered sealed set and dev cases, enough campaign attempts. A.improve records its call."""
+    qdir, qsha = gen(tmp_path)
+    store.close()
+    MT.register_qualification(tmp_path / "s", CAP, qdir, qsha)
+    MT.register_devcases(tmp_path / "s", CAP, REPRO)
+    calls = []
+    monkeypatch.setattr(MT.CR, "resolve_discovered", lambda s, cap: {"version": 1})
+    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 0, "remaining": 100, "per_day": [{"remaining": 50}]})
+    monkeypatch.setattr(MT, "_admit", lambda: "ADMIT")
+    monkeypatch.setattr(MT, "_record", lambda root, res, row: {"improvement_id": "imp-" + res["exp_id"]})
+
+    def fake(root, cap, obj, **kw):
+        calls.append(dict(kw, cap=cap, obj=obj))
+        return {"state": "REJECTED", "exp_id": f"d-{len(calls)}", "version": None, "active_version": 1}
+    monkeypatch.setattr(MT.A, "improve", fake)
+    s = Store(tmp_path / "s")
+    eps = episodes(s, [("j1", "WRONG:site.ref-extract:x", CAP), ("j2", "WRONG:site.ref-extract:x", CAP)])
+    s.close()
+    return SimpleCtx(tmp_path / "s", eps, calls, qsha)
+
+
+class SimpleCtx:
+    def __init__(self, root, eps, calls, qsha):
+        self.root, self.eps, self.calls, self.qsha, self.waiting = root, eps, calls, qsha, False
+
+    def ctx(self, **kw):
+        return dict({"episodes": self.eps, "queue_waiting": lambda: self.waiting, "now": time.time()}, **kw)
+
+    def cycle(self):
+        return MT.run_cycle(self.root, self.ctx())
+
+
+# ---------------------------------------------------------------- ranking
+def test_ranking_formula_and_order(store):
+    for n in (1, 2):
+        fake_experiment(store, n, "capX", 1)  # two earlier improvement experiments on capX: repair cost 3
+    eps = episodes(store, [(f"a{i}", "sigA", "capX") for i in range(4)] + [(f"b{i}", "sigB", "capY") for i in range(3)] + [("c0", "sigC", None)])
+    eps.append({"job_id": "ok", "outcome": "COMPLETE", "family": "f", "signature": None, "at": 0})
+    r = MT.rank(store, eps)
+    by = {x["signature"]: x for x in r}
+    assert [x["signature"] for x in r] == ["sigB", "sigA", "sigC"]  # 3*3/1 = 9  >  4*4/3 = 5.33  >  1*1/1 = 1
+    assert by["sigA"]["frequency"] == 4 and by["sigA"]["impact"] == 4 and by["sigA"]["repair_cost"] == 3
+    assert by["sigA"]["priority"] == pytest.approx(16 / 3) and by["sigB"]["priority"] == pytest.approx(9.0)
+    assert by["sigA"]["samples"] == ["a0", "a1", "a2"] and by["sigA"]["capability"] == "capX" and by["sigC"]["capability"] is None
+    assert by["sigA"]["episode_ids"][0] == "episode:a0" and len(by["sigA"]["episode_ids"]) == 4
+
+
+# ---------------------------------------------------------------- registration (operator CLI only)
+def test_register_qualification_verifies_the_hash(tmp_path, store):
+    qdir, qsha = gen(tmp_path)
+    store.close()
+    with pytest.raises(Refused):
+        MT.register_qualification(tmp_path / "s", CAP, qdir, "0" * 64)
+    assert MT.register_qualification(tmp_path / "s", CAP, qdir, qsha) == {"cap_id": CAP, "set_sha": qsha, "n": 3}
+    s = Store(tmp_path / "s")
+    try:
+        reg = s.get(MT.QUAL + CAP)
+        assert set(reg) == {"private_dir", "set_sha", "n", "registered_at", "source"} and "cases" not in json.dumps(reg)
+    finally:
+        s.close()
+
+
+def test_register_devcases_computes_expected_with_the_oracle_and_builds_the_env_like_gen_public(tmp_path, store):
+    store.close()
+    d = json.loads(REPRO.read_text(encoding="utf-8"))
+    out = MT.register_devcases(tmp_path / "s", CAP, REPRO)
+    assert out["n"] == 1
+    s = Store(tmp_path / "s")
+    try:
+        cases = MT._devcases(s, CAP)
+        k = cases[0]
+        assert set(k) == {"name", "env", "expected"} and k["env"]["files"][0]["format"] == "base64"
+        assert json.loads(k["expected"]) == d["oracle_output"]  # the contract's oracle, not the file's claim
+        assert D._load("oracle", CC.get(CAP)).expected(k["env"]) == k["expected"]
+    finally:
+        s.close()
+
+
+def test_register_devcases_refuses_a_repeated_public_name(tmp_path, store):
+    store.close()
+    f = tmp_path / "d.json"
+    f.write_text(json.dumps([{"name": "worked-tiny", "env": json.loads(REPRO.read_text(encoding="utf-8"))["env"]}]), encoding="utf-8")
+    with pytest.raises(Refused):
+        MT.register_devcases(tmp_path / "s", CAP, f)
+
+
+# ---------------------------------------------------------------- the cycle
+def test_no_justified_change_without_registration_and_no_inference(tmp_path, store, monkeypatch):
+    called = []
+    monkeypatch.setattr(MT.A, "improve", lambda *a, **k: called.append(1))
+    monkeypatch.setattr(MT.CR, "resolve_discovered", lambda s, cap: {"version": 1})
+    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 0, "remaining": 100, "per_day": [{"remaining": 50}]})
+    eps = episodes(store, [("j1", "sig", CAP)])
+    store.close()
+    out = MT.run_cycle(tmp_path / "s", {"episodes": eps, "queue_waiting": lambda: False})
+    assert out["decision"] == "no justified change" and "no registered" in out["why"] and not called
+    assert out["ranking"][0]["capability"] == CAP and out["storage_bytes"] > 0
+
+
+def test_no_justified_change_without_failures(tmp_path, store):
+    store.close()
+    out = MT.run_cycle(tmp_path / "s", {"episodes": [], "queue_waiting": lambda: False})
+    assert out["decision"] == "no justified change" and out["ranking"] == []
+
+
+def test_a_queued_job_yields_before_any_work(ready):
+    ready.waiting = True
+    assert ready.cycle() == {"yielded": True, "at_step": "rank"} and not ready.calls
+
+
+def test_a_job_queued_during_ranking_yields_before_the_experiment(ready):
+    seq = iter([False, True])
+    out = MT.run_cycle(ready.root, ready.ctx(queue_waiting=lambda: next(seq)))
+    assert out == {"yielded": True, "at_step": "improve"} and not ready.calls
+
+
+def test_a_target_runs_one_gated_improvement_and_counts_the_day(ready, monkeypatch):
+    out = ready.cycle()
+    assert out["decision"] == "improvement attempted" and out["target"] == {"capability": CAP, "base_version": 1, "signature": "WRONG:site.ref-extract:x"}
+    (c,) = ready.calls
+    assert c["cap"] == CAP and c["obj"] == {"kind": "failure_class", "value": "wrong_output"} and c["requested_model"] == "openai/gpt-oss-20b" and c["admit"] == "ADMIT"
+    assert c["qualification"] == {"private_dir": c["qualification"]["private_dir"], "set_sha": ready.qsha}
+    assert [k["name"] for k in c["extra_dev"]] == ["repro"] and out["improvement"]["state"] == "REJECTED" and out["improvement_record"]["improvement_id"] == "imp-d-1"
+    s = Store(ready.root)
+    try:
+        assert s.get(MT.DAY + "0") == {"n": 1} and s.get(MT.LAST)["decision"] == "improvement attempted"
+    finally:
+        s.close()
+
+
+def test_allowance_four_a_day_two_per_base_version_and_six_attempts(ready, monkeypatch):
+    for _ in range(4):
+        assert ready.cycle()["decision"] == "improvement attempted"  # the fake opens no experiment, so only the DAY limit is under test
+    assert len(ready.calls) == 4
+    out = ready.cycle()
+    assert out["decision"] == "no justified change" and "4 model-using" in out["why"] and len(ready.calls) == 4
+    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 1, "remaining": 100, "per_day": [{"remaining": 0}, {"remaining": 5}]})
+    assert "fewer than 6" in ready.cycle()["why"]  # today's remaining attempts, not the total
+    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 2, "remaining": 100, "per_day": [{"remaining": 9}, {"remaining": 9}]})
+    assert "fewer than 6" in ready.cycle()["why"]  # past the last campaign day: nothing left
+    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 1, "remaining": 100, "per_day": [{"remaining": 0}, {"remaining": 6}]})
+    assert ready.cycle()["decision"] == "improvement attempted"  # a new campaign day has its own counter
+
+
+def test_two_improvement_experiments_per_base_version(ready):
+    s = Store(ready.root)
+    fake_experiment(s, 1, CAP, 1)
+    fake_experiment(s, 2, CAP, 1)
+    fake_experiment(s, 3, CAP, 0)  # another base version does not count
+    s.close()
+    out = ready.cycle()
+    assert out["decision"] == "no justified change" and "already had 2" in out["why"] and not ready.calls
+
+
+def test_an_unadmitted_capability_is_not_a_target(ready, monkeypatch):
+    def none(s, cap):
+        raise Refused("nothing admitted")
+    monkeypatch.setattr(MT.CR, "resolve_discovered", none)
+    assert "no admitted active version" in ready.cycle()["why"] and not ready.calls
+
+
+def test_a_refused_improvement_is_a_no_change_not_a_crash(ready, monkeypatch):
+    def boom(*a, **k):
+        raise Refused("the qualification set is unreadable")
+    monkeypatch.setattr(MT.A, "improve", boom)
+    out = ready.cycle()
+    assert out["decision"] == "no justified change" and "unreadable" in out["why"]
+
+
+# ---------------------------------------------------------------- the improvement record
+def test_improvement_record_fields(tmp_path, store):
+    qs = "ab" * 32
+    rec = {"exp_id": "d-1", "candidate_sha256": "cc", "ledger": {"calls": 2, "in_tokens": 10, "out_tokens": 20, "wall_s": 1.5, "container_runs": 9, "proposals": 2},
+           "frozen": {"proposer": {"model": "openai/gpt-oss-20b"}, "improve": {"base_version": 3, "hypothesis": "h", "extra_dev_sha": "ee", "qualification": {"set_sha": qs, "n": 62}}},
+           "proposals": [{"n": 1, "sha256": "cc", "dev": {"n": 9, "pass_count": 9}, "acceptance": {"verdict": "PASS"}, "feedback": "x"}],
+           "improve_eval": {"regression": {"fixtures": ["a"], "new_passes_all": True}},
+           "qualification_eval": {"attempts": [{"met": True, "previous_pass": 47, "candidate_pass": 48, "gained": 1, "regressed": 0}]}}
+    store.set(D.KEY + "d-1", rec)
+    store.close()
+    out = MT._record(tmp_path / "s", {"exp_id": "d-1", "state": "ADMITTED", "version": 4, "comparison": {"ref": "r", "receipt_sha256": "s"}}, {"episode_ids": ["episode:j1"]})
+    s = Store(tmp_path / "s")
+    try:
+        r = s.get(MT.IMPR + "d-1")
+        assert out["improvement_id"] == r["improvement_id"] == "imp-d-1" and s.read_artifact(r["artifact_ref"])["improvement_id"] == "imp-d-1"
+        assert r["producer_model"] == "openai/gpt-oss-20b" and r["assistance_level"] == "LOCAL_HIVE" and r["parent_version"] == 3 and r["rollback_target"] == 3
+        assert r["motivating_episode_ids"] == ["episode:j1"] and r["hypothesis"] == "h" and r["change_type"] == "implementation repair" and r["candidate_hash"] == "cc"
+        assert r["qualification_evidence"] == {"set_sha": qs, "n": 62, "met": True, "previous_pass": 47, "candidate_pass": 48, "gained": 1, "regressed": 0}
+        assert r["retention_evidence"] is None and r["resource_delta"] == {"calls": 2, "in_tokens": 10, "out_tokens": 20, "wall_s": 1.5, "container_runs": 9}
+        assert r["admission_receipt"]["version"] == 4 and r["development_evidence"]["proposals"] == [{"n": 1, "sha256": "cc", "dev": {"n": 9, "pass_count": 9}}]
+    finally:
+        s.close()
+
+
+# ---------------------------------------------------------------- cleanup
+def test_cleanup_deletes_only_old_files_under_store_tmp(tmp_path):
+    root = tmp_path / "s"
+    (root / "tmp" / "sub").mkdir(parents=True)
+    old, new, outside = root / "tmp" / "sub" / "old.bin", root / "tmp" / "new.bin", root / "keep.bin"
+    for f in (old, new, outside):
+        f.write_bytes(b"x" * 100)
+    past = time.time() - 7200
+    os.utime(old, (past, past))
+    os.utime(outside, (past, past))
+    os.utime(root / "tmp" / "sub", (past, past))
+    out = MT.cleanup(root)
+    assert out["tmp_files_deleted"] == 1 and out["store_bytes"] == 300
+    assert not old.exists() and not (root / "tmp" / "sub").exists() and new.exists() and outside.exists()
+    assert MT.cleanup(tmp_path / "nostore")["tmp_files_deleted"] == 0  # no tmp dir: just the report
+
+
+# ---------------------------------------------------------------- CLI
+def test_cli_register_status_and_run_once(tmp_path, capsys, monkeypatch):
+    qdir, qsha = gen(tmp_path)
+    base = ["--store", str(tmp_path / "s")]
+    assert cli.main(base + ["maintenance", "register-qualification", CAP, "--private-dir", qdir, "--set", qsha]) == 0
+    assert json.loads(capsys.readouterr().out)["set_sha"] == qsha
+    assert cli.main(base + ["maintenance", "register-devcases", CAP, str(REPRO)]) == 0
+    assert json.loads(capsys.readouterr().out)["names"] == ["repro"]
+    assert cli.main(base + ["maintenance", "register-qualification", CAP, "--private-dir", qdir, "--set", "f" * 64]) == 2
+    capsys.readouterr()
+    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 0, "remaining": 100, "per_day": [{"remaining": 50}]})
+    assert cli.main(base + ["maintenance", "status"]) == 0
+    st = json.loads(capsys.readouterr().out)
+    assert st["qualification_registered"] == {CAP: {"set_sha": qsha, "n": 3}} and st["devcases_registered"] == {CAP: 1} and st["attempts_left_today"] == 50
+    assert cli.main(base + ["maintenance", "run-once", "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["decision"] == "no justified change" and out["ranking"] == []
+    assert cli.main(base + ["maintenance", "run-once"]) == 0 and capsys.readouterr().out.startswith("maintenance: no justified change")

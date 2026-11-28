@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from hive import capability_registry as CR  # noqa: E402
 from hive import capcontract as CC  # noqa: E402
 from hive import discovery as D  # noqa: E402
+from hive import m2_model as M  # noqa: E402
 from hive import operator_runtime as O  # noqa: E402
 from hive.operator_runtime import Refused, _now, _sha  # noqa: E402
 from hive.storage import Store  # noqa: E402
@@ -57,9 +58,14 @@ def _reject(store, cap, exp_id, reason):
     raise Refused(reason)
 
 
-def admit(store_root, exp_id, key=None, *, rerun=None):
+ASSISTANCE = ("LOCAL_HIVE", "MIXED", "EXTERNAL_DEVELOPER")
+
+
+def admit(store_root, exp_id, key=None, *, rerun=None, qualification_dir=None, assistance=None, qual_rerun=None):
     """Independently re-check a CANDIDATE_PASSED experiment (read-only), re-run the evaluator, then sign + record ONE admit event.
-    rerun(rec, outdir, body_path) -> (receipt, path) is a test seam; the default launches evaluate.py as a separate python -I process."""
+    rerun(rec, outdir, body_path) -> (receipt, path) is a test seam; the default launches evaluate.py as a separate python -I process.
+    An improvement that froze a qualification set is re-gated here from the sealed set itself (qualification_dir overrides the store registry; qual_rerun(rec, outdir,
+    body_path, label, (dir, set_sha, n)) is its test seam). `assistance` is the caller's declaration for such an improvement: LOCAL_HIVE is only possible on a local backend."""
     key = _outside(key or DEFAULT_KEY, ROOT, store_root)
     s = Store(store_root)
     try:
@@ -68,8 +74,14 @@ def admit(store_root, exp_id, key=None, *, rerun=None):
             raise Refused(f"unknown experiment {exp_id}")
         c = D.contract_of(rec)  # no contract = nothing to name the chain: refused without a chain event
         cap = c["capability_id"]
+        fq = (rec["frozen"].get("improve") or {}).get("qualification")
+        if fq:
+            hosted = M.is_hosted(rec["frozen"]["proposer"]["model"])
+            assistance = assistance or ("MIXED" if hosted else "LOCAL_HIVE")
+            if assistance not in ASSISTANCE or (hosted and assistance == "LOCAL_HIVE"):
+                raise Refused(f"assistance must be one of {ASSISTANCE}, and LOCAL_HIVE needs a local backend")
         try:
-            body, r, base_r, rr, ieval = _recheck(store_root, rec, c, rerun)
+            body, r, base_r, rr, ieval = _recheck(store_root, rec, c, rerun, **{k: v for k, v in (("qualification_dir", qualification_dir), ("qual_rerun", qual_rerun)) if v is not None})
         except (Refused, OSError, ValueError, KeyError, RuntimeError) as e:
             _reject(s, cap, exp_id, f"admission refused: {type(e).__name__ if not isinstance(e, Refused) else 'check'}: {str(e)[:240]}")
         hist = CR.versions(s, cap)
@@ -89,6 +101,9 @@ def admit(store_root, exp_id, key=None, *, rerun=None):
         if fz.get("improve"):  # signed lineage of an improvement: what it replaced and the objective it met
             st["improvement"] = {"base_version": fz["improve"]["base_version"], "base_statement_sha": fz["improve"]["base_statement_sha"], "base_impl_sha256": fz["improve"]["base_impl_sha256"],
                                  "objective": ieval["objective"], "objective_result": ieval["objective_result"], "regression": ieval["regression"]}  # recomputed here, never read from the record
+            if fq:
+                st["improvement"]["qualification"] = ieval["qualification"]
+                st["improvement"]["assistance"] = assistance
         if v3 and c["execution"]["environment_ref"]["kind"] == "derived":
             st["environment"] = fz["environment"]
             for k in ("tool", "acquisition"):  # provenance recorded by the acquisition driver (S4), when present
@@ -107,7 +122,7 @@ def _prev_sha(s, cap):
     return ev[-1]["statement_sha"] if ev else None
 
 
-def _recheck(store_root, rec, c, rerun):
+def _recheck(store_root, rec, c, rerun, **qkw):
     """Every check the spec lists, from the files on disk. Raises Refused / RuntimeError with the reason."""
     fz, d = rec["frozen"], Path(store_root) / "discovery" / rec["exp_id"]
     if rec["state"] != "CANDIDATE_PASSED":
@@ -139,7 +154,7 @@ def _recheck(store_root, rec, c, rerun):
         s.close()
     if why:
         raise Refused(why)
-    ieval = _chain_and_improvement(store_root, rec, c, body, fz, d, rerun)
+    ieval = _chain_and_improvement(store_root, rec, c, body, fz, d, rerun, **qkw)
     sb = rec["baselines"]["scripted"]
     base_r = json.loads((d / f"receipt-scripted_baseline-{sb['candidate_sha256'][:12]}.json").read_text(encoding="utf-8"))
     bad = D.receipt_problems(rec, base_r, sb["candidate_sha256"], "scripted_baseline")
@@ -152,7 +167,7 @@ def _recheck(store_root, rec, c, rerun):
     return body, r, base_r, rr, ieval
 
 
-def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun):
+def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun, qualification_dir=None, qual_rerun=None):
     """Whether this is a first admission or an improvement is read from the signed registry chain, never from a record flag. A candidate equal to any
     admitted or revoked version, or an experiment already admitted, is refused; a capability that already has a version needs a valid improvement whose
     objective verdict is recomputed here from the hash-bound evaluator receipts. Returns the recomputed improvement evaluation (or None)."""
@@ -197,16 +212,79 @@ def _chain_and_improvement(store_root, rec, c, body, fz, d, rerun):
         if (pr["pass_count"], pr["n"], pr["run_error"]) != (prev["pass_count"], prev["n"], prev["run_error"]):
             raise Refused("previous-version receipt does not reproduce")
     r = json.loads((d / rec["receipt"]["path"]).read_text(encoding="utf-8"))
-    res = D.objective_result(obj, prev, r)
-    if not res["met"]:
-        raise Refused("improvement: the declared objective did not improve")
+    q = None
+    if imp.get("qualification"):  # the withheld qualification gate REPLACES the fresh-holdout objective check; recomputed from the sealed set
+        q = _qualification_recheck(store_root, rec, c, imp, cand, d, qualification_dir, qual_rerun)
+        res = {"met": True, "why": "withheld qualification gate: no regression, at least one gained case"}
+    else:
+        res = D.objective_result(obj, prev, r)
+        if not res["met"]:
+            raise Refused("improvement: the declared objective did not improve")
     dev = D._load("gen_public", c).cases()
     if D._sha(D._json(dev)) != fz["dev_set_sha256"]:
         raise Refused("dev set no longer matches the frozen protocol")
+    if imp.get("extra_dev_sha"):  # the disclosed reproduction(s) are public dev cases too
+        s = Store(store_root)
+        try:
+            dev = dev + D.extra_dev_of(s, imp)
+        finally:
+            s.close()
     ok, _ = D._dev_ok(body, dev, D._load("harness", c), 60, **CC.exec_args(c, fz.get("environment")))
     if not all(ok):
         raise Refused("improvement: a regression fixture failed")
-    return {"objective": obj, "objective_result": res, "regression": {"fixtures": [k["name"] for k in dev], "new_passes_all": True}}
+    return dict({"objective": obj, "objective_result": res, "regression": {"fixtures": [k["name"] for k in dev], "new_passes_all": True}}, **({"qualification": q} if q else {}))
+
+
+def qualification_hashes(c, qdir, qsha):
+    """TRUSTED side only (this authority; discovery asks for it through `qual-hashes`). The sealed set must hash to its name; returns sha256 of the oracle's
+    answer to every case. Nothing of the set is ever returned or logged."""
+    try:
+        cases = json.loads((Path(qdir) / qsha / "cases.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        raise Refused("the qualification set is unreadable") from None
+    if not isinstance(cases, list) or not cases or D._load("gen_private", c).set_sha(cases) != qsha:
+        raise Refused("the qualification set does not match its hash")
+    oracle = D._load("oracle", c)
+    return [_sha(oracle.expected(k["env"])) for k in cases]
+
+
+def _qualification_recheck(store_root, rec, c, imp, cand, d, qdir, qual_rerun):
+    """Recompute the qualification gate from the sealed set: the oracle's answer hashes, a fresh evaluator run of the previous version AND the candidate
+    (both must reproduce the saved receipts' per-case hashes), then the pure gate. Returns the signed block {set_sha, n, previous_pass, candidate_pass, gained, regressed}."""
+    qa = imp["qualification"]
+    if not (isinstance(qa, dict) and set(qa) == {"set_sha", "n"}):
+        raise Refused("the frozen qualification record is malformed")
+    if qdir is None:
+        s = Store(store_root)
+        try:
+            reg = s.get("maintenance/qualification/" + c["capability_id"])
+        finally:
+            s.close()
+        if not reg or reg.get("set_sha") != qa["set_sha"]:
+            raise Refused("the qualification registry does not hold the frozen set")
+        qdir = reg["private_dir"]
+    want = qualification_hashes(c, qdir, qa["set_sha"])
+    if len(want) != qa["n"]:
+        raise Refused("the qualification set is not the frozen one")
+    acc, base = {"set_sha256": qa["set_sha"], "n": qa["n"]}, imp["base_impl_sha256"]
+    qd = Path(store_root) / "qualification" / rec["exp_id"]
+    saved = {"previous": D._read_receipt(rec, qd / f"receipt-qualification_previous-{base[:12]}.json", base, "qualification_previous", acc),
+             "candidate": D._read_receipt(rec, qd / f"receipt-qualification_candidate-{cand[:12]}.json", cand, "qualification_candidate", acc)}
+    run = qual_rerun or (lambda rec, out, bp, label, qual: D._evaluate(rec, out, bp, label, None, qual=qual))
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+        pb = Path(t) / "previous.py"
+        D._write_lf(pb, imp["base_body"])
+        got = {"previous": run(rec, t, pb, "qualification_previous", (qdir, qa["set_sha"], qa["n"]))[0],
+               "candidate": run(rec, t, d / f"cand-{cand}.py", "qualification_candidate", (qdir, qa["set_sha"], qa["n"]))[0]}
+    for k in got:
+        if got[k]["case_result_sha256"] != saved[k]["case_result_sha256"] or got[k]["run_error"] != saved[k]["run_error"]:
+            raise Refused(f"the qualification {k} re-run does not reproduce the recorded receipt")
+    g = D.qualification_gate(want, got["previous"], got["candidate"])
+    if D.qualification_gate(want, saved["previous"], saved["candidate"]) != g:  # the recorded receipts must add up to the same gate
+        raise Refused("the recorded qualification receipts do not agree with the re-run")
+    if not g["met"]:
+        raise Refused("improvement: the withheld qualification gate is not met")
+    return {"set_sha": qa["set_sha"], "n": qa["n"], **{k: g[k] for k in ("previous_pass", "candidate_pass", "gained", "regressed")}}
 
 
 def revoke(store_root, cap, version, reason, key=None, *, global_scope=False):
@@ -250,18 +328,24 @@ def _signed(store_root, cap, typ, key, **fields):
         s.close()
 
 
+def _unknown(cap):
+    raise Refused(f"unknown capability {cap!r}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("init"); a.add_argument("--key-dir"); a.add_argument("--signers")
+    q = sub.add_parser("qual-hashes", help="answer hashes of a sealed qualification set (used by discovery's gate; prints no case content)")
+    q.add_argument("--cap", required=True); q.add_argument("--private", required=True); q.add_argument("--set", required=True)
     for n in ("admit", "revoke", "rollback"):
         p = sub.add_parser(n); p.add_argument("--store", required=True); p.add_argument("--key")
-        if n == "admit": p.add_argument("--exp", required=True)
+        if n == "admit": p.add_argument("--exp", required=True); p.add_argument("--qualification-dir"); p.add_argument("--assistance", choices=ASSISTANCE)
         else: p.add_argument("--cap", required=True)
         if n == "revoke": p.add_argument("--version", required=True, type=int); p.add_argument("--reason", required=True); p.add_argument("--global", dest="global_scope", action="store_true")
     args = ap.parse_args(argv)
     try:
-        out = (init(args.key_dir, args.signers) if args.cmd == "init" else admit(args.store, args.exp, args.key) if args.cmd == "admit"
+        out = (init(args.key_dir, args.signers) if args.cmd == "init" else {"hashes": qualification_hashes(CC.get(args.cap) or _unknown(args.cap), args.private, args.set)} if args.cmd == "qual-hashes" else admit(args.store, args.exp, args.key, qualification_dir=args.qualification_dir, assistance=args.assistance) if args.cmd == "admit"
                else revoke(args.store, args.cap, args.version, args.reason, args.key, global_scope=args.global_scope) if args.cmd == "revoke" else rollback(args.store, args.cap, args.key))
     except Refused as e:
         print(json.dumps({"ok": False, "reason": str(e)}), file=sys.stderr)
