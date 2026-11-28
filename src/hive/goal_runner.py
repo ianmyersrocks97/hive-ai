@@ -504,6 +504,8 @@ def missing_step(store, contract):
     got = _typed_gap(T, ok, goal, list(zip(ends, refs)), partial, False)
     if got is None:  # c5d WO-09: the single-input steps may have taken an input away from a join (a folder -> inventory_file is no site pack): try the raw inputs with joins
         got = _typed_gap(T, ok, goal, [(i["type"], f"input:{n}") for n, i in enumerate(contract["inputs"])], [], True)
+        if got:  # WO-09b: only a gap some repo contract's slots match; the partial plan stays inside the step budget
+            got = (got[0], got[1][:contract["budget"]["max_steps"]]) if CC.contract_for_gap(got[0]) else None
     return got
 
 

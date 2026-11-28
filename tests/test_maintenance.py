@@ -386,14 +386,169 @@ def test_run_once_asks_the_queue_live_not_from_a_snapshot(tmp_path, store, monke
 # ---------------------------------------------------------------- c5d WO-09: promotion of a passed gap-discovery experiment
 def test_promotion_takes_only_passed_unadmitted_gap_discovery_experiments(store):
     def exp(n, state="CANDIDATE_PASSED", **fz):
-        store.set(D.KEY + f"d-{n}", {"exp_id": f"d-{n}", "opened_at": _now(), "gap_key": "g", "state": state, "frozen": dict({"contract": {"capability_id": "cap.x"}}, **fz)})
+        store.set(D.KEY + f"d-{n}", {"exp_id": f"d-{n}", "opened_at": _now(), "gap_key": "g", "state": state, "frozen": dict({"contract": {"capability_id": CAP}}, **fz)})
     exp(1)
-    exp(2, improve={"cap_id": "cap.x", "base_version": 1})
+    exp(2, improve={"cap_id": CAP, "base_version": 1})
     exp(3, authored={"author": "a"})
     exp(4, sealed_final={"proposer_model": "m"})
     exp(5, state="OPEN")
     exp(6)
     exp(7)
     store.set(MT.IMPR + "d-6", {"improvement_id": "imp-d-6"})  # already put to the authority once (admitted or refused)
-    MT.CR.append(store, "cap.x", "rejected", exp_id="d-7", reason="r")  # an operator's own admission attempt left its event
+    MT.CR.append(store, CAP, "rejected", exp_id="d-7", reason="r")  # an operator's own admission attempt left its event
     assert [x["exp_id"] for x in MT._unadmitted_gap_passes(store)] == ["d-1"]
+
+
+# ---------------------------------------------------------------- c5d WO-09b: promotion review fixes
+C3_RECORD = Path("C:/hive-work/cmp/build/c-series/c3-run/experiment-record.json")
+
+
+def promo_world(store, monkeypatch, n=1, input_types=("a", "b"), **fz):
+    """n passed gap-discovery experiments d-1.. on gap g, with a supervisor job (episode) recorded on g, promotion enabled before they opened."""
+    from hive import supervisor as SV
+    store.set(MT.PROMO_ON, "2000-01-01T00:00:00+00:00")
+    store.set("g", {"goal_ids": ["goal-1"], "input_types": list(input_types), "desired_behavior": "do it"})
+    monkeypatch.setattr(SV, "job_ids", lambda s: ["j"])
+    monkeypatch.setattr(SV, "get_job", lambda s, j: {"goal_id": "goal-1", "episode_id": "ep-1", "state": "DONE"})
+    for i in range(1, n + 1):
+        store.set(D.KEY + f"d-{i}", {"exp_id": f"d-{i}", "opened_at": _now(), "gap_key": "g", "state": "CANDIDATE_PASSED", "candidate_sha256": "c" * 64,
+                                     "frozen": dict({"contract": {"capability_id": CAP}, "proposer": {"model": "openai/gpt-oss-20b"}}, **fz),
+                                     "proposals": [], "ledger": {}})
+    monkeypatch.setattr(MT, "_preflight", lambda: None)
+
+
+def admit_log(root, calls, event=True, then=None):
+    def admit(store_root, exp, **kw):
+        calls.append(exp)
+        if event:
+            s = Store(root)
+            try:
+                MT.CR.append(s, CAP, "admit", exp_id=exp, version=1)
+            finally:
+                s.close()
+        if then:
+            time.sleep(then)
+        return {"version": 1}
+    return admit
+
+
+def test_an_old_format_experiment_record_never_aborts_the_cycle(store, monkeypatch):
+    rec = json.loads(C3_RECORD.read_text(encoding="utf-8"))
+    assert "contract" not in rec["frozen"]
+    store.set(D.KEY + rec["exp_id"], rec)
+    store.set(D.KEY + "d-bad", {"exp_id": "d-bad", "opened_at": _now(), "gap_key": "g", "state": "CANDIDATE_PASSED", "frozen": {}})
+    MT._unadmitted_gap_passes(store)  # was KeyError: 'contract'
+    store.close()
+    assert MT.promote(store.root, lambda: False) == []
+
+
+def test_a_crash_after_admit_is_settled_from_the_chain_and_never_readmitted(store, monkeypatch, tmp_path):
+    promo_world(store, monkeypatch)
+    store.close()
+    calls = []
+
+    class Crash(BaseException):
+        pass
+
+    def crash(root, exp, **kw):
+        admit_log(store.root, calls)(root, exp)
+        raise Crash()
+    monkeypatch.setattr(MT, "_admit", lambda: crash)
+    with pytest.raises(Crash):
+        MT.promote(store.root, lambda: False)
+    s = Store(store.root)
+    ph = s.get(MT.IMPR + "d-1")
+    assert ph["state"] == "ATTEMPTING"  # the placeholder was written before admit
+    s.set(MT.IMPR + "d-1", dict(ph, pid=99999999))  # as if written by the process that died
+    s.close()
+    monkeypatch.setattr(MT, "_alive", lambda pid: False)  # the crashed process is gone
+    monkeypatch.setattr(MT, "_admit", lambda: (_ for _ in ()).throw(AssertionError("re-admitted")))
+    out = MT.promote(store.root, lambda: False)
+    assert [(x["exp_id"], x["state"]) for x in out] == [("d-1", "ADMITTED")] and calls == ["d-1"]
+    s = Store(store.root)
+    assert s.get(MT.IMPR + "d-1")["improvement_id"] == "imp-d-1"
+    s.close()
+
+
+def test_a_leftover_attempt_with_no_admit_event_is_marked_unknown_for_the_operator(store, monkeypatch):
+    promo_world(store, monkeypatch)
+    store.set(MT.IMPR + "d-1", {"state": "ATTEMPTING", "exp_id": "d-1", "pid": 99999999, "at": _now()})
+    store.close()
+    monkeypatch.setattr(MT, "_alive", lambda pid: False)
+    monkeypatch.setattr(MT, "_admit", lambda: (_ for _ in ()).throw(AssertionError("re-admitted")))
+    assert [x["state"] for x in MT.promote(store.root, lambda: False)] == ["ADMISSION_UNKNOWN"]
+
+
+def test_two_concurrent_cycles_admit_an_experiment_at_most_once(store, monkeypatch):
+    import threading
+    promo_world(store, monkeypatch, n=2)
+    store.close()
+    calls = []
+    monkeypatch.setattr(MT, "_admit", lambda: admit_log(store.root, calls, then=0.3))
+    res = []
+    ts = [threading.Thread(target=lambda: res.append(MT.promote(store.root, lambda: False))) for _ in range(2)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert sorted(calls) == ["d-1", "d-2"], calls  # each once, never twice
+    assert sorted(x["exp_id"] for r in res for x in r) == ["d-1", "d-2"]
+
+
+def test_promote_takes_only_non_acquisition_experiments_with_a_supervisor_job_opened_after_enabling(store, monkeypatch):
+    promo_world(store, monkeypatch, n=1)
+    assert [x["exp_id"] for x in MT._promotable(store)] == ["d-1"]
+    rec = store.get(D.KEY + "d-1")
+    store.set(D.KEY + "d-1", dict(rec, frozen=dict(rec["frozen"], acq_run="run-1")))  # the acquisition driver waits for the key holder on purpose
+    assert MT._promotable(store) == []
+    store.set(D.KEY + "d-1", rec)
+    store.set("g", dict(store.get("g"), goal_ids=["other-goal"]))  # no supervisor job recorded on the gap
+    assert MT._promotable(store) == []
+    store.set("g", dict(store.get("g"), goal_ids=["goal-1"]))
+    store.set(MT.PROMO_ON, "2999-01-01T00:00:00+00:00")  # opened before promotion was enabled
+    assert MT._promotable(store) == []
+
+
+def test_the_enable_time_is_stored_once_at_the_first_cycle(store, monkeypatch):
+    promo_world(store, monkeypatch)
+    store.db.execute("DELETE FROM kv WHERE key=?", (MT.PROMO_ON,))
+    store.db.commit()
+    assert MT._promotable(store) == []  # d-1 was opened before this first look: not taken
+    first = store.get(MT.PROMO_ON)
+    assert first
+    store.set(D.KEY + "d-new", dict(store.get(D.KEY + "d-1"), exp_id="d-new", opened_at="2999-01-01T00:00:00+00:00"))
+    assert [x["exp_id"] for x in MT._promotable(store)] == ["d-new"] and store.get(MT.PROMO_ON) == first
+
+
+def test_a_failed_preflight_spends_no_attempt_and_is_retried_next_cycle(store, monkeypatch):
+    promo_world(store, monkeypatch)
+    store.close()
+    calls = []
+    monkeypatch.setattr(MT, "_admit", lambda: admit_log(store.root, calls))
+    monkeypatch.setattr(MT, "_preflight", lambda: "admission key missing")
+    out = MT.promote(store.root, lambda: False)
+    assert [x["state"] for x in out] == ["PREFLIGHT_FAILED"] and calls == []
+    s = Store(store.root)
+    assert s.get(MT.IMPR + "d-1") is None
+    s.close()
+    monkeypatch.setattr(MT, "_preflight", lambda: None)
+    assert [x["state"] for x in MT.promote(store.root, lambda: False)] == ["ADMITTED"] and calls == ["d-1"]
+
+
+def test_change_type_comes_from_the_gap(store, monkeypatch):
+    promo_world(store, monkeypatch, n=1, input_types=("a", "b"))
+    store.set("g", dict(store.get("g"), input_types=["a", "a"]))
+    store.close()
+    monkeypatch.setattr(MT, "_admit", lambda: admit_log(store.root, []))
+    MT.promote(store.root, lambda: False)
+    s = Store(store.root)
+    assert s.get(MT.IMPR + "d-1")["change_type"] == "new capability"
+    s.close()
+
+
+def test_a_yield_after_promotion_keeps_the_promotion_list(ready, monkeypatch):
+    def promote(root, waiting, done=None):
+        done.append({"exp_id": "d-9", "state": "ADMITTED"})
+        ready.waiting = True  # a job is queued by the time the improvement would start
+        return done
+    monkeypatch.setattr(MT, "promote", promote)
+    out = ready.cycle()
+    assert out["yielded"] and out["promoted"] == [{"exp_id": "d-9", "state": "ADMITTED"}]

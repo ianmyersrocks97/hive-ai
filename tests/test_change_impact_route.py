@@ -68,7 +68,9 @@ def world(tmp_path, monkeypatch, auth):
     s = Store(root)
     from hive import operator_runtime as O
     O.import_bundle(s)
+    s.set(MT.PROMO_ON, "2000-01-01T00:00:00+00:00")  # promotion was enabled long before this world's experiments opened (WO-09b)
     s.close()
+    monkeypatch.setattr(MT, "_preflight", lambda: None)  # the test key stands in for the default key; no container runtime is needed with the stub
     f = tmp_path / "diff.py"
     f.write_text(body(DIFF), encoding="utf-8", newline="\n")
     assert K.author(root, DIFF, f, "t", auth)["version"] == 1

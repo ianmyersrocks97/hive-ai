@@ -177,3 +177,44 @@ def test_v1_plans_are_byte_identical_to_54aa168(store, held):
     retain(held, EXTRACT, RESOLVE, CHECK)
     sha = lambda p: hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest()[:16]
     assert (sha(G.plan_goal(store, H1())), sha(G.plan_goal(store, FOLDER))) == ("4eb4a7f6ad6efbee", "98107d856e424ed5")
+
+
+# ---------------------------------------------------------------- c5d WO-09b: the join fallback of missing_step
+def _old_missing_step(store, contract):
+    """missing_step as it was before the join fallback (WO-09): the single-input normalisation only."""
+    T, (ok, _) = G.types(), G.eligible_caps(store)
+    if any(c["out"] == contract["deliverable"] for c in ok.values()):
+        return None
+    ends, partial, refs = [], [], []
+    for n, i in enumerate(contract["inputs"]):
+        t, ref, seen = i["type"], f"input:{n}", {i["type"]}
+        while True:
+            op = next((o for o in sorted(ok) if ok[o]["arity"] == [1, 1] and G._sub(T, t, ok[o]["in"]) and ok[o]["out"] not in seen), None)
+            if op is None:
+                break
+            partial.append({"step_id": f"s{len(partial) + 1}", "op": op, "inputs": [ref], "expected_output": ok[op]["out"]})
+            t, ref = ok[op]["out"], "step:" + partial[-1]["step_id"]
+            seen.add(t)
+        ends.append(t)
+        refs.append(ref)
+    return G._typed_gap(T, ok, contract["deliverable"], list(zip(ends, refs)), partial, False)
+
+
+def test_new_missing_step_agrees_with_the_old_one_wherever_the_old_one_answered(store, held):
+    n = 0
+    for make in (L1, L1B, L2, L3, H1):
+        c = make()
+        old, new = _old_missing_step(store, c), G.missing_step(store, c)
+        assert new == old, make  # a gap or None before: the same now
+        n += 1
+    assert n == 5
+
+
+def test_the_fallback_returns_a_gap_only_when_a_repo_contract_matches_it_and_caps_the_partial_plan(store, held, monkeypatch):
+    c = {"deliverable": "reference_table", "budget": {"max_steps": 1}, "inputs": [{"type": "raw_reference_table"}, {"type": "site_pages"}]}
+    sig, plan = {"in": "site_pages", "arity": 2, "ordered": True, "out": "reference_table"}, [{"step_id": "s1"}, {"step_id": "s2"}]
+    monkeypatch.setattr(G, "_typed_gap", lambda T, ok, goal, items, partial, joins: (sig, plan) if joins else None)
+    monkeypatch.setattr(G.CC, "contract_for_gap", lambda s: None)
+    assert G.missing_step(store, c) is None  # no repo contract has these slots: as before, no gap
+    monkeypatch.setattr(G.CC, "contract_for_gap", lambda s: {"capability_id": "x"})
+    assert G.missing_step(store, c) == (sig, [{"step_id": "s1"}])  # a match: the gap, with the plan inside max_steps

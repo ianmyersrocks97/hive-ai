@@ -26,6 +26,7 @@ from .operator_runtime import Refused, _json, _now, _sha
 from .storage import Store
 
 QUAL, DEVC, IMPR, LAST = "maintenance/qualification/", "maintenance/devcases/", "maintenance/improvement/", "maintenance/last"
+PROMO_ON = "maintenance/promote_enabled_at"
 MODEL = "openai/gpt-oss-20b"  # the local proposer; a hosted backend is refused at the model layer (WO-01)
 OBJECTIVE = {"kind": "failure_class", "value": "wrong_output"}
 MAX_PER_BASE, MAX_PER_DAY, MIN_ATTEMPTS, TMP_AGE_S = 2, 4, 6, 3600
@@ -219,9 +220,9 @@ def run_cycle(store_root, ctx):
     waiting = ctx["queue_waiting"]
     if waiting():
         return {"yielded": True, "at_step": "rank"}
-    promoted = promote(store_root, waiting)
-    if promoted is None:
-        return {"yielded": True, "at_step": "promote"}
+    promoted = []
+    if promote(store_root, waiting, promoted) is None:
+        return {"yielded": True, "at_step": "promote", **({"promoted": promoted} if promoted else {})}
     s = Store(store_root)
     try:
         ranking = rank(s, ctx.get("episodes") or [])
@@ -241,7 +242,7 @@ def run_cycle(store_root, ctx):
                         break
         out = {"ranking": ranking, "decision": "no justified change", "why": why, **({"promoted": promoted} if promoted else {})}
         if target and waiting():
-            return {"yielded": True, "at_step": "improve"}
+            return {"yielded": True, "at_step": "improve", **({"promoted": promoted} if promoted else {})}
     finally:
         s.close()
     if target:
@@ -266,38 +267,154 @@ def run_cycle(store_root, ctx):
 
 def _unadmitted_gap_passes(s):
     """This store's own gap-discovery experiments (not improvements, authored or sealed) that passed and were never put to the admission authority: no promotion record
-    and no admit/rejected event for them on the capability's chain."""
+    and no admit/rejected event for them on the capability's chain. One malformed or old-format record is skipped, never fatal."""
     out = []
     for x in D.experiments(s):
-        fz = x["frozen"]
-        if x.get("state") != "CANDIDATE_PASSED" or fz.get("improve") or fz.get("authored") or fz.get("sealed_final") or fz.get("eval_policy") or s.get(IMPR + x["exp_id"]):
-            continue
         try:
-            seen = any(e.get("exp_id") == x["exp_id"] for e in CR.history(s, fz["contract"]["capability_id"]))
-        except Refused:
-            seen = True  # a broken chain is the operator's problem, not something to admit onto
+            fz = x["frozen"]
+            if x.get("state") != "CANDIDATE_PASSED" or fz.get("improve") or fz.get("authored") or fz.get("sealed_final") or fz.get("eval_policy") or s.get(IMPR + x["exp_id"]):
+                continue
+            seen = any(e.get("exp_id") == x["exp_id"] for e in CR.history(s, D.contract_of(x)["capability_id"]))  # old records (no frozen.contract) resolve by gap signature
+        except (Refused, KeyError, TypeError, AttributeError):
+            continue  # a broken chain or an unreadable record is the operator's problem, not something to admit onto
         if not seen:
             out.append(x)
     return out
 
 
-def promote(store_root, waiting):
-    """Sleep-cycle step before ranking (plan 3.3): put each passed, unadmitted gap-discovery experiment to the existing admission authority, ONCE (a refusal is
-    recorded and never retried). No inference. Returns the list of {exp_id, state, ...}, or None when a queued job asks the cycle to yield."""
+def _gap_jobs(s, gap):
+    from . import supervisor as SV
+    return [j for j in (SV.get_job(s, i) for i in SV.job_ids(s)) if j.get("goal_id") in (gap or {}).get("goal_ids", []) and j.get("episode_id")]
+
+
+def _promotable(s):
+    """Narrowed (WO-09b): not an acquisition run's own experiment (its driver waits for the key holder on purpose), at least one supervisor job recorded on the gap,
+    and opened after promotion was first enabled (stored once in kv)."""
+    on = s.get(PROMO_ON)
+    if on is None:
+        s.set(PROMO_ON, on := _now())
+    return [x for x in _unadmitted_gap_passes(s) if not x["frozen"].get("acq_run") and str(x.get("opened_at")) > on and _gap_jobs(s, s.get(x.get("gap_key")))]
+
+
+def _preflight():
+    """None when an admission can be attempted, else the reason: default key file, ssh-keygen, container runtime (the checks admission itself would hit later)."""
+    import subprocess
+    try:
+        from . import cap_cli
+        key = cap_cli._admission().DEFAULT_KEY
+    except Refused as e:
+        return str(e)[:160]
+    if not Path(key).is_file():
+        return f"admission key missing: {key}"
+    if not CR.keygen():
+        return "ssh-keygen not available"
+    try:
+        if subprocess.run(["docker", "info"], capture_output=True, timeout=30).returncode:
+            return "container runtime does not answer"
+    except (OSError, subprocess.SubprocessError):
+        return "container runtime does not answer"
+    return None
+
+
+def _alive(pid):
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+            return True
+        except ProcessLookupError:
+            return False
+        except OSError:
+            return True
+    import ctypes
+    h = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(pid))  # QUERY_LIMITED_INFORMATION; os.kill would terminate on Windows
+    if not h:
+        return False
+    code = ctypes.c_ulong()
+    ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+    ctypes.windll.kernel32.CloseHandle(h)
+    return code.value == 259  # STILL_ACTIVE
+
+
+def _chain_admit(s, exp):
+    for cid in CR.cap_ids(s):
+        try:
+            for e in CR.history(s, cid):
+                if e.get("type") == "admit" and e.get("exp_id") == exp:
+                    return e
+        except Refused:
+            continue
+    return None
+
+
+def _settle(store_root, exp, err=None):
+    """What happened to exp at the authority, from the chain only: an admit event = ADMITTED; a plain refusal = ADMISSION_REFUSED; else ADMISSION_UNKNOWN. Never re-admits."""
     s = Store(store_root)
     try:
-        todo = [x["exp_id"] for x in _unadmitted_gap_passes(s)]
+        e = _chain_admit(s, exp)
     finally:
         s.close()
-    out = []
+    if e:
+        return {"state": "ADMITTED", **{k: e.get(k) for k in ("version", "statement_sha")}}
+    if isinstance(err, (Refused, M2.Refused)):
+        return {"state": "ADMISSION_REFUSED", "reason": f"{type(err).__name__}: {str(err)[:240]}"}
+    return {"state": "ADMISSION_UNKNOWN", "reason": "no admit event on the chain; check by hand before any retry" + (f" ({type(err).__name__}: {str(err)[:160]})" if err else "")}
+
+
+def _claim(store_root, exp):
+    """Write the ATTEMPTING placeholder before admit, inside one transaction; False when any record (a live claim, a leftover, a final record) already exists."""
+    s = Store(store_root)
+    try:
+        with D._txn(s):
+            if s.get(IMPR + exp):
+                return False
+            s.set(IMPR + exp, {"state": "ATTEMPTING", "exp_id": exp, "pid": os.getpid(), "at": _now()})
+        return True
+    finally:
+        s.close()
+
+
+def _leftovers(store_root):
+    s = Store(store_root)
+    try:
+        rows = [(k, s.get(k)) for (k,) in s.db.execute("SELECT key FROM kv WHERE key LIKE ?", (IMPR + "%",)).fetchall()]
+        return [k[len(IMPR):] for k, v in rows if isinstance(v, dict) and v.get("state") == "ATTEMPTING" and v.get("pid") != os.getpid() and not _alive(v.get("pid") or 0)]
+    finally:
+        s.close()
+
+
+def _promote_one(store_root, exp, res):
+    try:
+        return dict(_new_capability_record(store_root, exp, res), state=res["state"])
+    except Exception as e:  # the placeholder stays ATTEMPTING: the next cycle finishes it from the chain
+        return {"exp_id": exp, "state": res["state"], "record_error": f"{type(e).__name__}: {str(e)[:160]}"}
+
+
+def promote(store_root, waiting, done=None):
+    """Sleep-cycle step before ranking (plan 3.3): put each passed, unadmitted gap-discovery experiment to the existing admission authority, ONCE (an ATTEMPTING
+    placeholder is written first; a crash leaves it for the next cycle to settle from the chain, never to re-admit). No inference. Returns the list of {exp_id, state, ...}
+    (also appended to `done` as it goes), or None when a queued job asks the cycle to yield."""
+    out = done if done is not None else []
+    for exp in _leftovers(store_root):
+        out.append(_promote_one(store_root, exp, _settle(store_root, exp)))
+    s = Store(store_root)
+    try:
+        todo = [x["exp_id"] for x in _promotable(s)]
+    finally:
+        s.close()
+    why = _preflight() if todo else None
     for exp in todo:
         if waiting():
             return None
+        if why:
+            out.append({"exp_id": exp, "state": "PREFLIGHT_FAILED", "reason": why})  # nothing recorded: retryable next cycle
+            continue
+        if not _claim(store_root, exp):
+            continue
         try:
             res = dict(_admit()(str(store_root), exp), state="ADMITTED")
-        except (Refused, M2.Refused, RuntimeError, OSError, ValueError) as e:
-            res = {"state": "ADMISSION_REFUSED", "reason": f"{type(e).__name__}: {str(e)[:240]}"}
-        out.append(dict(_new_capability_record(store_root, exp, res), state=res["state"]))
+        except Exception as e:
+            res = _settle(store_root, exp, e)
+        out.append(_promote_one(store_root, exp, res))
     return out
 
 
@@ -305,16 +422,15 @@ def _new_capability_record(store_root, exp_id, res):
     """The improvement record of a learned NEW capability (no parent version, so no rollback target). Motivating episodes = the supervisor jobs whose goals recorded the gap."""
     s = Store(store_root)
     try:
-        from . import supervisor as SV
         rec = s.get(D.KEY + exp_id)
         fz, gap = rec["frozen"], s.get(rec["gap_key"]) or {}
-        jobs = [j for j in (SV.get_job(s, i) for i in SV.job_ids(s)) if j.get("goal_id") in gap.get("goal_ids", []) and j.get("episode_id")]
+        jobs = _gap_jobs(s, gap)
         best = next((p for p in reversed(rec["proposals"]) if p.get("acceptance")), None) or (rec["proposals"] or [None])[-1]
         r = {"improvement_id": "imp-" + exp_id, "exp_id": exp_id, "producer_model": fz["proposer"]["model"],
              "assistance_level": "MIXED" if M2.is_hosted(fz["proposer"]["model"]) else "LOCAL_HIVE", "parent_version": None,
-             "motivating_episode_ids": sorted(j["episode_id"] for j in jobs), "hypothesis": gap.get("desired_behavior"), "change_type": "new capability (composition)",
+             "motivating_episode_ids": sorted(j["episode_id"] for j in jobs), "hypothesis": gap.get("desired_behavior"), "change_type": "new capability (composition)" if len(set(gap.get("input_types") or [])) > 1 else "new capability",
              "candidate_hash": rec.get("candidate_sha256") or (best or {}).get("sha256"),
-             "development_evidence": {"gap_key": rec["gap_key"], "capability_id": fz["contract"]["capability_id"], "proposals": [{"n": p["n"], "sha256": p["sha256"], "dev": p.get("dev")} for p in rec["proposals"]]},
+             "development_evidence": {"gap_key": rec["gap_key"], "capability_id": D.contract_of(rec)["capability_id"], "proposals": [{"n": p["n"], "sha256": p["sha256"], "dev": p.get("dev")} for p in rec["proposals"]]},
              "qualification_evidence": None, "retention_evidence": None,
              "resource_delta": {k: rec["ledger"].get(k) for k in ("calls", "in_tokens", "out_tokens", "wall_s", "container_runs")},
              "admission_receipt": {k: res.get(k) for k in ("state", "version", "statement_sha", "event_ref", "reason")},
