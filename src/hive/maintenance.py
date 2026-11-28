@@ -219,6 +219,9 @@ def run_cycle(store_root, ctx):
     waiting = ctx["queue_waiting"]
     if waiting():
         return {"yielded": True, "at_step": "rank"}
+    promoted = promote(store_root, waiting)
+    if promoted is None:
+        return {"yielded": True, "at_step": "promote"}
     s = Store(store_root)
     try:
         ranking = rank(s, ctx.get("episodes") or [])
@@ -236,7 +239,7 @@ def run_cycle(store_root, ctx):
                             target, why = None, full
                     if target:
                         break
-        out = {"ranking": ranking, "decision": "no justified change", "why": why}
+        out = {"ranking": ranking, "decision": "no justified change", "why": why, **({"promoted": promoted} if promoted else {})}
         if target and waiting():
             return {"yielded": True, "at_step": "improve"}
     finally:
@@ -259,6 +262,68 @@ def run_cycle(store_root, ctx):
     finally:
         s.close()
     return out
+
+
+def _unadmitted_gap_passes(s):
+    """This store's own gap-discovery experiments (not improvements, authored or sealed) that passed and were never put to the admission authority: no promotion record
+    and no admit/rejected event for them on the capability's chain."""
+    out = []
+    for x in D.experiments(s):
+        fz = x["frozen"]
+        if x.get("state") != "CANDIDATE_PASSED" or fz.get("improve") or fz.get("authored") or fz.get("sealed_final") or fz.get("eval_policy") or s.get(IMPR + x["exp_id"]):
+            continue
+        try:
+            seen = any(e.get("exp_id") == x["exp_id"] for e in CR.history(s, fz["contract"]["capability_id"]))
+        except Refused:
+            seen = True  # a broken chain is the operator's problem, not something to admit onto
+        if not seen:
+            out.append(x)
+    return out
+
+
+def promote(store_root, waiting):
+    """Sleep-cycle step before ranking (plan 3.3): put each passed, unadmitted gap-discovery experiment to the existing admission authority, ONCE (a refusal is
+    recorded and never retried). No inference. Returns the list of {exp_id, state, ...}, or None when a queued job asks the cycle to yield."""
+    s = Store(store_root)
+    try:
+        todo = [x["exp_id"] for x in _unadmitted_gap_passes(s)]
+    finally:
+        s.close()
+    out = []
+    for exp in todo:
+        if waiting():
+            return None
+        try:
+            res = dict(_admit()(str(store_root), exp), state="ADMITTED")
+        except (Refused, M2.Refused, RuntimeError, OSError, ValueError) as e:
+            res = {"state": "ADMISSION_REFUSED", "reason": f"{type(e).__name__}: {str(e)[:240]}"}
+        out.append(dict(_new_capability_record(store_root, exp, res), state=res["state"]))
+    return out
+
+
+def _new_capability_record(store_root, exp_id, res):
+    """The improvement record of a learned NEW capability (no parent version, so no rollback target). Motivating episodes = the supervisor jobs whose goals recorded the gap."""
+    s = Store(store_root)
+    try:
+        from . import supervisor as SV
+        rec = s.get(D.KEY + exp_id)
+        fz, gap = rec["frozen"], s.get(rec["gap_key"]) or {}
+        jobs = [j for j in (SV.get_job(s, i) for i in SV.job_ids(s)) if j.get("goal_id") in gap.get("goal_ids", []) and j.get("episode_id")]
+        best = next((p for p in reversed(rec["proposals"]) if p.get("acceptance")), None) or (rec["proposals"] or [None])[-1]
+        r = {"improvement_id": "imp-" + exp_id, "exp_id": exp_id, "producer_model": fz["proposer"]["model"],
+             "assistance_level": "MIXED" if M2.is_hosted(fz["proposer"]["model"]) else "LOCAL_HIVE", "parent_version": None,
+             "motivating_episode_ids": sorted(j["episode_id"] for j in jobs), "hypothesis": gap.get("desired_behavior"), "change_type": "new capability (composition)",
+             "candidate_hash": rec.get("candidate_sha256") or (best or {}).get("sha256"),
+             "development_evidence": {"gap_key": rec["gap_key"], "capability_id": fz["contract"]["capability_id"], "proposals": [{"n": p["n"], "sha256": p["sha256"], "dev": p.get("dev")} for p in rec["proposals"]]},
+             "qualification_evidence": None, "retention_evidence": None,
+             "resource_delta": {k: rec["ledger"].get(k) for k in ("calls", "in_tokens", "out_tokens", "wall_s", "container_runs")},
+             "admission_receipt": {k: res.get(k) for k in ("state", "version", "statement_sha", "event_ref", "reason")},
+             "rollback_target": None, "recorded_at": _now()}
+        ref = s.put_artifact(r)
+        s.set(IMPR + exp_id, dict(r, artifact_ref=ref))
+        return {"improvement_id": r["improvement_id"], "exp_id": exp_id, "artifact_ref": ref}
+    finally:
+        s.close()
 
 
 def _resume(store_root, exp_id, qual):

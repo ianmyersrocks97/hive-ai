@@ -381,3 +381,19 @@ def test_run_once_asks_the_queue_live_not_from_a_snapshot(tmp_path, store, monke
     assert ctx["queue_waiting"]() is False
     state["q"] = True
     assert ctx["queue_waiting"]() is True  # a job queued after the ctx was built is seen
+
+
+# ---------------------------------------------------------------- c5d WO-09: promotion of a passed gap-discovery experiment
+def test_promotion_takes_only_passed_unadmitted_gap_discovery_experiments(store):
+    def exp(n, state="CANDIDATE_PASSED", **fz):
+        store.set(D.KEY + f"d-{n}", {"exp_id": f"d-{n}", "opened_at": _now(), "gap_key": "g", "state": state, "frozen": dict({"contract": {"capability_id": "cap.x"}}, **fz)})
+    exp(1)
+    exp(2, improve={"cap_id": "cap.x", "base_version": 1})
+    exp(3, authored={"author": "a"})
+    exp(4, sealed_final={"proposer_model": "m"})
+    exp(5, state="OPEN")
+    exp(6)
+    exp(7)
+    store.set(MT.IMPR + "d-6", {"improvement_id": "imp-d-6"})  # already put to the authority once (admitted or refused)
+    MT.CR.append(store, "cap.x", "rejected", exp_id="d-7", reason="r")  # an operator's own admission attempt left its event
+    assert [x["exp_id"] for x in MT._unadmitted_gap_passes(store)] == ["d-1"]

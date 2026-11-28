@@ -488,7 +488,7 @@ def missing_step(store, contract):
     T, (ok, _) = types(), eligible_caps(store)
     if any(c["out"] == contract["deliverable"] for c in ok.values()):
         return None
-    ends, partial = [], []
+    ends, partial, refs = [], [], []
     for n, i in enumerate(contract["inputs"]):
         t, ref, seen = i["type"], f"input:{n}", {i["type"]}
         while True:
@@ -499,10 +499,41 @@ def missing_step(store, contract):
             t, ref = ok[op]["out"], "step:" + partial[-1]["step_id"]
             seen.add(t)
         ends.append(t)
-    if len(set(ends)) != 1:  # inputs of different types: a typed-slot gap, only when a repo contract declares exactly those slots
-        sig = {"in": min(ends), "ins": sorted(ends), "arity": len(ends), "out": contract["deliverable"]}
-        return (sig, partial) if CC.contract_for_gap(sig) else None
-    return {"in": ends[0], "arity": len(ends), "ordered": True, "out": contract["deliverable"]}, partial
+        refs.append(ref)
+    goal = contract["deliverable"]
+    got = _typed_gap(T, ok, goal, list(zip(ends, refs)), partial, False)
+    if got is None:  # c5d WO-09: the single-input steps may have taken an input away from a join (a folder -> inventory_file is no site pack): try the raw inputs with joins
+        got = _typed_gap(T, ok, goal, [(i["type"], f"input:{n}") for n, i in enumerate(contract["inputs"])], [], True)
+    return got
+
+
+def _typed_gap(T, ok, goal, items, partial, joins):
+    """One type -> an ordered gap. Different types -> a typed-slot gap, only when a repo contract declares exactly those slots; when none does and `joins`, the join an
+    eligible typed-slot or n-ary op already offers (op-name order, first matching items) is added to the partial plan and the gap looked for again
+    (two releases + a broken-refs file -> pack-manifest x2 -> release-diff -> the missing change-impact). A join eats at least two items, so it ends."""
+    partial = list(partial)
+    while len({x[0] for x in items}) != 1:
+        sig = {"in": min(x[0] for x in items), "ins": sorted(x[0] for x in items), "arity": len(items), "out": goal}
+        if CC.contract_for_gap(sig):
+            return sig, partial
+        take = op = None
+        for op in sorted(ok) if joins else ():
+            c = ok[op]
+            if "ins" in c:
+                pools = [[x for x in items if _sub(T, x[0], s)] for s in c["ins"]]
+                take = [p[0] for p in pools] if all(pools) and len({p[0][1] for p in pools}) == len(pools) else None
+            elif c["arity"][1] > 1:
+                m = [x for x in items if _sub(T, x[0], c["in"])][:c["arity"][1]]
+                take = m if len(m) >= max(2, c["arity"][0]) else None
+            else:
+                take = None
+            if take:
+                break
+        if not take:
+            return None
+        partial.append({"step_id": f"s{len(partial) + 1}", "op": op, "inputs": [x[1] for x in take], "expected_output": ok[op]["out"]})
+        items = [x for x in items if x not in take] + [(ok[op]["out"], "step:" + partial[-1]["step_id"])]
+    return {"in": items[0][0], "arity": len(items), "ordered": True, "out": goal}, partial
 
 
 def record_gap(store, contract, plan, missing=None):
