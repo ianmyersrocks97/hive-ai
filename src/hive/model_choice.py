@@ -48,7 +48,11 @@ def eligible(cfg=None, rejected=None):
     cfg = MD.load(cfg)
     ok = {m for m, e in cfg["qualified"].items() if isinstance(e, dict) and e.get("measured") is True and e.get("evidence")}
     out = []
+    local = M.runtime_profile() == "local-runtime"
     for b in M.list_backends(cfg):
+        if local and M.is_hosted(b, cfg):  # hosted is never a candidate under local-runtime: auto-route and the one-alternate fallback cannot pick it
+            if rejected is not None: rejected.append({"backend": b, "reason": "hosted_disabled"})
+            continue
         if b not in ok:
             if rejected is not None: rejected.append({"backend": b, "reason": "not_qualified"})
             continue

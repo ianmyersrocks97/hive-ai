@@ -1,7 +1,7 @@
 """M2 research-subject client (protocol §4, §8, §12, §13): fixed-sampling OpenAI-compatible calls to the local model.
 Stdlib only. Never edits a proposal; never executes model output. Stub mode (loopback, any port, no approval) is for testing only."""
 from __future__ import annotations
-import base64, copy, hashlib, http.client, json, os, re, subprocess, time, urllib.error, urllib.request
+import base64, calendar, copy, hashlib, http.client, json, os, re, subprocess, time, urllib.error, urllib.request, uuid
 from pathlib import Path
 from urllib.parse import urlparse
 from . import m2_workflow as W
@@ -16,6 +16,68 @@ class Refused(RuntimeError): """The §13 operator-approval gate refused the call
 class BudgetRefused(CapReached): """The spend gate refused a call before any request: a priced policy's remaining budget cannot cover its worst-case cost."""
 class DataRefused(Refused): """The hosted-backend data guard refused a prompt that carries (or may carry) real input data: nothing was sent."""
 class PromptTooLarge(RuntimeError): """The base prompt with no history exceeds the byte cap: blocks the manifest freeze."""
+
+
+# -- runtime profile + campaign attempt ledger (WO-01). local-runtime (default, fails closed) refuses every live hosted call; HIVE_RUNTIME_PROFILE=development keeps the old policy.
+RUNTIME_PROFILE = ROOT / "configs" / "runtime_profile.json"
+CAMPAIGN_LIMITS = ROOT / "configs" / "campaign_limits.json"  # HIVE_CAMPAIGN_LIMITS overrides the path (tests)
+PROFILES = ("local-runtime", "development")
+
+
+def runtime_profile():
+    """"development" only when HIVE_RUNTIME_PROFILE (else the config file) says so; anything unreadable or unknown is "local-runtime"."""
+    v = os.environ.get("HIVE_RUNTIME_PROFILE")
+    if v is None:
+        try:
+            d = json.loads(RUNTIME_PROFILE.read_text(encoding="utf-8-sig"))
+            v = d.get("profile") if d.get("schema") == "hive-runtime-profile-v1" else None
+        except (OSError, ValueError, AttributeError): v = None
+    return v if v in PROFILES else "local-runtime"
+
+
+def campaign_limits():
+    try:
+        lim = json.loads(Path(os.environ.get("HIVE_CAMPAIGN_LIMITS") or CAMPAIGN_LIMITS).read_text(encoding="utf-8-sig"))
+        lim["_t0"] = calendar.timegm(time.strptime(lim["t0"], "%Y-%m-%dT%H:%M:%SZ"))
+        if not (type(lim["total"]) is int and all(type(c) is int for c in lim["day_caps"]) and lim["ledger"]): raise ValueError("bad types")
+        lim["_path"] = Path(os.path.expandvars(os.path.expanduser(lim["ledger"])))
+        return lim
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e: raise Refused(f"campaign limits unreadable: {type(e).__name__}: {e}") from None
+
+
+def _attempt_rows(path):
+    try: return [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+    except FileNotFoundError: return []
+
+
+def campaign_attempts(now=None):
+    """Read-only totals: {total, used, remaining, today, per_day: [{day, cap, used, remaining}], ledger}. Every reservation counts (ok, failed or crashed)."""
+    lim, now = campaign_limits(), time.time() if now is None else now
+    res = [r for r in _attempt_rows(lim["_path"]) if r.get("kind") == "reserve"]
+    days = [{"day": i, "cap": c, "used": (u := sum(1 for r in res if r.get("day") == i)), "remaining": max(0, c - u)} for i, c in enumerate(lim["day_caps"])]
+    return {"total": lim["total"], "used": len(res), "remaining": max(0, lim["total"] - len(res)), "today": max(0, int((now - lim["_t0"]) // 86400)), "per_day": days, "ledger": str(lim["_path"])}
+
+
+def reserve_attempt(model_id, now=None):
+    """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+    A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+    lim, now = campaign_limits(), time.time() if now is None else now
+    day = max(0, int((now - lim["_t0"]) // 86400))
+    try:
+        led = UsageLedger(lim["_path"], {})
+        with led.locked():
+            res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+            if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+            if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+            aid = uuid.uuid4().hex
+            led.append({"kind": "reserve", "id": aid, "day": day, "ts": round(now, 3), "model": model_id})
+    except (OSError, TimeoutError, ValueError) as e: raise Refused(f"campaign attempt ledger unavailable: {type(e).__name__}: {e}") from None  # never dispatch uncounted
+    return led, aid
+
+
+def outcome_attempt(led, aid, status):
+    try: led.append({"kind": "outcome", "id": aid, "status": status})
+    except (OSError, TimeoutError, ValueError): pass  # the reservation already counts; a lost outcome line never changes the count
 
 
 DISPATCH_CFG = ROOT / "configs" / "model_dispatch.json"
@@ -226,6 +288,7 @@ class Model:
         m = self.pol["model"]
         self.hosted, self.private_blobs = bool(m.get("hosted")), list(private_blobs or ())
         self.live = self.hosted and not stub  # a live hosted call carries the key; a loopback stub never sees it
+        if self.live and runtime_profile() == "local-runtime": raise Refused("local-runtime profile: hosted inference disabled")  # the one guard: before any key, ledger or request
         self.pricing = pricing if pricing is not None else _dispatch_cfg(dispatch_cfg).get("pricing", {})
         blk = _dispatch_cfg(dispatch_cfg).get("budget") or {}  # project-level spend budget: a cap against ONE ledger shared by every run
         self.budget_usd = budget_usd if budget_usd is not None else self.pol.get("budget_usd", blk.get("remaining_usd"))
@@ -381,6 +444,12 @@ class Model:
         for attempt in range(1, self.pol["transport_retries"] + 2):
             self._cap()
             ledger, rid = self._reserve(raw, attempt, kind)  # refuses (BudgetRefused) before any HTTP request
+            aled = aid = None
+            if not self.stub:  # every live dispatch (local or hosted, retries included) counts against the campaign
+                try: aled, aid = reserve_attempt(self.pol["model"]["id"])
+                except Refused:
+                    ledger.release(rid)  # nothing left the process
+                    raise
             t0, rec = time.time(), {"kind": kind, "campaign": campaign, "round": rnd, "attempt": attempt, "seed": seed, "model": self.pol["model"]["id"],
                                     "endpoint": self.endpoint, "request_sha256": hashlib.sha256(raw).hexdigest(), "request_bytes": len(raw), "request_body": raw.decode("utf-8")}
             try:
@@ -397,16 +466,21 @@ class Model:
                            usage=usage, tokens=tokens, response_model=data.get("model"), latency_s=round(time.time() - t0, 3))
                 self._log("model_calls.jsonl", rec)
                 self._settle(ledger, rid, kind, attempt, raw, usage, time.time() - t0)
+                if aid: outcome_attempt(aled, aid, "ok")
                 ok_ids = {self.pol["model"]["id"]} | set(self.pol["model"].get("reply_model_ids") or ()) if self.hosted else {self.pol["model"]["id"]}
                 if data.get("model") not in ok_ids: raise Invalidated(f"unexpected model id in response: {data.get('model')!r}")  # hosted aliases: config-only list
                 return {"content": content if isinstance(content, str) else "", "usage": usage, "status": "ok", "attempts": attempt, "seed": seed}
-            except Invalidated: raise
+            except Invalidated:
+                if aid: outcome_attempt(aled, aid, "invalidated")
+                raise
             except KeyboardInterrupt:  # cancelled mid-request: charged the worst case like any unusable reply, recorded as "cancelled", never retried or sent elsewhere
+                if aid: outcome_attempt(aled, aid, "cancelled")
                 self._settle(ledger, rid, kind, attempt, raw, None, time.time() - t0)
                 self._log("model_calls.jsonl", dict(rec, status="cancelled", tokens=0, latency_s=round(time.time() - t0, 3)))
                 raise
             except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, http.client.HTTPException) as e:  # odd reply shapes are a clean model error
                 self._settle(ledger, rid, kind, attempt, raw, None, time.time() - t0)
+                if aid: outcome_attempt(aled, aid, type(e).__name__)
                 timed_out = isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
                 rec.update(status="timeout" if timed_out else "transport_error", error=scrub(f"{type(e).__name__}: {e}", key), http_status=getattr(e, "code", None), tokens=0, latency_s=round(time.time() - t0, 3))
                 if self.hosted and isinstance(e, urllib.error.HTTPError):  # a short, scrubbed look at the provider's error text

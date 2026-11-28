@@ -1,0 +1,36 @@
+{
+ "campaign": "c5d-20261128",
+ "work_order": "V-01",
+ "capability": "site.ref-extract",
+ "set_sha256": "ecc1b0fd9c1bc026a2802d097c3f2fd995471e470ca188a68934ce49e133ad09",
+ "n": 62,
+ "per_category": {
+  "embedded-payloads": 18,
+  "css-syntax": 10,
+  "html-plain": 10,
+  "mixed": 6,
+  "boundary": 13,
+  "generated-regression": 5
+ },
+ "incumbent": {
+  "statement_sha": "04e4ff7d2a25d8ca755ba4a3f32096000b19c652a32104fa918389c2c9e694e5",
+  "candidate_sha256": "c37ca70bf5da19e70ff26370fe45dc4d8b75084173a10743ca02d6762f7f5e48",
+  "pass_count": 47,
+  "n": 62,
+  "verdict": "FAIL",
+  "receipt_sha256": "9f489ab3502a922d07849bbece14f29e4a04d5386b3d3870fe87065e13e17367",
+  "evaluator": "evaluator/g2/evaluate.py, separate python -I, container run, same arguments discovery passes"
+ },
+ "frozen_at_utc": "2026-11-28T07:58:23Z",
+ "a4_reproduced": true,
+ "oracle_vs_spec": {
+  "verdict": "On every embedded-payload form tested the oracle follows spec.md; all 62 answers also equal a by-hand truth written from the spec. The A4 failure is the candidate's error, not the oracle's.",
+  "findings": [
+   "spec.md does not say url() matches are non-overlapping and left-to-right with a matched quoted value consumed; the oracle (regex finditer) does that. A literal reading of 'every url(' could also count a url( inside a quoted value. Spec gap, not an oracle bug; A4 extras come from the second reading.",
+   "oracle reads name='v' text found inside another attribute's quoted value when the earlier attribute is not one of href/src/srcset/style (spec silent; attribute tokenisation is unspecified). Cases avoid it.",
+   "oracle treats <script-x> and <style-x> (hyphenated names) as script/style (regex word boundary); spec says <script ...>/<style ...>. Minor deviation; cases avoid it.",
+   "oracle accepts only ASCII letters after '<' and uses Unicode-aware whitespace in the url() and srcset rules while the trim rule is ASCII-only; spec says 'letter'/'whitespace' without defining them. Cases avoid it."
+  ]
+ },
+ "notes": "Answers are always oracle.expected(env). Nothing in this file says which cases fail."
+}

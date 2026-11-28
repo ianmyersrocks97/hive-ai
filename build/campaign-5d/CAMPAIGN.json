@@ -1,0 +1,93 @@
+{
+ "schema": "hive-campaign-v1",
+ "campaign_id": "c5d-20261128",
+ "plan": {
+  "name": "HIVE_Five_Day_Local_Adaptive_Prototype_Build_Plan_2026-11-27.md",
+  "sha256": "1435b138647da3f07f2d755fabd01a5e839ee469d2c2712fa1ca527f60a3cc95",
+  "received": "2026-11-28T07:35Z (attachment, no extra owner words)"
+ },
+ "t0": "2026-11-28T07:48:24Z",
+ "t0_local": "2026-11-27T23:48:24-08:00",
+ "deadline": "2026-12-03T07:48:24Z",
+ "deadline_local": "2026-12-02T23:48:24-08:00",
+ "architecture_freeze": "2026-11-29T07:48:24Z",
+ "release_freeze_h96": "2026-12-02T07:48:24Z",
+ "operating_window": {
+  "start_h": 36,
+  "end_h": 108,
+  "start": "2026-11-29T19:48:24Z",
+  "end": "2026-12-02T19:48:24Z"
+ },
+ "budget": {
+  "authorized_usd": 500,
+  "interpretation": "new campaign; plan says historical campaigns stay separate and immutable; no spend was booked to it before T0 (the P1 500-USD plan was never dispatched to a Claude session). Owner told at T0; 'cap 118' would switch to the cumulative reading.",
+  "categories_usd": {
+   "integration_packaging": 225,
+   "defect_repair": 100,
+   "verification_final": 125,
+   "recovery_reserve": 50
+  },
+  "settled_usd": 0.0,
+  "uncertain_usd": 0.0,
+  "reserved_usd": 0.0
+ },
+ "limits": {
+  "processed_input_tokens": 8000000,
+  "output_tokens": 1000000,
+  "model_attempts_total": 1000,
+  "hive_runtime_attempts": 256,
+  "runtime_attempts_by_day": [
+   48,
+   64,
+   64,
+   48,
+   32
+  ],
+  "discovery_per_experiment": {
+   "calls": 6,
+   "proposals": 3,
+   "container_runs": 12,
+   "in_tokens": 36000,
+   "out_tokens": 6000,
+   "wall_s": 900
+  },
+  "improvement_experiments_per_incumbent": 2,
+  "model_using_improvement_experiments_per_day": 4
+ },
+ "historical_ledgers_untouched": {
+  "coding_usd_400_campaign": "~382 of 400 (closed)",
+  "hive_calls_576": "557 of 576 (closed)",
+  "hosted_nim_usd": "2.768 of 5 (hosted disabled in local profile)"
+ },
+ "s0": {
+  "commit": "9d87fefc7a968d3b6d33e8e5616a722853d006ca",
+  "code_commit": "ee175b5b799ce3ac6faf4d194cb6867a80d4576c",
+  "branch": "build/prototype",
+  "checkout": "C:/hive-work/cmp",
+  "store": "C:/hive-work/demo/proto1",
+  "store_sqlite_sha256": "14d93242bcaa83623c90b74b5c1183194c782692378fe4c0f724d101f7fd0844",
+  "recorded_result": "PROTOTYPE_PACKAGED_GATE_NOT_MET, 4 caps, 2 compositions, 7/12"
+ },
+ "authority": {
+  "key": "%USERPROFILE%/.hive-admission/admission_ed25519 (unencrypted; signs unattended)",
+  "signers": "configs/admission_signers",
+  "unattended_route": "existing `hive operator cap improve` signs on a CANDIDATE_PASSED improvement via scripts/hive_admission.py (rechecks gates, separate python -I evaluator)",
+  "limitation": "same-user process can read the key (docs/ADMISSION_AUTHORITY.md); no new authority created"
+ },
+ "models": {
+  "loaded": "openai/gpt-oss-20b (LM Studio, ctx 32768, parallel 4, 12.11 GB)",
+  "installed_local": [
+   "openai/gpt-oss-20b",
+   "qwen35-9b-antidoom",
+   "ornith-1.0-9b",
+   "qwen/qwen3.8-27b (16.8 GB file, does not fit beside OBS)"
+  ],
+  "qualified_local": [
+   "openai/gpt-oss-20b"
+  ]
+ },
+ "disk_at_t0": {
+  "C_free_gb": 3.2,
+  "D_free_gb": 2.6
+ }
+}
