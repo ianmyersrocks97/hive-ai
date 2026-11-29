@@ -26,10 +26,11 @@ from .operator_runtime import Refused, _json, _now, _sha
 from .storage import Store
 
 QUAL, DEVC, IMPR, LAST = "maintenance/qualification/", "maintenance/devcases/", "maintenance/improvement/", "maintenance/last"
-PROMO_ON = "maintenance/promote_enabled_at"
+PROMO_ON, ACQ = "maintenance/promote_enabled_at", "maintenance/acquisition/"
 MODEL = "openai/gpt-oss-20b"  # the local proposer; a hosted backend is refused at the model layer (WO-01)
 OBJECTIVE = {"kind": "failure_class", "value": "wrong_output"}
 MAX_PER_BASE, MAX_PER_DAY, MIN_ATTEMPTS, TMP_AGE_S = 2, 4, 6, 3600
+ACQ_ATTEMPTS = 9  # one acquisition campaign: 3 experiments x 3 calls (g3_qualify.EXP_BUDGET)
 
 
 # ---------------------------------------------------------------- operator registration (explicit CLI only)
@@ -139,6 +140,12 @@ def improvements_today(s, day):
     return sum(1 for x in D.experiments(s) if x["frozen"].get("improve") and datetime.fromisoformat(x["opened_at"]).timestamp() >= t0)
 
 
+def acquisitions_today(s, day):
+    """Acquisition campaigns (acq_run experiments grouped by gap = one campaign of up to 3 experiments) of THIS store opened today, from the experiment records."""
+    t0 = _day_start(day)
+    return len({x["gap_key"] for x in D.experiments(s) if x["frozen"].get("acq_run") and datetime.fromisoformat(x["opened_at"]).timestamp() >= t0})
+
+
 def allowance(s):
     """(ok, why, day). Campaign attempts only; the per-day improvement count (`day_full`) and the per-base-version limit are checked per target."""
     try:
@@ -151,7 +158,7 @@ def allowance(s):
 
 
 def day_full(s, day):
-    return improvements_today(s, day) >= MAX_PER_DAY and f"{MAX_PER_DAY} model-using improvement experiments already ran this campaign day"
+    return improvements_today(s, day) + acquisitions_today(s, day) >= MAX_PER_DAY and f"{MAX_PER_DAY} model-using improvement experiments already ran this campaign day"
 
 
 def _pending(s, cap, version, upgrade=False):
@@ -223,6 +230,9 @@ def run_cycle(store_root, ctx):
     promoted = []
     if promote(store_root, waiting, promoted) is None:
         return {"yielded": True, "at_step": "promote", **({"promoted": promoted} if promoted else {})}
+    acq = acquire(store_root, ctx, waiting)
+    if acq is None:
+        return {"yielded": True, "at_step": "acquire", **({"promoted": promoted} if promoted else {})}
     s = Store(store_root)
     try:
         ranking = rank(s, ctx.get("episodes") or [])
@@ -240,7 +250,7 @@ def run_cycle(store_root, ctx):
                             target, why = None, full
                     if target:
                         break
-        out = {"ranking": ranking, "decision": "no justified change", "why": why, **({"promoted": promoted} if promoted else {})}
+        out = {"ranking": ranking, "decision": "no justified change", "why": why, **({"promoted": promoted} if promoted else {}), **({"acquisition": acq} if acq else {})}
         if target and waiting():
             return {"yielded": True, "at_step": "improve", **({"promoted": promoted} if promoted else {})}
     finally:
@@ -263,6 +273,125 @@ def run_cycle(store_root, ctx):
     finally:
         s.close()
     return out
+
+
+# ---------------------------------------------------------------- gap acquisition (c5d WO-10)
+def _g3():
+    """scripts/g3_qualify.py (the production campaign driver), loaded by path, never copied."""
+    import importlib.util
+    import sys
+    if "g3_qualify" not in sys.modules:
+        spec = importlib.util.spec_from_file_location("g3_qualify", Path(__file__).resolve().parents[2] / "scripts" / "g3_qualify.py")
+        m = sys.modules["g3_qualify"] = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(m)
+        except BaseException:
+            sys.modules.pop("g3_qualify", None)
+            raise
+    return sys.modules["g3_qualify"]
+
+
+def _acq_gaps(s, g3):
+    """[(gap_key, contract, jobs)] in gap-key order: gaps a supervisor job recorded, with a repo contract, nothing retained for it, no acquisition record or acq_run
+    experiment, and no ad-hoc experiment still open or passed (promote() owns a passed one)."""
+    out = []
+    for (k,) in s.db.execute("SELECT key FROM kv WHERE key LIKE 'operator/gap/%' ORDER BY key").fetchall():
+        gap = s.get(k)
+        try:
+            c = CC.contract_for_gap(gap["missing_step"])
+        except (KeyError, TypeError, AttributeError):
+            continue
+        jobs = _gap_jobs(s, gap)
+        if not c or not jobs or s.get(ACQ + k) or any(x["frozen"].get("acq_run") or x.get("state") not in D.TERMINAL or x["state"] == "CANDIDATE_PASSED" for x in D.experiments(s, k)):
+            continue
+        if not g3.retained(s.root, c["capability_id"]):
+            out.append((k, c, jobs))
+    return out
+
+
+def _acq_inputs(gap, jobs):
+    """(job, inputs) of the first recorded job whose permitted inputs are unchanged and whose goal text still makes this gap's deliverable, else None."""
+    from . import goal_runner as G
+    from . import supervisor as SV
+    for j in jobs:
+        try:
+            sc = j["scope"]
+            if SV.manifest_hash(sc["allowed_root"], j["sources"]) != j["input_manifest_hash"]:
+                continue
+            ins = G.load_inputs(sc["allowed_root"], j["sources"])
+            if G.make_contract(j["goal"], ins).get("deliverable") == gap["unmet_type"]:
+                return j, ins
+        except (Refused, ValueError, OSError, KeyError):
+            continue
+    return None
+
+
+def acquire(store_root, ctx, waiting):
+    """Sleep-cycle step after promote, before ranking: AT MOST ONE gap recorded by a supervisor job goes through the production acquisition driver
+    (g3_qualify.acquire_gap: its own frozen per-experiment budget, <= 3 experiments, admission with the default key). Deterministic until that call; it needs room in the
+    day (acquisitions + improvements < MAX_PER_DAY) and >= ACQ_ATTEMPTS campaign attempts. A refused or failed campaign is recorded once (the ACQ claim is written BEFORE
+    the call) and never retried. -> None when a queued job asks the cycle to yield, {} when there is nothing to do, else {"skipped": why} or the record summary."""
+    g3 = _g3()
+    s = Store(store_root)
+    try:
+        cands = _acq_gaps(s, g3)
+        if not cands:
+            return {}
+        if waiting():
+            return None
+        try:
+            day, left = _today()
+        except Refused as e:
+            return {"skipped": f"campaign attempts unavailable: {str(e)[:120]}"}
+        if full := day_full(s, day):
+            return {"skipped": full}
+        if left < ACQ_ATTEMPTS:
+            return {"skipped": f"fewer than {ACQ_ATTEMPTS} campaign attempts remain today (one acquisition campaign needs {ACQ_ATTEMPTS})"}
+        if why := _preflight():
+            return {"skipped": why}  # nothing recorded: retried next cycle
+        pick = next(((k, c, jobs, got) for k, c, jobs in cands if (got := _acq_inputs(s.get(k), jobs))), None)
+        if not pick:
+            return {"skipped": "no recorded job has unchanged permitted inputs and a goal text that still makes the gap's deliverable"}
+        key, c, jobs, (job, ins) = pick
+        if waiting():
+            return None
+        with D._txn(s):
+            if s.get(ACQ + key):
+                return {}
+            s.set(ACQ + key, {"state": "ATTEMPTING", "gap_key": key, "capability": c["capability_id"], "pid": os.getpid(), "at": _now()})
+    finally:
+        s.close()
+    from types import SimpleNamespace
+    from . import cap_cli
+    a = SimpleNamespace(private=None, model="auto", stub_endpoint=ctx.get("stub_endpoint"), admit_key=str(cap_cli._admission().DEFAULT_KEY), manifest=None)
+    try:
+        res = g3.acquire_gap(a, str(store_root), "maintenance", c["capability_id"], job["goal"], ins)
+    except Exception as e:  # experiments may be open and nothing admitted: the record says so and nothing re-runs the campaign
+        res = {"state": "ACQUISITION_ERROR", "reason": f"{type(e).__name__}: {str(e)[:200]}"}
+    return _acq_record(store_root, key, c, jobs, res)
+
+
+def _acq_record(store_root, key, c, jobs, res):
+    s = Store(store_root)
+    try:
+        exps = [x for x in D.experiments(s, key) if x["frozen"].get("acq_run")]
+        last = exps[-1] if exps else None
+        model = ((last or {}).get("frozen") or {}).get("proposer", {}).get("model")
+        att = res.get("attempts") or []
+        r = {"improvement_id": "imp-" + (last["exp_id"] if last else "acq-" + key.rsplit("/", 1)[-1]), "exp_id": last and last["exp_id"], "gap_key": key, "capability": c["capability_id"],
+             "producer_model": model, "assistance_level": "MIXED" if model and M2.is_hosted(model) else "LOCAL_HIVE", "parent_version": None,
+             "motivating_job_ids": sorted(j["job_id"] for j in jobs), "motivating_episode_ids": sorted(j["episode_id"] for j in jobs),
+             "change_type": "new capability (composition)" if len(set(c["inputs"]["types"])) > 1 else "new capability",
+             "candidate_hash": last and last.get("candidate_sha256"), "attempts": att, "cost": res.get("cost"), "experiments": [x["exp_id"] for x in exps],
+             "admission_receipt": {"state": res.get("state"), "reason": res.get("reason"), "admission": res.get("admission"), "next": res.get("next")},
+             "rollback_target": None, "recorded_at": _now()}
+        ref = s.put_artifact(r)
+        s.set(ACQ + key, dict(r, state=res.get("state") or "UNKNOWN", artifact_ref=ref))
+        if last:
+            s.set(IMPR + last["exp_id"], dict(r, artifact_ref=ref))  # beside the other improvement records (status lists them)
+        return {"gap_key": key, "capability": c["capability_id"], "state": res.get("state"), "improvement_id": r["improvement_id"], "artifact_ref": ref, "attempts": len(att), "cost": res.get("cost")}
+    finally:
+        s.close()
 
 
 def _unadmitted_gap_passes(s):

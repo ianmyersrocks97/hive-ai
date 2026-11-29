@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib, importlib, importlib.util, json, os, re, shutil, time, uuid
 from pathlib import Path
 
+from . import capcontract as CC
 from . import goal_runner as G
 from . import operator_runtime as O
 from .memory_store import MemoryStore
@@ -49,6 +50,14 @@ def run_discovery(store_root, exp_id, stop_path=None):  # seam: same call the op
 def _now(): return O._now()
 def _key(jid): return "supervisor/job/" + jid
 def _sha(x): return hashlib.sha256(x if isinstance(x, bytes) else x.encode()).hexdigest()
+def _missing_cap(receipt):
+    """The capability a gap goal is missing (the repo contract matching its typed gap), else '-': the episode signature then says why the goal failed."""
+    try:
+        return CC.contract_for_gap(receipt["missing_step"])["capability_id"]
+    except (KeyError, TypeError, AttributeError):
+        return "-"
+
+
 def _norm(text): return re.sub(r"[0-9a-f]{8,}|\d+", "#", str(text or ""))[:100]
 
 
@@ -504,7 +513,7 @@ class Supervisor:
         bad = next((x for x in steps if x.get("state") != G.STEP_OK), None)
         ops = r.get("selected_recipe") or [x["op"] for x in (receipt.get("plan") or {}).get("steps", [])]
         cls = bad["state"] if bad else receipt.get("state") or "SUPERVISOR"
-        sig = f"{cls}:{bad['op'] if bad else '-'}:{_norm(bad.get('reason') if bad else r.get('reason'))}"
+        sig = f"{cls}:{bad['op'] if bad else _missing_cap(receipt)}:{_norm(bad.get('reason') if bad else r.get('reason'))}"
         usage = receipt.get("usage") or {}
         value = {"job_id": r["job_id"], "goal": r["goal"], "family": family(ops), "outcome": r["state"], "verified": ok,
                  "failed_step": None if ok else {"step_id": bad and bad["step_id"], "capability": bad and bad["op"], "version": bad and bad.get("genome"),
