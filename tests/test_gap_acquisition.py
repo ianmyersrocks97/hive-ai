@@ -138,8 +138,75 @@ def test_a_refused_campaign_is_recorded_once_and_never_retried(w, monkeypatch):
         calls.append(exp_id)
         raise MT.Refused("admission refused: check: the authority said no")
     monkeypatch.setattr(H, "admit", refuse)
-    assert cyc(w)["acquisition"]["state"] == "ACQUISITION_ERROR" and len(calls) == 1 and not admits(w)
+    assert cyc(w)["acquisition"]["state"] == "CANDIDATE_PASSED_UNADMITTED" and len(calls) == 1 and not admits(w)
     (k,) = [x for x in gap_keys(w) if kv(w, MT.ACQ + x)]  # the one acquisition claim (the other gap key is the authored capability's own)
     assert "authority said no" in kv(w, MT.ACQ + k)["admission_receipt"]["reason"]
     n = len(acq_exps(w))
     assert "acquisition" not in cyc(w) and "acquisition" not in cyc(w) and len(calls) == 1 and len(acq_exps(w)) == n
+
+
+def _three_used(w):
+    s = Store(w.root)
+    for n in range(1, 4):
+        s.set(D.KEY + f"d-{n}", {"exp_id": f"d-{n}", "opened_at": datetime.now(timezone.utc).isoformat(), "gap_key": "g", "frozen": {"improve": {"cap_id": "x", "base_version": n}}})
+    s.close()
+
+
+def test_two_overlapping_cycles_on_two_gaps_start_at_most_one_campaign_with_three_used(w, monkeypatch):
+    gap_job(w)
+    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 0, "remaining": 100, "per_day": [{"remaining": 50}]})
+    _three_used(w)
+    s = Store(w.root)
+    (k,) = [x[0] for x in MT._acq_gaps(s, MT._g3())]
+    s.set("operator/gap/zzzzzzzzzzzzzzzz", kv(w, k))  # a second recorded gap
+    s.close()
+    monkeypatch.setattr(MT, "_gap_mismatch", lambda *a: None)
+    ran = []
+    monkeypatch.setattr(MT._g3(), "acquire_gap", lambda *a, **kw: ran.append(1) or {"state": "NO_QUALIFYING_CANDIDATE", "gap_ref": None})
+    real, n = MT._acq_inputs, []
+
+    def hook(gap, jobs):
+        n.append(1)
+        if len(n) == 1:  # the outer cycle has passed its day check; a second cycle runs now and skips the first gap
+            MT.acquire(w.root, dict(MT.default_ctx(w.root), stub_endpoint=w.url), lambda: False)
+        elif len(n) == 2:
+            return None
+        return real(gap, jobs)
+    monkeypatch.setattr(MT, "_acq_inputs", hook)
+    cyc(w)
+    assert len(ran) == 1
+
+
+def test_a_gap_that_no_longer_matches_its_recorded_job_is_not_claimed_and_a_wrong_gap_ref_is_an_error(w, monkeypatch):
+    gap_job(w)
+    ran = []
+    monkeypatch.setattr(MT._g3(), "acquire_gap", lambda *a, **kw: ran.append(1) or {"state": "NO_QUALIFYING_CANDIDATE", "gap_ref": "operator/gap/other"})
+    s = Store(w.root)
+    (k,) = [x[0] for x in MT._acq_gaps(s, MT._g3())]
+    s.close()
+    from hive import goal_runner as G
+    real = G.missing_step
+    with monkeypatch.context() as m:  # the job's inputs now plan a different missing step
+        m.setattr(G, "missing_step", lambda s, c: (lambda r: r and (dict(r[0], arity=r[0]["arity"] + 1), r[1]))(real(s, c)))
+        assert "gap mismatch" in cyc(w)["acquisition"]["skipped"] and not ran and kv(w, MT.ACQ + k) is None
+    r = cyc(w)["acquisition"]
+    assert r["state"] == "ACQUISITION_ERROR" and "gap mismatch" in kv(w, MT.ACQ + k)["admission_receipt"]["reason"] and len(ran) == 1
+
+
+def test_a_passed_candidate_whose_admission_failed_says_so_with_the_operator_command(w, monkeypatch):
+    gap_job(w)
+    monkeypatch.setattr(H, "admit", lambda store, exp_id, key: (_ for _ in ()).throw(MT.Refused("no")))
+    cyc(w)
+    (k,) = [x for x in gap_keys(w) if kv(w, MT.ACQ + x)]
+    rec, e = kv(w, MT.ACQ + k), acq_exps(w)[-1]
+    assert rec["state"] == "CANDIDATE_PASSED_UNADMITTED" and rec["exp_id"] == e["exp_id"]
+    assert rec["admission_receipt"]["next"] == f"python scripts/hive_admission.py admit --store {w.root} --exp {e['exp_id']} --key {H.DEFAULT_KEY}"
+
+
+def test_the_acquisition_summary_survives_a_yield_at_the_improve_step(w, monkeypatch):
+    gap_job(w)
+    monkeypatch.setattr(MT, "_target", lambda s, row: ({"cap": "x", "version": 1}, None))
+    monkeypatch.setattr(MT, "_pending", lambda *a: None)
+    waiting = lambda: any(kv(w, MT.ACQ + x) for x in gap_keys(w))  # true only once the acquisition has run
+    r = cyc(w, waiting=waiting)
+    assert r.get("at_step") == "improve" and r["acquisition"]["state"] == "ADMITTED"

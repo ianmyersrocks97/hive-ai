@@ -143,7 +143,13 @@ def improvements_today(s, day):
 def acquisitions_today(s, day):
     """Acquisition campaigns (acq_run experiments grouped by gap = one campaign of up to 3 experiments) of THIS store opened today, from the experiment records."""
     t0 = _day_start(day)
-    return len({x["gap_key"] for x in D.experiments(s) if x["frozen"].get("acq_run") and datetime.fromisoformat(x["opened_at"]).timestamp() >= t0})
+    gaps = {x["gap_key"] for x in D.experiments(s) if x["frozen"].get("acq_run") and datetime.fromisoformat(x["opened_at"]).timestamp() >= t0}
+    for (k,) in s.db.execute("SELECT key FROM kv WHERE key LIKE ?", (ACQ + "%",)).fetchall():  # a claim counts from the moment it is written (a crash before open_experiment keeps its slot)
+        c = s.get(k)
+        at = isinstance(c, dict) and (c.get("at") or c.get("recorded_at"))  # the claim's "at", or the final record that replaced it
+        if at and datetime.fromisoformat(at).timestamp() >= t0:
+            gaps.add(c.get("gap_key") or k[len(ACQ):])
+    return len(gaps)
 
 
 def allowance(s):
@@ -252,7 +258,7 @@ def run_cycle(store_root, ctx):
                         break
         out = {"ranking": ranking, "decision": "no justified change", "why": why, **({"promoted": promoted} if promoted else {}), **({"acquisition": acq} if acq else {})}
         if target and waiting():
-            return {"yielded": True, "at_step": "improve", **({"promoted": promoted} if promoted else {})}
+            return {"yielded": True, "at_step": "improve", **({"promoted": promoted} if promoted else {}), **({"acquisition": acq} if acq else {})}
     finally:
         s.close()
     if target:
@@ -326,6 +332,33 @@ def _acq_inputs(gap, jobs):
     return None
 
 
+def _acq_room(s):
+    """None when a campaign fits today, else the {"skipped": why} summary."""
+    try:
+        day, left = _today()
+    except Refused as e:
+        return {"skipped": f"campaign attempts unavailable: {str(e)[:120]}"}
+    if full := day_full(s, day):
+        return {"skipped": full}
+    if left < ACQ_ATTEMPTS:
+        return {"skipped": f"fewer than {ACQ_ATTEMPTS} campaign attempts remain today (one acquisition campaign needs {ACQ_ATTEMPTS})"}
+    return None
+
+
+def _gap_mismatch(s, key, job, ins):
+    """None when the recorded job still re-derives the recorded gap (key and missing_step), else the reason."""
+    from . import goal_runner as G
+    try:
+        con = G.make_contract(job["goal"], ins, allow_discovery=False)
+        ms = G.missing_step(s, con)
+        k = "operator/gap/" + G._sha(G._json([con["deliverable"], sorted(i["type"] for i in con["inputs"])] + ([ms[0]] if ms else [])))[:16]
+    except (Refused, ValueError, KeyError, TypeError) as e:
+        return f"gap recompute failed: {type(e).__name__}: {str(e)[:120]}"
+    if k != key or not ms or ms[0] != s.get(key).get("missing_step"):
+        return f"gap mismatch: the recorded job now yields {k}, not {key}"
+    return None
+
+
 def acquire(store_root, ctx, waiting):
     """Sleep-cycle step after promote, before ranking: AT MOST ONE gap recorded by a supervisor job goes through the production acquisition driver
     (g3_qualify.acquire_gap: its own frozen per-experiment budget, <= 3 experiments, admission with the default key). Deterministic until that call; it needs room in the
@@ -339,25 +372,23 @@ def acquire(store_root, ctx, waiting):
             return {}
         if waiting():
             return None
-        try:
-            day, left = _today()
-        except Refused as e:
-            return {"skipped": f"campaign attempts unavailable: {str(e)[:120]}"}
-        if full := day_full(s, day):
-            return {"skipped": full}
-        if left < ACQ_ATTEMPTS:
-            return {"skipped": f"fewer than {ACQ_ATTEMPTS} campaign attempts remain today (one acquisition campaign needs {ACQ_ATTEMPTS})"}
+        if skip := _acq_room(s):
+            return skip
         if why := _preflight():
             return {"skipped": why}  # nothing recorded: retried next cycle
         pick = next(((k, c, jobs, got) for k, c, jobs in cands if (got := _acq_inputs(s.get(k), jobs))), None)
         if not pick:
             return {"skipped": "no recorded job has unchanged permitted inputs and a goal text that still makes the gap's deliverable"}
         key, c, jobs, (job, ins) = pick
+        if why := _gap_mismatch(s, key, job, ins):
+            return {"skipped": why}
         if waiting():
             return None
-        with D._txn(s):
+        with D._txn(s):  # day limit, attempt reserve and claim are one decision
             if s.get(ACQ + key):
                 return {}
+            if skip := _acq_room(s):
+                return skip
             s.set(ACQ + key, {"state": "ATTEMPTING", "gap_key": key, "capability": c["capability_id"], "pid": os.getpid(), "at": _now()})
     finally:
         s.close()
@@ -368,6 +399,16 @@ def acquire(store_root, ctx, waiting):
         res = g3.acquire_gap(a, str(store_root), "maintenance", c["capability_id"], job["goal"], ins)
     except Exception as e:  # experiments may be open and nothing admitted: the record says so and nothing re-runs the campaign
         res = {"state": "ACQUISITION_ERROR", "reason": f"{type(e).__name__}: {str(e)[:200]}"}
+        s = Store(store_root)
+        try:
+            last = next(iter([x for x in D.experiments(s, key) if x["frozen"].get("acq_run")][-1:]), None)
+        finally:
+            s.close()
+        if last and last["state"] == "CANDIDATE_PASSED":  # passed, admission failed: the operator admits by hand, nothing retries
+            res.update(state="CANDIDATE_PASSED_UNADMITTED", next=f"python scripts/hive_admission.py admit --store {store_root} --exp {last['exp_id']} --key {a.admit_key}")
+    else:
+        if "gap_ref" in res and res["gap_ref"] != key:
+            res = dict(res, state="ACQUISITION_ERROR", reason=f"gap mismatch: acquire_gap worked on {res.get('gap_ref')}, not {key}")
     return _acq_record(store_root, key, c, jobs, res)
 
 
