@@ -322,7 +322,8 @@ def test_cycle_picks_the_contract_upgrade_for_the_top_ranked_target(world, monke
     assert rec["upgrade"]["from_version"] == "1.0.0" and rec["qualification_evidence"] is None and rec["hypothesis"]
     again = MT.run_cycle(world.root, {"episodes": eps, "queue_waiting": lambda: False, "now": 0})  # yield and limits still apply
     assert again["decision"] == "no justified change" or again["improvement"]["state"] != "ADMITTED"
-    assert MT.run_cycle(world.root, {"episodes": eps, "queue_waiting": lambda: True, "now": 0}) == {"yielded": True, "at_step": "rank"}
+    y = MT.run_cycle(world.root, {"episodes": eps, "queue_waiting": lambda: True, "now": 0})
+    assert y["yielded"] and y["at_step"] == "rank" and y["status"] == "ACTIVE"
 
 
 # ---------------------------------------------------------------- WO-06b: review defects

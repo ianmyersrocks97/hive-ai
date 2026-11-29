@@ -47,6 +47,16 @@ def run_discovery(store_root, exp_id, stop_path=None):  # seam: same call the op
     return D.run_experiment(store_root, exp_id, stop_path=stop_path, requested_model=M.frozen_route(store_root, exp_id), private_blobs=[])
 
 
+def _source():
+    from . import source_workflow as SW
+    return SW
+
+
+def _rl():
+    from . import resource_leases as RL
+    return RL
+
+
 def _now(): return O._now()
 def _key(jid): return "supervisor/job/" + jid
 def _sha(x): return hashlib.sha256(x if isinstance(x, bytes) else x.encode()).hexdigest()
@@ -262,7 +272,23 @@ def control(store_root, **flags):
 def supervisor_status(s):
     st = s.get(SUP) or {}
     return {"control": s.get(CTL, {}), "pid": st.get("pid"), "alive": bool(st.get("pid")) and _alive(st["pid"]), "heartbeat_at": st.get("heartbeat_at"),
-            "episodes": len(s.get(EPI, [])), "maintenance_runs": (s.get(MAINT) or {}).get("n", 0)}
+            "episodes": len(s.get(EPI, [])), "maintenance_runs": (s.get(MAINT) or {}).get("n", 0), "source_jobs": len(s.get("source/jobs", []))}
+
+
+def idle(store_root):
+    """Run ONE idle (maintenance) cycle now, through the same gate and cadence record the supervisor uses. Refuses while another supervisor owns the store
+    or a job is waiting (idle work yields to interactive work); returns the maintenance record or the reason nothing ran."""
+    sv = Supervisor(store_root)
+    try:
+        sv._hold()
+        _rl().ensure_amendment(sv.s)
+        if sv.next_job() or _source().next_runnable(sv.s):
+            return {"ran": False, "why": "a job is waiting: idle work yields to it"}
+        return {"ran": True, "maintenance": sv.maintenance()}
+    except AlreadyRunning as e:
+        return {"ran": False, "why": str(e)}
+    finally:
+        sv.close()
 
 
 # ---------------------------------------------------------------- the loop
@@ -334,6 +360,8 @@ class Supervisor:
             except Stale:
                 return "idle"
             self.drive(jid, gen); return "ran"
+        if self.run_source_job():
+            return "ran"
         if self.maintenance_due():
             try:
                 self.maintenance()
@@ -540,7 +568,19 @@ class Supervisor:
         return self._due()[1]
 
     def _queue_waiting(self):
-        return any(get_job(self.s, j)["state"] in ("QUEUED", "WAITING_RESOURCE") for j in job_ids(self.s))
+        return any(get_job(self.s, j)["state"] in ("QUEUED", "WAITING_RESOURCE") for j in job_ids(self.s)) or _source().next_runnable(self.s) is not None
+
+    def run_source_job(self):
+        """One source-editing job (hive.source_workflow): queued, paused, lease-expired, or running under a dead owner (steps resume, completed ones are kept).
+        The job's own claim fences it against a live CLI run; waiting/blocked jobs are never re-run by the loop. Needs the resource amendment (persisted first)."""
+        RL = _rl()
+        try: RL.ensure_amendment(self.s)   # canonical accounting must be migrated (never created here); until then no source job is started
+        except RL.Refused: return False
+        jid = _source().next_runnable(self.s)
+        if not jid:
+            return False
+        _source().run_job(self.s, jid)
+        return True
 
     def maintenance(self):
         with O._txn(self.s):  # number the record and write it in one txn, fenced to the instance lease
@@ -550,7 +590,7 @@ class Supervisor:
             key = f"supervisor/maintenance/{n}"
             rec = {"n": n, "state": "MAINTENANCE", "started_at": self.clock(), "episodes": len(self.s.get(EPI, []))}
             self.s.set(key, rec)
-        ctx = {"clock": self.clock, "queue_waiting": self._queue_waiting, "episodes": self.s.get(EPI, [])}
+        ctx = {"clock": self.clock, "queue_waiting": self._queue_waiting, "episodes": self.s.get(EPI, []), "resources": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)
         try:
             if importlib.util.find_spec("hive.maintenance"):
                 out = importlib.import_module("hive.maintenance").run_cycle(self.root, ctx)

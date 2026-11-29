@@ -1,7 +1,7 @@
 """M2 research-subject client (protocol §4, §8, §12, §13): fixed-sampling OpenAI-compatible calls to the local model.
 Stdlib only. Never edits a proposal; never executes model output. Stub mode (loopback, any port, no approval) is for testing only."""
 from __future__ import annotations
-import base64, calendar, copy, hashlib, http.client, json, os, re, subprocess, time, urllib.error, urllib.request, uuid
+import base64, calendar, contextlib, contextvars, copy, hashlib, http.client, json, os, re, subprocess, time, urllib.error, urllib.request, uuid
 from pathlib import Path
 from urllib.parse import urlparse
 from . import m2_workflow as W
@@ -311,6 +311,23 @@ def approval_problems(path=None, pol=None, manifest_path=None):
     return bad
 
 
+_TICKET = contextvars.ContextVar("hive_resource_ticket", default=None)
+
+
+def _gate_state():
+    from . import resource_leases as RL
+    return RL.gate_state()
+
+
+@contextlib.contextmanager
+def ticket(lease):
+    """Hand ONE validated reservation (resource_leases.reserve result, owned by this process) to the Model dispatch boundary so it does not reserve a second one. Single use."""
+    tk = {"rid": lease["rid"], "in": lease["in"], "out": lease["out"], "used": False}
+    tok = _TICKET.set(tk)
+    try: yield tk
+    finally: _TICKET.reset(tok)
+
+
 class Model:
     """One client per run. `stub=True`: loopback endpoint of any port, no approval, no weight check (records go only where `out` points)."""
 
@@ -393,6 +410,10 @@ class Model:
         return {"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})}
 
     def _fetch(self, req, timeout):
+        if not self.hosted and not self.stub and req.data is not None:   # a POST is a dispatch; the GET /models listing is not
+            gs = _gate_state()
+            if gs == "fixture": raise Refused("fixture accounting mode (HIVE_RESOURCE_FIXTURE=1) never authorises a live LM Studio call: no canonical accounting")
+            if gs == "active": return self._gated_fetch(req, timeout)
         if not self.hosted:
             with urllib.request.urlopen(req, timeout=timeout) as r: return r.read()
         deadline = time.monotonic() + timeout  # total wall time for the whole request, not just per socket operation
@@ -404,6 +425,38 @@ class Model:
                 if not chunk: break
                 raw += chunk
         if len(raw) > HOSTED_MAX_BYTES: raise ValueError(f"hosted response over {HOSTED_MAX_BYTES} bytes")
+        return raw
+
+    def _gated_fetch(self, req, timeout):
+        """THE live local dispatch boundary: no request leaves without a finite resource lease (resource_leases, canonical accounting). Either the caller handed over ONE validated ticket
+        (source_call: no second reservation) or this call reserves its own. Role caps (<=4096 in / <=2048 out) cover the ACTUAL assembled messages and max_tokens."""
+        from . import resource_leases as RL
+        body = json.loads(req.data)
+        est_in = len(json.dumps(body["messages"], ensure_ascii=True).encode("utf-8")) // 3 + 1 + PROMPT_TOKEN_MARGIN
+        out_cap = int(body.get("max_tokens") or 0)
+        if est_in > RL.ROLE_IN or out_cap > RL.ROLE_OUT: raise Refused(f"runtime role cap: assembled input ~{est_in} / max_tokens {out_cap} exceed {RL.ROLE_IN}/{RL.ROLE_OUT}: nothing was sent")
+        tk, own = _TICKET.get(), None
+        if tk is not None:
+            ok, why = RL.validate_ticket(tk)
+            if tk.get("used") or not ok: raise Refused(f"resource ticket invalid: {'already used' if tk.get('used') else why}: nothing was sent")
+            if est_in > tk["in"] or out_cap > tk["out"]: raise Refused(f"request ~{est_in}/{out_cap} exceeds the ticket's reservation {tk['in']}/{tk['out']}: nothing was sent")
+            tk["used"] = True; rid = tk["rid"]
+        else:
+            try: own = RL.reserve(None, f"model:{getattr(self, 'run_id', 'm2')}:{uuid.uuid4().hex[:10]}", est_in, out_cap, min(float(timeout), 1800), category="local_inference")
+            except RL.Refused as e: raise Refused(f"resource gate: {e}") from None
+            rid = own["rid"]
+        t0 = time.time()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r: raw = r.read()
+        except BaseException as e:
+            if own:
+                sent = not isinstance(getattr(e, "reason", e), ConnectionRefusedError)
+                RL.settle(None, rid, est_in if sent else 0, out_cap if sent else 0, time.time() - t0, "timeout" if isinstance(e, TimeoutError) else "error" if not sent else "unknown")
+            raise
+        if own:
+            try: u = json.loads(raw).get("usage") or {}; pin, pout = int(u["prompt_tokens"]), int(u["completion_tokens"]); ok = True
+            except (ValueError, KeyError, TypeError, AttributeError): pin, pout, ok = est_in, out_cap, False   # unusable usage: the worst case, never zero
+            RL.settle(None, rid, pin, pout, time.time() - t0, "ok" if ok else "error")
         return raw
 
     def _body(self, messages, seed, s):
@@ -546,3 +599,72 @@ def assemble(system, user_head, history_rows, contract, cap, log=None):
         if not rows: raise PromptTooLarge(f"base prompt is {size} bytes, over {cap}")
         if log: log({"dropped_history_row": rows[0][:80], "size_before": size})
         rows.pop(0)
+
+
+# -- source-workflow gateway: ONE local call that must fit a finite resource lease (resource_leases). Local only; a hosted backend is refused.
+SOURCE_CALLS_PER_JOB = 8
+
+
+def _weights_cached(model, store_root):
+    """check_weights hashes ~12 GB; verify once per (path, size, mtime) and remember it in the store dir, so a job's repair calls do not rehash."""
+    if not model.weights_path: return
+    st, mark = os.stat(model.weights_path), Path(store_root) / "source" / "weights-verified.json"
+    key = {"path": str(model.weights_path), "size": st.st_size, "mtime_ns": st.st_mtime_ns, "sha256": model.pol["model"]["sha256"]}
+    try:
+        if json.loads(mark.read_text(encoding="utf-8")) == key: return
+    except (OSError, ValueError): pass
+    model.check_weights("source-workflow")
+    mark.parent.mkdir(parents=True, exist_ok=True)
+    mark.write_text(json.dumps(key), encoding="utf-8")
+
+
+def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_limit=2048, timeout_s=240, stub_endpoint=None, backend=None, category="local_inference"):
+    """THE central entry for a source-workflow / adaptive local model call: reserve ONE lease (in+out+timeout) in the canonical accounting store, hand it to the Model dispatch boundary as
+    a validated ticket (no second reservation), settle measured usage. Callers must NOT reserve around this call (a reused reservation is refused, never re-dispatched).
+    A stub endpoint = explicit fixture accounting on `store_root` (rf- leases, no canonical effect); a live call can never be fixture. category: local_inference|maintenance.
+    -> {content, usage, status, finish, lease, active_s, outcome, est_in}. Raises resource_leases.Refused (no lease: nothing was sent), Refused/Invalidated (model not approved/loaded: the
+    lease is settled 'error' with 0 usage), PromptTooLarge/ValueError (over the 4096/2048 role caps)."""
+    from . import discovery as D
+    from . import resource_leases as RL
+    root = store_root.root if hasattr(store_root, "db") else store_root   # callers may hold the open Store (a pathlib.Path also has .root: do not use getattr); the weights marker needs the directory
+    if backend and is_hosted(backend): raise Refused("hosted backends are disabled for source jobs (local-runtime): no unrecorded hosted fallback")
+    if in_limit > RL.ROLE_IN or out_limit > RL.ROLE_OUT: raise ValueError(f"role caps: a complete packet is <= {RL.ROLE_IN} in / {RL.ROLE_OUT} out tokens (asked {in_limit}/{out_limit})")
+    est_in = len(json.dumps(messages, ensure_ascii=True).encode("utf-8")) // 3 + 1 + PROMPT_TOKEN_MARGIN
+    if est_in > in_limit: raise PromptTooLarge(f"assembled input is ~{est_in} tokens, over the {in_limit} limit")
+    fx = bool(stub_endpoint)
+    lease = RL.reserve(store_root if fx else None, op_key, est_in, out_limit, timeout_s, category=category, fixture=fx)   # raises RL.Refused before any request
+    if lease.get("reused"): raise RuntimeError(f"operation {op_key} already has a {lease['state']} lease (rid {lease['rid']}): reconcile it, never re-dispatch (nested reservation or an uncertain earlier send)")
+    sacct = store_root if fx else None
+    p = D.pol()
+    p.update(max_model_calls=SOURCE_CALLS_PER_JOB, max_tokens_total=SOURCE_CALLS_PER_JOB * (in_limit + out_limit), call_timeout_s=timeout_s, transport_retries=0)   # one lease = one dispatch
+    p["sampling"] = dict(p["sampling"], max_tokens=out_limit)
+    t0 = time.time()
+    try:
+        if backend and backend != p["model"]["id"]: p = apply_backend(p, backend)
+        model = Model(Path(out_dir), stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / p["approval_path"], timeout=timeout_s)
+        if not stub_endpoint: _weights_cached(model, root)
+        model.list_models()
+        if not model.hosted and not stub_endpoint:
+            from . import model_dispatch as MD
+            if MD.loaded(model.endpoint, p["model"]["id"]) is False: raise Invalidated(f"{p['model']['id']} is listed but not loaded in LM Studio")
+    except BaseException as e:
+        RL.settle(sacct, lease["rid"], 0, 0, time.time() - t0, "error")  # nothing was sent: only the wall time spent checking is booked
+        raise
+    try:
+        with ticket(lease): res = model.call("source_edit", messages, seed)
+    except BaseException:
+        RL.settle(sacct, lease["rid"], est_in, out_limit, time.time() - t0, "unknown")  # an interrupted call: the full reservation stays charged
+        raise
+    last = (model.ledger() or [{}])[-1]
+    use, active = res.get("usage") or {}, time.time() - t0
+    if res["status"] == "ok":
+        pin, pout = int(use.get("prompt_tokens", est_in)), int(use.get("completion_tokens", out_limit))
+        RL.settle(sacct, lease["rid"], pin, pout, active, "ok")
+        outcome = "ok"
+    else:
+        outcome = "timeout" if last.get("status") == "timeout" else "error"
+        RL.settle(sacct, lease["rid"], est_in, out_limit, active, outcome)  # no usable usage: charged at the worst case, like Model._settle
+    fin = None
+    try: fin = json.loads(last.get("response_text") or "{}")["choices"][0].get("finish_reason")
+    except (ValueError, KeyError, IndexError, TypeError): pass
+    return {"content": res["content"], "usage": use, "status": res["status"], "finish": fin, "lease": lease["rid"], "active_s": round(active, 3), "outcome": outcome, "est_in": est_in}

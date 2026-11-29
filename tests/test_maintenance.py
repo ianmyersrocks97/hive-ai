@@ -177,7 +177,8 @@ def test_no_justified_change_without_failures(tmp_path, store):
 
 def test_a_queued_job_yields_before_any_work(ready):
     ready.waiting = True
-    assert ready.cycle() == {"yielded": True, "at_step": "rank"} and not ready.calls
+    out = ready.cycle()
+    assert out["yielded"] and out["at_step"] == "rank" and out["status"] == "ACTIVE" and out["next_action"] and not ready.calls
 
 
 def test_a_job_queued_during_ranking_yields_before_the_experiment(ready):
@@ -200,30 +201,49 @@ def test_a_target_runs_one_gated_improvement_and_counts_the_day(ready, monkeypat
         s.close()
 
 
-def test_allowance_four_a_day_two_per_base_version_and_six_attempts(ready, monkeypatch):
+def test_lease_envelope_replaces_the_retired_day_and_incumbent_caps(ready, monkeypatch):
     assert ready.cycle()["decision"] == "improvement attempted" and len(ready.calls) == 1
     s = Store(ready.root)
-    for n in range(1, 5):
-        fake_experiment(s, n, "other", 9)  # four improvement experiments opened today (the count comes from the records, there is no counter)
+    for n in range(1, 6):
+        fake_experiment(s, 50 + n, "other", 9)  # five improvement experiments today: the retired 4/day cap no longer decides anything
     s.close()
     out = ready.cycle()
-    assert out["decision"] == "no justified change" and "4 model-using" in out["why"] and len(ready.calls) == 1
-    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 1, "remaining": 100, "per_day": [{"remaining": 0}, {"remaining": 5}]})
-    assert "fewer than 6" in ready.cycle()["why"]  # today's remaining attempts, not the total
-    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 2, "remaining": 100, "per_day": [{"remaining": 9}, {"remaining": 9}]})
-    assert "fewer than 6" in ready.cycle()["why"]  # past the last campaign day: nothing left
-    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 1, "remaining": 100, "per_day": [{"remaining": 0}, {"remaining": 6}]})
-    assert ready.cycle()["decision"] == "improvement attempted"  # a new campaign day has its own counter
+    assert out["decision"] == "improvement attempted" and len(ready.calls) == 2  # eligibility is the lease envelope; the counters stay as history
+    monkeypatch.setattr(MT.RL, "eligible", lambda *a, **k: (False, "in remaining 10 is below the 24000 this work reserves (ceiling 8000000, carried); a larger ceiling needs an explicit grant"))
+    out = ready.cycle()
+    assert out["decision"] == "no justified change" and out["status"] == "LOCAL_RESOURCE_LIMIT" and "below the 24000" in out["why"] and len(ready.calls) == 2
+    monkeypatch.setattr(MT.RL, "eligible", lambda *a, **k: (False, "paid dispatch blocked: no reconciled paid accounting (protected verification/recovery reserve preserved)"))
+    assert ready.cycle()["status"] == "PAID_RESERVE_PROTECTED"
 
 
-def test_two_improvement_experiments_per_base_version(ready):
+def test_amendment_is_persisted_before_the_caps_stop_gating_and_keeps_history(ready):
     s = Store(ready.root)
-    fake_experiment(s, 1, CAP, 1)
-    fake_experiment(s, 2, CAP, 1)
-    fake_experiment(s, 3, CAP, 0)  # another base version does not count
+    fake_experiment(s, 71, CAP, 1)
+    s.close()
+    assert ready.cycle()["decision"] == "improvement attempted"
+    s = Store(ready.root)
+    try:
+        a = s.get(MT.AMEND_B6)
+        assert a["retired_caps"]["model_using_improvement_experiments_per_day"] == 4 and a["retired_caps"]["improvement_experiments_per_incumbent"] == 2
+        assert a["historical_counters"]["improvements_per_incumbent"] == {f"{CAP}@1": 1} and a["no_self_renew"] is True
+        assert s.get(MT.RL.FX.AMEND)["amendment_id"] == "A1-resource-leases"
+    finally:
+        s.close()
+
+
+def test_an_incumbent_is_retried_only_with_new_failure_evidence_not_a_count(ready):
+    s = Store(ready.root)
+    for n in (1, 2, 3):
+        fake_experiment(s, n, CAP, 1)
+        s.set(MT.IMPR + f"d-{n}", {"motivating_episode_ids": ["episode:j1", "episode:j2"]})
     s.close()
     out = ready.cycle()
-    assert out["decision"] == "no justified change" and "already had 2" in out["why"] and not ready.calls
+    assert out["decision"] == "no justified change" and "NO_NEW_EVIDENCE" in out["why"] and not ready.calls
+    s = Store(ready.root)
+    ready.eps.append({"job_id": "j3", "outcome": "FAILED", "signature": "WRONG:site.ref-extract:x"})
+    MT.MemoryStore(s).store_verified(key="episode:j3", value={"failed_step": {"capability": CAP}}, source="t", verified=False)
+    s.close()
+    assert ready.cycle()["decision"] == "improvement attempted" and len(ready.calls) == 1
 
 
 def test_an_unadmitted_capability_is_not_a_target(ready, monkeypatch):
@@ -551,4 +571,4 @@ def test_a_yield_after_promotion_keeps_the_promotion_list(ready, monkeypatch):
         return done
     monkeypatch.setattr(MT, "promote", promote)
     out = ready.cycle()
-    assert out["yielded"] and out["promoted"] == [{"exp_id": "d-9", "state": "ADMITTED"}]
+    assert out["promoted"] == [{"exp_id": "d-9", "state": "ADMITTED"}] and not ready.calls  # the promotion was this cycle's one unit: nothing else started

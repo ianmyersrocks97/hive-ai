@@ -118,6 +118,30 @@ def parser():
     for name in ("pause", "resume", "stop", "status"):
         sup_cmd.add_parser(name)
     # --- end WO-02 ---
+    # --- B8: one documented operator workflow for useful work (docs/RUNTIME_RUNBOOK.md) ---
+    wk = sub.add_parser("work", help="Useful-work workflow: start, submit, run, status, inspect, pause, resume, idle, rollback, resources")
+    wk_cmd = wk.add_subparsers(dest="work_command", required=True)
+    w = wk_cmd.add_parser("start", help="launch the durable supervisor loop (resumes the queue; refuses if another live supervisor owns the store)"); w.add_argument("--once", action="store_true"); w.add_argument("--max-idle-s", type=float)
+    wk_cmd.add_parser("submit", help="queue a source-editing contract (same contract = same job, never a duplicate)").add_argument("--contract", required=True)
+    w = wk_cmd.add_parser("run", help="drive one job now (or one supervisor step without --job)"); w.add_argument("--job")
+    wk_cmd.add_parser("status", help="jobs, current step, blocker, remaining resources").add_argument("job", nargs="?")
+    wk_cmd.add_parser("inspect", help="patch, preview, evidence and episode locations").add_argument("job")
+    wk_cmd.add_parser("pause", help="checkpoint at the next step boundary; reservations and counters are kept"); wk_cmd.add_parser("resume")
+    wk_cmd.add_parser("idle", help="run one eligible maintenance/consolidation cycle now (yields to waiting jobs)")
+    w = wk_cmd.add_parser("rollback", help="roll a delivered job back (verifies the reverse patch) and record why"); w.add_argument("job"); w.add_argument("--reason", required=True)
+    w = wk_cmd.add_parser("retry", help="requeue a FAILED job after its cause was repaired (completed steps are kept)"); w.add_argument("job"); w.add_argument("--reason", required=True)
+    w = wk_cmd.add_parser("redeliver", help="rebuild a DELIVERED job's patch/preview package from its task directory (no model or build re-run)"); w.add_argument("job"); w.add_argument("--reason", required=True)
+    w = wk_cmd.add_parser("reconcile", help="resolve a NEEDS_RECONCILIATION step"); w.add_argument("job"); w.add_argument("--step", required=True)
+    g = w.add_mutually_exclusive_group(required=True); g.add_argument("--accept", action="store_true"); g.add_argument("--redo", action="store_true")
+    w = wk_cmd.add_parser("visual", help="a job awaiting its contract-required visual result: print what the receipt must bind, or file the parent's emulator/device receipt"); w.add_argument("job"); w.add_argument("--receipt")
+    w = wk_cmd.add_parser("reclassify", help="append-only correction: a job delivered without its REQUIRED visual result becomes AWAITING_CHECK (its skill is retired pending the visual)"); w.add_argument("job"); w.add_argument("--reason", required=True); w.add_argument("--by", required=True)
+    w = wk_cmd.add_parser("skill-run", help="retrieve + select + INVOKE a retained skill (execute_skill) for a current contract; refused while a base job's visual gate is unresolved"); w.add_argument("--contract", required=True); w.add_argument("--skill")
+    w = wk_cmd.add_parser("resources-migrate", help="one-time, idempotent: upgrade the canonical accounting store to amendment v2 and import scratch-store usage (actual vs stub split)"); w.add_argument("--import", dest="imports", action="append")
+    wk_cmd.add_parser("resources", help="lease envelope: ceilings, usage, live leases, throughput, money boundary")
+    w = wk_cmd.add_parser("grant", help="explicit, authorised raise of a ceiling (nothing renews itself)")
+    w.add_argument("--active-s", type=float, default=0); w.add_argument("--in-tokens", type=int, default=0); w.add_argument("--out-tokens", type=int, default=0)
+    w.add_argument("--authority", required=True); w.add_argument("--basis")
+    # --- end B8 ---
     # --- WO-03: sleep cycle + sealed qualification registry (operator only) ---
     mt = sub.add_parser("maintenance", help="Sleep cycle: qualification registry, one manual cycle, status")
     mt_cmd = mt.add_subparsers(dest="maint_command", required=True)
@@ -223,6 +247,9 @@ def main(argv=None):
         elif args.command == "campaign":
             from .m2_model import campaign_attempts, init_attempts
             output = init_attempts(args.adopt) if args.init else campaign_attempts()
+        elif args.command == "work":
+            from . import source_workflow as SW
+            output = SW.cli(args)
         elif args.command in ("job", "supervisor"):
             from . import supervisor as SV
             output = SV.cli(args)

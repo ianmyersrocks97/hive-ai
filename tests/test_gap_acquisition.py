@@ -95,21 +95,19 @@ def test_a_recorded_gap_is_acquired_once_admitted_recorded_and_the_goal_then_run
     assert r["state"] == "VERIFIED" and r["usage"]["model_calls"] == 0 and [x["op"] for x in r["plan"]["steps"]][-2:] == [DIFF, IMPACT]
 
 
-def test_the_day_limit_and_the_nine_attempt_reserve_are_respected(w, monkeypatch):
+def test_the_lease_envelope_gates_a_campaign_and_nothing_is_claimed_when_it_refuses(w, monkeypatch):
     gap_job(w)
-    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 0, "remaining": 100, "per_day": [{"remaining": 8}]})
-    assert "fewer than 9" in cyc(w)["acquisition"]["skipped"] and not acq_exps(w)
-    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 0, "remaining": 100, "per_day": [{"remaining": 50}]})
+    real = MT.RL.eligible
+    monkeypatch.setattr(MT.RL, "eligible", lambda *a, **k: (False, "in remaining 1000 is below the 72000 this work reserves"))
+    r = cyc(w)["acquisition"]
+    assert "below the 72000" in r["skipped"] and r["status"] == "LOCAL_RESOURCE_LIMIT" and not acq_exps(w)
+    assert all(kv(w, MT.ACQ + k) is None for k in gap_keys(w))  # nothing claimed: a later cycle may still run it
+    monkeypatch.setattr(MT.RL, "eligible", real)
     s = Store(w.root)
-    for n in range(1, 5):  # four improvement experiments opened today fill the day
+    for n in range(1, 6):  # five improvement experiments opened today: history only, the retired 4/day cap is gone
         s.set(D.KEY + f"d-{n}", {"exp_id": f"d-{n}", "opened_at": datetime.now(timezone.utc).isoformat(), "gap_key": "g", "frozen": {"improve": {"cap_id": "x", "base_version": n}}})
     s.close()
-    assert "4 model-using" in cyc(w)["acquisition"]["skipped"] and not acq_exps(w)
-    assert all(kv(w, MT.ACQ + k) is None for k in gap_keys(w))  # nothing claimed: a later cycle may still run it
-    s = Store(w.root)
-    s.db.execute("DELETE FROM kv WHERE key = ?", (D.KEY + "d-4",))
-    s.close()
-    assert cyc(w)["acquisition"]["state"] == "ADMITTED"  # three improvements + this acquisition = four
+    assert cyc(w)["acquisition"]["state"] == "ADMITTED"
 
 
 def test_a_queued_job_makes_the_cycle_yield_before_any_campaign(w):
@@ -152,10 +150,8 @@ def _three_used(w):
     s.close()
 
 
-def test_two_overlapping_cycles_on_two_gaps_start_at_most_one_campaign_with_three_used(w, monkeypatch):
+def test_two_overlapping_cycles_on_two_gaps_never_run_the_same_gap_twice(w, monkeypatch):
     gap_job(w)
-    monkeypatch.setattr(MT.M2, "campaign_attempts", lambda: {"today": 0, "remaining": 100, "per_day": [{"remaining": 50}]})
-    _three_used(w)
     s = Store(w.root)
     (k,) = [x[0] for x in MT._acq_gaps(s, MT._g3())]
     s.set("operator/gap/zzzzzzzzzzzzzzzz", kv(w, k))  # a second recorded gap
@@ -174,7 +170,7 @@ def test_two_overlapping_cycles_on_two_gaps_start_at_most_one_campaign_with_thre
         return real(gap, jobs)
     monkeypatch.setattr(MT, "_acq_inputs", hook)
     cyc(w)
-    assert len(ran) == 1
+    assert len(ran) == 2 and len({k for k in gap_keys(w) if kv(w, MT.ACQ + k)}) == 2  # two claims, two campaigns: each gap exactly once
 
 
 def test_a_gap_that_no_longer_matches_its_recorded_job_is_not_claimed_and_a_wrong_gap_ref_is_an_error(w, monkeypatch):
@@ -209,4 +205,4 @@ def test_the_acquisition_summary_survives_a_yield_at_the_improve_step(w, monkeyp
     monkeypatch.setattr(MT, "_pending", lambda *a: None)
     waiting = lambda: any(kv(w, MT.ACQ + x) for x in gap_keys(w))  # true only once the acquisition has run
     r = cyc(w, waiting=waiting)
-    assert r.get("at_step") == "improve" and r["acquisition"]["state"] == "ADMITTED"
+    assert r["acquisition"]["state"] == "ADMITTED" and r["decision"] == "no justified change"  # the acquisition was this cycle's one unit: no second model unit started

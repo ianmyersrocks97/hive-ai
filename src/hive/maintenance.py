@@ -11,6 +11,8 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
+import shutil
 import time
 from datetime import datetime
 from collections import Counter
@@ -21,16 +23,22 @@ from . import capability_registry as CR
 from . import capcontract as CC
 from . import discovery as D
 from . import m2_model as M2
+from . import resource_leases as RL
 from .memory_store import MemoryStore
-from .operator_runtime import Refused, _json, _now, _sha
+from .operator_runtime import Refused, _json, _now, _sha, _txn
 from .storage import Store
 
 QUAL, DEVC, IMPR, LAST = "maintenance/qualification/", "maintenance/devcases/", "maintenance/improvement/", "maintenance/last"
 PROMO_ON, ACQ = "maintenance/promote_enabled_at", "maintenance/acquisition/"
 MODEL = "openai/gpt-oss-20b"  # the local proposer; a hosted backend is refused at the model layer (WO-01)
 OBJECTIVE = {"kind": "failure_class", "value": "wrong_output"}
-MAX_PER_BASE, MAX_PER_DAY, MIN_ATTEMPTS, TMP_AGE_S = 2, 4, 6, 3600
+TMP_AGE_S = 3600
+RETIRED_CAPS = {"model_using_improvement_experiments_per_day": 4, "improvement_experiments_per_incumbent": 2, "min_campaign_attempts_today": 6}  # history only; eligibility is the resource lease (B6)
+IMPROVE_NEED = (24000, 6000, 300)  # in tokens, out tokens, timeout_s one improvement experiment reserves (history: 22.5k in / 6k out / ~80 s)
+AMEND_B6, LEARN_LAST = "maintenance/amendment/B6-leases", "maintenance/learning/last"
+STATUSES = ("READY", "ACTIVE", "NEEDS_INPUT", "NO_NEW_EVIDENCE", "LOCAL_RESOURCE_LIMIT", "PAID_RESERVE_PROTECTED", "AWAITING_CHECK")
 ACQ_ATTEMPTS = 9  # one acquisition campaign: 3 experiments x 3 calls (g3_qualify.EXP_BUDGET)
+ACQ_NEED = (ACQ_ATTEMPTS * 8000, ACQ_ATTEMPTS * 2000, 900)  # the same campaign as a lease reservation
 
 
 # ---------------------------------------------------------------- operator registration (explicit CLI only)
@@ -152,19 +160,43 @@ def acquisitions_today(s, day):
     return len(gaps)
 
 
-def allowance(s):
-    """(ok, why, day). Campaign attempts only; the per-day improvement count (`day_full`) and the per-base-version limit are checked per target."""
+def _day():
     try:
-        day, left = _today()
-    except Refused as e:
-        return False, f"campaign attempts unavailable: {str(e)[:120]}", None
-    if left < MIN_ATTEMPTS:
-        return False, f"fewer than {MIN_ATTEMPTS} campaign attempts remain today", day
-    return True, None, day
+        return _today()[0]
+    except Refused:
+        return None  # the retired attempt ledger is history now: its absence no longer blocks anything
 
 
-def day_full(s, day):
-    return improvements_today(s, day) + acquisitions_today(s, day) >= MAX_PER_DAY and f"{MAX_PER_DAY} model-using improvement experiments already ran this campaign day"
+def allowance(s, need=IMPROVE_NEED):
+    """(ok, why, day). The finite resource lease envelope (A1-resource-leases) replaces the retired 4/day, 2/incumbent and 6-attempt gates: ok only when the envelope has room for `need`
+    (in tokens, out tokens, timeout_s). The historical counters stay readable via improvements_today / status; they no longer decide anything. Never call inside a store transaction."""
+    ok, why = RL.eligible(s, *need, category="maintenance")
+    return ok, why, _day()
+
+
+def gate_status(why):
+    """Map a lease refusal to the surfaced status: paid/hosted work is PAID_RESERVE_PROTECTED, anything else about the envelope is LOCAL_RESOURCE_LIMIT."""
+    return "PAID_RESERVE_PROTECTED" if why and "paid" in why.lower() else "LOCAL_RESOURCE_LIMIT"
+
+
+def ensure_amendment(store_root):
+    """Persist (once, idempotent) the maintenance side of the amendment BEFORE the retired caps stop gating: what was retired, the historical counters as they stood, and the gate that replaces them."""
+    RL.ensure_amendment(store_root)
+    s = Store(store_root)
+    try:
+        with D._txn(s):
+            cur = s.get(AMEND_B6)
+            if cur:
+                return cur
+            exps = D.experiments(s)
+            per_base = Counter(f"{(x['frozen'].get('improve') or {}).get('cap_id')}@{x['frozen']['improve']['base_version']}" for x in exps if x["frozen"].get("improve"))
+            rec = {"amendment": "B6-maintenance-leases", "at": _now(), "retired_caps": RETIRED_CAPS, "gate": "resource_leases.eligible (category maintenance)",
+                   "historical_counters": {"improvement_experiments": sum(per_base.values()), "improvements_per_incumbent": dict(per_base), "acquisition_experiments": sum(1 for x in exps if x["frozen"].get("acq_run"))},
+                   "repeat_rule": "an incumbent is re-attempted only with a failure episode no earlier improvement of it was motivated by (evidence, not a count)", "no_self_renew": True}
+            s.set(AMEND_B6, rec)
+            return rec
+    finally:
+        s.close()
 
 
 def _pending(s, cap, version, upgrade=False):
@@ -195,8 +227,10 @@ def _target(s, row):
     q, cases = s.get(QUAL + cap), _devcases(s, cap)
     if not upgrade and (not q or not cases):
         return None, f"{cap} has no registered qualification set and dev cases"
-    if sum(1 for x in D.experiments(s) if (x["frozen"].get("improve") or {}).get("cap_id") == cap and x["frozen"]["improve"]["base_version"] == cur["version"]) >= MAX_PER_BASE:
-        return None, f"{cap} version {cur['version']} already had {MAX_PER_BASE} improvement experiments"
+    prior = [x for x in D.experiments(s) if (x["frozen"].get("improve") or {}).get("cap_id") == cap and x["frozen"]["improve"]["base_version"] == cur["version"]]
+    seen = {e for x in prior for e in ((s.get(IMPR + x["exp_id"]) or {}).get("motivating_episode_ids") or [])}
+    if prior and not (set(row.get("episode_ids") or []) - seen):
+        return None, f"NO_NEW_EVIDENCE: {cap} version {cur['version']} was already improved from every failure episode that names it ({len(prior)} earlier experiments)"
     return {"cap": cap, "version": cur["version"], "qual": q, "cases": cases, **({"upgrade": True} if upgrade else {})}, None
 
 
@@ -230,33 +264,43 @@ def _admit():
 
 
 def run_cycle(store_root, ctx):
+    """One sleep cycle = at most ONE actual bounded unit of work, then a checkpoint and a yield. Priority: active/recovery (yield) -> relevant blocked learning (promote, resume a
+    lease-blocked improvement, verify a candidate) -> skills/partials (consolidate episodes, capability acquisition, ranked capability repair) -> train/rehearse (the skill ranker)
+    -> cleanup of unreferenced duplicate/temp development material. Eligibility is the resource lease envelope, not the retired 4/day and 2/incumbent caps. Idle checks are
+    deterministic: no model runs unless a unit that needs one is eligible."""
     waiting = ctx["queue_waiting"]
     if waiting():
-        return {"yielded": True, "at_step": "rank"}
+        return {"yielded": True, "status": "ACTIVE", "at_step": "rank", "next_action": "none: interactive/recovery work has priority; maintenance resumes when the queue is empty"}
+    ensure_amendment(store_root)  # the amendment is persisted before any lease replaces a cap
     promoted = []
     if promote(store_root, waiting, promoted) is None:
         return {"yielded": True, "at_step": "promote", **({"promoted": promoted} if promoted else {})}
-    acq = acquire(store_root, ctx, waiting)
+    skill = None if promoted else learning_unit(store_root, ctx, tiers=(1, 2))
+    if skill is None and not promoted:  # a queued job asked the learning unit to yield
+        return {"yielded": True, "at_step": "learn"}
+    acq = {} if (promoted or skill.get("did_work")) else acquire(store_root, ctx, waiting)
     if acq is None:
         return {"yielded": True, "at_step": "acquire", **({"promoted": promoted} if promoted else {})}
     s = Store(store_root)
+    target = row = ranking = None
     try:
         ranking = rank(s, ctx.get("episodes") or [])
         ok, why, day = allowance(s)
-        target = row = None
         if not ranking:
             why = "no failure episodes"
-        elif ok:
-            with D._txn(s):  # the day count and the decision are read together (the experiment record itself is the count)
+        elif ok and not promoted and not acq and not (skill or {}).get("did_work"):
+            with D._txn(s):  # the decision is read in one transaction (the experiment records themselves are the history)
                 for row in ranking:
                     target, why = _target(s, row)
                     if target:
                         target["pending"] = _pending(s, target["cap"], target["version"], bool(target.get("upgrade")))
-                        if not target["pending"] and (full := day_full(s, day)):  # a resume burns no new slot, so it is allowed past the limit
-                            target, why = None, full
-                    if target:
                         break
-        out = {"ranking": ranking, "decision": "no justified change", "why": why, **({"promoted": promoted} if promoted else {}), **({"acquisition": acq} if acq else {})}
+        elif not ok and ranking:
+            why = why  # the lease gate's reason, surfaced as is
+        out = {"ranking": ranking, "decision": "no justified change", "why": why, **({"promoted": promoted} if promoted else {}), **({"acquisition": acq} if acq else {}),
+               **({"unit": skill} if skill and skill.get("kind") else {})}
+        if not ok and ranking:
+            out["status"] = gate_status(why)
         if target and waiting():
             return {"yielded": True, "at_step": "improve", **({"promoted": promoted} if promoted else {}), **({"acquisition": acq} if acq else {})}
     finally:
@@ -271,11 +315,25 @@ def run_cycle(store_root, ctx):
             out["improvement_record"] = _record(store_root, res, row)
         except (Refused, M2.Refused, RuntimeError, OSError, ValueError) as e:
             out.update(decision="no justified change", why=f"improvement refused: {type(e).__name__}: {str(e)[:160]}")
+    did = bool(promoted or acq or target or (skill or {}).get("did_work"))
+    if not did and not waiting():  # tier 3 then tier 4: only when nothing above did work, so a cycle stays ONE unit
+        for tier_fn in (train_unit, cleanup_unit):
+            u = tier_fn(store_root, ctx)
+            if u:
+                if u.get("did_work") or "unit" not in out:
+                    out["unit"] = u
+                else:
+                    out.setdefault("also_considered", []).append(u)
+                if u.get("did_work"):
+                    did = True
+                    break
     out["cleanup"] = cleanup(store_root, ctx.get("now"))
     out["storage_bytes"] = out["cleanup"]["store_bytes"]
+    out["learning_status"] = learning_status(store_root, ctx)
     s = Store(store_root)
     try:
-        s.set(LAST, {"at": _now(), "decision": out["decision"], "why": out.get("why"), "target": out.get("target"), "ranked": len(ranking)})
+        s.set(LAST, {"at": _now(), "decision": out["decision"], "why": out.get("why"), "target": out.get("target"), "ranked": len(ranking or [])})
+        s.set(LEARN_LAST, {"at": _now(), "did_work": did, "unit": (out.get("unit") or {}).get("kind"), "episodes_seen": len(ctx.get("episodes") or []), "status": out["learning_status"]["status"]})
     finally:
         s.close()
     return out
@@ -333,16 +391,9 @@ def _acq_inputs(gap, jobs):
 
 
 def _acq_room(s):
-    """None when a campaign fits today, else the {"skipped": why} summary."""
-    try:
-        day, left = _today()
-    except Refused as e:
-        return {"skipped": f"campaign attempts unavailable: {str(e)[:120]}"}
-    if full := day_full(s, day):
-        return {"skipped": full}
-    if left < ACQ_ATTEMPTS:
-        return {"skipped": f"fewer than {ACQ_ATTEMPTS} campaign attempts remain today (one acquisition campaign needs {ACQ_ATTEMPTS})"}
-    return None
+    """None when one acquisition campaign fits the lease envelope, else the {"skipped": why} summary. Never inside a store transaction."""
+    ok, why = RL.eligible(s, *ACQ_NEED, category="maintenance")
+    return None if ok else {"skipped": why, "status": gate_status(why)}
 
 
 def _gap_mismatch(s, key, job, ins):
@@ -384,11 +435,9 @@ def acquire(store_root, ctx, waiting):
             return {"skipped": why}
         if waiting():
             return None
-        with D._txn(s):  # day limit, attempt reserve and claim are one decision
+        with D._txn(s):  # the claim is written before the call (idempotent); the envelope was checked above and every model call reserves its own lease
             if s.get(ACQ + key):
                 return {}
-            if skip := _acq_room(s):
-                return skip
             s.set(ACQ + key, {"state": "ATTEMPTING", "gap_key": key, "capability": c["capability_id"], "pid": os.getpid(), "at": _now()})
     finally:
         s.close()
@@ -662,6 +711,349 @@ def _record(store_root, res, row):
         return {"improvement_id": r["improvement_id"], "artifact_ref": ref}
     finally:
         s.close()
+
+
+# ---------------------------------------------------------------- skill learning units (B3/B5/B7 under the B6 priority order)
+def _skills():
+    from . import executable_skills as ES
+    return ES
+
+
+def _executor_present():
+    import importlib.util
+    try:
+        return importlib.util.find_spec(_skills().EXECUTOR_MODULE) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def _source_episodes(store_root, ctx):
+    """Episodes of finished source-workflow jobs (kv source/episode/*, where source_workflow stores them before handing them to the learning lane); ctx['source_episodes'] overrides.
+    Normally source_workflow has already captured/recorded each one: this is the crash-safe backfill."""
+    if ctx.get("source_episodes") is not None:
+        return list(ctx["source_episodes"])
+    s = Store(store_root)
+    try:
+        return [e for e in (s.get(r[0]) for r in s.db.execute("SELECT key FROM kv WHERE key LIKE 'source/episode/%' ORDER BY key").fetchall()) if isinstance(e, dict)]
+    finally:
+        s.close()
+
+
+def _cap_candidates(store_root):
+    """[(exp_id, improvement record)] of rejected capability improvements whose qualification evidence shows real gain and no continuation record yet."""
+    ES, out, s = _skills(), [], Store(store_root)
+    try:
+        for (k,) in s.db.execute("SELECT key FROM kv WHERE key LIKE ? ORDER BY key", (IMPR + "%",)).fetchall():
+            r, q = s.get(k), (s.get(k) or {}).get("qualification_evidence") or {}
+            exp_id = k[len(IMPR):]
+            if q.get("gained", 0) > 0 and not q.get("met") and (r.get("admission_receipt") or {}).get("state") == "REJECTED" and not s.get(ES.K_IMP + "cap-" + exp_id) and s.get(D.KEY + exp_id):
+                out.append((exp_id, r))
+    finally:
+        s.close()
+    return out
+
+
+def _skill_units(store_root, ctx):
+    ES = _skills()
+    units, s = [], Store(store_root)
+    try:
+        seen = {r[0][len(ES.K_EPI):] for r in s.db.execute("SELECT key FROM kv WHERE key LIKE ?", (ES.K_EPI + "%",)).fetchall()}
+    finally:
+        s.close()
+    for imp in ES.improvements(store_root, {"QUEUED", "RETRY_READY"}):  # tier 1: blocked learning that can resume
+        b = imp["bounds"]
+        units.append({"tier": 1, "kind": "run_improvement", "id": imp["imp_id"], "need": (b["in_tokens"], b["out_tokens"], b["timeout_s"]), "category": "maintenance"})
+    for imp in ES.improvements(store_root, {"CANDIDATE"}):
+        units.append({"tier": 1, "kind": "verify_candidate", "id": imp["imp_id"], "need": (0, 0, 120), "category": "maintenance", "needs_executor": True})
+    for exp_id, r in _cap_candidates(store_root):  # tier 1: a capability candidate that nearly worked (gained, but regressed): narrow it, never regenerate it
+        units.append({"tier": 1, "kind": "cap_continuation", "id": exp_id, "need": (3072, 1024, 120), "category": "maintenance"})
+    for ep in _source_episodes(store_root, ctx):  # tier 2: a finished source job not yet consolidated into a skill / failure record
+        if ep.get("job_id") and ep["job_id"] not in seen:
+            units.append({"tier": 2, "kind": "consolidate_episode", "id": ep["job_id"], "need": (0, 0, 0), "category": "maintenance", "episode": ep})
+    return sorted(units, key=lambda u: (u["tier"], u["id"]))
+
+
+def learning_unit(store_root, ctx, tiers=(1, 2)):
+    """Run the first eligible skill-learning unit of the given tiers. -> {kind, id, did_work, outcome, ...}; {} when none; None when the queue asked us to yield."""
+    ES, blocked = _skills(), None
+    for u in [x for x in _skill_units(store_root, ctx) if x["tier"] in tiers]:
+        if ctx["queue_waiting"]():
+            return None
+        base = {"tier": u["tier"], "kind": u["kind"], "id": u["id"], "did_work": False}
+        if u.get("needs_executor") and not _executor_present():  # a blocked unit never starves the units behind it
+            blocked = blocked or dict(base, status="AWAITING_CHECK", outcome="source executor unavailable: nothing verified", next_action="run verify_candidate when hive.source_workflow is available")
+            continue
+        if any(u["need"]):
+            ok, why = RL.eligible(store_root, *u["need"], category=u["category"])
+            if not ok:
+                blocked = blocked or dict(base, status=gate_status(why), outcome=why, next_action="wait for a new resource lease or an explicit grant")
+                continue
+        if u["kind"] == "cap_continuation":
+            r = ES.open_capability_continuation(store_root, u["id"])
+            return dict(base, did_work=True, outcome=r["status"], status="AWAITING_CHECK", detail={"improvement": r["imp_id"], "remaining_failures": r["remaining_failures"], "variants": len(r["delta"]["variants"]),
+                        "ranked_by": r["delta"].get("ranked_by"), "resource_delta": r["resource_delta"]}, next_action=r["continuation"]["next_action"])
+        if u["kind"] == "consolidate_episode":
+            ep = u["episode"]
+            r = ES.capture_episode(store_root, ep) if ep.get("outcome") == "VERIFIED" else ES.record_failure(store_root, ep)
+            return dict(base, did_work=r.get("state") != "REFUSED", outcome=r.get("state"), detail={k: r.get(k) for k in ("skill_id", "improvement_id", "reasons") if r.get(k)})
+        if u["kind"] == "run_improvement":
+            r = ES.run_improvement(store_root, u["id"])
+            return dict(base, did_work=r["status"] in ("CANDIDATE", "NO_DELTA"), outcome=r["status"], detail={"resource_delta": r.get("resource_delta"), "delta": r.get("delta"), "note": r.get("note")},
+                        status="NEEDS_INPUT" if r["status"] == "NO_DELTA" else "AWAITING_CHECK" if r["status"] == "CANDIDATE" else "LOCAL_RESOURCE_LIMIT", next_action=(r.get("continuation") or {}).get("next_action"))
+        if u["kind"] == "verify_candidate":
+            r = ES.verify_candidate(store_root, u["id"])
+            res = dict(base, did_work=r["status"] != "AWAITING_CHECK", outcome=r["status"], detail={"why": r.get("why")}, status="AWAITING_CHECK" if r["status"] == "AWAITING_CHECK" else None,
+                       next_action="promote_candidate" if r["status"] == "VERIFIED" else "narrow again from remaining_failures" if r["status"] == "REJECTED" else "run the check when the executor is available")
+            if res["did_work"]:
+                return res
+            blocked = blocked or res
+            continue
+    return blocked or {}
+
+
+def train_unit(store_root, ctx):
+    """Tier 3: train the skill ranker when its data is ready and stale/missing; COLLECTING_DATA surfaces the concrete data to gather. None when there is nothing to do."""
+    from . import skill_specialist as SS
+    st = SS.status(store_root)
+    if st["state"] == "TRAINED" and not st["stale"]:
+        return None
+    rd = st["readiness"]
+    if not rd["ready"]:
+        if not (rd["n"] or st["excluded"] or _skills().list_skills(store_root)):
+            return None  # no skills, no data: nothing to collect toward yet
+        return {"tier": 3, "kind": "train_ranker", "did_work": False, "status": "NEEDS_INPUT", "outcome": "COLLECTING_DATA", "detail": {"gaps": rd["gaps"], "desired_work": SS.desired_work(store_root, rd)},
+                "next_action": "; ".join(rd["gaps"][:2])}
+    ok, why = RL.eligible(store_root, 0, 0, 60, category="local_training")
+    if not ok:
+        return {"tier": 3, "kind": "train_ranker", "did_work": False, "status": gate_status(why), "outcome": why, "next_action": "wait for a new resource lease or an explicit grant"}
+    r = SS.train(store_root)
+    return {"tier": 3, "kind": "train_ranker", "did_work": r["status"] == "TRAINED", "outcome": r["status"],
+            "detail": {k: r.get(k) for k in ("checkpoint_ref", "dataset_version", "loss_before", "loss_after", "weight_delta_l2", "reload", "validation", "evidence_class", "reason")},
+            "next_action": "shadow decisions now accumulate beside the deterministic prior"}
+
+
+# ---------------------------------------------------------------- tier 4: cleanup of unreferenced duplicate/temp development material
+ART_RE = re.compile(r"artifacts/[0-9a-f]{64}\.json")
+QUARANTINE_KEEP_S, ORPHAN_MIN_AGE_S = 7 * 86400, 48 * 3600
+
+
+def _referenced(s):
+    """(artifact refs, free text) reachable from any kv value or job: the protected set. Artifacts are followed transitively (current, rollback and provenance chains are all reachable).
+    Cleanup receipts are protected themselves but never count as a reference to what they list (otherwise a dry run would protect its own candidates)."""
+    rows = s.db.execute("SELECT key,value FROM kv").fetchall()
+    own = [v for k, v in rows if k.startswith("maintenance/cleanup/")]
+    texts = [v for k, v in rows if not k.startswith("maintenance/cleanup/")] + [f"{r[0]} {r[1] or ''}" for r in s.db.execute("SELECT spec,result FROM jobs").fetchall()]
+    blob, refs, todo = "\n".join(texts), set(), []
+    for m in ART_RE.findall("\n".join(own)):
+        refs.add(m)  # receipts stay; their bodies are not scanned
+    for m in ART_RE.findall(blob):
+        if m not in refs:
+            refs.add(m)
+            todo.append(m)
+    while todo:
+        ref = todo.pop()
+        try:
+            body = (s.root / ref).read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if '"kind":"cleanup_receipt"' in body:
+            continue
+        blob += "\n" + body
+        for m in ART_RE.findall(body):
+            if m not in refs:
+                refs.add(m)
+                todo.append(m)
+    return refs, blob
+
+
+SRC_TERMINAL = {"DELIVERED", "FAILED", "ROLLED_BACK", "STOPPED", "AWAITING_CHECK"}   # source-workflow states that are finished or held (not progressing)
+SUP_ACTIVE = ("QUEUED", "RUNNING", "VERIFYING", "REVIEWING", "RETRY_READY")
+
+
+def _active_work(s):
+    """Why this store must not be cleaned right now: queued/in-flight supervisor or source-workflow work, live or unreconciled resource leases. [] = quiet."""
+    why = []
+    n = s.db.execute(f"SELECT count(*) FROM jobs WHERE state IN ({','.join('?' * len(SUP_ACTIVE))})", SUP_ACTIVE).fetchone()[0]
+    if n:
+        why.append(f"{n} queued/in-flight supervisor job(s)")
+    live = [i for i in s.get("source/jobs", []) if (s.get("source/job/" + i) or {}).get("state") not in SRC_TERMINAL]
+    if live:
+        why.append(f"{len(live)} source-workflow job(s) not finished ({live[0]}...)")
+    held = [r for pre in ("resources/", "resources/fx/") for r in s.get(pre + "index", []) if (s.get(pre + "lease/" + r) or {}).get("state") in ("RESERVED", "UNKNOWN")]
+    try:  # the canonical accounting store (live leases are booked there whatever store is being cleaned)
+        if RL.gate_state() == "active":
+            st = RL.status(s)
+            held += list(st["live_leases"]) + list(st["unknown_leases"])
+    except Exception as e:
+        why.append(f"resource accounting unreadable ({type(e).__name__}): not cleaning blind")
+    if held:
+        why.append(f"{len(held)} resource lease(s) live or unreconciled ({held[0]}...)")
+    return why
+
+
+def _inside(base, p):
+    try:
+        return Path(p).resolve().is_relative_to(base)
+    except (OSError, ValueError):
+        return False
+
+
+def _scan(root, refs, blob, now):
+    """Candidates [(kind, path)]: only regular, non-symlink files whose resolved location is inside the store's own artifacts/ or acquisition/images/ directory."""
+    found = []
+    art = root / "artifacts"
+    if art.is_dir() and not art.is_symlink() and _inside(root, art):
+        for f in sorted(art.iterdir()):
+            if f.is_symlink() or not f.is_file() or not _inside(art.resolve(), f):
+                continue
+            age = now - f.stat().st_mtime
+            if f.suffix == ".tmp" and age > TMP_AGE_S:
+                found.append(("temp", f))
+            elif ART_RE.fullmatch("artifacts/" + f.name) and "artifacts/" + f.name not in refs and age > ORPHAN_MIN_AGE_S:
+                found.append(("orphan_artifact", f))
+    img = root / "acquisition" / "images"
+    if img.is_dir() and not img.is_symlink() and _inside(root, img):
+        for f in sorted(img.glob("*.tar")):
+            if not f.is_symlink() and f.is_file() and _inside(img.resolve(), f) and f.stem not in blob and now - f.stat().st_mtime > ORPHAN_MIN_AGE_S:
+                found.append(("unreferenced_image_tar", f))
+    return found
+
+
+def _stamp_ts(name):
+    try:
+        return datetime.strptime(name, "%Y%m%dT%H%M%S").timestamp()
+    except ValueError:
+        return None
+
+
+def cleanup_dev(store_root, apply=False, now=None):
+    """Find (and with apply=True quarantine, reversibly) development material nothing references: orphan artifacts older than 48 h, stale *.tmp, acquisition image tars no record names.
+    Referenced = reachable from any kv/job (so active, rollback, candidate and provenance artifacts are all kept). Conservative by construction:
+      * apply REFUSES (moves nothing) while supervisor/source work is queued or in flight or any resource lease is live/unreconciled;
+      * the reachability snapshot is retaken under the store's write lock immediately before moving, and re-checked after: anything that became referenced (or any work that started)
+        since is restored from quarantine (`restored_after_race`);
+      * every candidate and quarantine path must resolve inside the store; symlinks are never followed, moved or purged;
+      * quarantine is purged only after 7 days by the directory's own timestamp name, and a still-referenced artifact is restored instead of deleted.
+    A dry run writes nothing and claims nothing."""
+    root, now = Path(store_root).resolve(), time.time() if now is None else now
+    s = Store(root)
+    try:
+        refs, blob = _referenced(s)
+        found = _scan(root, refs, blob, now)
+        blocked = _active_work(s)
+        stamp = datetime.fromtimestamp(now).strftime("%Y%m%dT%H%M%S")
+        rule = "only unreferenced duplicate/temp development material; anything reachable from a kv record or job (active, rollback, candidate, provenance) is kept"
+        if not apply or blocked:
+            size = sum(f.stat().st_size for _, f in found)
+            listing = [{"kind": k, "path": str(f.relative_to(root)).replace("\\", "/"), "bytes": f.stat().st_size} for k, f in found]
+            return {"kind": "cleanup_receipt", "at": _now(), "dry_run": not apply, "status": "REFUSED_ACTIVE_WORK" if apply and blocked else "DRY_RUN", "blocked_by": blocked, "protected_artifacts": len(refs),
+                    "candidates": len(found), "candidate_bytes": size, "quarantined": [], "would_quarantine": listing, "purged_from_quarantine": [], "restored_after_race": [], "quarantine_dir": None,
+                    "receipt_ref": None, "rule": rule}
+        moved, restored, size = [], [], 0
+        qroot = root / "quarantine"
+        with _txn(s):  # the write lock: no kv/job write can interleave with the fresh snapshot + moves
+            refs, blob = _referenced(s)
+            blocked = _active_work(s)
+            found = [] if blocked or (qroot.exists() and (qroot.is_symlink() or not _inside(root, qroot))) else _scan(root, refs, blob, now)
+            for kind, f in found:
+                dest = qroot / stamp / f.relative_to(root)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                if not _inside(qroot.resolve(), dest.parent) or dest.is_symlink() or dest.parent.is_symlink():
+                    continue
+                n = f.stat().st_size
+                os.replace(f, dest)
+                moved.append({"kind": kind, "path": str(f.relative_to(root)).replace("\\", "/"), "bytes": n, "_dest": dest, "_src": f})
+        refs2, blob2 = _referenced(s)  # anything that became referenced (or any work that began) after the snapshot puts its file back
+        late = _active_work(s)
+        keep = []
+        for m in moved:
+            ref_now = (m["kind"] == "orphan_artifact" and m["path"] in refs2) or (m["kind"] == "unreferenced_image_tar" and Path(m["path"]).stem in blob2)
+            if (ref_now or late) and not m["_src"].exists():
+                os.replace(m["_dest"], m["_src"]); restored.append({k: m[k] for k in ("kind", "path", "bytes")} | {"why": "referenced after the snapshot" if ref_now else "work started during cleanup"})
+            else:
+                keep.append(m)
+        moved = [{k: v for k, v in m.items() if not k.startswith("_")} for m in keep]
+        size = sum(m["bytes"] for m in moved)
+        purged = []
+        if qroot.is_dir() and not qroot.is_symlink() and _inside(root, qroot):
+            for d in sorted(qroot.iterdir()):
+                ts = _stamp_ts(d.name)
+                if ts is None or d.is_symlink() or not d.is_dir() or not _inside(qroot.resolve(), d) or now - ts <= QUARANTINE_KEEP_S:
+                    continue
+                files = list(d.rglob("*"))
+                if any(x.is_symlink() for x in files):
+                    purged.append({"dir": d.name, "skipped": "contains a symlink: left for the operator"})
+                    continue
+                for x in files:  # a quarantined artifact that is referenced again is restored, not deleted
+                    rel = x.relative_to(d).as_posix()
+                    if x.is_file() and ART_RE.fullmatch(rel) and rel in refs2 and not (root / rel).exists():
+                        os.replace(x, root / rel)
+                purged.append({"dir": d.name, "bytes": sum(x.stat().st_size for x in d.rglob("*") if x.is_file() and not x.is_symlink())})
+                shutil.rmtree(d)
+        receipt = {"kind": "cleanup_receipt", "at": _now(), "dry_run": False, "status": "APPLIED" if not blocked else "REFUSED_ACTIVE_WORK", "blocked_by": blocked or late, "protected_artifacts": len(refs),
+                   "candidates": len(found), "candidate_bytes": size, "quarantined": moved, "would_quarantine": [], "purged_from_quarantine": purged, "restored_after_race": restored,
+                   "quarantine_dir": f"quarantine/{stamp}" if moved else None, "rule": rule}
+        ref = s.put_artifact(receipt)
+        s.set("maintenance/cleanup/last", {"ref": ref, "at": receipt["at"], "dry_run": False, "candidates": len(moved), "bytes": size, "restored": len(restored)})
+        return dict(receipt, receipt_ref=ref)
+    finally:
+        s.close()
+
+
+def cleanup_unit(store_root, ctx):
+    """Tier 4: only when there is something to do and the store is quiet (a deterministic dry look first, no model)."""
+    look = cleanup_dev(store_root, apply=False, now=ctx.get("now"))
+    if not look["candidates"] or look["blocked_by"]:
+        return None
+    r = cleanup_dev(store_root, apply=True, now=ctx.get("now"))
+    if r["status"] != "APPLIED":
+        return None
+    return {"tier": 4, "kind": "cleanup", "did_work": bool(r["quarantined"]), "outcome": f"quarantined {len(r['quarantined'])} items, {r['candidate_bytes']} bytes",
+            "detail": {"receipt_ref": r["receipt_ref"], "protected_artifacts": r["protected_artifacts"], "quarantine_dir": r["quarantine_dir"], "restored_after_race": len(r["restored_after_race"])},
+            "next_action": "quarantine is purged after 7 days; restore by moving files back"}
+
+
+# ---------------------------------------------------------------- the surfaced state
+def learning_status(store_root, ctx=None):
+    """Deterministic (no model, no write except the amendment on first use): READY / ACTIVE / NEEDS_INPUT / NO_NEW_EVIDENCE / LOCAL_RESOURCE_LIMIT / PAID_RESERVE_PROTECTED /
+    AWAITING_CHECK plus the concrete next action."""
+    ctx = ctx or default_ctx(store_root)
+    if ctx["queue_waiting"]():
+        return {"status": "ACTIVE", "next_action": "interactive/recovery work is queued; maintenance yields", "units": []}
+    try:
+        st = RL.status(store_root)
+        if st["live_leases"]:
+            return {"status": "ACTIVE", "next_action": f"lease {st['live_leases'][0]} is live (one local workload at a time)", "units": []}
+    except Exception as e:
+        return {"status": "LOCAL_RESOURCE_LIMIT", "next_action": f"resource envelope unreadable: {type(e).__name__}: {str(e)[:100]}", "units": []}
+    units = _skill_units(store_root, ctx)
+    brief = [{"tier": u["tier"], "kind": u["kind"], "id": u["id"]} for u in units]
+    for u in units:
+        if u.get("needs_executor") and not _executor_present():
+            return {"status": "AWAITING_CHECK", "next_action": "candidate verification needs hive.source_workflow", "units": brief}
+        if any(u["need"]):
+            ok, why = RL.eligible(store_root, *u["need"], category=u["category"])
+            if not ok:
+                return {"status": gate_status(why), "next_action": why, "units": brief}
+        return {"status": "READY", "next_action": f"{u['kind']} {u['id']}", "units": brief}
+    vf = _skills().improvements(store_root, {"VERIFIED"})
+    if vf:
+        return {"status": "NEEDS_INPUT", "next_action": f"promote_candidate {vf[0]['imp_id']} (verified, checks unchanged; promotion is an explicit decision, never automatic)", "units": brief}
+    aw = _skills().improvements(store_root, {"AWAITING_CHECK"})
+    if aw:
+        return {"status": "AWAITING_CHECK", "next_action": f"{aw[0]['imp_id']}: " + str((aw[0].get("continuation") or {}).get("next_action"))[:240], "units": brief}
+    from . import skill_specialist as SS
+    sp = SS.status(store_root)
+    if sp["state"] == "COLLECTING_DATA" or sp["stale"]:
+        rd = sp["readiness"]
+        if rd["ready"]:
+            ok, why = RL.eligible(store_root, 0, 0, 60, category="local_training")
+            return {"status": "READY" if ok else gate_status(why), "next_action": "train_ranker" if ok else why, "units": brief}
+        if rd["n"] or sp["excluded"] or _skills().list_skills(store_root):
+            return {"status": "NEEDS_INPUT", "next_action": "; ".join(rd["gaps"][:2]) or "more labelled skill executions", "units": brief}
+    if cleanup_dev(store_root, apply=False, now=ctx.get("now"))["candidates"]:
+        return {"status": "READY", "next_action": "cleanup (unreferenced development material)", "units": brief}
+    return {"status": "NO_NEW_EVIDENCE", "next_action": "wait for a new episode, a failure, or a lease/grant change", "units": brief}
 
 
 # ---------------------------------------------------------------- CLI

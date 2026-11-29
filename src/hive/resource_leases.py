@@ -1,0 +1,505 @@
+"""Finite local-resource leases (amendment A1-resource-leases, canonical anchoring A2).
+
+ALL LIVE accounting (local inference, training, maintenance) is booked in ONE canonical store named by configs/resource_amendment.json (`accounting.canonical_store`,
+C:/hive-work/demo/c5d), whichever store/process a caller holds: copied, scratch or restarted stores can never mint a fresh envelope. Job data stays in the caller's store; there is no
+second database (the canonical store is the existing c5d store, kv keys `resources/*`).
+  resources/amendment   persisted, versioned amendment: finite ceilings, calibration record, canonical identity, history
+  resources/usage       settled + reserved totals (+ imported actual usage, + stub counters kept apart)
+  resources/lease/<rid> one reservation: RESERVED -> SETTLED | UNKNOWN (expired / owner dead by pid+start token; charged in full until reconciled)
+  resources/ops/<op>    operation key -> reservation id (a repeated reserve returns the same reservation, never a second charge)
+  resources/import/<id> an append-only record of usage migrated in from a scratch store (actual vs stub split by lease/receipt provenance)
+FIXTURE mode (explicit: fixture=True, or env HIVE_RESOURCE_FIXTURE=1) books on the caller's own store under `resources/fx/*`, with its own small calibration; it NEVER authorises a live
+LM Studio call (m2_model refuses live calls while fixture mode is on). Shared API (contract): status, reserve, settle. Also: eligible, reconcile, grant, ensure_amendment, migrate, operation,
+validate_ticket, gate_state. Never call these inside an open store transaction (operator_runtime._txn is not re-entrant)."""
+from __future__ import annotations
+
+import hashlib, json, os, sqlite3, time, uuid
+from pathlib import Path
+
+from . import operator_runtime as O
+from .storage import Store, _lease_alive, _start_token
+
+ROOT = Path(__file__).resolve().parents[2]
+AMEND_FILE = ROOT / "configs" / "resource_amendment.json"
+CFG_SCHEMA = "hive-resource-amendment-v2"
+LOCAL = ("local_inference", "local_training", "maintenance")   # draw on the token/active-second envelope
+PAID = ("paid_implementation", "paid_teacher", "hosted_inference")   # blocked: no reconciled paid accounting exists at runtime
+ROLE_IN, ROLE_OUT = 4096, 2048   # runtime role hard caps: one complete packet / one reply (also enforced at the Model dispatch boundary)
+
+
+class Refused(RuntimeError):
+    """The gate said no; the message is the precise reason (exhausted dimension, live lease, missing/unmigrated accounting)."""
+
+
+class _K:
+    def __init__(self, fx):
+        p = "resources/"   # same key names for both: a fixture store is a whole store of its own (flagged in the amendment, rf- lease ids); a LIVE amendment is never overwritten or mixed with
+        self.fx, self.AMEND, self.USAGE, self.LEASE, self.OPS, self.IDX, self.IMPORT = fx, p + "amendment", p + "usage", p + "lease/", p + "ops/", p + "index", p + "import/"
+        self.prefix = "rf-" if fx else "rl-"
+
+
+LIVE, FX = _K(False), _K(True)
+AMEND, USAGE, LEASE, OPS, IDX = LIVE.AMEND, LIVE.USAGE, LIVE.LEASE, LIVE.OPS, LIVE.IDX   # key names (kept for readers)
+
+
+def _is_fx(fixture): return bool(fixture) if fixture is not None else os.environ.get("HIVE_RESOURCE_FIXTURE") == "1"
+def _norm(p): return os.path.normcase(os.path.abspath(str(p)))
+def _zero(): return {"in": 0, "out": 0, "active_s": 0.0, "calls": 0}
+def _sha(x): return hashlib.sha256(x if isinstance(x, bytes) else str(x).encode("utf-8")).hexdigest()
+
+
+def _cfg(path=None):
+    """The versioned, validated accounting config. A malformed/unversioned config is a closed gate."""
+    try: c = json.loads(Path(path or AMEND_FILE).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as e: raise Refused(f"resource config unreadable: {type(e).__name__}: {str(e)[:100]}") from None
+    a = c.get("accounting") or {}
+    bad = [] if c.get("schema") == CFG_SCHEMA else [f"schema must be {CFG_SCHEMA}"]
+    if a.get("mode") != "canonical" or not isinstance(a.get("canonical_store"), str) or not os.path.isabs(a["canonical_store"]): bad.append("accounting.mode=canonical and an absolute accounting.canonical_store are required")
+    if a.get("campaign_id") != c.get("campaign_id"): bad.append("accounting.campaign_id must equal campaign_id")
+    if bad: raise Refused("resource config invalid: " + "; ".join(bad))
+    return c
+
+
+def canonical_root(): return Path(_cfg()["accounting"]["canonical_store"])
+
+
+def _real_canonical():
+    try: return _norm(json.loads((ROOT / "configs" / "resource_amendment.json").read_text(encoding="utf-8-sig"))["accounting"]["canonical_store"])
+    except Exception: return None
+
+
+def _peek(root):
+    """Cheap read-only look at a store's live amendment (None when absent/unreadable): never creates anything."""
+    p = Path(root) / "hive.sqlite3"
+    if not p.is_file(): return None
+    try:
+        db = sqlite3.connect(f"file:{p.as_posix()}?mode=ro", uri=True, timeout=5)
+        try: row = db.execute("SELECT value FROM kv WHERE key=?", (LIVE.AMEND,)).fetchone()
+        finally: db.close()
+        return json.loads(row[0]) if row else None
+    except (sqlite3.Error, ValueError): return None
+
+
+def gate_state():
+    """'fixture' (explicit isolated stubs: live calls refused) | 'active' (canonical amendment v2 recorded: every live dispatch must hold a lease) | 'legacy' (no current amendment, or a test
+    process that would otherwise reach the real campaign store: other research sessions keep their old policy)."""
+    if _is_fx(None): return "fixture"
+    try: root = canonical_root()
+    except Refused: return "legacy"
+    if "PYTEST_CURRENT_TEST" in os.environ and _norm(root) == _real_canonical(): return "legacy"
+    a = _peek(root)
+    return "active" if a and a.get("version", 0) >= 2 and a.get("canonical") else "legacy"
+
+
+def _open(store_root): return store_root if hasattr(store_root, "db") else Store(store_root)
+
+
+def _anchor(store_root, fixture=None, key=None):
+    """-> (Store, owned, K). Live: the canonical store (validated: migrated, identity matches); fixture: the caller's own store."""
+    fx = _is_fx(fixture)
+    if fx:
+        if store_root is None: raise Refused("fixture accounting needs the caller's store")
+        s = _open(store_root)
+        cur = s.get(FX.AMEND)
+        if cur and not cur.get("fixture"):
+            if s is not store_root: s.close()
+            raise Refused("fixture/stub accounting refuses a store that holds live accounting (a canonical or copied live store): stubs book only on their own fixture store")
+        return s, s is not store_root, FX
+    cfg = _cfg(); root = Path(cfg["accounting"]["canonical_store"])
+    if "PYTEST_CURRENT_TEST" in os.environ and _norm(root) == _real_canonical():
+        raise Refused("tests must not touch the real canonical accounting store: pass fixture=True / set HIVE_RESOURCE_FIXTURE=1, or point AMEND_FILE at a temporary canonical store")
+    if hasattr(store_root, "db") and _norm(store_root.root) == _norm(root): s, owned = store_root, False
+    else:
+        if not (root / "hive.sqlite3").is_file(): raise Refused(f"canonical accounting store {root} does not exist: a missing store is never replaced by a fresh one")
+        s, owned = Store(root), True
+    return s, owned, LIVE
+
+
+def _release(s, owned):
+    if owned: s.close()
+
+
+def _validate(s, k):
+    a = s.get(k.AMEND)
+    if not a: raise Refused("no resource amendment recorded in the accounting store: run `hive work resources-migrate`" if not k.fx else "fixture amendment missing")
+    if not k.fx and a.get("fixture"): raise Refused("the canonical accounting store holds a FIXTURE amendment: refused")
+    if not k.fx:
+        c = _cfg()
+        if a.get("version", 0) < 2 or not a.get("canonical"): raise Refused("accounting store holds the pre-canonical amendment: run `hive work resources-migrate` (nothing is reset)")
+        if a["campaign_id"] != c["campaign_id"] or _norm(a["canonical"]["path"]) != _norm(s.root): raise Refused("accounting store identity mismatch (copied/moved store at the canonical path): refused")
+    return a
+
+
+def _ts(iso):
+    import calendar
+    return calendar.timegm(time.strptime(iso.replace("+00:00", "Z"), "%Y-%m-%dT%H:%M:%SZ"))
+
+
+# ---------------------------------------------------------------- amendment
+def _historical(s):
+    tot = _zero(); exps = 0; improve = 0; per_base = {}
+    for (k,) in s.db.execute("SELECT key FROM kv WHERE key LIKE 'operator/discovery/d-%'").fetchall():
+        d = s.get(k) or {}; led = d.get("ledger") or {}
+        tot["in"] += int(led.get("in_tokens", 0)); tot["out"] += int(led.get("out_tokens", 0)); tot["active_s"] += float(led.get("wall_s", 0)); tot["calls"] += int(led.get("calls", 0)); exps += 1
+        imp = (d.get("frozen") or {}).get("improve")
+        if imp: improve += 1; b = f"{imp.get('cap_id')}@{imp.get('base_version')}"; per_base[b] = per_base.get(b, 0) + 1
+    tot["active_s"] = round(tot["active_s"], 3)
+    return {"experiments": exps, "improvement_experiments": improve, "improvements_per_incumbent": per_base, "usage": tot}
+
+
+def _create(s, k, cfg, campaign_file=None):
+    """First-time amendment (never over an existing one). Live: carried ceilings from the campaign file + the one non-renewing calibration for a dimension with no numeric ceiling.
+    Fixture: calibration only, flagged."""
+    cal = cfg["calibration"]; src, ceil, carried = {}, {}, {}
+    if k.fx:
+        for d in ("in", "out"): ceil[d], src[d] = 1_000_000, "fixture"   # generous: a stub run consumes nothing real; only the 900 s allocation stays finite for exhaustion tests
+        ceil["active_s"], src["active_s"] = cal["active_s"], "fixture"; wend = None
+    else:
+        cf = json.loads(Path(campaign_file or ROOT / cfg["carry_forward"]["campaign_file"]).read_text(encoding="utf-8-sig"))
+        lim = cf.get("limits") or {}
+        carried = {"in": lim.get("processed_input_tokens"), "out": lim.get("output_tokens"), "active_s": lim.get("active_compute_s")}
+        for d in ("in", "out", "active_s"):
+            v = carried[d]
+            if isinstance(v, int) and not isinstance(v, bool) and v > 0: ceil[d], src[d] = v, "carried:" + str(cfg["carry_forward"].get(d) or "campaign limits")
+            else: ceil[d], src[d] = (cal["active_s"] if d == "active_s" else cal["total_tokens"] // 2), "calibration"
+        wend = (cf.get("operating_window") or {}).get("end")
+    with O._txn(s):
+        if s.get(k.AMEND): return s.get(k.AMEND)
+        hist = _historical(s) if not k.fx else {"usage": _zero()}
+        base = _zero()
+        if not k.fx:
+            for d in ("in", "out"):
+                if src[d].startswith("carried"): base[d] = hist["usage"][d]
+            if src["active_s"].startswith("carried"): base["active_s"] = hist["usage"]["active_s"]
+        rec = {"fixture": bool(k.fx), "schema": "hive-resource-amendment-state-v2", "amendment_id": cfg["amendment_id"], "version": 2, "campaign_id": cfg["campaign_id"], "at": O._now(), "authority": cfg["authority"],
+               "supersedes": cfg["supersedes"], "retired_caps_history": hist, "ceilings": ceil, "ceiling_source": src, "carried_limits": {d: v for d, v in carried.items() if v},
+               "calibration": dict(cal, applies=any(v == "calibration" for v in src.values()), granted_tokens=0, renewed=False,
+                                   interpretation="calibration = <=900 active s AND <=32768 combined in+out tokens of NEW usage (after the inherited baseline), counted against this persisted record; "
+                                                  "carried campaign token ceilings stay as outer limits; it never renews"),
+               "window_end": wend, "lease_s": cfg["lease_s"], "role_limits": cfg["role_limits"], "gpu_concurrency": cfg["gpu_concurrency"], "money": cfg["money"], "grants": [],
+               "history": [{"at": O._now(), "event": "created", "version": 2}]}
+        if not k.fx: rec["canonical"] = {"path": _norm(s.root), "campaign_id": cfg["campaign_id"], "config_schema": CFG_SCHEMA}
+        s.set(k.AMEND, rec); s.set(k.USAGE, {"settled": dict(base), "reserved": _zero(), "baseline": base, "imported": _zero(), "stub": _zero()})
+    return s.get(k.AMEND)
+
+
+def ensure_amendment(store_root, campaign_file=None, amend_file=None, fixture=None):
+    """The recorded amendment. Fixture: created on first use. Live: must already be migrated into the canonical store (never silently created or replaced)."""
+    s, owned, k = _anchor(store_root, fixture)
+    try:
+        if k.fx:
+            return s.get(k.AMEND) or _create(s, k, _cfg(amend_file) if amend_file else _fx_cfg(), campaign_file)
+        return _validate(s, k)
+    finally: _release(s, owned)
+
+
+def _fx_cfg():
+    """Fixture defaults never depend on the live canonical path (a test config may be absent): the calibration values only."""
+    try: return _cfg()
+    except Refused: return json.loads(Path(AMEND_FILE).read_text(encoding="utf-8-sig"))
+
+
+def migrate(imports=(), campaign_file=None, canonical=None):
+    """Explicit, idempotent migration INTO the canonical store: creates the v2 amendment, or upgrades the existing v1 record in place (nothing reset; every counter kept), then appends
+    `imports` (scratch stores) classifying each lease by receipt provenance: actual local calls are booked once, stub calls are only counted apart. Returns a report."""
+    cfg = _cfg(); root = Path(canonical or cfg["accounting"]["canonical_store"])
+    if _norm(root) != _norm(cfg["accounting"]["canonical_store"]): raise Refused("migration target must be the configured canonical store")
+    if not (root / "hive.sqlite3").is_file(): raise Refused(f"canonical store {root} does not exist")
+    s = Store(root); k = LIVE
+    try:
+        rep = {"canonical": str(root), "imports": []}
+        a = s.get(k.AMEND)
+        if not a: _create(s, k, cfg, campaign_file); rep["amendment"] = "created"
+        elif a.get("version", 1) < 2 or not a.get("canonical"):
+            with O._txn(s):
+                a = s.get(k.AMEND); u = s.get(k.USAGE)
+                a["calibration"] = dict(a.get("calibration") or cfg["calibration"], applies=any(v == "calibration" for v in a["ceiling_source"].values()), granted_tokens=0, renewed=False,
+                                        interpretation="calibration = <=900 active s AND <=32768 combined in+out tokens of NEW usage (after the inherited baseline), counted against this persisted record; carried campaign token ceilings stay as outer limits; it never renews")
+                a.setdefault("carried_limits", {d: v for d, v in a["ceilings"].items() if a["ceiling_source"][d].startswith("carried")})
+                a["canonical"] = {"path": _norm(root), "campaign_id": cfg["campaign_id"], "config_schema": CFG_SCHEMA}
+                a["version"] = 2; a["role_limits"] = cfg["role_limits"]
+                a["history"] = list(a.get("history") or []) + [{"at": O._now(), "event": "canonical-anchor", "from_version": 1, "kept": {"ceilings": a["ceilings"], "settled": u["settled"]}}]
+                u.setdefault("imported", _zero()); u.setdefault("stub", _zero())
+                s.set(k.AMEND, a); s.set(k.USAGE, u)
+            rep["amendment"] = "upgraded v1 -> v2 in place"
+        else: rep["amendment"] = "already v2"
+        for src in imports: rep["imports"].append(_import_one(s, k, src))
+        u = s.get(k.USAGE); leases = [s.get(k.LEASE + r) for r in s.get(k.IDX, [])]
+        base, got = u["baseline"], {"in": u["baseline"]["in"], "out": u["baseline"]["out"], "active_s": u["baseline"]["active_s"]}
+        for l in leases:
+            if l["state"] == "SETTLED":
+                for d in ("in", "out", "active_s"): got[d] += l["settled_usage"][d]
+        rep["reconciled"] = {d: (round(got[d], 3), round(u["settled"][d], 3)) for d in ("in", "out", "active_s")}
+        rep["reconciled_ok"] = all(abs(got[d] - u["settled"][d]) < 0.01 for d in got)
+        rep["settled"], rep["stub"] = u["settled"], u["stub"]
+        return rep
+    finally: s.close()
+
+
+def _ro(path):
+    return sqlite3.connect(f"file:{Path(path, 'hive.sqlite3').as_posix()}?mode=ro", uri=True, timeout=10)
+
+
+def _classify(db, src_root, lease):
+    """-> (class, evidence). 'stub' only on positive receipt provenance (the job's own model-call log names a loopback stub endpoint); an unprovenanced lease is charged (conservative)."""
+    g = lambda key: (lambda r: json.loads(r[0]) if r else None)(db.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone())
+    op = lease["op_key"]
+    if lease["category"] != "local_inference": return "actual", {"basis": f"category {lease['category']}"}
+    if op.startswith("sj-"):
+        j = g("source/job/" + op.split(":")[0])
+        if not j: return "actual", {"basis": "job record missing: charged"}
+        try: c = json.loads(Path(src_root, j["contract_ref"]).read_text(encoding="utf-8"))
+        except OSError: return "actual", {"basis": "contract unreadable: charged"}
+        log = Path(c.get("workdir_root") or Path(src_root) / "source") / op.split(":")[0] / "model" / "model_calls.jsonl"
+        if not log.is_file(): return "actual", {"basis": "model-call log missing: charged", "log": str(log)}
+        eps = set()
+        for ln in log.read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                try: eps.add(json.loads(ln).get("endpoint"))
+                except ValueError: pass
+        from urllib.parse import urlparse
+        live_port = urlparse(_pol_endpoint()).port
+        stub = bool(eps) and all(urlparse(e or "").hostname in ("127.0.0.1", "localhost") and urlparse(e or "").port != live_port for e in eps)
+        return ("stub" if stub else "actual"), {"basis": "model-call log endpoints", "log": str(log), "log_sha256": _sha(log.read_bytes()), "endpoints": sorted(e or "" for e in eps)}
+    if op.startswith(("skill-improve:", "cap-continuation:")):
+        imp = g("skill/imp/" + op.split(":", 1)[1]) or {}
+        gen = str((imp.get("delta") or {}).get("generator") or imp.get("generator") or "")
+        return ("stub" if "stub" in gen.lower() else "actual"), {"basis": "improvement record generator", "generator": gen or "unrecorded: charged"}
+    return "actual", {"basis": "no provenance: charged"}
+
+
+def _pol_endpoint():
+    try: return json.loads((ROOT / "configs" / "m2_campaign_policy.json").read_text(encoding="utf-8-sig"))["model"]["endpoint"]
+    except Exception: return "http://localhost:1234/v1"
+
+
+def _import_one(s, k, src_root):
+    iid = "imp-" + _sha(_norm(src_root))[:10]
+    if s.get(k.IMPORT + iid): return {"import_id": iid, "state": "already imported", "source": str(src_root)}
+    db = _ro(src_root)
+    try:
+        rows = []
+        for (key,) in db.execute("SELECT key FROM kv WHERE key LIKE 'resources/lease/%' ORDER BY key").fetchall():
+            l = json.loads(db.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()[0])
+            if l["state"] != "SETTLED" or l.get("category") not in LOCAL: rows.append(("skipped", l, {"basis": f"state {l['state']}"})); continue
+            cls, ev = _classify(db, src_root, l); rows.append((cls, l, ev))
+    finally: db.close()
+    act, stub, booked, skipped = _zero(), _zero(), [], []
+    with O._txn(s):
+        if s.get(k.IMPORT + iid): return {"import_id": iid, "state": "already imported", "source": str(src_root)}
+        u = s.get(k.USAGE); idx = s.get(k.IDX, [])
+        for cls, l, ev in rows:
+            use = l.get("settled_usage") or {"in": 0, "out": 0, "active_s": 0.0}
+            if cls == "skipped" or s.get(k.OPS + l["op_key"]): skipped.append({"op_key": l["op_key"], "why": ev.get("basis") if cls == "skipped" else "operation key already booked in the canonical store (not double-charged)"}); continue
+            tot = stub if cls == "stub" else act
+            tot["in"] += use["in"]; tot["out"] += use["out"]; tot["active_s"] = round(tot["active_s"] + use["active_s"], 3); tot["calls"] += 1
+            rec = {"op_key": l["op_key"], "orig_rid": l["rid"], "class": cls, "evidence": ev, "usage": use}
+            if cls == "stub": booked.append(rec); continue
+            rid = "rl-i" + _sha(iid + l["rid"])[:11]
+            s.set(k.LEASE + rid, dict(l, rid=rid, imported={"import_id": iid, "from": str(src_root), "orig_rid": l["rid"], "class": cls, "evidence": ev}, pid=None, token=None))
+            s.set(k.OPS + l["op_key"], rid); idx.append(rid); booked.append(rec)
+        st = u["settled"]
+        for d in ("in", "out"): st[d] += act[d]
+        st["active_s"] = round(st["active_s"] + act["active_s"], 3); st["calls"] += act["calls"]
+        for name, tot in (("imported", act), ("stub", stub)):
+            x = u.setdefault(name, _zero())
+            for d in ("in", "out", "calls"): x[d] += tot[d]
+            x["active_s"] = round(x["active_s"] + tot["active_s"], 3)
+        rec = {"import_id": iid, "source": str(src_root), "at": O._now(), "actual": act, "stub": stub, "leases": booked, "skipped": skipped}
+        s.set(k.IMPORT + iid, rec); s.set(k.IDX, idx); s.set(k.USAGE, u)
+        a = s.get(k.AMEND); a["history"].append({"at": O._now(), "event": "import", "import_id": iid, "source": str(src_root), "actual": act, "stub": stub}); s.set(k.AMEND, a)
+    return {"import_id": iid, "state": "imported", "source": str(src_root), "actual": act, "stub": stub, "skipped": skipped}
+
+
+def grant(store_root, active_s=0, in_tokens=0, out_tokens=0, authority=None, basis=None, fixture=None):
+    """The ONLY way to raise a ceiling (never automatic), and it cannot manufacture authority: token ceilings stay within the campaign's carried limits, active seconds within the
+    wall-clock left in the operating window; money is not a grant dimension. Names its authority (operator-asserted, recorded) and the measured basis."""
+    if not authority or not isinstance(authority, str): raise ValueError("grant needs an authority string (who/what approved this)")
+    if min(active_s, in_tokens, out_tokens) < 0 or not (active_s or in_tokens or out_tokens): raise ValueError("grant needs a positive amount")
+    s, owned, k = _anchor(store_root, fixture)
+    try:
+        _validate(s, k) if not k.fx else (s.get(k.AMEND) or _create(s, k, _fx_cfg()))
+        with O._txn(s):
+            a, u = s.get(k.AMEND), s.get(k.USAGE); c, lim = a["ceilings"], a.get("carried_limits") or {}
+            cal = a.get("calibration") or {}
+            if cal.get("applies"):   # the calibration allocation grows only within the campaign's carried token headroom; the outer in/out ceilings are untouched
+                if in_tokens + out_tokens and lim:
+                    head = lim.get("in", 0) + lim.get("out", 0) - u["baseline"]["in"] - u["baseline"]["out"]
+                    if cal["total_tokens"] + cal.get("granted_tokens", 0) + in_tokens + out_tokens > head: raise ValueError(f"grant refused: the calibration allocation would exceed the campaign's carried token headroom ({head}): a grant cannot create new resource authority")
+            else:
+                for d, add in (("in", in_tokens), ("out", out_tokens)):
+                    if add and d in lim and c[d] + add > lim[d]: raise ValueError(f"grant refused: {d} ceiling {c[d]}+{add} would exceed the campaign's carried limit {lim[d]} (a grant cannot create new resource authority)")
+            if active_s and a.get("window_end") and not k.fx:
+                room = u["settled"]["active_s"] + max(0.0, _ts(a["window_end"]) - time.time())
+                if c["active_s"] + active_s > room: raise ValueError(f"grant refused: active_s ceiling would exceed the wall-clock left in the operating window ({round(room, 1)} s total)")
+            c["active_s"] += active_s
+            if cal.get("applies"): a["calibration"]["granted_tokens"] += in_tokens + out_tokens
+            else: c["in"] += in_tokens; c["out"] += out_tokens
+            a["grants"].append({"at": O._now(), "active_s": active_s, "in": in_tokens, "out": out_tokens, "authority": authority, "basis": basis, "operator_asserted": True})
+            s.set(k.AMEND, a)
+        return a
+    finally: _release(s, owned)
+
+
+# ---------------------------------------------------------------- leases
+def _dead(l, now):
+    """Owner dead by pid AND process start token (a reused pid has another start time); a lease with no recorded pid (imported) is never owner-dead."""
+    return l.get("pid") is not None and not _lease_alive(l["pid"], l.get("token"), None, now, 0)
+
+
+def _live_leases(s, k, now):
+    out = []
+    for rid in s.get(k.IDX, []):
+        l = s.get(k.LEASE + rid)
+        if l and l["state"] == "RESERVED" and l["expires_at"] > now and not _dead(l, now): out.append(l)
+    return out
+
+
+def _balance(a, u):
+    c, st, rs = a["ceilings"], u["settled"], u["reserved"]
+    rem = {"in": c["in"] - st["in"] - rs["in"], "out": c["out"] - st["out"] - rs["out"], "active_s": round(c["active_s"] - st["active_s"] - rs["active_s"], 3)}
+    cal = a.get("calibration") or {}
+    if cal.get("applies"):
+        b = u["baseline"]
+        rem["tokens_calibration"] = cal["total_tokens"] + cal.get("granted_tokens", 0) - (st["in"] + st["out"] - b["in"] - b["out"]) - (rs["in"] + rs["out"])
+    return rem
+
+
+def _reconcile(s, k, now):
+    moved = []
+    with O._txn(s):
+        for rid in s.get(k.IDX, []):
+            l = s.get(k.LEASE + rid)
+            if l and l["state"] == "RESERVED" and (l["expires_at"] <= now or _dead(l, now)):
+                l.update(state="UNKNOWN", unknown_at=now, note="expired or owner dead (pid/start token) before settle: charged in full until reconciled"); s.set(k.LEASE + rid, l); moved.append(rid)
+    return moved
+
+
+def reconcile(store_root, now=None, fixture=None):
+    """A RESERVED lease past its 30 minutes, or whose owner process is dead (pid + start token), becomes UNKNOWN: fully charged until settle() books measured usage."""
+    now = time.time() if now is None else now
+    s, owned, k = _anchor(store_root, fixture)
+    try: _validate(s, k) if not k.fx else None; return _reconcile(s, k, now)
+    finally: _release(s, owned)
+
+
+def status(store_root, now=None, fixture=None):
+    """Envelope, balance, live and unreconciled leases, throughput, money boundary, canonical identity. Fixture amendments are created on first use; a live one must be migrated."""
+    now = time.time() if now is None else now
+    s, owned, k = _anchor(store_root, fixture)
+    try:
+        a = (s.get(k.AMEND) or _create(s, k, _fx_cfg())) if k.fx else _validate(s, k)
+        _reconcile(s, k, now)
+        u = s.get(k.USAGE); leases = [s.get(k.LEASE + r) for r in s.get(k.IDX, [])]
+        live = [l for l in leases if l["state"] == "RESERVED"]; settled = [l for l in leases if l["state"] == "SETTLED" and l.get("active_s")]
+        tok = sum(l["settled_usage"]["in"] + l["settled_usage"]["out"] for l in settled); sec = sum(l["settled_usage"]["active_s"] for l in settled)
+        return {"mode": "fixture" if k.fx else "canonical", "accounting_store": str(s.root),
+                "amendment": {"id": a["amendment_id"], "version": a["version"], "campaign_id": a["campaign_id"], "at": a["at"], "supersedes": a["supersedes"], "grants": len(a["grants"])},
+                "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"], "settled": u["settled"], "reserved": u["reserved"], "remaining": _balance(a, u),
+                "imported_actual": u.get("imported"), "stub_counters": u.get("stub"), "calibration": a.get("calibration"),
+                "window_end": a["window_end"], "lease_s": a["lease_s"], "live_leases": [l["rid"] for l in live], "unknown_leases": [l["rid"] for l in leases if l["state"] == "UNKNOWN"],
+                "throughput": {"tokens_per_active_s": round(tok / sec, 2) if sec else None, "samples": len(settled)}, "retired_caps_history": a["retired_caps_history"],
+                "money": dict(a["money"], paid_dispatch="blocked: no reconciled paid accounting at runtime; local inference only")}
+    finally: _release(s, owned)
+
+
+def eligible(store_root, input_tokens=0, output_tokens=0, timeout_s=0, category="maintenance", now=None, fixture=None):
+    """The gate scheduler/maintenance eligibility checks call instead of the retired day/incumbent caps. -> (ok, why). Read-only. An unreadable envelope is a closed gate."""
+    now = time.time() if now is None else now
+    try: st = status(store_root, now, fixture)
+    except Exception as e: return False, f"resource envelope unavailable: {type(e).__name__}: {str(e)[:160]}"
+    return _check(st, input_tokens, output_tokens, timeout_s, category, now)
+
+
+def _check(st, i, o, t, category, now):
+    if category in PAID: return False, "paid dispatch blocked: no reconciled paid accounting (protected verification/recovery reserve preserved); eligible local work may continue"
+    if category not in LOCAL: return False, f"unknown resource category {category!r}"
+    if st["window_end"] and now > _ts(st["window_end"]): return False, f"campaign operating window ended {st['window_end']}"
+    if t and not 0 < t <= st["lease_s"]: return False, f"timeout {t}s does not fit a {st['lease_s']}s lease"
+    r = st["remaining"]
+    for dim, need in (("in", i), ("out", o), ("active_s", t)):
+        if need > r[dim]: return False, f"{dim} remaining {r[dim]} is below the {need} this work reserves (ceiling {st['ceilings'][dim]}, {st['ceiling_source'][dim]}); a larger ceiling needs an explicit grant"
+    if "tokens_calibration" in r and i + o > r["tokens_calibration"]:
+        return False, f"calibration token allocation remaining {r['tokens_calibration']} is below the {i + o} combined tokens this work reserves; a larger allocation needs an explicit grant"
+    return True, None
+
+
+def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="local_inference", now=None, fixture=None):
+    """Reserve full in+out tokens and the timeout BEFORE a model call (live: in the canonical store whatever `store_root` is; None is accepted for live). One live lease at a time
+    (gpu_concurrency 1: maintenance yields to a running source job by this). Idempotent per operation_key: the existing reservation is returned (reused=True), never charged twice;
+    a caller must NOT dispatch on a reused reservation. Role hard caps: one complete packet <=4096 in / reply <=2048 out for local_inference. -> reservation dict."""
+    now = time.time() if now is None else now
+    for v in (input_tokens, output_tokens, timeout_s):
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0: raise ValueError("input_tokens, output_tokens and timeout_s must be non-negative numbers")
+    if category in PAID: raise Refused(_check({}, 0, 0, 0, category, now)[1])
+    if category == "local_inference" and (input_tokens > ROLE_IN or output_tokens > ROLE_OUT): raise Refused(f"runtime role cap: one complete packet is <= {ROLE_IN} in / {ROLE_OUT} out tokens (asked {int(input_tokens)}/{int(output_tokens)}); nothing was sent")
+    s, owned, k = _anchor(store_root, fixture)
+    try:
+        a0 = (s.get(k.AMEND) or _create(s, k, _fx_cfg())) if k.fx else _validate(s, k)
+        _reconcile(s, k, now)
+        with O._txn(s):
+            prior = s.get(k.OPS + operation_key)
+            if prior:
+                l = s.get(k.LEASE + prior)
+                if l and l["state"] in ("RESERVED", "SETTLED", "UNKNOWN"): return dict(l, reused=True)
+            a, u = s.get(k.AMEND), s.get(k.USAGE)
+            st = {"window_end": a["window_end"], "lease_s": a["lease_s"], "remaining": _balance(a, u), "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"]}
+            ok, why = _check(st, input_tokens, output_tokens, timeout_s, category, now)
+            if not ok: raise Refused(why)
+            others = _live_leases(s, k, now)
+            if len(others) >= a["gpu_concurrency"]:
+                raise Refused(f"another lease is live ({others[0]['rid']}, op {others[0]['op_key']}): one local workload at a time; wait for its settle or its 30-minute expiry")
+            rid = k.prefix + uuid.uuid4().hex[:12]
+            l = {"rid": rid, "op_key": operation_key, "state": "RESERVED", "category": category, "in": int(input_tokens), "out": int(output_tokens), "timeout_s": timeout_s,
+                 "reserved_at": now, "expires_at": now + a["lease_s"], "pid": os.getpid(), "token": _start_token(os.getpid()), "fixture": k.fx}
+            u["reserved"]["in"] += l["in"]; u["reserved"]["out"] += l["out"]; u["reserved"]["active_s"] += timeout_s
+            s.set(k.LEASE + rid, l); s.set(k.OPS + operation_key, rid); s.set(k.IDX, s.get(k.IDX, []) + [rid]); s.set(k.USAGE, u)
+            return l
+    finally: _release(s, owned)
+
+
+def settle(store_root, reservation_id, input_tokens, output_tokens, active_seconds, outcome):
+    """Release the reservation and book MEASURED usage (excess over the reservation is booked as measured, never hidden). outcome: ok | timeout | error | cancelled | unknown.
+    'unknown' keeps the full reservation charged. Routes by reservation id (rf-... = fixture on the caller's store, else canonical). Idempotent."""
+    fx = str(reservation_id).startswith("rf-")
+    s, owned, k = _anchor(store_root, fx)
+    try:
+        with O._txn(s):
+            l = s.get(k.LEASE + reservation_id)
+            if not l: raise KeyError(f"no such reservation {reservation_id!r}")
+            if l["state"] == "SETTLED": return l
+            u = s.get(k.USAGE)
+            u["reserved"]["in"] -= l["in"]; u["reserved"]["out"] -= l["out"]; u["reserved"]["active_s"] -= l["timeout_s"]
+            used = {"in": l["in"], "out": l["out"], "active_s": float(l["timeout_s"])} if outcome == "unknown" else {"in": int(input_tokens), "out": int(output_tokens), "active_s": round(float(active_seconds), 3)}
+            st = u["settled"]; st["in"] += used["in"]; st["out"] += used["out"]; st["active_s"] = round(st["active_s"] + used["active_s"], 3); st["calls"] += 1
+            l.update(state="SETTLED", outcome=outcome, settled_at=time.time(), settled_usage=used, active_s=used["active_s"])
+            s.set(k.LEASE + reservation_id, l); s.set(k.USAGE, u)
+            return l
+    finally: _release(s, owned)
+
+
+def operation(store_root, operation_key, fixture=None):
+    """The reservation (any state) recorded for an operation key, else None. Lets a caller reconcile an uncertain send instead of dispatching again."""
+    s, owned, k = _anchor(store_root, fixture)
+    try:
+        _reconcile(s, k, time.time()) if (k.fx or s.get(k.AMEND)) else None
+        rid = s.get(k.OPS + operation_key)
+        return s.get(k.LEASE + rid) if rid else None
+    finally: _release(s, owned)
+
+
+def validate_ticket(ticket, now=None):
+    """A ticket is the explicit hand-off of ONE reservation made by this process to the Model dispatch boundary (no second reservation). Valid only while the lease is RESERVED, unexpired,
+    owned by this pid + start token, and the ticket's own figures equal the lease's. -> (ok, why)."""
+    now = time.time() if now is None else now
+    try:
+        fx = str(ticket["rid"]).startswith("rf-")
+        s, owned, k = _anchor(ticket.get("store") if fx else None, fx)
+        try: l = s.get(k.LEASE + ticket["rid"])
+        finally: _release(s, owned)
+    except Exception as e: return False, f"ticket unverifiable: {type(e).__name__}: {str(e)[:100]}"
+    if not l or l["state"] != "RESERVED": return False, f"lease is {l['state'] if l else 'missing'}"
+    if l["expires_at"] <= now: return False, "lease expired"
+    if l.get("pid") != os.getpid() or l.get("token") != _start_token(os.getpid()): return False, "lease belongs to another process"
+    if (l["in"], l["out"]) != (ticket["in"], ticket["out"]): return False, "ticket figures differ from the lease"
+    return True, None

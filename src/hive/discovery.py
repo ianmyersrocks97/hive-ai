@@ -149,7 +149,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
     if not gap or not gap.get("missing_step"):
         raise Refused("not a gap with a minimal missing step")
 
-    def check():
+    def check(resource_preflight=True):
         prior = experiments(store, gap_key)
         if capability_id:
             prior = [e for e in prior if (e["frozen"].get("contract") or {}).get("capability_id") == capability_id]
@@ -162,8 +162,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                     and e["frozen"]["improve"]["base_version"] == improve["base_version"]]  # whatever the gap: a contract move must not reset the counter
             if any(e["state"] not in TERMINAL for e in prior + mine):
                 raise Refused("this gap already has an open experiment")
-            if len(mine) >= 2:
-                raise Refused("retry depth reached: at most 2 improvement experiments per base version")
+            _improvement_resource_gate(store, len(mine), preflight=resource_preflight)
             return len(prior) + 1
         if any(e["state"] not in TERMINAL or e["state"] in ("CANDIDATE_PASSED", "PUBLIC_CANDIDATE_FROZEN") for e in prior):
             raise Refused("this gap already has an open or passed experiment")
@@ -227,7 +226,9 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
                                      "scored once, by the evaluator, after the campaign's final receipt exists; no admission"],
               "attempt": None}
     with _txn(store):
-        frozen["attempt"] = check()
+        # Dispatch reserves resources atomically later. Do not open a nested lease
+        # transaction while rechecking experiment identity under this transaction.
+        frozen["attempt"] = check(resource_preflight=False)
         sha = _sha(_json(frozen))
         rec = {"exp_id": "d-" + sha[:20], "frozen_sha": sha, "frozen": frozen, "gap_key": gap_key, "state": "OPEN", "opened_at": _now(), "pid": None,
                "ledger": _zero(), "proposals": [], "calls": [], "baselines": {}, "feedback": "", "stages": [{"stage": "frozen", "at": _now()}]}
@@ -704,13 +705,60 @@ def extra_dev_of(store, imp):
     return ex
 
 
-def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, budget=None, proposer_model=None, qualification=None, extra_dev=None, upgrade=False):
+def _improvement_resource_gate(store, historical_count, *, preflight=True):
+    """The recorded function-first amendment replaces the incumbent quota, never its history or the finite resource gate."""
+    amendment = store.get("resources/amendment") or {}
+    retired = amendment.get("supersedes") or {}
+    if retired.get("improvement_experiments_per_incumbent") != 2:
+        if historical_count >= 2:
+            raise Refused("retry depth reached: at most 2 improvement experiments per base version")
+        return
+    if not preflight:
+        return
+    from . import resource_leases as RL
+    ok, why = RL.eligible(store, 1, 1, 1, category="maintenance")
+    if not ok:
+        raise Refused("improvement resource lease unavailable: " + str(why))
+
+
+def _continuation_seed(store, continuation, cap_id, current):
+    """Carry a hash-bound partial variant into the proposer context. The comparison baseline remains the active admitted implementation."""
+    if not isinstance(continuation, dict) or set(continuation) != {"experiment_id", "candidate_ref"}:
+        raise Refused("continuation needs experiment_id and a stored candidate_ref")
+    exp = store.get(KEY + str(continuation["experiment_id"]))
+    imp = ((exp or {}).get("frozen") or {}).get("improve") or {}
+    best = (exp or {}).get("best") or {}
+    if (imp.get("cap_id"), imp.get("base_version"), imp.get("base_statement_sha"), imp.get("base_impl_sha256")) != (
+            cap_id, current["version"], current["statement_sha"], current["statement"]["impl_sha256"]):
+        raise Refused("continuation is not derived from the current admitted parent")
+    if not isinstance(best.get("body"), str) or _sha(best["body"]) != best.get("sha256"):
+        raise Refused("retained continuation candidate hash is invalid")
+    try:
+        candidate = store.read_artifact(continuation["candidate_ref"])
+    except (OSError, ValueError, TypeError, KeyError):
+        raise Refused("continuation artifact is missing or invalid") from None
+    body = candidate.get("body") if isinstance(candidate, dict) else None
+    if (not isinstance(body, str) or len(body) > 20000 or
+            candidate.get("kind") != "capability_variant" or candidate.get("of") != best["sha256"] or
+            type(candidate.get("reverts_hunk")) is not int or candidate["reverts_hunk"] < 0):
+        raise Refused("continuation must be a stored single-hunk variant of the retained candidate")
+    try:
+        compile(body, "<continuation>", "exec")
+    except SyntaxError:
+        raise Refused("continuation variant does not compile") from None
+    provenance = dict(continuation, candidate_sha256=_sha(body), retained_candidate_sha256=best["sha256"],
+                      status="UNVERIFIED_DEVELOPMENT_CANDIDATE", baseline="current_admitted_parent")
+    return {"body": body, "dev_pass": 0, "feedback": "Continue this retained single-hunk variant narrowly. Its behavior has not been verified; all normal development, regression and qualification checks still apply."}, provenance
+
+
+def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, budget=None, proposer_model=None, qualification=None, extra_dev=None, upgrade=False, continuation=None):
     """Open ONE bounded experiment to improve the CURRENT verified version of cap_id. Same contract, evaluator, pin and caps as acquisition; the hidden
     holdout is a fresh generator set (new seed unless a test passes one) that no proposer sees. Refuses if the capability is not admitted and active,
     if the repo contract is not the admitted one, or if the objective is not an enum/number. Records the bypass of 'one finished run per gap'.
     `upgrade=True` is the one way past a repo contract that moved on: allowed only for the same capability id and output type under a strictly higher semver
     (upgrade_of). The objective is then UPGRADE_OBJECTIVE (the argument is ignored), the experiment is frozen against the repo contract on its own gap, the previous
-    version is baselined on the new hidden set, and `improve.upgrade` = {from_version, to_version, from_contract_sha, to_contract_sha}. No qualification set."""
+    version is baselined on the new hidden set, and `improve.upgrade` = {from_version, to_version, from_contract_sha, to_contract_sha}. No qualification set.
+    `continuation={experiment_id, candidate_ref}` carries a stored partial variant as unverified proposer context; it never replaces the admitted comparison baseline."""
     obj = UPGRADE_OBJECTIVE if upgrade else check_objective(objective)
     cur = CR.resolve_discovered(store, cap_id)  # verifies the whole signed chain and the current statement
     st = cur["statement"]
@@ -729,6 +777,11 @@ def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, b
     fz = orig["frozen"]
     imp = {"cap_id": cap_id, "base_version": cur["version"], "base_statement_sha": cur["statement_sha"], "base_impl_sha256": st["impl_sha256"], "base_body": st["body"],
            "objective": obj, "explicit_request": True, "bypass": "one finished run per gap (this explicit improvement request only)"}
+    carried = None
+    if continuation is not None:
+        if upgrade:
+            raise Refused("a contract upgrade cannot also change its continuation source")
+        carried, imp["continuation"] = _continuation_seed(store, continuation, cap_id, cur)
     if upgrade:
         imp["upgrade"] = up
         imp["hypothesis"] = "the repo contract is newer than the admitted version's; a version that passes the newer contract's hidden set supersedes it"
@@ -748,7 +801,8 @@ def open_improvement(store, cap_id, objective, *, private_dir=None, seed=None, b
         store.set(EXTRA_DEV + imp["extra_dev_sha"], ex)
     # an upgrade has its own gap, made from the repo contract's interface (the lineage gap still names the old one)
     return open_experiment(store, _authored_gap(store, cap_id) if upgrade else st["lineage"]["gap_key"], private_dir=private_dir, seed=seed, budget=b, environment=fz.get("environment"),
-                           card_excerpt=fz.get("card_excerpt"), tool_modules=fz.get("tool_modules"), improve=imp, proposer_model=proposer_model, **({"capability_id": cap_id} if upgrade else {}))
+                           card_excerpt=fz.get("card_excerpt"), tool_modules=fz.get("tool_modules"), improve=imp, proposer_model=proposer_model,
+                           **({"seed_best": carried} if carried is not None else {}), **({"capability_id": cap_id} if upgrade else {}))
 
 
 def comparison(store, rec, *, admitted=None, reason=None):

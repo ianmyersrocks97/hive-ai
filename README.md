@@ -1,5 +1,23 @@
 # HIVE local prototype
 
+Current work: **function-first source workflow, 29 November 2026 (partial)**. The
+[checkpoint](docs/FUNCTION_FIRST_CHECKPOINT_2026-11-29.md) records the ten required
+connections, current evidence and remaining blockers. Two real MOM Android jobs
+produced patches, rollback patches and APKs; both await device visual acceptance.
+Executable skills, adaptation, cleanup and specialist training have fixture
+demonstrations. The real campaign has no accepted skill-training examples yet.
+Function complete, task acceptance and learning gain are not established.
+
+The active checkout is `C:\hive-work\cmp`, branch `build/prototype`; its campaign
+is `c5d-20261128` in `C:\hive-work\demo\c5d`. Use the
+[runtime runbook](docs/RUNTIME_RUNBOOK.md) for launch, submission, visual acceptance,
+skill invocation, recovery and resource status. Runtime inference uses the
+existing LM Studio `openai/gpt-oss-20b` gateway. The calibration and historical
+counters persist; a copied source tree supplies no new allowance. The supervisor
+is stopped at this checkpoint and no scheduled task has been registered.
+
+The sections below preserve earlier engineering baselines and their own scopes.
+
 Current engineering candidate: **v0.4.0.dev1 operational workflow**. The [prototype guide](docs/OPERATIONAL_PROTOTYPE.md) covers typed data intake, verified data-to-Python missions, a quarantined candidate comparison and an authenticated local console. The [measured release decision](build/prototype-v04/public/release-decision.json) distinguishes completed engineering checks from the separately authorized live-model demonstration. No new inference allocation or policy promotion is implied.
 
 The preserved **v0.3.0.dev6 P2 safety supplement** established the newer objective-only acceptance scope: six structured-data tasks and six Python tasks. The [objective runner](docs/OBJECTIVE_TESTING.md) exercises six Docker Python functions and six data tasks with fixed synthetic inputs and zero model calls. [P2 v4](docs/P2_EXACT_TOOL.md) adds exact-tool abstention, typed contracts and isolated feedback; it remains opt-in and quarantined. No useful-learning gain is claimed. Read the [dev6 measured state](docs/CURRENT_STATE.md), [acceptance prerequisites](docs/LEVEL_A_ACCEPTANCE.md) and [separate learning-study design](docs/LEVEL_B_LEARNING_STUDY.md).
@@ -45,7 +63,7 @@ HIVE runs bounded local-model experiments, verifies outputs independently,
 records immutable evidence, and learns category-specific routing from verified
 development feedback. It is policy learning, not model-weight training.
 
-Workspace: `D:\Repos\hive-ai`; branch `build/working-prototype`. Executable snapshots
+Historical workspace: `D:\Repos\hive-ai`; branch `build/working-prototype`. Source snapshots
 and measured results are published at https://mominc.online/hive/; the local
 runtime is not a public model service. Earlier design documents are preserved in `docs/brief.md`
 and `docs/first-milestone.md`; Ian's new build directive is archived in
