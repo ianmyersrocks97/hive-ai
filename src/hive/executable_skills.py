@@ -133,7 +133,7 @@ def grounded_episode(store_root, job_id):
         except Exception as e:
             return {"ok": False, "state": "NO_CONTRACT", "why": f"contract unreadable: {type(e).__name__}"}
         awaiting = {"ok": False, "state": "AWAITING_CHECK", "why": "the contract requires visual evidence that no accepted visual check has provided"}
-        if j.get("state") == "AWAITING_CHECK" or (_visual_required(c) and not _visual_accepted(j, s)):
+        if j.get("state") == "AWAITING_CHECK" or (j.get("state") == "DELIVERED" and _visual_required(c) and not _visual_accepted(j, s)):
             return awaiting
         st = j.get("steps") or {}
         done = lambda k: (st.get(k) or {}).get("state") == "DONE"
@@ -166,12 +166,20 @@ _NOT_SKILL_DIAG = {"TIMEOUT", "TOOL", "CHECKER", "ENV", "SPAWN"}
 
 
 def grounded_failure(store_root, job_id):
-    """A skill-relevant failure the Store can vouch for: a project check (or behaviour assertion) actually RAN and failed. Model, timeout, tool or checker problems are not."""
+    """A skill-relevant failure the Store can vouch for: a project check, behaviour assertion or filed visual review actually failed. Model, timeout, tool or checker problems are not."""
     base = str(job_id).split("!")[0]
     with _S(store_root) as s:
         j = s.get(SRC_JOB + base)
         if not j:
             return {"ok": False, "why": f"no source job record {base}"}
+        v = j.get("visual") or {}
+        if j.get("state") == "FAILED" and v.get("state") == "FAILED" and v.get("passed") is False and v.get("receipt_ref"):
+            try:
+                receipt = s.read_artifact(v["receipt_ref"])
+            except Exception:
+                receipt = {}
+            if receipt.get("kind") == "visual_receipt" and receipt.get("job_id") == base and receipt.get("result") == "fail":
+                return {"ok": True, "kind": "WRONG_OUTPUT", "evidence_ref": v["receipt_ref"], "diagnostic": {"kind": "VISUAL", "summary": receipt.get("note"), "checks": receipt.get("checks")}}
         st = j.get("steps") or {}
         chk = _check_receipts(st)
         if chk and chk[-1].get("passed") is False:

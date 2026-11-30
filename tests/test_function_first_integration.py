@@ -1,5 +1,6 @@
 """Cross-lane receipts stay truthful through retained execution and visual correction. Model calls are stubs."""
 import copy
+import pytest
 
 import test_source_workflow as T
 from test_runtime_gates import receipt, vis_env
@@ -81,3 +82,34 @@ def test_corrected_visual_episode_is_grounded_without_reusing_premature_episode(
         assert ground["episode"] != premature
     finally:
         s.close()
+
+
+def test_skill_replay_reports_later_visual_acceptance_without_dispatch(tmp_path):
+    store, contract, tmp = T.make(tmp_path)
+    stub = T.Stub([T.edit("title = Old", "title = New")] * 2)
+    try:
+        first = T.run(store, contract, stub)
+        related = dict(contract, objective="Rename the title to New in a related job",
+                       operation_key="related-visual-replay", visual={"required": True},
+                       _stub_endpoint=stub.url)
+        pending = SW.run_skill(store, related, first["capture"]["skill_id"])
+        assert pending["result"]["state"] == "AWAITING_CHECK"
+        jid = pending["result"]["job_id"]
+        SW.submit_visual(store, jid, receipt(store, jid, tmp))
+        calls = stub.calls
+        replay = SW.run_skill(store, related, first["capture"]["skill_id"])
+        assert replay["replay"] and replay["result"]["state"] == "VERIFIED"
+        assert replay["job"]["state"] == "DELIVERED" and stub.calls == calls
+    finally:
+        stub.close()
+
+
+def test_repair_region_tracks_its_end_boundary_as_the_edit_grows(tmp_path):
+    source = tmp_path / "sample.kt"
+    source.write_text("listener {\n" + "  statement\n" * 12 + "  insets\n}\nborder = View()\n", encoding="utf-8")
+    contract = {"regions": [{"file": "sample.kt", "anchor": "listener {", "after": 2, "end_anchor": "border = View"}]}
+    packet = SW._regions(tmp_path, contract)[0][0]
+    assert "insets" in packet and "border = View" in packet
+    source.write_text("listener {\n  broken\n", encoding="utf-8")
+    with pytest.raises(SW.PreparationRepairable, match="end anchor"):
+        SW._regions(tmp_path, contract)

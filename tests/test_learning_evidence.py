@@ -40,6 +40,13 @@ def con(**kw):
 def settled(root): return RL.status(root)["settled"]["calls"]
 
 
+def test_compile_failure_is_not_hidden_by_a_required_visual_review(root):
+    seed_job(root, "sj-compile", state="FAILED", outcome="FAILED", check_pass=False,
+             visual_required=True, episode=False)
+    assert ES.grounded_episode(root, "sj-compile")["state"] == "NOT_VERIFIED"
+    assert ES.grounded_failure(root, "sj-compile")["ok"]
+
+
 # ======================================================================= 1. one central path for live inference
 def test_no_direct_http_path_remains_in_the_learning_lane():
     for m in (ES, SS):
@@ -286,6 +293,56 @@ def test_labels_need_the_stores_receipts_not_a_boolean(root):
     assert [e["id"] for e in ds["examples"]] == ["good"] and ds["excluded_counts"]["not_grounded_in_store_records"] == 3
     add_inv(root, "waiting", "AWAITING_CHECK", "g1", 0.9, kind="real")
     assert SS.export_dataset(root)["excluded_counts"]["awaiting_check"] == 1
+
+
+def test_pending_invocation_enters_dataset_only_after_grounded_visual_acceptance(root):
+    seed_job(root, "sj-later", state="AWAITING_CHECK", outcome="PROVISIONAL", visual_required=True, episode=False)
+    add_inv(root, "later", "AWAITING_CHECK", "g1", 0.9, kind="real", job_id="sj-later", grounded=True)
+    assert SS.export_dataset(root)["excluded_counts"] == {"awaiting_check": 1}
+    # A claimed success without the required receipt still supplies no label.
+    seed_job(root, "sj-later", visual_required=True)
+    assert SS.export_dataset(root)["excluded_counts"] == {"awaiting_check": 1}
+    s = Store(root)
+    ref = s.put_artifact({"kind": "visual_receipt", "passed": True})
+    j = s.get("source/job/sj-later")
+    j["visual"] = {"state": "PASSED", "passed": True, "receipt_ref": ref}
+    s.set("source/job/sj-later", j)
+    before = s.get(ES.K_INV + "later")
+    s.close()
+    ds = SS.export_dataset(root)
+    assert [(e["id"], e["label"]) for e in ds["examples"]] == [("later", 1)] and ds["excluded_counts"] == {}
+    assert ds["examples"][0]["provenance"]["grounded"] is True
+    assert ds["examples"][0]["provenance"]["episode_job_id"] == "sj-later"
+    assert ds["examples"][0]["provenance"]["episode_ref"]
+    s = Store(root)
+    assert s.get(ES.K_INV + "later") == before  # keep the original decision and features
+    s.close()
+
+
+def test_pending_visual_failure_needs_the_filed_receipt_to_be_a_negative(root):
+    seed_job(root, "sj-vfail", state="FAILED", outcome="FAILED", visual_required=True,
+             visual={"state": "FAILED", "passed": False, "receipt_ref": "artifacts/missing.json"})
+    add_inv(root, "vfail", "AWAITING_CHECK", "g1", 0.9, kind="real", job_id="sj-vfail")
+    assert not ES.grounded_failure(root, "sj-vfail")["ok"]
+    assert SS.export_dataset(root)["excluded_counts"] == {"awaiting_check": 1}
+    s = Store(root)
+    j = s.get("source/job/sj-vfail")
+    receipt = {"kind": "visual_receipt", "job_id": "another-job", "result": "fail", "note": "banner still obscured", "checks": [{"id": "visual", "result": "fail"}]}
+    j["visual"]["receipt_ref"] = s.put_artifact(receipt)
+    s.set("source/job/sj-vfail", j)
+    s.close()
+    assert not ES.grounded_failure(root, "sj-vfail")["ok"]
+    s = Store(root)
+    receipt["job_id"] = "sj-vfail"
+    ref = s.put_artifact(receipt)
+    j["visual"]["receipt_ref"] = ref
+    s.set("source/job/sj-vfail", j)
+    s.close()
+    gf = ES.grounded_failure(root, "sj-vfail")
+    assert gf["ok"] and gf["kind"] == "WRONG_OUTPUT" and gf["evidence_ref"] == ref
+    ds = SS.export_dataset(root)
+    assert [(e["id"], e["label"]) for e in ds["examples"]] == [("vfail", 0)]
+    assert ds["examples"][0]["provenance"]["grounded"] and ds["examples"][0]["provenance"]["failure_evidence_ref"] == ref
 
 
 def test_a_decline_is_negative_only_when_its_reason_is_a_grounded_mismatch(root):

@@ -266,6 +266,11 @@ def _regions(work, c):
             hit = next((i for i, ln in enumerate(lines) if r["anchor"] in ln), None)
             if hit is None: raise PreparationRepairable(f"region anchor {r['anchor']!r} not found in {r['file']}", [r["file"]], "update the region anchor to text that exists in the current source")
             a, b = max(0, hit - int(r.get("before", 0))), min(n, hit + 1 + int(r.get("after", 0)))
+            if r.get("end_anchor"):
+                ends = [i for i in range(hit + 1, n) if r["end_anchor"] in lines[i]]
+                if len(ends) != 1:
+                    raise PreparationRepairable(f"region end anchor {r['end_anchor']!r} must occur once after {r['anchor']!r}", [r["file"]], "choose a unique boundary that includes the complete edited block")
+                b = ends[0] + 1
         else: a, b = max(0, int(r["start"]) - 1), min(n, int(r["end"]))
         om = [x for x in (f"1-{a}" if a else None, f"{b + 1}-{n}" if b < n else None) if x]
         body = "\n".join(f"{i + 1:>5}| {lines[i]}" for i in range(a, b))
@@ -1117,7 +1122,15 @@ def run_skill(store_root, contract, skill_id=None):
                           f"file the visual receipt: `hive work visual {d}` shows what it must bind, then `hive work visual {d} --receipt FILE`", "visual-gate")
     op = c.get("operation_key") or "skillrun-" + _sha(_canon(c))[:12]; c["operation_key"] = op
     prev = _with(store_root, lambda s: s.get(SKILLRUN + op))
-    if prev and prev.get("result"): return dict(prev, replay=True)
+    if prev and prev.get("result"):
+        out = dict(prev, replay=True)
+        jid = prev["result"].get("job_id")
+        if jid:
+            j = get_job(store_root, jid)
+            out["job"] = dict(prev.get("job") or {}, state=j["state"], outcome=j.get("outcome"))
+            if j.get("outcome") in ("VERIFIED", "FAILED"):
+                out["result"] = dict(prev["result"], state=j["outcome"], capture=j.get("capture"))
+        return out
     ready = es.retrieve_skills(root, c, limit=3)
     sel = next((r for r in ready if skill_id in (None, r["skill_id"])), None)
     rec = {"op": op, "at": _now(), "stub": bool(stub), "retrieved": [{"skill_id": r["skill_id"], "version": r.get("version"), "score": r.get("score")} for r in ready], "selected": sel["skill_id"] if sel else None}

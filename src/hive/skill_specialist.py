@@ -163,7 +163,19 @@ def export_dataset(store_root):
         if st == "DISPATCHING":
             skip(i, "unfinished_dispatch"); continue
         if st == "AWAITING_CHECK":
-            skip(i, "awaiting_check"); continue
+            g = ES.grounded_episode(store_root, inv["job_id"]) if inv.get("job_id") else {"ok": False}
+            # Visual acceptance happens after execute_skill returns. Resolve from
+            # the Store's receipts without rewriting the invocation-time record.
+            if g["ok"]:
+                inv = dict(inv, state="VERIFIED", failure_class=None, episode_job_id=g["episode"]["job_id"], episode_ref=g["episode_ref"])
+                st, fc = "VERIFIED", None
+                kind = ES.data_kind(store_root, g["episode"].get("provenance"), inv["job_id"])
+            else:
+                gf = ES.grounded_failure(store_root, inv["job_id"]) if inv.get("job_id") else {"ok": False}
+                if not gf["ok"]:
+                    skip(i, "awaiting_check"); continue
+                st, fc = "FAILED", gf["kind"]
+                inv = dict(inv, state=st, failure_class=fc, episode_job_id=inv["job_id"], failure_evidence_ref=gf.get("evidence_ref"))
         if fc in ES.INFRA or st in ("PREREQ_FAILED", "EXECUTOR_UNAVAILABLE"):
             skip(i, "infrastructure_failure:" + str(fc)); continue
         if st == "VERIFIED":
@@ -179,7 +191,8 @@ def export_dataset(store_root):
             skip(i, "not_grounded_in_store_records"); continue
         ex.append({"id": i, "x": featurize(inv.get("features") or {}, inv.get("stats"), inv.get("prereq_ok", True)), "label": label, "source_group": inv.get("source_group") or "-",
                    "provenance": {"kind": lk, "data_kind": kind, "grounded": grounding == "grounded" or lk == "justified_decline", "skill_id": inv["skill_id"], "skill_version": inv["version"],
-                                  "episode_job_id": inv.get("episode_job_id"), "episode_ref": inv.get("episode_ref"), "decline_evidence": inv.get("decline_supporting_episode_ref")}})
+                                  "episode_job_id": inv.get("episode_job_id"), "episode_ref": inv.get("episode_ref"), "failure_evidence_ref": inv.get("failure_evidence_ref"),
+                                  "decline_evidence": inv.get("decline_supporting_episode_ref")}})
     for k, b in boots:
         ex.append({"id": k, "x": featurize(b["features"], b["stats"], b["prereq_ok"]), "label": b["label"], "source_group": b["source_group"],
                    "provenance": {"kind": "bootstrap", "data_kind": "bootstrap", "grounded": False, "source": b["source"], "note": b["note"]}})
