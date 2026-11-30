@@ -2,10 +2,12 @@
 
 Store: `C:/hive-work/demo/c5d` (campaign c5d-20261128). `$env:PYTHONPATH = "C:\hive-work\cmp\src"`; every command is `python -m hive --store <store> work <op>`.
 
-Current acceptance and accounting: [29 November checkpoint](FUNCTION_FIRST_CHECKPOINT_2026-11-29.md).
-The supervisor was stopped cleanly after integration. The Task Scheduler script
-is staged, not registered or demonstrated unattended. Do not infer that showing
-a prerequisite or a dry run completes the operator milestone.
+Current acceptance and accounting: [30 November continuation](FUNCTION_FIRST_CHECKPOINT_2026-11-30.md).
+Task `HIVE-supervisor-c5d` is registered and running on the supported host. A
+scheduled process start, graceful stop and fresh scheduled start were observed;
+this is not a host-reboot test. The canonical queue, limits and prior versions
+persist. The real specialist remains COLLECTING_DATA and candidate regression
+is resource-blocked. Registration alone or a dry run is not this evidence.
 
 | Operation | Command | Behaviour |
 | --- | --- | --- |
