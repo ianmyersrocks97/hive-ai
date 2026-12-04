@@ -25,7 +25,8 @@ CORR, SKILLRUN = "source/correction/", "source/skillrun/"
 DEFAULT_IGNORE = [".git", ".gradle", "build", "app/build", "node_modules", "local.properties", "__pycache__"]
 SYSTEM = ("Reasoning: low\nYou edit source code. Reply with ONE JSON object and nothing else: "
           '{"edits":[{"file":"<allowed path>","find":"<exact existing text, copied WITHOUT the line-number prefix>","replace":"<new text>"}]}. '
-          "Every find must occur exactly once in that file. Edit only the allowed files. Make the smallest change that meets the objective.")
+          "Every find must occur exactly once in that file. Copy its source text exactly and preserve leading indentation in find and replace. "
+          "Keep replacements syntactically valid. Edit only the allowed files. Make the smallest change that meets the objective.")
 
 
 class PreparationRepairable(Exception):
@@ -347,7 +348,7 @@ def _locate(text, find):
 
 def _plan_edits(c, jd, edits):
     """-> {rel: new_text}; raises ValueError('EDIT_REJECTED: ...') on any boundary or match problem (nothing is written)."""
-    work, allowed, new = jd / "work", set(c["allowed_files"]), {}
+    work, allowed, new, original = jd / "work", set(c["allowed_files"]), {}, {}
     if not edits: raise ValueError("EDIT_REJECTED: the reply held no edits")
     if len(edits) > int((c.get("limits") or {}).get("max_edits", 8)): raise ValueError("EDIT_REJECTED: too many edits in one reply")
     for e in edits:
@@ -356,13 +357,23 @@ def _plan_edits(c, jd, edits):
         if _unsafe(rel) or rel not in allowed: raise ValueError(f"EDIT_REJECTED: {e['file']!r} is outside the allowed files {sorted(allowed)}")
         p = (work / rel).resolve()
         if not p.is_relative_to(work.resolve()) or p.is_symlink(): raise ValueError(f"EDIT_REJECTED: {rel} escapes the task directory")
-        cur = new.get(rel, p.read_bytes().decode("utf-8")); crlf = "\r\n" in cur
+        if rel not in original: original[rel] = p.read_bytes().decode("utf-8")
+        cur = new.get(rel, original[rel]); crlf = "\r\n" in cur
         txt = cur.replace("\r\n", "\n")
         find, rep = _unnumber(e["find"].replace("\r\n", "\n")), _unnumber(e["replace"].replace("\r\n", "\n"))
         loc = _locate(txt, find)
         if loc is None: raise ValueError(f"EDIT_REJECTED: find text does not occur exactly once in {rel}: {find[:80]!r}")
         out = txt[:loc[0]] + rep + txt[loc[0] + loc[1]:]
         new[rel] = out.replace("\n", "\r\n") if crlf else out
+    # Validate the final batch before the apply plan or any file writes. An
+    # already-invalid source may be undergoing repair, so preserve that path.
+    for rel, text in new.items():
+        if Path(rel).suffix.lower() != ".py": continue
+        try: compile(original[rel].encode("utf-8"), rel, "exec", dont_inherit=True)
+        except SyntaxError: continue
+        try: compile(text.encode("utf-8"), rel, "exec", dont_inherit=True)
+        except SyntaxError as exc:
+            raise ValueError(f"EDIT_REJECTED: {rel}:{exc.lineno or 1}:{exc.offset or 1}: replacement breaks previously valid Python: {exc.msg}; preserve source indentation and syntax") from None
     return new
 
 
