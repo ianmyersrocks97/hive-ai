@@ -187,7 +187,7 @@ def test_disabled_or_expired_trial_ticket_cannot_start_http(env):
     assert RL.validate_ticket(ticket) == (False, "resident trial expired or disabled before dispatch")
 
 
-@pytest.mark.parametrize("bad", ["extra-model", "busy", "config-mismatch", "identity-mismatch", "wrong-file", "traversal", "missing-path", "wrong-size", None])
+@pytest.mark.parametrize("bad", ["extra-model", "busy", "processingPrompt", "generating", "unknown-status", "queued", "config-mismatch", "identity-mismatch", "wrong-file", "traversal", "missing-path", "wrong-size", None])
 def test_readonly_probe_requires_exact_idle_inventory_and_pinned_sdk_config(env, monkeypatch, bad):
     from types import SimpleNamespace
     from pathlib import Path
@@ -202,7 +202,8 @@ def test_readonly_probe_requires_exact_idle_inventory_and_pinned_sdk_config(env,
     rows = [{"identifier": model, "modelKey": model, "status": "idle", "queued": 0,
              "contextLength": 4096, "parallel": 1, "path": model + ".gguf", "sizeBytes": 7} for model in MODELS]
     if bad == "extra-model": rows.append(dict(rows[0], identifier="unlisted"))
-    if bad == "busy": rows[0]["status"] = "busy"
+    if bad in ("busy", "processingPrompt", "generating", "unknown-status"): rows[0]["status"] = bad
+    if bad == "queued": rows[0]["queued"] = 1
     if bad == "identity-mismatch": rows[0]["modelKey"] = "alias"
     if bad == "wrong-file": rows[0]["path"] = MODELS[1] + ".gguf"
     if bad == "traversal": rows[0]["path"] = "../models/" + MODELS[0] + ".gguf"
@@ -220,6 +221,10 @@ def test_readonly_probe_requires_exact_idle_inventory_and_pinned_sdk_config(env,
     monkeypatch.setattr(RL.subprocess, "run", process)
     if bad:
         with pytest.raises(RL.Refused): REAL_SNAPSHOT(MODELS, "fixture-sdk", True)
+        if bad in ("busy", "processingPrompt", "generating"):
+            assert REAL_SNAPSHOT(MODELS, "fixture-sdk", False)[MODELS[0]]["status"] == bad
+        elif bad in ("unknown-status", "queued"):
+            with pytest.raises(RL.Refused): REAL_SNAPSHOT(MODELS, "fixture-sdk", False)
     else:
         captured = REAL_SNAPSHOT(MODELS, "fixture-sdk", True)
         assert set(captured) == set(MODELS) and actions == ["capture", "capture"]

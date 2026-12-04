@@ -310,7 +310,9 @@ def _resident_snapshot(models, sdk_root, require_idle):
                 or type(registered.get("bytes")) is not int or row["sizeBytes"] != registered["bytes"]
                 or candidate.stat().st_size != registered["bytes"]):
             raise Refused("resident GGUF path/size differs from the registered weight file")
-        if (row.get("modelKey") != model or row.get("status") not in ("idle", "busy")
+        # lms reports prompt processing and token generation as distinct active
+        # states. Admission below still requires a matching live model lease.
+        if (row.get("modelKey") != model or row.get("status") not in ("idle", "busy", "processingPrompt", "generating")
                 or type(row.get("queued")) is not int or row["queued"] != 0
                 or require_idle and row["status"] != "idle"):
             raise Refused("resident model is unknown, queued or not idle as required")
