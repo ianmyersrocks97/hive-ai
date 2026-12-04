@@ -416,6 +416,8 @@ def _gate_state():
 def ticket(lease):
     """Hand ONE validated reservation (resource_leases.reserve result, owned by this process) to the Model dispatch boundary so it does not reserve a second one. Single use."""
     tk = {"rid": lease["rid"], "in": lease["in"], "out": lease["out"], "timeout_s": lease["timeout_s"], "used": False}
+    for key in ("resident_trial_id", "model_id", "context_length", "resident_config_sha256"):
+        if key in lease: tk[key] = lease[key]
     tok = _TICKET.set(tk)
     try: yield tk
     finally: _TICKET.reset(tok)
@@ -541,6 +543,8 @@ class Model:
             if tk.get("used") or not ok: raise Refused(f"resource ticket invalid: {'already used' if tk.get('used') else why}: nothing was sent")
             if est_in > tk["in"] or out_cap > tk["out"]: raise Refused(f"request ~{est_in}/{out_cap} exceeds the ticket's reservation {tk['in']}/{tk['out']}: nothing was sent")
             if float(timeout) > tk["timeout_s"]: raise Refused("request timeout exceeds its resource ticket: nothing was sent")
+            if tk.get("resident_trial_id") and (tk["model_id"] != body["model"] or est_in + out_cap > tk["context_length"]):
+                raise Refused("resident ticket model/effective context differs from the complete request: nothing was sent")
             tk["used"] = True; rid = tk["rid"]
         else:
             try: own = RL.reserve(None, f"model:{getattr(self, 'run_id', 'm2')}:{uuid.uuid4().hex[:10]}", est_in, out_cap, float(timeout), category="local_inference")
@@ -741,16 +745,58 @@ SOURCE_CALLS_PER_JOB = 8
 
 
 def _weights_cached(model, store_root):
-    """check_weights hashes ~12 GB; verify once per (path, size, mtime) and remember it in the store dir, so a job's repair calls do not rehash."""
+    """Keep a distinct verified file identity per path and weight pin.
+
+    Alternating resident models must not evict each other's verification marker.
+    A file/pin change still requires the complete hash before any dispatch.
+    """
     if not model.weights_path: return
-    st, mark = os.stat(model.weights_path), Path(store_root) / "source" / "weights-verified.json"
-    key = {"path": str(model.weights_path), "size": st.st_size, "mtime_ns": st.st_mtime_ns, "sha256": model.pol["model"]["sha256"]}
+    path, pin = Path(model.weights_path).resolve(), model.pol["model"]["sha256"]
+    def identity():
+        with path.open("rb") as stream:
+            st = os.fstat(stream.fileno())
+            key = {"path": str(path), "size": st.st_size, "mtime_ns": st.st_mtime_ns,
+                   "ctime_ns": st.st_ctime_ns, "inode": st.st_ino, "sha256": pin}
+            if os.name == "nt":
+                # Python's Windows ctime is creation time. ChangeTime also
+                # changes when same-size bytes are replaced and mtime restored.
+                import ctypes, msvcrt
+                from ctypes import wintypes
+                class BasicInfo(ctypes.Structure):
+                    _fields_ = [(name, ctypes.c_longlong) for name in
+                                ("creation", "access", "write", "change")] + [("attributes", wintypes.DWORD)]
+                info = BasicInfo()
+                kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+                if not kernel.GetFileInformationByHandleEx(wintypes.HANDLE(msvcrt.get_osfhandle(stream.fileno())),
+                                                           0, ctypes.byref(info), ctypes.sizeof(info)):
+                    raise ctypes.WinError(ctypes.get_last_error())
+                key["windows_change_time"] = info.change
+            return key
+    key = identity()
+    name = hashlib.sha256(json.dumps([str(path), pin]).encode("utf-8")).hexdigest()
+    mark = Path(store_root) / "source" / "weights-verified" / (name + ".json")
     try:
         if json.loads(mark.read_text(encoding="utf-8")) == key: return
     except (OSError, ValueError): pass
     model.check_weights("source-workflow")
-    mark.parent.mkdir(parents=True, exist_ok=True)
-    mark.write_text(json.dumps(key), encoding="utf-8")
+    if identity() != key:
+        raise Invalidated("weight file changed while its hash was being verified")
+    tmp = mark.with_suffix("." + uuid.uuid4().hex + ".tmp")
+    try:
+        mark.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(json.dumps(key), encoding="utf-8")
+        os.replace(tmp, mark)
+    except OSError as exc:
+        # Publication is an optimization: this call already verified the full
+        # hash. Windows may deny replacement while another reader has it open.
+        if identity() != key:
+            raise Invalidated("weight file changed before cache publication") from exc
+        if hasattr(model, "_log"):
+            model._log("weight_checks.jsonl", {"label": "verification-cache", "status": "uncached",
+                       "error": type(exc).__name__, "verified_sha256": pin})
+    finally:
+        try: tmp.unlink(missing_ok=True)
+        except OSError: pass
 
 
 def prompt_bound(messages, response_schema=None):
@@ -758,7 +804,7 @@ def prompt_bound(messages, response_schema=None):
     return len(json.dumps(packet, ensure_ascii=True).encode("utf-8")) // 3 + 1 + PROMPT_TOKEN_MARGIN
 
 
-def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_limit=2048, timeout_s=240, stub_endpoint=None, backend=None, category="local_inference", response_schema=None, collect_stats=False):
+def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_limit=2048, timeout_s=240, stub_endpoint=None, backend=None, category="local_inference", response_schema=None, collect_stats=False, resident_trial_id=None):
     """THE central entry for a source-workflow / adaptive local model call: reserve ONE lease (in+out+timeout) in the canonical accounting store, hand it to the Model dispatch boundary as
     a validated ticket (no second reservation), settle measured usage. Callers must NOT reserve around this call (a reused reservation is refused, never re-dispatched).
     A stub endpoint = explicit fixture accounting on `store_root` (rf- leases, no canonical effect); a live call can never be fixture. category: local_inference|maintenance.
@@ -775,10 +821,16 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
     est_in = prompt_bound(messages, response_schema)
     if est_in > in_limit: raise PromptTooLarge(f"assembled input is ~{est_in} tokens, over the {in_limit} limit")
     fx = bool(stub_endpoint)
-    lease = RL.reserve(store_root if fx else None, op_key, est_in, out_limit, timeout_s, category=category, fixture=fx)   # raises RL.Refused before any request
+    trial_policy, trial_args = None, {}
+    if resident_trial_id is not None:
+        if fx: raise Refused("resident trial cannot dispatch through a fixture endpoint")
+        trial_policy = D.pol()
+        if backend and backend != trial_policy["model"]["id"]: trial_policy = apply_backend(trial_policy, backend)
+        trial_args = {"resident_trial_id": resident_trial_id, "model_id": trial_policy["model"]["id"]}
+    lease = RL.reserve(store_root if fx else None, op_key, est_in, out_limit, timeout_s, category=category, fixture=fx, **trial_args)   # raises RL.Refused before any request
     if lease.get("reused"): raise RuntimeError(f"operation {op_key} already has a {lease['state']} lease (rid {lease['rid']}): reconcile it, never re-dispatch (nested reservation or an uncertain earlier send)")
     sacct = store_root if fx else None
-    p = D.pol()
+    p = trial_policy or D.pol()
     p.update(max_model_calls=SOURCE_CALLS_PER_JOB, max_tokens_total=SOURCE_CALLS_PER_JOB * (in_limit + out_limit), call_timeout_s=timeout_s, transport_retries=0)   # one lease = one dispatch
     p["local_stats"] = collect_stats
     p["sampling"] = dict(p["sampling"], max_tokens=out_limit)
@@ -813,6 +865,8 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
         outcome = "ok"
     else:
         outcome = "timeout" if last.get("status") == "timeout" else "error"
+        if resident_trial_id and dispatch_ticket and dispatch_ticket["used"]:
+            outcome = "unknown"  # A returned transport failure does not prove remote inference stopped.
         RL.settle(sacct, lease["rid"], est_in, out_limit, active, outcome)  # no usable usage: charged at the worst case, like Model._settle
     fin = None
     try: fin = json.loads(last.get("response_text") or "{}")["choices"][0].get("finish_reason")

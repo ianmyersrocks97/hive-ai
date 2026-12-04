@@ -28,6 +28,8 @@ LOCAL = ("local_inference", "local_training", "maintenance")   # draw on the tok
 PAID = ("paid_implementation", "paid_teacher", "hosted_inference")   # blocked: no reconciled paid accounting exists at runtime
 ROLE_IN, ROLE_OUT = 4096, 2048   # runtime role hard caps: one complete packet / one reply (also enforced at the Model dispatch boundary)
 LIFECYCLE_UNKNOWN = "model-lifecycle/unknown"
+RESIDENT_TRIAL = "resources/resident-trial"
+LMSTUDIO_SETTINGS = Path.home() / ".lmstudio" / "settings.json"
 _BACKGROUND = ContextVar("hive_background", default=False)
 
 
@@ -263,6 +265,202 @@ def close_campaign_authorization(store_root, authorization_id, reason, fixture=N
             return closure
     finally:
         _release(s, owned)
+
+
+def _resident_snapshot(models, sdk_root, require_idle):
+    """Read exact resident identity/config only; the existing SDK bridge cannot autoload."""
+    import shutil, tempfile
+    from . import m2_model as M
+    if any(model not in M.list_backends() or M.is_hosted(model) for model in models):
+        raise Refused("resident trial requires registered local models")
+    settings = json.loads(LMSTUDIO_SETTINGS.read_text(encoding="utf-8-sig"))
+    configured_root = settings.get("downloadsFolder")
+    if not isinstance(configured_root, str) or not Path(configured_root).is_absolute():
+        raise Refused("configured LM Studio model directory is unavailable")
+    try: model_root = Path(configured_root).resolve(strict=True)
+    except OSError: raise Refused("configured LM Studio model directory is missing") from None
+    if not model_root.is_dir(): raise Refused("configured LM Studio model directory is invalid")
+    lms = shutil.which("lms") or str(Path.home() / ".lmstudio" / "bin" / "lms.exe")
+    node = shutil.which("node")
+    sdk_root = sdk_root or os.environ.get("HIVE_LMSTUDIO_SDK_ROOT")
+    if not node or not sdk_root:
+        raise Refused("resident trial requires the pinned SDK capture bridge")
+    rows = json.loads(subprocess.run([lms, "ps", "--json"], capture_output=True, text=True, check=True, timeout=15).stdout)
+    if (not isinstance(rows, list) or len(rows) != len(models)
+            or {x.get("identifier") for x in rows if isinstance(x, dict)} != set(models)):
+        raise Refused("resident inventory does not exactly match the two authorized models")
+    result = {}
+    for row in rows:
+        model = row["identifier"]
+        registered = M.apply_backend(M.W.load_policy(), model)["model"]
+        reported_path = row.get("path")
+        if not isinstance(reported_path, str) or not reported_path or ".." in Path(reported_path).parts:
+            raise Refused("resident GGUF path is missing or traverses the configured model root")
+        candidate = Path(reported_path)
+        if candidate.drive and not candidate.is_absolute(): raise Refused("ambiguous resident GGUF path")
+        candidate = candidate if candidate.is_absolute() else model_root / candidate
+        expected = Path(registered["file"])
+        if not candidate.is_relative_to(model_root) or not expected.is_absolute() or not expected.is_relative_to(model_root):
+            raise Refused("resident GGUF path is outside the configured model root")
+        try:
+            candidate, expected = candidate.resolve(strict=True), expected.resolve(strict=True)
+        except OSError: raise Refused("resident GGUF path is missing or cannot be resolved") from None
+        if (not candidate.is_relative_to(model_root) or _norm(candidate) != _norm(expected)
+                or not candidate.is_file() or type(row.get("sizeBytes")) is not int
+                or type(registered.get("bytes")) is not int or row["sizeBytes"] != registered["bytes"]
+                or candidate.stat().st_size != registered["bytes"]):
+            raise Refused("resident GGUF path/size differs from the registered weight file")
+        if (row.get("modelKey") != model or row.get("status") not in ("idle", "busy")
+                or type(row.get("queued")) is not int or row["queued"] != 0
+                or require_idle and row["status"] != "idle"):
+            raise Refused("resident model is unknown, queued or not idle as required")
+        request = {"action": "capture", "model": model, "sdk_root": str(sdk_root), "allow_mutation": False}
+        with tempfile.TemporaryDirectory(prefix="hive-resident-capture-") as folder:
+            path = Path(folder) / "capture.json"
+            path.write_text(json.dumps(request, allow_nan=False), encoding="utf-8")
+            reply = json.loads(subprocess.run([node, str(ROOT / "scripts/lmstudio_lifecycle.mjs"), "--request", str(path)],
+                capture_output=True, text=True, check=True, timeout=15).stdout)
+        config = reply.get("config")
+        if (reply.get("ok") is not True or reply.get("sdk_version") != "2.1.0"
+                or reply.get("action") != "capture" or reply.get("model") != model
+                or not isinstance(config, dict) or type(row.get("contextLength")) is not int
+                or row["contextLength"] < 1 or type(row.get("parallel")) is not int or row["parallel"] < 1
+                or type(config.get("contextLength")) is not int or type(config.get("maxParallelPredictions")) is not int
+                or config.get("contextLength") != row["contextLength"]
+                or config.get("maxParallelPredictions") != row["parallel"]
+                or "engineConfigFileContents" in config or "engineCwd" in config
+                or (config.get("llamaCppArgumentsOverride") or {}).get("enabled")):
+            raise Refused("resident configuration is incomplete or unsupported")
+        result[model] = {"modelKey": model, "context_length": row["contextLength"], "parallel": row["parallel"],
+                         "status": row["status"], "config": config,
+                         "identity": {key: row[key] for key in ("identifier", "modelKey", "contextLength", "parallel", "path",
+                                                               "selectedVariant", "sizeBytes", "engineConfigFileEnabled") if key in row},
+                         "identity_proof": {"configured_root": str(model_root), "root_source": str(LMSTUDIO_SETTINGS),
+                                            "registered_file": str(expected), "reported_file": str(candidate),
+                                            "size_bytes": row["sizeBytes"], "pinned_sha256": registered["sha256"],
+                                            "scope": "configured-root path/config/size binding; source gateway must verify file hash; not GPU byte attestation"},
+                         "config_sha256": _sha(json.dumps(config, sort_keys=True, allow_nan=False))}
+    return result
+
+
+def _resident_uncertain(lease, now=None):
+    now = time.time() if now is None else now
+    return bool(lease.get("resident_trial_id") and (lease["state"] == "UNKNOWN" or lease.get("outcome") == "unknown"
+                or lease["state"] == "RESERVED" and (lease["expires_at"] <= now or _dead(lease, now))))
+
+
+def _resident_memory(root, count, minimums=None):
+    from . import local_profile as LP
+    cfg = json.loads(LP.CONFIG.read_text())
+    keys = ("gpu_reserve_mib", "incremental_request_mib", "ram_reserve_mib", "disk_reserve_mib")
+    if any(type(value) is not int or value <= 0 for source in (cfg, minimums or {}) for key, value in source.items() if key in keys):
+        raise Refused("resident request reserves must be positive integers")
+    limits = {key: max(cfg[key], (minimums or {}).get(key, 0)) for key in
+              keys}
+    sample = LP.measure(root)
+    if any(type(sample.get(key)) is not int or sample[key] < 0 for key in ("gpu_free_mib", "ram_available_mib", "disk_free_mib")):
+        raise Refused("resident memory sample is unavailable or invalid")
+    # Count the request buffer conservatively for every outstanding request;
+    # the measured resident weights/KV/desktop allocations are counted once.
+    for dimension, required in (("gpu_free_mib", limits["gpu_reserve_mib"] + count * limits["incremental_request_mib"]),
+                                ("ram_available_mib", limits["ram_reserve_mib"] + count * limits["incremental_request_mib"]),
+                                ("disk_free_mib", limits["disk_reserve_mib"])):
+        if sample[dimension] < required:
+            raise Refused(f"resident trial {dimension} {sample[dimension]} below outstanding-request reserve {required}")
+    return {"measured": sample, "limits": limits, "outstanding_requests": count}
+
+
+def enable_resident_trial(store_root, trial_id, models, seconds, authority, sdk_root=None, now=None):
+    """Explicit two-model shared-inference trial; default heavy work remains exclusive."""
+    if (not isinstance(trial_id, str) or not trial_id.strip() or not isinstance(authority, str) or not authority.strip()
+            or type(seconds) is not int or seconds <= 0 or not isinstance(models, list) or len(models) != 2
+            or any(not isinstance(model, str) or not model for model in models) or len(set(models)) != 2):
+        raise ValueError("trial needs an id, authority, two distinct models and positive finite seconds")
+    now = time.time() if now is None else now
+    s, owned, k = _anchor(store_root, False)
+    try:
+        _validate(s, k)
+        _reconcile(s, k, now)
+        with O._txn(s):
+            a = s.get(k.AMEND)
+            authorization = _campaign(a)
+            if not authorization: raise Refused("resident trial requires active local campaign authority")
+            prior = s.get(RESIDENT_TRIAL + "/" + trial_id)
+            if prior:
+                if (prior["models"], prior["seconds"], prior["authority"]) != (models, seconds, authority):
+                    raise Refused("resident trial id already has different immutable terms")
+                return prior
+            current = s.get(RESIDENT_TRIAL)
+            if current and not current.get("disabled_at") and current["expires_at"] > now:
+                raise Refused("another resident trial is active")
+            leases = [s.get(k.LEASE + rid) for rid in s.get(k.IDX, [])]
+            if s.get(LIFECYCLE_UNKNOWN) or any(l["state"] in ("RESERVED", "UNKNOWN") or _resident_uncertain(l, now) for l in leases):
+                raise Refused("resident trial requires settled work and no uncertain lifecycle/inference")
+            captured = _resident_snapshot(models, sdk_root, True)
+            memory = _resident_memory(s.root, 2)
+            record = {"schema": "hive-resident-trial-v1", "trial_id": trial_id, "models": list(models),
+                      "authority": authority, "authorization_id": authorization["authorization_id"], "slots": 2,
+                      "per_model_limit": 1, "seconds": seconds, "start": now, "expires_at": now + seconds,
+                      "sdk_root": str(sdk_root or os.environ.get("HIVE_LMSTUDIO_SDK_ROOT") or ""),
+                      "captured": captured, "memory": memory}
+            s.set(RESIDENT_TRIAL, record); s.set(RESIDENT_TRIAL + "/" + trial_id, record)
+            a["history"].append({"at": O._now(), "event": "resident-trial-enabled", "trial_id": trial_id,
+                                 "authority": authority, "models": models, "expires_at": record["expires_at"]})
+            s.set(k.AMEND, a)
+            return record
+    finally:
+        _release(s, owned)
+
+
+def disable_resident_trial(store_root, trial_id, reason):
+    """Stop new shared calls; never clear outstanding or uncertain reservations."""
+    if not isinstance(reason, str) or not reason.strip(): raise ValueError("trial disable needs a reason")
+    s, owned, k = _anchor(store_root, False)
+    try:
+        _validate(s, k)
+        with O._txn(s):
+            record = s.get(RESIDENT_TRIAL)
+            if not record or record["trial_id"] != trial_id: raise Refused("resident trial id mismatch")
+            if record.get("disabled_at"): return record
+            record.update(disabled_at=time.time(), disable_reason=reason)
+            s.set(RESIDENT_TRIAL, record)
+            a = s.get(k.AMEND)
+            a["history"].append({"at": O._now(), "event": "resident-trial-disabled", "trial_id": trial_id, "reason": reason})
+            s.set(k.AMEND, a)
+            return record
+    finally:
+        _release(s, owned)
+
+
+def _resident_admission(s, a, trial_id, model_id, i, o, timeout_s, now, others):
+    started = time.monotonic()
+    trial = s.get(RESIDENT_TRIAL)
+    authorization = _campaign(a)
+    if (not trial or trial.get("schema") != "hive-resident-trial-v1" or trial.get("trial_id") != trial_id
+            or trial.get("slots") != 2 or trial.get("per_model_limit") != 1
+            or not authorization or trial.get("authorization_id") != authorization["authorization_id"]
+            or trial.get("disabled_at") or now >= trial["expires_at"] or timeout_s > trial["expires_at"] - now):
+        raise Refused("resident trial is absent, disabled, expired or does not cover the operation timeout")
+    if model_id not in trial["models"]: raise Refused("model is outside the authorized resident trial")
+    if any(l.get("resident_trial_id") != trial_id for l in others):
+        raise Refused("exclusive local workload is live; resident inference must wait")
+    if len(others) >= 2 or any(l.get("model_id") == model_id for l in others):
+        raise Refused("resident trial slots occupied (one request per authorized model)")
+    captured = _resident_snapshot(trial["models"], trial["sdk_root"], False)
+    active_models = {l["model_id"] for l in others}
+    for model in trial["models"]:
+        saved, actual = trial["captured"][model], captured[model]
+        if (any(actual[key] != saved[key] for key in ("modelKey", "context_length", "parallel", "config_sha256", "identity", "identity_proof"))
+                or model not in active_models and actual["status"] != "idle"):
+            raise Refused("resident model identity/configuration changed or unaccounted inference is active")
+    model = captured[model_id]
+    if i + o > model["context_length"]:
+        raise Refused("complete schema/input plus output exceeds resident effective context")
+    profile = _resident_memory(s.root, len(others) + 1, trial["memory"]["limits"])
+    if now + (time.monotonic() - started) + timeout_s > trial["expires_at"]:
+        raise Refused("resident trial expires before the admitted operation could finish")
+    return {"resident_trial_id": trial_id, "model_id": model_id, "context_length": model["context_length"],
+            "resident_config_sha256": model["config_sha256"], "desktop_profile": profile}
 
 
 # ---------------------------------------------------------------- amendment
@@ -612,6 +810,8 @@ def status(store_root, now=None, fixture=None):
                 "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"], "settled": u["settled"], "reserved": u["reserved"], "remaining": _balance(a, u),
                 "campaign_authorization": _campaign(a), "aggregate_limits_enforced": _campaign(a) is None,
                 "gpu_concurrency": a["gpu_concurrency"],
+                "resident_trial": s.get(RESIDENT_TRIAL),
+                "resident_uncertain_leases": [l["rid"] for l in leases if _resident_uncertain(l, now)],
                 "lifecycle_unknown": s.get(LIFECYCLE_UNKNOWN),
                 "lifecycle_next_action": ("reconcile the recorded lifecycle operation against verified idle inventory before new work"
                                           if s.get(LIFECYCLE_UNKNOWN) else None),
@@ -641,6 +841,8 @@ def _check(st, i, o, t, category, now):
     if t and not 0 < t <= st["lease_s"]: return False, f"timeout {t}s does not fit a {st['lease_s']}s lease"
     if st.get("lifecycle_unknown"):
         return False, f"unresolved model lifecycle {st['lifecycle_unknown']!r}: reconcile the recorded operation against verified idle inventory before new work"
+    if st.get("resident_uncertain_leases"):
+        return False, "uncertain resident inference requires explicit reconciliation; expiry or trial disable cannot free its slot"
     live = st.get("live_leases", [])
     if live and len(live) >= st.get("gpu_concurrency", 1):
         return False, f"another lease is live ({live[0]}): local workload slots occupied; wait for settlement before new work"
@@ -660,12 +862,15 @@ def _check(st, i, o, t, category, now):
     return True, None
 
 
-def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="local_inference", now=None, fixture=None):
+def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="local_inference", now=None, fixture=None, resident_trial_id=None, model_id=None):
     """Reserve full in+out tokens and the timeout BEFORE a model call (live: in the canonical store whatever `store_root` is; None is accepted for live). One live lease at a time
     (gpu_concurrency 1: maintenance yields to a running source job by this). Idempotent per operation_key: the existing reservation is returned (reused=True), never charged twice;
     a caller must NOT dispatch on a reused reservation. Role hard caps: one complete packet <=4096 in / reply <=2048 out for local_inference. -> reservation dict."""
-    now = time.time() if now is None else now
+    use_current_clock = now is None
+    now = time.time() if use_current_clock else now
     if _BACKGROUND.get() and category == "local_inference": category = "maintenance"
+    if (resident_trial_id is not None or model_id is not None) and (not resident_trial_id or not model_id or category != "local_inference" or _is_fx(fixture)):
+        raise Refused("resident sharing requires explicit trial/model and real foreground local inference")
     for v in (input_tokens, output_tokens, timeout_s):
         if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0: raise ValueError("input_tokens, output_tokens and timeout_s must be non-negative numbers")
     if category in PAID: raise Refused(_check({}, 0, 0, 0, category, now)[1])
@@ -675,12 +880,13 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
         a0 = (s.get(k.AMEND) or _create(s, k, _fx_cfg())) if k.fx else _validate(s, k)
         _reconcile(s, k, now)
         profile = None
-        if not k.fx and _norm(s.root) == _real_canonical():
+        if not resident_trial_id and not k.fx and _norm(s.root) == _real_canonical():
             from . import local_profile
             try: profile = local_profile.check(s.root, category)
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 raise Refused("desktop profile unavailable or insufficient: " + str(exc)) from None
         with O._txn(s):
+            if use_current_clock: now = time.time()
             prior = s.get(k.OPS + operation_key)
             if prior:
                 l = s.get(k.LEASE + prior)
@@ -688,6 +894,9 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
             lifecycle_unknown = s.get(LIFECYCLE_UNKNOWN)
             if lifecycle_unknown:
                 raise Refused(f"unresolved model lifecycle {lifecycle_unknown!r}: reconcile the recorded operation against verified idle inventory before new work")
+            leases = [s.get(k.LEASE + rid) for rid in s.get(k.IDX, [])]
+            if any(_resident_uncertain(l, now) for l in leases):
+                raise Refused("uncertain resident inference requires explicit reconciliation; expiry or trial disable cannot free its slot")
             a, u = s.get(k.AMEND), s.get(k.USAGE)
             st = {"window_end": a["window_end"], "lease_s": a["lease_s"], "remaining": _balance(a, u), "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"]}
             st["campaign_authorization"] = _campaign(a)
@@ -695,11 +904,16 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
             ok, why = _check(st, input_tokens, output_tokens, timeout_s, category, now)
             if not ok: raise Refused(why)
             others = _live_leases(s, k, now)
-            if len(others) >= a["gpu_concurrency"]:
+            resident = None
+            if resident_trial_id:
+                resident = _resident_admission(s, a, resident_trial_id, model_id, input_tokens, output_tokens, timeout_s, now, others)
+            elif len(others) >= a["gpu_concurrency"]:
                 raise Refused(f"another lease is live ({others[0]['rid']}, op {others[0]['op_key']}): one local workload at a time; wait for its settle or its 30-minute expiry")
             rid = k.prefix + uuid.uuid4().hex[:12]
             l = {"rid": rid, "op_key": operation_key, "state": "RESERVED", "category": category, "in": int(input_tokens), "out": int(output_tokens), "timeout_s": timeout_s,
                  "reserved_at": now, "expires_at": now + a["lease_s"], "pid": os.getpid(), "token": _start_token(os.getpid()), "fixture": k.fx}
+            if resident:
+                l.update(resident)
             if st["campaign_authorization"]:
                 l["campaign_authorization_id"] = st["campaign_authorization"]["authorization_id"]
             if profile:
@@ -777,13 +991,21 @@ def validate_ticket(ticket, now=None):
     try:
         fx = str(ticket["rid"]).startswith("rf-")
         s, owned, k = _anchor(ticket.get("store") if fx else None, fx)
-        try: l = s.get(k.LEASE + ticket["rid"])
+        try:
+            l = s.get(k.LEASE + ticket["rid"])
+            trial = s.get(RESIDENT_TRIAL) if l and l.get("resident_trial_id") else None
         finally: _release(s, owned)
     except Exception as e: return False, f"ticket unverifiable: {type(e).__name__}: {str(e)[:100]}"
     if not l or l["state"] != "RESERVED": return False, f"lease is {l['state'] if l else 'missing'}"
     if l["expires_at"] <= now: return False, "lease expired"
     if l.get("pid") != os.getpid() or l.get("token") != _start_token(os.getpid()): return False, "lease belongs to another process"
+    if l.get("resident_trial_id") and (not trial or trial.get("trial_id") != l["resident_trial_id"]
+            or trial.get("disabled_at") or now + l["timeout_s"] > trial["expires_at"]):
+        return False, "resident trial expired or disabled before dispatch"
     if (l["in"], l["out"]) != (ticket["in"], ticket["out"]): return False, "ticket figures differ from the lease"
     if isinstance(ticket.get("timeout_s"), bool) or ticket.get("timeout_s") != l["timeout_s"]:
         return False, "ticket timeout differs from the lease"
+    for key in ("resident_trial_id", "model_id", "context_length", "resident_config_sha256"):
+        if type(ticket.get(key)) is not type(l.get(key)) or ticket.get(key) != l.get(key):
+            return False, "resident ticket binding differs from the lease"
     return True, None

@@ -24,26 +24,28 @@ CASES = [
 ]
 
 
-def run(store: Path, output: Path, backend: str, run_id: str, repeats: int, output_tokens: int = 256):
+def run(store: Path, output: Path, backend: str, run_id: str, repeats: int, output_tokens: int = 256,
+        alternate_backend: str | None = None):
     output.mkdir(parents=True, exist_ok=False)
     revision = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     schema = {"type": "object", "properties": {"answer": {"type": "integer"}}, "required": ["answer"], "additionalProperties": False}
     summaries = []
-    for repeat in range(repeats):
-        for case in CASES:
+    schedule = [(repeat, case, model) for repeat in range(repeats) for case in CASES
+                for model in ([backend, alternate_backend] if alternate_backend else [backend])]
+    for repeat, case, current_backend in schedule:
             messages = [{"role": "system", "content": "Solve the stated diagnostic exactly. Return the requested JSON object."},
                         {"role": "user", "content": case["prompt"]}]
             packet_hash = hashlib.sha256(json.dumps(messages, sort_keys=True).encode()).hexdigest()
             record = {"at": datetime.now(timezone.utc).isoformat(), "run_id": run_id,
-                      "case": case["name"], "repeat": repeat, "backend": backend,
+                      "case": case["name"], "repeat": repeat, "backend": current_backend,
                       "code_commit": revision, "prompt_sha256": packet_hash,
                       "prompt_bound": M.prompt_bound(messages, schema), "expected": case["answer"], "output_limit": output_tokens,
                       "kind": "diagnostic, not delivered real work", "before": LP.measure(store)}
             started = time.monotonic()
             try:
                 result = M.source_call(store, output / "gateway", messages,
-                                       f"probe:{run_id}:{case['name']}:{repeat}", 20261204,
-                                       out_limit=output_tokens, timeout_s=120, backend=backend,
+                                       f"probe:{run_id}:{current_backend}:{case['name']}:{repeat}", 20261204,
+                                       out_limit=output_tokens, timeout_s=120, backend=current_backend,
                                        response_schema=schema, collect_stats=True)
                 record["result"] = result
                 try:
@@ -57,9 +59,9 @@ def run(store: Path, output: Path, backend: str, run_id: str, repeats: int, outp
             record["after"] = LP.measure(store)
             with (output / "measurements.jsonl").open("a", encoding="utf-8") as stream:
                 stream.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
-            summaries.append({k: record[k] for k in ("case", "repeat", "passed", "wall_s")})
+            summaries.append({k: record[k] for k in ("backend", "case", "repeat", "passed", "wall_s")})
             print(json.dumps(summaries[-1]), flush=True)
-    summary = {"run_id": run_id, "backend": backend, "cases": summaries,
+    summary = {"run_id": run_id, "backend": backend, "alternate_backend": alternate_backend, "cases": summaries,
                "passed": sum(x["passed"] for x in summaries), "attempted": len(summaries),
                "cache_claim": "Repeat order is controlled; actual retained KV/cache hits are claimed only if the provider reports them.",
                "weight_promotion": False}
@@ -72,6 +74,7 @@ if __name__ == "__main__":
     parser.add_argument("--store", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--backend", required=True)
+    parser.add_argument("--alternate-backend", help="alternate already-loaded models on each identical case; no lifecycle changes")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--output-tokens", type=int, default=256)
@@ -80,4 +83,4 @@ if __name__ == "__main__":
         parser.error("repeats must be positive")
     if not 1 <= args.output_tokens <= 2048:
         parser.error("output-tokens must be within the gateway's 1..2048 per-request bound")
-    run(args.store, args.out, args.backend, args.run_id, args.repeats, args.output_tokens)
+    run(args.store, args.out, args.backend, args.run_id, args.repeats, args.output_tokens, args.alternate_backend)
