@@ -581,6 +581,11 @@ class Supervisor:
         return self._due()[1]
 
     def _queue_waiting(self):
+        # Maintenance uses this callback between bounded units. Leave stop
+        # consumption to step(), after the current unit has returned safely.
+        controls = self.s.get(CTL, {})
+        if controls.get("pause") or controls.get("stop") or (self.root / "STOP").exists():
+            return True
         return any(get_job(self.s, j)["state"] in ("QUEUED", "WAITING_RESOURCE") for j in job_ids(self.s)) or _source().next_runnable(self.s) is not None or _orders().next_runnable(self.s) is not None
 
     def run_source_job(self):
@@ -612,7 +617,7 @@ class Supervisor:
         try:
             from . import composition_maintenance as CM
             composition = CM.run_cycle(self.s, ctx)
-            if composition and (composition.get("yielded") or self._queue_waiting()):
+            if (composition and composition.get("yielded")) or self._queue_waiting():
                 out = {"yielded": True, "composition": composition}
             elif importlib.util.find_spec("hive.maintenance"):
                 out = importlib.import_module("hive.maintenance").run_cycle(self.root, ctx)
