@@ -129,7 +129,7 @@ def all_bytes(root):
 # ---------------------------------------------------------------- config, approval draft, allowlist
 def test_config_draft_and_defaults():
     cfg = json.loads(CFG_PATH.read_text(encoding="utf-8"))
-    assert M.list_backends() == [GPT, QWEN, "nvidia/nemotron-3.5-super-vl-120b-a12b", NIM] and cfg["backends"]["default"] == GPT
+    assert M.list_backends() == [GPT, QWEN, "nvidia/nemotron-3.5-super-vl-120b-a12b", NIM, "ornith-1.0-9b", "qwen35-9b-antidoom"] and cfg["backends"]["default"] == GPT
     assert cfg["qualified"][NIM]["measured"] is True and cfg["backends"]["list"][3]["approval_sha256"]  # activated 26 Nov by the owner's answer
     price = cfg["pricing"][NIM]
     assert all(v > 0 for v in price.values()) and cfg["budget"]["remaining_usd"] == 5.0  # a hosted backend is priced, never zero
