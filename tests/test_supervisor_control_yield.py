@@ -27,6 +27,60 @@ def test_control_callback_holds_without_consuming_request(tmp_path, monkeypatch,
         sv.close()
 
 
+def test_repeated_yields_archive_before_reusing_cadence_slot(tmp_path, monkeypatch):
+    sv = S.Supervisor(tmp_path / "store")
+    try:
+        sv.s.set(S.EPI, [{"job_id": f"done-{i}"} for i in range(S.EVERY_N)])
+        sv._hold()
+        monkeypatch.setattr(CM, "run_cycle", lambda *a: {"yielded": True})
+        first = sv.maintenance()
+        second = sv.maintenance()
+        key = "supervisor/maintenance/1"
+        assert sv.s.get(key + "/history") == [first]
+        assert sv.s.get(key) == second
+        assert sv.s.get(S.MAINT)["n"] == 0 and sv.maintenance_due()
+
+        monkeypatch.setattr(CM, "run_cycle", lambda *a: None)
+        monkeypatch.setattr(M, "run_cycle", lambda *a: {"decision": "no work"})
+        completed = sv.maintenance()
+        assert completed["n"] == 1 and completed["state"] == "COMPLETE"
+        assert sv.s.get(key + "/history") == [first, second]
+        assert sv.s.get(key) == completed
+        assert sv.s.get(S.MAINT)["n"] == 1 and not sv.maintenance_due()
+    finally:
+        sv.close()
+
+
+def test_interrupted_snapshot_archived_and_displaced_writer_cannot_archive(tmp_path, monkeypatch):
+    sv = S.Supervisor(tmp_path / "store")
+
+    def interrupted(*a):
+        raise KeyboardInterrupt("simulated process loss after maintenance began")
+
+    try:
+        sv._hold()
+        monkeypatch.setattr(CM, "run_cycle", interrupted)
+        with pytest.raises(KeyboardInterrupt):
+            sv.maintenance()
+        key = "supervisor/maintenance/1"
+        interrupted_record = sv.s.get(key)
+        assert interrupted_record["state"] == "MAINTENANCE"
+
+        sv.s.set(S.INST, {"owner": "replacement supervisor"})
+        with pytest.raises(S.Stale):
+            sv.maintenance()
+        assert sv.s.get(key) == interrupted_record
+        assert sv.s.get(key + "/history") is None
+
+        sv.s.set(S.INST, {"owner": sv.owner})
+        monkeypatch.setattr(CM, "run_cycle", lambda *a: {"yielded": True})
+        retried = sv.maintenance()
+        assert sv.s.get(key + "/history") == [interrupted_record]
+        assert sv.s.get(key) == retried
+    finally:
+        sv.close()
+
+
 @pytest.mark.parametrize("mode", ["pause", "stop", "STOP"])
 @pytest.mark.parametrize("composition_result", [None, {"processed": 1}])
 def test_control_during_unit_yields_before_next_unit_and_preserves_claims(tmp_path, monkeypatch, mode, composition_result):

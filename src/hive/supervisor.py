@@ -611,6 +611,11 @@ class Supervisor:
                 raise Stale("supervisor instance")
             n = self._due()[0]["n"] + 1
             key = f"supervisor/maintenance/{n}"
+            previous = self.s.get(key)
+            if previous is not None:
+                # Yield keeps the cadence due, so its ordinal is reused. Archive
+                # the prior snapshot atomically before replacing that slot.
+                self.s.set(key + "/history", self.s.get(key + "/history", []) + [previous])
             rec = {"n": n, "state": "MAINTENANCE", "started_at": self.clock(), "episodes": len(self.s.get(EPI, []))}
             self.s.set(key, rec)
         ctx = {"clock": self.clock, "queue_waiting": self._queue_waiting, "episodes": self.s.get(EPI, []), "resources": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)
