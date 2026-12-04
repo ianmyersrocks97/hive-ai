@@ -543,13 +543,13 @@ def main(argv=None):
     usage_fields = ("model_calls", "input_tokens", "output_tokens", "cache_read_tokens", "active_s")
     usage = known_totals(rows, usage_fields)
     # Gateway call logs and composition calls remain separate from per-job totals.
-    gateway_tokens = known_totals(gateway, ("prompt_tokens", "completion_tokens", "total_tokens", "cache_read_tokens", "cache_creation_input_tokens"))
+    gateway_tokens = known_totals(gateway, ("prompt_tokens", "completion_tokens", "total_tokens", "cache_read_tokens", "cache_write_tokens"))
     gateway_latency = {key: {"n": sum(isinstance(x.get(key), (int, float)) for x in gateway),
                              "median": statistics.median([x[key] for x in gateway if isinstance(x.get(key), (int, float))]) if any(isinstance(x.get(key), (int, float)) for x in gateway) else None,
                              "p95_nearest_rank": percentile([x[key] for x in gateway if isinstance(x.get(key), (int, float))], .95)}
                        for key in ("latency_s", "time_to_first_token_s", "generation_s", "tokens_per_second")}
     gpu_pairs = [(x["gpu_used_mib"], x["gpu_total_mib"]) for x in memory if isinstance(x.get("gpu_used_mib"), (int, float)) and isinstance(x.get("gpu_total_mib"), (int, float))]
-    report = {"schema": 3, "generated_at": datetime.now(timezone.utc).isoformat(),
+    report = {"schema": 4, "generated_at": datetime.now(timezone.utc).isoformat(),
               "classification": "Private local evidence; includes raw goals, observations, local paths, job IDs, and receipt references. Not sanitized for public release.",
               "inputs": [str(x.resolve()) for x in args.root],
               "scope": {"store": str(args.store.resolve()) if args.store else None, "since": args.since, "explicit_job_ids": args.job_id,

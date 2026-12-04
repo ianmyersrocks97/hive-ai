@@ -34,6 +34,19 @@ class KnownTotalsTests(unittest.TestCase):
             "missing_count": 0, "contributor_count": 2,
         })
 
+    def test_gateway_read_and_write_cache_fields_are_separate(self):
+        rows = [
+            {"cache_read_tokens": 3, "cache_write_tokens": 7},
+            {"cache_read_tokens": 2, "cache_write_tokens": None},
+        ]
+
+        totals = REPORT.known_totals(rows, ("cache_read_tokens", "cache_write_tokens"))
+
+        self.assertEqual(totals["cache_read_tokens"]["total"], 5)
+        self.assertEqual(totals["cache_write_tokens"]["total"], None)
+        self.assertEqual(totals["cache_write_tokens"]["known_only_subtotal"], 7)
+        self.assertEqual(totals["cache_write_tokens"]["missing_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
