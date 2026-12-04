@@ -2,7 +2,8 @@
 
 The mind selects from operator-declared actions. The body writes a private
 candidate; the observer reopens it. Only whole, verified jobs teach a route.
-No inference, model loading, new resource allowance or capability admission.
+Optional compositions use the existing local inference/resource gateway.
+No new resource allowance, model loading or capability admission.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from .context_policy import ContextPolicy
 from .storage import Store, _lease_alive, _start_token
 from .task_packet import TaskPacketCompiler
 from .usage_ledger import UsageLedger
+from . import compositions as C
 
 SCHEMA = "hive-work-order-v1"
 JOB, INDEX, FLOWS, ROUTES = "workorder/job/", "workorder/jobs", "workorder/workflows", "workorder/routes/"
@@ -152,6 +154,7 @@ def submit(root, order, registry=None, *, frozen_registry=None):
     if not isinstance(order.get("goal"), str) or not 1 <= len(order["goal"]) <= 1200:
         raise ValueError("goal must contain 1..1200 characters")
     c = json.loads(_json(order))
+    C.validate(c)
     c["schema"] = SCHEMA
     c["input"] = str(Path(c["input"]).absolute())
     reg = frozen_registry if frozen_registry is not None else _registry(registry)
@@ -183,6 +186,7 @@ def submit(root, order, registry=None, *, frozen_registry=None):
                 return existing
             rec = {"job_id": jid, "kind": "work_order", "goal": c["goal"], "state": "QUEUED", "definition_ref": ref,
                    "cursor": 0, "steps": [], "lease": None, "blocker": None, "created_at": O._now(), "usage": {"model_calls": 0, "input_tokens": 0, "cached_tokens": 0, "output_tokens": 0, "active_s": 0.0}, "history": []}
+            C.attach(s, rec, c, reg)
             s.set(JOB + jid, rec)
             s.set(INDEX, s.get(INDEX, []) + [jid])
         return rec
@@ -239,6 +243,7 @@ def _park(s, jid, owner, state, reason):
     def f(j):
         j.update(state=state, blocker=reason, lease=None)
         j["history"].append({"state": state, "reason": reason, "at": O._now()})
+        C.terminal(s, j, state, reason)
     return _mut(s, jid, owner, f)
 
 
@@ -358,6 +363,8 @@ def reuse(root, name, source, goal=None):
 
 
 def run_job(root, jid, *, max_steps=None):
+    if max_steps is not None and (type(max_steps) is not int or max_steps < 1):
+        raise ValueError("max_steps must be a positive integer")
     def go(s):
         j = inspect(s, jid)
         if j["state"] in {"VERIFIED", "BLOCKED"} or _live(j):
@@ -383,6 +390,12 @@ def run_job(root, jid, *, max_steps=None):
             for st in j["steps"]:
                 if st.get("accepted") and manifest(Path(st["accepted"]).parent) != st["output_manifest"]:
                     raise IntegrityError("a completed step artifact changed")
+            # An interrupted checker resumes from the persisted observation;
+            # it never repeats an already completed body action.
+            for step_index, st in enumerate(j["steps"]):
+                for attempt_index, prior in enumerate(st["attempts"]):
+                    if prior["state"] in {"ACCEPTED", "REJECTED"}:
+                        C.observe(s, jid, step_index, attempt_index + 1, prior["observation"])
             while True:
                 j = inspect(s, jid)
                 i = j["cursor"]
@@ -416,6 +429,9 @@ def run_job(root, jid, *, max_steps=None):
                 action = preferred if preferred not in tried else next((a for a in actions if a not in tried), preferred if spec.get("can_revise") else None)
                 if action is None:
                     return _park(s, jid, owner, "BLOCKED", "no remaining action: " + attempts[-1]["observation"]["discrepancy"])
+                action = C.choose(s, jid, i, len(attempts) + 1, spec, action)
+                j = inspect(s, jid)
+                C.before_tool(s, jid)
                 outdir = s.root.resolve() / "output" / "workorders" / jid / f"step-{i + 1}" / f"attempt-{len(attempts) + 1}"
                 outdir.mkdir(parents=True, exist_ok=True)
                 packet = {"goal": c["goal"], "input": c["input"], "args": raw.get("args", {}), "action": action, "expected": spec["expect"], "artifact": str(outdir / spec["file"]),
@@ -496,6 +512,7 @@ def run_job(root, jid, *, max_steps=None):
                     "fresh_input_tokens": known, "cached_read_tokens": known, "cache_write_tokens": known, "output_tokens": known, "cost_usd": known, "active_s": elapsed, "accepted": observation["ok"], "observation_ref": ref})
                 if fatal:
                     return _park(s, jid, owner, "BLOCKED", observation["discrepancy"])
+                C.observe(s, jid, i, packet["attempt"], observation)
         except Exception as e:
             return _park(s, jid, owner, "BLOCKED", f"{type(e).__name__}: {str(e)[:700]}")
     return _with(root, go)

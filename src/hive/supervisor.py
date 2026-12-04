@@ -570,8 +570,12 @@ class Supervisor:
         m = self.s.get(MAINT)
         if m is None:
             m = {"n": 0, "last_at": self.clock(), "last_count": 0}; self.s.set(MAINT, m)
+        from .composition_maintenance import episodes
         new = len(self.s.get(EPI, [])) - m["last_count"]
-        return m, new >= EVERY_N or (new >= 1 and self.clock() - m["last_at"] >= EVERY_S)
+        new += max(0, len(episodes(self.s)) - m.get("last_composition_count", 0))
+        expired = any(c.get("status") == "EVALUATING" and self.clock() > c.get("deadline", self.clock())
+                      for c in self.s.get("composition/cycles", {}).values())
+        return m, expired or new >= EVERY_N or (new >= 1 and self.clock() - m["last_at"] >= EVERY_S)
 
     def maintenance_due(self):
         return self._due()[1]
@@ -592,6 +596,11 @@ class Supervisor:
         return True
 
     def maintenance(self):
+        from . import resource_leases as RL
+        with RL.background_work():
+            return self._maintenance()
+
+    def _maintenance(self):
         with O._txn(self.s):  # number the record and write it in one txn, fenced to the instance lease
             if (self.s.get(INST) or {}).get("owner") != self.owner:
                 raise Stale("supervisor instance")
@@ -601,16 +610,23 @@ class Supervisor:
             self.s.set(key, rec)
         ctx = {"clock": self.clock, "queue_waiting": self._queue_waiting, "episodes": self.s.get(EPI, []), "resources": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)
         try:
-            if importlib.util.find_spec("hive.maintenance"):
+            from . import composition_maintenance as CM
+            composition = CM.run_cycle(self.s, ctx)
+            if composition and (composition.get("yielded") or self._queue_waiting()):
+                out = {"yielded": True, "composition": composition}
+            elif importlib.util.find_spec("hive.maintenance"):
                 out = importlib.import_module("hive.maintenance").run_cycle(self.root, ctx)
             else:
                 out = self._default_cycle(ctx)
+            if composition:
+                out = {**(out or {}), "composition": composition}
             rec.update(state="YIELDED" if (out or {}).get("yielded") else "COMPLETE", result=out, finished_at=self.clock())
         except Exception as e:  # a broken cycle must not crash-loop the supervisor: record it and count it as run
             rec.update(state="FAILED", error=f"{type(e).__name__}: {str(e)[:300]}", finished_at=self.clock())
         pairs = [(key, rec)]
         if rec["state"] != "YIELDED":  # a yielded cycle stays due and runs at the next empty-queue boundary
-            pairs.append((MAINT, {"n": n, "last_at": self.clock(), "last_count": len(ctx["episodes"])}))
+            pairs.append((MAINT, {"n": n, "last_at": self.clock(), "last_count": len(ctx["episodes"]),
+                                  "last_composition_count": len(CM.episodes(self.s))}))
         self._inst_set(*pairs)
         return rec
 

@@ -394,6 +394,8 @@ class Model:
             messages = [dict(x, content=(m["system_prefix"] + "\n" if m["system_prefix"] else "") + x["content"][len(REASONING_LINE):])
                         if x.get("role") == "system" and str(x.get("content", "")).startswith(REASONING_LINE) else x for x in messages]
         b = self._body(messages, seed, s)
+        if self.pol.get("response_schema"):
+            b["response_format"] = {"type": "json_schema", "json_schema": {"name": "hive_reply", "strict": True, "schema": self.pol["response_schema"]}}
         if self.hosted:
             for k in ("top_k", "repeat_penalty"): b.pop(k)  # not OpenAI-standard fields: a hosted API may reject them
             if m.get("request_extra") is not None: b.update(request_extra(m["request_extra"]))
@@ -432,7 +434,7 @@ class Model:
         (source_call: no second reservation) or this call reserves its own. Role caps (<=4096 in / <=2048 out) cover the ACTUAL assembled messages and max_tokens."""
         from . import resource_leases as RL
         body = json.loads(req.data)
-        est_in = len(json.dumps(body["messages"], ensure_ascii=True).encode("utf-8")) // 3 + 1 + PROMPT_TOKEN_MARGIN
+        est_in = prompt_bound(body["messages"], body.get("response_format", {}).get("json_schema", {}).get("schema"))
         out_cap = int(body.get("max_tokens") or 0)
         if est_in > RL.ROLE_IN or out_cap > RL.ROLE_OUT: raise Refused(f"runtime role cap: assembled input ~{est_in} / max_tokens {out_cap} exceed {RL.ROLE_IN}/{RL.ROLE_OUT}: nothing was sent")
         tk, own = _TICKET.get(), None
@@ -618,7 +620,12 @@ def _weights_cached(model, store_root):
     mark.write_text(json.dumps(key), encoding="utf-8")
 
 
-def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_limit=2048, timeout_s=240, stub_endpoint=None, backend=None, category="local_inference"):
+def prompt_bound(messages, response_schema=None):
+    packet = messages if response_schema is None else {"messages": messages, "response_format": {"type": "json_schema", "json_schema": {"name": "hive_reply", "strict": True, "schema": response_schema}}}
+    return len(json.dumps(packet, ensure_ascii=True).encode("utf-8")) // 3 + 1 + PROMPT_TOKEN_MARGIN
+
+
+def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_limit=2048, timeout_s=240, stub_endpoint=None, backend=None, category="local_inference", response_schema=None):
     """THE central entry for a source-workflow / adaptive local model call: reserve ONE lease (in+out+timeout) in the canonical accounting store, hand it to the Model dispatch boundary as
     a validated ticket (no second reservation), settle measured usage. Callers must NOT reserve around this call (a reused reservation is refused, never re-dispatched).
     A stub endpoint = explicit fixture accounting on `store_root` (rf- leases, no canonical effect); a live call can never be fixture. category: local_inference|maintenance.
@@ -629,7 +636,7 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
     root = store_root.root if hasattr(store_root, "db") else store_root   # callers may hold the open Store (a pathlib.Path also has .root: do not use getattr); the weights marker needs the directory
     if backend and is_hosted(backend): raise Refused("hosted backends are disabled for source jobs (local-runtime): no unrecorded hosted fallback")
     if in_limit > RL.ROLE_IN or out_limit > RL.ROLE_OUT: raise ValueError(f"role caps: a complete packet is <= {RL.ROLE_IN} in / {RL.ROLE_OUT} out tokens (asked {in_limit}/{out_limit})")
-    est_in = len(json.dumps(messages, ensure_ascii=True).encode("utf-8")) // 3 + 1 + PROMPT_TOKEN_MARGIN
+    est_in = prompt_bound(messages, response_schema)
     if est_in > in_limit: raise PromptTooLarge(f"assembled input is ~{est_in} tokens, over the {in_limit} limit")
     fx = bool(stub_endpoint)
     lease = RL.reserve(store_root if fx else None, op_key, est_in, out_limit, timeout_s, category=category, fixture=fx)   # raises RL.Refused before any request
@@ -638,6 +645,8 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
     p = D.pol()
     p.update(max_model_calls=SOURCE_CALLS_PER_JOB, max_tokens_total=SOURCE_CALLS_PER_JOB * (in_limit + out_limit), call_timeout_s=timeout_s, transport_retries=0)   # one lease = one dispatch
     p["sampling"] = dict(p["sampling"], max_tokens=out_limit)
+    if response_schema is not None:
+        p["response_schema"] = response_schema
     t0 = time.time()
     try:
         if backend and backend != p["model"]["id"]: p = apply_backend(p, backend)
@@ -650,10 +659,12 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
     except BaseException as e:
         RL.settle(sacct, lease["rid"], 0, 0, time.time() - t0, "error")  # nothing was sent: only the wall time spent checking is booked
         raise
+    dispatch_ticket = None
     try:
-        with ticket(lease): res = model.call("source_edit", messages, seed)
+        with ticket(lease) as dispatch_ticket: res = model.call("source_edit", messages, seed)
     except BaseException:
-        RL.settle(sacct, lease["rid"], est_in, out_limit, time.time() - t0, "unknown")  # an interrupted call: the full reservation stays charged
+        sent = dispatch_ticket is None or dispatch_ticket["used"]
+        RL.settle(sacct, lease["rid"], est_in if sent else 0, out_limit if sent else 0, time.time() - t0, "unknown" if sent else "error")
         raise
     last = (model.ledger() or [{}])[-1]
     use, active = res.get("usage") or {}, time.time() - t0

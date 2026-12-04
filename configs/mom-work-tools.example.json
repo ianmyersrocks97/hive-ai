@@ -1,0 +1,38 @@
+{
+  "capabilities": {
+    "mom.sprite": {
+      "file": "sprite-receipt.json",
+      "expect": "Recover the frozen known-grid sprite exactly and reopen both owned consumer previews.",
+      "actions": {
+        "recover": [
+          "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+          "../src/hive/mom_work_tools.py",
+          "execute"
+        ]
+      },
+      "verify": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "../src/hive/mom_work_tools.py",
+        "observe"
+      ],
+      "timeout_s": 30
+    },
+    "mom.capture": {
+      "file": "capture-receipt.json",
+      "expect": "Deliver a five-second 320x420 silent MP4, editable HTML and exact engine trace; reopen, full-decode and compare independent engines.",
+      "actions": {
+        "capture": [
+          "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+          "../src/hive/mom_capture_tools.py",
+          "execute"
+        ]
+      },
+      "verify": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "../src/hive/mom_capture_tools.py",
+        "observe"
+      ],
+      "timeout_s": 180
+    }
+  }
+}

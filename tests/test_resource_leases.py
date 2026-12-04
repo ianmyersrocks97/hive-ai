@@ -93,6 +93,75 @@ def test_every_caller_store_books_in_the_one_canonical_store(canon, tmp_path):
     assert RL.eligible(None, 10, 10, 10)[0]                                           # None = the canonical store itself
 
 
+def test_explicit_window_preserves_history_and_cannot_renew_itself(canon):
+    c, _ = canon
+    lease = RL.reserve(c, "old", 100, 50, 10)
+    RL.settle(c, lease["rid"], 80, 20, 2, "ok")
+    before = RL.status(c)["settled"]
+    now = int(time.time())
+    record = RL.open_validation_window(c, "new-build", 1800, 200, "explicit test authority", now=now)
+    assert record["baseline"] == before
+    assert RL.status(c)["settled"] == before
+    assert RL.status(c)["remaining"]["tokens_window"] == 200
+    lease = RL.reserve(c, "new", 90, 90, 10)
+    RL.settle(c, lease["rid"], 90, 90, 2, "ok")
+    with pytest.raises(RL.Refused, match="validation tokens"):
+        RL.reserve(c, "over", 15, 15, 10)
+    assert RL.open_validation_window(c, "new-build", 1800, 200, "explicit test authority", now=now + 1900) == record
+    assert not RL.eligible(c, now=now + 1900)[0]
+    assert not RL.eligible(c, 1, 1, 120, now=now + 1750)[0]
+    with pytest.raises(ValueError, match="different limits"):
+        RL.open_validation_window(c, "new-build", 1800, 201, "explicit test authority")
+
+
+def test_validation_window_refuses_unknown_charges_and_overlap(canon):
+    c, _ = canon
+    lease = RL.reserve(c, "inflight", 10, 10, 10)
+    with pytest.raises(RL.Refused, match="outstanding"):
+        RL.open_validation_window(c, "blocked", 1800, 24000, "test")
+    RL.settle(c, lease["rid"], 1, 1, 1, "ok")
+    RL.open_validation_window(c, "first", 1800, 24000, "test")
+    with pytest.raises(RL.Refused, match="already active"):
+        RL.open_validation_window(c, "second", 1800, 24000, "test")
+
+
+def test_background_window_uses_same_owner_and_stricter_share(canon):
+    c, _ = canon
+    RL.open_validation_window(c, "background", 1800, 24000, "test")
+    with RL.background_work():
+        with pytest.raises(RL.Refused, match="10 percent"):
+            RL.reserve(c, "too-big", 2000, 500, 10)
+        lease = RL.reserve(c, "background-small", 1000, 500, 10)
+        assert lease["category"] == "maintenance"
+        RL.settle(c, lease["rid"], 1000, 500, 1, "ok")
+    assert RL.status(c)["background_tokens_remaining"] == 900
+    assert RL.eligible(c, 2000, 500, 10, category="local_inference")[0]
+
+
+def test_no_dispatch_reconciliation_keeps_original_charge_and_idempotency(root):
+    lease = RL.reserve(root, "refused", 100, 100, 120)
+    RL.settle(root, lease["rid"], 100, 100, 5, "unknown")
+    record = RL.confirm_not_dispatched(root, lease["rid"], "operator", "transport gate was never reached", 5)
+    assert record["reconciliations"][0]["before"]["in"] == 100
+    assert RL.status(root)["settled"]["in"] == 0
+    assert RL.reserve(root, "refused", 100, 100, 120)["reused"]
+    assert RL.confirm_not_dispatched(root, lease["rid"], "operator", "same proof", 5) == record
+
+
+def test_source_predispatch_refusal_does_not_charge_model_tokens(root, monkeypatch):
+    from hive import m2_model as M
+    class Refusing:
+        hosted = False
+        def __init__(self, *a, **kw): pass
+        def list_models(self): pass
+        def call(self, *a, **kw): raise M.Refused("attempt gate before dispatch")
+    monkeypatch.setattr(M, "Model", Refusing)
+    with pytest.raises(M.Refused, match="attempt gate"):
+        M.source_call(root, root / "model", [{"role":"user","content":"test"}], "predispatch", 1, stub_endpoint="http://127.0.0.1:9/v1")
+    assert RL.status(root)["settled"]["in"] == 0
+    assert RL.status(root)["settled"]["out"] == 0
+
+
 def test_exhaustion_copies_and_restart_never_replenish(canon, tmp_path):
     c, cf = canon
     n = 0

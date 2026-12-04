@@ -1,13 +1,22 @@
 # HIVE local prototype
 
-**3 December 2026: observed tool work orders.** The existing operator can now
+**3 December 2026: compositional work checkpoint (partial).** The existing runtime
+now uses the resident local model to choose authorized work, retain verified
+procedures and compare reusable recipes. Real Coach and Gala jobs passed;
+restart, later recipe use and rollback were verified. Research retrieved real
+evidence but its correction stopped at the token gate. Adapter training remains
+blocked by recorded prerequisites. See the
+[checkpoint](docs/COMPOSITION_CHECKPOINT_2026-12-03.md) and
+[compositional runbook](docs/COMPOSITION_RUNBOOK.md).
+
+**Earlier 3 December checkpoint: observed tool work orders.** The operator can
 run an audit → admitted inventory tool → preview ZIP, recover from observer
 rejection, and reuse its successful sequence after a process restart. See the
 [work-order runbook](docs/WORK_ORDER_RUNBOOK.md) and
 [example](configs/work-order.example.json). Source/Android jobs continue through
 the same supervisor with their existing resource and visual acceptance gates.
 
-Current work: **function-first source workflow, 29 November 2026 (partial)**. The
+Earlier work: **function-first source workflow, 29 November 2026 (partial)**. The
 [checkpoint](docs/FUNCTION_FIRST_CHECKPOINT_2026-11-29.md) records the ten required
 connections, current evidence and remaining blockers. Two real MOM Android jobs
 produced patches, rollback patches and APKs; both await device visual acceptance.
@@ -20,8 +29,9 @@ is `c5d-20261128` in `C:\hive-work\demo\c5d`. Use the
 [runtime runbook](docs/RUNTIME_RUNBOOK.md) for launch, submission, visual acceptance,
 skill invocation, recovery and resource status. Runtime inference uses the
 existing LM Studio `openai/gpt-oss-20b` gateway. The calibration and historical
-counters persist; a copied source tree supplies no new allowance. The supervisor
-is stopped at this checkpoint and no scheduled task has been registered.
+counters persist; a copied source tree supplies no new allowance. The current
+supervisor uses the registered `HIVE-supervisor-c5d` task. The finite validation
+window ends at 2026-12-04 04:55:27 UTC and does not renew itself.
 
 The sections below preserve earlier engineering baselines and their own scopes.
 

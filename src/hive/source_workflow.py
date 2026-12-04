@@ -125,6 +125,7 @@ def submit(store_root, contract, campaign_id=None):
                 camp = campaign_id or _campaign_id()
             except Exception: camp = campaign_id or "c5d-20261128"
             j = {"job_id": jid, "kind": "source", "campaign_id": camp, "objective": contract["objective"], "source_group": contract["source_group"], "contract_ref": ref,
+                 "background": RL._BACKGROUND.get(),
                  "state": "QUEUED", "outcome": None, "steps": {}, "attempts": 0, "usage": {"in": 0, "out": 0, "active_s": 0.0, "calls": 0}, "skills": {"retrieved": [], "invoked": contract.get("invoked_skill_id")},
                  "artifact_refs": {}, "episode_id": None, "blocker": None, "next_action": None, "work_lease": None, "lease": {"owner": None, "pid": None, "token": None, "generation": 0},
                  "history": [{"state": "QUEUED", "at": _now(), "detail": None}], "created_at": _now()}
@@ -561,7 +562,8 @@ def _propose(s, jid, c, jd, n, op, pk, stub):
     pkt = s.read_artifact(pk["packet_ref"])
     lim, left = pk["limits"], _left(s.get(JOB + jid))
     to = min(int((c.get("limits") or {}).get("call_timeout_s", 240)), left)
-    try: r = M.source_call(s, jd / "model", pkt["messages"], op, 2026112900 + n, lim["in"], lim["out"], to, stub_endpoint=stub)
+    try: r = M.source_call(s, jd / "model", pkt["messages"], op, 2026112900 + n, lim["in"], lim["out"], to, stub_endpoint=stub,
+                         category="maintenance" if s.get(JOB + jid).get("background") else "local_inference")
     except RL.Refused as e: raise Blocked(f"resource gate: {e}", "wait for the live lease to settle/expire, or ask the overseer for a `hive work grant`; nothing was sent to the model", "resource") from None
     except (M.Refused, M.Invalidated, M.CapReached) as e: raise Blocked(f"model gateway refused: {e}", "load openai/gpt-oss-20b in LM Studio (http://127.0.0.1:1234) and confirm the C3 approval; no hosted fallback is used", "model") from None
     _bump(s, jid, **{"in": r["usage"].get("prompt_tokens", r["est_in"]), "out": r["usage"].get("completion_tokens", 0), "active_s": r["active_s"], "calls": 1})
@@ -1161,9 +1163,15 @@ def cli(args):
         except SV.AlreadyRunning as e: return {"job": job, "worker": str(e), "next_action": "the running supervisor will pick up the queued job"}
         return WO.inspect(r, job["job_id"]) if ordered else inspect(r, job["job_id"])
     if c == "workflows": return WO.workflows(r)
+    if c == "recipes": return WO._with(r, WO.C.status)
+    if c == "adapter-plan":
+        from .adapter_learning import plan
+        return plan(r)
+    if c == "improve": return WO.C.improve(r, args.job, args.input)
+    if c == "recipe-rollback": return WO.C.rollback(r, args.family, args.reason)
     if c == "reuse": return WO.reuse(r, args.name, args.input, args.goal)
     if c in ("run", "status", "inspect", "retry") and getattr(args, "job", None) and args.job.startswith("wo-"):
-        if c == "run": return WO.run_job(r, args.job)
+        if c == "run": return WO.run_job(r, args.job, max_steps=getattr(args, "max_steps", None))
         if c == "retry": return WO.retry(r, args.job, args.reason)
         return WO.inspect(r, args.job)
     if c == "run":
@@ -1172,7 +1180,7 @@ def cli(args):
         return {"exit": SV.run(r, once=True)}
     if c == "status":
         if args.job: return {k: v for k, v in inspect(r, args.job).items() if k in ("job_id", "state", "outcome", "blocker", "next_action", "steps", "usage")}
-        return {"jobs": list_jobs(r), "work_orders": WO.list_jobs(r), "work_orders_metrics": WO.metrics(r), "resources": _res_brief(r)}
+        return {"jobs": list_jobs(r), "work_orders": WO.list_jobs(r), "work_orders_metrics": WO.metrics(r), "compositions": WO._with(r, WO.C.status), "resources": _res_brief(r)}
     if c == "inspect": return inspect(r, args.job)
     if c in ("pause", "resume"):
         from . import supervisor as SV
@@ -1193,6 +1201,7 @@ def cli(args):
         except Blocked as e: return {"state": "BLOCKED", "kind": e.kind, "reason": str(e), "next_action": e.next_action, "model_calls": 0}
     if c == "resources-migrate": return RL.migrate(imports=args.imports or [])
     if c == "resources": return RL.status(r)
+    if c == "validation-window": return RL.open_validation_window(r, args.authorization_id, args.seconds, args.tokens, args.authority)
     if c == "grant": return RL.grant(r, active_s=args.active_s, in_tokens=args.in_tokens, out_tokens=args.out_tokens, authority=args.authority, basis=args.basis)
     if c == "start":
         from . import supervisor as SV

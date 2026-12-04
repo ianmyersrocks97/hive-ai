@@ -13,7 +13,9 @@ LM Studio call (m2_model refuses live calls while fixture mode is on). Shared AP
 validate_ticket, gate_state. Never call these inside an open store transaction (operator_runtime._txn is not re-entrant)."""
 from __future__ import annotations
 
-import hashlib, json, os, sqlite3, time, uuid
+import hashlib, json, os, sqlite3, subprocess, time, uuid
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 from . import operator_runtime as O
@@ -25,6 +27,29 @@ CFG_SCHEMA = "hive-resource-amendment-v2"
 LOCAL = ("local_inference", "local_training", "maintenance")   # draw on the token/active-second envelope
 PAID = ("paid_implementation", "paid_teacher", "hosted_inference")   # blocked: no reconciled paid accounting exists at runtime
 ROLE_IN, ROLE_OUT = 4096, 2048   # runtime role hard caps: one complete packet / one reply (also enforced at the Model dispatch boundary)
+_BACKGROUND = ContextVar("hive_background", default=False)
+
+
+@contextmanager
+def background_work():
+    token = _BACKGROUND.set(True)
+    try:
+        yield
+    finally:
+        _BACKGROUND.reset(token)
+
+
+def _background_balance(s, k, a):
+    window = a.get("validation_window")
+    if not window:
+        return None
+    used = 0
+    for rid in s.get(k.IDX, []):
+        lease = s.get(k.LEASE + rid)
+        if lease["category"] == "maintenance" and lease["reserved_at"] >= _ts(window["start"]):
+            usage = lease["settled_usage"] if lease["state"] == "SETTLED" else lease
+            used += usage["in"] + usage["out"]
+    return window["tokens"] // 10 - used
 
 
 class Refused(RuntimeError):
@@ -311,6 +336,53 @@ def _import_one(s, k, src_root):
     return {"import_id": iid, "state": "imported", "source": str(src_root), "actual": act, "stub": stub, "skipped": skipped}
 
 
+def open_validation_window(store_root, authorization_id, seconds, tokens, authority, fixture=None, now=None):
+    """Record an explicitly authorized window without resetting historical usage.
+
+    Repeating the authorization id returns its original record, even after
+    expiry. The new allowance is capped independently of carried headroom.
+    """
+    if not authorization_id or not authority or type(seconds) is not int or type(tokens) is not int or min(seconds, tokens) <= 0:
+        raise ValueError("window needs an authorization id, authority, positive seconds and tokens")
+    now = int(time.time() if now is None else now)
+    s, owned, k = _anchor(store_root, fixture)
+    try:
+        _validate(s, k) if not k.fx else (s.get(k.AMEND) or _create(s, k, _fx_cfg()))
+        _reconcile(s, k, now)
+        with O._txn(s):
+            a, u = s.get(k.AMEND), s.get(k.USAGE)
+            prior = next((x for x in a.get("validation_windows", []) if x["authorization_id"] == authorization_id), None)
+            if prior:
+                if (prior["seconds"], prior["tokens"], prior["authority"]) != (seconds, tokens, authority):
+                    raise ValueError("authorization id already has different limits")
+                return prior
+            if any(u["reserved"].values()):
+                raise Refused("settle or reconcile outstanding reservations before opening a window")
+            previous = a.get("validation_window")
+            if previous and now < _ts(previous["end"]):
+                raise Refused("an authorized validation window is already active")
+            remaining = _balance(a, u)
+            if remaining["in"] + remaining["out"] < tokens:
+                raise Refused("validation allowance exceeds carried token headroom")
+            record = {"authorization_id": authorization_id, "authority": authority,
+                      "start": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+                      "end": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now + seconds)),
+                      "seconds": seconds, "tokens": tokens, "baseline": dict(u["settled"]),
+                      "previous_window_end": a.get("window_end"), "paid_api_spend": 0}
+            if a.get("calibration", {}).get("applies"):
+                a["calibration"]["granted_tokens"] += max(0, tokens - remaining["tokens_calibration"])
+            a["ceilings"]["active_s"] = u["settled"]["active_s"] + seconds
+            a["window_end"] = record["end"]
+            a["validation_window"] = record
+            a.setdefault("validation_windows", []).append(record)
+            a["history"].append({"at": O._now(), "event": "explicit-validation-window", **record})
+            a["grants"].append({"at": O._now(), "authority": authority, "validation_window": authorization_id, "operator_asserted": True})
+            s.set(k.AMEND, a)
+            return record
+    finally:
+        _release(s, owned)
+
+
 def grant(store_root, active_s=0, in_tokens=0, out_tokens=0, authority=None, basis=None, fixture=None):
     """The ONLY way to raise a ceiling (never automatic), and it cannot manufacture authority: token ceilings stay within the campaign's carried limits, active seconds within the
     wall-clock left in the operating window; money is not a grant dimension. Names its authority (operator-asserted, recorded) and the measured basis."""
@@ -362,6 +434,10 @@ def _balance(a, u):
     if cal.get("applies"):
         b = u["baseline"]
         rem["tokens_calibration"] = cal["total_tokens"] + cal.get("granted_tokens", 0) - (st["in"] + st["out"] - b["in"] - b["out"]) - (rs["in"] + rs["out"])
+    window = a.get("validation_window")
+    if window:
+        b = window["baseline"]
+        rem["tokens_window"] = window["tokens"] - (st["in"] + st["out"] - b["in"] - b["out"]) - rs["in"] - rs["out"]
     return rem
 
 
@@ -397,7 +473,7 @@ def status(store_root, now=None, fixture=None):
                 "amendment": {"id": a["amendment_id"], "version": a["version"], "campaign_id": a["campaign_id"], "at": a["at"], "supersedes": a["supersedes"], "grants": len(a["grants"])},
                 "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"], "settled": u["settled"], "reserved": u["reserved"], "remaining": _balance(a, u),
                 "imported_actual": u.get("imported"), "stub_counters": u.get("stub"), "calibration": a.get("calibration"),
-                "window_end": a["window_end"], "lease_s": a["lease_s"], "live_leases": [l["rid"] for l in live], "unknown_leases": [l["rid"] for l in leases if l["state"] == "UNKNOWN"],
+                "window_end": a["window_end"], "validation_window": a.get("validation_window"), "background_tokens_remaining": _background_balance(s, k, a), "desktop_profile": s.get("resources/desktop_profile"), "lease_s": a["lease_s"], "live_leases": [l["rid"] for l in live], "unknown_leases": [l["rid"] for l in leases if l["state"] == "UNKNOWN"],
                 "throughput": {"tokens_per_active_s": round(tok / sec, 2) if sec else None, "samples": len(settled)}, "retired_caps_history": a["retired_caps_history"],
                 "money": dict(a["money"], paid_dispatch="blocked: no reconciled paid accounting at runtime; local inference only")}
     finally: _release(s, owned)
@@ -412,15 +488,21 @@ def eligible(store_root, input_tokens=0, output_tokens=0, timeout_s=0, category=
 
 
 def _check(st, i, o, t, category, now):
+    if _BACKGROUND.get() and category == "local_inference": category = "maintenance"
     if category in PAID: return False, "paid dispatch blocked: no reconciled paid accounting (protected verification/recovery reserve preserved); eligible local work may continue"
     if category not in LOCAL: return False, f"unknown resource category {category!r}"
     if st["window_end"] and now > _ts(st["window_end"]): return False, f"campaign operating window ended {st['window_end']}"
+    if st["window_end"] and t > _ts(st["window_end"]) - now: return False, "work timeout exceeds remaining operating window"
     if t and not 0 < t <= st["lease_s"]: return False, f"timeout {t}s does not fit a {st['lease_s']}s lease"
     r = st["remaining"]
+    if category == "maintenance" and st.get("background_tokens_remaining") is not None and i + o > st["background_tokens_remaining"]:
+        return False, "background work exceeds its 10 percent validation-token allocation"
     for dim, need in (("in", i), ("out", o), ("active_s", t)):
         if need > r[dim]: return False, f"{dim} remaining {r[dim]} is below the {need} this work reserves (ceiling {st['ceilings'][dim]}, {st['ceiling_source'][dim]}); a larger ceiling needs an explicit grant"
     if "tokens_calibration" in r and i + o > r["tokens_calibration"]:
         return False, f"calibration token allocation remaining {r['tokens_calibration']} is below the {i + o} combined tokens this work reserves; a larger allocation needs an explicit grant"
+    if "tokens_window" in r and i + o > r["tokens_window"]:
+        return False, f"authorized validation tokens remaining {r['tokens_window']} is below the {i + o} combined tokens this work reserves"
     return True, None
 
 
@@ -429,6 +511,7 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
     (gpu_concurrency 1: maintenance yields to a running source job by this). Idempotent per operation_key: the existing reservation is returned (reused=True), never charged twice;
     a caller must NOT dispatch on a reused reservation. Role hard caps: one complete packet <=4096 in / reply <=2048 out for local_inference. -> reservation dict."""
     now = time.time() if now is None else now
+    if _BACKGROUND.get() and category == "local_inference": category = "maintenance"
     for v in (input_tokens, output_tokens, timeout_s):
         if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0: raise ValueError("input_tokens, output_tokens and timeout_s must be non-negative numbers")
     if category in PAID: raise Refused(_check({}, 0, 0, 0, category, now)[1])
@@ -437,6 +520,12 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
     try:
         a0 = (s.get(k.AMEND) or _create(s, k, _fx_cfg())) if k.fx else _validate(s, k)
         _reconcile(s, k, now)
+        profile = None
+        if not k.fx and _norm(s.root) == _real_canonical():
+            from . import local_profile
+            try: profile = local_profile.check(s.root, category)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                raise Refused("desktop profile unavailable or insufficient: " + str(exc)) from None
         with O._txn(s):
             prior = s.get(k.OPS + operation_key)
             if prior:
@@ -444,6 +533,7 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
                 if l and l["state"] in ("RESERVED", "SETTLED", "UNKNOWN"): return dict(l, reused=True)
             a, u = s.get(k.AMEND), s.get(k.USAGE)
             st = {"window_end": a["window_end"], "lease_s": a["lease_s"], "remaining": _balance(a, u), "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"]}
+            st["background_tokens_remaining"] = _background_balance(s, k, a)
             ok, why = _check(st, input_tokens, output_tokens, timeout_s, category, now)
             if not ok: raise Refused(why)
             others = _live_leases(s, k, now)
@@ -452,6 +542,9 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
             rid = k.prefix + uuid.uuid4().hex[:12]
             l = {"rid": rid, "op_key": operation_key, "state": "RESERVED", "category": category, "in": int(input_tokens), "out": int(output_tokens), "timeout_s": timeout_s,
                  "reserved_at": now, "expires_at": now + a["lease_s"], "pid": os.getpid(), "token": _start_token(os.getpid()), "fixture": k.fx}
+            if profile:
+                l["desktop_profile"] = profile
+                s.set("resources/desktop_profile", profile)
             u["reserved"]["in"] += l["in"]; u["reserved"]["out"] += l["out"]; u["reserved"]["active_s"] += timeout_s
             s.set(k.LEASE + rid, l); s.set(k.OPS + operation_key, rid); s.set(k.IDX, s.get(k.IDX, []) + [rid]); s.set(k.USAGE, u)
             return l
@@ -486,6 +579,35 @@ def operation(store_root, operation_key, fixture=None):
         rid = s.get(k.OPS + operation_key)
         return s.get(k.LEASE + rid) if rid else None
     finally: _release(s, owned)
+
+
+def confirm_not_dispatched(store_root, reservation_id, authority, evidence, active_s=0):
+    """Operator reconciliation of a conservatively charged UNKNOWN outcome.
+
+    Keep the original charge and proof in the lease history. Successful usage
+    cannot be refunded here; reusing its operation key remains prohibited.
+    """
+    if not authority or not evidence or active_s < 0:
+        raise ValueError("reconciliation needs authority, evidence and elapsed time")
+    s, owned, k = _anchor(store_root, reservation_id.startswith("rf-"))
+    try:
+        with O._txn(s):
+            lease = s.get(k.LEASE + reservation_id)
+            if lease.get("outcome") == "not_dispatched": return lease
+            if lease.get("state") != "SETTLED" or lease.get("outcome") != "unknown":
+                raise Refused("only an uncertain settled charge can be reconciled this way")
+            old = lease["settled_usage"]
+            new = {"in": 0, "out": 0, "active_s": round(active_s, 3)}
+            usage = s.get(k.USAGE)
+            for dimension in new:
+                usage["settled"][dimension] += new[dimension] - old[dimension]
+            lease.setdefault("reconciliations", []).append({"before": old, "after": new, "authority": authority,
+                                                           "evidence": evidence, "at": O._now()})
+            lease.update(settled_usage=new, active_s=new["active_s"], outcome="not_dispatched")
+            s.set(k.LEASE + reservation_id, lease); s.set(k.USAGE, usage)
+            return lease
+    finally:
+        _release(s, owned)
 
 
 def validate_ticket(ticket, now=None):
