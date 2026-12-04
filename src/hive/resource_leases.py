@@ -1,4 +1,4 @@
-"""Finite local-resource leases (amendment A1-resource-leases, canonical anchoring A2).
+"""Local-resource leases (amendment A1-resource-leases, canonical anchoring A2).
 
 ALL LIVE accounting (local inference, training, maintenance) is booked in ONE canonical store named by configs/resource_amendment.json (`accounting.canonical_store`,
 C:/hive-work/demo/c5d), whichever store/process a caller holds: copied, scratch or restarted stores can never mint a fresh envelope. Job data stays in the caller's store; there is no
@@ -27,6 +27,7 @@ CFG_SCHEMA = "hive-resource-amendment-v2"
 LOCAL = ("local_inference", "local_training", "maintenance")   # draw on the token/active-second envelope
 PAID = ("paid_implementation", "paid_teacher", "hosted_inference")   # blocked: no reconciled paid accounting exists at runtime
 ROLE_IN, ROLE_OUT = 4096, 2048   # runtime role hard caps: one complete packet / one reply (also enforced at the Model dispatch boundary)
+LIFECYCLE_UNKNOWN = "model-lifecycle/unknown"
 _BACKGROUND = ContextVar("hive_background", default=False)
 
 
@@ -40,6 +41,8 @@ def background_work():
 
 
 def _background_balance(s, k, a):
+    if _campaign(a):
+        return None
     window = a.get("validation_window")
     if not window:
         return None
@@ -158,6 +161,108 @@ def _validate(s, k):
 def _ts(iso):
     import calendar
     return calendar.timegm(time.strptime(iso.replace("+00:00", "Z"), "%Y-%m-%dT%H:%M:%SZ"))
+
+
+def _campaign(a):
+    """An explicit local-only campaign authorization; malformed records fail closed."""
+    record = a.get("campaign_authorization")
+    if record is None:
+        return None
+    if (not isinstance(record, dict) or record.get("schema") != "hive-local-campaign-authorization-v1"
+            or record.get("campaign_id") != a["campaign_id"]
+            or not isinstance(record.get("authorization_id"), str) or not record["authorization_id"].strip()
+            or not isinstance(record.get("authority"), str) or not record["authority"].strip()
+            or record.get("scope") != "local_campaign" or record.get("aggregate_limits") != "unlimited"
+            or type(record.get("paid_api_spend")) is not int or record["paid_api_spend"] != 0
+            or type(record.get("planning_target_s")) is not int or record["planning_target_s"] <= 0
+            or record.get("planning_target_is_limit") is not False
+            or type(record.get("fixture")) is not bool or record["fixture"] != bool(a.get("fixture"))):
+        raise Refused("invalid local campaign authorization")
+    return None if record.get("closed_at") else record
+
+
+def campaign_authorization(store_root=None, fixture=None):
+    """Read the active authorization without reconciling leases or creating an allowance.
+
+    This record changes only aggregate local campaign limits, never model context,
+    per-operation timeouts, dispatch retry identity, hardware admission or spend.
+    """
+    s, owned, k = _anchor(store_root, fixture)
+    try:
+        a = s.get(k.AMEND) if k.fx else _validate(s, k)
+        return _campaign(a) if a else None
+    finally:
+        _release(s, owned)
+
+
+def authorize_campaign(store_root, authorization_id, authority, planning_target_s=14400, fixture=None, now=None):
+    """Persist operator-authorized unlimited local campaign usage, preserving all history.
+
+    The planning target is advisory, not an expiration or compute allowance.
+    Authorization IDs are immutable and cannot reopen after explicit closure.
+    No authorization is inferred from a config change, exhausted limit or restart.
+    """
+    if (not isinstance(authorization_id, str) or not authorization_id.strip()
+            or not isinstance(authority, str) or not authority.strip()
+            or type(planning_target_s) is not int or planning_target_s <= 0):
+        raise ValueError("campaign authorization needs an id, authority and positive planning target")
+    now = int(time.time() if now is None else now)
+    s, owned, k = _anchor(store_root, fixture)
+    try:
+        _validate(s, k) if not k.fx else (s.get(k.AMEND) or _create(s, k, _fx_cfg()))
+        with O._txn(s):
+            a, u = s.get(k.AMEND), s.get(k.USAGE)
+            prior = next((x for x in a.get("campaign_authorizations", []) if x["authorization_id"] == authorization_id), None)
+            if prior:
+                if (prior["authority"], prior["planning_target_s"]) != (authority, planning_target_s):
+                    raise ValueError("authorization id already has different campaign terms")
+                return prior
+            if _campaign(a):
+                raise Refused("a local campaign authorization is already active")
+            if any(u["reserved"].values()):
+                raise Refused("settle or reconcile outstanding reservations before authorizing a campaign")
+            record = {"schema": "hive-local-campaign-authorization-v1", "campaign_id": a["campaign_id"],
+                      "authorization_id": authorization_id, "authority": authority,
+                      "start": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+                      "scope": "local_campaign", "aggregate_limits": "unlimited", "paid_api_spend": 0,
+                      "planning_target_s": planning_target_s, "planning_target_is_limit": False,
+                      "fixture": k.fx, "baseline": dict(u["settled"]), "operator_asserted": True}
+            a["campaign_authorization"] = record
+            a.setdefault("campaign_authorizations", []).append(record)
+            a["history"].append({"at": O._now(), "event": "explicit-local-campaign-authorization", **record})
+            s.set(k.AMEND, a)
+            return record
+    finally:
+        _release(s, owned)
+
+
+def close_campaign_authorization(store_root, authorization_id, reason, fixture=None, now=None):
+    """Close the current campaign explicitly; retain original authority and usage."""
+    if not authorization_id or not isinstance(reason, str) or not reason.strip():
+        raise ValueError("campaign closure needs an authorization id and reason")
+    now = int(time.time() if now is None else now)
+    s, owned, k = _anchor(store_root, fixture)
+    try:
+        _validate(s, k)
+        with O._txn(s):
+            a, u = s.get(k.AMEND), s.get(k.USAGE)
+            record = a.get("campaign_authorization")
+            _campaign(a)
+            if not record or record["authorization_id"] != authorization_id:
+                raise Refused("closure does not match the current campaign authorization")
+            if record.get("closed_at"):
+                return record["closure"]
+            if any(u["reserved"].values()):
+                raise Refused("settle or reconcile outstanding reservations before closing a campaign")
+            closed_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now))
+            closure = {"authorization_id": authorization_id, "closed_at": closed_at,
+                       "reason": reason.strip(), "settled": dict(u["settled"])}
+            a["campaign_authorization"] = {**record, "closed_at": closed_at, "closure": closure}
+            a["history"].append({"at": O._now(), "event": "local-campaign-authorization-closed", **closure})
+            s.set(k.AMEND, a)
+            return closure
+    finally:
+        _release(s, owned)
 
 
 # ---------------------------------------------------------------- amendment
@@ -417,7 +522,7 @@ def close_validation_window(store_root, authorization_id, reason, fixture=None, 
 
 
 def grant(store_root, active_s=0, in_tokens=0, out_tokens=0, authority=None, basis=None, fixture=None):
-    """The ONLY way to raise a ceiling (never automatic), and it cannot manufacture authority: token ceilings stay within the campaign's carried limits, active seconds within the
+    """Raise a legacy finite ceiling (never automatic), without manufacturing authority: token ceilings stay within the campaign's carried limits, active seconds within the
     wall-clock left in the operating window; money is not a grant dimension. Names its authority (operator-asserted, recorded) and the measured basis."""
     if not authority or not isinstance(authority, str): raise ValueError("grant needs an authority string (who/what approved this)")
     if min(active_s, in_tokens, out_tokens) < 0 or not (active_s or in_tokens or out_tokens): raise ValueError("grant needs a positive amount")
@@ -505,6 +610,10 @@ def status(store_root, now=None, fixture=None):
         return {"mode": "fixture" if k.fx else "canonical", "accounting_store": str(s.root),
                 "amendment": {"id": a["amendment_id"], "version": a["version"], "campaign_id": a["campaign_id"], "at": a["at"], "supersedes": a["supersedes"], "grants": len(a["grants"])},
                 "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"], "settled": u["settled"], "reserved": u["reserved"], "remaining": _balance(a, u),
+                "campaign_authorization": _campaign(a), "aggregate_limits_enforced": _campaign(a) is None,
+                "lifecycle_unknown": s.get(LIFECYCLE_UNKNOWN),
+                "lifecycle_next_action": ("reconcile the recorded lifecycle operation against verified idle inventory before new work"
+                                          if s.get(LIFECYCLE_UNKNOWN) else None),
                 "imported_actual": u.get("imported"), "stub_counters": u.get("stub"), "calibration": a.get("calibration"),
                 "window_end": a["window_end"], "validation_window": a.get("validation_window"), "background_tokens_remaining": _background_balance(s, k, a), "desktop_profile": s.get("resources/desktop_profile"), "lease_s": a["lease_s"], "live_leases": [l["rid"] for l in live], "unknown_leases": [l["rid"] for l in leases if l["state"] == "UNKNOWN"],
                 "throughput": {"tokens_per_active_s": round(tok / sec, 2) if sec else None, "samples": len(settled)}, "retired_caps_history": a["retired_caps_history"],
@@ -524,9 +633,13 @@ def _check(st, i, o, t, category, now):
     if _BACKGROUND.get() and category == "local_inference": category = "maintenance"
     if category in PAID: return False, "paid dispatch blocked: no reconciled paid accounting (protected verification/recovery reserve preserved); eligible local work may continue"
     if category not in LOCAL: return False, f"unknown resource category {category!r}"
+    if t and not 0 < t <= st["lease_s"]: return False, f"timeout {t}s does not fit a {st['lease_s']}s lease"
+    if st.get("lifecycle_unknown"):
+        return False, f"unresolved model lifecycle {st['lifecycle_unknown']!r}: reconcile the recorded operation against verified idle inventory before new work"
+    if st.get("campaign_authorization"):
+        return True, None
     if st["window_end"] and now > _ts(st["window_end"]): return False, f"campaign operating window ended {st['window_end']}"
     if st["window_end"] and t > _ts(st["window_end"]) - now: return False, "work timeout exceeds remaining operating window"
-    if t and not 0 < t <= st["lease_s"]: return False, f"timeout {t}s does not fit a {st['lease_s']}s lease"
     r = st["remaining"]
     if category == "maintenance" and st.get("background_tokens_remaining") is not None and i + o > st["background_tokens_remaining"]:
         return False, "background work exceeds its 10 percent validation-token allocation"
@@ -564,8 +677,12 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
             if prior:
                 l = s.get(k.LEASE + prior)
                 if l and l["state"] in ("RESERVED", "SETTLED", "UNKNOWN"): return dict(l, reused=True)
+            lifecycle_unknown = s.get(LIFECYCLE_UNKNOWN)
+            if lifecycle_unknown:
+                raise Refused(f"unresolved model lifecycle {lifecycle_unknown!r}: reconcile the recorded operation against verified idle inventory before new work")
             a, u = s.get(k.AMEND), s.get(k.USAGE)
             st = {"window_end": a["window_end"], "lease_s": a["lease_s"], "remaining": _balance(a, u), "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"]}
+            st["campaign_authorization"] = _campaign(a)
             st["background_tokens_remaining"] = _background_balance(s, k, a)
             ok, why = _check(st, input_tokens, output_tokens, timeout_s, category, now)
             if not ok: raise Refused(why)
@@ -575,6 +692,8 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
             rid = k.prefix + uuid.uuid4().hex[:12]
             l = {"rid": rid, "op_key": operation_key, "state": "RESERVED", "category": category, "in": int(input_tokens), "out": int(output_tokens), "timeout_s": timeout_s,
                  "reserved_at": now, "expires_at": now + a["lease_s"], "pid": os.getpid(), "token": _start_token(os.getpid()), "fixture": k.fx}
+            if st["campaign_authorization"]:
+                l["campaign_authorization_id"] = st["campaign_authorization"]["authorization_id"]
             if profile:
                 l["desktop_profile"] = profile
                 s.set("resources/desktop_profile", profile)
@@ -657,4 +776,6 @@ def validate_ticket(ticket, now=None):
     if l["expires_at"] <= now: return False, "lease expired"
     if l.get("pid") != os.getpid() or l.get("token") != _start_token(os.getpid()): return False, "lease belongs to another process"
     if (l["in"], l["out"]) != (ticket["in"], ticket["out"]): return False, "ticket figures differ from the lease"
+    if isinstance(ticket.get("timeout_s"), bool) or ticket.get("timeout_s") != l["timeout_s"]:
+        return False, "ticket timeout differs from the lease"
     return True, None

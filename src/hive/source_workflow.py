@@ -89,6 +89,16 @@ def contract_problems(c):
     if not isinstance(c, dict) or c.get("schema") != SCHEMA: return [f"schema must be {SCHEMA}"]
     for k in ("objective", "source_group"):
         if not isinstance(c.get(k), str) or not c[k].strip(): bad.append(f"{k} missing")
+    if "collect_stats" in c and type(c["collect_stats"]) is not bool:
+        bad.append("collect_stats must be boolean")
+    if c.get("backend") is not None:
+        from . import discovery, m2_model
+        try:
+            if not isinstance(c["backend"], str) or m2_model.is_hosted(c["backend"]):
+                raise ValueError("must name a registered local model")
+            m2_model.apply_backend(discovery.pol(), c["backend"])
+        except (ValueError, m2_model.Refused, m2_model.Invalidated) as exc:
+            bad.append(f"backend: {exc}")
     r = c.get("repository") or {}
     if not r.get("path") or not r.get("revision"): bad.append("repository.path and repository.revision are required")
     af = c.get("allowed_files")
@@ -204,7 +214,7 @@ def _prepare(s, j, c, jd, ex):
         if bp:
             pf = Path(bp["path"])
             if not pf.is_file() or _sha(pf.read_bytes()) != bp["sha256"]: raise PreparationRepairable(f"base patch {pf} is missing or its sha256 differs from the contract", [str(pf)], "re-deliver the base job or correct base_patch in the contract")
-            subprocess.run(["git", "apply", str(pf)], cwd=work, check=True, capture_output=True, timeout=60, env=dict(os.environ, GIT_CEILING_DIRECTORIES=str(jd.parent)))
+            subprocess.run(["git", "-c", "core.autocrlf=false", "apply", str(pf)], cwd=work, check=True, capture_output=True, timeout=60, env=dict(os.environ, GIT_CEILING_DIRECTORIES=str(jd.parent)))
     for a in c.get("assets") or []:
         src, dst = repo / a["from"], work / a.get("to", a["from"])
         if not src.exists():
@@ -380,7 +390,7 @@ def _run_check(jd, c, spec, n, remaining_s):
     argv = [a.replace("{work}", str(work)) for a in spec["argv"]]
     env = dict(os.environ); env.update({k: str(v) for k, v in (spec.get("env") or {}).items()})
     log = logd / f"{n}-{spec['name']}.log"
-    t0, to = time.time(), max(1, min(int(spec["timeout_s"]), int(remaining_s)))
+    t0, to = time.monotonic(), max(1, min(int(spec["timeout_s"]), int(remaining_s)))
     res = {"name": spec["name"], "argv": spec["argv"], "attempt": n, "timeout_s": to}
     try:
         p = subprocess.Popen(argv, cwd=work / spec.get("cwd", "."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding="utf-8", errors="replace",
@@ -392,7 +402,7 @@ def _run_check(jd, c, spec, n, remaining_s):
     except subprocess.TimeoutExpired:
         _kill_tree(p.pid); out, _ = p.communicate(); res.update(exit=None, status="TOOL_TIMEOUT")
     log.write_text(out or "", encoding="utf-8")
-    res.update(duration_s=round(time.time() - t0, 2), log=str(log), log_sha256=_sha(out or ""), log_bytes=len((out or "").encode()))
+    res.update(duration_s=round(time.monotonic() - t0, 2), clock="monotonic", log=str(log), log_sha256=_sha(out or ""), log_bytes=len((out or "").encode()))
     if "status" not in res: res["status"] = "PASS" if res["exit"] == 0 else "CHECK_FAILED"
     res["summary"] = f"{spec['name']} {res['status']} (exit {res['exit']}, {res['duration_s']}s)"
     res["excerpt"] = "" if res["status"] == "PASS" else _excerpt(out or "")
@@ -563,7 +573,8 @@ def _propose(s, jid, c, jd, n, op, pk, stub):
     lim, left = pk["limits"], _left(s.get(JOB + jid))
     to = min(int((c.get("limits") or {}).get("call_timeout_s", 240)), left)
     try: r = M.source_call(s, jd / "model", pkt["messages"], op, 2026112900 + n, lim["in"], lim["out"], to, stub_endpoint=stub,
-                         category="maintenance" if s.get(JOB + jid).get("background") else "local_inference")
+                         backend=c.get("backend"), category="maintenance" if s.get(JOB + jid).get("background") else "local_inference",
+                         collect_stats=c.get("collect_stats", False))
     except RL.Refused as e: raise Blocked(f"resource gate: {e}", "wait for the live lease to settle/expire, or ask the overseer for a `hive work grant`; nothing was sent to the model", "resource") from None
     except (M.Refused, M.Invalidated, M.CapReached) as e: raise Blocked(f"model gateway refused: {e}", "load openai/gpt-oss-20b in LM Studio (http://127.0.0.1:1234) and confirm the C3 approval; no hosted fallback is used", "model") from None
     _bump(s, jid, **{"in": r["usage"].get("prompt_tokens", r["est_in"]), "out": r["usage"].get("completion_tokens", 0), "active_s": r["active_s"], "calls": 1})
@@ -686,7 +697,8 @@ def _deliver(s, jid, c, jd, prep):
     vd = jd / "verify"; shutil.rmtree(vd, ignore_errors=True)
     for r in changed: (vd / r).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(orig / r, vd / r)
     env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(jd.parent))   # the job dir may sit inside some other git repo: apply as a plain directory
-    git = lambda *a: subprocess.run(["git", "apply", *a], check=True, capture_output=True, cwd=vd, env=env, timeout=60)
+    # Apply against the exact snapshot bytes, independent of machine Git defaults.
+    git = lambda *a: subprocess.run(["git", "-c", "core.autocrlf=false", "apply", *a], check=True, capture_output=True, cwd=vd, env=env, timeout=60)
     git("--check", str(dv / "change.patch")); git(str(dv / "change.patch"))
     ok_apply = all(_sha((vd / r).read_bytes()) == _sha((work / r).read_bytes()) for r in changed)
     git(str(dv / "rollback.patch"))
@@ -708,7 +720,8 @@ def _deliver(s, jid, c, jd, prep):
     ev_ref = s.put_artifact(ev)
     readme = (f"# {c['objective']}\n\nSource: {c['repository']['path']} @ {prep['revision']}\n\n## What changed\n```\n{patch}```\n\n## How to run\n{(c.get('artifacts') or {}).get('how_to_run', 'see preview/')}\n\n"
               f"## Checks\n" + "".join(f"- {x['name']}: {x['status']} ({x.get('duration_s')}s) log {x['log']}\n" for x in chk["checks"]) +
-              f"\n## Rollback\n`git apply -R change.patch`, or apply rollback.patch; original files are in the job's orig/ directory. The source repository itself was never modified.\n\n"
+              f"\n## Apply and rollback\nUse `git -c core.autocrlf=false apply change.patch` to preserve the verified bytes. "
+              f"Roll back with `git -c core.autocrlf=false apply rollback.patch`; original files are in the job's orig/ directory. The source repository itself was never modified.\n\n"
               f"## Limitations\n{(c.get('artifacts') or {}).get('limitations', 'none recorded')}\n")
     (dv / "README.md").write_text(readme, encoding="utf-8")
     man = {f.relative_to(dv).as_posix(): _sha(f.read_bytes()) for f in sorted(dv.rglob("*")) if f.is_file()}
@@ -1201,6 +1214,15 @@ def cli(args):
         except Blocked as e: return {"state": "BLOCKED", "kind": e.kind, "reason": str(e), "next_action": e.next_action, "model_calls": 0}
     if c == "resources-migrate": return RL.migrate(imports=args.imports or [])
     if c == "resources": return RL.status(r)
+    if c == "authorize-campaign": return RL.authorize_campaign(r, args.authorization_id, args.authority, args.planning_target_s)
+    if c == "close-campaign": return RL.close_campaign_authorization(r, args.authorization_id, args.reason)
+    if c == "model-lifecycle":
+        from .model_dispatch import lifecycle
+        return lifecycle(args.operation, source=args.source, target=args.target, context=args.context, parallel=args.parallel,
+                         timeout_s=args.timeout_s, operation_key=args.operation_key)
+    if c == "model-reconcile":
+        from .model_dispatch import reconcile_lifecycle
+        return reconcile_lifecycle(args.operation_key, expected_sessions=json.loads(Path(args.expected_sessions).read_text(encoding="utf-8-sig")))
     if c == "validation-window": return RL.open_validation_window(r, args.authorization_id, args.seconds, args.tokens, args.authority)
     if c == "close-validation-window": return RL.close_validation_window(r, args.authorization_id, args.reason)
     if c == "grant": return RL.grant(r, active_s=args.active_s, in_tokens=args.in_tokens, out_tokens=args.out_tokens, authority=args.authority, basis=args.basis)

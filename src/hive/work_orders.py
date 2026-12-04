@@ -243,6 +243,9 @@ def _park(s, jid, owner, state, reason):
     def f(j):
         j.update(state=state, blocker=reason, lease=None)
         j["history"].append({"state": state, "reason": reason, "at": O._now()})
+        if state == "VERIFIED":
+            saved = s.read_artifact(j["definition_ref"])
+            _remember(s, j, saved["order"], saved["registry"])
         C.terminal(s, j, state, reason)
     return _mut(s, jid, owner, f)
 
@@ -344,23 +347,23 @@ def _signature(c, reg):
 
 
 def _remember(s, j, c, reg):
+    """Record successful evidence inside the terminal job transaction."""
     sig = _signature(c, reg)
-    with O._txn(s):
-        prior = s.get(ROUTES + sig, {"inputs": [], "jobs": []})
-        inp = _sha(s.read_artifact(j["definition_ref"])["input_manifest"])
-        prior["inputs"] = sorted(set(prior["inputs"] + [inp]))
-        prior["jobs"] = sorted(set(prior["jobs"] + [j["job_id"]]))
-        prior["actions"] = [st["attempts"][-1]["action"] for st in j["steps"]]
-        s.set(ROUTES + sig, prior)
-        name = c.get("save_as") or ("workflow-" + sig[:12] if len(prior["inputs"]) >= 2 else None)
-        if name:
-            flows = s.get(FLOWS, {})
-            existing = flows.get(name)
-            if existing and existing["signature"] != sig:
-                raise ValueError("workflow name already has another definition")
-            flows[name] = {"signature": sig, "goal": c["goal"], "steps": c["steps"], "wall_s": c.get("wall_s", 600), "registry": reg,
-                           "successful_inputs": len(prior["inputs"]), "evidence_jobs": prior["jobs"], "provenance": "repeated-verified-sequence" if len(prior["inputs"]) >= 2 else "operator-named-sequence"}
-            s.set(FLOWS, flows)
+    prior = s.get(ROUTES + sig, {"inputs": [], "jobs": []})
+    inp = _sha(s.read_artifact(j["definition_ref"])["input_manifest"])
+    prior["inputs"] = sorted(set(prior["inputs"] + [inp]))
+    prior["jobs"] = sorted(set(prior["jobs"] + [j["job_id"]]))
+    prior["actions"] = [st["attempts"][-1]["action"] for st in j["steps"]]
+    s.set(ROUTES + sig, prior)
+    name = c.get("save_as") or ("workflow-" + sig[:12] if len(prior["inputs"]) >= 2 else None)
+    if name:
+        flows = s.get(FLOWS, {})
+        existing = flows.get(name)
+        if existing and existing["signature"] != sig:
+            raise ValueError("workflow name already has another definition")
+        flows[name] = {"signature": sig, "goal": c["goal"], "steps": c["steps"], "wall_s": c.get("wall_s", 600), "registry": reg,
+                       "successful_inputs": len(prior["inputs"]), "evidence_jobs": prior["jobs"], "provenance": "repeated-verified-sequence" if len(prior["inputs"]) >= 2 else "operator-named-sequence"}
+        s.set(FLOWS, flows)
 
 
 def workflows(root):
@@ -382,12 +385,14 @@ def run_job(root, jid, *, max_steps=None):
         if _paused(s):
             return j
         owner = uuid.uuid4().hex
-        first_cursor = j["cursor"]
         def claim(r):
-            if _live(r):
-                raise RuntimeError("another worker owns this job")
+            if r["state"] not in {"QUEUED", "PAUSED", "RUNNING"} or _live(r):
+                return
             r.update(state="RUNNING", lease={"owner": owner, "pid": os.getpid(), "token": _start_token(os.getpid()), "at": time.time()}, blocker=None)
-        _mut(s, jid, None, claim)
+        j = _mut(s, jid, None, claim)
+        if (j.get("lease") or {}).get("owner") != owner:
+            return j
+        first_cursor = j["cursor"]
         try:
             saved = s.read_artifact(j["definition_ref"])
             c, reg = saved["order"], saved["registry"]
@@ -395,7 +400,8 @@ def run_job(root, jid, *, max_steps=None):
             if manifest(c["input"]) != saved["input_manifest"]:
                 raise IntegrityError("input changed since submission")
             policy = ContextPolicy(store_root=s.root)
-            route = s.get(ROUTES + _signature(c, reg), {}).get("actions", [])
+            route = (s.get(ROUTES + _signature(c, reg), {}).get("actions", [])
+                     if c.get("composition", {}).get("use_memory", True) else [])
             # Completed outputs remain immutable across workers/restarts.
             for st in j["steps"]:
                 if st.get("accepted") and manifest(Path(st["accepted"]).parent) != st["output_manifest"]:
@@ -410,7 +416,6 @@ def run_job(root, jid, *, max_steps=None):
                 j = inspect(s, jid)
                 i = j["cursor"]
                 if i == len(c["steps"]):
-                    _remember(s, j, c, reg)
                     return _park(s, jid, owner, "VERIFIED", None)
                 if max_steps is not None and i - first_cursor >= max_steps:
                     return _park(s, jid, owner, "PAUSED", "requested checkpoint reached")

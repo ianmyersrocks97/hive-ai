@@ -33,6 +33,12 @@ def lim(tmp_path, monkeypatch):
 
 @pytest.fixture
 def ready(lim):
+    # Live-like calls use today's clock. Keep this temporary fixture's window
+    # current; explicit fixed-day accounting tests build their own limits.
+    path = lim / "limits.json"
+    config = json.loads(path.read_text(encoding="utf-8"))
+    config["t0"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    path.write_text(json.dumps(config), encoding="utf-8")
     M.init_attempts()  # the attempt ledger must be initialised once before any live call
     return lim
 

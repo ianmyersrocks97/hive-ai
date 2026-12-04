@@ -1,7 +1,7 @@
 """M2 research-subject client (protocol §4, §8, §12, §13): fixed-sampling OpenAI-compatible calls to the local model.
 Stdlib only. Never edits a proposal; never executes model output. Stub mode (loopback, any port, no approval) is for testing only."""
 from __future__ import annotations
-import base64, calendar, contextlib, contextvars, copy, hashlib, http.client, json, os, re, subprocess, time, urllib.error, urllib.request, uuid
+import base64, calendar, contextlib, contextvars, copy, hashlib, http.client, json, math, os, re, subprocess, time, urllib.error, urllib.request, uuid
 from pathlib import Path
 from urllib.parse import urlparse
 from . import m2_workflow as W
@@ -16,6 +16,7 @@ class Refused(RuntimeError): """The §13 operator-approval gate refused the call
 class BudgetRefused(CapReached): """The spend gate refused a call before any request: a priced policy's remaining budget cannot cover its worst-case cost."""
 class DataRefused(Refused): """The hosted-backend data guard refused a prompt that carries (or may carry) real input data: nothing was sent."""
 class PromptTooLarge(RuntimeError): """The base prompt with no history exceeds the byte cap: blocks the manifest freeze."""
+class DispatchedError(RuntimeError): """A request may have reached the provider; retain its reservation and reconcile, never label it not dispatched."""
 
 
 # -- runtime profile + campaign attempt ledger (WO-01). local-runtime (default, fails closed) refuses every live hosted call; HIVE_RUNTIME_PROFILE=development keeps the old policy.
@@ -64,10 +65,20 @@ def campaign_attempts(now=None):
     return {"total": lim["total"], "used": len(res), "remaining": max(0, lim["total"] - len(res)), "today": max(0, int((now - lim["_t0"]) // 86400)), "per_day": days, "ledger": str(lim["_path"]), "intact": problem is None, "problem": problem}
 
 
-def reserve_attempt(model_id, now=None):
+def _local_campaign_authorization():
+    """Only a real, explicitly authorized local campaign supersedes aggregate caps."""
+    if _gate_state() != "active":
+        return None
+    from . import resource_leases as RL
+    record = RL.campaign_authorization(fixture=False)
+    return record if record and not record["fixture"] else None
+
+
+def reserve_attempt(model_id, now=None, *, local=False):
     """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
     A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
     lim, now = campaign_limits(), time.time() if now is None else now
+    authorization = _local_campaign_authorization() if local else None
     day = max(0, int((now - lim["_t0"]) // 86400))
     try:
         led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
@@ -75,10 +86,12 @@ def reserve_attempt(model_id, now=None):
             if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
             led.check()
             res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
-            if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
-            if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+            if not authorization:
+                if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+                if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
             aid = uuid.uuid4().hex
-            led.append({"kind": "reserve", "id": aid, "day": day, "ts": round(now, 3), "model": model_id})
+            led.append({"kind": "reserve", "id": aid, "day": day, "ts": round(now, 3), "model": model_id,
+                        "campaign_authorization_id": authorization["authorization_id"] if authorization else None})
     except (OSError, TimeoutError, ValueError, KeyError, TypeError, AttributeError) as e: raise Refused(f"campaign attempt ledger unavailable: {type(e).__name__}: {e}") from None  # never dispatch uncounted
     return led, aid
 
@@ -133,6 +146,86 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 _NO_REDIRECT = urllib.request.build_opener(_NoRedirect)
+_HTTP_RESPONSE_WALL = contextvars.ContextVar("hive_http_response_wall", default=None)
+
+
+def _local_response(req, timeout):
+    """Bound the entire local response, including a server that drips bytes."""
+    import socket
+    import threading
+    started = time.monotonic()
+    deadline = started + timeout
+    url = urlparse(req.full_url)
+    if url.hostname not in LOOPBACK or url.scheme not in ("http", "https"):
+        raise Refused("local model request must stay on loopback")
+    connection_type = http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
+    # Windows may try an unavailable IPv6 localhost for two seconds before
+    # IPv4. Prefer IPv4 for plain HTTP, retaining localhost/IPv6 fallback only
+    # if connecting fails before any request bytes have been sent. HTTPS keeps
+    # its original hostname for certificate validation.
+    preferred = "127.0.0.1" if url.scheme == "http" and url.hostname == "localhost" else url.hostname
+    connection = connection_type(preferred, url.port, timeout=timeout)
+    expired = threading.Event()
+    timer = response = None
+    try:
+        try:
+            connection.connect()
+        except OSError:
+            if preferred == url.hostname:
+                raise
+            connection.close()
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(f"local request exceeded {timeout}s total deadline")
+            connection = connection_type(url.hostname, url.port, timeout=remaining)
+            connection.connect()
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"local request exceeded {timeout}s total deadline")
+        sock = connection.sock
+        def expire():
+            expired.set()
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+        # Shutdown the actual socket: a detached request thread could keep
+        # generating after its caller returned. This also bounds header reads.
+        timer = threading.Timer(remaining, expire)
+        timer.daemon = True
+        timer.start()
+        path = url.path or "/"
+        if url.query:
+            path += "?" + url.query
+        connection.request(req.get_method(), path, body=req.data, headers=dict(req.header_items()))
+        response = connection.getresponse()
+        if response.status < 200 or response.status >= 300:
+            raise urllib.error.HTTPError(req.full_url, response.status, response.reason, response.headers, None)
+        chunks, size = [], 0
+        while True:
+            remaining = deadline - time.monotonic()
+            if expired.is_set() or remaining <= 0:
+                raise TimeoutError(f"local request exceeded {timeout}s total deadline")
+            chunk = response.read1(min(65536, HOSTED_MAX_BYTES + 1 - size))
+            if expired.is_set():
+                raise TimeoutError(f"local request exceeded {timeout}s total deadline")
+            if not chunk:
+                return b"".join(chunks)
+            size += len(chunk)
+            if size > HOSTED_MAX_BYTES:
+                raise ValueError(f"local response exceeds {HOSTED_MAX_BYTES} bytes")
+            chunks.append(chunk)
+    except (OSError, http.client.HTTPException) as exc:
+        if expired.is_set() or time.monotonic() >= deadline:
+            raise TimeoutError(f"local request exceeded {timeout}s total deadline") from exc
+        raise
+    finally:
+        if timer is not None:
+            timer.cancel()
+        if response is not None:
+            response.close()
+        connection.close()
+        _HTTP_RESPONSE_WALL.set(round(time.monotonic() - started, 3))
 
 
 def hosted_endpoint_problem(endpoint):
@@ -322,7 +415,7 @@ def _gate_state():
 @contextlib.contextmanager
 def ticket(lease):
     """Hand ONE validated reservation (resource_leases.reserve result, owned by this process) to the Model dispatch boundary so it does not reserve a second one. Single use."""
-    tk = {"rid": lease["rid"], "in": lease["in"], "out": lease["out"], "used": False}
+    tk = {"rid": lease["rid"], "in": lease["in"], "out": lease["out"], "timeout_s": lease["timeout_s"], "used": False}
     tok = _TICKET.set(tk)
     try: yield tk
     finally: _TICKET.reset(tok)
@@ -337,6 +430,9 @@ class Model:
         if backend and approval_path is None: approval_path = ROOT / self.pol["approval_path"]  # a non-default backend carries its own approval file
         m = self.pol["model"]
         self.hosted, self.private_blobs = bool(m.get("hosted")), list(private_blobs or ())
+        self.collect_stats = self.pol.get("local_stats", False)
+        if type(self.collect_stats) is not bool: raise ValueError("local_stats must be a boolean")
+        if self.collect_stats and self.hosted: raise Refused("LM Studio stats are local-only: hosted dispatch refused")
         self.live = self.hosted and not stub  # a live hosted call carries the key; a loopback stub never sees it
         if self.live and runtime_profile() == "local-runtime": raise Refused("local-runtime profile: hosted inference disabled")  # the one guard: before any key, ledger or request
         self.pricing = pricing if pricing is not None else _dispatch_cfg(dispatch_cfg).get("pricing", {})
@@ -350,6 +446,8 @@ class Model:
         self.timeout = timeout or self.pol["call_timeout_s"]
         self.weights_path = weights_path or (None if stub or self.hosted else m["file"])
         host = urlparse(self.endpoint)
+        if self.collect_stats and (host.hostname not in LOOPBACK or host.scheme not in ("http", "https")):
+            raise Invalidated("LM Studio stats endpoint must remain on the approved loopback origin")
         if stub:
             if host.hostname not in ("127.0.0.1", "localhost"): raise Invalidated(f"stub endpoint must be loopback, got {self.endpoint}")
         else:
@@ -417,7 +515,7 @@ class Model:
             if gs == "fixture": raise Refused("fixture accounting mode (HIVE_RESOURCE_FIXTURE=1) never authorises a live LM Studio call: no canonical accounting")
             if gs == "active": return self._gated_fetch(req, timeout)
         if not self.hosted:
-            with urllib.request.urlopen(req, timeout=timeout) as r: return r.read()
+            return _local_response(req, timeout)
         deadline = time.monotonic() + timeout  # total wall time for the whole request, not just per socket operation
         with _NO_REDIRECT.open(req, timeout=timeout) as r:  # no redirects followed; the body is bounded
             raw = b""
@@ -442,23 +540,24 @@ class Model:
             ok, why = RL.validate_ticket(tk)
             if tk.get("used") or not ok: raise Refused(f"resource ticket invalid: {'already used' if tk.get('used') else why}: nothing was sent")
             if est_in > tk["in"] or out_cap > tk["out"]: raise Refused(f"request ~{est_in}/{out_cap} exceeds the ticket's reservation {tk['in']}/{tk['out']}: nothing was sent")
+            if float(timeout) > tk["timeout_s"]: raise Refused("request timeout exceeds its resource ticket: nothing was sent")
             tk["used"] = True; rid = tk["rid"]
         else:
-            try: own = RL.reserve(None, f"model:{getattr(self, 'run_id', 'm2')}:{uuid.uuid4().hex[:10]}", est_in, out_cap, min(float(timeout), 1800), category="local_inference")
+            try: own = RL.reserve(None, f"model:{getattr(self, 'run_id', 'm2')}:{uuid.uuid4().hex[:10]}", est_in, out_cap, float(timeout), category="local_inference")
             except RL.Refused as e: raise Refused(f"resource gate: {e}") from None
             rid = own["rid"]
-        t0 = time.time()
+        t0 = time.monotonic()
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as r: raw = r.read()
+            raw = _local_response(req, timeout)
         except BaseException as e:
             if own:
                 sent = not isinstance(getattr(e, "reason", e), ConnectionRefusedError)
-                RL.settle(None, rid, est_in if sent else 0, out_cap if sent else 0, time.time() - t0, "timeout" if isinstance(e, TimeoutError) else "error" if not sent else "unknown")
+                RL.settle(None, rid, est_in if sent else 0, out_cap if sent else 0, time.monotonic() - t0, "timeout" if isinstance(e, TimeoutError) else "error" if not sent else "unknown")
             raise
         if own:
             try: u = json.loads(raw).get("usage") or {}; pin, pout = int(u["prompt_tokens"]), int(u["completion_tokens"]); ok = True
             except (ValueError, KeyError, TypeError, AttributeError): pin, pout, ok = est_in, out_cap, False   # unusable usage: the worst case, never zero
-            RL.settle(None, rid, pin, pout, time.time() - t0, "ok" if ok else "error")
+            RL.settle(None, rid, pin, pout, time.monotonic() - t0, "ok" if ok else "error")
         return raw
 
     def _body(self, messages, seed, s):
@@ -517,6 +616,8 @@ class Model:
         ledger.record(UsageRecord(self.run_id, None, f"{kind}#{attempt}", mid, fresh, cached, 0, out, wall, ok, "endpoint_usage" if ok else "estimate"), reservation_id=rid)
 
     def _cap(self):
+        if not self.stub and not self.hosted and _local_campaign_authorization():
+            return  # Aggregate experiment caps are historical; each request still passes the lease/context gates.
         t = self.totals()
         if t["calls"] >= self.pol["max_model_calls"]: raise CapReached(f"model call cap {self.pol['max_model_calls']} reached")
         if t["tokens"] >= self.pol["max_tokens_total"]: raise CapReached(f"token cap {self.pol['max_tokens_total']} reached")
@@ -528,21 +629,29 @@ class Model:
             self._log("model_calls.jsonl", {"kind": kind, "status": "data_refused", "reason": why, "tokens": 0})
             raise DataRefused(f"hosted backend refused: {why}")
         key = self._key()  # read now, in this (trusted parent) process; never stored, logged or put in a body
+        request_url = (urlparse(self.endpoint)._replace(path="/api/v0/chat/completions", params="", query="", fragment="").geturl()
+                       if self.collect_stats else self.endpoint + "/chat/completions")
+        request_path = urlparse(request_url).path
+        measurement_source = "lmstudio_api_v0.stats" if self.collect_stats else "openai_compatible_response"
         raw = json.dumps(self.body(messages, seed), sort_keys=True, ensure_ascii=True).encode("utf-8")
         for attempt in range(1, self.pol["transport_retries"] + 2):
             self._cap()
             ledger, rid = self._reserve(raw, attempt, kind)  # refuses (BudgetRefused) before any HTTP request
             aled = aid = None
             if not self.stub:  # every live dispatch (local or hosted, retries included) counts against the campaign
-                try: aled, aid = reserve_attempt(self.pol["model"]["id"])
+                try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
                 except Exception:  # Refused, or anything unexpected: nothing left the process, so the spend reservation is voided
                     ledger.release(rid)
                     raise
-            t0, rec = time.time(), {"kind": kind, "campaign": campaign, "round": rnd, "attempt": attempt, "seed": seed, "model": self.pol["model"]["id"],
+            t0, rec = time.monotonic(), {"kind": kind, "campaign": campaign, "round": rnd, "attempt": attempt, "seed": seed, "model": self.pol["model"]["id"],
+                                    "started_at": time.time(), "timing_clock": "monotonic",
+                                    "request_path": request_path, "measurement_source": measurement_source,
                                     "endpoint": self.endpoint, "request_sha256": hashlib.sha256(raw).hexdigest(), "request_bytes": len(raw), "request_body": raw.decode("utf-8")}
             try:
-                req = urllib.request.Request(self.endpoint + "/chat/completions", data=raw, headers=self._headers(key), method="POST")
+                req = urllib.request.Request(request_url, data=raw, headers=self._headers(key), method="POST")
+                _HTTP_RESPONSE_WALL.set(None)
                 resp = self._fetch(req, self.timeout)
+                http_wall = _HTTP_RESPONSE_WALL.get()
                 if key: resp = resp.replace(key.encode("utf-8"), b"[REDACTED]")  # a reply that echoes the key is scrubbed before anything is parsed or written
                 data = json.loads(resp)
                 content = data["choices"][0]["message"].get("content")
@@ -551,31 +660,38 @@ class Model:
                 tokens = max(0, int(usage.get("prompt_tokens", 0)) + int(usage.get("completion_tokens", 0)))
                 if not usage: tokens = len(raw) // 3 + self.pol["sampling"]["max_tokens"]  # conservative when usage is absent
                 rec.update(status="ok", http_status=200, response_bytes=len(resp), response_sha256=hashlib.sha256(resp).hexdigest(), response_text=resp.decode("utf-8", "replace"),
-                           usage=usage, tokens=tokens, response_model=data.get("model"), latency_s=round(time.time() - t0, 3))
+                           usage=usage, tokens=tokens, response_model=data.get("model"), provider_request_id=data.get("id"), latency_s=round(time.monotonic() - t0, 3),
+                           stats=data.get("stats"), runtime=data.get("runtime"), model_info=data.get("model_info"), cache_count_available=_cache_count_available(usage),
+                           http_response_wall_s=http_wall)
                 self._log("model_calls.jsonl", rec)
-                self._settle(ledger, rid, kind, attempt, raw, usage, time.time() - t0)
+                self._settle(ledger, rid, kind, attempt, raw, usage, time.monotonic() - t0)
                 if aid: outcome_attempt(aled, aid, "ok")
                 ok_ids = {self.pol["model"]["id"]} | set(self.pol["model"].get("reply_model_ids") or ()) if self.hosted else {self.pol["model"]["id"]}
                 if data.get("model") not in ok_ids: raise Invalidated(f"unexpected model id in response: {data.get('model')!r}")  # hosted aliases: config-only list
-                return {"content": content if isinstance(content, str) else "", "usage": usage, "status": "ok", "attempts": attempt, "seed": seed}
+                return {"content": content if isinstance(content, str) else "", "usage": usage, "status": "ok", "attempts": attempt, "seed": seed,
+                        "provider_request_id": data.get("id"), "response_model": data.get("model"), "request_wall_s": round(time.monotonic() - t0, 3), "http_response_wall_s": http_wall,
+                        "stats": data.get("stats"), "runtime": data.get("runtime"), "model_info": data.get("model_info"),
+                        "cache_count_available": _cache_count_available(usage), "request_path": request_path, "measurement_source": measurement_source}
             except Invalidated:
                 if aid: outcome_attempt(aled, aid, "invalidated")
                 raise
             except KeyboardInterrupt:  # cancelled mid-request: charged the worst case like any unusable reply, recorded as "cancelled", never retried or sent elsewhere
                 if aid: outcome_attempt(aled, aid, "cancelled")
-                self._settle(ledger, rid, kind, attempt, raw, None, time.time() - t0)
-                self._log("model_calls.jsonl", dict(rec, status="cancelled", tokens=0, latency_s=round(time.time() - t0, 3)))
+                self._settle(ledger, rid, kind, attempt, raw, None, time.monotonic() - t0)
+                self._log("model_calls.jsonl", dict(rec, status="cancelled", tokens=0, latency_s=round(time.monotonic() - t0, 3)))
                 raise
             except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, http.client.HTTPException) as e:  # odd reply shapes are a clean model error
-                self._settle(ledger, rid, kind, attempt, raw, None, time.time() - t0)
+                self._settle(ledger, rid, kind, attempt, raw, None, time.monotonic() - t0)
                 if aid: outcome_attempt(aled, aid, type(e).__name__)
                 timed_out = isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
-                rec.update(status="timeout" if timed_out else "transport_error", error=scrub(f"{type(e).__name__}: {e}", key), http_status=getattr(e, "code", None), tokens=0, latency_s=round(time.time() - t0, 3))
+                rec.update(status="timeout" if timed_out else "transport_error", error=scrub(f"{type(e).__name__}: {e}", key), http_status=getattr(e, "code", None), tokens=0, latency_s=round(time.monotonic() - t0, 3))
                 if self.hosted and isinstance(e, urllib.error.HTTPError):  # a short, scrubbed look at the provider's error text
                     try: rec["error_body"] = scrub(e.read(65536).decode("utf-8", "replace"), key)[:500]  # scrub the whole text BEFORE cutting: a key echoed at the cut must not leave a fragment
                     except Exception: pass
                 self._log("model_calls.jsonl", rec)
-        return {"content": "", "usage": {}, "status": "transport_failure", "attempts": attempt, "seed": seed}
+        return {"content": "", "usage": {}, "status": "transport_failure", "attempts": attempt, "seed": seed,
+                "stats": None, "runtime": None, "model_info": None, "cache_count_available": False,
+                "request_path": request_path, "measurement_source": measurement_source}
 
 
 def _usage_tokens(usage):
@@ -587,6 +703,23 @@ def _usage_tokens(usage):
     c = det.get("cached_tokens") if isinstance(det, dict) else 0
     c = max(0, min(int(c or 0), int(p)))
     return int(p) - c, c, int(o)
+
+
+def _cache_count_available(usage):
+    """Distinguish an explicit provider cache count from legacy unknown-as-zero."""
+    if not isinstance(usage, dict): return False
+    details = usage.get("prompt_tokens_details")
+    cached = details.get("cached_tokens") if isinstance(details, dict) else None
+    prompt = usage.get("prompt_tokens")
+    return type(cached) is int and type(prompt) is int and 0 <= cached <= prompt
+
+
+def _provider_stat(stats, name):
+    """Surface only finite nonnegative numeric provider measurements; retain raw separately."""
+    value = stats.get(name) if isinstance(stats, dict) else None
+    try: valid = type(value) in (int, float) and math.isfinite(value) and value >= 0
+    except OverflowError: valid = False
+    return value if valid else None
 
 
 def assemble(system, user_head, history_rows, contract, cap, log=None):
@@ -625,14 +758,17 @@ def prompt_bound(messages, response_schema=None):
     return len(json.dumps(packet, ensure_ascii=True).encode("utf-8")) // 3 + 1 + PROMPT_TOKEN_MARGIN
 
 
-def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_limit=2048, timeout_s=240, stub_endpoint=None, backend=None, category="local_inference", response_schema=None):
+def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_limit=2048, timeout_s=240, stub_endpoint=None, backend=None, category="local_inference", response_schema=None, collect_stats=False):
     """THE central entry for a source-workflow / adaptive local model call: reserve ONE lease (in+out+timeout) in the canonical accounting store, hand it to the Model dispatch boundary as
     a validated ticket (no second reservation), settle measured usage. Callers must NOT reserve around this call (a reused reservation is refused, never re-dispatched).
     A stub endpoint = explicit fixture accounting on `store_root` (rf- leases, no canonical effect); a live call can never be fixture. category: local_inference|maintenance.
+    collect_stats opts into the same approved loopback origin's LM Studio v0 chat route; provider timing is reported separately from monotonic outer wall time.
     -> {content, usage, status, finish, lease, active_s, outcome, est_in}. Raises resource_leases.Refused (no lease: nothing was sent), Refused/Invalidated (model not approved/loaded: the
     lease is settled 'error' with 0 usage), PromptTooLarge/ValueError (over the 4096/2048 role caps)."""
+    gateway_started = time.monotonic()
     from . import discovery as D
     from . import resource_leases as RL
+    if type(collect_stats) is not bool: raise ValueError("collect_stats must be a boolean")
     root = store_root.root if hasattr(store_root, "db") else store_root   # callers may hold the open Store (a pathlib.Path also has .root: do not use getattr); the weights marker needs the directory
     if backend and is_hosted(backend): raise Refused("hosted backends are disabled for source jobs (local-runtime): no unrecorded hosted fallback")
     if in_limit > RL.ROLE_IN or out_limit > RL.ROLE_OUT: raise ValueError(f"role caps: a complete packet is <= {RL.ROLE_IN} in / {RL.ROLE_OUT} out tokens (asked {in_limit}/{out_limit})")
@@ -644,10 +780,11 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
     sacct = store_root if fx else None
     p = D.pol()
     p.update(max_model_calls=SOURCE_CALLS_PER_JOB, max_tokens_total=SOURCE_CALLS_PER_JOB * (in_limit + out_limit), call_timeout_s=timeout_s, transport_retries=0)   # one lease = one dispatch
+    p["local_stats"] = collect_stats
     p["sampling"] = dict(p["sampling"], max_tokens=out_limit)
     if response_schema is not None:
         p["response_schema"] = response_schema
-    t0 = time.time()
+    t0 = time.monotonic()
     try:
         if backend and backend != p["model"]["id"]: p = apply_backend(p, backend)
         model = Model(Path(out_dir), stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / p["approval_path"], timeout=timeout_s)
@@ -657,17 +794,19 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
             from . import model_dispatch as MD
             if MD.loaded(model.endpoint, p["model"]["id"]) is False: raise Invalidated(f"{p['model']['id']} is listed but not loaded in LM Studio")
     except BaseException as e:
-        RL.settle(sacct, lease["rid"], 0, 0, time.time() - t0, "error")  # nothing was sent: only the wall time spent checking is booked
+        RL.settle(sacct, lease["rid"], 0, 0, time.monotonic() - t0, "error")  # nothing was sent: only the wall time spent checking is booked
         raise
     dispatch_ticket = None
     try:
         with ticket(lease) as dispatch_ticket: res = model.call("source_edit", messages, seed)
-    except BaseException:
+    except BaseException as exc:
         sent = dispatch_ticket is None or dispatch_ticket["used"]
-        RL.settle(sacct, lease["rid"], est_in if sent else 0, out_limit if sent else 0, time.time() - t0, "unknown" if sent else "error")
+        RL.settle(sacct, lease["rid"], est_in if sent else 0, out_limit if sent else 0, time.monotonic() - t0, "unknown" if sent else "error")
+        if sent and isinstance(exc, (Refused, Invalidated)):
+            raise DispatchedError(f"provider request needs reconciliation: {exc}") from exc
         raise
     last = (model.ledger() or [{}])[-1]
-    use, active = res.get("usage") or {}, time.time() - t0
+    use, active = res.get("usage") or {}, time.monotonic() - t0
     if res["status"] == "ok":
         pin, pout = int(use.get("prompt_tokens", est_in)), int(use.get("completion_tokens", out_limit))
         RL.settle(sacct, lease["rid"], pin, pout, active, "ok")
@@ -678,4 +817,15 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
     fin = None
     try: fin = json.loads(last.get("response_text") or "{}")["choices"][0].get("finish_reason")
     except (ValueError, KeyError, IndexError, TypeError): pass
-    return {"content": res["content"], "usage": use, "status": res["status"], "finish": fin, "lease": lease["rid"], "active_s": round(active, 3), "outcome": outcome, "est_in": est_in}
+    return {"content": res["content"], "usage": use, "status": res["status"], "finish": fin, "lease": lease["rid"], "active_s": round(active, 3), "outcome": outcome, "est_in": est_in,
+            "provider_request_id": res.get("provider_request_id"), "response_model": res.get("response_model"),
+            "stats": res.get("stats"), "runtime": res.get("runtime"), "model_info": res.get("model_info"),
+            "cache_count_available": _cache_count_available(use), "request_path": res.get("request_path"), "measurement_source": res.get("measurement_source"),
+            "timing": {"clock": "monotonic", "request_wall_s": res.get("request_wall_s"), "total_wall_s": round(active, 3),
+                       "http_response_wall_s": res.get("http_response_wall_s"),
+                       "gateway_total_wall_s": round(time.monotonic() - gateway_started, 3),
+                       "legacy_timing_note": "request_wall_s includes validation and accounting; total_wall_s excludes lease reservation and settlement; historical values keep their original meaning",
+                       "measurement_source": res.get("measurement_source"),
+                       "first_token_s": _provider_stat(res.get("stats"), "time_to_first_token") if collect_stats else None,
+                       "prefill_s": None, "generation_s": _provider_stat(res.get("stats"), "generation_time") if collect_stats else None,
+                       "tokens_per_second": _provider_stat(res.get("stats"), "tokens_per_second") if collect_stats else None}}

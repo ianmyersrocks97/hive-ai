@@ -14,11 +14,11 @@ CONFIG = Path(__file__).resolve().parents[2] / "configs/local_profile.json"
 
 
 def measure(root):
-    raw = subprocess.run(["nvidia-smi", "--query-gpu=memory.total,memory.used", "--format=csv,noheader,nounits"],
+    raw = subprocess.run(["nvidia-smi", "--query-gpu=memory.total,memory.used,memory.free", "--format=csv,noheader,nounits"],
                          capture_output=True, text=True, check=True, timeout=5).stdout.strip().splitlines()
     if len(raw) != 1:
         raise ValueError("profile requires one measured GPU")
-    total, used = [int(x.strip()) for x in raw[0].split(",")]
+    total, used, free = [int(x.strip()) for x in raw[0].split(",")]
     class Memory(ctypes.Structure):
         _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(x, ctypes.c_ulonglong) for x in
                     ("total", "available", "page_total", "page_available", "virtual_total", "virtual_available", "extended")]
@@ -28,7 +28,7 @@ def measure(root):
     processes = subprocess.run(["tasklist", "/FI", "IMAGENAME eq obs64.exe", "/FO", "CSV", "/NH"],
                                capture_output=True, text=True, check=True, timeout=5).stdout.lower()
     return {"at": time.time(), "gpu_total_mib": total, "gpu_used_mib": used,
-            "gpu_free_mib": total - used, "ram_available_mib": mem.available // (1024 * 1024),
+            "gpu_free_mib": free, "ram_available_mib": mem.available // (1024 * 1024),
             "disk_free_mib": shutil.disk_usage(root).free // (1024 * 1024), "obs_running": '"obs64.exe"' in processes}
 
 

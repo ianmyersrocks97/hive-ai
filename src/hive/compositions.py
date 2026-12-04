@@ -20,20 +20,22 @@ CEILINGS = {"model_calls": 10, "tokens": 24000, "tool_actions": 12,
 def reply_schema(role, payload):
     if role == "checker":
         props = {"verdict": {"type": "string", "enum": ["complete", "continue", "blocked"]}, "reason": {"type": "string"}}
-        required = ["verdict", "reason"]
-    else:
-        props = {"action": {"type": "string", "enum": payload["allowed_actions"]},
-                 "reason": {"type": "string"}, "procedure_ref": {"type": ["string", "null"],
-                    "enum": [None, *[x["ref"] for x in payload.get("retrieved_procedures", [])]]}}
-        if payload.get("research_sources"):
-            research = {"type": "object", "properties": {"research": {"type": "string", "enum": payload["research_sources"]},
-                        "question": {"type": "string", "minLength": 1, "maxLength": 600}},
-                        "required": ["research", "question"], "additionalProperties": False}
-            if not payload["allowed_actions"]:
-                return research
-            return {"anyOf": [{"type": "object", "properties": props, "required": list(props), "additionalProperties": False}, research]}
-        required = list(props)
-    return {"type": "object", "properties": props, "required": required, "additionalProperties": False}
+        return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
+    branches = []
+    for action in payload["allowed_actions"]:
+        # A procedure citation is valid only for the action it actually teaches.
+        # Independent enums allowed a schema-valid but contradictory pair.
+        refs = [x["ref"] for x in payload.get("retrieved_procedures", [])
+                if x["actions"][payload["step_index"]] == action]
+        props = {"action": {"type": "string", "enum": [action]},
+                 "reason": {"type": "string"},
+                 "procedure_ref": {"type": ["string", "null"], "enum": [None, *refs]}}
+        branches.append({"type": "object", "properties": props, "required": list(props), "additionalProperties": False})
+    if payload.get("research_sources"):
+        branches.append({"type": "object", "properties": {"research": {"type": "string", "enum": payload["research_sources"]},
+                         "question": {"type": "string", "minLength": 1, "maxLength": 600}},
+                         "required": ["research", "question"], "additionalProperties": False})
+    return branches[0] if len(branches) == 1 else {"anyOf": branches}
 
 
 def validate_reply(role, payload, value):
@@ -65,8 +67,19 @@ def validate(order):
         return
     if not isinstance(cfg, dict) or cfg.get("mode", "local") not in {"local", "replay"}:
         raise ValueError("composition.mode must be local or replay")
-    if set(cfg) - {"mode", "limits", "perspective", "language", "recipe_ref", "require_research", "reply_tokens"}:
+    if set(cfg) - {"mode", "limits", "perspective", "language", "recipe_ref", "require_research", "reply_tokens", "backend", "use_memory", "collect_stats"}:
         raise ValueError("unknown composition setting")
+    if "collect_stats" in cfg and type(cfg["collect_stats"]) is not bool:
+        raise ValueError("composition.collect_stats must be boolean")
+    if "use_memory" in cfg and type(cfg["use_memory"]) is not bool:
+        raise ValueError("composition.use_memory must be boolean")
+    if not cfg.get("use_memory", True) and cfg.get("recipe_ref"):
+        raise ValueError("a no-memory comparison cannot select a retained recipe")
+    if "backend" in cfg:
+        from . import discovery, m2_model
+        if not isinstance(cfg["backend"], str) or m2_model.is_hosted(cfg["backend"]):
+            raise ValueError("composition backend must be a registered local model")
+        m2_model.apply_backend(discovery.pol(), cfg["backend"])
     if cfg.get("language", "en") != "en":
         raise ValueError("only English is verified by this provider contract")
     if type(cfg.get("reply_tokens", 1024)) is not int or not 64 <= cfg.get("reply_tokens", 1024) <= 1024:
@@ -94,6 +107,7 @@ def attach(s, job, order, registry):
                      "registry": registry})[:24]
     recipe = {"schema": 1, "family": family, "mode": cfg.get("mode", "local"),
               "provider": "existing:m2_model.source_call", "language": "en",
+              "backend": cfg.get("backend"),
               "reply_tokens": cfg.get("reply_tokens", 1024),
               "roles": ["proposer", "checker"], "perspective": cfg.get("perspective", "minimal_change"),
               "retrieval": "verified_same_family", "selection": "observer_first",
@@ -101,19 +115,21 @@ def attach(s, job, order, registry):
               "limits": {**CEILINGS, **cfg.get("limits", {})}, "parent": None}
     recipe_ref = s.put_artifact(recipe)
     state = s.get(PREFIX + "family/" + family, {"episodes": [], "procedures": [], "outcomes": []})
-    selected = cfg.get("recipe_ref") or state.get("active_recipe")
-    if selected and not cfg.get("recipe_ref") and s.read_artifact(selected)["mode"] != recipe["mode"]:
+    selected = (cfg.get("recipe_ref") or state.get("active_recipe")) if cfg.get("use_memory", True) else None
+    if selected and not cfg.get("recipe_ref") and (s.read_artifact(selected)["mode"] != recipe["mode"] or s.read_artifact(selected).get("backend") != recipe["backend"]):
         selected = None  # an explicit local request retains its proposer/checker
     if selected:
         pinned = s.read_artifact(selected)
         if selected not in s.get(PREFIX + "recipes", {}) or pinned["family"] != family:
             raise ValueError("selected recipe is not registered for this tool family")
+        if pinned.get("backend") != recipe["backend"]:
+            raise ValueError("selected recipe changes the requested model backend")
         if any(pinned["limits"][k] > recipe["limits"][k] for k in CEILINGS) or pinned.get("reply_tokens", 1024) > recipe["reply_tokens"]:
             raise ValueError("selected recipe exceeds this request's limits")
         recipe, recipe_ref = pinned, selected
     # The brief and authority live in the immutable work-order definition.
     job["composition"] = {"recipe_ref": recipe_ref, "family": family,
-                          "brief_sha256": digest(order), "retrieved": state["procedures"][-3:],
+                          "brief_sha256": digest(order), "retrieved": state["procedures"][-3:] if cfg.get("use_memory", True) else [],
                           "calls": {}, "evidence": [], "used_evidence": [], "decisions": [],
                           "usage": {"model_calls": 0, "tokens": 0, "source_reads": 0, "tool_actions": 0},
                           "reuse": "untried", "episode_ref": None}
@@ -174,9 +190,15 @@ def _call(s, jid, key, role, payload):
     output_limit = recipe.get("reply_tokens", 1024)
     reserve = estimated + output_limit
     limits = recipe["limits"]
-    if estimated > RL.ROLE_IN or c["usage"]["model_calls"] >= limits["model_calls"] or c["usage"]["tokens"] + reserve > limits["tokens"]:
-        raise RuntimeError("composition model/context allowance exhausted; saved continuation retained")
     order = s.read_artifact(j["definition_ref"])["order"]
+    authorization = RL.campaign_authorization(s)
+    explicit_limits = order.get("composition", {}).get("limits", {})
+    calls_limited = not authorization or "model_calls" in explicit_limits
+    tokens_limited = not authorization or "tokens" in explicit_limits
+    if (estimated > RL.ROLE_IN
+            or calls_limited and c["usage"]["model_calls"] >= limits["model_calls"]
+            or tokens_limited and c["usage"]["tokens"] + reserve > limits["tokens"]):
+        raise RuntimeError("composition model/context allowance exhausted; saved continuation retained")
     timeout = min(120, order.get("wall_s", 600) - j["usage"]["active_s"])
     if timeout <= 0:
         raise RuntimeError("composition wall allowance exhausted")
@@ -193,7 +215,8 @@ def _call(s, jid, key, role, payload):
     try:
         reply = M.source_call(s, s.root / "output" / "workorders" / jid / "model",
                               messages, jid + ":composition:" + key + f":{generation}", 20261203,
-                              RL.ROLE_IN, output_limit, timeout, response_schema=schema)
+                              RL.ROLE_IN, output_limit, timeout, response_schema=schema, backend=recipe.get("backend"),
+                              collect_stats=order.get("composition", {}).get("collect_stats", False))
     except (RL.Refused, M.Refused, M.Invalidated, M.PromptTooLarge) as exc:
         # These gateway refusals occur before a model request. An unexpected
         # interruption keeps the full reservation and requires reconciliation.
@@ -207,12 +230,16 @@ def _call(s, jid, key, role, payload):
     use = reply.get("usage") or {}
     pin = int(use.get("prompt_tokens", reply.get("est_in", estimated)))
     pout = int(use.get("completion_tokens", output_limit))
+    try:
+        fresh, cached, measured_out = M._usage_tokens(use)
+    except (TypeError, ValueError, KeyError):
+        fresh, cached, measured_out = pin, 0, pout
     raw_ref = s.put_artifact(reply)
     def settle(job, comp):
         comp["usage"]["tokens"] += pin + pout - reserve
         job["usage"]["active_s"] += reply["active_s"] - timeout
         comp["calls"][key].update(state="answered", raw_ref=raw_ref, usage=use, lease=reply.get("lease"))
-        for name, amount in (("model_calls", 1), ("input_tokens", pin), ("output_tokens", pout)):
+        for name, amount in (("model_calls", 1), ("input_tokens", fresh), ("cached_tokens", cached), ("output_tokens", measured_out)):
             if job["usage"].get(name) is not None:
                 job["usage"][name] += amount
     _mut(s, jid, settle)

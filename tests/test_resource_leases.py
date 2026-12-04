@@ -304,10 +304,10 @@ def test_grant_is_bounded_by_the_operating_window_and_campaign_limits(canon, tmp
 
 def test_ticket_is_one_validated_reservation_of_this_process(canon, tmp_path):
     l = RL.reserve(None, "tk", 1000, 500, 60)
-    assert RL.validate_ticket({"rid": l["rid"], "in": 1000, "out": 500}) == (True, None)
-    assert not RL.validate_ticket({"rid": l["rid"], "in": 999, "out": 500})[0]       # figures must equal the lease
+    assert RL.validate_ticket({"rid": l["rid"], "in": 1000, "out": 500, "timeout_s": 60}) == (True, None)
+    assert not RL.validate_ticket({"rid": l["rid"], "in": 999, "out": 500, "timeout_s": 60})[0]       # figures must equal the lease
     RL.settle(None, l["rid"], 1, 1, 1, "ok")
-    assert not RL.validate_ticket({"rid": l["rid"], "in": 1000, "out": 500})[0]      # a settled lease is no ticket
+    assert not RL.validate_ticket({"rid": l["rid"], "in": 1000, "out": 500, "timeout_s": 60})[0]      # a settled lease is no ticket
     assert RL.operation(None, "tk")["state"] == "SETTLED" and RL.operation(None, "none") is None
 
 

@@ -412,8 +412,8 @@ def _gap_mismatch(s, key, job, ins):
 
 def acquire(store_root, ctx, waiting):
     """Sleep-cycle step after promote, before ranking: AT MOST ONE gap recorded by a supervisor job goes through the production acquisition driver
-    (g3_qualify.acquire_gap: its own frozen per-experiment budget, <= 3 experiments, admission with the default key). Deterministic until that call; it needs room in the
-    day (acquisitions + improvements < MAX_PER_DAY) and >= ACQ_ATTEMPTS campaign attempts. A refused or failed campaign is recorded once (the ACQ claim is written BEFORE
+    (g3_qualify.acquire_gap: its own frozen per-experiment budget, <= 3 experiments, admission with the default key). Deterministic until that call; resource_leases.eligible
+    decides admission, with historical day/attempt counters retained only for reporting. A refused or failed campaign is recorded once (the ACQ claim is written BEFORE
     the call) and never retried. -> None when a queued job asks the cycle to yield, {} when there is nothing to do, else {"skipped": why} or the record summary."""
     g3 = _g3()
     s = Store(store_root)

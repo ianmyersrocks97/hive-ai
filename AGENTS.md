@@ -1,5 +1,17 @@
 # Hive AI working rules
 
+## Active local campaign — 4 December 2026
+
+The user's `HIVE_4_Hour_Autonomous_Build_and_Pressure_Test.md` directive,
+preserved in `build/engine-20261204/autonomous/DIRECTIVE.md`, supersedes the
+historical development/runtime campaign token, time and dispatch ceilings below.
+Four hours is a planning target. Keep actual context limits, per-operation
+timeouts, recovery integrity, resource admission, all usage history and the
+$0-extra-spend constraint. This campaign is local staging only: do not push,
+publish, deploy or alter live MOM applications. Progress checkpoints are evidence,
+not approval gates. The active checkout is `C:/hive-work/cmp`, `build/prototype`;
+the existing canonical HIVE store remains `C:/hive-work/demo/c5d`.
+
 - Confirm this repository and the current branch before changes. This project is
   separate from `D:\AR-Party-Horror`.
 - Read `README.md` and `docs/brief.md`. Label assumptions and proposals; do not

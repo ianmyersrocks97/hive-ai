@@ -259,15 +259,21 @@ def _spend(store, rec, **kw):
 
 
 def _left(store, rec, k):
+    own = rec["frozen"]["budget"][k] - rec["ledger"][k]
+    proposer = (rec["frozen"].get("proposer") or {}).get("model")
+    # Explicit canonical local authority retires inherited aggregate ceilings,
+    # never this experiment's frozen budget or the actual dispatch gates.
+    if M._local_campaign_authorization() and proposer in M.list_backends() and not M.is_hosted(proposer):
+        return own
     imp = rec["frozen"].get("improve")
     if imp:  # an improvement has no run ledger (its spend still lands in the global discovery ledger via _spend): its own frozen budget AND a per-capability
         # improvement total (IMPROVE_CAP_MULT x the discovery budget, summed over every improvement experiment of that capability) cap it
         used = sum(e["ledger"].get(k, 0) for e in experiments(store) if (e["frozen"].get("improve") or {}).get("cap_id") == imp["cap_id"])  # includes this one
-        return min(rec["frozen"]["budget"][k] - rec["ledger"][k], IMPROVE_CAP_MULT * BUDGET[k] - used)
+        return min(own, IMPROVE_CAP_MULT * BUDGET[k] - used)
     if rec["frozen"].get("acq_run") or rec["frozen"].get("authored") or rec["frozen"].get("sealed_final"):  # an acquisition attempt is bounded by its frozen budget; the run's own ledger caps the sum
-        return rec["frozen"]["budget"][k] - rec["ledger"][k]
+        return own
     g = store.get(LEDGER) or _zero()
-    return min(rec["frozen"]["budget"][k] - rec["ledger"][k], BUDGET[k] - g[k])
+    return min(own, BUDGET[k] - g[k])
 
 
 class _End(Exception):
