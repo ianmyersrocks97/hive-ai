@@ -388,7 +388,10 @@ def run_job(root, jid, *, max_steps=None):
         def claim(r):
             if r["state"] not in {"QUEUED", "PAUSED", "RUNNING"} or _live(r):
                 return
+            previous = r["state"]
             r.update(state="RUNNING", lease={"owner": owner, "pid": os.getpid(), "token": _start_token(os.getpid()), "at": time.time()}, blocker=None)
+            r["history"].append({"state": "RUNNING", "reason": f"execution claimed from {previous}",
+                                 "at": O._now(), "lease": dict(r["lease"])})
         j = _mut(s, jid, None, claim)
         if (j.get("lease") or {}).get("owner") != owner:
             return j
