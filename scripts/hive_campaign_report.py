@@ -124,12 +124,16 @@ def call_stats(job):
         if not isinstance(call, dict):
             continue
         usage = call.get("usage") if isinstance(call.get("usage"), dict) else {}
+        prompt_details = usage.get("prompt_tokens_details") if isinstance(usage.get("prompt_tokens_details"), dict) else {}
+        cached_tokens = usage.get("cached_tokens")
+        if cached_tokens is None:
+            cached_tokens = prompt_details.get("cached_tokens")
         result.append({"call_key": name, "state": call.get("state"), "lease": call.get("lease"),
                        "provider_request_id": call.get("provider_request_id"),
                        "prompt_tokens": usage.get("prompt_tokens"),
                        "completion_tokens": usage.get("completion_tokens"),
                        "total_tokens": usage.get("total_tokens"),
-                       "cached_tokens": usage.get("cached_tokens") or (usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
+                       "cached_tokens": cached_tokens,
                        "cache_creation_input_tokens": usage.get("cache_creation_input_tokens"),
                        "active_s": call.get("active_s"), "wall_s": call.get("wall_s"),
                        "measurement_source": "HIVE per-call composition receipt"})

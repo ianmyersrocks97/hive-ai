@@ -47,6 +47,19 @@ class KnownTotalsTests(unittest.TestCase):
         self.assertEqual(totals["cache_write_tokens"]["known_only_subtotal"], 7)
         self.assertEqual(totals["cache_write_tokens"]["missing_count"], 1)
 
+    def test_composition_cached_token_fallback_preserves_zero_and_null(self):
+        job = {"composition": {"calls": {
+            "top-level-zero": {"usage": {"cached_tokens": 0, "prompt_tokens_details": {"cached_tokens": 9}}},
+            "nested-zero": {"usage": {"prompt_tokens_details": {"cached_tokens": 0}}},
+            "unavailable": {"usage": {"prompt_tokens": 12}},
+        }}}
+
+        rows = {row["call_key"]: row for row in REPORT.call_stats(job)}
+
+        self.assertEqual(rows["top-level-zero"]["cached_tokens"], 0)
+        self.assertEqual(rows["nested-zero"]["cached_tokens"], 0)
+        self.assertIsNone(rows["unavailable"]["cached_tokens"])
+
 
 if __name__ == "__main__":
     unittest.main()
