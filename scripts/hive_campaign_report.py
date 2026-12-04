@@ -20,6 +20,24 @@ import sys
 TERMINAL = {"VERIFIED", "BLOCKED", "FAILED", "DELIVERED", "ROLLED_BACK", "STOPPED"}
 
 
+def known_totals(rows, fields):
+    """Return null-safe totals without treating unavailable fields as zero."""
+    result = {}
+    for field in fields:
+        values = [row.get(field) for row in rows]
+        known = [value for value in values if isinstance(value, (int, float)) and not isinstance(value, bool)]
+        missing = len(values) - len(known)
+        subtotal = sum(known) if known else 0
+        result[field] = {
+            "total": subtotal if not missing else None,
+            "known_only_subtotal": subtotal,
+            "known_count": len(known),
+            "missing_count": missing,
+            "contributor_count": len(values),
+        }
+    return result
+
+
 def load_json(path: Path):
     raw = path.read_bytes()
     encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
@@ -522,12 +540,10 @@ def main(argv=None):
     durations = [r["duration_s"] for r in rows if isinstance(r.get("duration_s"), (int, float))]
     waits = [r["queue_wait_s"] for r in rows if isinstance(r.get("queue_wait_s"), (int, float))]
     job_counts = job_outcome_counts(rows)
-    usage_fields = ("model_calls", "input_tokens", "output_tokens", "cache_read_tokens")
-    usage = {key: sum(row[key] for row in rows if isinstance(row.get(key), (int, float))) if any(isinstance(row.get(key), (int, float)) for row in rows) else None
-             for key in usage_fields}
+    usage_fields = ("model_calls", "input_tokens", "output_tokens", "cache_read_tokens", "active_s")
+    usage = known_totals(rows, usage_fields)
     # Gateway call logs and composition calls remain separate from per-job totals.
-    gateway_tokens = {key: sum(x[key] for x in gateway if isinstance(x.get(key), (int, float))) if any(isinstance(x.get(key), (int, float)) for x in gateway) else None
-                      for key in ("prompt_tokens", "completion_tokens", "total_tokens")}
+    gateway_tokens = known_totals(gateway, ("prompt_tokens", "completion_tokens", "total_tokens", "cache_read_tokens", "cache_creation_input_tokens"))
     gateway_latency = {key: {"n": sum(isinstance(x.get(key), (int, float)) for x in gateway),
                              "median": statistics.median([x[key] for x in gateway if isinstance(x.get(key), (int, float))]) if any(isinstance(x.get(key), (int, float)) for x in gateway) else None,
                              "p95_nearest_rank": percentile([x[key] for x in gateway if isinstance(x.get(key), (int, float))], .95)}
@@ -549,9 +565,11 @@ def main(argv=None):
                                           "p95_nearest_rank": percentile(waits, .95),
                                           "small_n_caveat": "Descriptive only; p95 is unstable for n < 20." if len(waits) < 20 else None}},
               "per_job_usage_totals": usage,
-              "token_semantics": "Per-job totals use one chosen canonical job record per ID. Cached input tokens are subsets when present; cache values must not be added to prompt totals. Missing usage remains null.",
+              "token_semantics": "Per-job totals use one chosen canonical job record per ID. Each metric reports a complete total only when all contributor rows are known; known_only_subtotal is explicitly partial when missing_count > 0. Per-row nulls remain null. Cached input tokens are subsets when present and must not be added to prompt totals.",
               "gateway_per_call_stats": {"count": len(gateway), "attribution": "Only rows with an explicit job_id are attributable; unlinked diagnostics stay separate from job totals.",
-                                          "token_totals_supplemental_not_additive": gateway_tokens, "latency_stats": gateway_latency, "calls": gateway},
+                                          "token_totals_supplemental_not_additive": gateway_tokens,
+                                          "token_semantics": "Each complete total is null when any gateway row lacks that field; known_only_subtotal is partial and accompanied by known/missing counts.",
+                                          "latency_stats": gateway_latency, "calls": gateway},
               "memory": {"samples": len(memory), "peak_gpu_used_mib": max((x["gpu_used_mib"] for x in memory if isinstance(x.get("gpu_used_mib"), (int, float))), default=None),
                          "minimum_gpu_free_mib": min((x["gpu_free_mib"] for x in memory if isinstance(x.get("gpu_free_mib"), (int, float))), default=None),
                          "minimum_ram_available_mib": min((x["ram_available_mib"] for x in memory if isinstance(x.get("ram_available_mib"), (int, float))), default=None),
