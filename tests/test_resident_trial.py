@@ -231,6 +231,46 @@ def test_readonly_probe_requires_exact_idle_inventory_and_pinned_sdk_config(env,
         assert captured[MODELS[0]]["identity"]["path"] == MODELS[0] + ".gguf"
 
 
+def test_readonly_probe_roundtrips_utf8_paths_and_sdk_config_on_non_utf8_locale(env, monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+    model_root = env[0].parent / "résidents-模型"
+    model_root.mkdir()
+    files = {model: model_root / f"café-模型-{model}.gguf" for model in MODELS}
+    for path in files.values(): path.write_bytes(b"weights")
+    settings = env[0].parent / "lm-settings-unicode.json"
+    settings.write_text(json.dumps({"downloadsFolder": str(model_root)}, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(RL, "LMSTUDIO_SETTINGS", settings)
+    monkeypatch.setattr(M, "apply_backend", lambda policy, model: {"model": {
+        "file": str(files[model]), "bytes": 7, "sha256": "a" * 64}})
+    monkeypatch.setattr("shutil.which", lambda name: name)
+    rows = [{"identifier": model, "modelKey": model, "status": "idle", "queued": 0,
+             "contextLength": 4096, "parallel": 1, "path": files[model].name, "sizeBytes": 7} for model in MODELS]
+    config = {"contextLength": 4096, "maxParallelPredictions": 1, "fixture_unicode": "préfixe 模型"}
+    captures = []
+
+    def process(args, **kwargs):
+        if "--request" in args:
+            request = json.loads(Path(args[-1]).read_text(encoding="utf-8"))
+            assert request["action"] == "capture" and request["allow_mutation"] is False
+            captures.append(request["model"])
+            payload = {"ok": True, "action": "capture", "model": request["model"], "sdk_version": "2.1.0", "config": config}
+        else:
+            payload = rows
+        # Model the Windows cp1252 default: explicit encoding must decode the
+        # actual UTF-8 JSON bytes for both subprocesses, not just ASCII escapes.
+        wire = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        return SimpleNamespace(stdout=wire.decode(kwargs.get("encoding") or "cp1252"))
+
+    monkeypatch.setattr(RL.subprocess, "run", process)
+    captured = REAL_SNAPSHOT(MODELS, "fixture-sdk", True)
+    assert captures == MODELS
+    for model in MODELS:
+        assert captured[model]["identity"]["path"] == files[model].name
+        assert captured[model]["identity_proof"]["reported_file"] == str(files[model].resolve())
+        assert captured[model]["config"] == config
+
+
 def test_hosted_probe_refuses_before_any_native_read(env, monkeypatch):
     calls = []
     monkeypatch.setattr(RL.subprocess, "run", lambda *_a, **_k: calls.append(True))

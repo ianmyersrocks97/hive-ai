@@ -285,7 +285,7 @@ def _resident_snapshot(models, sdk_root, require_idle):
     sdk_root = sdk_root or os.environ.get("HIVE_LMSTUDIO_SDK_ROOT")
     if not node or not sdk_root:
         raise Refused("resident trial requires the pinned SDK capture bridge")
-    rows = json.loads(subprocess.run([lms, "ps", "--json"], capture_output=True, text=True, check=True, timeout=15).stdout)
+    rows = json.loads(subprocess.run([lms, "ps", "--json"], capture_output=True, text=True, encoding="utf-8", check=True, timeout=15).stdout)
     if (not isinstance(rows, list) or len(rows) != len(models)
             or {x.get("identifier") for x in rows if isinstance(x, dict)} != set(models)):
         raise Refused("resident inventory does not exactly match the two authorized models")
@@ -321,7 +321,7 @@ def _resident_snapshot(models, sdk_root, require_idle):
             path = Path(folder) / "capture.json"
             path.write_text(json.dumps(request, allow_nan=False), encoding="utf-8")
             reply = json.loads(subprocess.run([node, str(ROOT / "scripts/lmstudio_lifecycle.mjs"), "--request", str(path)],
-                capture_output=True, text=True, check=True, timeout=15).stdout)
+                capture_output=True, text=True, encoding="utf-8", check=True, timeout=15).stdout)
         config = reply.get("config")
         if (reply.get("ok") is not True or reply.get("sdk_version") != "2.1.0"
                 or reply.get("action") != "capture" or reply.get("model") != model
