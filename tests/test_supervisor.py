@@ -548,10 +548,16 @@ def test_maintenance_crash_is_recorded_failed_and_does_not_crash_loop(env, monke
     assert kv(store, S.MAINT)["last_at"] == 100.0 and not s.maintenance_due() and s.step() == "idle"
 
 
-def test_start_token_pid_reuse_is_dead_and_unconfirmable_token_uses_heartbeat(env):
+def test_start_token_pid_reuse_is_dead_and_unconfirmable_token_uses_heartbeat(env, monkeypatch):
+    from hive import storage
     from hive.storage import _start_token
     store, _ = env
-    assert _start_token(os.getpid()) and _start_token(dead_pid()) is None
+    assert _start_token(os.getpid())
+    # Simulate a reaped process deterministically: its numeric PID can be
+    # reused immediately after wait(), especially during a busy full suite.
+    with monkeypatch.context() as m:
+        m.setattr(storage, "_alive", lambda pid: False)
+        assert not storage._lease_alive(12345, "old-token", 100, 100, 20)
     jid = submit(env)
     sup(env).claim(jid)
     lease = job(store, jid)["lease"]

@@ -370,7 +370,32 @@ def test_freeze_manifest_refuses_overwrite_and_pins_partitions(tmp_path, monkeyp
     with pytest.raises(M.Invalidated): m.load_part("f_dev", "R")
 
 
-@pytest.mark.skipif(not docker_ok() or not (ROOT / "build/m2/data/f_dev_R.jsonl").exists(), reason="Docker or public M2 data unavailable")
+def public_proof_data_available():
+    # prove() records all eight partition hashes before evaluating dev/selection.
+    # Final/reuse partitions can be supplied under the private evaluator root.
+    roots = (ROOT / "build/m2/data", ROOT / ".hive/m2-private")
+    return all(any((root / name).is_file() for root in roots for name in
+                   (f"{part}_{effect}.jsonl", f"{effect}/{part}.jsonl", f"{part}.{effect}.jsonl"))
+               for part in ("f_dev", "f_sel", "f_final", "f_reuse") for effect in ("R", "C"))
+
+
+def test_public_proof_checks_every_evaluator_partition(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path)
+    public = tmp_path / "build/m2/data"
+    public.mkdir(parents=True)
+    for part in ("f_dev", "f_sel", "f_final", "f_reuse"):
+        for effect in ("R", "C"):
+            (public / f"{part}_{effect}.jsonl").touch()
+    assert public_proof_data_available()
+    (public / "f_final_R.jsonl").unlink()
+    assert not public_proof_data_available()
+    private = tmp_path / ".hive/m2-private/R"
+    private.mkdir(parents=True)
+    (private / "f_final.jsonl").touch()
+    assert public_proof_data_available()
+
+
+@pytest.mark.skipif(not docker_ok() or not public_proof_data_available(), reason="Docker or complete M2 evaluator partitions unavailable")
 def test_integration_proof_on_public_data(tmp_path, monkeypatch):
     monkeypatch.setattr(W, "MANIFEST_PATH", tmp_path / "nope.json"); monkeypatch.delenv("M2_MANIFEST", raising=False); monkeypatch.delenv("M2_STUB_URL", raising=False)
     m = load_script(); m.configure(tmp_path / "out", ROOT / "build/m2/data", "http://127.0.0.1:1/v1")  # stub-mode paths: never writes build/m2
