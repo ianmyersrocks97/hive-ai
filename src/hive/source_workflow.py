@@ -1202,6 +1202,7 @@ def cli(args):
     if c == "resources-migrate": return RL.migrate(imports=args.imports or [])
     if c == "resources": return RL.status(r)
     if c == "validation-window": return RL.open_validation_window(r, args.authorization_id, args.seconds, args.tokens, args.authority)
+    if c == "close-validation-window": return RL.close_validation_window(r, args.authorization_id, args.reason)
     if c == "grant": return RL.grant(r, active_s=args.active_s, in_tokens=args.in_tokens, out_tokens=args.out_tokens, authority=args.authority, basis=args.basis)
     if c == "start":
         from . import supervisor as SV

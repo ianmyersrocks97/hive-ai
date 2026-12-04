@@ -1,0 +1,15 @@
+{
+  "capabilities": {
+    "engine.blender.studio": {
+      "file": "engine-receipt.json",
+      "expect": "Create a reusable native 2.5D framed caller studio with the approved packed subject image, requested purple/amber accent and tight/wide framing. Choose studio_softbox for broad soft key/fill lighting, or studio_three_point for key/warm fill/rim lighting. Save scene.blend and a 720x1280 preview.png. A fresh Blender observer reopens the native scene and checks lighting, camera, materials and packed image dependencies. Human image review remains pending.",
+      "actions": {
+        "studio_softbox": ["{python}", "../src/hive/engine_tools.py", "execute", "../src/hive/blender_scene.py", "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe"],
+        "studio_three_point": ["{python}", "../src/hive/engine_tools.py", "execute", "../src/hive/blender_scene.py", "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe"]
+      },
+      "verify": ["{python}", "../src/hive/engine_tools.py", "observe", "../src/hive/blender_scene.py", "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe"],
+      "timeout_s": 300,
+      "repeat_safe": false
+    }
+  }
+}

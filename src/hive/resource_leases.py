@@ -359,7 +359,7 @@ def open_validation_window(store_root, authorization_id, seconds, tokens, author
             if any(u["reserved"].values()):
                 raise Refused("settle or reconcile outstanding reservations before opening a window")
             previous = a.get("validation_window")
-            if previous and now < _ts(previous["end"]):
+            if previous and not previous.get("closed_at") and now < _ts(previous["end"]):
                 raise Refused("an authorized validation window is already active")
             remaining = _balance(a, u)
             if remaining["in"] + remaining["out"] < tokens:
@@ -379,6 +379,39 @@ def open_validation_window(store_root, authorization_id, seconds, tokens, author
             a["grants"].append({"at": O._now(), "authority": authority, "validation_window": authorization_id, "operator_asserted": True})
             s.set(k.AMEND, a)
             return record
+    finally:
+        _release(s, owned)
+
+
+def close_validation_window(store_root, authorization_id, reason, fixture=None, now=None):
+    """End an owned validation window early; keep its authorization and all usage."""
+    if not authorization_id or not isinstance(reason, str) or not reason.strip():
+        raise ValueError("closure needs an authorization id and reason")
+    now = int(time.time() if now is None else now)
+    s, owned, k = _anchor(store_root, fixture)
+    try:
+        _validate(s, k)
+        _reconcile(s, k, now)
+        with O._txn(s):
+            a, u = s.get(k.AMEND), s.get(k.USAGE)
+            window = a.get("validation_window")
+            if not window or window["authorization_id"] != authorization_id:
+                raise Refused("closure does not match the current validation authorization")
+            if window.get("closed_at"):
+                return window["closure"]
+            if any(u["reserved"].values()):
+                raise Refused("settle or reconcile outstanding reservations before closing a window")
+            ended = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(min(now, _ts(window["end"]))))
+            closure = {"authorization_id": authorization_id, "authorized_end": window["end"],
+                       "effective_end": ended, "reason": reason.strip(), "settled": dict(u["settled"]),
+                       "unused_tokens": _balance(a, u)["tokens_window"]}
+            # The original validation_windows grant stays immutable. Only the
+            # effective gate and append-only closure evidence change.
+            a["validation_window"] = {**window, "closed_at": ended, "closure": closure}
+            a["window_end"] = ended
+            a["history"].append({"at": O._now(), "event": "validation-window-closed", **closure})
+            s.set(k.AMEND, a)
+            return closure
     finally:
         _release(s, owned)
 

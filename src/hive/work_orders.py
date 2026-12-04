@@ -267,11 +267,21 @@ def _command(argv, packet, reg, timeout, stopped):
                 if stopped() or time.monotonic() > deadline or max(output.stat().st_size, err.stat().st_size) > 65536:
                     raise AdapterInterrupted("adapter stopped, timed out or exceeded 64 KiB response limit; partial candidate retained")
                 time.sleep(0.05)
-        if proc.returncode:
-            raise RuntimeError("adapter exit " + str(proc.returncode) + ": " + err.read_text(encoding="utf-8", errors="replace")[:500])
-        data = output.read_bytes()
+        with output.open("rb") as stream:
+            data = stream.read(65537)
         if len(data) > 65536:
             raise ValueError("adapter response exceeds 64 KiB")
+        parsed = None
+        try:
+            parsed = json.loads(data) if data.strip() else {}
+        except (ValueError, UnicodeError):
+            pass
+        if isinstance(parsed, dict) and isinstance(parsed.get("facts"), dict) and parsed["facts"].get("outcome_unknown") is True:
+            raise AdapterInterrupted("adapter outcome unknown: " + str(parsed.get("discrepancy", "inspect retained candidate before retry"))[:500])
+        if proc.returncode:
+            with err.open("rb") as stream:
+                error = stream.read(2000).decode("utf-8", errors="replace")[:500]
+            raise RuntimeError("adapter exit " + str(proc.returncode) + ": " + error)
         return json.loads(data) if data.strip() else {}
     finally:
         if guard:

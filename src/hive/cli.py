@@ -149,6 +149,8 @@ def parser():
     w = wk_cmd.add_parser("validation-window", help="record an explicitly authorized finite local window; preserves all usage")
     w.add_argument("--authorization-id", required=True); w.add_argument("--seconds", type=int, required=True)
     w.add_argument("--tokens", type=int, required=True); w.add_argument("--authority", required=True)
+    w = wk_cmd.add_parser("close-validation-window", help="end the current finite window without resetting usage; refuses unsettled reservations")
+    w.add_argument("--authorization-id", required=True); w.add_argument("--reason", required=True)
     w = wk_cmd.add_parser("grant", help="explicit, authorised raise of a ceiling (nothing renews itself)")
     w.add_argument("--active-s", type=float, default=0); w.add_argument("--in-tokens", type=int, default=0); w.add_argument("--out-tokens", type=int, default=0)
     w.add_argument("--authority", required=True); w.add_argument("--basis")

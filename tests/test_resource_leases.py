@@ -138,6 +138,44 @@ def test_background_window_uses_same_owner_and_stricter_share(canon):
     assert RL.eligible(c, 2000, 500, 10, category="local_inference")[0]
 
 
+def test_close_window_preserves_usage_and_original_grant(canon):
+    c, _ = canon
+    now = int(time.time())
+    grant = RL.open_validation_window(c, "close-test", 1800, 200, "test", now=now)
+    lease = RL.reserve(c, "closed-work", 30, 20, 10)
+    RL.settle(c, lease["rid"], 20, 10, 1, "ok")
+    before = RL.status(c)["settled"]
+    closed = RL.close_validation_window(c, "close-test", "complete", now=now + 2)
+    assert closed["unused_tokens"] == 170
+    assert RL.status(c)["settled"] == before
+    assert not RL.eligible(c, 1, 1, 1, now=now + 3)[0]
+    s = Store(c)
+    amendment = s.get(RL.AMEND)
+    assert amendment["validation_windows"][-1] == grant
+    assert amendment["history"][-1]["event"] == "validation-window-closed"
+    s.close()
+    assert RL.close_validation_window(c, "close-test", "retry", now=now + 5) == closed
+    assert RL.open_validation_window(c, "close-test", 1800, 200, "test", now=now + 6) == grant
+    assert not RL.eligible(c, 1, 1, 1, now=now + 7)[0]
+    later = RL.open_validation_window(c, "separate-authorization", 100, 50, "new test authority", now=now + 8)
+    assert later["baseline"] == before
+
+
+def test_close_window_refuses_wrong_owner_and_unsettled_work(canon):
+    c, _ = canon
+    RL.open_validation_window(c, "owned", 1800, 200, "test")
+    with pytest.raises(RL.Refused, match="authorization"):
+        RL.close_validation_window(c, "other", "wrong")
+    lease = RL.reserve(c, "pending", 10, 10, 10)
+    with pytest.raises(RL.Refused, match="outstanding"):
+        RL.close_validation_window(c, "owned", "not finished")
+    RL.reconcile(c, now=time.time() + 1801)
+    with pytest.raises(RL.Refused, match="outstanding"):
+        RL.close_validation_window(c, "owned", "unknown is still charged")
+    RL.settle(c, lease["rid"], 10, 10, 10, "verified termination")
+    assert RL.close_validation_window(c, "owned", "settled")["unused_tokens"] == 180
+
+
 def test_no_dispatch_reconciliation_keeps_original_charge_and_idempotency(root):
     lease = RL.reserve(root, "refused", 100, 100, 120)
     RL.settle(root, lease["rid"], 100, 100, 5, "unknown")

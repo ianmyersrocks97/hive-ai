@@ -208,3 +208,29 @@ def test_pause_during_body_finishes_current_step(tmp_path, monkeypatch):
     assert done["state"] == "PAUSED"
     assert done["cursor"] == 1
     assert done["steps"][0]["attempts"][-1]["state"] == "ACCEPTED"
+
+
+@pytest.mark.parametrize("exit_code", [0, 1])
+def test_explicit_adapter_unknown_outcome_interrupts_without_retry(tmp_path, exit_code):
+    root = tmp_path / "state"
+    reg = registry(tmp_path)
+    # Exercise the actual subprocess/JSON transport and the persisted job state.
+    (tmp_path / "tool.py").write_text("import json,sys\nfrom pathlib import Path\np=json.load(sys.stdin)\nPath(p['artifact']).write_text('partial native candidate')\nprint(json.dumps({'ok':False,'discrepancy':'native timeout; inspect retained candidate','facts':{'outcome_unknown':True}}))\nsys.exit(" + str(exit_code) + ")\n", encoding="utf-8")
+    c = order(site(tmp_path / "input"))
+    c["steps"] = [{"capability": "handoff", "attempts": 3}]
+    j = W.submit(root, c, reg)
+    done = W.run_job(root, j["job_id"])
+    assert done["state"] == "BLOCKED" and "outcome unknown" in done["blocker"]
+    attempts = done["steps"][0]["attempts"]
+    assert len(attempts) == 1 and attempts[0]["state"] == "INTERRUPTED"
+    assert attempts[0]["observation"]["facts"]["uncertain"] is True
+    assert Path(attempts[0]["artifact"]).read_text() == "partial native candidate"
+    assert len(W.run_job(root, j["job_id"])["steps"][0]["attempts"]) == 1
+
+
+def test_non_json_adapter_failure_preserves_stderr_diagnostic(tmp_path):
+    out = tmp_path / "action"
+    out.mkdir()
+    with pytest.raises(RuntimeError, match="adapter exit 3: retained diagnostic"):
+        W._command([sys.executable, "-c", "import sys; print('ordinary non-JSON failure'); print('retained diagnostic',file=sys.stderr); sys.exit(3)"],
+                   {"artifact": str(out / "receipt.json")}, {"cwd": str(tmp_path)}, 5, lambda: False)
