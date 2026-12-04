@@ -93,7 +93,7 @@ def loaded(endpoint, model):
 
 
 def lifecycle(operation, *, source=None, target=None, context=None, parallel=None, timeout_s=300, operation_key=None,
-              sdk_root=None, target_config=None):
+              sdk_root=None, target_config=None, retained_models=None):
     """Run an explicitly requested LM Studio lifecycle operation under the canonical GPU lease.
 
     `operation` is load, unload, cold-reload or switch; model IDs must be registered
@@ -101,6 +101,7 @@ def lifecycle(operation, *, source=None, target=None, context=None, parallel=Non
     persistent unknown latch in place for operator reconciliation. This does no inference.
     sdk_root (or HIVE_LMSTUDIO_SDK_ROOT) selects the pinned exact-config bridge.
     cold-reload captures its own original config; load/switch may specify a target_config.
+    retained_models explicitly permits known idle residents during SDK load/unload only.
     """
     import re
     import shutil
@@ -111,6 +112,14 @@ def lifecycle(operation, *, source=None, target=None, context=None, parallel=Non
 
     sdk_root = sdk_root or os.environ.get("HIVE_LMSTUDIO_SDK_ROOT")
     sdk_mode = bool(sdk_root) or target_config is not None
+    if retained_models is not None:
+        if (not sdk_mode or operation not in {"load", "unload"} or not isinstance(retained_models, list)
+                or any(not isinstance(x, str) or not x for x in retained_models)
+                or len(set(retained_models)) != len(retained_models)
+                or source in retained_models or target in retained_models
+                or operation == "load" and source is not None or operation == "unload" and target is not None):
+            raise ValueError("retained_models requires SDK load/unload and distinct explicit model identifiers")
+    retained_ids = set(retained_models or [])
     if target_config is not None:
         if operation == "cold-reload":
             raise ValueError("cold reload captures its current configuration; a caller override is refused")
@@ -144,7 +153,7 @@ def lifecycle(operation, *, source=None, target=None, context=None, parallel=Non
     if operation in {"load", "switch"} and (type(context) is not int or context < 1 or type(parallel) is not int or parallel < 1):
         raise ValueError("explicit positive context and parallel required")
     entries = {x["id"]: x for x in load()["backends"]["list"]}
-    for name in (source, target):
+    for name in (source, target, *retained_ids):
         if name and (name not in entries or entries[name].get("class") == "hosted"):
             raise ValueError("model is not a registered local backend: " + name)
     lms = shutil.which("lms") or str(Path.home() / ".lmstudio" / "bin" / "lms.exe")
@@ -171,6 +180,7 @@ def lifecycle(operation, *, source=None, target=None, context=None, parallel=Non
     original_config = None
     original_estimate = None
     target_known = False
+    retained = {}
     def persist(*, latch=False):
         with O._txn(store):
             if latch:
@@ -304,12 +314,32 @@ def lifecycle(operation, *, source=None, target=None, context=None, parallel=Non
         return type(actual) is type(expected) and actual == expected
     def verify_model(model, config, *, exact=False):
         rows = current()
-        if len(rows) != 1 or rows[0]["identifier"] != model or rows[0]["modelKey"] != model:
-            raise RuntimeError("model inventory could not be verified")
+        verify_inventory(rows, retained_ids | {model})
         actual = sdk("capture", model, phase="verify_config")["config"]
         if not matches_config(actual, config, exact=exact):
             raise RuntimeError("loaded model configuration differs from the requested configuration")
         return actual
+    def verify_inventory(rows, expected):
+        if (len(rows) != len(expected) or {x["identifier"] for x in rows} != expected
+                or any(x["modelKey"] != x["identifier"] for x in rows)):
+            raise RL.Refused("model inventory does not exactly match the requested models")
+    def identity(row):
+        return {k: row[k] for k in ("identifier", "modelKey", "contextLength", "parallel", "path",
+                "selectedVariant", "sizeBytes", "engineConfigFileEnabled") if k in row}
+    def verify_retained(rows):
+        nonlocal unknown
+        try:
+            for model, saved in retained.items():
+                row = next((x for x in rows if x["identifier"] == model), {})
+                if not matches_config(identity(row), saved["identity"], exact=True):
+                    raise RL.Refused("retained model identity changed: " + model)
+                actual = sdk("capture", model, phase="verify_retained")["config"]
+                if not matches_config(actual, saved["config"], exact=True):
+                    raise RL.Refused("retained model configuration changed: " + model)
+        except BaseException:
+            if mutated:
+                unknown = True
+            raise
     def memory_gate(sample, estimate):
         cfg = json.loads(LP.CONFIG.read_text())
         if sample["gpu_free_mib"] < estimate["gpu"] + cfg["gpu_reserve_mib"] + cfg["incremental_request_mib"]:
@@ -343,11 +373,22 @@ def lifecycle(operation, *, source=None, target=None, context=None, parallel=Non
         if store.get("model-lifecycle/unknown"):
             raise RL.Refused("unreconciled lifecycle operation")
         rows = current()
-        expected = set() if operation == "load" else {source}
-        if {x["identifier"] for x in rows} != expected or any(x["modelKey"] != source for x in rows):
-            raise RL.Refused("loaded sessions do not exactly match requested source")
-        if rows:
-            original = rows[0]
+        expected = retained_ids | (set() if operation == "load" else {source})
+        verify_inventory(rows, expected)
+        for model in sorted(retained_ids):
+            row = next(x for x in rows if x["identifier"] == model)
+            config = sdk("capture", model, phase="capture_retained")["config"]
+            if (not isinstance(config, dict) or type(row.get("contextLength")) is not int
+                    or type(row.get("parallel")) is not int or config.get("contextLength") != row["contextLength"]
+                    or config.get("maxParallelPredictions") != row["parallel"]
+                    or "engineConfigFileContents" in config or "engineCwd" in config
+                    or (config.get("llamaCppArgumentsOverride") or {}).get("enabled")):
+                raise RL.Refused("retained configuration is incomplete or unsupported: " + model)
+            retained[model] = {"config": config, "identity": identity(row)}
+        if retained_models is not None:
+            record["retained_models"] = retained
+        if source:
+            original = next(x for x in rows if x["identifier"] == source)
             if type(original.get("contextLength")) is not int or type(original.get("parallel")) is not int:
                 raise RL.Refused("original context and parallel are unavailable")
             record["original"] = {k: original[k] for k in ("identifier", "modelKey", "contextLength", "parallel")}
@@ -399,19 +440,24 @@ def lifecycle(operation, *, source=None, target=None, context=None, parallel=Non
             # Estimation may take time: an external client could have started
             # inference since the first idle snapshot.
             fresh = current()
-            if len(fresh) != 1 or fresh[0]["identifier"] != source or fresh[0]["modelKey"] != source:
-                raise RL.Refused("source session changed before unload")
+            verify_inventory(fresh, retained_ids | {source})
+            verify_retained(fresh)
             if sdk_mode:
                 sdk("unload", source, phase="unload", mutation=True)
             else:
                 run(["unload", source], "unload", mutation=True)
-            if current():
-                raise RuntimeError("source unload could not be verified")
+            remaining = current()
+            verify_inventory(remaining, retained_ids)
+            verify_retained(remaining)
             clear_latch()
             source_unloaded = True
             snapshot("after_unload")
             persist()
         if target:
+            if retained_ids:
+                fresh = current()
+                verify_inventory(fresh, retained_ids)
+                verify_retained(fresh)
             sample = snapshot("before_load")
             memory_gate(sample, record["estimate_mib"])
             if sdk_mode:
@@ -419,8 +465,11 @@ def lifecycle(operation, *, source=None, target=None, context=None, parallel=Non
             else:
                 run(["load", *opts], "load", mutation=True)
             rows = current()
-            if len(rows) != 1 or rows[0]["identifier"] != target or rows[0]["modelKey"] != target or rows[0].get("contextLength") != context or rows[0].get("parallel") != parallel:
+            verify_inventory(rows, retained_ids | {target})
+            loaded_target = next(x for x in rows if x["identifier"] == target)
+            if loaded_target.get("contextLength") != context or loaded_target.get("parallel") != parallel:
                 raise RuntimeError("target load could not be verified")
+            verify_retained(rows)
             clear_latch()
             target_known = True
             if sdk_mode:

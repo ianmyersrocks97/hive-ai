@@ -611,6 +611,7 @@ def status(store_root, now=None, fixture=None):
                 "amendment": {"id": a["amendment_id"], "version": a["version"], "campaign_id": a["campaign_id"], "at": a["at"], "supersedes": a["supersedes"], "grants": len(a["grants"])},
                 "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"], "settled": u["settled"], "reserved": u["reserved"], "remaining": _balance(a, u),
                 "campaign_authorization": _campaign(a), "aggregate_limits_enforced": _campaign(a) is None,
+                "gpu_concurrency": a["gpu_concurrency"],
                 "lifecycle_unknown": s.get(LIFECYCLE_UNKNOWN),
                 "lifecycle_next_action": ("reconcile the recorded lifecycle operation against verified idle inventory before new work"
                                           if s.get(LIFECYCLE_UNKNOWN) else None),
@@ -622,7 +623,11 @@ def status(store_root, now=None, fixture=None):
 
 
 def eligible(store_root, input_tokens=0, output_tokens=0, timeout_s=0, category="maintenance", now=None, fixture=None):
-    """The gate scheduler/maintenance eligibility checks call instead of the retired day/incumbent caps. -> (ok, why). Read-only. An unreadable envelope is a closed gate."""
+    """Current envelope/slot readiness for new work -> (ok, why), not a reservation.
+
+    reserve still atomically rechecks occupancy and measures desktop headroom.
+    An unreadable envelope is a closed gate.
+    """
     now = time.time() if now is None else now
     try: st = status(store_root, now, fixture)
     except Exception as e: return False, f"resource envelope unavailable: {type(e).__name__}: {str(e)[:160]}"
@@ -636,6 +641,9 @@ def _check(st, i, o, t, category, now):
     if t and not 0 < t <= st["lease_s"]: return False, f"timeout {t}s does not fit a {st['lease_s']}s lease"
     if st.get("lifecycle_unknown"):
         return False, f"unresolved model lifecycle {st['lifecycle_unknown']!r}: reconcile the recorded operation against verified idle inventory before new work"
+    live = st.get("live_leases", [])
+    if live and len(live) >= st.get("gpu_concurrency", 1):
+        return False, f"another lease is live ({live[0]}): local workload slots occupied; wait for settlement before new work"
     if st.get("campaign_authorization"):
         return True, None
     if st["window_end"] and now > _ts(st["window_end"]): return False, f"campaign operating window ended {st['window_end']}"

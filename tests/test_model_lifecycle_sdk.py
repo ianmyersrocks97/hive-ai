@@ -21,11 +21,14 @@ def sdk_rig(tmp_path, monkeypatch):
                 "evalBatchSize": 2048, "physicalBatchSize": 512,
                 "llamaKCacheQuantizationType": False, "llamaVCacheQuantizationType": False}
     state = {"configs": {"base": copy.deepcopy(original)}, "requests": [],
+             "rows": json.loads(cli(["lms", "ps", "--json"]).stdout),
              "estimates": {"base": 3000, "small": 6000}, "fail_load": False,
              "mismatch_target": False, "mismatch_restore": False}
     def reply(request):
         state["requests"].append(copy.deepcopy(request))
         action, model = request["action"], request["model"]
+        if state.get("on_request"):
+            state["on_request"](request)
         value = {"ok": True, "sdk_version": "2.1.0", "model": model, "action": action}
         if action == "capture":
             return {**value, "config": state["configs"][model]}
@@ -35,7 +38,9 @@ def sdk_rig(tmp_path, monkeypatch):
                 "totalBytes": state["estimates"][model] * 1048576}}}
         assert request["allow_mutation"] is True
         if action == "unload":
-            cli(["lms", "unload", model])
+            state["rows"][:] = [r for r in state["rows"] if r["identifier"] != model]
+            if state.get("after_mutation"):
+                state["after_mutation"](request)
             return {**value, "unloaded": model}
         if state["fail_load"]:
             raise RuntimeError("simulated SDK connection lost while loading")
@@ -47,11 +52,15 @@ def sdk_rig(tmp_path, monkeypatch):
             config["gpuStrictVramCap"] = False
         if state.get("resolved_target_defaults") and model == "small":
             config["evalBatchSize"] = 512
-        cli(["lms", "load", model, "--context-length", str(config["contextLength"]),
-             "--parallel", str(config["maxParallelPredictions"])])
+        state["rows"].append({"identifier": model, "modelKey": model, "status": "idle", "queued": 0,
+                              "contextLength": config["contextLength"], "parallel": config["maxParallelPredictions"]})
+        if state.get("after_mutation"):
+            state["after_mutation"](request)
         return {**value, "config": config}
     def run(argv, **kwargs):
         if "--request" not in argv:
+            if argv[1:] == ["ps", "--json"]:
+                return SimpleNamespace(stdout=json.dumps(state["rows"]))
             return cli(argv, **kwargs)
         request = json.loads(Path(argv[argv.index("--request") + 1]).read_text())
         return SimpleNamespace(stdout=json.dumps(reply(request)))
@@ -206,6 +215,107 @@ def test_original_engine_cwd_refused_before_any_mutation(sdk_rig):
     result = operate(operation="cold-reload", source="base")
     assert result["state"] == "failed" and "unsupported" in result["error"]
     assert not any(r["action"] in {"load", "unload"} for r in state["requests"])
+
+
+def test_explicit_retained_load_preserves_full_resident_config_and_identity(sdk_rig):
+    store, state, settled, original = sdk_rig
+    result = operate(operation="load", target="small", target_config=target(), retained_models=["base"])
+    assert result["state"] == "complete", result
+    assert result["retained_models"]["base"]["config"] == state["configs"]["base"] == original
+    assert {r["identifier"] for r in state["rows"]} == {"base", "small"}
+    assert [(r["action"], r["model"]) for r in state["requests"] if r["allow_mutation"]] == [("load", "small")]
+    assert store.get("model-lifecycle/unknown") is None and len(settled) == 1
+
+
+def test_retained_unload_removes_only_explicit_source(sdk_rig):
+    _, state, _, original = sdk_rig
+    state["configs"]["small"] = target()
+    state["rows"].append({"identifier": "small", "modelKey": "small", "status": "idle", "queued": 0,
+                          "contextLength": 4096, "parallel": 1})
+    result = operate(operation="unload", source="small", retained_models=["base"])
+    assert result["state"] == "complete", result
+    assert [r["identifier"] for r in state["rows"]] == ["base"]
+    assert state["configs"]["base"] == original
+    assert [(r["action"], r["model"]) for r in state["requests"] if r["allow_mutation"]] == [("unload", "small")]
+
+
+def test_default_load_still_refuses_existing_residents(sdk_rig):
+    _, state, _, _ = sdk_rig
+    result = operate(operation="load", target="small", target_config=target())
+    assert result["state"] == "failed" and "inventory" in result["error"]
+    assert not any(r["allow_mutation"] for r in state["requests"])
+
+
+@pytest.mark.parametrize("change", ["active", "unknown", "duplicate", "unsupported"])
+def test_retained_preflight_refuses_untrusted_inventory_or_config(sdk_rig, change):
+    _, state, _, _ = sdk_rig
+    if change == "active": state["rows"][0]["status"] = "busy"
+    if change == "unknown": state["rows"][0]["modelKey"] = "unregistered-alias"
+    if change == "duplicate": state["rows"].append(copy.deepcopy(state["rows"][0]))
+    if change == "unsupported": state["configs"]["base"]["engineCwd"] = "C:/unsupported"
+    result = operate(operation="load", target="small", target_config=target(), retained_models=["base"])
+    assert result["state"] == "failed", result
+    assert not any(r["allow_mutation"] for r in state["requests"])
+
+
+def test_retained_load_gates_actual_free_memory_without_unloading_resident(sdk_rig, monkeypatch):
+    _, state, _, _ = sdk_rig
+    monkeypatch.setattr(LP, "measure", lambda root: {"gpu_total_mib": 16303,
+        "gpu_free_mib": 8000, "ram_available_mib": 20000})
+    result = operate(operation="load", target="small", target_config=target(), retained_models=["base"])
+    assert result["state"] == "failed" and "GPU headroom" in result["error"]
+    assert not any(r["allow_mutation"] for r in state["requests"])
+    assert [r["identifier"] for r in state["rows"]] == ["base"]
+
+
+def test_retained_config_rechecked_after_estimate_before_mutation(sdk_rig):
+    _, state, _, _ = sdk_rig
+    def change(request):
+        if request["action"] == "estimate": state["configs"]["base"]["flashAttention"] = False
+    state["on_request"] = change
+    result = operate(operation="load", target="small", target_config=target(), retained_models=["base"])
+    assert result["state"] == "failed" and "retained model configuration changed" in result["error"]
+    assert not any(r["allow_mutation"] for r in state["requests"])
+
+
+@pytest.mark.parametrize("change", ["config", "identity", "missing"])
+def test_postmutation_retained_change_preserves_unknown_latch(sdk_rig, change):
+    store, state, settled, _ = sdk_rig
+    def damage(request):
+        if change == "config": state["configs"]["base"]["newField"] = True
+        if change == "identity": state["rows"][0]["contextLength"] = 4096
+        if change == "missing": state["rows"][:] = [r for r in state["rows"] if r["identifier"] != "base"]
+    state["after_mutation"] = damage
+    result = operate(operation="load", target="small", target_config=target(), retained_models=["base"])
+    assert result["state"] == "unknown", result
+    assert store.get("model-lifecycle/unknown") == "sdk-test" and settled == []
+    assert not any(r["action"] == "unload" for r in state["requests"])
+
+
+@pytest.mark.parametrize("unknown", [False, True])
+def test_failed_retained_target_load_never_unloads_resident(sdk_rig, unknown):
+    store, state, settled, original = sdk_rig
+    state["fail_load" if unknown else "mismatch_target"] = True
+    result = operate(operation="load", target="small", target_config=target(), retained_models=["base"])
+    assert result["state"] == ("unknown" if unknown else "failed"), result
+    assert state["configs"]["base"] == original
+    assert not any(r["action"] == "unload" for r in state["requests"])
+    assert (store.get("model-lifecycle/unknown") == "sdk-test") is unknown
+    assert (settled == []) is unknown
+
+
+@pytest.mark.parametrize("args", [
+    {"retained_models": ["base", "base"]}, {"retained_models": ["small"]},
+    {"retained_models": ["unregistered"]}, {"retained_models": "base"},
+    {"retained_models": [""]}, {"retained_models": ["base"], "operation": "switch", "source": "base"},
+    {"retained_models": ["base"], "sdk_root": "", "target_config": None, "context": 4096, "parallel": 1},
+])
+def test_retained_requires_explicit_distinct_registered_sdk_only_models(sdk_rig, args, monkeypatch):
+    monkeypatch.delenv("HIVE_LMSTUDIO_SDK_ROOT", raising=False)
+    kwargs = {"operation": "load", "target": "small", "target_config": target(),
+              "sdk_root": "C:/isolated-sdk-fixture", **args}
+    with pytest.raises(ValueError):
+        D.lifecycle(**kwargs)
 
 
 def test_bridge_helpers_do_not_autoload_and_require_mutation_handoff():

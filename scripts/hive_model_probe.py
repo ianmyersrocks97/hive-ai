@@ -24,7 +24,7 @@ CASES = [
 ]
 
 
-def run(store: Path, output: Path, backend: str, run_id: str, repeats: int):
+def run(store: Path, output: Path, backend: str, run_id: str, repeats: int, output_tokens: int = 256):
     output.mkdir(parents=True, exist_ok=False)
     revision = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     schema = {"type": "object", "properties": {"answer": {"type": "integer"}}, "required": ["answer"], "additionalProperties": False}
@@ -37,13 +37,13 @@ def run(store: Path, output: Path, backend: str, run_id: str, repeats: int):
             record = {"at": datetime.now(timezone.utc).isoformat(), "run_id": run_id,
                       "case": case["name"], "repeat": repeat, "backend": backend,
                       "code_commit": revision, "prompt_sha256": packet_hash,
-                      "prompt_bound": M.prompt_bound(messages, schema), "expected": case["answer"],
+                      "prompt_bound": M.prompt_bound(messages, schema), "expected": case["answer"], "output_limit": output_tokens,
                       "kind": "diagnostic, not delivered real work", "before": LP.measure(store)}
             started = time.monotonic()
             try:
                 result = M.source_call(store, output / "gateway", messages,
                                        f"probe:{run_id}:{case['name']}:{repeat}", 20261204,
-                                       out_limit=256, timeout_s=120, backend=backend,
+                                       out_limit=output_tokens, timeout_s=120, backend=backend,
                                        response_schema=schema, collect_stats=True)
                 record["result"] = result
                 try:
@@ -74,7 +74,10 @@ if __name__ == "__main__":
     parser.add_argument("--backend", required=True)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--repeats", type=int, default=2)
+    parser.add_argument("--output-tokens", type=int, default=256)
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("repeats must be positive")
-    run(args.store, args.out, args.backend, args.run_id, args.repeats)
+    if not 1 <= args.output_tokens <= 2048:
+        parser.error("output-tokens must be within the gateway's 1..2048 per-request bound")
+    run(args.store, args.out, args.backend, args.run_id, args.repeats, args.output_tokens)

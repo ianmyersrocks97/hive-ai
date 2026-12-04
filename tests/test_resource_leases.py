@@ -93,6 +93,28 @@ def test_every_caller_store_books_in_the_one_canonical_store(canon, tmp_path):
     assert RL.eligible(None, 10, 10, 10)[0]                                           # None = the canonical store itself
 
 
+@pytest.mark.parametrize("authorized_campaign", [False, True])
+def test_readiness_and_reservation_agree_while_a_heavy_slot_is_occupied(canon, authorized_campaign):
+    c, _ = canon
+    if authorized_campaign:
+        RL.authorize_campaign(c, "readiness", "explicit isolated test")
+    lease = RL.reserve(None, "running", 100, 50, 10)
+    before = RL.status(None)
+    assert before["live_leases"] == [lease["rid"]] and before["gpu_concurrency"] == 1
+    for category in RL.LOCAL:
+        ok, reason = RL.eligible(None, 10, 10, 10, category=category)
+        assert not ok and "another lease is live" in reason and lease["rid"] in reason
+    assert RL.status(None)["reserved"] == before["reserved"]
+    assert RL.status(None)["settled"] == before["settled"]
+    with pytest.raises(RL.Refused, match="another lease is live"):
+        RL.reserve(None, "new", 10, 10, 10)
+    assert RL.reserve(None, "running", 100, 50, 10)["reused"] is True
+    RL.settle(None, lease["rid"], 80, 20, 1, "ok")
+    assert RL.eligible(None, 10, 10, 10)[0]
+    next_lease = RL.reserve(None, "new", 10, 10, 10)
+    assert next_lease["rid"] != lease["rid"]
+
+
 def test_explicit_window_preserves_history_and_cannot_renew_itself(canon):
     c, _ = canon
     lease = RL.reserve(c, "old", 100, 50, 10)
