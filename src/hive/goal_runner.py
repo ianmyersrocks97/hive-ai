@@ -933,7 +933,7 @@ def run_plan(store_root, goal_id, allowed_root, *, stop_path=None):
     return out
 
 
-def run_goal(store_root, contract, inputs, *, stop_path=None, stored_plan=None, sources=None):
+def run_goal(store_root, contract, inputs, *, stop_path=None, stored_plan=None, sources=None, timeout_cap=None):
     """Persist contract, plan, execute. inputs = the same [(name, kind, bytes|path)] the contract was made from.
     stored_plan (run_plan only) = a persisted plan to re-validate and run instead of planning."""
     store_root = Path(store_root)
@@ -953,7 +953,12 @@ def run_goal(store_root, contract, inputs, *, stop_path=None, stored_plan=None, 
             rec["sources"] = list(sources)
         O._stage(s, key, rec, "contract_persisted", contract_ref=ref)
         c0, t0 = O._counters(s), time.monotonic()
-        deadline = t0 + contract["budget"]["wall_s"]  # one absolute deadline per goal; every phase is clamped to it
+        allowance = contract["budget"]["wall_s"]
+        if timeout_cap is not None:
+            if not isinstance(timeout_cap, (int, float)) or not 0 < timeout_cap <= allowance:
+                raise Refused("timeout_cap must be positive and may only lower the goal wall budget")
+            allowance = timeout_cap
+        deadline = t0 + allowance  # one absolute deadline per goal; every phase is clamped to it
         left = lambda: deadline - time.monotonic()
         if stored_plan is not None:
             try:

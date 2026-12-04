@@ -1,0 +1,11 @@
+{
+  "schema": "hive-work-order-v1",
+  "goal": "Audit the selected public MOM site, produce its canonical file inventory, and deliver a byte-faithful preview ZIP.",
+  "input": "D:/HIVE-operator-inputs/mom-site/0b3854a/coach-setup",
+  "steps": [
+    {"capability": "site.audit", "attempts": 3},
+    {"capability": "hive.goal", "args": {"deliverable": "canonical_rows"}},
+    {"capability": "site.preview"}
+  ],
+  "save_as": "mom-site-preview"
+}

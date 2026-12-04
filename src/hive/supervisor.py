@@ -52,6 +52,11 @@ def _source():
     return SW
 
 
+def _orders():
+    from . import work_orders as WO
+    return WO
+
+
 def _rl():
     from . import resource_leases as RL
     return RL
@@ -282,7 +287,7 @@ def idle(store_root):
     try:
         sv._hold()
         _rl().ensure_amendment(sv.s)
-        if sv.next_job() or _source().next_runnable(sv.s):
+        if sv.next_job() or _source().next_runnable(sv.s) or _orders().next_runnable(sv.s):
             return {"ran": False, "why": "a job is waiting: idle work yields to it"}
         return {"ran": True, "maintenance": sv.maintenance()}
     except AlreadyRunning as e:
@@ -361,6 +366,10 @@ class Supervisor:
                 return "idle"
             self.drive(jid, gen); return "ran"
         if self.run_source_job():
+            return "ran"
+        order = _orders().next_runnable(self.s)
+        if order:
+            _orders().run_job(self.s, order)
             return "ran"
         if self.maintenance_due():
             try:
@@ -568,7 +577,7 @@ class Supervisor:
         return self._due()[1]
 
     def _queue_waiting(self):
-        return any(get_job(self.s, j)["state"] in ("QUEUED", "WAITING_RESOURCE") for j in job_ids(self.s)) or _source().next_runnable(self.s) is not None
+        return any(get_job(self.s, j)["state"] in ("QUEUED", "WAITING_RESOURCE") for j in job_ids(self.s)) or _source().next_runnable(self.s) is not None or _orders().next_runnable(self.s) is not None
 
     def run_source_job(self):
         """One source-editing job (hive.source_workflow): queued, paused, lease-expired, or running under a dead owner (steps resume, completed ones are kept).

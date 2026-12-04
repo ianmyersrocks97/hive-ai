@@ -1,5 +1,12 @@
 # HIVE local prototype
 
+**3 December 2026: observed tool work orders.** The existing operator can now
+run an audit → admitted inventory tool → preview ZIP, recover from observer
+rejection, and reuse its successful sequence after a process restart. See the
+[work-order runbook](docs/WORK_ORDER_RUNBOOK.md) and
+[example](configs/work-order.example.json). Source/Android jobs continue through
+the same supervisor with their existing resource and visual acceptance gates.
+
 Current work: **function-first source workflow, 29 November 2026 (partial)**. The
 [checkpoint](docs/FUNCTION_FIRST_CHECKPOINT_2026-11-29.md) records the ten required
 connections, current evidence and remaining blockers. Two real MOM Android jobs

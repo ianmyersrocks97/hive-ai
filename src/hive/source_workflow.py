@@ -1150,14 +1150,29 @@ def run_skill(store_root, contract, skill_id=None):
 # ---------------------------------------------------------------- CLI
 def cli(args):
     r, c = args.store, args.work_command
-    if c == "submit": return submit(r, json.loads(Path(args.contract).read_text(encoding="utf-8-sig")))
+    from . import work_orders as WO
+    if c in ("submit", "launch"):
+        contract = json.loads(Path(args.contract).read_text(encoding="utf-8-sig"))
+        ordered = contract.get("schema") == WO.SCHEMA or "steps" in contract and "goal" in contract
+        job = WO.submit(r, contract, getattr(args, "registry", None)) if ordered else submit(r, contract)
+        if c == "submit": return job
+        from . import supervisor as SV
+        try: SV.run(r, max_idle_s=None if args.watch else 0)
+        except SV.AlreadyRunning as e: return {"job": job, "worker": str(e), "next_action": "the running supervisor will pick up the queued job"}
+        return WO.inspect(r, job["job_id"]) if ordered else inspect(r, job["job_id"])
+    if c == "workflows": return WO.workflows(r)
+    if c == "reuse": return WO.reuse(r, args.name, args.input, args.goal)
+    if c in ("run", "status", "inspect", "retry") and getattr(args, "job", None) and args.job.startswith("wo-"):
+        if c == "run": return WO.run_job(r, args.job)
+        if c == "retry": return WO.retry(r, args.job, args.reason)
+        return WO.inspect(r, args.job)
     if c == "run":
         if args.job: return run_job(r, args.job)
         from . import supervisor as SV
         return {"exit": SV.run(r, once=True)}
     if c == "status":
         if args.job: return {k: v for k, v in inspect(r, args.job).items() if k in ("job_id", "state", "outcome", "blocker", "next_action", "steps", "usage")}
-        return {"jobs": list_jobs(r), "resources": _res_brief(r)}
+        return {"jobs": list_jobs(r), "work_orders": WO.list_jobs(r), "work_orders_metrics": WO.metrics(r), "resources": _res_brief(r)}
     if c == "inspect": return inspect(r, args.job)
     if c in ("pause", "resume"):
         from . import supervisor as SV

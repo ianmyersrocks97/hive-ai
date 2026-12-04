@@ -1,5 +1,9 @@
 # HIVE useful-work runtime: operator runbook (function-first B0-B8)
 
+Ordered tool jobs use the same operator and store. See
+[observed work orders](WORK_ORDER_RUNBOOK.md) for `work launch`, `work workflows`
+and `work reuse`, including the audit/inventory/preview example and its bounds.
+
 Store: `C:/hive-work/demo/c5d` (campaign c5d-20261128). `$env:PYTHONPATH = "C:\hive-work\cmp\src"`; every command is `python -m hive --store <store> work <op>`.
 
 Current acceptance and accounting: [30 November continuation](FUNCTION_FIRST_CHECKPOINT_2026-11-30.md).
