@@ -1,0 +1,286 @@
+{
+  "case": "fuel-no-memory",
+  "job": {
+    "blocker": null,
+    "composition": {
+      "brief_sha256": "9dffb4fc2bf58bdfd22694241ad67486e5c6440a94d304bda41fc63bcca65563",
+      "calls": {},
+      "decisions": [],
+      "episode_ref": "artifacts/d900a1a819c1f058db38ca3a152acc8a7d72b9eb7bfdbbdefdf10c1c7280e7df.json",
+      "evidence": [],
+      "family": "afa304996390a5a477b568a9",
+      "recipe_ref": "artifacts/b25375c85ff7c7721a261a0839f1cdc79bd2282df8c68f9b5422eb7e52834661.json",
+      "retrieved": [],
+      "reuse": "untried",
+      "usage": {
+        "model_calls": 0,
+        "source_reads": 0,
+        "tokens": 0,
+        "tool_actions": 3
+      },
+      "used_evidence": [],
+      "retained_update": "artifacts/b76d793db977f516f613d5165c49207e16f858f3018547bb626e53bb67e16eb0.json"
+    },
+    "created_at": "2026-12-04T21:38:28+00:00",
+    "cursor": 2,
+    "definition_ref": "artifacts/fa981467bc2651ffd5c50f136d58de52d8b7b36347cb0275dbadd1926c734e7d.json",
+    "goal": "Audit the same unseen Fuel app source and package its exact public files with retained memory disabled.",
+    "history": [
+      {
+        "state": "VERIFIED",
+        "reason": null,
+        "at": "2026-12-04T21:38:30+00:00"
+      }
+    ],
+    "job_id": "wo-e3e57c1f6922300e",
+    "kind": "work_order",
+    "lease": null,
+    "state": "VERIFIED",
+    "steps": [
+      {
+        "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-1\\attempt-2\\audit.md",
+        "attempts": [
+          {
+            "action": "page",
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-1\\attempt-1\\audit.md",
+            "body_ref": "artifacts/4c1c8ff926b6c3c68c6496c2865b4615ac771432743939060966eccc0d6545fd.json",
+            "observation": {
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-1\\attempt-1\\audit.md",
+              "discrepancy": "CSS url() coverage is missing; rerun with action=styles",
+              "facts": {
+                "action": "page",
+                "coverage": {
+                  "css_files_examined": [],
+                  "css_url_level": false
+                },
+                "external": [],
+                "index_sha256": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f",
+                "references": [
+                  {
+                    "path": "apps/fuel/icon-192.png",
+                    "reference": "/apps/fuel/icon-192.png",
+                    "source": "html",
+                    "status": "missing"
+                  },
+                  {
+                    "path": "apps/shell.css",
+                    "reference": "/apps/shell.css",
+                    "source": "html",
+                    "status": "missing"
+                  },
+                  {
+                    "path": "arcade/tub-flight/style.css",
+                    "reference": "/arcade/tub-flight/style.css",
+                    "source": "html",
+                    "status": "missing"
+                  },
+                  {
+                    "path": "manifest.webmanifest",
+                    "reference": "manifest.webmanifest",
+                    "source": "html",
+                    "status": "present"
+                  },
+                  {
+                    "path": "tv/game-loader.js",
+                    "reference": "/tv/game-loader.js?v=1",
+                    "source": "html",
+                    "status": "missing"
+                  }
+                ],
+                "schema": 1,
+                "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+              },
+              "ok": false
+            },
+            "observation_ref": "artifacts/059b17e14a84313a8a675b235c063c74d5554e17ba9e6acac7622295c3759556.json",
+            "packet_ref": "artifacts/c31b92399b32cd8fe24444f6d137243f74c353e4ed5726fc8802c746e0c1470b.json",
+            "reserved_s": 120,
+            "state": "REJECTED"
+          },
+          {
+            "action": "styles",
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-1\\attempt-2\\audit.md",
+            "body_ref": "artifacts/e4e25210c1d5df95a40e0be2c179e97e60b564edb279b2962fdbcb7549e9c6e3.json",
+            "observation": {
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-1\\attempt-2\\audit.md",
+              "discrepancy": "",
+              "facts": {
+                "action": "styles",
+                "coverage": {
+                  "css_files_examined": [],
+                  "css_url_level": true
+                },
+                "external": [],
+                "index_sha256": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f",
+                "references": [
+                  {
+                    "path": "apps/fuel/icon-192.png",
+                    "reference": "/apps/fuel/icon-192.png",
+                    "source": "html",
+                    "status": "missing"
+                  },
+                  {
+                    "path": "apps/shell.css",
+                    "reference": "/apps/shell.css",
+                    "source": "html",
+                    "status": "missing"
+                  },
+                  {
+                    "path": "arcade/tub-flight/style.css",
+                    "reference": "/arcade/tub-flight/style.css",
+                    "source": "html",
+                    "status": "missing"
+                  },
+                  {
+                    "path": "manifest.webmanifest",
+                    "reference": "manifest.webmanifest",
+                    "source": "html",
+                    "status": "present"
+                  },
+                  {
+                    "path": "tv/game-loader.js",
+                    "reference": "/tv/game-loader.js?v=1",
+                    "source": "html",
+                    "status": "missing"
+                  }
+                ],
+                "schema": 1,
+                "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+              },
+              "ok": true
+            },
+            "observation_ref": "artifacts/84721969ee2042df88ed8768a76669dbc4e7af2c1ef0a043c654af4dcb3b61ff.json",
+            "packet_ref": "artifacts/601df6305502a14b407d4ebfc662ba6702abec8567bae4a4d1f13d51bbfb9058.json",
+            "reserved_s": 120,
+            "state": "ACCEPTED"
+          }
+        ],
+        "capability": "site.audit",
+        "output_manifest": {
+          "audit.json": "255932b8ac3e9fba9eaaf87fde6af87edcd55301cf2373d084d8cee32e5229e6",
+          "audit.md": "5aabb8ae7b447a7bc1927d9648cd2d655969f04bccc6153f3f156ce1bd308e1f"
+        }
+      },
+      {
+        "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-2\\attempt-1\\preview.zip",
+        "attempts": [
+          {
+            "action": "package",
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-2\\attempt-1\\preview.zip",
+            "body_ref": "artifacts/dbfa2a2b9eb5a44964e2a324b2f2318ebd5fbc19c8e09d852825577a0ad65177.json",
+            "observation": {
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-2\\attempt-1\\preview.zip",
+              "discrepancy": "",
+              "facts": {
+                "file_count": 4,
+                "paths": [
+                  "icon-192.png",
+                  "icon-512.png",
+                  "icon-maskable-512.png",
+                  "index.html"
+                ],
+                "total_bytes": 230752
+              },
+              "ok": true
+            },
+            "observation_ref": "artifacts/fab5f52c68e20d3dfe30174624c9d53b8643e0caa942352a86191b0f052e2d6e.json",
+            "packet_ref": "artifacts/80050f95fa182767820b0661483d9af92dfa2f7d012fcfdda80996273306ab13.json",
+            "reserved_s": 120,
+            "state": "ACCEPTED"
+          }
+        ],
+        "capability": "site.preview",
+        "output_manifest": {
+          "preview.zip": "3bd817080052b3b3eacccae313ee7015387bf07ab80ccf56a186b9b6575481da"
+        }
+      }
+    ],
+    "usage": {
+      "active_s": 0.3280000000959262,
+      "cached_tokens": 0,
+      "input_tokens": 0,
+      "model_calls": 0,
+      "output_tokens": 0
+    }
+  },
+  "model_calls": 0,
+  "composition_model_calls": 0,
+  "active_s": 0.3280000000959262,
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 3
+  },
+  "attempt_count": 3,
+  "rejection_episodes": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "action": "page",
+      "discrepancy": "CSS url() coverage is missing; rerun with action=styles"
+    }
+  ],
+  "attempt_artifacts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "page",
+      "state": "REJECTED",
+      "verifier_ok": false,
+      "discrepancy": "CSS url() coverage is missing; rerun with action=styles",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-1\\attempt-1\\audit.md",
+      "artifact_hashes": {
+        "audit.json": "b24710f9cbd1d4a0a4f27c4525e25d08b0e300df4813980e2c01f2d3c30c3d49",
+        "audit.md": "bf81c090267ef35fd8bcfaec73dbdf842144bffa3c6728819c2c1a595597dde9"
+      }
+    },
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 2,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "verifier_ok": true,
+      "discrepancy": "",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-1\\attempt-2\\audit.md",
+      "artifact_hashes": {
+        "audit.json": "255932b8ac3e9fba9eaaf87fde6af87edcd55301cf2373d084d8cee32e5229e6",
+        "audit.md": "5aabb8ae7b447a7bc1927d9648cd2d655969f04bccc6153f3f156ce1bd308e1f"
+      }
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "verifier_ok": true,
+      "discrepancy": "",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e3e57c1f6922300e\\step-2\\attempt-1\\preview.zip",
+      "artifact_hashes": {
+        "preview.zip": "3bd817080052b3b3eacccae313ee7015387bf07ab80ccf56a186b9b6575481da"
+      }
+    }
+  ],
+  "zip_byte_check": {
+    "passed": true,
+    "file_count": 4,
+    "expected_sha256": {
+      "icon-192.png": "2588c6915ceceb9b2928cbcee581dc882c02a372b36c51f609c627b650080cfe",
+      "icon-512.png": "fd4e59d42046ee6f5ad3f0c89369f1e31e841e1f748213aa07620af0f3d666e6",
+      "icon-maskable-512.png": "6d976fe6700ef2769113fac50bdcaacd68aedacd0e86f5aed5835631ac80a7ec",
+      "index.html": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f"
+    },
+    "actual_sha256": {
+      "icon-192.png": "2588c6915ceceb9b2928cbcee581dc882c02a372b36c51f609c627b650080cfe",
+      "icon-512.png": "fd4e59d42046ee6f5ad3f0c89369f1e31e841e1f748213aa07620af0f3d666e6",
+      "icon-maskable-512.png": "6d976fe6700ef2769113fac50bdcaacd68aedacd0e86f5aed5835631ac80a7ec",
+      "index.html": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f"
+    },
+    "zip_sha256": "3bd817080052b3b3eacccae313ee7015387bf07ab80ccf56a186b9b6575481da"
+  },
+  "run_wall_s": 0.453,
+  "returned_at": "2026-12-04T21:38:30.159Z"
+}

@@ -1,0 +1,147 @@
+{
+  "blocker": null,
+  "composition": {
+    "brief_sha256": "f0306c832d0475eb5822cea9ce3332cc38a4cdef96351d41b130d78df0efd89e",
+    "calls": {},
+    "decisions": [],
+    "episode_ref": "artifacts/ad12bf746110943b1b34695b558fa65f213b5aa009dad5e83cb6775231bfb0a0.json",
+    "evidence": [],
+    "family": "677f656c0f09a13500f3ac20",
+    "recipe_ref": "artifacts/b076c929896110ef39aa24c85fcd0f0aa5df2e42be658f8af58c81830d04f07a.json",
+    "retrieved": [
+      "artifacts/91b73dc8a73d0d0f8f7070b3e3f933c44b972fc665ec7100e5ffba8c430a7b91.json",
+      "artifacts/1ae1e24bfab2acb0177a51ff5aabf21bcd1f5ff3f3dca85e54899ed92e7982d0.json",
+      "artifacts/9075947fc51964deabe1f0e6bea1a01cab7280c7e6bfcdd83def1c93792a20bb.json"
+    ],
+    "reuse": "parameterized_reuse",
+    "usage": {
+      "model_calls": 0,
+      "source_reads": 0,
+      "tokens": 0,
+      "tool_actions": 2
+    },
+    "used_evidence": [],
+    "used_procedure": "artifacts/9075947fc51964deabe1f0e6bea1a01cab7280c7e6bfcdd83def1c93792a20bb.json",
+    "retained_update": "artifacts/30f9c8cd53f4e9b180d76444d3501d41a0a25d02e9aba94fa2909abbe518235e.json"
+  },
+  "created_at": "2026-12-04T21:37:33+00:00",
+  "cursor": 2,
+  "definition_ref": "artifacts/21e55d3d6b74a705ed658d8921ffc5416a79bf458d82f318669b1b4eef8b5619.json",
+  "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+  "history": [
+    {
+      "state": "VERIFIED",
+      "reason": null,
+      "at": "2026-12-04T21:39:23+00:00"
+    }
+  ],
+  "job_id": "wo-b3a2546328a732aa",
+  "kind": "work_order",
+  "lease": null,
+  "state": "VERIFIED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-b3a2546328a732aa\\step-1\\attempt-1\\audit.md",
+      "attempts": [
+        {
+          "action": "styles",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-b3a2546328a732aa\\step-1\\attempt-1\\audit.md",
+          "body_ref": "artifacts/95010d534bdb8c74a9b94b8c17decd68448657f183da08a745e41489d152b853.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-b3a2546328a732aa\\step-1\\attempt-1\\audit.md",
+            "discrepancy": "",
+            "facts": {
+              "action": "styles",
+              "coverage": {
+                "css_files_examined": [
+                  "onboarding.css"
+                ],
+                "css_url_level": true
+              },
+              "external": [],
+              "index_sha256": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+              "references": [
+                {
+                  "path": "onboarding.css",
+                  "reference": "onboarding.css",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "setup.mjs",
+                  "reference": "setup.mjs",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "tv/retro-pointer.js",
+                  "reference": "/tv/retro-pointer.js",
+                  "source": "html",
+                  "status": "missing"
+                }
+              ],
+              "schema": 1,
+              "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/2a1477c0a2ae146850a201155ef1024a5d2da7cfe0bb6cfede2cd3f438750010.json",
+          "packet_ref": "artifacts/1970e608731ea96b6c1e137fb502a9d85b36a78964ea65f316b91cd6f3c4b049.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.audit",
+      "output_manifest": {
+        "audit.json": "e4051ae2b355617eb9ae71803b60aded9fc977e07858edb04cb20ee566003b29",
+        "audit.md": "a49c7a320f39898913be2b60b394d253223e0d5fc4f98e9b7c2962dce1b9e18b"
+      }
+    },
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-b3a2546328a732aa\\step-2\\attempt-1\\preview.zip",
+      "attempts": [
+        {
+          "action": "package",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-b3a2546328a732aa\\step-2\\attempt-1\\preview.zip",
+          "body_ref": "artifacts/7b507b2fbb1b57efa3b54dc248de7f19a8d96a4a9304aad6ac5424c0d72dfc75.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-b3a2546328a732aa\\step-2\\attempt-1\\preview.zip",
+            "discrepancy": "",
+            "facts": {
+              "file_count": 10,
+              "paths": [
+                "coach-draft.mjs",
+                "completion.mjs",
+                "index.html",
+                "onboarding-domain.mjs",
+                "onboarding-form.mjs",
+                "onboarding-questions.mjs",
+                "onboarding.css",
+                "setup.mjs",
+                "studio-finish.mjs",
+                "transfer.mjs"
+              ],
+              "total_bytes": 22847
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/1143f404a6c915d8d870dad446a623fbed8f39010adde58685f877931144f224.json",
+          "packet_ref": "artifacts/5e971094754cbd861673df09b0fb01c4c32b40d3c088d4b5a71dd8226a982f8a.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.preview",
+      "output_manifest": {
+        "preview.zip": "517545dae6488256432de938cc7674fe9d258c62e3d44707dbc515f9198a5d0c"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 0.8750000001164153,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  }
+}

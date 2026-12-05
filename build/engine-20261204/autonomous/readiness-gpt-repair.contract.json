@@ -1,0 +1,51 @@
+{
+  "schema": "hive-source-contract-v1",
+  "objective": "Fix the measured HIVE readiness mismatch: eligible reported true while the exclusive local resource slot was occupied, although reserve correctly refused. Expose configured gpu_concurrency in status and make eligibility reject full live slot occupancy before the active campaign budget exemption. Preserve atomic reservation, idempotency, accounting, paid blocking and existing physical/context constraints.",
+  "source_group": "hive-resource-readiness",
+  "repository": {
+    "path": "C:/hive-work/cmp",
+    "revision": "7ec6064"
+  },
+  "allowed_files": [
+    "src/hive/resource_leases.py"
+  ],
+  "constraints": [
+    "Only edit src/hive/resource_leases.py; the independent checker is immutable. Reuse existing status and _check; no parallel scheduler or database.",
+    "Preserve all existing reservation safety and budget checks. Readiness is advisory and must not reserve or mutate usage.",
+    "Measured failed candidate sj-0088a449f7a9 inserted the live-lease rejection AFTER the campaign authorization early return. That still returns true when a campaign is authorized and one lease is live. Ensure no successful early return can bypass the occupied-slot rejection. The checker tests both authorized campaign and no campaign.",
+    "Use the existing unique campaign_authorization conditional as an insertion anchor, preserving it after the new occupancy guard. Do not redefine campaign authorization as permission to overlap exclusive work. Do not merely add a comment saying before while placing code after."
+  ],
+  "regions": [
+    {
+      "file": "src/hive/resource_leases.py",
+      "start": 600,
+      "end": 653
+    }
+  ],
+  "checks": [
+    {
+      "name": "independent-occupied-slot-check",
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_readiness_source.py",
+        "{work}"
+      ],
+      "timeout_s": 30
+    }
+  ],
+  "workdir_root": "C:/hive-jobs",
+  "limits": {
+    "in": 4096,
+    "out": 2048,
+    "max_repairs": 2,
+    "max_edits": 5,
+    "call_timeout_s": 180
+  },
+  "artifacts": {
+    "how_to_run": "Apply change.patch only to the pinned base; run independent checker with staged checkout path. rollback.patch restores original bytes.",
+    "limitations": "Model-generated isolated patch; parent checkout already contains independently authored repair, compare equivalence rather than overwrite."
+  },
+  "evidence": "Actual operator-pressure-01/report.json showed eligibility true during an occupied lease. This is an isolated model-authored repair at the faulty pinned base; the parent already contains an independently authored fix, so deliver only for verified comparison. Counterexample from sj-0088a449f7a9: status has live_leases=[one lease], gpu_concurrency=1, campaign_authorization nonempty; expected eligible false for all local categories, actual true. Earlierfailedcandidate kept unchanged.",
+  "backend": "openai/gpt-oss-20b",
+  "collect_stats": true
+}

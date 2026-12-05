@@ -1,0 +1,480 @@
+{
+  "artifact_refs": {},
+  "attempts": 0,
+  "background": false,
+  "blocker": {
+    "items": [],
+    "kind": "failed",
+    "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-occupied-slot-check CHECK_FAILED (exit 1, 0.38s)"
+  },
+  "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+  "contract_ref": "artifacts/0088a449f7a98eba1d2ce0a2419c3dc4e2b31f0a8a0ae881305799f99a09305d.json",
+  "created_at": "2026-12-04T22:31:47+00:00",
+  "episode": {
+    "allowed_files": [
+      "src/hive/resource_leases.py"
+    ],
+    "artifact_refs": {},
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "checks": [
+      {
+        "exit": 1,
+        "log": "C:\\hive-jobs\\sj-0088a449f7a9\\logs\\3-independent-occupied-slot-check.log",
+        "name": "independent-occupied-slot-check",
+        "status": "CHECK_FAILED"
+      }
+    ],
+    "diagnostics": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-occupied-slot-check CHECK_FAILED (exit 1, 0.38s)",
+    "failure_class": "CHECK_FAILED",
+    "job_id": "sj-0088a449f7a9!FAILED:3",
+    "objective": "Fix the measured HIVE readiness mismatch: eligible reported true while the exclusive local resource slot was occupied, although reserve correctly refused. Expose configured gpu_concurrency in status and make eligibility reject full live slot occupancy before the active campaign budget exemption. Preserve atomic reservation, idempotency, accounting, paid blocking and existing physical/context constraints.",
+    "outcome": "FAILED",
+    "provenance": {
+      "contract_ref": "artifacts/0088a449f7a98eba1d2ce0a2419c3dc4e2b31f0a8a0ae881305799f99a09305d.json",
+      "data_kind": "real",
+      "invoked_skill": null,
+      "model": "openai/gpt-oss-20b (local)",
+      "reconciled_steps": [],
+      "retrieved_skills": [
+        "none"
+      ],
+      "steps": {
+        "apply#1": "DONE",
+        "apply#2": "DONE",
+        "apply#3": "DONE",
+        "check#1": "DONE",
+        "check#2": "DONE",
+        "check#3": "DONE",
+        "packet#1": "DONE",
+        "packet#2": "DONE",
+        "packet#3": "DONE",
+        "prepare": "DONE",
+        "propose#1": "DONE",
+        "propose#2": "DONE",
+        "propose#3": "DONE"
+      },
+      "workflow": "source_workflow"
+    },
+    "repository": "C:/hive-work/cmp",
+    "resource_usage": {
+      "active_s": 3.781,
+      "calls": 3,
+      "in": 5702,
+      "out": 466
+    },
+    "source_group": "hive-resource-readiness",
+    "source_revision": "7ec6064a9aa74393b67fc9777fa82785e02b69d4"
+  },
+  "episode_id": null,
+  "heartbeat_at": 1796423739.4442697,
+  "history": [
+    {
+      "at": "2026-12-04T22:31:47+00:00",
+      "detail": null,
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-12-04T22:35:21+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T22:35:39+00:00",
+      "detail": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-occupied-slot-check CHECK_FAILED (exit 1, 0.38s)",
+      "state": "FAILED"
+    }
+  ],
+  "job_id": "sj-0088a449f7a9",
+  "kind": "source",
+  "last_diag": {
+    "attempt": 3,
+    "excerpt": "           ^^^^^^^^^^^^^^^^^\nAssertionError: busy readiness incorrectly accepted local_inference, campaign=True",
+    "kind": "CHECK_FAILED",
+    "log": "C:\\hive-jobs\\sj-0088a449f7a9\\logs\\3-independent-occupied-slot-check.log",
+    "summary": "independent-occupied-slot-check CHECK_FAILED (exit 1, 0.38s)"
+  },
+  "lease": {
+    "generation": 1,
+    "owner": null,
+    "pid": 26460,
+    "token": "134408973016393202"
+  },
+  "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+  "objective": "Fix the measured HIVE readiness mismatch: eligible reported true while the exclusive local resource slot was occupied, although reserve correctly refused. Expose configured gpu_concurrency in status and make eligibility reject full live slot occupancy before the active campaign budget exemption. Preserve atomic reservation, idempotency, accounting, paid blocking and existing physical/context constraints.",
+  "outcome": "FAILED",
+  "skills": {
+    "invoked": null,
+    "retrieval": {
+      "ids": [],
+      "route": null,
+      "state": "ok"
+    },
+    "retrieved": [
+      "none"
+    ]
+  },
+  "source_group": "hive-resource-readiness",
+  "state": "FAILED",
+  "steps": {
+    "apply#1": {
+      "finished_at": "2026-12-04T22:35:35+00:00",
+      "op_key": "sj-0088a449f7a9:apply#1:1",
+      "planned": {
+        "post": {
+          "src/hive/resource_leases.py": "07a8932c8bdb379d6d75339759e42cd531b6ff16e96eeb4f86dea5aaf43aedc1"
+        },
+        "pre": {
+          "src/hive/resource_leases.py": "49c29469c5f4fc84eab672e52f099a57ab795f78ebf77f2e1d1d9bb388da5ebc"
+        }
+      },
+      "receipt": {
+        "files": {
+          "src/hive/resource_leases.py": {
+            "post": "07a8932c8bdb379d6d75339759e42cd531b6ff16e96eeb4f86dea5aaf43aedc1",
+            "pre": "49c29469c5f4fc84eab672e52f099a57ab795f78ebf77f2e1d1d9bb388da5ebc"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-12-04T22:35:35+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "apply#2": {
+      "finished_at": "2026-12-04T22:35:37+00:00",
+      "op_key": "sj-0088a449f7a9:apply#2:1",
+      "planned": {
+        "post": {
+          "src/hive/resource_leases.py": "306b620457ecb5929049316acc6a1728a98bd0b681b241a04dab0e30f82af9f9"
+        },
+        "pre": {
+          "src/hive/resource_leases.py": "07a8932c8bdb379d6d75339759e42cd531b6ff16e96eeb4f86dea5aaf43aedc1"
+        }
+      },
+      "receipt": {
+        "files": {
+          "src/hive/resource_leases.py": {
+            "post": "306b620457ecb5929049316acc6a1728a98bd0b681b241a04dab0e30f82af9f9",
+            "pre": "07a8932c8bdb379d6d75339759e42cd531b6ff16e96eeb4f86dea5aaf43aedc1"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-12-04T22:35:37+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "apply#3": {
+      "finished_at": "2026-12-04T22:35:39+00:00",
+      "op_key": "sj-0088a449f7a9:apply#3:1",
+      "planned": {
+        "post": {
+          "src/hive/resource_leases.py": "53a00cc5280c3799c449159512cdf29dab36f80503942f916934012730cbdc89"
+        },
+        "pre": {
+          "src/hive/resource_leases.py": "306b620457ecb5929049316acc6a1728a98bd0b681b241a04dab0e30f82af9f9"
+        }
+      },
+      "receipt": {
+        "files": {
+          "src/hive/resource_leases.py": {
+            "post": "53a00cc5280c3799c449159512cdf29dab36f80503942f916934012730cbdc89",
+            "pre": "306b620457ecb5929049316acc6a1728a98bd0b681b241a04dab0e30f82af9f9"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-12-04T22:35:39+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "check#1": {
+      "finished_at": "2026-12-04T22:35:35+00:00",
+      "op_key": "sj-0088a449f7a9:check#1:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+              "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_readiness_source.py",
+              "{work}"
+            ],
+            "attempt": 1,
+            "clock": "monotonic",
+            "duration_s": 0.39,
+            "excerpt": "           ^^^^^^^^^^^^^^^^^\nAssertionError: busy readiness incorrectly accepted local_inference, campaign=False",
+            "exit": 1,
+            "log": "C:\\hive-jobs\\sj-0088a449f7a9\\logs\\1-independent-occupied-slot-check.log",
+            "log_bytes": 356,
+            "log_sha256": "7e34261c9efe06b524c119ed78e95fc3a3632053b483cafc4f318828abe80f83",
+            "name": "independent-occupied-slot-check",
+            "status": "CHECK_FAILED",
+            "summary": "independent-occupied-slot-check CHECK_FAILED (exit 1, 0.39s)",
+            "timeout_s": 30
+          }
+        ],
+        "diagnostic": {
+          "attempt": 1,
+          "excerpt": "           ^^^^^^^^^^^^^^^^^\nAssertionError: busy readiness incorrectly accepted local_inference, campaign=False",
+          "kind": "CHECK_FAILED",
+          "log": "C:\\hive-jobs\\sj-0088a449f7a9\\logs\\1-independent-occupied-slot-check.log",
+          "summary": "independent-occupied-slot-check CHECK_FAILED (exit 1, 0.39s)"
+        },
+        "passed": false
+      },
+      "started_at": "2026-12-04T22:35:35+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "check#2": {
+      "finished_at": "2026-12-04T22:35:37+00:00",
+      "op_key": "sj-0088a449f7a9:check#2:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+              "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_readiness_source.py",
+              "{work}"
+            ],
+            "attempt": 2,
+            "clock": "monotonic",
+            "duration_s": 0.34,
+            "excerpt": "           ^^^^^^^^^^^^^^^^^\nAssertionError: busy readiness incorrectly accepted local_inference, campaign=True",
+            "exit": 1,
+            "log": "C:\\hive-jobs\\sj-0088a449f7a9\\logs\\2-independent-occupied-slot-check.log",
+            "log_bytes": 355,
+            "log_sha256": "8cbeefd2578fb2bdabbe1659a1bee0d547313071aa8c28de6c5c9704f61a3530",
+            "name": "independent-occupied-slot-check",
+            "status": "CHECK_FAILED",
+            "summary": "independent-occupied-slot-check CHECK_FAILED (exit 1, 0.34s)",
+            "timeout_s": 30
+          }
+        ],
+        "diagnostic": {
+          "attempt": 2,
+          "excerpt": "           ^^^^^^^^^^^^^^^^^\nAssertionError: busy readiness incorrectly accepted local_inference, campaign=True",
+          "kind": "CHECK_FAILED",
+          "log": "C:\\hive-jobs\\sj-0088a449f7a9\\logs\\2-independent-occupied-slot-check.log",
+          "summary": "independent-occupied-slot-check CHECK_FAILED (exit 1, 0.34s)"
+        },
+        "passed": false
+      },
+      "started_at": "2026-12-04T22:35:37+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "check#3": {
+      "finished_at": "2026-12-04T22:35:39+00:00",
+      "op_key": "sj-0088a449f7a9:check#3:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+              "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_readiness_source.py",
+              "{work}"
+            ],
+            "attempt": 3,
+            "clock": "monotonic",
+            "duration_s": 0.38,
+            "excerpt": "           ^^^^^^^^^^^^^^^^^\nAssertionError: busy readiness incorrectly accepted local_inference, campaign=True",
+            "exit": 1,
+            "log": "C:\\hive-jobs\\sj-0088a449f7a9\\logs\\3-independent-occupied-slot-check.log",
+            "log_bytes": 355,
+            "log_sha256": "8cbeefd2578fb2bdabbe1659a1bee0d547313071aa8c28de6c5c9704f61a3530",
+            "name": "independent-occupied-slot-check",
+            "status": "CHECK_FAILED",
+            "summary": "independent-occupied-slot-check CHECK_FAILED (exit 1, 0.38s)",
+            "timeout_s": 30
+          }
+        ],
+        "diagnostic": {
+          "attempt": 3,
+          "excerpt": "           ^^^^^^^^^^^^^^^^^\nAssertionError: busy readiness incorrectly accepted local_inference, campaign=True",
+          "kind": "CHECK_FAILED",
+          "log": "C:\\hive-jobs\\sj-0088a449f7a9\\logs\\3-independent-occupied-slot-check.log",
+          "summary": "independent-occupied-slot-check CHECK_FAILED (exit 1, 0.38s)"
+        },
+        "passed": false
+      },
+      "started_at": "2026-12-04T22:35:39+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#1": {
+      "finished_at": "2026-12-04T22:35:33+00:00",
+      "op_key": "sj-0088a449f7a9:packet#1:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2607,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/8e9eaaf19469f46058ded0af67749e600fe841e77507456e9c7f8c15864caab2.json",
+        "packet_sha256": "919fd1cbbff7e2699feb86ce8745e28acdfee3d3d01e7500ba091106d5ecb685",
+        "path": "C:\\hive-jobs\\sj-0088a449f7a9\\packets\\packet-1.txt"
+      },
+      "started_at": "2026-12-04T22:35:33+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#2": {
+      "finished_at": "2026-12-04T22:35:35+00:00",
+      "op_key": "sj-0088a449f7a9:packet#2:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2725,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/de1c7a1574f901073904d9e3fbbb2609efba86c5feaadc9d4cc0c7690b7400aa.json",
+        "packet_sha256": "acb570aa3b709a0da8c4a5c8d3fc34c35252fca44cf67691eaceb4374e0ea24d",
+        "path": "C:\\hive-jobs\\sj-0088a449f7a9\\packets\\packet-2.txt"
+      },
+      "started_at": "2026-12-04T22:35:35+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#3": {
+      "finished_at": "2026-12-04T22:35:37+00:00",
+      "op_key": "sj-0088a449f7a9:packet#3:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2728,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/11efee7c39319e1ea53b13b5f245565cbf3b1e97ef5ec3e8a1233152091ad32c.json",
+        "packet_sha256": "733f1dff4cd6140e4cd7176b76e3d1309fbd069f19c89d27a789bbaf2b8c83f4",
+        "path": "C:\\hive-jobs\\sj-0088a449f7a9\\packets\\packet-3.txt"
+      },
+      "started_at": "2026-12-04T22:35:37+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "prepare": {
+      "finished_at": "2026-12-04T22:35:33+00:00",
+      "op_key": "sj-0088a449f7a9:prepare:1",
+      "planned": null,
+      "receipt": {
+        "base_patch": null,
+        "baseline_sha256": "4af24eeaa2e08ce35e898dc3ef4dc38fe45d4b29e26ccd1a8876bf92075335ed",
+        "files": 1351,
+        "revision": "7ec6064a9aa74393b67fc9777fa82785e02b69d4",
+        "tree": "416359e30810b05f1f0e286da56ade0ebae3c79e",
+        "work": "C:\\hive-jobs\\sj-0088a449f7a9\\work"
+      },
+      "started_at": "2026-12-04T22:35:21+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#1": {
+      "finished_at": "2026-12-04T22:35:35+00:00",
+      "op_key": "sj-0088a449f7a9:propose#1:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 1.281,
+        "edits": [
+          {
+            "file": "src/hive/resource_leases.py",
+            "find": "\"lease_s\": a[\"lease_s\"], \"live_leases\": [l[\"rid\"] for l in live],",
+            "replace": "\"lease_s\": a[\"lease_s\"], \"gpu_concurrency\": a.get(\"gpu_concurrency\"), \"live_leases\": [l[\"rid\"] for l in live],"
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-7b46edf631be",
+        "reply_head": "{\"edits\":[{\"file\":\"src/hive/resource_leases.py\",\"find\":\"\\\"lease_s\\\": a[\\\"lease_s\\\"], \\\"live_leases\\\": [l[\\\"rid\\\"] for l in live],\",\"replace\":\"\\\"lease_s\\\": a[\\\"lease_s\\\"], \\\"gpu_concurrency\\\": a.get(\\\"gpu_concurrency\\\"), \\\"live_leases\\\": [l[\\\"rid\\\"] for l in live],\"}] }",
+        "reply_ref": "artifacts/67dbc7112001b30ff191493429678f26440949b9b05f61edb873c266e37723a6.json",
+        "usage": {
+          "completion_tokens": 141,
+          "completion_tokens_details": {
+            "reasoning_tokens": 41
+          },
+          "prompt_tokens": 1842,
+          "total_tokens": 1983
+        }
+      },
+      "started_at": "2026-12-04T22:35:33+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#2": {
+      "finished_at": "2026-12-04T22:35:36+00:00",
+      "op_key": "sj-0088a449f7a9:propose#2:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 1.093,
+        "edits": [
+          {
+            "file": "src/hive/resource_leases.py",
+            "find": "    if st.get(\"campaign_authorization\"):",
+            "replace": "    if st.get(\"campaign_authorization\"):\n        return True, None\n    # Reject if any live lease is occupied before campaign exemption\n    if st.get(\"live_leases\"):\n        return False, \"exclusive local resource slot occupied: cannot schedule without campaign authorization\""
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-67d92bd71d29",
+        "reply_head": "{\"edits\":[{\"file\":\"src/hive/resource_leases.py\",\"find\":\"    if st.get(\\\"campaign_authorization\\\"):\",\"replace\":\"    if st.get(\\\"campaign_authorization\\\"):\\n        return True, None\\n    # Reject if any live lease is occupied before campaign exemption\\n    if st.get(\\\"live_leases\\\"):\\n        return False, \\\"exclusive local resource slot occupied: cannot schedule without campaign authorization\\\"\"}]}",
+        "reply_ref": "artifacts/90f12fc0c8da9e23ad0088a0befae59d84cede241b0f727d7be879b680de432f.json",
+        "usage": {
+          "completion_tokens": 133,
+          "completion_tokens_details": {
+            "reasoning_tokens": 33
+          },
+          "prompt_tokens": 1935,
+          "total_tokens": 2068
+        }
+      },
+      "started_at": "2026-12-04T22:35:35+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#3": {
+      "finished_at": "2026-12-04T22:35:39+00:00",
+      "op_key": "sj-0088a449f7a9:propose#3:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 1.407,
+        "edits": [
+          {
+            "file": "src/hive/resource_leases.py",
+            "find": "if st.get(\"live_leases\"):\n        return False, \"exclusive local resource slot occupied: cannot schedule without campaign authorization\"\n        return True, None",
+            "replace": "if st.get(\"live_leases\"):\n        return False, \"exclusive local resource slot occupied: cannot schedule without campaign authorization\""
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-4c3410ce8854",
+        "reply_head": "{\"edits\":[{\"file\":\"src/hive/resource_leases.py\",\"find\":\"if st.get(\\\"live_leases\\\"):\\n        return False, \\\"exclusive local resource slot occupied: cannot schedule without campaign authorization\\\"\\n        return True, None\",\"replace\":\"if st.get(\\\"live_leases\\\"):\\n        return False, \\\"exclusive local resource slot occupied: cannot schedule without campaign authorization\\\"\"}]}",
+        "reply_ref": "artifacts/7cf45751e31502661de718a1bc461e292ad7d4049fad64e8f033bef3fa7ec903.json",
+        "usage": {
+          "completion_tokens": 192,
+          "completion_tokens_details": {
+            "reasoning_tokens": 100
+          },
+          "prompt_tokens": 1925,
+          "total_tokens": 2117
+        }
+      },
+      "started_at": "2026-12-04T22:35:37+00:00",
+      "state": "DONE",
+      "tries": 1
+    }
+  },
+  "usage": {
+    "active_s": 3.781,
+    "calls": 3,
+    "in": 5702,
+    "out": 466
+  },
+  "work_lease": {
+    "expires_at": 1796425521.6199596,
+    "renewals": 0,
+    "started_at": 1796423721.6199596
+  }
+}

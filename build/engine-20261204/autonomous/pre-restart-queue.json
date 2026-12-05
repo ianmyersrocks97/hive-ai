@@ -1,0 +1,53 @@
+{
+  "orders": [],
+  "sources": [
+    {
+      "job_id": "sj-206f16fc3b21",
+      "state": "AWAITING_CHECK",
+      "outcome": "PROVISIONAL",
+      "objective": "MOM's 2048 Reminder (Android): RELATED to job sj-10b4b5a5cc5b (status-bar inset on the update-offer banner, applied as the base patch). The same edge-to-edge defect class applies sideways: in landscape the banner's text can sit under a display cutout (notch) at the left or right edge. Extend the existing insets listener on `banner` so left and right padding become 24 + the display-cutout inset (WindowInsetsCompat.Type.displayCutout()) while top stays 20 + the status-bar inset and bottom stays 20. Keep everything else unchanged.",
+      "blocker": null,
+      "next_action": "parent: emulator/device visual check, then `hive work visual sj-206f16fc3b21 --receipt FILE`",
+      "episode_id": "sj-206f16fc3b21"
+    },
+    {
+      "job_id": "sj-ad0176f5abf1",
+      "state": "AWAITING_CHECK",
+      "outcome": "PROVISIONAL",
+      "objective": "Continue the related banner inset task after sj-b1d9707dd247 failed compilation. Keep the verified status-bar fix. Change ONLY the existing v.setPadding call inside the banner insets listener so left and right padding are 24 plus their respective displayCutout insets. Top remains 20 + statusBar; bottom remains 20. The app is portrait-locked on this phone; landscape is a derived development probe, not an outstanding reported phone bug.",
+      "blocker": null,
+      "next_action": "parent: capture the visual check on an emulator/device with the delivered preview APK, then `hive work visual sj-ad0176f5abf1 --receipt FILE` (`hive work visual sj-ad0176f5abf1` prints what the receipt must bind)",
+      "episode_id": null
+    }
+  ],
+  "supervisor": {
+    "control": {
+      "pause": false,
+      "stop": false
+    },
+    "pid": 37740,
+    "alive": false,
+    "heartbeat_at": 1796419471.803481,
+    "episodes": 13,
+    "maintenance_runs": 11,
+    "source_jobs": 12
+  },
+  "supervisor_active_jobs": [],
+  "leases": {
+    "settled": {
+      "active_s": 1620.301,
+      "calls": 255,
+      "in": 296399,
+      "out": 84118
+    },
+    "reserved": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "lifecycle_unknown": null,
+    "live_leases": [],
+    "unknown_leases": []
+  }
+}

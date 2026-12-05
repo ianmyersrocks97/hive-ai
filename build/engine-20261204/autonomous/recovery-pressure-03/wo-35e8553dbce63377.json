@@ -1,0 +1,74 @@
+{
+  "blocker": null,
+  "created_at": "2026-12-04T23:29:29+00:00",
+  "cursor": 1,
+  "definition_ref": "artifacts/e8bb131af9fea721c10d5ecf5e621453a59eb57eb67f6a5cfcce250e6fb3a264.json",
+  "goal": "Staging audit after interrupted work 2c841ff3a9dd443ca35f859b1d3f966d",
+  "history": [
+    {
+      "at": "2026-12-04T23:29:29+00:00",
+      "lease": {
+        "at": 1796426969.4912877,
+        "owner": "383b607ade85425f8808637d89a582ea",
+        "pid": 9660,
+        "token": "134409005692430612"
+      },
+      "reason": "execution claimed from QUEUED",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T23:29:29+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "job_id": "wo-35e8553dbce63377",
+  "kind": "work_order",
+  "lease": null,
+  "state": "VERIFIED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-35e8553dbce63377\\step-1\\attempt-1\\audit.md",
+      "attempts": [
+        {
+          "action": "styles",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-35e8553dbce63377\\step-1\\attempt-1\\audit.md",
+          "body_ref": "artifacts/2ca3cfb45842b7c4f09d1225381238f04f4a0863efff7757aded0951adba8f8f.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-35e8553dbce63377\\step-1\\attempt-1\\audit.md",
+            "discrepancy": "",
+            "facts": {
+              "action": "styles",
+              "coverage": {
+                "css_files_examined": [],
+                "css_url_level": true
+              },
+              "external": [],
+              "index_sha256": "4a92ff2e7f40a3273d23e68e5a79d5abd39437b2c12ec141abdf2cb653b31095",
+              "references": [],
+              "schema": 1,
+              "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/0015c3436ca33a96b0061896bf0b0b1cae1dd2737d637345c7dbbe10a9649deb.json",
+          "packet_ref": "artifacts/3ffa95f35aac9e1989fe79f31bcdff158684929a7f234a2b5b03448dc7e51bd2.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.audit",
+      "output_manifest": {
+        "audit.json": "757ad8bb76f56d0a935ec52d722611c9a2436fbea6912e258a24ce58fa46a737",
+        "audit.md": "72cb7b8a513bb8551d1e86f5c27e65d5448f19aa8d3ca5d5e90a086adf8f81d8"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 0.0779999999795109,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-04T21:29:23.271511+00:00",
+  "inputs": [
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous"
+  ],
+  "jobs": {
+    "count": 5,
+    "states": {
+      "BLOCKED": 1,
+      "VERIFIED": 4
+    },
+    "verified": 4,
+    "blocked": 1
+  },
+  "timing": {
+    "duration_s": {
+      "n": 5,
+      "median": 3.0,
+      "p95_nearest_rank": 43.0,
+      "small_n_caveat": "Descriptive only; p95 is unstable for n < 20."
+    },
+    "queue_wait_s": {
+      "n": 3,
+      "median": 2.25,
+      "p95_nearest_rank": 2.758,
+      "small_n_caveat": "Descriptive only; p95 is unstable for n < 20."
+    }
+  },
+  "usage": {
+    "model_calls": 10,
+    "input_tokens": 5216,
+    "fresh_input_tokens": 5216,
+    "output_tokens": 690,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": null
+  },
+  "token_semantics": "Input tokens can include cached prompt tokens; fresh input is reported only when cache reads are known and do not exceed input. Cache fields are subsets/details, not additive totals.",
+  "memory": {
+    "samples": 14,
+    "peak_gpu_used_mib": 12650.0,
+    "minimum_gpu_free_mib": 3653.0,
+    "minimum_ram_available_mib": 11214,
+    "source_limit": "Only saved JSON/JSONL telemetry was read; absent fields remain null."
+  },
+  "claim_boundary": "No store/database was opened. Missing timing or usage evidence is not inferred."
+}

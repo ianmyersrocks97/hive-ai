@@ -1,0 +1,20 @@
+{
+  "commit": "1256606b4dcb1546d0feb0dd9ff9d9f75bb49397",
+  "test_result": "10 passed",
+  "python": "3.11.9",
+  "actual_replay": {
+    "job": "sj-721dc158e657",
+    "first_proposal_applied": true,
+    "preceding_preimage_sha256": "01f8bc7880a0bf1586afead27570ed96cb1a51fef7f920c3f82d3647a67f7b6e",
+    "matches_recorded_preimage": true,
+    "attempt_2_rejected": true,
+    "candidate_bytes_unchanged": true,
+    "diagnostic": "expected except or finally block"
+  },
+  "limitations": [
+    "Uses the running Python interpreter grammar; an initially invalid file is deliberately allowed through for repair.",
+    "Existing UTF-8 input requirement and newline normalization remain; tests cover LF, CRLF, UTF-8 BOM.",
+    "Preflight syntax rejection is all-or-nothing before any plan or write; later runtime write failures remain covered by existing reconciliation.",
+    "grounded_failure requires an executed failed check or behavior verdict; earlier failed checks can ground the job even if a later proposal is rejected, and must not be described as a check of that later proposal."
+  ]
+}

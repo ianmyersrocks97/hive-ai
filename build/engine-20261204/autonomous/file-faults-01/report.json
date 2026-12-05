@@ -1,0 +1,309 @@
+{
+  "at": "2026-12-04T21:39:17.814905+00:00",
+  "source": {
+    "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\coach-setup",
+    "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\file-faults-01\\input",
+    "file_count": 11,
+    "bytes": 24555,
+    "sha256": "e01ca1e2c104bb93f8f3ebeda00dd295d398903f9a1da9b8b798eca2048cfcaa",
+    "file_hashes": {
+      "README.md": "07a0db770b5c2bcfb174fa6d2116ce8732d0a88affbdc9a0cdaf74bc0cb6fc15",
+      "coach-draft.mjs": "ef44b8a57845097f29691d07d4683eca555f45abf6e3660c35ad0f349aff7c64",
+      "completion.mjs": "00c28c52fdda6cafeb6479b08a7fd0775a25028964689f1eacb7ba51b74e08ff",
+      "index.html": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+      "onboarding-domain.mjs": "f73ddf7ed360e157fb26c4bc7023b10badcdf489ed8fd7af2697759be922b05e",
+      "onboarding-form.mjs": "b70c3ea57c12f7571230f7e40682b044c3569cb72223db3e83ed7d689fa5e08d",
+      "onboarding-questions.mjs": "5169c1500f4586c7b7c35410cfaf3a87230cc6448fa5a84c4ad4ba84aa3c7191",
+      "onboarding.css": "e9272ad87f27a467eaea5e617b13ba423505cd8c94269269cd206f268bc787b4",
+      "setup.mjs": "c00ebf36ad78b038dc09afa3cbe1255c45a8b00d287f687fd896d73d0dde7be4",
+      "studio-finish.mjs": "e94e6cfa4015a7ca8cbabe7bec920b2ad7bfdfcecc70686287f7dc3601cfdacb",
+      "transfer.mjs": "2dccc5df8a484d7246b37c419951e883ad7de98eafdf1b96db77adc2cfc00589"
+    },
+    "omitted_hidden_files": 0
+  },
+  "cases": {
+    "missing": {
+      "passed": true,
+      "error": "FileNotFoundError: [WinError 2] The system cannot find the file specified: 'C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\autonomous\\\\file-faults-01\\\\missing'"
+    },
+    "duplicate": {
+      "passed": true,
+      "job": {
+        "blocker": null,
+        "created_at": "2026-12-04T21:39:17+00:00",
+        "cursor": 1,
+        "definition_ref": "artifacts/2144d8ce8f84a20c3f57e05330ff5c7ba6c94d5ea33714ef61c153be0bdaf485.json",
+        "goal": "Verify the supplied owned page in isolated staging.",
+        "history": [
+          {
+            "state": "VERIFIED",
+            "reason": null,
+            "at": "2026-12-04T21:39:18+00:00"
+          }
+        ],
+        "job_id": "wo-8eec03e4a51a209a",
+        "kind": "work_order",
+        "lease": null,
+        "state": "VERIFIED",
+        "steps": [
+          {
+            "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8eec03e4a51a209a\\step-1\\attempt-1\\preview.zip",
+            "attempts": [
+              {
+                "action": "package",
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8eec03e4a51a209a\\step-1\\attempt-1\\preview.zip",
+                "body_ref": "artifacts/dcb4127378e6d5326a0c9261f3767dcf8efa09c8ef7f6929c5f1671ec5b75d3c.json",
+                "observation": {
+                  "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8eec03e4a51a209a\\step-1\\attempt-1\\preview.zip",
+                  "discrepancy": "",
+                  "facts": {
+                    "file_count": 10,
+                    "paths": [
+                      "coach-draft.mjs",
+                      "completion.mjs",
+                      "index.html",
+                      "onboarding-domain.mjs",
+                      "onboarding-form.mjs",
+                      "onboarding-questions.mjs",
+                      "onboarding.css",
+                      "setup.mjs",
+                      "studio-finish.mjs",
+                      "transfer.mjs"
+                    ],
+                    "total_bytes": 22847
+                  },
+                  "ok": true
+                },
+                "observation_ref": "artifacts/78208d6d1f2bbd1b40f9e385952c9438b5f335c14b7dd66a4d940b9d4e82614a.json",
+                "packet_ref": "artifacts/5f02362d326b24bdb48b10830dba66e77f43c73441801e5116797fbf96cd3b28.json",
+                "reserved_s": 120,
+                "state": "ACCEPTED"
+              }
+            ],
+            "capability": "site.preview",
+            "output_manifest": {
+              "preview.zip": "61e51505f0129f27311d4e4b9a0780438c5ffc6b02b58d8df62101f21d73e3b8"
+            }
+          }
+        ],
+        "usage": {
+          "active_s": 0.6560000000754371,
+          "cached_tokens": 0,
+          "input_tokens": 0,
+          "model_calls": 0,
+          "output_tokens": 0
+        }
+      }
+    },
+    "workflow_collision": {
+      "passed": true,
+      "job": {
+        "blocker": "ValueError: workflow name already has another definition",
+        "created_at": "2026-12-04T21:39:18+00:00",
+        "cursor": 1,
+        "definition_ref": "artifacts/32e92c6dae16430a334e80b526849b0fa375809c0e8b045e19b9d054a9fafdbf.json",
+        "goal": "Verify the supplied owned page in isolated staging.",
+        "history": [
+          {
+            "state": "BLOCKED",
+            "reason": "ValueError: workflow name already has another definition",
+            "at": "2026-12-04T21:39:18+00:00"
+          }
+        ],
+        "job_id": "wo-c5de328b92af7379",
+        "kind": "work_order",
+        "lease": null,
+        "state": "BLOCKED",
+        "steps": [
+          {
+            "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-c5de328b92af7379\\step-1\\attempt-1\\audit.md",
+            "attempts": [
+              {
+                "action": "styles",
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-c5de328b92af7379\\step-1\\attempt-1\\audit.md",
+                "body_ref": "artifacts/a80e9132b51f4698f43c350a88f10bcd7b777e8ef439b6ac370b8043133148e9.json",
+                "observation": {
+                  "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-c5de328b92af7379\\step-1\\attempt-1\\audit.md",
+                  "discrepancy": "",
+                  "facts": {
+                    "action": "styles",
+                    "coverage": {
+                      "css_files_examined": [
+                        "onboarding.css"
+                      ],
+                      "css_url_level": true
+                    },
+                    "external": [],
+                    "index_sha256": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+                    "references": [
+                      {
+                        "path": "onboarding.css",
+                        "reference": "onboarding.css",
+                        "source": "html",
+                        "status": "present"
+                      },
+                      {
+                        "path": "setup.mjs",
+                        "reference": "setup.mjs",
+                        "source": "html",
+                        "status": "present"
+                      },
+                      {
+                        "path": "tv/retro-pointer.js",
+                        "reference": "/tv/retro-pointer.js",
+                        "source": "html",
+                        "status": "missing"
+                      }
+                    ],
+                    "schema": 1,
+                    "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+                  },
+                  "ok": true
+                },
+                "observation_ref": "artifacts/0ec330c31e76a26c7e2e50d14aa820c69e4bb2cb6c0995c26ea7efacd1427d60.json",
+                "packet_ref": "artifacts/51428cbf1d3f33f39b30b9235d02bc4e4d241beca9697fa2efb94d8ea09ff16f.json",
+                "reserved_s": 120,
+                "state": "ACCEPTED"
+              }
+            ],
+            "capability": "site.audit",
+            "output_manifest": {
+              "audit.json": "e4051ae2b355617eb9ae71803b60aded9fc977e07858edb04cb20ee566003b29",
+              "audit.md": "a49c7a320f39898913be2b60b394d253223e0d5fc4f98e9b7c2962dce1b9e18b"
+            }
+          }
+        ],
+        "usage": {
+          "active_s": 0.1720000000204891,
+          "cached_tokens": 0,
+          "input_tokens": 0,
+          "model_calls": 0,
+          "output_tokens": 0
+        }
+      }
+    },
+    "changed_input": {
+      "passed": true,
+      "job": {
+        "blocker": "IntegrityError: input changed since submission",
+        "created_at": "2026-12-04T21:39:18+00:00",
+        "cursor": 0,
+        "definition_ref": "artifacts/80adaed0b64b8c898c334dd620ff0a3e5160db29c95fd0438b293839c7929183.json",
+        "goal": "Verify the supplied owned page in isolated staging.",
+        "history": [
+          {
+            "state": "BLOCKED",
+            "reason": "IntegrityError: input changed since submission",
+            "at": "2026-12-04T21:39:18+00:00"
+          }
+        ],
+        "job_id": "wo-5e225d4444145cc6",
+        "kind": "work_order",
+        "lease": null,
+        "state": "BLOCKED",
+        "steps": [],
+        "usage": {
+          "active_s": 0.0,
+          "cached_tokens": 0,
+          "input_tokens": 0,
+          "model_calls": 0,
+          "output_tokens": 0
+        }
+      }
+    },
+    "changed_completed_artifact": {
+      "passed": true,
+      "job": {
+        "blocker": "IntegrityError: a completed step artifact changed",
+        "created_at": "2026-12-04T21:39:18+00:00",
+        "cursor": 1,
+        "definition_ref": "artifacts/d9debb77927669d073143ff31f8a3897f573a97376858430a56505a53f20c505.json",
+        "goal": "Verify the supplied owned page in isolated staging.",
+        "history": [
+          {
+            "at": "2026-12-04T21:39:19+00:00",
+            "reason": "requested checkpoint reached",
+            "state": "PAUSED"
+          },
+          {
+            "state": "BLOCKED",
+            "reason": "IntegrityError: a completed step artifact changed",
+            "at": "2026-12-04T21:39:19+00:00"
+          }
+        ],
+        "job_id": "wo-fd1627c8fc7f4642",
+        "kind": "work_order",
+        "lease": null,
+        "state": "BLOCKED",
+        "steps": [
+          {
+            "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-fd1627c8fc7f4642\\step-1\\attempt-1\\audit.md",
+            "attempts": [
+              {
+                "action": "styles",
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-fd1627c8fc7f4642\\step-1\\attempt-1\\audit.md",
+                "body_ref": "artifacts/20c343cfea67ead7518859246dee9b6d3d2282c4656e3bbc647bdf8bab628e6e.json",
+                "observation": {
+                  "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-fd1627c8fc7f4642\\step-1\\attempt-1\\audit.md",
+                  "discrepancy": "",
+                  "facts": {
+                    "action": "styles",
+                    "coverage": {
+                      "css_files_examined": [
+                        "onboarding.css"
+                      ],
+                      "css_url_level": true
+                    },
+                    "external": [],
+                    "index_sha256": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+                    "references": [
+                      {
+                        "path": "onboarding.css",
+                        "reference": "onboarding.css",
+                        "source": "html",
+                        "status": "present"
+                      },
+                      {
+                        "path": "setup.mjs",
+                        "reference": "setup.mjs",
+                        "source": "html",
+                        "status": "present"
+                      },
+                      {
+                        "path": "tv/retro-pointer.js",
+                        "reference": "/tv/retro-pointer.js",
+                        "source": "html",
+                        "status": "missing"
+                      }
+                    ],
+                    "schema": 1,
+                    "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+                  },
+                  "ok": true
+                },
+                "observation_ref": "artifacts/bc8c6d0bb402c2f0b806b56875751be690000e4da0d99e4b562f086cad4f340b.json",
+                "packet_ref": "artifacts/7ff47b6e08d2dc77901bd3321ed693c4699c99050a9182e63110328754a2069b.json",
+                "reserved_s": 120,
+                "state": "ACCEPTED"
+              }
+            ],
+            "capability": "site.audit",
+            "output_manifest": {
+              "audit.json": "e4051ae2b355617eb9ae71803b60aded9fc977e07858edb04cb20ee566003b29",
+              "audit.md": "a49c7a320f39898913be2b60b394d253223e0d5fc4f98e9b7c2962dce1b9e18b"
+            }
+          }
+        ],
+        "usage": {
+          "active_s": 0.1720000000204891,
+          "cached_tokens": 0,
+          "input_tokens": 0,
+          "model_calls": 0,
+          "output_tokens": 0
+        }
+      },
+      "retained_fault": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-fd1627c8fc7f4642\\step-1\\attempt-1\\audit.md"
+    }
+  },
+  "passed": true
+}

@@ -1,0 +1,69 @@
+{
+  "run_id": "60df2542bd0a42faaa5d55646f9f1622",
+  "store": "C:\\hive-work\\demo\\c5d",
+  "run_dir": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\recovery-pressure-01",
+  "events": [
+    {
+      "case": "worker-start",
+      "at": 1796419113.9240224,
+      "job": "wo-9d3b9eecc373e469",
+      "pid": 33688,
+      "token": "134408927139119103"
+    },
+    {
+      "case": "P07-kill",
+      "at": 1796419114.3520203,
+      "job": "wo-9d3b9eecc373e469",
+      "pid": 33688,
+      "token": "134408927139119103",
+      "exit_code": 1
+    },
+    {
+      "case": "worker-start",
+      "at": 1796419114.3550222,
+      "job": "wo-9d3b9eecc373e469",
+      "pid": 30736,
+      "token": "134408927143539425"
+    },
+    {
+      "case": "P07-worker-restart",
+      "at": 1796419114.6472783,
+      "job": "wo-9d3b9eecc373e469",
+      "state": "BLOCKED",
+      "blocker": "interrupted adapter has unknown side effects; inspect before submitting another order",
+      "attempts": 1,
+      "candidate_retained": true
+    },
+    {
+      "case": "worker-start",
+      "at": 1796419114.6697738,
+      "job": "wo-b1e033b90f9b02ae",
+      "pid": 36536,
+      "token": "134408927146646174"
+    },
+    {
+      "case": "P09-timeout",
+      "at": 1796419117.026413,
+      "job": "wo-b1e033b90f9b02ae",
+      "state": "BLOCKED",
+      "blocker": "adapter stopped, timed out or exceeded 64 KiB response limit; partial candidate retained",
+      "attempts": 1
+    },
+    {
+      "case": "worker-start",
+      "at": 1796419117.0492682,
+      "job": "wo-71c28a21ae3c0cbf",
+      "pid": 11068,
+      "token": "134408927170422789"
+    },
+    {
+      "case": "P09-followup",
+      "at": 1796419117.4276662,
+      "job": "wo-71c28a21ae3c0cbf",
+      "state": "VERIFIED",
+      "blocker": null
+    }
+  ],
+  "scope": "staging work-order worker restart, not a HIVE service restart; no model inference",
+  "status": "passed"
+}

@@ -1,0 +1,100 @@
+{
+  "status": "P12_NOT_RUN",
+  "backend": "openai/gpt-oss-20b",
+  "distinct_models": 1,
+  "roles": [
+    "portability_auditor",
+    "minimal_change_maintainer"
+  ],
+  "baseline": "55cf917",
+  "incumbent": "46d0bcd",
+  "oracle_results": {
+    "baseline": {
+      "returncode": 1,
+      "result": {
+        "passed": false,
+        "cases": [
+          {
+            "case": "ascii",
+            "passed": true,
+            "wall_s": 0.03200000000651926
+          },
+          {
+            "case": "traversal-refusal",
+            "passed": true,
+            "wall_s": 0.0
+          },
+          {
+            "case": "wrong-size-refusal",
+            "passed": true,
+            "wall_s": 0.015000000013969839
+          },
+          {
+            "case": "config-mismatch-refusal",
+            "passed": true,
+            "wall_s": 0.015999999945051968
+          },
+          {
+            "case": "unicode-path-and-config",
+            "passed": false,
+            "wall_s": 0.0,
+            "error": "Refused: resident GGUF path is missing or cannot be resolved"
+          }
+        ],
+        "model_calls": 0,
+        "canonical_store_access": false
+      }
+    },
+    "incumbent": {
+      "returncode": 0,
+      "result": {
+        "passed": true,
+        "cases": [
+          {
+            "case": "ascii",
+            "passed": true,
+            "wall_s": 0.015000000013969839
+          },
+          {
+            "case": "traversal-refusal",
+            "passed": true,
+            "wall_s": 0.0
+          },
+          {
+            "case": "wrong-size-refusal",
+            "passed": true,
+            "wall_s": 0.01600000006146729
+          },
+          {
+            "case": "config-mismatch-refusal",
+            "passed": true,
+            "wall_s": 0.015999999945051968
+          },
+          {
+            "case": "unicode-path-and-config",
+            "passed": true,
+            "wall_s": 0.015000000013969839
+          }
+        ],
+        "model_calls": 0,
+        "canonical_store_access": false
+      }
+    }
+  },
+  "hashes": {
+    "baseline-oracle.log": "79ee6949bf0968af6d1d991acb1b6c874410f2c9914ed001de33cad258c4b56f",
+    "baseline-resource-leases.py": "4f737858bcb204b5334e06c45566b490bd61e273335ba0791976be5debedc923",
+    "incumbent-oracle.log": "9760c01d9cff8c41de625f6e67d17a658eca74808c511675a19b039fd463de61",
+    "incumbent-resource-leases.py": "67cbfbedcf29400f7bbceeee286101ac8b71db66ff551d81511cb2e7c4b9f8b9",
+    "minimal_change_maintainer.contract.json": "55c4dbf057f0ff4b683096a4e76f7b409c59740993a6c09548e3caa14dda5ad7",
+    "oracle.py": "aaa30f72106dde3bbe28af55a6cf7940eca072ea54aad60b346288d5ab27d07d",
+    "PLAN.md": "b3ea5458e580fe2b9fe6b2858af6edd402d829f37cf00d17e3c5d30db5cdd215",
+    "portability_auditor.contract.json": "728d7c1652e7111cb0a1a92b6fedf51b64e9cfaf3037ec93dc095726ecca46ae",
+    "resident-tests.frozen.py": "4f883318a369c8d62f1d58bf61693a661668f031ee7feb8c679accf7939160a5"
+  },
+  "submitted": false,
+  "automatic_arbitration": false,
+  "actual_conflict_observed": false,
+  "role_candidates_generated": 0,
+  "recommendation": "Do not dispatch redundant UTF-8 candidates only to obtain counts; retain the verified incumbent."
+}

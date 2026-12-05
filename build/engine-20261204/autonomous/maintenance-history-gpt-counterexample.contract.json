@@ -1,0 +1,60 @@
+{
+  "schema": "hive-source-contract-v1",
+  "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+  "source_group": "hive-maintenance-history",
+  "repository": {
+    "path": "C:/hive-work/cmp",
+    "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b"
+  },
+  "allowed_files": [
+    "src/hive/supervisor.py"
+  ],
+  "constraints": [
+    "Edit only _maintenance in the shown source region. The independent executable checker is immutable. No model, service, physical-resource, job-claim or unrelated behavior changes.",
+    "Preserve exact previous record fields, original cadence n/last_count semantics and the singleton owner fence. History preservation and replacement must remain in the existing fenced transaction.",
+    "Document the stable history path in source. A history array at supervisor/maintenance/<n>/history is acceptable, but the checker accepts other durable layouts beneath that namespace. Never reset counters or discard earlier snapshots.",
+    "Concrete failing counterexample from earlier checked candidates: before the next cycle starts, the Store already holds an exact old YIELDED or interrupted MAINTENANCE record at the reused key. A fresh local rec constructed for the new cycle is a different object. Saving that new object at completion cannot preserve the earlier stored snapshot, which was overwritten at cycle start. Preserve the prior stored object before any replacement, inside the existing owner-fenced transaction. Keep later completion/cadence behavior intact."
+  ],
+  "regions": [
+    {
+      "file": "src/hive/supervisor.py",
+      "start": 608,
+      "end": 650
+    }
+  ],
+  "checks": [
+    {
+      "name": "independent-durable-history-cadence-fence",
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "C:/hive-work/cmp/build/engine-20261204/autonomous/check_maintenance_history_source.py",
+        "{work}"
+      ],
+      "timeout_s": 30
+    }
+  ],
+  "workdir_root": "C:/hive-jobs",
+  "limits": {
+    "in": 4096,
+    "out": 2048,
+    "max_repairs": 2,
+    "max_edits": 3,
+    "call_timeout_s": 180
+  },
+  "backend": "openai/gpt-oss-20b",
+  "collect_stats": true,
+  "artifacts": {
+    "how_to_run": "Deliver an isolated patch against the pinned base and run the external executable checker. Do not apply automatically to the parent checkout.",
+    "limitations": "Parent already contains an independently authored fix; compare the model-authored patch for behavior and safety rather than overwriting production."
+  },
+  "evidence": "Observed cycle-13 yield: build/engine-20261204/autonomous/idle-yield-20261204/idle-yield.json. Baseline ce512f7 reuses supervisor/maintenance/13 because a yield intentionally leaves cadence due. The independent checker exercises real temporary Store transactions, repeated yields, interruption, restart reads and displaced-owner fencing, with model/service seams replaced. Prepared only; not submitted.",
+  "runtime_retest": {
+    "revision": "1256606",
+    "hypothesis": "Use the actual failed behavior counterexample to distinguish old persisted snapshot from fresh local rec; previous syntax guard prevented poisoning but did not solve snapshot timing.",
+    "previous_jobs": [
+      "sj-721dc158e657",
+      "sj-8229c79e9709"
+    ],
+    "classification": "guided repair on exposed case, not untouched acceptance"
+  }
+}

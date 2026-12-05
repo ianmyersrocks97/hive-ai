@@ -1,0 +1,211 @@
+{
+  "case": "fuel-memory",
+  "job": {
+    "blocker": null,
+    "composition": {
+      "brief_sha256": "c1b7c3919638dacc3e09334486440e9018828d99e21c4909ff94f5c13ee6cd67",
+      "calls": {},
+      "decisions": [],
+      "episode_ref": "artifacts/81f015fa3a3abda0094cad6fe3794fe314198c9a0d38a7e31d1e5e2d44c143d0.json",
+      "evidence": [],
+      "family": "afa304996390a5a477b568a9",
+      "recipe_ref": "artifacts/b25375c85ff7c7721a261a0839f1cdc79bd2282df8c68f9b5422eb7e52834661.json",
+      "retrieved": [
+        "artifacts/ea64586badee66d38643003c1e30714c625b01799c8c65d59d3f744440e8210c.json"
+      ],
+      "reuse": "parameterized_reuse",
+      "usage": {
+        "model_calls": 0,
+        "source_reads": 0,
+        "tokens": 0,
+        "tool_actions": 2
+      },
+      "used_evidence": [],
+      "used_procedure": "artifacts/ea64586badee66d38643003c1e30714c625b01799c8c65d59d3f744440e8210c.json",
+      "retained_update": "artifacts/1c6c2ba94a65282e71eff47462535cdd07b47d8159fe95f66a9b65072f4152e3.json"
+    },
+    "created_at": "2026-12-04T21:38:28+00:00",
+    "cursor": 2,
+    "definition_ref": "artifacts/2d4dd14c631007abcbe32db38a95bc4dd4858e91fd60d40e06ffb42d8c379b2e.json",
+    "goal": "Audit the unseen Fuel app source and package its exact public files with retained memory enabled.",
+    "history": [
+      {
+        "state": "VERIFIED",
+        "reason": null,
+        "at": "2026-12-04T21:38:29+00:00"
+      }
+    ],
+    "job_id": "wo-4d7d68fd84bbe439",
+    "kind": "work_order",
+    "lease": null,
+    "state": "VERIFIED",
+    "steps": [
+      {
+        "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d7d68fd84bbe439\\step-1\\attempt-1\\audit.md",
+        "attempts": [
+          {
+            "action": "styles",
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d7d68fd84bbe439\\step-1\\attempt-1\\audit.md",
+            "body_ref": "artifacts/98578a01a995501460eb7504736ec64488946e39d17bf0a1d117aac4b813588e.json",
+            "observation": {
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d7d68fd84bbe439\\step-1\\attempt-1\\audit.md",
+              "discrepancy": "",
+              "facts": {
+                "action": "styles",
+                "coverage": {
+                  "css_files_examined": [],
+                  "css_url_level": true
+                },
+                "external": [],
+                "index_sha256": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f",
+                "references": [
+                  {
+                    "path": "apps/fuel/icon-192.png",
+                    "reference": "/apps/fuel/icon-192.png",
+                    "source": "html",
+                    "status": "missing"
+                  },
+                  {
+                    "path": "apps/shell.css",
+                    "reference": "/apps/shell.css",
+                    "source": "html",
+                    "status": "missing"
+                  },
+                  {
+                    "path": "arcade/tub-flight/style.css",
+                    "reference": "/arcade/tub-flight/style.css",
+                    "source": "html",
+                    "status": "missing"
+                  },
+                  {
+                    "path": "manifest.webmanifest",
+                    "reference": "manifest.webmanifest",
+                    "source": "html",
+                    "status": "present"
+                  },
+                  {
+                    "path": "tv/game-loader.js",
+                    "reference": "/tv/game-loader.js?v=1",
+                    "source": "html",
+                    "status": "missing"
+                  }
+                ],
+                "schema": 1,
+                "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+              },
+              "ok": true
+            },
+            "observation_ref": "artifacts/b03c99c500017cba0fad92923298fdffe26c4f55ac2a2a943f3b897e15a22bb1.json",
+            "packet_ref": "artifacts/3c02f2ca6fc0c583beeb26df871593d145913c55716c7fcd33a7577cbbef7ae6.json",
+            "reserved_s": 120,
+            "state": "ACCEPTED"
+          }
+        ],
+        "capability": "site.audit",
+        "output_manifest": {
+          "audit.json": "255932b8ac3e9fba9eaaf87fde6af87edcd55301cf2373d084d8cee32e5229e6",
+          "audit.md": "5aabb8ae7b447a7bc1927d9648cd2d655969f04bccc6153f3f156ce1bd308e1f"
+        }
+      },
+      {
+        "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d7d68fd84bbe439\\step-2\\attempt-1\\preview.zip",
+        "attempts": [
+          {
+            "action": "package",
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d7d68fd84bbe439\\step-2\\attempt-1\\preview.zip",
+            "body_ref": "artifacts/898b4ad01de8b93d0c059aa4dab25df1f3c382564c51238d31c40d650f1ea3b0.json",
+            "observation": {
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d7d68fd84bbe439\\step-2\\attempt-1\\preview.zip",
+              "discrepancy": "",
+              "facts": {
+                "file_count": 4,
+                "paths": [
+                  "icon-192.png",
+                  "icon-512.png",
+                  "icon-maskable-512.png",
+                  "index.html"
+                ],
+                "total_bytes": 230752
+              },
+              "ok": true
+            },
+            "observation_ref": "artifacts/dfa6cad8704822409367bad1597ed29d344a0f8a48305b410d3579ec71074017.json",
+            "packet_ref": "artifacts/0146d8ea23f9a0d5e4be6e3e9127acc357364bda219711d5c48c321c46cc8a65.json",
+            "reserved_s": 120,
+            "state": "ACCEPTED"
+          }
+        ],
+        "capability": "site.preview",
+        "output_manifest": {
+          "preview.zip": "3bd817080052b3b3eacccae313ee7015387bf07ab80ccf56a186b9b6575481da"
+        }
+      }
+    ],
+    "usage": {
+      "active_s": 0.2339999999385327,
+      "cached_tokens": 0,
+      "input_tokens": 0,
+      "model_calls": 0,
+      "output_tokens": 0
+    }
+  },
+  "model_calls": 0,
+  "composition_model_calls": 0,
+  "active_s": 0.2339999999385327,
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 2
+  },
+  "attempt_count": 2,
+  "rejection_episodes": [],
+  "attempt_artifacts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "verifier_ok": true,
+      "discrepancy": "",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d7d68fd84bbe439\\step-1\\attempt-1\\audit.md",
+      "artifact_hashes": {
+        "audit.json": "255932b8ac3e9fba9eaaf87fde6af87edcd55301cf2373d084d8cee32e5229e6",
+        "audit.md": "5aabb8ae7b447a7bc1927d9648cd2d655969f04bccc6153f3f156ce1bd308e1f"
+      }
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "verifier_ok": true,
+      "discrepancy": "",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d7d68fd84bbe439\\step-2\\attempt-1\\preview.zip",
+      "artifact_hashes": {
+        "preview.zip": "3bd817080052b3b3eacccae313ee7015387bf07ab80ccf56a186b9b6575481da"
+      }
+    }
+  ],
+  "zip_byte_check": {
+    "passed": true,
+    "file_count": 4,
+    "expected_sha256": {
+      "icon-192.png": "2588c6915ceceb9b2928cbcee581dc882c02a372b36c51f609c627b650080cfe",
+      "icon-512.png": "fd4e59d42046ee6f5ad3f0c89369f1e31e841e1f748213aa07620af0f3d666e6",
+      "icon-maskable-512.png": "6d976fe6700ef2769113fac50bdcaacd68aedacd0e86f5aed5835631ac80a7ec",
+      "index.html": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f"
+    },
+    "actual_sha256": {
+      "icon-192.png": "2588c6915ceceb9b2928cbcee581dc882c02a372b36c51f609c627b650080cfe",
+      "icon-512.png": "fd4e59d42046ee6f5ad3f0c89369f1e31e841e1f748213aa07620af0f3d666e6",
+      "icon-maskable-512.png": "6d976fe6700ef2769113fac50bdcaacd68aedacd0e86f5aed5835631ac80a7ec",
+      "index.html": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f"
+    },
+    "zip_sha256": "3bd817080052b3b3eacccae313ee7015387bf07ab80ccf56a186b9b6575481da"
+  },
+  "run_wall_s": 0.359,
+  "returned_at": "2026-12-04T21:38:29.593Z"
+}

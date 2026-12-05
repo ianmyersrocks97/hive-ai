@@ -1,0 +1,53 @@
+{
+  "schema": "hive-source-contract-v1",
+  "objective": "Windows Unicode portability auditor: reason about raw process-output decoding and Unicode path/config fidelity. Repair the same resident UTF-8 JSON decoding defect for both lms ps and SDK capture. Both roles have identical correctness requirements; do not manufacture a disagreement.",
+  "source_group": "p12-same-backend-portability_auditor",
+  "repository": {
+    "path": "C:\\hive-work\\cmp",
+    "revision": "55cf917"
+  },
+  "allowed_files": [
+    "src/hive/resource_leases.py"
+  ],
+  "constraints": [
+    "Edit only _resident_snapshot; preserve all identity, context, queue, SDK pin, timeout and paid-provider safeguards. The independent oracle is immutable.",
+    "Keep default behavior except correct Unicode decoding. No model loading, service control, new framework or checker weakening.",
+    "You are one named role using openai/gpt-oss-20b; this is not a distinct model. Deliver an independently generated candidate patch, not a claimed consensus."
+  ],
+  "regions": [
+    {
+      "file": "src/hive/resource_leases.py",
+      "start": 282,
+      "end": 290
+    },
+    {
+      "file": "src/hive/resource_leases.py",
+      "start": 316,
+      "end": 326
+    }
+  ],
+  "checks": [
+    {
+      "name": "frozen-independent-resident-oracle",
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\p12-gpt-role-arbitration\\oracle.py",
+        "{work}"
+      ],
+      "timeout_s": 30
+    }
+  ],
+  "limits": {
+    "in": 4096,
+    "out": 1024,
+    "max_repairs": 0,
+    "max_edits": 2,
+    "call_timeout_s": 180
+  },
+  "workdir_root": "C:/hive-jobs",
+  "backend": "openai/gpt-oss-20b",
+  "collect_stats": true,
+  "artifacts": {
+    "limitations": "Same-backend role trial only; do not apply candidate to live checkout. Semantic disagreement must be observed, not inferred from a different patch."
+  }
+}

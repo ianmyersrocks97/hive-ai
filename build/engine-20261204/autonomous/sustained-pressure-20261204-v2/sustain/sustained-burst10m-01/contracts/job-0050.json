@@ -1,0 +1,22 @@
+{
+  "schema": "hive-work-order-v1",
+  "goal": "Audit owned source dispatch/mother-has-a-plan for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 50.",
+  "input": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\sustained-pressure-20261204-v2\\sustain\\sustained-burst10m-01\\snapshots\\011-dispatch-mother-has-a-plan",
+  "save_as": "sustain-sustained-burst10m-01-0050-dispatch-mother-has-a-plan",
+  "steps": [
+    {
+      "capability": "site.audit",
+      "attempts": 3
+    },
+    {
+      "capability": "site.preview",
+      "attempts": 1
+    }
+  ],
+  "composition": {
+    "mode": "replay",
+    "backend": "openai/gpt-oss-20b",
+    "use_memory": true,
+    "collect_stats": true
+  }
+}

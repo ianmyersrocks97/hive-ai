@@ -1,0 +1,342 @@
+{
+  "label": "real-batch-02",
+  "started_at": "2026-12-04T21:37:32.955949+00:00",
+  "backend": "openai/gpt-oss-20b",
+  "commit": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf",
+  "origin": "owned real source snapshots",
+  "jobs": [
+    {
+      "job_id": "wo-f5c6cb0d98cb8857",
+      "source": {
+        "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\compare\\myr5-vs-nike-training-club",
+        "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\0",
+        "file_count": 1,
+        "bytes": 6090,
+        "sha256": "b1cefa15e8eac0614aa4bb39984f90fb3b980f01d8d3fa7425cdb26f91540566",
+        "file_hashes": {
+          "index.html": "c4d34ec3db1493e23b7a3b7b4b10262955dff5adac5bce3e2645cbb3c4f2c4d6"
+        },
+        "omitted_hidden_files": 0
+      },
+      "contract": {
+        "goal": "Read the comparison page, audit all local page and CSS references, and package the public comparison page for offline review.",
+        "input": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\0",
+        "save_as": "real-batch-02-0",
+        "steps": [
+          {
+            "capability": "site.audit",
+            "attempts": 3
+          },
+          {
+            "capability": "site.preview",
+            "attempts": 1
+          }
+        ],
+        "composition": {
+          "mode": "local",
+          "backend": "openai/gpt-oss-20b",
+          "use_memory": true,
+          "collect_stats": true,
+          "require_research": true
+        },
+        "research_sources": [
+          "index.html"
+        ]
+      },
+      "submitted_offset_s": 0.062,
+      "deduplicated": true,
+      "queue_wait_s": 0.563,
+      "state": "VERIFIED",
+      "usage": {
+        "active_s": 48.73599999999254,
+        "cached_tokens": 0,
+        "input_tokens": 4996,
+        "model_calls": 7,
+        "output_tokens": 508
+      },
+      "blocker": null,
+      "reuse": "model_assisted_reuse",
+      "attempts": 3,
+      "duration_s": 50.609,
+      "end_to_end_s": 51.172
+    },
+    {
+      "job_id": "wo-84e419fff80ec94b",
+      "source": {
+        "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\dispatch\\mother-has-a-plan",
+        "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\1",
+        "file_count": 1,
+        "bytes": 5092,
+        "sha256": "0e7b267a97d1d9abd6be902a380ecb9b4453e3c1cb1658170ad1624dd975e2f5",
+        "file_hashes": {
+          "index.html": "46ec49e06f118af9c28589137a2d823e29baf6d48678b35d2db7b7231d0c8c9d"
+        },
+        "omitted_hidden_files": 0
+      },
+      "contract": {
+        "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+        "input": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\1",
+        "save_as": "real-batch-02-1",
+        "steps": [
+          {
+            "capability": "site.audit",
+            "attempts": 3
+          },
+          {
+            "capability": "site.preview",
+            "attempts": 1
+          }
+        ],
+        "composition": {
+          "mode": "replay",
+          "backend": "openai/gpt-oss-20b",
+          "use_memory": true,
+          "collect_stats": true
+        }
+      },
+      "submitted_offset_s": 0.141,
+      "deduplicated": true,
+      "queue_wait_s": 51.093,
+      "state": "VERIFIED",
+      "usage": {
+        "active_s": 0.17200000013690442,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "blocker": null,
+      "reuse": "parameterized_reuse",
+      "attempts": 2,
+      "duration_s": 0.313,
+      "end_to_end_s": 51.406
+    },
+    {
+      "job_id": "wo-0747acc15c832bd3",
+      "source": {
+        "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\apps\\fuel",
+        "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\2",
+        "file_count": 5,
+        "bytes": 231519,
+        "sha256": "adfa6a07fcf10765a01c87853ff0e8afd6ae6815bd54881719611a1ad2e98251",
+        "file_hashes": {
+          "icon-192.png": "2588c6915ceceb9b2928cbcee581dc882c02a372b36c51f609c627b650080cfe",
+          "icon-512.png": "fd4e59d42046ee6f5ad3f0c89369f1e31e841e1f748213aa07620af0f3d666e6",
+          "icon-maskable-512.png": "6d976fe6700ef2769113fac50bdcaacd68aedacd0e86f5aed5835631ac80a7ec",
+          "index.html": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f",
+          "manifest.webmanifest": "309e3aa3940bbd7f1fa12f5618746228d87cade41dc3e3a1f1557a1c38fd0e5b"
+        },
+        "omitted_hidden_files": 0
+      },
+      "contract": {
+        "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+        "input": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\2",
+        "save_as": "real-batch-02-2",
+        "steps": [
+          {
+            "capability": "site.audit",
+            "attempts": 3
+          },
+          {
+            "capability": "site.preview",
+            "attempts": 1
+          }
+        ],
+        "composition": {
+          "mode": "local",
+          "backend": "openai/gpt-oss-20b",
+          "use_memory": false,
+          "collect_stats": true
+        }
+      },
+      "submitted_offset_s": 0.297,
+      "deduplicated": true,
+      "queue_wait_s": 51.25,
+      "state": "VERIFIED",
+      "usage": {
+        "active_s": 41.671999999938535,
+        "cached_tokens": 0,
+        "input_tokens": 2679,
+        "model_calls": 6,
+        "output_tokens": 409
+      },
+      "blocker": null,
+      "reuse": "untried",
+      "attempts": 3,
+      "duration_s": 43.109,
+      "end_to_end_s": 94.359
+    },
+    {
+      "job_id": "wo-ebe419c3214c09de",
+      "source": {
+        "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\privacy",
+        "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\3",
+        "file_count": 1,
+        "bytes": 3080,
+        "sha256": "4780bc9a70454128f6170578e19a4a3675849ce5270deb9dba84fc50eaac428b",
+        "file_hashes": {
+          "index.html": "6d09ea0ec7810a04475832d80b5efd98a764c85591a18fe811977c2ca06ef42f"
+        },
+        "omitted_hidden_files": 0
+      },
+      "contract": {
+        "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+        "input": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\3",
+        "save_as": "real-batch-02-3",
+        "steps": [
+          {
+            "capability": "site.audit",
+            "attempts": 3
+          },
+          {
+            "capability": "site.preview",
+            "attempts": 1
+          }
+        ],
+        "composition": {
+          "mode": "replay",
+          "backend": "openai/gpt-oss-20b",
+          "use_memory": true,
+          "collect_stats": true
+        }
+      },
+      "submitted_offset_s": 0.344,
+      "deduplicated": true,
+      "queue_wait_s": 94.312,
+      "state": "VERIFIED",
+      "usage": {
+        "active_s": 0.15700000012293458,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "blocker": null,
+      "reuse": "parameterized_reuse",
+      "attempts": 2,
+      "duration_s": 0.266,
+      "end_to_end_s": 94.578
+    },
+    {
+      "job_id": "wo-16136b724bd61f9a",
+      "source": {
+        "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\gala\\terminal",
+        "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\4",
+        "file_count": 1,
+        "bytes": 4547,
+        "sha256": "94a12d4e8c5bddf1167f81f54ae75e579cd4b88ac6204810bdb6c04833d08195",
+        "file_hashes": {
+          "index.html": "40acdc237775f776e430914266c0ad44c3d0e1c48076c8e2fdff72f03330d7b7"
+        },
+        "omitted_hidden_files": 0
+      },
+      "contract": {
+        "goal": "Read the terminal page, audit local page and stylesheet dependencies, and package the exact public files for offline review.",
+        "input": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\4",
+        "save_as": "real-batch-02-4",
+        "steps": [
+          {
+            "capability": "site.audit",
+            "attempts": 3
+          },
+          {
+            "capability": "site.preview",
+            "attempts": 1
+          }
+        ],
+        "composition": {
+          "mode": "local",
+          "backend": "openai/gpt-oss-20b",
+          "use_memory": true,
+          "collect_stats": true,
+          "require_research": true
+        },
+        "research_sources": [
+          "index.html"
+        ]
+      },
+      "submitted_offset_s": 0.375,
+      "deduplicated": true,
+      "queue_wait_s": 94.547,
+      "state": "BLOCKED",
+      "usage": {
+        "active_s": 13.906000000013975,
+        "cached_tokens": 0,
+        "input_tokens": 1321,
+        "model_calls": 2,
+        "output_tokens": 160
+      },
+      "blocker": "ValueError: invalid or unauthorized JSON decision; receipt charged and saved for bounded repair: model reply violates the authorized role or action/research branch",
+      "reuse": "untried",
+      "attempts": 0,
+      "duration_s": 14.328,
+      "end_to_end_s": 108.875
+    },
+    {
+      "job_id": "wo-b3a2546328a732aa",
+      "source": {
+        "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\coach-setup",
+        "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\5",
+        "file_count": 11,
+        "bytes": 24555,
+        "sha256": "e01ca1e2c104bb93f8f3ebeda00dd295d398903f9a1da9b8b798eca2048cfcaa",
+        "file_hashes": {
+          "README.md": "07a0db770b5c2bcfb174fa6d2116ce8732d0a88affbdc9a0cdaf74bc0cb6fc15",
+          "coach-draft.mjs": "ef44b8a57845097f29691d07d4683eca555f45abf6e3660c35ad0f349aff7c64",
+          "completion.mjs": "00c28c52fdda6cafeb6479b08a7fd0775a25028964689f1eacb7ba51b74e08ff",
+          "index.html": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+          "onboarding-domain.mjs": "f73ddf7ed360e157fb26c4bc7023b10badcdf489ed8fd7af2697759be922b05e",
+          "onboarding-form.mjs": "b70c3ea57c12f7571230f7e40682b044c3569cb72223db3e83ed7d689fa5e08d",
+          "onboarding-questions.mjs": "5169c1500f4586c7b7c35410cfaf3a87230cc6448fa5a84c4ad4ba84aa3c7191",
+          "onboarding.css": "e9272ad87f27a467eaea5e617b13ba423505cd8c94269269cd206f268bc787b4",
+          "setup.mjs": "c00ebf36ad78b038dc09afa3cbe1255c45a8b00d287f687fd896d73d0dde7be4",
+          "studio-finish.mjs": "e94e6cfa4015a7ca8cbabe7bec920b2ad7bfdfcecc70686287f7dc3601cfdacb",
+          "transfer.mjs": "2dccc5df8a484d7246b37c419951e883ad7de98eafdf1b96db77adc2cfc00589"
+        },
+        "omitted_hidden_files": 0
+      },
+      "contract": {
+        "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+        "input": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\5",
+        "save_as": "real-batch-02-5",
+        "steps": [
+          {
+            "capability": "site.audit",
+            "attempts": 3
+          },
+          {
+            "capability": "site.preview",
+            "attempts": 1
+          }
+        ],
+        "composition": {
+          "mode": "replay",
+          "backend": "openai/gpt-oss-20b",
+          "use_memory": true,
+          "collect_stats": true
+        }
+      },
+      "submitted_offset_s": 0.5,
+      "deduplicated": true,
+      "queue_wait_s": 108.75,
+      "state": "VERIFIED",
+      "usage": {
+        "active_s": 0.8750000001164153,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "blocker": null,
+      "reuse": "parameterized_reuse",
+      "attempts": 2,
+      "duration_s": 1.0,
+      "end_to_end_s": 109.75
+    }
+  ],
+  "elapsed_s": 110.25,
+  "verified": 5,
+  "attempted": 6,
+  "observed_verified_per_hour": 163.265,
+  "rate_caveat": "Short-run observed rate; repeated inputs across batches are not counted as novel useful outputs."
+}

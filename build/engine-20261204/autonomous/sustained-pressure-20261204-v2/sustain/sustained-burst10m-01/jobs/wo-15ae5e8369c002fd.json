@@ -1,0 +1,286 @@
+{
+  "job_id": "wo-15ae5e8369c002fd",
+  "state": "VERIFIED",
+  "goal": "Audit owned source play/lilboyfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 35.",
+  "created_at": "2026-12-04T22:52:07+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:52:24+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 2.8589999999385327,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  },
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 2
+  },
+  "composition_calls": {},
+  "history": [
+    {
+      "at": "2026-12-04T22:52:24+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15ae5e8369c002fd\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [
+              "style.css"
+            ],
+            "css_url_level": true
+          },
+          "external": [
+            "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap",
+            "https://mominc.online/play/lilboyfriend/"
+          ],
+          "index_sha256": "cf6c3845628834911305cfb8e4ccc2c91048e032f83a4015eb4bae1293f38b14",
+          "references": [
+            {
+              "path": "boot.js",
+              "reference": "./boot.js?objects=12",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/mbs-channels.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/mbs-shim.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/state.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/touch-controls.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "style.css",
+              "reference": "./style.css?objects=12",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "tv",
+              "reference": "/tv/?ch=lilboyfriend",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/b6d18564ae0554342d3ec1fdbf89088f5d52875141be0772aa94dedf103252d0.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15ae5e8369c002fd\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15ae5e8369c002fd\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 32,
+          "paths": [
+            "assets/actors/hand-mesh.js",
+            "assets/lilbf-loop.mp3",
+            "audio.js",
+            "boot.js",
+            "choreography.js",
+            "content.js",
+            "energy-fields.js",
+            "home-details.js",
+            "illustration.js",
+            "index.html",
+            "main.js",
+            "mom-propaganda.js",
+            "object-surfaces.js",
+            "object-worlds.js",
+            "opening-layout.js",
+            "rig.js",
+            "room-copy.js",
+            "room-routes.js",
+            "rooms-a.js",
+            "rooms-b.js",
+            "sakura/LICENSE.txt",
+            "sakura/palette.js",
+            "sakura/post.js",
+            "sakura/quad.js",
+            "sakura/toon.js",
+            "style.css",
+            "surfaces.js",
+            "transition-veil.js",
+            "vendor/THREE-LICENSE.txt",
+            "vendor/three.core.js",
+            "vendor/three.module.js",
+            "world.js"
+          ],
+          "total_bytes": 4782835
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/5ea2acce735e88e1885edd9c0232cc0228e0721429d83ab31b7477b8d2776087.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15ae5e8369c002fd\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15ae5e8369c002fd\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 947,
+      "sha256": "e93f912843bc6d3f6d802ebc3b23e23173e4a7c5dce436997ec0fdb728901153",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15ae5e8369c002fd\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [
+              "style.css"
+            ],
+            "css_url_level": true
+          },
+          "external": [
+            "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap",
+            "https://mominc.online/play/lilboyfriend/"
+          ],
+          "index_sha256": "cf6c3845628834911305cfb8e4ccc2c91048e032f83a4015eb4bae1293f38b14",
+          "references": [
+            {
+              "path": "boot.js",
+              "reference": "./boot.js?objects=12",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/mbs-channels.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/mbs-shim.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/state.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/touch-controls.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "style.css",
+              "reference": "./style.css?objects=12",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "tv",
+              "reference": "/tv/?ch=lilboyfriend",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15ae5e8369c002fd\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 1482982,
+      "sha256": "792d8636be95ee626acae669749831a1c68d0454cf753f586d9a43e232646a72",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15ae5e8369c002fd\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 32,
+          "paths": [
+            "assets/actors/hand-mesh.js",
+            "assets/lilbf-loop.mp3",
+            "audio.js",
+            "boot.js",
+            "choreography.js",
+            "content.js",
+            "energy-fields.js",
+            "home-details.js",
+            "illustration.js",
+            "index.html",
+            "main.js",
+            "mom-propaganda.js",
+            "object-surfaces.js",
+            "object-worlds.js",
+            "opening-layout.js",
+            "rig.js",
+            "room-copy.js",
+            "room-routes.js",
+            "rooms-a.js",
+            "rooms-b.js",
+            "sakura/LICENSE.txt",
+            "sakura/palette.js",
+            "sakura/post.js",
+            "sakura/quad.js",
+            "sakura/toon.js",
+            "style.css",
+            "surfaces.js",
+            "transition-veil.js",
+            "vendor/THREE-LICENSE.txt",
+            "vendor/three.core.js",
+            "vendor/three.module.js",
+            "world.js"
+          ],
+          "total_bytes": 4782835
+        },
+        "ok": true
+      }
+    }
+  ]
+}

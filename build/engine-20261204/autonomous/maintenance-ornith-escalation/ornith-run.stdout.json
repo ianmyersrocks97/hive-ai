@@ -1,0 +1,426 @@
+{
+  "artifact_refs": {},
+  "attempts": 0,
+  "background": false,
+  "blocker": {
+    "items": [],
+    "kind": "failed",
+    "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply was cut off at the output limit before the JSON closed"
+  },
+  "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+  "contract_ref": "artifacts/a2f73d47a37be3a2fddba6407956e9d535455b1859daa9a95c62aaed733b8e82.json",
+  "created_at": "2026-12-05T00:06:12+00:00",
+  "episode": {
+    "allowed_files": [
+      "src/hive/supervisor.py"
+    ],
+    "artifact_refs": {},
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "checks": [
+      {
+        "exit": 1,
+        "log": "C:\\hive-jobs\\sj-a2f73d47a37b\\logs\\2-independent-durable-history-cadence-fence.log",
+        "name": "independent-durable-history-cadence-fence",
+        "status": "CHECK_FAILED"
+      }
+    ],
+    "diagnostics": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply was cut off at the output limit before the JSON closed",
+    "failure_class": "WRONG_OUTPUT",
+    "job_id": "sj-a2f73d47a37b!FAILED:3",
+    "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+    "outcome": "FAILED",
+    "provenance": {
+      "contract_ref": "artifacts/a2f73d47a37be3a2fddba6407956e9d535455b1859daa9a95c62aaed733b8e82.json",
+      "data_kind": "real",
+      "invoked_skill": null,
+      "model": "openai/gpt-oss-20b (local)",
+      "reconciled_steps": [],
+      "retrieved_skills": [
+        "none"
+      ],
+      "steps": {
+        "apply#1": "DONE",
+        "apply#2": "DONE",
+        "apply#3": "DONE",
+        "check#1": "DONE",
+        "check#2": "DONE",
+        "packet#1": "DONE",
+        "packet#2": "DONE",
+        "packet#3": "DONE",
+        "prepare": "DONE",
+        "propose#1": "DONE",
+        "propose#2": "DONE",
+        "propose#3": "DONE"
+      },
+      "workflow": "source_workflow"
+    },
+    "repository": "C:/hive-work/cmp",
+    "resource_usage": {
+      "active_s": 35.781,
+      "calls": 3,
+      "in": 4736,
+      "out": 4190
+    },
+    "source_group": "hive-maintenance-history",
+    "source_revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b"
+  },
+  "episode_id": null,
+  "heartbeat_at": 1796429222.7572863,
+  "history": [
+    {
+      "at": "2026-12-05T00:06:12+00:00",
+      "detail": null,
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-12-05T00:06:31+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-05T00:07:20+00:00",
+      "detail": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply was cut off at the output limit before the JSON closed",
+      "state": "FAILED"
+    }
+  ],
+  "job_id": "sj-a2f73d47a37b",
+  "kind": "source",
+  "last_diag": {
+    "attempt": 3,
+    "excerpt": "",
+    "kind": "MODEL_REPLY",
+    "log": null,
+    "summary": "the reply was cut off at the output limit before the JSON closed"
+  },
+  "lease": {
+    "generation": 1,
+    "owner": null,
+    "pid": 4040,
+    "token": "134409027908141277"
+  },
+  "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+  "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+  "outcome": "FAILED",
+  "skills": {
+    "invoked": null,
+    "retrieval": {
+      "ids": [],
+      "route": null,
+      "state": "ok"
+    },
+    "retrieved": [
+      "none"
+    ]
+  },
+  "source_group": "hive-maintenance-history",
+  "state": "FAILED",
+  "steps": {
+    "apply#1": {
+      "finished_at": "2026-12-05T00:06:54+00:00",
+      "op_key": "sj-a2f73d47a37b:apply#1:1",
+      "planned": {
+        "post": {
+          "src/hive/supervisor.py": "d154db0520324ab909b3df0eebf6feff887dfb5b3272dd06d6bb8ba4285525b9"
+        },
+        "pre": {
+          "src/hive/supervisor.py": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5"
+        }
+      },
+      "receipt": {
+        "files": {
+          "src/hive/supervisor.py": {
+            "post": "d154db0520324ab909b3df0eebf6feff887dfb5b3272dd06d6bb8ba4285525b9",
+            "pre": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-12-05T00:06:54+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "apply#2": {
+      "finished_at": "2026-12-05T00:07:02+00:00",
+      "op_key": "sj-a2f73d47a37b:apply#2:1",
+      "planned": {
+        "post": {
+          "src/hive/supervisor.py": "6ea44dc6b8d4fc2814e1722fd605eb95e86a31cdf622d9c7e1007feb95907576"
+        },
+        "pre": {
+          "src/hive/supervisor.py": "d154db0520324ab909b3df0eebf6feff887dfb5b3272dd06d6bb8ba4285525b9"
+        }
+      },
+      "receipt": {
+        "files": {
+          "src/hive/supervisor.py": {
+            "post": "6ea44dc6b8d4fc2814e1722fd605eb95e86a31cdf622d9c7e1007feb95907576",
+            "pre": "d154db0520324ab909b3df0eebf6feff887dfb5b3272dd06d6bb8ba4285525b9"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-12-05T00:07:02+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "apply#3": {
+      "op_key": "sj-a2f73d47a37b:apply#3:0",
+      "receipt": {
+        "diagnostic": {
+          "attempt": 3,
+          "excerpt": "",
+          "kind": "MODEL_REPLY",
+          "log": null,
+          "summary": "the reply was cut off at the output limit before the JSON closed"
+        },
+        "rejected": true
+      },
+      "state": "DONE",
+      "tries": 0
+    },
+    "check#1": {
+      "finished_at": "2026-12-05T00:06:54+00:00",
+      "op_key": "sj-a2f73d47a37b:check#1:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+              "C:/hive-work/cmp/build/engine-20261204/autonomous/check_maintenance_history_source.py",
+              "{work}"
+            ],
+            "attempt": 1,
+            "clock": "monotonic",
+            "duration_s": 0.69,
+            "excerpt": "      \"passed\": false,\n      \"error\": \"AssertionError: exact YIELDED snapshot was lost when cadence slot 1 was reused\"\n    },\n    {\n      \"case\": \"interrupted-durable-owner-fence\",\n      \"passed\": true,\n      \"durable_paths\": {\n        \"interrupted\": [\n          \"supervisor/maintenance/1/history\"\n        ],\n        \"completed\": [\n          \"supervisor/maintenance/1\"\n        ]\n      }\n    }",
+            "exit": 1,
+            "log": "C:\\hive-jobs\\sj-a2f73d47a37b\\logs\\1-independent-durable-history-cadence-fence.log",
+            "log_bytes": 738,
+            "log_sha256": "378dbe8be6c594f9fdffa7396d44075824736bd6428d850e3cff12d627ed3913",
+            "name": "independent-durable-history-cadence-fence",
+            "status": "CHECK_FAILED",
+            "summary": "independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.69s)",
+            "timeout_s": 30
+          }
+        ],
+        "diagnostic": {
+          "attempt": 1,
+          "excerpt": "      \"passed\": false,\n      \"error\": \"AssertionError: exact YIELDED snapshot was lost when cadence slot 1 was reused\"\n    },\n    {\n      \"case\": \"interrupted-durable-owner-fence\",\n      \"passed\": true,\n      \"durable_paths\": {\n        \"interrupted\": [\n          \"supervisor/maintenance/1/history\"\n        ],\n        \"completed\": [\n          \"supervisor/maintenance/1\"\n        ]\n      }\n    }",
+          "kind": "CHECK_FAILED",
+          "log": "C:\\hive-jobs\\sj-a2f73d47a37b\\logs\\1-independent-durable-history-cadence-fence.log",
+          "summary": "independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.69s)"
+        },
+        "passed": false
+      },
+      "started_at": "2026-12-05T00:06:54+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "check#2": {
+      "finished_at": "2026-12-05T00:07:02+00:00",
+      "op_key": "sj-a2f73d47a37b:check#2:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+              "C:/hive-work/cmp/build/engine-20261204/autonomous/check_maintenance_history_source.py",
+              "{work}"
+            ],
+            "attempt": 2,
+            "clock": "monotonic",
+            "duration_s": 0.48,
+            "excerpt": "      \"passed\": false,\n      \"error\": \"AssertionError: \"\n    },\n    {\n      \"case\": \"interrupted-durable-owner-fence\",\n      \"passed\": false,\n      \"error\": \"AssertionError: \"\n    }\n  ],\n  \"history_scope\": \"supervisor/maintenance/\",\n  \"native_calls\": 0,\n  \"canonical_store_writes\": 0\n}",
+            "exit": 1,
+            "log": "C:\\hive-jobs\\sj-a2f73d47a37b\\logs\\2-independent-durable-history-cadence-fence.log",
+            "log_bytes": 527,
+            "log_sha256": "aa5d364ef25be8b33f5d2ea9aec381b882cc554a18c6302c5572017d7e62e0cd",
+            "name": "independent-durable-history-cadence-fence",
+            "status": "CHECK_FAILED",
+            "summary": "independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.48s)",
+            "timeout_s": 30
+          }
+        ],
+        "diagnostic": {
+          "attempt": 2,
+          "excerpt": "      \"passed\": false,\n      \"error\": \"AssertionError: \"\n    },\n    {\n      \"case\": \"interrupted-durable-owner-fence\",\n      \"passed\": false,\n      \"error\": \"AssertionError: \"\n    }\n  ],\n  \"history_scope\": \"supervisor/maintenance/\",\n  \"native_calls\": 0,\n  \"canonical_store_writes\": 0\n}",
+          "kind": "CHECK_FAILED",
+          "log": "C:\\hive-jobs\\sj-a2f73d47a37b\\logs\\2-independent-durable-history-cadence-fence.log",
+          "summary": "independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.48s)"
+        },
+        "passed": false
+      },
+      "started_at": "2026-12-05T00:07:02+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#1": {
+      "finished_at": "2026-12-05T00:06:42+00:00",
+      "op_key": "sj-a2f73d47a37b:packet#1:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2173,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/94468357b70888b8169dbd686b63653bec84db7a75a734e1960c6fee53d0e83e.json",
+        "packet_sha256": "a59e60d4751bb11ae82131a309cbd02180df7d25d1fb2679211cde9e9ba4d296",
+        "path": "C:\\hive-jobs\\sj-a2f73d47a37b\\packets\\packet-1.txt"
+      },
+      "started_at": "2026-12-05T00:06:42+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#2": {
+      "finished_at": "2026-12-05T00:06:54+00:00",
+      "op_key": "sj-a2f73d47a37b:packet#2:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2336,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/b94ebe89b73d919a800771addf0d3ed19cdfd366d871ce353c5d18ca91ffa401.json",
+        "packet_sha256": "d48781c5a7a476fe91b558c7e4e4ae477c4252ade9951018fb2f8dfed618ddc2",
+        "path": "C:\\hive-jobs\\sj-a2f73d47a37b\\packets\\packet-2.txt"
+      },
+      "started_at": "2026-12-05T00:06:54+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#3": {
+      "finished_at": "2026-12-05T00:07:02+00:00",
+      "op_key": "sj-a2f73d47a37b:packet#3:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2268,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/359c7e088520038cf19d44b4ed6c02da7bf67335c43fb7af430a6cd8d6fe9911.json",
+        "packet_sha256": "d1ff076e78f494df716f9a5e8ac7f1c38c1299b7a7d3080b8a169c69f8dd7ca6",
+        "path": "C:\\hive-jobs\\sj-a2f73d47a37b\\packets\\packet-3.txt"
+      },
+      "started_at": "2026-12-05T00:07:02+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "prepare": {
+      "finished_at": "2026-12-05T00:06:42+00:00",
+      "op_key": "sj-a2f73d47a37b:prepare:1",
+      "planned": null,
+      "receipt": {
+        "base_patch": null,
+        "baseline_sha256": "c4ddf668110dc12e672d9e546e46091ce6823857b879ad42f8146bedd6e0207c",
+        "files": 1355,
+        "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+        "tree": "8bc781b9566d5c672347a3761d28cedf7ad155f6",
+        "work": "C:\\hive-jobs\\sj-a2f73d47a37b\\work"
+      },
+      "started_at": "2026-12-05T00:06:31+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#1": {
+      "finished_at": "2026-12-05T00:06:54+00:00",
+      "op_key": "sj-a2f73d47a37b:propose#1:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 11.546,
+        "edits": [
+          {
+            "file": "src/hive/supervisor.py",
+            "find": "            key = f\"supervisor/maintenance/{n}\"\n            rec = {\"n\": n, \"state\": \"MAINTENANCE\", \"started_at\": self.clock(), \"episodes\": len(self.s.get(EPI, []))}\n            self.s.set(key, rec)",
+            "replace": "            key = f\"supervisor/maintenance/{n}\"\n            rec = {\"n\": n, \"state\": \"MAINTENANCE\", \"started_at\": self.clock(), \"episodes\": len(self.s.get(EPI, []))}\n            old = self.s.get(key)\n            if old is not None:\n                self.s.set(f\"{key}/history\", old)\n            self.s.set(key, rec)"
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-c8d4f277c6d5",
+        "reply_head": "```json\n{\"edits\":[{\"file\":\"src/hive/supervisor.py\",\"find\":\"            key = f\\\"supervisor/maintenance/{n}\\\"\\n            rec = {\\\"n\\\": n, \\\"state\\\": \\\"MAINTENANCE\\\", \\\"started_at\\\": self.clock(), \\\"episodes\\\": len(self.s.get(EPI, []))}\\n            self.s.set(key, rec)\",\"replace\":\"            key = f\\\"supervisor/maintenance/{n}\\\"\\n            rec = {\\\"n\\\": n, \\\"state\\\": \\\"MAINTENANCE\\\", \\\"started_at\\\": self.clock(), \\\"episodes\\\": len(self.s.get(EPI, []))}\\n            old = self.s.get(key)\\n            if old is not None:\\n                self.s.set(f\\\"{key}/history\\\", old)\\n            self.",
+        "reply_ref": "artifacts/c50c9f76f2a440737aa5dfab7c7c1e512bc13b5c07519604ebe90aedb6228b8a.json",
+        "usage": {
+          "completion_tokens": 1337,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1130
+          },
+          "prompt_tokens": 1502,
+          "total_tokens": 2839
+        }
+      },
+      "started_at": "2026-12-05T00:06:42+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#2": {
+      "finished_at": "2026-12-05T00:07:02+00:00",
+      "op_key": "sj-a2f73d47a37b:propose#2:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 7.047,
+        "edits": [
+          {
+            "file": "src/hive/supervisor.py",
+            "find": "            rec.update(state=\"YIELDED\" if (out or {}).get(\"yielded\") else \"COMPLETE\", result=out, finished_at=self.clock())",
+            "replace": "            if (out or {}).get(\"yielded\"):\n                # preserve the exact old YIELDED/interrupted snapshot at the reused key\n                if old is not None:\n                    self.s.set(key, old)\n                rec.update(state=\"YIELDED\", result=out, finished_at=self.clock())\n            else:\n                rec.update(state=\"COMPLETE\" if not rec.get(\"state\") else rec.get(\"state\"), result=out, finished_at=self.clock())"
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-2485fb8ab9eb",
+        "reply_head": "{\n  \"edits\": [\n    {\n      \"file\": \"src/hive/supervisor.py\",\n      \"find\": \"            rec.update(state=\\\"YIELDED\\\" if (out or {}).get(\\\"yielded\\\") else \\\"COMPLETE\\\", result=out, finished_at=self.clock())\",\n      \"replace\": \"            if (out or {}).get(\\\"yielded\\\"):\\n                # preserve the exact old YIELDED/interrupted snapshot at the reused key\\n                if old is not None:\\n                    self.s.set(key, old)\\n                rec.update(state=\\\"YIELDED\\\", result=out, finished_at=self.clock())\\n            else:\\n                rec.update(state=\\\"COMPLETE\\\" if not rec",
+        "reply_ref": "artifacts/98aac1076d3aeffe8eb60428a3e23fd0e1177726021361354fc14c7b265424f1.json",
+        "usage": {
+          "completion_tokens": 805,
+          "completion_tokens_details": {
+            "reasoning_tokens": 620
+          },
+          "prompt_tokens": 1648,
+          "total_tokens": 2453
+        }
+      },
+      "started_at": "2026-12-05T00:06:54+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#3": {
+      "finished_at": "2026-12-05T00:07:20+00:00",
+      "op_key": "sj-a2f73d47a37b:propose#3:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 17.188,
+        "diagnostic": "the reply was cut off at the output limit before the JSON closed",
+        "edits": null,
+        "finish": "length",
+        "lease": "rl-941f5525ed74",
+        "reply_head": "",
+        "reply_ref": "artifacts/99bc87e08a762e95560c926dbbd0dc87dfcf8ac242e7de3c37a746436f850f10.json",
+        "usage": {
+          "completion_tokens": 2048,
+          "completion_tokens_details": {
+            "reasoning_tokens": 2031
+          },
+          "prompt_tokens": 1586,
+          "total_tokens": 3634
+        }
+      },
+      "started_at": "2026-12-05T00:07:02+00:00",
+      "state": "DONE",
+      "tries": 1
+    }
+  },
+  "usage": {
+    "active_s": 35.781,
+    "calls": 3,
+    "in": 4736,
+    "out": 4190
+  },
+  "work_lease": {
+    "expires_at": 1796430991.1618936,
+    "renewals": 0,
+    "started_at": 1796429191.1618936
+  }
+}

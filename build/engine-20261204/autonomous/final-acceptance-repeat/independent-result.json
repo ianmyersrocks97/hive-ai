@@ -1,0 +1,75 @@
+{
+  "cases": {
+    "A": {
+      "job_id": "wo-1713d61ee09cd9ea",
+      "state": "VERIFIED",
+      "usage": {
+        "active_s": 2.9850000000614614,
+        "cached_tokens": 0,
+        "input_tokens": 1412,
+        "model_calls": 4,
+        "output_tokens": 219
+      },
+      "oracle_passed": true
+    },
+    "B-memory": {
+      "job_id": "wo-da1f991ea683ff9c",
+      "state": "VERIFIED",
+      "usage": {
+        "active_s": 2.844000000006517,
+        "cached_tokens": 0,
+        "input_tokens": 1704,
+        "model_calls": 4,
+        "output_tokens": 268
+      },
+      "oracle_passed": true
+    },
+    "B-control": {
+      "job_id": "wo-e312f479a3d907aa",
+      "state": "VERIFIED",
+      "usage": {
+        "active_s": 3.3440000000614702,
+        "cached_tokens": 0,
+        "input_tokens": 1400,
+        "model_calls": 4,
+        "output_tokens": 313
+      },
+      "oracle_passed": true
+    },
+    "C": {
+      "job_id": "wo-41e80939488e63ac",
+      "state": "VERIFIED",
+      "usage": {
+        "active_s": 0.2190000000409782,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "oracle_passed": true
+    }
+  },
+  "restart": {
+    "old_pid": 34680,
+    "old_alive_at_stop": false,
+    "new_pid": 33260,
+    "new_start_token": "134408996995766910",
+    "pause_to_resume_s": 38.4176139831543,
+    "queued_while_stopped": true
+  },
+  "memory": {
+    "a_retained": "artifacts/1bfb6d67da02b15e83ad9a80bd35a0b947a9494e50e0bd504e979eed46020915.json",
+    "b_used_procedure": "artifacts/d8aa70307b62d2b042d97a46da8fc80675ab2273c885545971748bf54b3a203e.json",
+    "b_used_origin_job": "wo-4f70430b20b3cdff",
+    "b_used_origin_episode_state": "VERIFIED",
+    "b_cited_step": "package",
+    "b_control_retrieved": [],
+    "b_used_repeat_a": false
+  },
+  "limitations": [
+    "repeat inputs, not newly unseen",
+    "single fixed-order pair; no causal benefit established",
+    "separate restart instance evidence, not a machine reboot",
+    "CSS assessed by production observer, no visual quality assessment"
+  ]
+}

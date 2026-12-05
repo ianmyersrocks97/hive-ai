@@ -1,0 +1,76 @@
+{
+  "blocker": null,
+  "composition": {
+    "brief_sha256": "ec978448d12883749c59d5da7634459d78a66adcf1ab1442d74d1d3aa0ab0c6e",
+    "calls": {},
+    "decisions": [],
+    "episode_ref": "artifacts/0a4c1c898c8c6550ca6048cd4f161e174ef2446e699d9f41aa48e31788bba514.json",
+    "evidence": [],
+    "family": "d7d8a8bf42dfb47970814ada",
+    "recipe_ref": "artifacts/65467ee38ba9bf5f60e13e1f2f369cffe8aead57923ceb2fc38624a032b72ff9.json",
+    "retained_update": "artifacts/d64b98b25b5c8946710bfc4ac291a9c9dca56d1acf5a892a124897899a4b4206.json",
+    "retrieved": [],
+    "reuse": "untried",
+    "usage": {
+      "model_calls": 0,
+      "source_reads": 0,
+      "tokens": 0,
+      "tool_actions": 1
+    },
+    "used_evidence": []
+  },
+  "created_at": "2026-12-04T21:40:57+00:00",
+  "cursor": 1,
+  "definition_ref": "artifacts/0216198bb7ddb9c77ccabd1cb4ff190a5a63d486920c568f535a2a884fcef4ed.json",
+  "goal": "Package the owned Privacy source public files and verify every ZIP path and byte independently.",
+  "history": [
+    {
+      "at": "2026-12-04T21:40:57+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "job_id": "wo-7d6da0cd2c0ef473",
+  "kind": "work_order",
+  "lease": null,
+  "state": "VERIFIED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7d6da0cd2c0ef473\\step-1\\attempt-1\\preview.zip",
+      "attempts": [
+        {
+          "action": "package",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7d6da0cd2c0ef473\\step-1\\attempt-1\\preview.zip",
+          "body_ref": "artifacts/9bafbd1ac68e213d7e2c88b7ad3c9e03fa31abe4b6cb24fd5ab21cd8f6483044.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7d6da0cd2c0ef473\\step-1\\attempt-1\\preview.zip",
+            "discrepancy": "",
+            "facts": {
+              "file_count": 1,
+              "paths": [
+                "index.html"
+              ],
+              "total_bytes": 3080
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/6cde3ccdbabefa19f3b1ef65d3af669584415ef44570465b1dc24475b6e54b5b.json",
+          "packet_ref": "artifacts/bcfb940582a74b4a956f73d16eca27b1c9744667ba06368266ac50ef35bed8fa.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.preview",
+      "output_manifest": {
+        "preview.zip": "7e1f403b5ca030a8b5032dad1cc9f185c9a25dec3822ff81a8fac5ddadbd0674"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 0.09399999992456287,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  }
+}

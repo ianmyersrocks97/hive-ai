@@ -1,0 +1,9 @@
+# Independent Ornith escalation result
+
+FAILED: `sj-a2f73d47a37b` produced no verified patch. Attempt 1 passed the source boundary and interrupted-owner-fence cases but lost the exact first YIELDED snapshot; attempt 2 passed the source boundary and failed both repeated-yield and interrupted-owner-fence cases. Attempt 3 exhausted its 2,048-output-token limit before its JSON closed, so no third edit or behavioral check occurred. This is a durable cadence/history and owner-fence repair quality gap, not evidence of a valid conflicting specialist answer or automatic arbitration.
+
+The saved original GPT and Ornith contracts differ only in backend; both use the same fixed checker and source baseline. Ornith used three calls, 4,736 input and 4,190 output tokens, 35.781 active seconds and 49.391 seconds run wall. The earlier GPT job also FAILED, with three calls, 4,386 input and 652 output tokens and 4.687 active seconds. Residency and execution conditions differ; this is not a controlled speed ranking. The recorded guarded switch to Ornith took 11.953 seconds, and the completed switch back to GPT took 13.329 seconds.
+
+**Provenance defect:** the failed Ornith episode incorrectly says `openai/gpt-oss-20b (local)` because `source_workflow._episode` hardcodes that label for all non-stub jobs. All three actual gateway request and response IDs say `ornith-1.0-9b`, and their token totals exactly match the job. Use the backend contract and gateway receipts for this job; do not treat the episode model label as reliable model-stratified evidence. Preserve the historical record and correct attribution through an explicit append-only path.
+
+No retry, model call, service action or patch application was performed during this independent review. The comparison is an exposed operator-selected debugging case, not a held-out evaluation. Preparation-status documents are historical and do not supersede this executed outcome.

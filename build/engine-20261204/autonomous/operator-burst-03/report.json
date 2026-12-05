@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "context": "Post-5ce05bb service and repeated recovery during active85m workload. First four queries repeat burst02; fifth checks the new blocked owned-worker case. Sequential requests, no interactive UI claim.",
+  "rows": [
+    {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:/hive-work/demo/c5d",
+        "supervisor",
+        "status"
+      ],
+      "elapsed_s": 0.297,
+      "returncode": 0,
+      "json_valid": true,
+      "stdout": "1-1.stdout.json",
+      "observed_at_epoch": 1796427232.878194,
+      "state": null
+    },
+    {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:/hive-work/demo/c5d",
+        "work",
+        "resources"
+      ],
+      "elapsed_s": 0.344,
+      "returncode": 0,
+      "json_valid": true,
+      "stdout": "1-2.stdout.json",
+      "observed_at_epoch": 1796427233.1772158,
+      "state": null
+    },
+    {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:/hive-work/demo/c5d",
+        "work",
+        "status"
+      ],
+      "elapsed_s": 0.359,
+      "returncode": 0,
+      "json_valid": true,
+      "stdout": "1-3.stdout.json",
+      "observed_at_epoch": 1796427233.5170002,
+      "state": null
+    },
+    {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:/hive-work/demo/c5d",
+        "work",
+        "status",
+        "sj-f3b2b87dfb69"
+      ],
+      "elapsed_s": 0.297,
+      "returncode": 0,
+      "json_valid": true,
+      "stdout": "1-4.stdout.json",
+      "observed_at_epoch": 1796427233.8855722,
+      "state": "FAILED"
+    },
+    {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:/hive-work/demo/c5d",
+        "work",
+        "inspect",
+        "wo-abfd2593b9f111fb"
+      ],
+      "elapsed_s": 0.312,
+      "returncode": 0,
+      "json_valid": true,
+      "stdout": "1-5.stdout.json",
+      "observed_at_epoch": 1796427234.1888227,
+      "state": "BLOCKED"
+    },
+    {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:/hive-work/demo/c5d",
+        "supervisor",
+        "status"
+      ],
+      "elapsed_s": 0.281,
+      "returncode": 0,
+      "json_valid": true,
+      "stdout": "2-1.stdout.json",
+      "observed_at_epoch": 1796427234.4949906,
+      "state": null
+    },
+    {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:/hive-work/demo/c5d",
+        "work",
+        "resources"
+      ],
+      "elapsed_s": 0.328,
+      "returncode": 0,
+      "json_valid": true,
+      "stdout": "2-2.stdout.json",
+      "observed_at_epoch": 1796427234.7907305,
+      "state": null
+    },
+    {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:/hive-work/demo/c5d",
+        "work",
+        "status"
+      ],
+      "elapsed_s": 0.344,
+      "returncode": 0,
+      "json_valid": true,
+      "stdout": "2-3.stdout.json",
+      "observed_at_epoch": 1796427235.1136432,
+      "state": null
+    },
+    {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:/hive-work/demo/c5d",
+        "work",
+        "status",
+        "sj-f3b2b87dfb69"
+      ],
+      "elapsed_s": 0.313,
+      "returncode": 0,
+      "json_valid": true,
+      "stdout": "2-4.stdout.json",
+      "observed_at_epoch": 1796427235.4617863,
+      "state": "FAILED"
+    },
+    {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:/hive-work/demo/c5d",
+        "work",
+        "inspect",
+        "wo-abfd2593b9f111fb"
+      ],
+      "elapsed_s": 0.297,
+      "returncode": 0,
+      "json_valid": true,
+      "stdout": "2-5.stdout.json",
+      "observed_at_epoch": 1796427235.7640152,
+      "state": "BLOCKED"
+    }
+  ],
+  "all_returned_valid_json": true,
+  "min_s": 0.281,
+  "median_s": 0.3125,
+  "max_s": 0.359
+}

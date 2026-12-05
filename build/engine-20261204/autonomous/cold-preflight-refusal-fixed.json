@@ -1,0 +1,57 @@
+﻿{
+  "operation_key": "campaign-cold-preflight-02",
+  "operation": "cold-reload",
+  "source": "openai/gpt-oss-20b",
+  "target": "openai/gpt-oss-20b",
+  "lease": "rl-a4f791068dad",
+  "state": "failed",
+  "phases": [
+    {
+      "phase": "inspect",
+      "elapsed_s": 0.437,
+      "status": "ok"
+    },
+    {
+      "phase": "estimate",
+      "elapsed_s": 1.062,
+      "status": "ok"
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "before",
+      "at": 1796419790.7788622,
+      "gpu_total_mib": 16303,
+      "gpu_used_mib": 12642,
+      "gpu_free_mib": 3356,
+      "ram_available_mib": 11179,
+      "disk_free_mib": 3344,
+      "obs_running": false
+    }
+  ],
+  "phase_detail": {
+    "file_read": null,
+    "deserialize": null,
+    "gpu_transfer": null
+  },
+  "detail_unavailable": "LM Studio CLI does not expose these phases",
+  "original": {
+    "identifier": "openai/gpt-oss-20b",
+    "modelKey": "openai/gpt-oss-20b",
+    "contextLength": 32768,
+    "parallel": 4
+  },
+  "load_config": {
+    "context": 32768,
+    "parallel": 4,
+    "gpu": "max"
+  },
+  "estimate_output": "Model: openai/gpt-oss-20b\nContext Length: 32,768\nGPU Offload: 100%\nEstimated GPU Memory:   14.01 GiB\nEstimated Total Memory: 14.01 GiB\n\nEstimate: This model may be loaded based on your resource guardrails settings.\n",
+  "estimate_mib": {
+    "gpu": 14346.24,
+    "total": 14346.24
+  },
+  "error": "Refused: estimated model plus desktop/request reserve exceeds physical GPU memory; source retained",
+  "elapsed_s": 1.718,
+  "mutated": false
+}

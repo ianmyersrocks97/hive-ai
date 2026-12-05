@@ -1,0 +1,3653 @@
+{
+  "jobs": [
+    {
+      "job_id": "sj-10b4b5a5cc5b",
+      "state": "DELIVERED",
+      "outcome": "VERIFIED",
+      "objective": "MOM's 2048 Reminder (Android, com.mominc.alarm2048): the in-app 'Update available' offer banner (the `banner` TextView in AlarmActivity.onCreate, gravity TOP over a FrameLayout) sits half under the status bar on this edge-to-edge app (targetSdk 37), so its upper half is hidden and only its lower edge can be tapped. Make the banner's TOP padding include the system status-bar inset so the whole banner and its tap target sit below the status bar. Keep the side and bottom padding (24 / 20), the colours, the text and every other behaviour unchanged.",
+      "blocker": null,
+      "next_action": null,
+      "episode_id": "sj-10b4b5a5cc5b#visual"
+    },
+    {
+      "job_id": "sj-206f16fc3b21",
+      "state": "AWAITING_CHECK",
+      "outcome": "PROVISIONAL",
+      "objective": "MOM's 2048 Reminder (Android): RELATED to job sj-10b4b5a5cc5b (status-bar inset on the update-offer banner, applied as the base patch). The same edge-to-edge defect class applies sideways: in landscape the banner's text can sit under a display cutout (notch) at the left or right edge. Extend the existing insets listener on `banner` so left and right padding become 24 + the display-cutout inset (WindowInsetsCompat.Type.displayCutout()) while top stays 20 + the status-bar inset and bottom stays 20. Keep everything else unchanged.",
+      "blocker": null,
+      "next_action": "parent: emulator/device visual check, then `hive work visual sj-206f16fc3b21 --receipt FILE`",
+      "episode_id": "sj-206f16fc3b21"
+    },
+    {
+      "job_id": "sj-b1d9707dd247",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "MOM's 2048 Reminder (Android): RELATED to job sj-10b4b5a5cc5b (status-bar inset on the update-offer banner, applied as the base patch). The same edge-to-edge defect class applies sideways: in landscape the banner's text can sit under a display cutout (notch) at the left or right edge. Extend the existing insets listener on `banner` so left and right padding become 24 + the display-cutout inset (WindowInsetsCompat.Type.displayCutout()) while top stays 20 + the status-bar inset and bottom stays 20. Keep everything else unchanged.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: gradle-unit-tests-and-debug-build CHECK_FAILED (exit 1, 21.63s)"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-d535ad2bd121",
+      "state": "DELIVERED",
+      "outcome": "VERIFIED",
+      "objective": "Continue the related banner inset task after sj-b1d9707dd247 failed compilation. Keep the verified status-bar fix. Change ONLY the existing v.setPadding call inside the banner insets listener so left and right padding are 24 plus their respective displayCutout insets. Top remains 20 + statusBar; bottom remains 20. The app is portrait-locked on this phone; landscape is a derived development probe, not an outstanding reported phone bug.",
+      "blocker": null,
+      "next_action": null,
+      "episode_id": "sj-d535ad2bd121"
+    },
+    {
+      "job_id": "sj-ee1ff475256b",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "MOM's 2048 Reminder (Android, com.mominc.alarm2048): the in-app 'Update available' offer banner (the `banner` TextView in AlarmActivity.onCreate, gravity TOP over a FrameLayout) sits half under the status bar on this edge-to-edge app (targetSdk 37), so its upper half is hidden and only its lower edge can be tapped. Make the banner's TOP padding include the system status-bar inset so the whole banner and its tap target sit below the status bar. Keep the side and bottom padding (24 / 20), the colours, the text and every other behaviour unchanged.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: EDIT_REJECTED: find text does not occur exactly once in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: 'setBackgroundColor(0xFFFFD36E.toInt()); setTextColor(0xFF2A0A44.toInt()); textSi'"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-0021f6fd2873",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "MOM's 2048 Reminder (Android, com.mominc.alarm2048): the in-app 'Update available' offer banner (the `banner` TextView in AlarmActivity.onCreate, gravity TOP over a FrameLayout) sits half under the status bar on this edge-to-edge app (targetSdk 37), so its upper half is hidden and only its lower edge can be tapped. Make the banner's TOP padding include the system status-bar inset so the whole banner and its tap target sit below the status bar. Keep the side and bottom padding (24 / 20), the colours, the text and every other behaviour unchanged.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: behaviour evidence failed: regex /ViewCompat\\.setOnApplyWindowInsetsListener\\(\\s*banner/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: not found"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-ad0176f5abf1",
+      "state": "AWAITING_CHECK",
+      "outcome": "PROVISIONAL",
+      "objective": "Continue the related banner inset task after sj-b1d9707dd247 failed compilation. Keep the verified status-bar fix. Change ONLY the existing v.setPadding call inside the banner insets listener so left and right padding are 24 plus their respective displayCutout insets. Top remains 20 + statusBar; bottom remains 20. The app is portrait-locked on this phone; landscape is a derived development probe, not an outstanding reported phone bug.",
+      "blocker": null,
+      "next_action": "parent: capture the visual check on an emulator/device with the delivered preview APK, then `hive work visual sj-ad0176f5abf1 --receipt FILE` (`hive work visual sj-ad0176f5abf1` prints what the receipt must bind)",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-1ac6d27be306",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "FileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\autonomous\\\\source-jobs\\\\sj-1ac6d27be306\\\\work\\\\experiments\\\\results\\\\next-loop-20261121\\\\objective-evidence\\\\smoke-attempt1\\\\data-row-count-boundary-256\\\\artifacts\\\\068f3f3efbaf315d94e78e46923708ab14678f6b0f7d0c884726"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-09f945b9e753",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: EDIT_REJECTED: find text does not occur exactly once in src/hive/local_profile.py: '    raw = subprocess.run([\"nvidia-smi\", \"--query-gpu=memory.total,memory.used\", '"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-4a87fbde3c5d",
+      "state": "DELIVERED",
+      "outcome": "VERIFIED",
+      "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+      "blocker": null,
+      "next_action": null,
+      "episode_id": "sj-4a87fbde3c5d"
+    },
+    {
+      "job_id": "sj-81174d119a2f",
+      "state": "DELIVERED",
+      "outcome": "VERIFIED",
+      "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+      "blocker": null,
+      "next_action": null,
+      "episode_id": "sj-81174d119a2f"
+    },
+    {
+      "job_id": "sj-ad3bd7534f9a",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply was cut off at the output limit before the JSON closed"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-5832959092e3",
+      "state": "DELIVERED",
+      "outcome": "VERIFIED",
+      "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+      "blocker": null,
+      "next_action": null,
+      "episode_id": "sj-5832959092e3"
+    },
+    {
+      "job_id": "sj-0088a449f7a9",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "Fix the measured HIVE readiness mismatch: eligible reported true while the exclusive local resource slot was occupied, although reserve correctly refused. Expose configured gpu_concurrency in status and make eligibility reject full live slot occupancy before the active campaign budget exemption. Preserve atomic reservation, idempotency, accounting, paid blocking and existing physical/context constraints.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-occupied-slot-check CHECK_FAILED (exit 1, 0.38s)"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-7a5b9036fb78",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "Fix the measured HIVE readiness mismatch: eligible reported true while the exclusive local resource slot was occupied, although reserve correctly refused. Expose configured gpu_concurrency in status and make eligibility reject full live slot occupancy before the active campaign budget exemption. Preserve atomic reservation, idempotency, accounting, paid blocking and existing physical/context constraints.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: EDIT_REJECTED: find text does not occur exactly once in src/hive/resource_leases.py: '    if st.get(\"campaign_authorization\"):\\n        return True, None\\n    if st[\"li'"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-721dc158e657",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.36s)"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-8229c79e9709",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the edits produced no change to the source"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    },
+    {
+      "job_id": "sj-f3b2b87dfb69",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.56s)"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "episode_id": null
+    }
+  ],
+  "work_orders": [
+    {
+      "job_id": "wo-6c29ad0ae4b1c515",
+      "state": "BLOCKED",
+      "goal": "Audit the selected public MOM site, produce its canonical file inventory, and deliver a byte-faithful preview ZIP.",
+      "cursor": 0,
+      "blocker": "no remaining action: ValueError: body did not write the declared artifact",
+      "usage": {
+        "active_s": 0.01600000006146729,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-ddf09478cce9f9e2",
+      "state": "VERIFIED",
+      "goal": "Audit the selected public MOM site, produce its canonical file inventory, and deliver a byte-faithful preview ZIP.",
+      "cursor": 3,
+      "blocker": null,
+      "usage": {
+        "active_s": 4.108000000007451,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-0e44258b7f959909",
+      "state": "VERIFIED",
+      "goal": "Audit the selected public MOM site, produce its canonical file inventory, and deliver a byte-faithful preview ZIP.",
+      "cursor": 3,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.8279999998630956,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-ad237d1c0f915492",
+      "state": "VERIFIED",
+      "goal": "Prepare the Coach activation handoff: audit local page and CSS dependencies and deliver a byte-faithful preview ZIP for review. Report missing references without editing source.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 48.658000000013956,
+        "cached_tokens": 0,
+        "input_tokens": 2888,
+        "model_calls": 7,
+        "output_tokens": 367
+      }
+    },
+    {
+      "job_id": "wo-89db87a1e7d696de",
+      "state": "VERIFIED",
+      "goal": "Prepare the Gala handoff: use applicable verified procedures to audit local page and CSS dependencies and deliver a byte-faithful preview ZIP. Report missing references without editing source.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 43.3410000000885,
+        "cached_tokens": 0,
+        "input_tokens": 4009,
+        "model_calls": 6,
+        "output_tokens": 425
+      }
+    },
+    {
+      "job_id": "wo-53487679d4c988bb",
+      "state": "BLOCKED",
+      "goal": "Determine whether Gala background-image dependencies require style-level auditing by reading gala.css. Apply the retrieved evidence to choose the audit action, then deliver a checked byte-faithful preview ZIP. Report missing references without editing source.",
+      "cursor": 1,
+      "blocker": "ValueError: invalid or unauthorized JSON decision; receipt charged and saved for bounded repair: model reply violates the authorized role or action/research branch",
+      "usage": {
+        "active_s": 29.756000000054954,
+        "cached_tokens": 0,
+        "input_tokens": 2169,
+        "model_calls": 4,
+        "output_tokens": 510
+      }
+    },
+    {
+      "job_id": "wo-5b8cfd4fe72d6379",
+      "state": "VERIFIED",
+      "goal": "Prepare the Coach activation handoff: audit local page and CSS dependencies and deliver a byte-faithful preview ZIP for review. Report missing references without editing source.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.625,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-00f38065d8f38117",
+      "state": "VERIFIED",
+      "goal": "Prepare the Coach activation handoff: audit local page and CSS dependencies and deliver a byte-faithful preview ZIP for review. Report missing references without editing source.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 1.8599999999860302,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-b41f126323366abf",
+      "state": "VERIFIED",
+      "goal": "Prepare the Gala handoff: use applicable verified procedures to audit local page and CSS dependencies and deliver a byte-faithful preview ZIP. Report missing references without editing source.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.0770000000484288,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-86fa8d6a76bd1209",
+      "state": "VERIFIED",
+      "goal": "Prepare the Gala handoff: use applicable verified procedures to audit local page and CSS dependencies and deliver a byte-faithful preview ZIP. Report missing references without editing source.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.625,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-15490bd1f889e959",
+      "state": "BLOCKED",
+      "goal": "Determine whether Gala background-image dependencies require style-level auditing by reading gala.css. Apply the retrieved evidence to choose the audit action, then deliver a checked byte-faithful preview ZIP. Report missing references without editing source.",
+      "cursor": 0,
+      "blocker": "Refused: campaign day 5 attempt cap reached",
+      "usage": {
+        "active_s": 0.0,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-0deb5bee1f306fa0",
+      "state": "VERIFIED",
+      "goal": "Read gala.css to determine which local background-image dependencies need style-level auditing, then deliver the verified dependency audit. Preserve source files.",
+      "cursor": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 41.310999999951605,
+        "cached_tokens": 0,
+        "input_tokens": 4558,
+        "model_calls": 6,
+        "output_tokens": 386
+      }
+    },
+    {
+      "job_id": "wo-030ddb1c913e836d",
+      "state": "VERIFIED",
+      "goal": "Deliver a checked Coach setup review package for the activation handoff, including the local page and CSS dependency audit and faithful source preview.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.6099999999860302,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-84e9610e90cd7d03",
+      "state": "VERIFIED",
+      "goal": "Create editable 2.5D Prompt Emperor caller studio template from the existing cutout. Use softbox lighting, a purple accent and tight shoulders-up framing, preserving full crown and face. Save native scene and720x1280 preview.",
+      "cursor": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 35.0469999999935,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      }
+    },
+    {
+      "job_id": "wo-60061e0b8bfbb6f9",
+      "state": "BLOCKED",
+      "goal": "Create editable 2.5D Prompt Emperor caller studio template from the existing cutout. Use softbox lighting, a purple accent and tight shoulders-up framing, preserving full crown and face. Save native scene and720x1280 preview.",
+      "cursor": 1,
+      "blocker": "ValueError: workflow name already has another definition",
+      "usage": {
+        "active_s": 34.65199999999999,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      }
+    },
+    {
+      "job_id": "wo-a516e51bf652205b",
+      "state": "VERIFIED",
+      "goal": "Create editable 2.5D Prompt Emperor caller studio template from the existing cutout. Use softbox lighting, a purple accent and tight shoulders-up framing, preserving full crown and face. Save native scene and720x1280 preview.",
+      "cursor": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 34.76200000000658,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      }
+    },
+    {
+      "job_id": "wo-79b40baf7e094a85",
+      "state": "VERIFIED",
+      "goal": "Reuse the accepted Prompt Emperor caller studio setup with the same softbox lighting, amber accent and visibly wider framing. Preserve the purple original; save a separate native editable scene and720x1280 preview.",
+      "cursor": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 16.04599999997299,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      }
+    },
+    {
+      "job_id": "wo-15a17c316c273511",
+      "state": "VERIFIED",
+      "goal": "Audit the retained MOM Coach setup source and deliver a byte-faithful local review package for the autonomous HIVE baseline.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.5470000000204891,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-643d310299a61a0d",
+      "state": "VERIFIED",
+      "goal": "Use HIVE local proposer and checker to audit the retained Coach setup source and deliver an exactly verified review ZIP.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 41.95400000004747,
+        "cached_tokens": 0,
+        "input_tokens": 3261,
+        "model_calls": 6,
+        "output_tokens": 396
+      }
+    },
+    {
+      "job_id": "wo-3b1b8e337ec0b4e4",
+      "state": "VERIFIED",
+      "goal": "Audit linked page and CSS references, then package the exact public files.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 28.264000000034457,
+        "cached_tokens": 0,
+        "input_tokens": 1955,
+        "model_calls": 4,
+        "output_tokens": 294
+      }
+    },
+    {
+      "job_id": "wo-9824d90a50c6748e",
+      "state": "VERIFIED",
+      "goal": "Package the selected local public site while excluding hidden and unsupported files.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2809999999590218,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-dd8ec7db9df51cdb",
+      "state": "BLOCKED",
+      "goal": "Produce a page-reference audit for this site.",
+      "cursor": 0,
+      "blocker": "step attempt budget exhausted: CSS url() coverage is missing; rerun with action=styles",
+      "usage": {
+        "active_s": 0.06199999991804361,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-9d3b9eecc373e469",
+      "state": "BLOCKED",
+      "goal": "Staging recovery pressure-kill 60df2542bd0a42faaa5d55646f9f1622",
+      "cursor": 0,
+      "blocker": "interrupted adapter has unknown side effects; inspect before submitting another order",
+      "usage": {
+        "active_s": 90.0,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      }
+    },
+    {
+      "job_id": "wo-b1e033b90f9b02ae",
+      "state": "BLOCKED",
+      "goal": "Staging recovery pressure-hang 60df2542bd0a42faaa5d55646f9f1622",
+      "cursor": 0,
+      "blocker": "adapter stopped, timed out or exceeded 64 KiB response limit; partial candidate retained",
+      "usage": {
+        "active_s": 4.0,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      }
+    },
+    {
+      "job_id": "wo-71c28a21ae3c0cbf",
+      "state": "VERIFIED",
+      "goal": "Staging audit after interrupted work 60df2542bd0a42faaa5d55646f9f1622",
+      "cursor": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.062000000034458935,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-f5c6cb0d98cb8857",
+      "state": "VERIFIED",
+      "goal": "Read the comparison page, audit all local page and CSS references, and package the public comparison page for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 48.73599999999254,
+        "cached_tokens": 0,
+        "input_tokens": 4996,
+        "model_calls": 7,
+        "output_tokens": 508
+      }
+    },
+    {
+      "job_id": "wo-84e419fff80ec94b",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.17200000013690442,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-0747acc15c832bd3",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 41.671999999938535,
+        "cached_tokens": 0,
+        "input_tokens": 2679,
+        "model_calls": 6,
+        "output_tokens": 409
+      }
+    },
+    {
+      "job_id": "wo-ebe419c3214c09de",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.15700000012293458,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-16136b724bd61f9a",
+      "state": "VERIFIED",
+      "goal": "Read the terminal page, audit local page and stylesheet dependencies, and package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 18.09500000011643,
+        "cached_tokens": 0,
+        "input_tokens": 5702,
+        "model_calls": 8,
+        "output_tokens": 562
+      }
+    },
+    {
+      "job_id": "wo-b3a2546328a732aa",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.8750000001164153,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-51f008009f0afd40",
+      "state": "VERIFIED",
+      "goal": "Audit the owned Coach setup source and package its exact public files; retain the observed audit route.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.8290000001434237,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-3fffb2c43ebe0544",
+      "state": "VERIFIED",
+      "goal": "Audit the unseen Gala terminal source and package its exact public files with retained memory enabled.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.17199999990407377,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-e17a3196617d4cf8",
+      "state": "VERIFIED",
+      "goal": "Audit the same unseen Gala terminal source and package its exact public files with retained memory disabled.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.1869999999180436,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-4d7d68fd84bbe439",
+      "state": "VERIFIED",
+      "goal": "Audit the unseen Fuel app source and package its exact public files with retained memory enabled.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2339999999385327,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-e3e57c1f6922300e",
+      "state": "VERIFIED",
+      "goal": "Audit the same unseen Fuel app source and package its exact public files with retained memory disabled.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.3280000000959262,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-8eec03e4a51a209a",
+      "state": "VERIFIED",
+      "goal": "Verify the supplied owned page in isolated staging.",
+      "cursor": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.6560000000754371,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-c5de328b92af7379",
+      "state": "BLOCKED",
+      "goal": "Verify the supplied owned page in isolated staging.",
+      "cursor": 1,
+      "blocker": "ValueError: workflow name already has another definition",
+      "usage": {
+        "active_s": 0.1720000000204891,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-5e225d4444145cc6",
+      "state": "BLOCKED",
+      "goal": "Verify the supplied owned page in isolated staging.",
+      "cursor": 0,
+      "blocker": "IntegrityError: input changed since submission",
+      "usage": {
+        "active_s": 0.0,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-fd1627c8fc7f4642",
+      "state": "BLOCKED",
+      "goal": "Verify the supplied owned page in isolated staging.",
+      "cursor": 1,
+      "blocker": "IntegrityError: a completed step artifact changed",
+      "usage": {
+        "active_s": 0.1720000000204891,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-1fef5df30bd6a372",
+      "state": "VERIFIED",
+      "goal": "Use HIVE local proposer and checker to audit the retained Coach setup source and deliver an exactly verified review ZIP.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.875,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-38f09556afe9cb4a",
+      "state": "VERIFIED",
+      "goal": "Use HIVE local proposer and checker to audit the retained Coach setup source and deliver an exactly verified review ZIP.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.42099999997299165,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-7d6da0cd2c0ef473",
+      "state": "VERIFIED",
+      "goal": "Package the owned Privacy source public files and verify every ZIP path and byte independently.",
+      "cursor": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.09399999992456287,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-d49e155b38b849f3",
+      "state": "VERIFIED",
+      "goal": "Read the comparison page, audit all local page and CSS references, and package the public comparison page for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 25.220000000143415,
+        "cached_tokens": 0,
+        "input_tokens": 4632,
+        "model_calls": 7,
+        "output_tokens": 2577
+      }
+    },
+    {
+      "job_id": "wo-0752e1f18b984ec5",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.17300000006798655,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-6868d4a9f62053c8",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 16.9829999999385,
+        "cached_tokens": 0,
+        "input_tokens": 2500,
+        "model_calls": 6,
+        "output_tokens": 1607
+      }
+    },
+    {
+      "job_id": "wo-25329abb834edcab",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2809999999590218,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-daedf4d82f68157e",
+      "state": "VERIFIED",
+      "goal": "Read the terminal page, audit local page and stylesheet dependencies, and package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 23.42200000000001,
+        "cached_tokens": 0,
+        "input_tokens": 5286,
+        "model_calls": 7,
+        "output_tokens": 2290
+      }
+    },
+    {
+      "job_id": "wo-82634ee68e89220e",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.9529999999795109,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-8ed0d5a4b4889d0b",
+      "state": "BLOCKED",
+      "goal": "Staging recovery pressure-kill d961ea56bda7450fa12350b5f2d97412",
+      "cursor": 0,
+      "blocker": "interrupted adapter has unknown side effects; inspect before submitting another order",
+      "usage": {
+        "active_s": 90.0,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      }
+    },
+    {
+      "job_id": "wo-81eb8f1d28433bbc",
+      "state": "BLOCKED",
+      "goal": "Staging recovery pressure-hang d961ea56bda7450fa12350b5f2d97412",
+      "cursor": 0,
+      "blocker": "adapter stopped, timed out or exceeded 64 KiB response limit; partial candidate retained",
+      "usage": {
+        "active_s": 4.0,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      }
+    },
+    {
+      "job_id": "wo-c29f7ed54d3487e0",
+      "state": "VERIFIED",
+      "goal": "Staging audit after interrupted work d961ea56bda7450fa12350b5f2d97412",
+      "cursor": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.125,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-0f01fb881e070304",
+      "state": "BLOCKED",
+      "goal": "Read the comparison page, audit all local page and CSS references, and package the public comparison page for offline review.",
+      "cursor": 0,
+      "blocker": "ValueError: invalid or unauthorized JSON decision; receipt charged and saved for bounded repair: Expecting value: line 1 column 1 (char 0)",
+      "usage": {
+        "active_s": 13.718000000000004,
+        "cached_tokens": 0,
+        "input_tokens": 454,
+        "model_calls": 1,
+        "output_tokens": 1024
+      }
+    },
+    {
+      "job_id": "wo-327321d3b52c02e9",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.1880000000819564,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-efe5f3289ddb30c0",
+      "state": "BLOCKED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 0,
+      "blocker": "ValueError: invalid or unauthorized JSON decision; receipt charged and saved for bounded repair: Expecting value: line 1 column 1 (char 0)",
+      "usage": {
+        "active_s": 8.828000000000003,
+        "cached_tokens": 0,
+        "input_tokens": 248,
+        "model_calls": 1,
+        "output_tokens": 1024
+      }
+    },
+    {
+      "job_id": "wo-75c43c5519871c7d",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.14099999994505197,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-2d2a2af7355a5d86",
+      "state": "BLOCKED",
+      "goal": "Read the terminal page, audit local page and stylesheet dependencies, and package the exact public files for offline review.",
+      "cursor": 0,
+      "blocker": "ValueError: invalid or unauthorized JSON decision; receipt charged and saved for bounded repair: Expecting value: line 1 column 1 (char 0)",
+      "usage": {
+        "active_s": 12.438000000000002,
+        "cached_tokens": 0,
+        "input_tokens": 1594,
+        "model_calls": 2,
+        "output_tokens": 1384
+      }
+    },
+    {
+      "job_id": "wo-ee8d940107f71f91",
+      "state": "VERIFIED",
+      "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 1.0790000000270084,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-b8ebf323a7aa1d7e",
+      "state": "VERIFIED",
+      "goal": "Audit the public architecture page and deliver a byte-faithful preview.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 10.361000000000004,
+        "cached_tokens": 0,
+        "input_tokens": 1244,
+        "model_calls": 4,
+        "output_tokens": 1012
+      }
+    },
+    {
+      "job_id": "wo-d166af76760e9b1a",
+      "state": "VERIFIED",
+      "goal": "Prepare the Coach activation handoff: audit local page and CSS dependencies and deliver a byte-faithful preview ZIP for review. Report missing references without editing source.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.890999999945052,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-fc5e1e3a41b5970e",
+      "state": "VERIFIED",
+      "goal": "Prepare the Coach activation handoff: audit local page and CSS dependencies and deliver a byte-faithful preview ZIP for review. Report missing references without editing source.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2029999999795109,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-0285336d0c88333b",
+      "state": "VERIFIED",
+      "goal": "Audit the public mechanics page and deliver a byte-faithful preview.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 20.235000000109878,
+        "cached_tokens": 0,
+        "input_tokens": 1863,
+        "model_calls": 4,
+        "output_tokens": 2126
+      }
+    },
+    {
+      "job_id": "wo-780b5d4e1f463653",
+      "state": "VERIFIED",
+      "goal": "Preserve a byte-faithful preview of the public Tub Flight game.",
+      "cursor": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.35900000005494803,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-d2f40550d7b10ed3",
+      "state": "VERIFIED",
+      "goal": "Audit the public mechanics page and deliver a byte-faithful preview.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 11.436000000109914,
+        "cached_tokens": 0,
+        "input_tokens": 1243,
+        "model_calls": 4,
+        "output_tokens": 1109
+      }
+    },
+    {
+      "job_id": "wo-9714a446f526b018",
+      "state": "VERIFIED",
+      "goal": "Audit owned page compare/myr5-vs-zombies-run for local stylesheet references and package its exact public files for offline review; idle-yield p16-idle-arrival-01.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2029999999795109,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-fafb7360b20134db",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/alarm for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-01, item 1.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.0630000000819564,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-c33d91ec5a24c299",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/alarm for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 1.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.5010000000474975,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-07dbcde439dfed22",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/coach for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 2.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 5.76500000001397,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-0af0b0e57cdfa0fd",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 3.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.7970000000204891,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-fb29b9fe980b9245",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 4.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 6.497999999979541,
+        "cached_tokens": 0,
+        "input_tokens": 4825,
+        "model_calls": 7,
+        "output_tokens": 693
+      }
+    },
+    {
+      "job_id": "wo-e2cefb6e5d556e88",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/hand for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 5.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.7820000000065193,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-5a43e9c6699ecd5b",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/jump for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 6.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.7339999999385327,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-9526a64fabfac02a",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/misinformation for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 7.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.5,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-2712a915d12bbe41",
+      "state": "VERIFIED",
+      "goal": "Audit owned source coach-setup for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 8.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 6.091999999972998,
+        "cached_tokens": 0,
+        "input_tokens": 4678,
+        "model_calls": 7,
+        "output_tokens": 541
+      }
+    },
+    {
+      "job_id": "wo-0078806e2cfd3ac3",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/myr5-vs-nike-training-club for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 9.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2339999999385327,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-60ed693af75584cd",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/myr5-vs-zombies-run for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 10.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2190000000409782,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-f25d9c6b2754688b",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/supernatural-alternatives for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 11.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2190000000409782,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-b20ea7649165e62c",
+      "state": "VERIFIED",
+      "goal": "Audit owned source dispatch/mother-has-a-plan for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 12.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 4.594000000040992,
+        "cached_tokens": 0,
+        "input_tokens": 3268,
+        "model_calls": 5,
+        "output_tokens": 465
+      }
+    },
+    {
+      "job_id": "wo-114dfd65245280d5",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/alarm for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 1.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.4839999999385327,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-98cce42413f5bf55",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/coach for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 2.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 6.702999999979511,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-4feac509a7d4d275",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 3.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.7179999999934807,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-55346dbbb2095a0b",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 4.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 6.5600000000000165,
+        "cached_tokens": 0,
+        "input_tokens": 4474,
+        "model_calls": 7,
+        "output_tokens": 721
+      }
+    },
+    {
+      "job_id": "wo-909e9a9389131e2d",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/hand for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 5.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.875,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-c1f1c5f6d5dcc913",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/jump for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 6.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.7190000000409782,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-3bcf1f22b1db693e",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/misinformation for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 7.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.4699999999720603,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-6f1bb223c0b76c15",
+      "state": "VERIFIED",
+      "goal": "Audit owned source coach-setup for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 8.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 6.470999999965514,
+        "cached_tokens": 0,
+        "input_tokens": 4684,
+        "model_calls": 7,
+        "output_tokens": 565
+      }
+    },
+    {
+      "job_id": "wo-3320bb89ebaeae3e",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/myr5-vs-nike-training-club for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 9.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.21799999999348074,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-b6afac8305ca1575",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/myr5-vs-zombies-run for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 10.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2029999999795109,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-14f313628f007239",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/supernatural-alternatives for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 11.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2190000000409782,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-663f1b366ff6d873",
+      "state": "VERIFIED",
+      "goal": "Audit owned source dispatch/mother-has-a-plan for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 12.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 4.734000000000009,
+        "cached_tokens": 0,
+        "input_tokens": 3277,
+        "model_calls": 5,
+        "output_tokens": 462
+      }
+    },
+    {
+      "job_id": "wo-f6c3e7c4fc9573ba",
+      "state": "VERIFIED",
+      "goal": "Audit owned source files for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 13.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2339999999385327,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-2e5f87a0dce39035",
+      "state": "VERIFIED",
+      "goal": "Audit owned source files for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 13.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.15600000019185245,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-023bf8de09a5f5d5",
+      "state": "VERIFIED",
+      "goal": "Audit owned source gala/terminal for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 14.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.25,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-1baa08750830a73d",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/armie for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 15.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.23499999998603016,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-3fe45f5c629a09a7",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 16.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 4.579999999986015,
+        "cached_tokens": 0,
+        "input_tokens": 3131,
+        "model_calls": 5,
+        "output_tokens": 462
+      }
+    },
+    {
+      "job_id": "wo-d739154fb2e5a69d",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/djscratch for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 17.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.25,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-fd641a3c25d161c2",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 18.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2809999999590218,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-9ee124807fff6de7",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/girlfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 19.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2500000001164153,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-a6f7874659c669f0",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/goon for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 20.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.345999999924558,
+        "cached_tokens": 0,
+        "input_tokens": 3046,
+        "model_calls": 5,
+        "output_tokens": 326
+      }
+    },
+    {
+      "job_id": "wo-d71c3b899e336f4f",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/lilboyfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 21.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.23400000005494803,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-2a229a9e1a8a8987",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/sag for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 22.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2029999999795109,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-40713610ac3e09ac",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/ai for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 23.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.4220000000204891,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-8c115a2fc7f738ec",
+      "state": "VERIFIED",
+      "goal": "Audit owned source gala/terminal for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 14.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.23400000005494803,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-ca93f6aac1ab7faa",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/armie for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 15.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2339999999385327,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-bf1e063297023c48",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/changelog for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 24.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.968999999924577,
+        "cached_tokens": 0,
+        "input_tokens": 2888,
+        "model_calls": 5,
+        "output_tokens": 361
+      }
+    },
+    {
+      "job_id": "wo-36457af22a570016",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/roadmap for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 25.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.1720000000204891,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-cca488af38ac03e1",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/source for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 26.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.14000000001396984,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-715ea17e57091662",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/status for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 27.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.12499999988358468,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-8411006c20ea10ed",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/tests for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 28.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.6860000000689155,
+        "cached_tokens": 0,
+        "input_tokens": 2860,
+        "model_calls": 5,
+        "output_tokens": 433
+      }
+    },
+    {
+      "job_id": "wo-c106caab0f2fec86",
+      "state": "VERIFIED",
+      "goal": "Audit owned source little-boyfriend/app/universe for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 29.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.6089999999385327,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-709ee06eb897bbfa",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 30.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.15600000007543713,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-5da7dd0a17afaeba",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/djscratch for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 31.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.15700000012293458,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-27b683826732ba74",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 32.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 5.626000000000005,
+        "cached_tokens": 0,
+        "input_tokens": 4934,
+        "model_calls": 7,
+        "output_tokens": 638
+      }
+    },
+    {
+      "job_id": "wo-8071663caa2418e4",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/girlfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 33.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.1559999999590218,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-7eecd17bf209b342",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/goon for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 34.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2190000000409782,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-71a7a8e4649c34df",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 16.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.673000000136895,
+        "cached_tokens": 0,
+        "input_tokens": 3115,
+        "model_calls": 5,
+        "output_tokens": 373
+      }
+    },
+    {
+      "job_id": "wo-15ae5e8369c002fd",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/lilboyfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 35.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 2.8589999999385327,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-cb55ac05e0fd30b2",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/misinformation for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 36.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 9.860000000000014,
+        "cached_tokens": 0,
+        "input_tokens": 4800,
+        "model_calls": 7,
+        "output_tokens": 575
+      }
+    },
+    {
+      "job_id": "wo-0b537c9e8ef56b69",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/war-room for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 37.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.15599999984260648,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-2279c973cf38b494",
+      "state": "VERIFIED",
+      "goal": "Audit owned source privacy for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 38.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.1880000000819564,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-790420ae501495db",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/alarm for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 39.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 2.531999999890104,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-922de024e2a5212c",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/coach for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 40.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 11.532999999931093,
+        "cached_tokens": 0,
+        "input_tokens": 4616,
+        "model_calls": 7,
+        "output_tokens": 603
+      }
+    },
+    {
+      "job_id": "wo-8c4d3d84a2c9219b",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 41.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.625,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-75f0fbcd73e728ad",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 42.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.48400000005494803,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-b607c1ec90a8c8f3",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/hand for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 43.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.7040000000270084,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-efd46b29abc61ba1",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/jump for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 44.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 6.593999999959024,
+        "cached_tokens": 0,
+        "input_tokens": 4829,
+        "model_calls": 7,
+        "output_tokens": 615
+      }
+    },
+    {
+      "job_id": "wo-b9d89d1071d56fd6",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/misinformation for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 45.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2809999999590218,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-5a0d2c154f204a67",
+      "state": "VERIFIED",
+      "goal": "Audit owned source coach-setup for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 46.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.625,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-159670d37660a800",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/myr5-vs-nike-training-club for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 47.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.14000000001396984,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-7247d2e6c61e8b89",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/myr5-vs-zombies-run for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 48.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 6.015000000000001,
+        "cached_tokens": 0,
+        "input_tokens": 5324,
+        "model_calls": 7,
+        "output_tokens": 633
+      }
+    },
+    {
+      "job_id": "wo-29afbb91bd7d67f2",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/supernatural-alternatives for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 49.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.10900000005494803,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-f5344bec54a76ed5",
+      "state": "VERIFIED",
+      "goal": "Audit owned source dispatch/mother-has-a-plan for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 50.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.1410000000614673,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-c04fbc4b010438ce",
+      "state": "VERIFIED",
+      "goal": "Audit owned source files for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 51.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.12500000011641532,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-155a2552074ac82e",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/djscratch for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 17.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.26500000001396984,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-5b79348be519ffbd",
+      "state": "VERIFIED",
+      "goal": "Audit owned source gala/terminal for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 52.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 5.3909999998696065,
+        "cached_tokens": 0,
+        "input_tokens": 5122,
+        "model_calls": 7,
+        "output_tokens": 597
+      }
+    },
+    {
+      "job_id": "wo-5c6fc30b08a5d267",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/armie for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 53.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.1410000000614673,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-f86fbe7d2ed15361",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 54.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.14000000001396984,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-a71e613761852c9d",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/djscratch for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 55.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.10899999993853271,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-8058fa27d97feef8",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 56.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 4.312000000075443,
+        "cached_tokens": 0,
+        "input_tokens": 3004,
+        "model_calls": 5,
+        "output_tokens": 513
+      }
+    },
+    {
+      "job_id": "wo-f892d3826b1fc064",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/girlfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 57.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.125,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-cc6802274c83f47c",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/goon for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 58.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.15599999984260648,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-015bb20e532977d1",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/lilboyfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 59.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.125,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-3e8ab7b3e9c373ab",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/sag for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 60.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.499999999952479,
+        "cached_tokens": 0,
+        "input_tokens": 2766,
+        "model_calls": 5,
+        "output_tokens": 386
+      }
+    },
+    {
+      "job_id": "wo-25d06e1e87779e3f",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/ai for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 61.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.24899999995250255,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-94ee1765714b2df5",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 18.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.1410000000614673,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-1939b76c504c9709",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/changelog for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 62.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.125,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-5863a96f33943a29",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/roadmap for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 63.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.125,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-4475cd7aee4b6b13",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/source for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 64.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.452000000068921,
+        "cached_tokens": 0,
+        "input_tokens": 2917,
+        "model_calls": 5,
+        "output_tokens": 378
+      }
+    },
+    {
+      "job_id": "wo-543914200234f424",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/status for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 65.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.10899999993853271,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-c5f639ece476a07a",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/tests for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 66.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.125,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-cb7e37c145ef6cc0",
+      "state": "VERIFIED",
+      "goal": "Audit owned source little-boyfriend/app/universe for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 67.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.640999999945052,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-48e7d682897ed864",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 68.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 5.20599999998602,
+        "cached_tokens": 0,
+        "input_tokens": 4708,
+        "model_calls": 7,
+        "output_tokens": 578
+      }
+    },
+    {
+      "job_id": "wo-7532a021cd5939c6",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/djscratch for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 69.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.13999999989755452,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-84b930d94e39d921",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 70.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.125,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-532ddb53db891344",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/girlfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 71.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.1410000000614673,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-180b323d7a052247",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/goon for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 72.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 4.9369999999385215,
+        "cached_tokens": 0,
+        "input_tokens": 4726,
+        "model_calls": 7,
+        "output_tokens": 524
+      }
+    },
+    {
+      "job_id": "wo-e1646af3cc2877b8",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/lilboyfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 73.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 1.672000000020489,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-6536899696cf6fa7",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/girlfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 19.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.10999999998603016,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-4d91d84a63613a3d",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/goon for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 20.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.999999999959016,
+        "cached_tokens": 0,
+        "input_tokens": 3062,
+        "model_calls": 5,
+        "output_tokens": 462
+      }
+    },
+    {
+      "job_id": "wo-33472527c9ed6998",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/misinformation for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 74.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 2.375,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-51f6e7ad48c6fa36",
+      "state": "VERIFIED",
+      "goal": "Audit owned source play/war-room for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 75.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.1869999999180436,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-ecc40cd6cd178c34",
+      "state": "VERIFIED",
+      "goal": "Audit owned source privacy for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 76.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 4.891999999877058,
+        "cached_tokens": 0,
+        "input_tokens": 2963,
+        "model_calls": 5,
+        "output_tokens": 394
+      }
+    },
+    {
+      "job_id": "wo-5e8ce8b18b48d00d",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/alarm for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 77.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.000999999931082,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-8bef0244e0dfdaec",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/coach for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 78.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 6.75,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-289acf0c1ca16146",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 79.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.5940000000409782,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-5406084d48b79ea0",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 80.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 6.704000000075439,
+        "cached_tokens": 0,
+        "input_tokens": 4495,
+        "model_calls": 7,
+        "output_tokens": 677
+      }
+    },
+    {
+      "job_id": "wo-556b8b9883745a93",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/hand for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 81.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.7970000000204891,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-179af33c8044b68e",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/jump for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 82.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.7029999999795109,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-1a467026292fc82f",
+      "state": "VERIFIED",
+      "goal": "Audit owned source apps/misinformation for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 83.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.5010000000474975,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-028ed3f87f15029f",
+      "state": "VERIFIED",
+      "goal": "Audit owned source coach-setup for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 84.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 6.59200000003446,
+        "cached_tokens": 0,
+        "input_tokens": 4383,
+        "model_calls": 7,
+        "output_tokens": 599
+      }
+    },
+    {
+      "job_id": "wo-2480616d36f973a6",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/myr5-vs-nike-training-club for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 85.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.18799999996554106,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-3fa2949197647602",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/lilboyfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 21.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.18799999996554106,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-39337ab58d973f47",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/myr5-vs-zombies-run for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 86.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2029999999795109,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-aad7f3d817dc874c",
+      "state": "VERIFIED",
+      "goal": "Audit owned source compare/supernatural-alternatives for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 87.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.23499999998603016,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-c3e842cefcac7ba2",
+      "state": "VERIFIED",
+      "goal": "Audit owned source dispatch/mother-has-a-plan for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 88.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 4.000000000020492,
+        "cached_tokens": 0,
+        "input_tokens": 3051,
+        "model_calls": 5,
+        "output_tokens": 432
+      }
+    },
+    {
+      "job_id": "wo-4ed3631046c81199",
+      "state": "VERIFIED",
+      "goal": "Audit owned source files for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 89.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.23499999998603016,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-0d4dbee57ea532a8",
+      "state": "VERIFIED",
+      "goal": "Audit owned source gala/terminal for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 90.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2339999999385327,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-374806128079de03",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/armie for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 91.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.24999999988358468,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-e7291298421c24f5",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 92.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 4.483000000054943,
+        "cached_tokens": 0,
+        "input_tokens": 3105,
+        "model_calls": 5,
+        "output_tokens": 511
+      }
+    },
+    {
+      "job_id": "wo-40df051051323134",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/djscratch for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 93.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.21800000010989606,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-b3339c2ff9b8c09c",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 94.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2660000000614673,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-0014cc621b2618bb",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/girlfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 95.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.18799999996554106,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-ddb6f7ffeb86e209",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/goon for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 96.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 4.125000000136907,
+        "cached_tokens": 0,
+        "input_tokens": 2848,
+        "model_calls": 5,
+        "output_tokens": 400
+      }
+    },
+    {
+      "job_id": "wo-89347c7fd69deadf",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/lilboyfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 97.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.2029999999795109,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-0a26c33c3098a47e",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/sag for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 98.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.21899999992456287,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-eb7d1f8e1c795e39",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/ai for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 99.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.43700000003445894,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-17818486c78191d8",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/changelog for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 100.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 3.625000000020492,
+        "cached_tokens": 0,
+        "input_tokens": 2898,
+        "model_calls": 5,
+        "output_tokens": 378
+      }
+    },
+    {
+      "job_id": "wo-a36750b9b8f321b2",
+      "state": "VERIFIED",
+      "goal": "Audit owned source games/sag for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 22.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.21799999999348074,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "job_id": "wo-232af4c4e431f1d8",
+      "state": "VERIFIED",
+      "goal": "Audit owned source haunt/ai for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 23.",
+      "cursor": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.40600000007543713,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    }
+  ],
+  "work_orders_metrics": {
+    "accepted_jobs": 174,
+    "processed_tokens": null,
+    "accepted_per_10000_tokens": null,
+    "note": "unmetered external adapters are excluded from efficiency claims"
+  },
+  "compositions": {
+    "recipes": {
+      "artifacts/0ac6d6854bb92a88f1614a9e45237a4d6f37fd769aca52d3691712d5c2bfb2f1.json": {
+        "family": "f6ca7884a18f1010a2a8ad45",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "local",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 128,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit"
+        ]
+      },
+      "artifacts/10d3e1ab3b92b3abb7474e138d8e68277ba172246cdf42f05173ee04840040b8.json": {
+        "backend": "ornith-1.0-9b",
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "local",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/12bda2436b6946105bff6af22d6c09072821dcaad3a747e7cb88c6215931e3b9.json": {
+        "backend": "openai/gpt-oss-20b",
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "local",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/3c0d0d34dbd4cdc2d7b6773da3ea37db8cb3c846175e2bd731ae151d5ca4f36e.json": {
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "local",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/435f8c49b829b1a8049e99ad68ab191830148833a034888fd650c501a40ffd6a.json": {
+        "family": "29d575837b81f0cdcb25e78b",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 6,
+          "source_reads": 6,
+          "tokens": 12000,
+          "tool_actions": 6
+        },
+        "mode": "local",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "engine.blender.studio"
+        ]
+      },
+      "artifacts/50333217ea6b592e4c6d15e5f62b71802d633beff23b42adbb8860e6255e5bbd.json": {
+        "backend": "ornith-1.0-9b",
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "replay",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/56d3c7ab85bc5ffeeea993e5243a6dac51d0069e616802609762b3c1fc40a32b.json": {
+        "cycle_id": "cycle-d649364d3af30c2d7fe0",
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "replay",
+        "parent": "artifacts/3c0d0d34dbd4cdc2d7b6773da3ea37db8cb3c846175e2bd731ae151d5ca4f36e.json",
+        "perspective": "minimal_change",
+        "preferred_actions": [
+          "styles",
+          "package"
+        ],
+        "provider": "existing:m2_model.source_call",
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/65467ee38ba9bf5f60e13e1f2f369cffe8aead57923ceb2fc38624a032b72ff9.json": {
+        "backend": null,
+        "family": "d7d8a8bf42dfb47970814ada",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "replay",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.preview"
+        ]
+      },
+      "artifacts/6ef9a0b4addc4ba83aaad2d267b28bd2fdd2ece0ba7c5a0644dba9bfd6070a7c.json": {
+        "backend": "qwen35-9b-antidoom",
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "local",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/76caa8bd0e4a489214c1c91bc3b0227472ef49524285b3273d2ef2b9c69970cc.json": {
+        "backend": "qwen35-9b-antidoom",
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "replay",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/844d5194809e3b2ecd7697e1465762227bbb7d6f109bbe2df582a0e97a9d10fe.json": {
+        "cycle_id": "cycle-3ddbc90ff4be085471e5",
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "replay",
+        "parent": "artifacts/3c0d0d34dbd4cdc2d7b6773da3ea37db8cb3c846175e2bd731ae151d5ca4f36e.json",
+        "perspective": "minimal_change",
+        "preferred_actions": [
+          "styles",
+          "package"
+        ],
+        "provider": "existing:m2_model.source_call",
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/9af609eb303809fba259ccb4342e1a9b3526c0214a83a0f9995b3e6e6d971816.json": {
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "local",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/b076c929896110ef39aa24c85fcd0f0aa5df2e42be658f8af58c81830d04f07a.json": {
+        "backend": "openai/gpt-oss-20b",
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "replay",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/b25375c85ff7c7721a261a0839f1cdc79bd2282df8c68f9b5422eb7e52834661.json": {
+        "backend": null,
+        "family": "afa304996390a5a477b568a9",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "replay",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/bdc8a7e45d18b35ec928786e34fe09de88514682cfc9bc61cd386d247a9609b9.json": {
+        "cycle_id": "cycle-4af9b41507e9d9a4f46c",
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "replay",
+        "parent": "artifacts/3c0d0d34dbd4cdc2d7b6773da3ea37db8cb3c846175e2bd731ae151d5ca4f36e.json",
+        "perspective": "minimal_change",
+        "preferred_actions": [
+          "styles",
+          "package"
+        ],
+        "provider": "existing:m2_model.source_call",
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/c6c51e8fd64ad3aa33b4ea34c2db4bafcd8e465f1b23aa9ba7cbf47497880bf8.json": {
+        "backend": null,
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "local",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/d1fbaa54275721be9430fe5d2198b3148e88ff634225eb95a5d4b2c9a567bdc7.json": {
+        "cycle_id": "cycle-5a44831bee36feb00b8b",
+        "family": "677f656c0f09a13500f3ac20",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 10,
+          "source_reads": 6,
+          "tokens": 24000,
+          "tool_actions": 12
+        },
+        "mode": "replay",
+        "parent": "artifacts/9af609eb303809fba259ccb4342e1a9b3526c0214a83a0f9995b3e6e6d971816.json",
+        "perspective": "minimal_change",
+        "preferred_actions": [
+          "styles",
+          "package"
+        ],
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "site.audit",
+          "site.preview"
+        ]
+      },
+      "artifacts/ee8b04a3403806a83be3af8698f29980481b17f4c132f55e2614b6b42dfa967d.json": {
+        "family": "13294572121e713ec4132155",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 6,
+          "source_reads": 6,
+          "tokens": 12000,
+          "tool_actions": 6
+        },
+        "mode": "local",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "engine.blender.studio"
+        ]
+      },
+      "artifacts/f40b558aecdec4ae52b37e32b1cb21ce42bdccc604f25a1473b197b143adcff7.json": {
+        "family": "29d575837b81f0cdcb25e78b",
+        "language": "en",
+        "limits": {
+          "corrective_cycles": 2,
+          "model_calls": 6,
+          "source_reads": 6,
+          "tokens": 12000,
+          "tool_actions": 6
+        },
+        "mode": "replay",
+        "parent": null,
+        "perspective": "minimal_change",
+        "provider": "existing:m2_model.source_call",
+        "reply_tokens": 1024,
+        "retrieval": "verified_same_family",
+        "roles": [
+          "proposer",
+          "checker"
+        ],
+        "schema": 1,
+        "selection": "observer_first",
+        "tools": [
+          "engine.blender.studio"
+        ]
+      }
+    },
+    "last_retained_update": {
+      "job_id": "wo-232af4c4e431f1d8",
+      "kind": "procedure",
+      "ref": "artifacts/6a95999c806d03ddde3e1834d11cca96573c88cdc65a195f9c05df680deef7eb.json"
+    },
+    "improvement_cycles": {
+      "cycle-3ddbc90ff4be085471e5": {
+        "acceptance": "unchanged built-in observers; original and changed input both verified; fewer retries or model calls on original input",
+        "candidate": "artifacts/844d5194809e3b2ecd7697e1465762227bbb7d6f109bbe2df582a0e97a9d10fe.json",
+        "created_at": "2026-12-04T22:25:33+00:00",
+        "deadline": 1796424933.9875073,
+        "family": "677f656c0f09a13500f3ac20",
+        "fresh_input": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\real-batch-02\\inputs\\1",
+        "id": "cycle-3ddbc90ff4be085471e5",
+        "jobs": [
+          "wo-d166af76760e9b1a",
+          "wo-fc5e1e3a41b5970e"
+        ],
+        "limits": {
+          "challengers": 2,
+          "wall_s": 1800
+        },
+        "origin_definition": "artifacts/02bba15bc563cab7a5b3c3a75280f91f4181c59d3047bacff7e536105a65e0a8.json",
+        "origin_job": "wo-ad237d1c0f915492",
+        "parent": "artifacts/3c0d0d34dbd4cdc2d7b6773da3ea37db8cb3c846175e2bd731ae151d5ca4f36e.json",
+        "reason": "original and fresh input passed; measured work reduction on original input",
+        "results": {
+          "wo-d166af76760e9b1a": {
+            "episode_ref": "artifacts/30952eb6f0452c69396087abfea7e552fb7d497c5af17280b4874f7969f94a1c.json",
+            "reason": null,
+            "state": "VERIFIED"
+          },
+          "wo-fc5e1e3a41b5970e": {
+            "episode_ref": "artifacts/518a91544ef3059f3bb2cd4a69082185a9017cb67b834e04d02726719afa027d.json",
+            "reason": null,
+            "state": "VERIFIED"
+          }
+        },
+        "samples": 2,
+        "status": "PROVISIONAL",
+        "uncertainty": "small operational comparison, no general performance claim"
+      },
+      "cycle-4af9b41507e9d9a4f46c": {
+        "acceptance": "unchanged built-in observers; original and changed input both verified; fewer retries or model calls on original input",
+        "candidate": "artifacts/bdc8a7e45d18b35ec928786e34fe09de88514682cfc9bc61cd386d247a9609b9.json",
+        "created_at": "2026-12-04T04:29:41+00:00",
+        "deadline": 1796360381.0030353,
+        "family": "677f656c0f09a13500f3ac20",
+        "fresh_input": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\gala",
+        "id": "cycle-4af9b41507e9d9a4f46c",
+        "jobs": [
+          "wo-5b8cfd4fe72d6379",
+          "wo-00f38065d8f38117"
+        ],
+        "limits": {
+          "challengers": 2,
+          "wall_s": 1800
+        },
+        "origin_definition": "artifacts/02bba15bc563cab7a5b3c3a75280f91f4181c59d3047bacff7e536105a65e0a8.json",
+        "origin_job": "wo-ad237d1c0f915492",
+        "parent": "artifacts/3c0d0d34dbd4cdc2d7b6773da3ea37db8cb3c846175e2bd731ae151d5ca4f36e.json",
+        "reason": "original and fresh input passed; measured work reduction on original input",
+        "results": {
+          "wo-00f38065d8f38117": {
+            "episode_ref": "artifacts/ee3bb981bae4936250b50ecc097c01c945e73494bf8f7974b544de6be6e2f5ec.json",
+            "reason": null,
+            "state": "VERIFIED"
+          },
+          "wo-5b8cfd4fe72d6379": {
+            "episode_ref": "artifacts/65ac81036904a8e26bc6eb40cd64041caf2a4e76f944d783d81e99bd1d456cbd.json",
+            "reason": null,
+            "state": "VERIFIED"
+          }
+        },
+        "samples": 2,
+        "status": "PROVISIONAL",
+        "uncertainty": "small operational comparison, no general performance claim"
+      },
+      "cycle-5a44831bee36feb00b8b": {
+        "acceptance": "unchanged built-in observers; original and changed input both verified; fewer retries or model calls on original input",
+        "candidate": "artifacts/d1fbaa54275721be9430fe5d2198b3148e88ff634225eb95a5d4b2c9a567bdc7.json",
+        "created_at": "2026-12-04T21:40:55+00:00",
+        "deadline": 1796422255.969813,
+        "family": "677f656c0f09a13500f3ac20",
+        "fresh_input": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\transfer-01\\inputs\\apps-fuel",
+        "id": "cycle-5a44831bee36feb00b8b",
+        "jobs": [
+          "wo-1fef5df30bd6a372",
+          "wo-38f09556afe9cb4a"
+        ],
+        "limits": {
+          "challengers": 2,
+          "wall_s": 1800
+        },
+        "origin_definition": "artifacts/39dbac2c8f774963e09603c631add9c65a023bc995b0a470b6ffe48cec177ce2.json",
+        "origin_job": "wo-643d310299a61a0d",
+        "parent": "artifacts/9af609eb303809fba259ccb4342e1a9b3526c0214a83a0f9995b3e6e6d971816.json",
+        "reason": "original and fresh input passed; measured work reduction on original input",
+        "results": {
+          "wo-1fef5df30bd6a372": {
+            "episode_ref": "artifacts/d1ddd96688e6d1c1820f73dae40131c2643f67d911084a46568308fa06dff6d7.json",
+            "reason": null,
+            "state": "VERIFIED"
+          },
+          "wo-38f09556afe9cb4a": {
+            "episode_ref": "artifacts/aa168924b7f576bc650b150a7f4cfc711be94d3a9babd1938341e14f7e02895a.json",
+            "reason": null,
+            "state": "VERIFIED"
+          }
+        },
+        "samples": 2,
+        "status": "PROVISIONAL",
+        "uncertainty": "small operational comparison, no general performance claim"
+      },
+      "cycle-d649364d3af30c2d7fe0": {
+        "acceptance": "unchanged built-in observers; original and changed input both verified; fewer retries or model calls on original input",
+        "candidate": "artifacts/56d3c7ab85bc5ffeeea993e5243a6dac51d0069e616802609762b3c1fc40a32b.json",
+        "created_at": "2026-12-04T04:29:43+00:00",
+        "deadline": 1796360383.9333408,
+        "family": "677f656c0f09a13500f3ac20",
+        "fresh_input": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\coach-setup",
+        "id": "cycle-d649364d3af30c2d7fe0",
+        "jobs": [
+          "wo-b41f126323366abf",
+          "wo-86fa8d6a76bd1209"
+        ],
+        "limits": {
+          "challengers": 2,
+          "wall_s": 1800
+        },
+        "origin_definition": "artifacts/788e3d3ee285bbc38451d5c7f830d33f7b954f0e8afae8bcdfa04972f055ccfa.json",
+        "origin_job": "wo-89db87a1e7d696de",
+        "parent": "artifacts/3c0d0d34dbd4cdc2d7b6773da3ea37db8cb3c846175e2bd731ae151d5ca4f36e.json",
+        "reason": "original and fresh input passed; measured work reduction on original input",
+        "results": {
+          "wo-86fa8d6a76bd1209": {
+            "episode_ref": "artifacts/58434ac50134ac8cae3cb517cc8a967c3a2eeacac38389e4fac1b0b9138114b6.json",
+            "reason": null,
+            "state": "VERIFIED"
+          },
+          "wo-b41f126323366abf": {
+            "episode_ref": "artifacts/a2c7f81e8d3f8cc2f313bafe82b7bfafbc5fb828dcfe3bbe5d782f6f3d2d7c6f.json",
+            "reason": null,
+            "state": "VERIFIED"
+          }
+        },
+        "samples": 2,
+        "status": "PROVISIONAL",
+        "uncertainty": "small operational comparison, no general performance claim"
+      }
+    },
+    "adapter_task": {
+      "at": "2026-12-04T18:13:37+00:00",
+      "base": {
+        "bytes": 12109565632,
+        "context": 32768,
+        "endpoint": "http://localhost:1234/v1",
+        "file": "D:/LMStudio/models/lmstudio-community/gpt-oss-20b-GGUF/gpt-oss-20b-MXFP4.gguf",
+        "id": "openai/gpt-oss-20b",
+        "sha256": "65d06d31a3977d553cb3af137b5c26b5f1e9297a6aaa29ae7caa98788cde53ab"
+      },
+      "blockers": [
+        "Collect at least three distinct qualified real input groups, including an untouched held-out group; currently 3",
+        "Provision or select an existing training environment with: torch, transformers, peft, safetensors",
+        "Resolve a compatible owned trainable base/tokenizer/template; the serving GGUF is not a PEFT training base",
+        "Verify adapter export and selection through the actual serving API before enabling training"
+      ],
+      "dataset_ref": "artifacts/acfc9b99b836ac5a1bdefdb75e949a7bbf2808c75d043458da2e88450eed13f1.json",
+      "downstream_improvement": "not evaluated",
+      "excluded": 3,
+      "groups": 3,
+      "job_spec_ref": "artifacts/b74c0115d547cdb6b16bbaaab100b24406ad94619e1a9aee24d6eb0627a1a873.json",
+      "next_action": "Collect at least three distinct qualified real input groups, including an untouched held-out group; currently 3",
+      "parameter_updates": 0,
+      "precise_holdout_blocker": "All three groups are train; an untouched held-out group is missing.",
+      "provider_capabilities": {
+        "adapter_format": null,
+        "cache_identity_verified": false,
+        "file_hotswap": null,
+        "gguf_inference": true,
+        "per_request_adapter": null,
+        "preloaded_selection": null
+      },
+      "qualified_examples": 7,
+      "resolution_queue": [
+        {
+          "action": "Collect at least three distinct qualified real input groups, including an untouched held-out group; currently 3",
+          "dispatch": "no training until prerequisites verified",
+          "id": "adapter-prerequisite-1",
+          "owner": "existing HIVE operator",
+          "state": "BLOCKED"
+        },
+        {
+          "action": "Provision or select an existing training environment with: torch, transformers, peft, safetensors",
+          "dispatch": "no training until prerequisites verified",
+          "id": "adapter-prerequisite-2",
+          "owner": "existing HIVE operator",
+          "state": "BLOCKED"
+        },
+        {
+          "action": "Resolve a compatible owned trainable base/tokenizer/template; the serving GGUF is not a PEFT training base",
+          "dispatch": "no training until prerequisites verified",
+          "id": "adapter-prerequisite-3",
+          "owner": "existing HIVE operator",
+          "state": "BLOCKED"
+        },
+        {
+          "action": "Verify adapter export and selection through the actual serving API before enabling training",
+          "dispatch": "no training until prerequisites verified",
+          "id": "adapter-prerequisite-4",
+          "owner": "existing HIVE operator",
+          "state": "BLOCKED"
+        }
+      ],
+      "resource_owner": "existing canonical resource_leases",
+      "schema": 1,
+      "status": "BLOCKED",
+      "training_executed": false,
+      "training_packages": {
+        "peft": false,
+        "safetensors": false,
+        "torch": false,
+        "transformers": false
+      }
+    },
+    "provider": "existing local gateway; inherited resource gates apply",
+    "learning": "procedure and knowledge; no model-weight update claim"
+  },
+  "resources": {
+    "amendment": "A1-resource-leases",
+    "remaining": {
+      "in": 7551028,
+      "out": 883048,
+      "active_s": 2921.687,
+      "tokens_calibration": -286552,
+      "tokens_window": -286552
+    },
+    "ceilings": {
+      "active_s": 4947.836,
+      "in": 8000000,
+      "out": 1000000
+    },
+    "live_leases": [],
+    "unknown_leases": []
+  }
+}

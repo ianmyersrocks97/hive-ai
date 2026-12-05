@@ -1,0 +1,188 @@
+{
+  "job_id": "wo-5a0d2c154f204a67",
+  "state": "VERIFIED",
+  "goal": "Audit owned source coach-setup for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 46.",
+  "created_at": "2026-12-04T22:53:16+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:53:49+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 0.625,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  },
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 2
+  },
+  "composition_calls": {},
+  "history": [
+    {
+      "at": "2026-12-04T22:53:49+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-5a0d2c154f204a67\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [
+              "onboarding.css"
+            ],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+          "references": [
+            {
+              "path": "onboarding.css",
+              "reference": "onboarding.css",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "setup.mjs",
+              "reference": "setup.mjs",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/69ea1dba05f8c4edb3721f1d63bd16ec244198701730ddfc3f20fffe26af07ef.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-5a0d2c154f204a67\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-5a0d2c154f204a67\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 10,
+          "paths": [
+            "coach-draft.mjs",
+            "completion.mjs",
+            "index.html",
+            "onboarding-domain.mjs",
+            "onboarding-form.mjs",
+            "onboarding-questions.mjs",
+            "onboarding.css",
+            "setup.mjs",
+            "studio-finish.mjs",
+            "transfer.mjs"
+          ],
+          "total_bytes": 22847
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/653c2488a6ce8650d1a0576bacee7a2c83a12a4faf9b224a8c10864ce976dca2.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-5a0d2c154f204a67\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-5a0d2c154f204a67\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 535,
+      "sha256": "a49c7a320f39898913be2b60b394d253223e0d5fc4f98e9b7c2962dce1b9e18b",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-5a0d2c154f204a67\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [
+              "onboarding.css"
+            ],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+          "references": [
+            {
+              "path": "onboarding.css",
+              "reference": "onboarding.css",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "setup.mjs",
+              "reference": "setup.mjs",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-5a0d2c154f204a67\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 11462,
+      "sha256": "8f2d5cf2a263aea599e01457ea70bfea11916ce9559a5a23f79d66b197df70c0",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-5a0d2c154f204a67\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 10,
+          "paths": [
+            "coach-draft.mjs",
+            "completion.mjs",
+            "index.html",
+            "onboarding-domain.mjs",
+            "onboarding-form.mjs",
+            "onboarding-questions.mjs",
+            "onboarding.css",
+            "setup.mjs",
+            "studio-finish.mjs",
+            "transfer.mjs"
+          ],
+          "total_bytes": 22847
+        },
+        "ok": true
+      }
+    }
+  ]
+}

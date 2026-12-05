@@ -1,0 +1,64 @@
+{
+  "at": 1796423800.09757,
+  "supervisor": {
+    "control": {
+      "pause": false,
+      "stop": false
+    },
+    "pid": 26460,
+    "alive": true,
+    "heartbeat_at": 1796423799.728168,
+    "episodes": 13,
+    "maintenance_runs": 12,
+    "source_jobs": 14
+  },
+  "sources": {
+    "gpu-profile-gpt-fair": {
+      "job_id": "sj-5832959092e3",
+      "state": "DELIVERED",
+      "usage": {
+        "active_s": 2.578,
+        "calls": 2,
+        "in": 1639,
+        "out": 361
+      },
+      "blocker": null,
+      "next_action": null
+    },
+    "readiness-gpt": {
+      "job_id": "sj-0088a449f7a9",
+      "state": "FAILED",
+      "usage": {
+        "active_s": 3.781,
+        "calls": 3,
+        "in": 5702,
+        "out": 466
+      },
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-occupied-slot-check CHECK_FAILED (exit 1, 0.38s)"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach"
+    }
+  },
+  "idle_job": "VERIFIED",
+  "first_sustain_job": "VERIFIED",
+  "maintenance13": {
+    "episodes": 13,
+    "finished_at": 1796423466.311164,
+    "n": 13,
+    "result": {
+      "composition": {
+        "consolidated": 0,
+        "expired": [],
+        "processed": 2,
+        "yielded": true
+      },
+      "yielded": true
+    },
+    "started_at": 1796423466.2630718,
+    "state": "YIELDED"
+  },
+  "maintenance13history": null
+}

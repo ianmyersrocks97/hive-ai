@@ -1,0 +1,44 @@
+{
+  "capabilities": {
+    "pressure-kill": {
+      "file": "candidate.json",
+      "expect": "pressure candidate is never verified",
+      "actions": {
+        "run": [
+          "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+          "C:\\hive-work\\cmp\\scripts\\hive_recovery_pressure.py",
+          "--adapter",
+          "kill"
+        ]
+      },
+      "verify": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\hive-work\\cmp\\scripts\\hive_recovery_pressure.py",
+        "--adapter",
+        "verify"
+      ],
+      "timeout_s": 45,
+      "repeat_safe": false
+    },
+    "pressure-hang": {
+      "file": "candidate.json",
+      "expect": "pressure candidate is never verified",
+      "actions": {
+        "run": [
+          "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+          "C:\\hive-work\\cmp\\scripts\\hive_recovery_pressure.py",
+          "--adapter",
+          "hang"
+        ]
+      },
+      "verify": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\hive-work\\cmp\\scripts\\hive_recovery_pressure.py",
+        "--adapter",
+        "verify"
+      ],
+      "timeout_s": 2,
+      "repeat_safe": false
+    }
+  }
+}

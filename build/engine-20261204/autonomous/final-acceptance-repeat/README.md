@@ -1,0 +1,11 @@
+# Post-restart acceptance repeat: executed and verified
+
+These are repeats of the prior frozen A, B-memory, B-control and C cases, not newly unseen inputs. They were not used to repair task logic. This is not a fair direct model-speed comparison: service state, memory, queue and timing differ.
+
+Original input files, original contracts, original freeze and checker remain unchanged. `verify.py` here is a byte-for-byte copy of the original executable oracle. Both original and repeat `--check-freeze` passed at preparation; rerun both before submitting. Repeat freeze SHA-256: `99c6f9a8df760c58a34f727110b981026384b21b38cb1c9a43bade62a34124aa`. Original freeze SHA-256: `3bf36a076e877d740166ed57f475be6abf8996a3f52ff767b3b9f508b3eaf93f`.
+
+Contract deltas: A and both B contracts change only `composition.backend` from `ornith-1.0-9b` to `openai/gpt-oss-20b` and add distinct `save_as` names. C adds only its distinct `save_as`. Unique names force new work-order identities instead of returning existing identical records; they also save the corresponding workflow on verification. The goals, source paths, composition modes and other settings, steps, and acceptance semantics are unchanged. C remains tools-only.
+
+After the active workload ends and the supervisor is stopped, verify both freezes and submit the four `*.json` contracts through normal `hive --store C:/hive-work/demo/c5d work submit --contract PATH` to the existing queue. Record IDs and QUEUED status, then start the designated current supervisor as directed by the coordinator. Capture PID/start token, inspect each terminal job, save records here, and invoke `python verify.py --case CASE --job-record RECORD` for each. Verify actual retained procedure/citations and compare B-memory to B-control separately; do not infer causal benefit merely from a citation. Original executable checks enforce definition/contract equality, output manifests, independent HTML reference parsing and exact ZIP paths/bytes. CSS remains production-observer scope and visual quality is not established.
+
+Preparation made no service or model actions and changed no source. The coordinator subsequently submitted and executed the jobs; see RESULT.md and the per-case records for the independently verified outcomes.

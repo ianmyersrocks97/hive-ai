@@ -1,0 +1,25 @@
+{
+  "passed": false,
+  "cases": [
+    {
+      "case": "source-boundary",
+      "passed": true,
+      "detail": {
+        "scope": "only Supervisor._maintenance may change"
+      }
+    },
+    {
+      "case": "repeated-yield-durable-cadence",
+      "passed": false,
+      "error": "AssertionError: exact YIELDED snapshot was lost when cadence slot 1 was reused"
+    },
+    {
+      "case": "interrupted-durable-owner-fence",
+      "passed": false,
+      "error": "AssertionError: exact MAINTENANCE snapshot was lost when cadence slot 1 was reused"
+    }
+  ],
+  "history_scope": "supervisor/maintenance/",
+  "native_calls": 0,
+  "canonical_store_writes": 0
+}

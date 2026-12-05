@@ -1,0 +1,316 @@
+{
+  "elapsed_s": 67.625,
+  "job": {
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": false,
+    "blocker": {
+      "items": [],
+      "kind": "failed",
+      "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply was cut off at the output limit before the JSON closed"
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "contract_ref": "artifacts/ad3bd7534f9a7531655fc6786db8824a34f8a514e91598249abb17489909a70d.json",
+    "created_at": "2026-12-04T22:01:32+00:00",
+    "episode": {
+      "allowed_files": [
+        "src/hive/local_profile.py"
+      ],
+      "artifact_refs": {},
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [],
+      "diagnostics": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply was cut off at the output limit before the JSON closed",
+      "failure_class": "WRONG_OUTPUT",
+      "job_id": "sj-ad3bd7534f9a!FAILED:3",
+      "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+      "outcome": "FAILED",
+      "provenance": {
+        "contract_ref": "artifacts/ad3bd7534f9a7531655fc6786db8824a34f8a514e91598249abb17489909a70d.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "openai/gpt-oss-20b (local)",
+        "reconciled_steps": [],
+        "retrieved_skills": [
+          "sk-94c4509a3d55"
+        ],
+        "steps": {
+          "apply#1": "DONE",
+          "apply#2": "DONE",
+          "apply#3": "DONE",
+          "packet#1": "DONE",
+          "packet#2": "DONE",
+          "packet#3": "DONE",
+          "prepare": "DONE",
+          "propose#1": "DONE",
+          "propose#2": "DONE",
+          "propose#3": "DONE"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "C:/hive-work/cmp",
+      "resource_usage": {
+        "active_s": 53.218,
+        "calls": 3,
+        "in": 2377,
+        "out": 6144
+      },
+      "source_group": "hive-gpu-headroom",
+      "source_revision": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf"
+    },
+    "episode_id": null,
+    "heartbeat_at": 1796421742.118795,
+    "history": [
+      {
+        "at": "2026-12-04T22:01:32+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-04T22:01:32+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-04T22:02:40+00:00",
+        "detail": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply was cut off at the output limit before the JSON closed",
+        "state": "FAILED"
+      }
+    ],
+    "job_id": "sj-ad3bd7534f9a",
+    "kind": "source",
+    "last_diag": {
+      "attempt": 3,
+      "excerpt": "",
+      "kind": "MODEL_REPLY",
+      "log": null,
+      "summary": "the reply was cut off at the output limit before the JSON closed"
+    },
+    "lease": {
+      "generation": 1,
+      "owner": null,
+      "pid": 33564,
+      "token": "134408952920994320"
+    },
+    "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+    "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+    "outcome": "FAILED",
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [
+          "sk-94c4509a3d55"
+        ],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "sk-94c4509a3d55"
+      ]
+    },
+    "source_group": "hive-gpu-headroom",
+    "state": "FAILED",
+    "steps": {
+      "apply#1": {
+        "op_key": "sj-ad3bd7534f9a:apply#1:0",
+        "receipt": {
+          "diagnostic": {
+            "attempt": 1,
+            "excerpt": "",
+            "kind": "MODEL_REPLY",
+            "log": null,
+            "summary": "the reply was cut off at the output limit before the JSON closed"
+          },
+          "rejected": true
+        },
+        "state": "DONE",
+        "tries": 0
+      },
+      "apply#2": {
+        "op_key": "sj-ad3bd7534f9a:apply#2:0",
+        "receipt": {
+          "diagnostic": {
+            "attempt": 2,
+            "excerpt": "",
+            "kind": "MODEL_REPLY",
+            "log": null,
+            "summary": "the reply was cut off at the output limit before the JSON closed"
+          },
+          "rejected": true
+        },
+        "state": "DONE",
+        "tries": 0
+      },
+      "apply#3": {
+        "op_key": "sj-ad3bd7534f9a:apply#3:0",
+        "receipt": {
+          "diagnostic": {
+            "attempt": 3,
+            "excerpt": "",
+            "kind": "MODEL_REPLY",
+            "log": null,
+            "summary": "the reply was cut off at the output limit before the JSON closed"
+          },
+          "rejected": true
+        },
+        "state": "DONE",
+        "tries": 0
+      },
+      "packet#1": {
+        "finished_at": "2026-12-04T22:01:45+00:00",
+        "op_key": "sj-ad3bd7534f9a:packet#1:1",
+        "planned": null,
+        "receipt": {
+          "est_in_tokens": 1240,
+          "limits": {
+            "in": 4096,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/886838cbf19ee5ab816f27b3ff0edc9f78b0f02af014fc020c2efcc4619e1f6b.json",
+          "packet_sha256": "3b98c2d6b0b71de90746ffa696ffc022058e6ddd4de0d906d22b48e0f3894ddc",
+          "path": "C:\\hive-jobs\\sj-ad3bd7534f9a\\packets\\packet-1.txt"
+        },
+        "started_at": "2026-12-04T22:01:45+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "packet#2": {
+        "finished_at": "2026-12-04T22:02:04+00:00",
+        "op_key": "sj-ad3bd7534f9a:packet#2:1",
+        "planned": null,
+        "receipt": {
+          "est_in_tokens": 1281,
+          "limits": {
+            "in": 4096,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/08e5cd94a865b367f8b15d05d7ed08b068cdfefee7a073d99a0bc76b243a1878.json",
+          "packet_sha256": "45efb5ef9afd11013d221074694a56e52f53b85152368337c4740c32dc213307",
+          "path": "C:\\hive-jobs\\sj-ad3bd7534f9a\\packets\\packet-2.txt"
+        },
+        "started_at": "2026-12-04T22:02:04+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "packet#3": {
+        "finished_at": "2026-12-04T22:02:22+00:00",
+        "op_key": "sj-ad3bd7534f9a:packet#3:1",
+        "planned": null,
+        "receipt": {
+          "est_in_tokens": 1281,
+          "limits": {
+            "in": 4096,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/f99bafd87c41531c56bd8d5516f2bfe257b49ecdf62470189a7b4179a9a64f8a.json",
+          "packet_sha256": "eeadbe38ccb2e331137036ba0eff5284421f13eaa9633cd1c68f8dd2f73c3d71",
+          "path": "C:\\hive-jobs\\sj-ad3bd7534f9a\\packets\\packet-3.txt"
+        },
+        "started_at": "2026-12-04T22:02:22+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-04T22:01:45+00:00",
+        "op_key": "sj-ad3bd7534f9a:prepare:1",
+        "planned": null,
+        "receipt": {
+          "base_patch": null,
+          "baseline_sha256": "b5c1edf390aa32ec4a2862060b452b9c53ea1bb67807bd15a845f807d92cae3e",
+          "files": 1330,
+          "revision": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf",
+          "tree": "76a9096011761362b5851d40f47b9bf5ec782ec8",
+          "work": "C:\\hive-jobs\\sj-ad3bd7534f9a\\work"
+        },
+        "started_at": "2026-12-04T22:01:32+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "finished_at": "2026-12-04T22:02:04+00:00",
+        "op_key": "sj-ad3bd7534f9a:propose#1:1",
+        "planned": null,
+        "receipt": {
+          "active_s": 17.875,
+          "diagnostic": "the reply was cut off at the output limit before the JSON closed",
+          "edits": null,
+          "finish": "length",
+          "lease": "rl-adc272aced39",
+          "reply_head": "",
+          "reply_ref": "artifacts/e0042df95960aa205b788dc924f2ed76991bedcb47edf085f252d6263b373714.json",
+          "usage": {
+            "completion_tokens": 2048,
+            "completion_tokens_details": {
+              "reasoning_tokens": 1958
+            },
+            "prompt_tokens": 771,
+            "total_tokens": 2819
+          }
+        },
+        "started_at": "2026-12-04T22:01:45+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#2": {
+        "finished_at": "2026-12-04T22:02:22+00:00",
+        "op_key": "sj-ad3bd7534f9a:propose#2:1",
+        "planned": null,
+        "receipt": {
+          "active_s": 17.718,
+          "diagnostic": "the reply was cut off at the output limit before the JSON closed",
+          "edits": null,
+          "finish": "length",
+          "lease": "rl-eccaeb8abccd",
+          "reply_head": "",
+          "reply_ref": "artifacts/bb6cae0631180c389c6d4de006a73e34184f1feba408b29a8b220c04a7680ee2.json",
+          "usage": {
+            "completion_tokens": 2048,
+            "completion_tokens_details": {
+              "reasoning_tokens": 1945
+            },
+            "prompt_tokens": 803,
+            "total_tokens": 2851
+          }
+        },
+        "started_at": "2026-12-04T22:02:04+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#3": {
+        "finished_at": "2026-12-04T22:02:39+00:00",
+        "op_key": "sj-ad3bd7534f9a:propose#3:1",
+        "planned": null,
+        "receipt": {
+          "active_s": 17.625,
+          "diagnostic": "the reply was cut off at the output limit before the JSON closed",
+          "edits": null,
+          "finish": "length",
+          "lease": "rl-6058be06ffc9",
+          "reply_head": "",
+          "reply_ref": "artifacts/52db21ec14974ad3093f8e2bf0d287982a6994d0f720085156e3e4ba385fe9f9.json",
+          "usage": {
+            "completion_tokens": 2048,
+            "completion_tokens_details": {
+              "reasoning_tokens": 1968
+            },
+            "prompt_tokens": 803,
+            "total_tokens": 2851
+          }
+        },
+        "started_at": "2026-12-04T22:02:22+00:00",
+        "state": "DONE",
+        "tries": 1
+      }
+    },
+    "usage": {
+      "active_s": 53.218,
+      "calls": 3,
+      "in": 2377,
+      "out": 6144
+    },
+    "work_lease": {
+      "expires_at": 1796423492.4516642,
+      "renewals": 0,
+      "started_at": 1796421692.4516642
+    }
+  }
+}

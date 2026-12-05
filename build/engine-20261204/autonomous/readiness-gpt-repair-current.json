@@ -1,0 +1,388 @@
+{
+  "artifact_refs": {},
+  "attempts": 0,
+  "background": false,
+  "blocker": {
+    "items": [],
+    "kind": "failed",
+    "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: EDIT_REJECTED: find text does not occur exactly once in src/hive/resource_leases.py: '    if st.get(\"campaign_authorization\"):\\n        return True, None\\n    if st[\"li'"
+  },
+  "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+  "contract_ref": "artifacts/7a5b9036fb783b92aba68170311d23af2b3f4e68fb60a64f0d44fda682aee7ad.json",
+  "created_at": "2026-12-04T22:37:44+00:00",
+  "episode": {
+    "allowed_files": [
+      "src/hive/resource_leases.py"
+    ],
+    "artifact_refs": {},
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "checks": [
+      {
+        "exit": 1,
+        "log": "C:\\hive-jobs\\sj-7a5b9036fb78\\logs\\1-independent-occupied-slot-check.log",
+        "name": "independent-occupied-slot-check",
+        "status": "CHECK_FAILED"
+      }
+    ],
+    "diagnostics": "RuntimeError: no verified change after 3 attempts; last diagnostic: EDIT_REJECTED: find text does not occur exactly once in src/hive/resource_leases.py: '    if st.get(\"campaign_authorization\"):\\n        return True, None\\n    if st[\"li'",
+    "failure_class": "WRONG_OUTPUT",
+    "job_id": "sj-7a5b9036fb78!FAILED:3",
+    "objective": "Fix the measured HIVE readiness mismatch: eligible reported true while the exclusive local resource slot was occupied, although reserve correctly refused. Expose configured gpu_concurrency in status and make eligibility reject full live slot occupancy before the active campaign budget exemption. Preserve atomic reservation, idempotency, accounting, paid blocking and existing physical/context constraints.",
+    "outcome": "FAILED",
+    "provenance": {
+      "contract_ref": "artifacts/7a5b9036fb783b92aba68170311d23af2b3f4e68fb60a64f0d44fda682aee7ad.json",
+      "data_kind": "real",
+      "invoked_skill": null,
+      "model": "openai/gpt-oss-20b (local)",
+      "reconciled_steps": [],
+      "retrieved_skills": [
+        "none"
+      ],
+      "steps": {
+        "apply#1": "DONE",
+        "apply#2": "DONE",
+        "apply#3": "DONE",
+        "check#1": "DONE",
+        "packet#1": "DONE",
+        "packet#2": "DONE",
+        "packet#3": "DONE",
+        "prepare": "DONE",
+        "propose#1": "DONE",
+        "propose#2": "DONE",
+        "propose#3": "DONE"
+      },
+      "workflow": "source_workflow"
+    },
+    "repository": "C:/hive-work/cmp",
+    "resource_usage": {
+      "active_s": 4.296,
+      "calls": 3,
+      "in": 6070,
+      "out": 648
+    },
+    "source_group": "hive-resource-readiness",
+    "source_revision": "7ec6064a9aa74393b67fc9777fa82785e02b69d4"
+  },
+  "episode_id": null,
+  "heartbeat_at": 1796423884.2676363,
+  "history": [
+    {
+      "at": "2026-12-04T22:37:44+00:00",
+      "detail": null,
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-12-04T22:37:46+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T22:38:04+00:00",
+      "detail": "RuntimeError: no verified change after 3 attempts; last diagnostic: EDIT_REJECTED: find text does not occur exactly once in src/hive/resource_leases.py: '    if st.get(\"campaign_authorization\"):\\n        return True, None\\n    if st[\"li'",
+      "state": "FAILED"
+    }
+  ],
+  "job_id": "sj-7a5b9036fb78",
+  "kind": "source",
+  "last_diag": {
+    "attempt": 3,
+    "excerpt": "",
+    "kind": "EDIT_REJECTED",
+    "log": null,
+    "summary": "EDIT_REJECTED: find text does not occur exactly once in src/hive/resource_leases.py: '    if st.get(\"campaign_authorization\"):\\n        return True, None\\n    if st[\"li'"
+  },
+  "lease": {
+    "generation": 1,
+    "owner": null,
+    "pid": 26460,
+    "token": "134408973016393202"
+  },
+  "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+  "objective": "Fix the measured HIVE readiness mismatch: eligible reported true while the exclusive local resource slot was occupied, although reserve correctly refused. Expose configured gpu_concurrency in status and make eligibility reject full live slot occupancy before the active campaign budget exemption. Preserve atomic reservation, idempotency, accounting, paid blocking and existing physical/context constraints.",
+  "outcome": "FAILED",
+  "skills": {
+    "invoked": null,
+    "retrieval": {
+      "ids": [],
+      "route": null,
+      "state": "ok"
+    },
+    "retrieved": [
+      "none"
+    ]
+  },
+  "source_group": "hive-resource-readiness",
+  "state": "FAILED",
+  "steps": {
+    "apply#1": {
+      "finished_at": "2026-12-04T22:38:00+00:00",
+      "op_key": "sj-7a5b9036fb78:apply#1:1",
+      "planned": {
+        "post": {
+          "src/hive/resource_leases.py": "8d55872a3bff2ce67b8dbd4491fb2017dba4a791c41f08419a075983d804c478"
+        },
+        "pre": {
+          "src/hive/resource_leases.py": "49c29469c5f4fc84eab672e52f099a57ab795f78ebf77f2e1d1d9bb388da5ebc"
+        }
+      },
+      "receipt": {
+        "files": {
+          "src/hive/resource_leases.py": {
+            "post": "8d55872a3bff2ce67b8dbd4491fb2017dba4a791c41f08419a075983d804c478",
+            "pre": "49c29469c5f4fc84eab672e52f099a57ab795f78ebf77f2e1d1d9bb388da5ebc"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-12-04T22:38:00+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "apply#2": {
+      "finished_at": "2026-12-04T22:38:02+00:00",
+      "op_key": "sj-7a5b9036fb78:apply#2:1",
+      "planned": null,
+      "receipt": {
+        "diagnostic": {
+          "attempt": 2,
+          "excerpt": "",
+          "kind": "EDIT_REJECTED",
+          "log": null,
+          "summary": "EDIT_REJECTED: find text does not occur exactly once in src/hive/resource_leases.py: '    if st.get(\"campaign_authorization\"):\\n        return True, None\\n    if st[\"li'"
+        },
+        "rejected": true
+      },
+      "started_at": "2026-12-04T22:38:02+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "apply#3": {
+      "finished_at": "2026-12-04T22:38:04+00:00",
+      "op_key": "sj-7a5b9036fb78:apply#3:1",
+      "planned": null,
+      "receipt": {
+        "diagnostic": {
+          "attempt": 3,
+          "excerpt": "",
+          "kind": "EDIT_REJECTED",
+          "log": null,
+          "summary": "EDIT_REJECTED: find text does not occur exactly once in src/hive/resource_leases.py: '    if st.get(\"campaign_authorization\"):\\n        return True, None\\n    if st[\"li'"
+        },
+        "rejected": true
+      },
+      "started_at": "2026-12-04T22:38:04+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "check#1": {
+      "finished_at": "2026-12-04T22:38:00+00:00",
+      "op_key": "sj-7a5b9036fb78:check#1:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+              "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_readiness_source.py",
+              "{work}"
+            ],
+            "attempt": 1,
+            "clock": "monotonic",
+            "duration_s": 0.08,
+            "excerpt": "                                         ^\nSyntaxError: unexpected character after line continuation character",
+            "exit": 1,
+            "log": "C:\\hive-jobs\\sj-7a5b9036fb78\\logs\\1-independent-occupied-slot-check.log",
+            "log_bytes": 534,
+            "log_sha256": "3400d07ad4638347c22f55e6bf5e3d2e88c999f99bd72a6da7e044308b3ff84c",
+            "name": "independent-occupied-slot-check",
+            "status": "CHECK_FAILED",
+            "summary": "independent-occupied-slot-check CHECK_FAILED (exit 1, 0.08s)",
+            "timeout_s": 30
+          }
+        ],
+        "diagnostic": {
+          "attempt": 1,
+          "excerpt": "                                         ^\nSyntaxError: unexpected character after line continuation character",
+          "kind": "CHECK_FAILED",
+          "log": "C:\\hive-jobs\\sj-7a5b9036fb78\\logs\\1-independent-occupied-slot-check.log",
+          "summary": "independent-occupied-slot-check CHECK_FAILED (exit 1, 0.08s)"
+        },
+        "passed": false
+      },
+      "started_at": "2026-12-04T22:38:00+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#1": {
+      "finished_at": "2026-12-04T22:37:59+00:00",
+      "op_key": "sj-7a5b9036fb78:packet#1:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2819,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/a3e7c2dc04170a436d7bed47c76118e2831da9ba94919b896e30926858a95f92.json",
+        "packet_sha256": "ccacdbeb4fc438a03fdecabef2ff08c444c8c1c16354d04e0fe3ceae2a73f58b",
+        "path": "C:\\hive-jobs\\sj-7a5b9036fb78\\packets\\packet-1.txt"
+      },
+      "started_at": "2026-12-04T22:37:59+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#2": {
+      "finished_at": "2026-12-04T22:38:00+00:00",
+      "op_key": "sj-7a5b9036fb78:packet#2:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2962,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/1ea058e7993f147c422b008fc5bbbefc8baf14c6b1a8ae49e59c920ace9b5695.json",
+        "packet_sha256": "01044aeb1253815ec7efe68dbe44472231f8d71caf2f9b74d7792467fb0932b7",
+        "path": "C:\\hive-jobs\\sj-7a5b9036fb78\\packets\\packet-2.txt"
+      },
+      "started_at": "2026-12-04T22:38:00+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#3": {
+      "finished_at": "2026-12-04T22:38:02+00:00",
+      "op_key": "sj-7a5b9036fb78:packet#3:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2939,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/7fe6281283288548c6924fa2852bdde43d26bf9faa45200f017989e1caf00781.json",
+        "packet_sha256": "6dd1faefec98c26750e2b14950a7ad9e98bcf58ba689fd32bb38320b5d81b8a1",
+        "path": "C:\\hive-jobs\\sj-7a5b9036fb78\\packets\\packet-3.txt"
+      },
+      "started_at": "2026-12-04T22:38:02+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "prepare": {
+      "finished_at": "2026-12-04T22:37:59+00:00",
+      "op_key": "sj-7a5b9036fb78:prepare:1",
+      "planned": null,
+      "receipt": {
+        "base_patch": null,
+        "baseline_sha256": "4af24eeaa2e08ce35e898dc3ef4dc38fe45d4b29e26ccd1a8876bf92075335ed",
+        "files": 1351,
+        "revision": "7ec6064a9aa74393b67fc9777fa82785e02b69d4",
+        "tree": "416359e30810b05f1f0e286da56ade0ebae3c79e",
+        "work": "C:\\hive-jobs\\sj-7a5b9036fb78\\work"
+      },
+      "started_at": "2026-12-04T22:37:46+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#1": {
+      "finished_at": "2026-12-04T22:38:00+00:00",
+      "op_key": "sj-7a5b9036fb78:propose#1:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 1.344,
+        "edits": [
+          {
+            "file": "src/hive/resource_leases.py",
+            "find": "if st.get(\"campaign_authorization\"):",
+            "replace": "if st.get(\"campaign_authorization\"):\\n        return True, None\\n    if st[\"live_leases\"]:\\n        return False, \"exclusive local resource slot occupied\""
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-4483f2238bbd",
+        "reply_head": "{\"edits\":[{\"file\":\"src/hive/resource_leases.py\",\"find\":\"if st.get(\\\"campaign_authorization\\\"):\",\"replace\":\"if st.get(\\\"campaign_authorization\\\"):\\\\n        return True, None\\\\n    if st[\\\"live_leases\\\"]:\\\\n        return False, \\\"exclusive local resource slot occupied\\\"\"}]}",
+        "reply_ref": "artifacts/5362f501bbac9d82aa795778d7a5b7bf7b9273514a7d1394d88808be568c50c6.json",
+        "usage": {
+          "completion_tokens": 159,
+          "completion_tokens_details": {
+            "reasoning_tokens": 78
+          },
+          "prompt_tokens": 1958,
+          "total_tokens": 2117
+        }
+      },
+      "started_at": "2026-12-04T22:37:59+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#2": {
+      "finished_at": "2026-12-04T22:38:02+00:00",
+      "op_key": "sj-7a5b9036fb78:propose#2:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 1.406,
+        "edits": [
+          {
+            "file": "src/hive/resource_leases.py",
+            "find": "    if st.get(\"campaign_authorization\"):\n        return True, None\n    if st[\"live_leases\"]:\n        return False, \"exclusive local resource slot occupied\"",
+            "replace": "    if st[\"live_leases\"]:\n        return False, \"exclusive local resource slot occupied\"\n    if st.get(\"campaign_authorization\"):\n        return True, None"
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-bb3b03f7b1ee",
+        "reply_head": "{\"edits\":[{\"file\":\"src/hive/resource_leases.py\",\"find\":\"    if st.get(\\\"campaign_authorization\\\"):\\n        return True, None\\n    if st[\\\"live_leases\\\"]:\\n        return False, \\\"exclusive local resource slot occupied\\\"\",\"replace\":\"    if st[\\\"live_leases\\\"]:\\n        return False, \\\"exclusive local resource slot occupied\\\"\\n    if st.get(\\\"campaign_authorization\\\"):\\n        return True, None\"}]}",
+        "reply_ref": "artifacts/497c1ec46e7928de568928e474fe9e62cbd89a2624dc9a7039dc1d0fc0c6852e.json",
+        "usage": {
+          "completion_tokens": 227,
+          "completion_tokens_details": {
+            "reasoning_tokens": 117
+          },
+          "prompt_tokens": 2061,
+          "total_tokens": 2288
+        }
+      },
+      "started_at": "2026-12-04T22:38:00+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#3": {
+      "finished_at": "2026-12-04T22:38:04+00:00",
+      "op_key": "sj-7a5b9036fb78:propose#3:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 1.546,
+        "edits": [
+          {
+            "file": "src/hive/resource_leases.py",
+            "find": "    if st.get(\"campaign_authorization\"):\n        return True, None\n    if st[\"live_leases\"]:\n        return False, \"exclusive local resource slot occupied\"",
+            "replace": "    if st[\"live_leases\"]:\n        return False, \"exclusive local resource slot occupied\"\n    if st.get(\"campaign_authorization\"):\n        return True, None"
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-60aa32901223",
+        "reply_head": "{\"edits\":[{\"file\":\"src/hive/resource_leases.py\",\"find\":\"    if st.get(\\\"campaign_authorization\\\"):\\n        return True, None\\n    if st[\\\"live_leases\\\"]:\\n        return False, \\\"exclusive local resource slot occupied\\\"\",\"replace\":\"    if st[\\\"live_leases\\\"]:\\n        return False, \\\"exclusive local resource slot occupied\\\"\\n    if st.get(\\\"campaign_authorization\\\"):\\n        return True, None\"}]}",
+        "reply_ref": "artifacts/d648303e89444d969b5de6abb45e93a2a4d3f682c3ddba71ce24bd447bbd7174.json",
+        "usage": {
+          "completion_tokens": 262,
+          "completion_tokens_details": {
+            "reasoning_tokens": 152
+          },
+          "prompt_tokens": 2051,
+          "total_tokens": 2313
+        }
+      },
+      "started_at": "2026-12-04T22:38:02+00:00",
+      "state": "DONE",
+      "tries": 1
+    }
+  },
+  "usage": {
+    "active_s": 4.296,
+    "calls": 3,
+    "in": 6070,
+    "out": 648
+  },
+  "work_lease": {
+    "expires_at": 1796425666.351604,
+    "renewals": 0,
+    "started_at": 1796423866.351604
+  }
+}

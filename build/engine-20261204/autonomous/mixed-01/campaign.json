@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "round_id": "mixed-01",
+  "created_at": "2026-12-04T21:17:01.164Z",
+  "data_origin": "real source snapshot",
+  "source_snapshot": {
+    "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\coach-setup",
+    "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\mixed-01\\inputs\\real-source-snapshot",
+    "file_count": 11,
+    "bytes": 24555,
+    "sha256": "e01ca1e2c104bb93f8f3ebeda00dd295d398903f9a1da9b8b798eca2048cfcaa",
+    "file_hashes": {
+      "README.md": "07a0db770b5c2bcfb174fa6d2116ce8732d0a88affbdc9a0cdaf74bc0cb6fc15",
+      "coach-draft.mjs": "ef44b8a57845097f29691d07d4683eca555f45abf6e3660c35ad0f349aff7c64",
+      "completion.mjs": "00c28c52fdda6cafeb6479b08a7fd0775a25028964689f1eacb7ba51b74e08ff",
+      "index.html": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+      "onboarding-domain.mjs": "f73ddf7ed360e157fb26c4bc7023b10badcdf489ed8fd7af2697759be922b05e",
+      "onboarding-form.mjs": "b70c3ea57c12f7571230f7e40682b044c3569cb72223db3e83ed7d689fa5e08d",
+      "onboarding-questions.mjs": "5169c1500f4586c7b7c35410cfaf3a87230cc6448fa5a84c4ad4ba84aa3c7191",
+      "onboarding.css": "e9272ad87f27a467eaea5e617b13ba423505cd8c94269269cd206f268bc787b4",
+      "setup.mjs": "c00ebf36ad78b038dc09afa3cbe1255c45a8b00d287f687fd896d73d0dde7be4",
+      "studio-finish.mjs": "e94e6cfa4015a7ca8cbabe7bec920b2ad7bfdfcecc70686287f7dc3601cfdacb",
+      "transfer.mjs": "2dccc5df8a484d7246b37c419951e883ad7de98eafdf1b96db77adc2cfc00589"
+    },
+    "omitted_hidden_files": 0
+  },
+  "composition_selection": "local-replay",
+  "cases": {
+    "ordinary": {
+      "contract": "contracts/ordinary.json",
+      "input": "inputs\\real-source-snapshot",
+      "composition": "local"
+    },
+    "preview": {
+      "contract": "contracts/preview.json",
+      "input": "inputs\\transfer-site",
+      "composition": "replay"
+    },
+    "verifier-rejection": {
+      "contract": "contracts/verifier-rejection.json",
+      "input": "inputs\\verifier-site",
+      "composition": null
+    }
+  },
+  "negative_submissions": [
+    "contracts/malformed-json.json",
+    "contracts/invalid-capability.json"
+  ],
+  "usage_expectation": "site.* tools are deterministic local operations; no composition/local inference is requested"
+}

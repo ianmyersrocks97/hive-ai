@@ -1,0 +1,372 @@
+{
+  "job_id": "wo-8bef0244e0dfdaec",
+  "state": "VERIFIED",
+  "goal": "Audit owned source apps/coach for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 78.",
+  "created_at": "2026-12-04T22:56:16+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:57:01+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 6.75,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  },
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 2
+  },
+  "composition_calls": {},
+  "history": [
+    {
+      "at": "2026-12-04T22:57:01+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8bef0244e0dfdaec\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [
+              "app.css"
+            ],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "8aa2e6d588990187a36b02fcadcd893aaf992095d1c1f402fb283d91d0b63e30",
+          "references": [
+            {
+              "path": "app.css",
+              "reference": "app.css?v=fcee35ea5b3e5409b3df",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "icons/coach-2d-192.png",
+              "reference": "./icons/coach-2d-192.png",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "icons/coach-2d-apple.png",
+              "reference": "./icons/coach-2d-apple.png",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "icons/mom-inc-mark-96.webp",
+              "reference": "./icons/mom-inc-mark-96.webp",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "launch-bootstrap.mjs",
+              "reference": "./launch-bootstrap.mjs?v=fcee35ea5b3e5409b3df",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "launch-runtime.mjs",
+              "reference": "./launch-runtime.mjs?v=fcee35ea5b3e5409b3df",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "manifest.webmanifest",
+              "reference": "manifest.webmanifest?v=fcee35ea5b3e5409b3df",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "signin.html",
+              "reference": "./signin.html?return_to=%2Fpose.html",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/e3c885fc7bb9a90d2e1eb80faf412ef5022233dcbe82cac04847a3732c302f86.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8bef0244e0dfdaec\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8bef0244e0dfdaec\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 72,
+          "paths": [
+            "app.css",
+            "food-worker.mjs",
+            "icons/coach-2d-192.png",
+            "icons/coach-2d-512.png",
+            "icons/coach-2d-apple.png",
+            "icons/coach-2d-maskable.png",
+            "icons/mom-inc-mark-96.webp",
+            "index.html",
+            "launch-bootstrap.mjs",
+            "launch-runtime.mjs",
+            "models/previews/boxing.png",
+            "models/previews/chair.png",
+            "models/previews/decline-pushup.png",
+            "models/previews/diamond-pushup.png",
+            "models/previews/double-jab.png",
+            "models/previews/forearm-plank.png",
+            "models/previews/front-raise.png",
+            "models/previews/front-stance-left.png",
+            "models/previews/front-stance-right.png",
+            "models/previews/glute-bridge.png",
+            "models/previews/goddess.png",
+            "models/previews/good-morning.png",
+            "models/previews/high-horse.png",
+            "models/previews/high-incline-pushup.png",
+            "models/previews/high-march.png",
+            "models/previews/high-plank.png",
+            "models/previews/hip-hinge.png",
+            "models/previews/horse.png",
+            "models/previews/jab-left.png",
+            "models/previews/jab-right.png",
+            "models/previews/jogging.png",
+            "models/previews/jumping-jack.png",
+            "models/previews/knee-balance.png",
+            "models/previews/knee-plank.png",
+            "models/previews/knee-pushup.png",
+            "models/previews/lateral-raise.png",
+            "models/previews/low-horse.png",
+            "models/previews/low-incline-pushup.png",
+            "models/previews/low-tree.png",
+            "models/previews/march.png",
+            "models/previews/mountain.png",
+            "models/previews/overhead-reach.png",
+            "models/previews/overhead-tree.png",
+            "models/previews/pause-bridge.png",
+            "models/previews/pause-squat.png",
+            "models/previews/pushup.png",
+            "models/previews/salute.png",
+            "models/previews/shallow-squat.png",
+            "models/previews/side-knee-left.png",
+            "models/previews/side-knee-right.png",
+            "models/previews/side-plank-left.png",
+            "models/previews/side-plank-right.png",
+            "models/previews/slow-press.png",
+            "models/previews/slow-pushup.png",
+            "models/previews/slow-squat.png",
+            "models/previews/small-hinge.png",
+            "models/previews/split-left.png",
+            "models/previews/split-right.png",
+            "models/previews/squat.png",
+            "models/previews/standing-press.png",
+            "models/previews/step-jack.png",
+            "models/previews/tree.png",
+            "models/previews/warrior-one.png",
+            "models/previews/warrior.png",
+            "models/previews/wide-pushup.png",
+            "models/previews/wide-squat.png",
+            "nutrition-data.mjs",
+            "privacy.html",
+            "release.json",
+            "source.json",
+            "sw.js",
+            "training-runtime.mjs"
+          ],
+          "total_bytes": 5599974
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/e57fc52d5c0e6279a0b4434958f4a62976986bbe0c13c37d27503ec4b32d83ad.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8bef0244e0dfdaec\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8bef0244e0dfdaec\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 1011,
+      "sha256": "9a708641421a2c4c6890b99d19671fb40e6e300bc32c46b740718ae75d3e5ee8",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8bef0244e0dfdaec\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [
+              "app.css"
+            ],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "8aa2e6d588990187a36b02fcadcd893aaf992095d1c1f402fb283d91d0b63e30",
+          "references": [
+            {
+              "path": "app.css",
+              "reference": "app.css?v=fcee35ea5b3e5409b3df",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "icons/coach-2d-192.png",
+              "reference": "./icons/coach-2d-192.png",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "icons/coach-2d-apple.png",
+              "reference": "./icons/coach-2d-apple.png",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "icons/mom-inc-mark-96.webp",
+              "reference": "./icons/mom-inc-mark-96.webp",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "launch-bootstrap.mjs",
+              "reference": "./launch-bootstrap.mjs?v=fcee35ea5b3e5409b3df",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "launch-runtime.mjs",
+              "reference": "./launch-runtime.mjs?v=fcee35ea5b3e5409b3df",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "manifest.webmanifest",
+              "reference": "manifest.webmanifest?v=fcee35ea5b3e5409b3df",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "signin.html",
+              "reference": "./signin.html?return_to=%2Fpose.html",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8bef0244e0dfdaec\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 2940672,
+      "sha256": "8b5e3341196fa9fd8d10c80b8627418677546c686309dc55b2468834142227c6",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8bef0244e0dfdaec\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 72,
+          "paths": [
+            "app.css",
+            "food-worker.mjs",
+            "icons/coach-2d-192.png",
+            "icons/coach-2d-512.png",
+            "icons/coach-2d-apple.png",
+            "icons/coach-2d-maskable.png",
+            "icons/mom-inc-mark-96.webp",
+            "index.html",
+            "launch-bootstrap.mjs",
+            "launch-runtime.mjs",
+            "models/previews/boxing.png",
+            "models/previews/chair.png",
+            "models/previews/decline-pushup.png",
+            "models/previews/diamond-pushup.png",
+            "models/previews/double-jab.png",
+            "models/previews/forearm-plank.png",
+            "models/previews/front-raise.png",
+            "models/previews/front-stance-left.png",
+            "models/previews/front-stance-right.png",
+            "models/previews/glute-bridge.png",
+            "models/previews/goddess.png",
+            "models/previews/good-morning.png",
+            "models/previews/high-horse.png",
+            "models/previews/high-incline-pushup.png",
+            "models/previews/high-march.png",
+            "models/previews/high-plank.png",
+            "models/previews/hip-hinge.png",
+            "models/previews/horse.png",
+            "models/previews/jab-left.png",
+            "models/previews/jab-right.png",
+            "models/previews/jogging.png",
+            "models/previews/jumping-jack.png",
+            "models/previews/knee-balance.png",
+            "models/previews/knee-plank.png",
+            "models/previews/knee-pushup.png",
+            "models/previews/lateral-raise.png",
+            "models/previews/low-horse.png",
+            "models/previews/low-incline-pushup.png",
+            "models/previews/low-tree.png",
+            "models/previews/march.png",
+            "models/previews/mountain.png",
+            "models/previews/overhead-reach.png",
+            "models/previews/overhead-tree.png",
+            "models/previews/pause-bridge.png",
+            "models/previews/pause-squat.png",
+            "models/previews/pushup.png",
+            "models/previews/salute.png",
+            "models/previews/shallow-squat.png",
+            "models/previews/side-knee-left.png",
+            "models/previews/side-knee-right.png",
+            "models/previews/side-plank-left.png",
+            "models/previews/side-plank-right.png",
+            "models/previews/slow-press.png",
+            "models/previews/slow-pushup.png",
+            "models/previews/slow-squat.png",
+            "models/previews/small-hinge.png",
+            "models/previews/split-left.png",
+            "models/previews/split-right.png",
+            "models/previews/squat.png",
+            "models/previews/standing-press.png",
+            "models/previews/step-jack.png",
+            "models/previews/tree.png",
+            "models/previews/warrior-one.png",
+            "models/previews/warrior.png",
+            "models/previews/wide-pushup.png",
+            "models/previews/wide-squat.png",
+            "nutrition-data.mjs",
+            "privacy.html",
+            "release.json",
+            "source.json",
+            "sw.js",
+            "training-runtime.mjs"
+          ],
+          "total_bytes": 5599974
+        },
+        "ok": true
+      }
+    }
+  ]
+}

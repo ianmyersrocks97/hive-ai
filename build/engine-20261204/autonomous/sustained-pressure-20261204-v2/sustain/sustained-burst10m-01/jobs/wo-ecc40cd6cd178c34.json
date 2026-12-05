@@ -1,0 +1,223 @@
+{
+  "job_id": "wo-ecc40cd6cd178c34",
+  "state": "VERIFIED",
+  "goal": "Audit owned source privacy for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 76.",
+  "created_at": "2026-12-04T22:56:16+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:56:50+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 4.891999999877058,
+    "cached_tokens": 0,
+    "input_tokens": 2963,
+    "model_calls": 5,
+    "output_tokens": 394
+  },
+  "composition_usage": {
+    "model_calls": 5,
+    "source_reads": 1,
+    "tokens": 3357,
+    "tool_actions": 3
+  },
+  "composition_calls": {
+    "check:0:1": {
+      "generation": 0,
+      "lease": "rl-a867c06b678e",
+      "raw_ref": "artifacts/ec85cfa13f4e50bc6812543698180f83458cd872e11f6806c8825b8b3be5e61a.json",
+      "reply_ref": "artifacts/2fedb19c4c733dd20ab1efd043d5a54d9fae50d9712ccb2f22e4d26d0721ec76.json",
+      "request_ref": "artifacts/46bf725f718075c267786477cd87daa0e06f5e63cbcac86a4d8594618339554c.json",
+      "reserved_s": 120,
+      "reserved_tokens": 1893,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 46,
+        "completion_tokens_details": {
+          "reasoning_tokens": 17
+        },
+        "prompt_tokens": 454,
+        "total_tokens": 500
+      }
+    },
+    "check:1:1": {
+      "generation": 0,
+      "lease": "rl-a18a9d8b5298",
+      "raw_ref": "artifacts/95466227a3bf27da5f8641af47cf4d6bda3dcd35747748b03c985000841249bd.json",
+      "reply_ref": "artifacts/7ee03325b8f0d1ca2addd08207384f55c273feab9d381e34337f58877e0ce3a3.json",
+      "request_ref": "artifacts/5f51ea99682aac3c4e92a23eddbc6ddf59ab863ddba122cdbafe197e8c29f377.json",
+      "reserved_s": 120,
+      "reserved_tokens": 1761,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 94,
+        "completion_tokens_details": {
+          "reasoning_tokens": 67
+        },
+        "prompt_tokens": 339,
+        "total_tokens": 433
+      }
+    },
+    "choose:0:1:0": {
+      "generation": 0,
+      "lease": "rl-09d68e01306d",
+      "raw_ref": "artifacts/e3e3f101592ae09630185bb10c686d849056da1b5e2a2f35bda38983afb2ce91.json",
+      "reply_ref": "artifacts/3ada4383a41d0a69deea84169d47a8f764e09d3563f98c81d038dad41953d7b1.json",
+      "request_ref": "artifacts/54768d26c3c57fd6de3b2f8925d2756434e88a0c36bbe8661930987b7fc1b4a5.json",
+      "reserved_s": 120,
+      "reserved_tokens": 1939,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 54,
+        "completion_tokens_details": {
+          "reasoning_tokens": 18
+        },
+        "prompt_tokens": 491,
+        "total_tokens": 545
+      }
+    },
+    "choose:0:1:1": {
+      "generation": 0,
+      "lease": "rl-5859f9e5f1f2",
+      "raw_ref": "artifacts/6f99bd91fed40cdb0db8445af844965a90f14af5175b28dbe60eab63b36935e0.json",
+      "reply_ref": "artifacts/65031a6217d95ea2f599196d48523459e0f83c5593b7dd2ec236927f57258999.json",
+      "request_ref": "artifacts/e58ef4136f72157a8c097fb42f7aa9424e8c4d27a98039d7d3ce27484035d2aa.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2670,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 79,
+        "completion_tokens_details": {
+          "reasoning_tokens": 43
+        },
+        "prompt_tokens": 841,
+        "total_tokens": 920
+      }
+    },
+    "choose:1:1:0": {
+      "generation": 0,
+      "lease": "rl-60e9003acd10",
+      "raw_ref": "artifacts/27e407faeaddf9b8d12d0f7fe46662bab19b3a9a24aaec458c44f00702c744e5.json",
+      "reply_ref": "artifacts/3e24384f18da13973dcc9e640d0a4b829ba2c2f3e20db00abd0f7870d6a5e662.json",
+      "request_ref": "artifacts/959bfc256bf0d7a5edf01907dba4c5d74c8184f2c60c56e19549eaf45b3a6037.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2579,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 121,
+        "completion_tokens_details": {
+          "reasoning_tokens": 38
+        },
+        "prompt_tokens": 838,
+        "total_tokens": 959
+      }
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-04T22:56:50+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "page",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-ecc40cd6cd178c34\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "page",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": false
+          },
+          "external": [
+            "mailto:mominc.stationcentral@gmail.com"
+          ],
+          "index_sha256": "6d09ea0ec7810a04475832d80b5efd98a764c85591a18fe811977c2ca06ef42f",
+          "references": [],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/554b3be60f94b3a4df3a6210dc9f8d21949acb0320fd293dd6bbfdf1e4a131c8.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-ecc40cd6cd178c34\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-ecc40cd6cd178c34\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 3080
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/16c81a685f77ddcec455b99360b57cf619652fafe2d973c024c29084fd91b31d.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-ecc40cd6cd178c34\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-ecc40cd6cd178c34\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 368,
+      "sha256": "c936ee785e0a59df5cb0cccf1de40dbdffae8e52f66c8ddbf3e667422879857c",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-ecc40cd6cd178c34\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "page",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": false
+          },
+          "external": [
+            "mailto:mominc.stationcentral@gmail.com"
+          ],
+          "index_sha256": "6d09ea0ec7810a04475832d80b5efd98a764c85591a18fe811977c2ca06ef42f",
+          "references": [],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-ecc40cd6cd178c34\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 1421,
+      "sha256": "f02031d8ac0337d5d5e17f8127485baa9844cd4f07922a3a3f158c1502fcd336",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-ecc40cd6cd178c34\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 3080
+        },
+        "ok": true
+      }
+    }
+  ]
+}

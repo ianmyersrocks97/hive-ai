@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "at_utc": "2026-12-04T23:43:36.123583+00:00",
+  "checkout": "C:/hive-work/cmp",
+  "branch": "build/prototype",
+  "head_at_review": "b4d5fec735003f10d81c34c18bab3b2491e0d701",
+  "status": "CAUSE_UNRESOLVED",
+  "conclusion": "Manifest parent-path failure and subsequent Git fixture setup exit128; shared deletion plausible but unproven, no retry-logic defect established. Clean focused run is non-reproduction, not causal proof.",
+  "original_suite": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "28",
+    "skipped": "24",
+    "tests": "2506",
+    "time": "3889.062",
+    "timestamp": "2026-12-04T13:47:07.337679-08:00",
+    "hostname": "DESKTOP-FHQTCBG"
+  },
+  "failures": [
+    {
+      "nodeid": "tests.test_g2_carry_best::test_chain_has_at_most_three_retries",
+      "duration_s": 71.679,
+      "message": "FileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\ianmy\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-ianmy\\\\pytest-171\\\\test_chain_has_at_most_three_r0\\\\store\\\\acquisition\\\\a-dd909a3ed1f7c3a32535\\\\run-manifest.json'",
+      "original_failure_text": "world = <test_g2_acquire.World object at 0x000002269F1553D0>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002269F140DD0>\n\n    def test_chain_has_at_most_three_retries(world, monkeypatch):\n        first = _seeds(monkeypatch)\n>       rec = _run(world, monkeypatch, [\"o0/a\"], [1, 2, 3, 4, 5])\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_g2_carry_best.py:113: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\ntests\\test_g2_carry_best.py:82: in _run\n    return go(world, rid, hooks(world, names), run_kw=kw)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\test_g2_acquire.py:132: in go\n    return A.run(w.store, rid, hooks=h, **kw)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\hive\\acquire.py:411: in run\n    _record_outcome(s, rec, rdir)\nsrc\\hive\\acquire.py:565: in _record_outcome\n    p.write_text(json.dumps(m, sort_keys=True, indent=1), encoding=\"utf-8\", newline=\"\\n\")\nC:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\Lib\\pathlib.py:1078: in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_chain_has_at_most_three_r0/store/acquisition/a-dd909a3ed1f7c3a32535/run-manifest.json')\nmode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\\n'\n\n    def open(self, mode='r', buffering=-1, encoding=None,\n             errors=None, newline=None):\n        \"\"\"\n        Open the file pointed by this path and return a file object, as\n        the built-in open() function does.\n        \"\"\"\n        if \"b\" not in mode:\n            encoding = io.text_encoding(encoding)\n>       return io.open(self, mode, buffering, encoding, errors, newline)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\ianmy\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-ianmy\\\\pytest-171\\\\test_chain_has_at_most_three_r0\\\\store\\\\acquisition\\\\a-dd909a3ed1f7c3a32535\\\\run-manifest.json'\n\nC:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\Lib\\pathlib.py:1044: FileNotFoundError",
+      "assertions_reached": false
+    },
+    {
+      "nodeid": "tests.test_g2_carry_best::test_resume_mid_chain_makes_no_repeat_model_call",
+      "duration_s": 0.422,
+      "message": "subprocess.CalledProcessError: Command '['git', '-C', 'C:\\\\Users\\\\ianmy\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-ianmy\\\\pytest-171\\\\test_resume_mid_chain_makes_no0\\\\o0_a\\\\repo', 'config', 'user.email', 't@t.test']' returned non-zero exit status 128.",
+      "original_failure_text": "world = <test_g2_acquire.World object at 0x000002269F744BD0>\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002269D63B690>\n\n    def test_resume_mid_chain_makes_no_repeat_model_call(world, monkeypatch):\n        _partial(monkeypatch, [1, 1])\n        names = [\"o0/a\"]\n>       rid = queued(world, names)\n              ^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_g2_carry_best.py:121: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\ntests\\test_g2_acquire.py:150: in queued\n    make_repos(w, len(names), names=names, files=files)\ntests\\test_g2_acquire.py:108: in make_repos\n    repo, sha = make_repo(w.tmp / nm.replace(\"/\", \"_\"), files or REPO)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\test_g2_stage.py:53: in make_repo\n    git(r, \"config\", \"user.email\", \"t@t.test\")\ntests\\test_g2_stage.py:46: in git\n    return subprocess.run([\"git\", \"-C\", str(cwd), *a], check=True, capture_output=True, text=True).stdout.strip()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ninput = None, capture_output = True, timeout = None, check = True\npopenargs = (['git', '-C', 'C:\\\\Users\\\\ianmy\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-ianmy\\\\pytest-171\\\\test_resume_mid_chain_makes_no0\\\\o0_a\\\\repo', 'config', 'user.email', 't@t.test'],)\nkwargs = {'text': True, 'stdout': -1, 'stderr': -1}\n\n    def run(*popenargs,\n            input=None, capture_output=False, timeout=None, check=False, **kwargs):\n        \"\"\"Run command with arguments and return a CompletedProcess instance.\n    \n        The returned instance will have attributes args, returncode, stdout and\n        stderr. By default, stdout and stderr are not captured, and those attributes\n        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,\n        or pass capture_output=True to capture both.\n    \n        If check is True and the exit code was non-zero, it raises a\n        CalledProcessError. The CalledProcessError object will have the return code\n        in the returncode attribute, and output & stderr attributes if those streams\n        were captured.\n    \n        If timeout is given, and the process takes too long, a TimeoutExpired\n        exception will be raised.\n    \n        There is an optional argument \"input\", allowing you to\n        pass bytes or a string to the subprocess's stdin.  If you use this argument\n        you may not also use the Popen constructor's \"stdin\" argument, as\n        it will be used internally.\n    \n        By default, all communication is in bytes, and therefore any \"input\" should\n        be bytes, and the stdout and stderr will be bytes. If in text mode, any\n        \"input\" should be a string, and stdout and stderr will be strings decoded\n        according to locale encoding, or by \"encoding\" if set. Text mode is\n        triggered by setting any of text, encoding, errors or universal_newlines.\n    \n        The other arguments are the same as for the Popen constructor.\n        \"\"\"\n        if input is not None:\n            if kwargs.get('stdin') is not None:\n                raise ValueError('stdin and input arguments may not both be used.')\n            kwargs['stdin'] = PIPE\n    \n        if capture_output:\n            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:\n                raise ValueError('stdout and stderr arguments may not be used '\n                                 'with capture_output.')\n            kwargs['stdout'] = PIPE\n            kwargs['stderr'] = PIPE\n    \n        with Popen(*popenargs, **kwargs) as process:\n            try:\n                stdout, stderr = process.communicate(input, timeout=timeout)\n            except TimeoutExpired as exc:\n                process.kill()\n                if _mswindows:\n                    # Windows accumulates the output in a single blocking\n                    # read() call run on child threads, with the timeout\n                    # being done in a join() on those threads.  communicate()\n                    # _after_ kill() is required to collect that and add it\n                    # to the exception.\n                    exc.stdout, exc.stderr = process.communicate()\n                else:\n                    # POSIX _communicate already populated the output so\n                    # far into the TimeoutExpired exception.\n                    process.wait()\n                raise\n            except:  # Including KeyboardInterrupt, communicate handled that.\n                process.kill()\n                # We don't call process.wait() as .__exit__ does that for us.\n                raise\n            retcode = process.poll()\n            if check and retcode:\n>               raise CalledProcessError(retcode, process.args,\n                                         output=stdout, stderr=stderr)\nE               subprocess.CalledProcessError: Command '['git', '-C', 'C:\\\\Users\\\\ianmy\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-ianmy\\\\pytest-171\\\\test_resume_mid_chain_makes_no0\\\\o0_a\\\\repo', 'config', 'user.email', 't@t.test']' returned non-zero exit status 128.\n\nC:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\Lib\\subprocess.py:571: CalledProcessError",
+      "assertions_reached": false
+    }
+  ],
+  "focused_repro": {
+    "result": "16 passed",
+    "elapsed_s": 548.67,
+    "pytest": "9.1.1",
+    "causal_proof": false
+  },
+  "exact_original_temp_metadata": {
+    "path": "C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171",
+    "observed_utc": "2026-12-04T23:42:09.539158+00:00",
+    "exists": false,
+    "lock_exists": false,
+    "historical_lock_pid_age_unknown": true,
+    "deletion_time_actor_unknown": true
+  },
+  "pytest_cleanup": {
+    "installed_version": "9.1.1",
+    "default_retention_count": 3,
+    "default_retention_policy": "all",
+    "repository_config_overrides": false,
+    "original_effective_cli_environment_unknown": true,
+    "numbered_nonzero_retention_creates_lock": true,
+    "fresh_lock_blocks_numbered_cleanup": true,
+    "stale_lock_threshold_s": 259200,
+    "threshold_basis": "new session directory filesystem mtime minus lock timeout",
+    "explicit_existing_basetemp_removed_at_first_use": true,
+    "default_concurrent_retention_churn_is_causal_proof": false
+  },
+  "missing_evidence": [
+    "Git captured stderr value (not known to be empty)",
+    "contemporaneous exact root/lock metadata",
+    "deletion audit and actor",
+    "original effective retention overrides"
+  ],
+  "prevention_proposals": [
+    {
+      "action": "Fresh unique explicit basetemp per independently running invocation; never concurrently reuse or manually clean it",
+      "scope": "reduces plausible interference; not proven original fix",
+      "already_reported_current_basetemp": "C:/hive-test-final-20261204"
+    },
+    {
+      "action": "Expose Git CalledProcessError.stderr/stdout/command/returncode in fixture failure diagnostic",
+      "scope": "future diagnostic only; not implemented"
+    },
+    {
+      "action": "On recurrence immediately record only own exact temp-root/run-dir and .lock metadata with UTC timestamp",
+      "scope": "future diagnostic only"
+    }
+  ],
+  "unjustified_changes": [
+    "blind retries",
+    "recreating missing acquisition tree to hide persistence loss",
+    "product retry/arbitration changes"
+  ],
+  "actions": {
+    "tests_run": 0,
+    "source_mutations": 0,
+    "temp_mutations": 0,
+    "process_signals": 0,
+    "canonical_access": false,
+    "unrelated_temp_content_read": false,
+    "evaluator_private_data_read": false
+  },
+  "evidence_sha256": {
+    "build\\engine-20261204\\autonomous\\full-suite-7ec6064.log": "a8dea9e895884bdcbd9ab66f17a57f4b6c0b4d6fb49fafbc00608a37cb5220e8",
+    "build\\engine-20261204\\autonomous\\full-suite-7ec6064.xml": "e3bf611b592d4c33eeb1e72b3c400864d193c65667fe8f456b33592ac32b8e42",
+    "build\\engine-20261204\\autonomous\\full-suite-failure-causes.json": "9ff7093486e9c05aca0690a94d3143be0bce99b18ac523a497d1ad53fd58745d",
+    "build\\engine-20261204\\autonomous\\full-suite-failure-repro.log": "6f477c1b239d61352801bb796572812f98a7f501ad42cf6d323d3180b32022cb",
+    "src\\hive\\acquire.py": "b66c37cebd0441c1d3686a30aff6e3830c8669e9aed456229cc05d17a11e6f96",
+    "tests\\test_g2_stage.py": "a35152c677f5d7c7b804d128ce08c49e8f520db129b4944f35fc4d23c59de4f6",
+    "tests\\test_g2_acquire.py": "f0b75ebcd40203c16d47ad1bdb17968768e38ed9f2bf098ca95e9f1e79dd6766",
+    "tests\\test_g2_carry_best.py": "d80ac6edd5997f1fbf39bd5c0107a62b399247b2f4cafd49c1f686b6aae1c226",
+    "pyproject.toml": "8805c915170a8b1f0e71fc889c6cdc19aa999fa0892efd4465479c6e58e5602a",
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\Lib\\site-packages\\_pytest\\pathlib.py": "c9fe77dccbf52afa1196ff92870ed919e09f254c082710a86ed417fd3ca90329",
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\Lib\\site-packages\\_pytest\\tmpdir.py": "5099f71d89413191c9e7515c9d4fe9fc7083bb73306f2cf1f73a9f89c862ed90"
+  }
+}

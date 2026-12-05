@@ -1,0 +1,123 @@
+{
+  "at": 1796423240.1657534,
+  "status": {
+    "control": {
+      "pause": true,
+      "stop": false
+    },
+    "pid": 23216,
+    "alive": false,
+    "heartbeat_at": 1796423235.8904366,
+    "episodes": 13,
+    "maintenance_runs": 12,
+    "source_jobs": 12
+  },
+  "instance": null,
+  "active_maintenance": {
+    "episodes": 13,
+    "finished_at": 1796423235.8804119,
+    "n": 12,
+    "result": {
+      "acquisition": {
+        "artifact_ref": "artifacts/a4a0ba3cfa31438e0fe1f937c56d52ee912ae3a1c9e3af2d8ffe78ca5dd6418a.json",
+        "attempts": 1,
+        "capability": "site.change-impact",
+        "cost": {
+          "calls": 0,
+          "container_runs": 1,
+          "in_tokens": 0,
+          "out_tokens": 0,
+          "proposals": 0,
+          "wall_s": 87.5
+        },
+        "gap_key": "operator/gap/12852ae29528d57b",
+        "improvement_id": "imp-d-ea2478d7898949545d56",
+        "state": "MODEL_UNAVAILABLE"
+      },
+      "cleanup": {
+        "store_bytes": 253998088,
+        "tmp_files_deleted": 0
+      },
+      "composition": {
+        "consolidated": 0,
+        "expired": [],
+        "processed": 2,
+        "rejected": "two challengers already attempted for this observed episode"
+      },
+      "decision": "no justified change",
+      "learning_status": {
+        "next_action": "verify_candidate imp-58c1e4ab74eb0e",
+        "status": "READY",
+        "units": [
+          {
+            "id": "imp-58c1e4ab74eb0e",
+            "kind": "verify_candidate",
+            "tier": 1
+          }
+        ]
+      },
+      "ranking": [
+        {
+          "capability": "site.ref-extract",
+          "episode_ids": [
+            "episode:j-41e9c9555733",
+            "episode:j-83b7394f482f"
+          ],
+          "frequency": 2,
+          "impact": 2,
+          "priority": 1.3333333328888888,
+          "repair_cost": 3,
+          "samples": [
+            "j-41e9c9555733",
+            "j-83b7394f482f"
+          ],
+          "signature": "VERIFICATION_FAILED:site.ref-extract:Independent check FAIL; output withheld"
+        },
+        {
+          "capability": null,
+          "episode_ids": [
+            "episode:j-98213ce7cd55"
+          ],
+          "frequency": 1,
+          "impact": 1,
+          "priority": 0.9999999989999999,
+          "repair_cost": 1,
+          "samples": [
+            "j-98213ce7cd55"
+          ],
+          "signature": "DISCOVERY_QUEUED:-:goal DISCOVERY_QUEUED: no typed plan from the eligible capabilities; discovery experiment d-#: BUDGE"
+        },
+        {
+          "capability": "site.ref-resolve",
+          "episode_ids": [
+            "episode:fb-j-f9db14496143"
+          ],
+          "frequency": 1,
+          "impact": 1,
+          "priority": 0.3333333332222222,
+          "repair_cost": 3,
+          "samples": [
+            "fb-j-f9db14496143"
+          ],
+          "signature": "OPERATOR:site.ref-resolve:wrong"
+        }
+      ],
+      "storage_bytes": 253998088,
+      "unit": {
+        "detail": {
+          "why": "the contract requires visual evidence that no accepted visual check has provided"
+        },
+        "did_work": false,
+        "id": "imp-58c1e4ab74eb0e",
+        "kind": "verify_candidate",
+        "next_action": "run the check when the executor is available",
+        "outcome": "AWAITING_CHECK",
+        "status": "AWAITING_CHECK",
+        "tier": 1
+      },
+      "why": null
+    },
+    "started_at": 1796423135.467381,
+    "state": "COMPLETE"
+  }
+}

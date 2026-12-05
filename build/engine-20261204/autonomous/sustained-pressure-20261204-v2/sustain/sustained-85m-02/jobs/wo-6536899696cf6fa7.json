@@ -1,0 +1,359 @@
+{
+  "job_id": "wo-6536899696cf6fa7",
+  "state": "VERIFIED",
+  "goal": "Audit owned source games/girlfriend for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 19.",
+  "created_at": "2026-12-04T22:55:51+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:55:53+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 0.10999999998603016,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  },
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 2
+  },
+  "composition_calls": {},
+  "history": [
+    {
+      "at": "2026-12-04T22:55:53+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-6536899696cf6fa7\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": true
+          },
+          "external": [
+            "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Pacifico&family=Special+Elite&display=swap",
+            "https://mominc.online/games/girlfriend/"
+          ],
+          "index_sha256": "c961dce11197b936cd97378c2bf595ee2c63f89230bc4022e6e58b56099a2a2d",
+          "references": [
+            {
+              "path": "out-of-scope",
+              "reference": "../../files/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../play/girlfriend/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=girlfriend",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=mominc",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/dr-girlfriend-mark.png",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/atmosphere.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/card.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/identity.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/landing.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.js?v=neon-tv-2",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "tv/dj-identity.js",
+              "reference": "/tv/dj-identity.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/mbs-channels.js",
+              "reference": "/tv/mbs-channels.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/phone-layout.js",
+              "reference": "/tv/phone-layout.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/run-progress.js",
+              "reference": "/tv/run-progress.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/state.js",
+              "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/4d8314cffddd56c86d4204f321ae862f9bd7e833cbbc7752c8b9ffe6fbac7a1c.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-6536899696cf6fa7\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-6536899696cf6fa7\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 7464
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/696a99c836f5a5466b96a110b07a4e70fae9c70ae283a37e3bf57edf3c8f015e.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-6536899696cf6fa7\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-6536899696cf6fa7\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 1668,
+      "sha256": "1a36820e34d3e5c569e551ff7b5b9bb0a8618eb1289f429752d24886a0f90138",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-6536899696cf6fa7\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": true
+          },
+          "external": [
+            "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Pacifico&family=Special+Elite&display=swap",
+            "https://mominc.online/games/girlfriend/"
+          ],
+          "index_sha256": "c961dce11197b936cd97378c2bf595ee2c63f89230bc4022e6e58b56099a2a2d",
+          "references": [
+            {
+              "path": "out-of-scope",
+              "reference": "../../files/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../play/girlfriend/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=girlfriend",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=mominc",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/dr-girlfriend-mark.png",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/atmosphere.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/card.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/identity.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/landing.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.js?v=neon-tv-2",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "tv/dj-identity.js",
+              "reference": "/tv/dj-identity.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/mbs-channels.js",
+              "reference": "/tv/mbs-channels.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/phone-layout.js",
+              "reference": "/tv/phone-layout.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/run-progress.js",
+              "reference": "/tv/run-progress.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/state.js",
+              "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-6536899696cf6fa7\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 2778,
+      "sha256": "327ec26212e0b6f9547bc8450224209cc0c5c2b1a8408d9c8a3ad06ba6842440",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-6536899696cf6fa7\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 7464
+        },
+        "ok": true
+      }
+    }
+  ],
+  "ordinal": 19,
+  "source_rel": "games/girlfriend",
+  "source_sha256": "e2b5b0a0e796dab1989c9dfe89a186326ec7ba6970f86419a7f0119076800e21",
+  "repeated_source_content": false,
+  "repeat_of_ordinal": null,
+  "workload_class": "replay+audit+preview",
+  "save_as": "sustain-sustained-85m-02-0019-games-girlfriend"
+}

@@ -1,0 +1,69 @@
+{
+  "job_id": "wo-dd8ec7db9df51cdb",
+  "state": "BLOCKED",
+  "goal": "Produce a page-reference audit for this site.",
+  "created_at": "2026-12-04T21:17:03+00:00",
+  "history": [
+    {
+      "at": "2026-12-04T21:17:06+00:00",
+      "reason": "step attempt budget exhausted: CSS url() coverage is missing; rerun with action=styles",
+      "state": "BLOCKED"
+    }
+  ],
+  "cursor": 0,
+  "blocker": "step attempt budget exhausted: CSS url() coverage is missing; rerun with action=styles",
+  "usage": {
+    "active_s": 0.06199999991804361,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  },
+  "composition_usage": null,
+  "steps": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "accepted": null,
+      "output_manifest": null,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "action": "page",
+          "state": "REJECTED",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-dd8ec7db9df51cdb\\step-1\\attempt-1\\audit.md",
+          "artifact_hashes": {
+            "audit.json": "d66de1a88ff2ec3e8015171bbc04a7c13c98c72398a297dd993257639267a07d",
+            "audit.md": "3bd8acd7ab98c661d2cd0322d69fc3d21cde7f1d299511e57d98e0a6b3c1e86e"
+          },
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-dd8ec7db9df51cdb\\step-1\\attempt-1\\audit.md",
+            "discrepancy": "CSS url() coverage is missing; rerun with action=styles",
+            "facts": {
+              "action": "page",
+              "coverage": {
+                "css_files_examined": [],
+                "css_url_level": false
+              },
+              "external": [],
+              "index_sha256": "c52de3eb07227bc72bf0ace2249ce5fce46096dc25fd989b036ed99d22f236e5",
+              "references": [
+                {
+                  "path": "site.css",
+                  "reference": "site.css",
+                  "source": "html",
+                  "status": "present"
+                }
+              ],
+              "schema": 1,
+              "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+            },
+            "ok": false
+          },
+          "observation_ref": "artifacts/cbff488b5386a2016d648208f285e37f8a73714d3edede28ac7bb82e170a75a2.json",
+          "body_ref": "artifacts/0c0d792448a54d729e5dfadd036943d4ba8580cee2c74f110b47ba861c0ffb80.json"
+        }
+      ]
+    }
+  ]
+}

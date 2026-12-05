@@ -1,0 +1,123 @@
+{
+  "blocker": null,
+  "created_at": "2026-12-04T20:55:56+00:00",
+  "cursor": 2,
+  "definition_ref": "artifacts/bc413de00cb89b6b50697d5148142bee75c62ae350eef14be43f520e49d121c0.json",
+  "goal": "Audit the retained MOM Coach setup source and deliver a byte-faithful local review package for the autonomous HIVE baseline.",
+  "history": [
+    {
+      "state": "VERIFIED",
+      "reason": null,
+      "at": "2026-12-04T20:55:57+00:00"
+    }
+  ],
+  "job_id": "wo-15a17c316c273511",
+  "kind": "work_order",
+  "lease": null,
+  "state": "VERIFIED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15a17c316c273511\\step-1\\attempt-1\\audit.md",
+      "attempts": [
+        {
+          "action": "styles",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15a17c316c273511\\step-1\\attempt-1\\audit.md",
+          "body_ref": "artifacts/425ea70beb9193fd4e69be0b86a3ba2d3d04f5fb8b2d2822dab4ed698a297cb7.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15a17c316c273511\\step-1\\attempt-1\\audit.md",
+            "discrepancy": "",
+            "facts": {
+              "action": "styles",
+              "coverage": {
+                "css_files_examined": [
+                  "onboarding.css"
+                ],
+                "css_url_level": true
+              },
+              "external": [],
+              "index_sha256": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+              "references": [
+                {
+                  "path": "onboarding.css",
+                  "reference": "onboarding.css",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "setup.mjs",
+                  "reference": "setup.mjs",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "tv/retro-pointer.js",
+                  "reference": "/tv/retro-pointer.js",
+                  "source": "html",
+                  "status": "missing"
+                }
+              ],
+              "schema": 1,
+              "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/b1f4bde1754e1d2de90cdeb4e6e4c9e50ba7a666699e4fd361c12e72c1b2cd2c.json",
+          "packet_ref": "artifacts/8322791742daf314472b1040fe7b7e1bf1828bb8125c17a92ea757757e4c393c.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.audit",
+      "output_manifest": {
+        "audit.json": "e4051ae2b355617eb9ae71803b60aded9fc977e07858edb04cb20ee566003b29",
+        "audit.md": "a49c7a320f39898913be2b60b394d253223e0d5fc4f98e9b7c2962dce1b9e18b"
+      }
+    },
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15a17c316c273511\\step-2\\attempt-1\\preview.zip",
+      "attempts": [
+        {
+          "action": "package",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15a17c316c273511\\step-2\\attempt-1\\preview.zip",
+          "body_ref": "artifacts/b2e39be5d118831f928f7b7b522baf15e671d1708c1179e0bbed76399b8cd0fe.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-15a17c316c273511\\step-2\\attempt-1\\preview.zip",
+            "discrepancy": "",
+            "facts": {
+              "file_count": 10,
+              "paths": [
+                "coach-draft.mjs",
+                "completion.mjs",
+                "index.html",
+                "onboarding-domain.mjs",
+                "onboarding-form.mjs",
+                "onboarding-questions.mjs",
+                "onboarding.css",
+                "setup.mjs",
+                "studio-finish.mjs",
+                "transfer.mjs"
+              ],
+              "total_bytes": 22847
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/a8c7462ce84e0ca29cb6342280b5361edec030008c6db9ea62f6cdeee9b83f73.json",
+          "packet_ref": "artifacts/cb81adc2d1f7c9852ce05fbfbce70910e9448d76f262c5abe8d4752be6781889.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.preview",
+      "output_manifest": {
+        "preview.zip": "e542eb083024471afcc6486af0111a57fb603e7544824017a15eb50a47117f91"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 0.5470000000204891,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  }
+}

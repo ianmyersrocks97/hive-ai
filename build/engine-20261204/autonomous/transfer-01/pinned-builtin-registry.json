@@ -1,0 +1,22 @@
+{
+  "schema": "hive-builtin-adapter-pin-v1",
+  "capabilities": {},
+  "trusted_builtin_subset": {
+    "site.audit": {
+      "file": "audit.md",
+      "expect": "Audit index.html local references and verify the report against the public directory.",
+      "actions": {
+        "page": null,
+        "styles": null
+      }
+    },
+    "site.preview": {
+      "file": "preview.zip",
+      "expect": "Package exactly the supported public web files and verify every path and byte.",
+      "actions": {
+        "package": null
+      }
+    }
+  },
+  "note": "Metadata pin for the existing built-in implementations; runtime continues to use hive.site_tools directly."
+}

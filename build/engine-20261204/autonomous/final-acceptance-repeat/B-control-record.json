@@ -1,0 +1,300 @@
+{
+  "blocker": null,
+  "composition": {
+    "brief_sha256": "878e9f0391fdad14ce3e3d7064ed8cc75c48401ab30ce214db4684c705f0454f",
+    "calls": {
+      "check:0:1": {
+        "generation": 0,
+        "lease": "rl-2448af846a90",
+        "raw_ref": "artifacts/d455374a4d32dfdbabfa372af57161ebb8dd5f65140aa3554ba9a63c6c1daf35.json",
+        "reply_ref": "artifacts/63d90b84e0753f37411b93148ebd9d2175fb711e6d037a8873cf39f16841bc70.json",
+        "request_ref": "artifacts/5dcadc5d1fe8519b8024a89a1c0a6ec4d42c5dfef3d381b95609baa7c874ad15.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1970,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 44,
+          "completion_tokens_details": {
+            "reasoning_tokens": 16
+          },
+          "prompt_tokens": 512,
+          "total_tokens": 556
+        }
+      },
+      "check:1:1": {
+        "generation": 0,
+        "lease": "rl-a6db2c3e02bb",
+        "raw_ref": "artifacts/1aee4406f89918f1ee8b0455dff96e96d3f5103c68cfd99cba0b97eee0912b6c.json",
+        "reply_ref": "artifacts/848020dc4af48980562d14512c552f40074ec326db5d38886a90a146a61e0f5f.json",
+        "request_ref": "artifacts/e38fd80a1eb127e8376cd9a39a5cfc9f4f1add85a64835f2d789d050d96b96db.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1729,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 49,
+          "completion_tokens_details": {
+            "reasoning_tokens": 21
+          },
+          "prompt_tokens": 319,
+          "total_tokens": 368
+        }
+      },
+      "choose:0:1:0": {
+        "generation": 0,
+        "lease": "rl-5776d53eb90e",
+        "raw_ref": "artifacts/d4d89a6eb1b0379907c59c2778d231493ea8fca96e1b346e5f4bf79087d72d10.json",
+        "reply_ref": "artifacts/7c76aa0aabbf2303fe72d5db9e91ef96b68406c4d27d420e8ac84e201508b17f.json",
+        "request_ref": "artifacts/b28307831beabfb50b8f0444979dc96985e655bc969f4e2f166b0f8696711b17.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1844,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 158,
+          "completion_tokens_details": {
+            "reasoning_tokens": 56
+          },
+          "prompt_tokens": 286,
+          "total_tokens": 444
+        }
+      },
+      "choose:1:1:0": {
+        "generation": 0,
+        "lease": "rl-daff0ce26400",
+        "raw_ref": "artifacts/bd19c36988634096a4d2f878786adc8755bd8ca6ad261e9125a546a227ed1923.json",
+        "reply_ref": "artifacts/834064f92b81dff22dfc3cfc7c054c49dbd2c568f2926d078f2d106bb566ab2b.json",
+        "request_ref": "artifacts/60219aeecb8a09db2764afbc0f3b4d0f4c95ae13f91ede609a32203e03fd622f.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1749,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 62,
+          "completion_tokens_details": {
+            "reasoning_tokens": 9
+          },
+          "prompt_tokens": 283,
+          "total_tokens": 345
+        }
+      }
+    },
+    "decisions": [
+      {
+        "action": "page",
+        "attempt": 1,
+        "evidence": [],
+        "reason": "The goal requires auditing the public mechanics page and delivering a byte\u2011faithful preview. The only allowed action that can produce a preview of the page is rendering the page content. No other action is permitted, and no additional research is needed at this step.",
+        "step": 0
+      },
+      {
+        "attempt": 1,
+        "checker_ref": "artifacts/eb86d92dae28e3caedb599ce9adfd38d4f094eabac12b88fd9ac532f0fbda602.json",
+        "step": 0
+      },
+      {
+        "action": "package",
+        "attempt": 1,
+        "evidence": [],
+        "reason": "The task requires creating a byte-faithful preview of the public mechanics page, which is achieved by packaging the supported public web files.",
+        "step": 1
+      },
+      {
+        "attempt": 1,
+        "checker_ref": "artifacts/eb86d92dae28e3caedb599ce9adfd38d4f094eabac12b88fd9ac532f0fbda602.json",
+        "step": 1
+      }
+    ],
+    "episode_ref": "artifacts/26ce0a04f0a56adcb6f0d98b8e42207f6f0d673d53f97978bd69f2fb278b0ca1.json",
+    "evidence": [],
+    "family": "677f656c0f09a13500f3ac20",
+    "recipe_ref": "artifacts/12bda2436b6946105bff6af22d6c09072821dcaad3a747e7cb88c6215931e3b9.json",
+    "retained_update": "artifacts/f08d4ea5faba6764d80dcdb074f0f0301e67d7efd82bf1c81720dd57ecffa89b.json",
+    "retrieved": [],
+    "reuse": "untried",
+    "usage": {
+      "model_calls": 4,
+      "source_reads": 0,
+      "tokens": 1713,
+      "tool_actions": 2
+    },
+    "used_evidence": []
+  },
+  "created_at": "2026-12-04T23:14:58+00:00",
+  "cursor": 2,
+  "definition_ref": "artifacts/a8b01d132a6546d10728280b5911d5b9205b095a2ec9bfe15ae93c6d8e25d677.json",
+  "goal": "Audit the public mechanics page and deliver a byte-faithful preview.",
+  "history": [
+    {
+      "at": "2026-12-04T23:15:09+00:00",
+      "lease": {
+        "at": 1796426109.1175961,
+        "owner": "911239350c7443aeb9f0465a9a125ae0",
+        "pid": 33260,
+        "token": "134408996995766910"
+      },
+      "reason": "execution claimed from QUEUED",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T23:15:14+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "job_id": "wo-e312f479a3d907aa",
+  "kind": "work_order",
+  "lease": null,
+  "state": "VERIFIED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e312f479a3d907aa\\step-1\\attempt-1\\audit.md",
+      "attempts": [
+        {
+          "action": "page",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e312f479a3d907aa\\step-1\\attempt-1\\audit.md",
+          "body_ref": "artifacts/25a9a4778bfc84864ba1fedd200c7dee0055a653a573542a3ec5eeb5a6e5f4d4.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e312f479a3d907aa\\step-1\\attempt-1\\audit.md",
+            "discrepancy": "",
+            "facts": {
+              "action": "page",
+              "coverage": {
+                "css_files_examined": [],
+                "css_url_level": false
+              },
+              "external": [],
+              "index_sha256": "1df96222fed112073b0e5da10e72132bbc12f8ecdcee64f6605e663054785227",
+              "references": [
+                {
+                  "path": "out-of-scope",
+                  "reference": "../ai/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../ai/systems/haunt-runtime.md",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../architecture/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../changelog/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../llms.txt",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../manifest.json",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../mechanics/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../roadmap/",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../roadmap/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../source/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../status/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../tests/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                }
+              ],
+              "schema": 1,
+              "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/5b237e427c6511faa537ea9cc8cfb697fb8d11f4c5c95b7b3766870658b2d4a6.json",
+          "packet_ref": "artifacts/3a7e97ef37815a457ef2dc5a9b099789e4afc37fc7b8100effebcf1b076537c9.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.audit",
+      "output_manifest": {
+        "audit.json": "2c52fd3650b60283a0f5da180c31fdd43e2ee35f9f54b24cb52d2c59701c9154",
+        "audit.md": "5e47d8d7750ba8006f2b928097700cc7404495b74482abbdfc580bb573270c89"
+      }
+    },
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e312f479a3d907aa\\step-2\\attempt-1\\preview.zip",
+      "attempts": [
+        {
+          "action": "package",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e312f479a3d907aa\\step-2\\attempt-1\\preview.zip",
+          "body_ref": "artifacts/71cdbb54974b772500103d0bbba97637195e9c6e0f830680d25ddd03dcda2ff7.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-e312f479a3d907aa\\step-2\\attempt-1\\preview.zip",
+            "discrepancy": "",
+            "facts": {
+              "file_count": 1,
+              "paths": [
+                "index.html"
+              ],
+              "total_bytes": 2993
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/ec48f24eabc4e1904d94842eb36753b243baa34bbb3e521c7d6a45f7a8f27960.json",
+          "packet_ref": "artifacts/00b790571876fbbe598d014c4bc3291ecd8cb4983f32575f1ffca4ac14873052.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.preview",
+      "output_manifest": {
+        "preview.zip": "a318cf9568fbafe21682b81ec1fb227bcc17bb0d35a730906b52668d2017edb8"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 3.3440000000614702,
+    "cached_tokens": 0,
+    "input_tokens": 1400,
+    "model_calls": 4,
+    "output_tokens": 313
+  }
+}

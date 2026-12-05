@@ -1,0 +1,11 @@
+# Independent acceptance result
+
+PASS for all four frozen cases. The freeze SHA-256 is `3bf36a076e877d740166ed57f475be6abf8996a3f52ff767b3b9f508b3eaf93f`. The independent verifier checked the contracts and definitions, output manifests, HTML references, ZIP integrity and exact public file bytes. A audited 18 HTML references and B each audited 13; A and each B ZIP contained one file, and C contained four. CSS coverage relies on the production observer; visual quality was not assessed. Held-out independence is based on the bounded prior search, not proven globally.
+
+A `wo-b8ebf323a7aa1d7e` completed VERIFIED before supervisor restart. Its content-addressed retained procedure `artifacts/23cec1f401946620bf6828a08237a39eb33f6459b294d6c7cc48457701f43e08.json` points to A and its VERIFIED episode. Old supervisor PID 23216 was recorded dead; B-memory, C and B-control were recorded QUEUED while stopped, before new supervisor PID 28152 with a different start token. All completed VERIFIED. B-memory `wo-0285336d0c88333b` retrieved that exact procedure and cited it in both proposer replies. This demonstrates durable retrieval and explicit citation across a supervisor-process restart, not causal dependence on the procedure or a machine reboot.
+
+The same-input no-memory control `wo-d2f40550d7b10ed3` also passed. Both used four calls; B-memory used 20.235 active seconds, 1,863 input and 2,126 output tokens; control used 11.436 seconds, 1,243 input and 1,109 output tokens. No efficiency gain was demonstrated. This is one fixed-order pair, not randomized or blinded. C `wo-780b5d4e1f463653` passed tools-only with zero model calls.
+
+Resident concurrency run 02 passed all eight diagnostics, including three parallel pairs; 13 of 33 native samples reported both models generating, and final live and uncertain leases were empty. State, native inventory and memory were sampled sequentially; these observations do not prove GPU kernel overlap. The active-state allowlist change retains idle-only trial startup, zero queued requests, and requires active models to have matching leases; 27 focused offline tests passed.
+
+Per-case machine-readable verifier outputs and `verification.json` are alongside this report.

@@ -1,0 +1,96 @@
+{
+  "scope": "Scored diagnostics, not delivered jobs or GPU kernel profiling",
+  "commit": "3b8823817b4f3767e715497caaee0083d63cf763",
+  "dirty_source_sha256": {
+    "src\\hive\\resource_leases.py": "4f737858bcb204b5334e06c45566b490bd61e273335ba0791976be5debedc923",
+    "src\\hive\\m2_model.py": "b5d57778fc5531f68c488920d5cd42b7d5f54b1b871e67bd5e5e0ae53b4e2518"
+  },
+  "calls": [
+    {
+      "model": "ornith-1.0-9b",
+      "phase": "serial",
+      "index": 0,
+      "passed": true,
+      "wall_s": 4.172000000020489
+    },
+    {
+      "model": "qwen35-9b-antidoom",
+      "phase": "serial",
+      "index": 0,
+      "passed": true,
+      "wall_s": 7.109000000054948
+    },
+    {
+      "model": "ornith-1.0-9b",
+      "phase": "parallel",
+      "index": 0,
+      "passed": true,
+      "wall_s": 5.187999999965541
+    },
+    {
+      "model": "qwen35-9b-antidoom",
+      "phase": "parallel",
+      "index": 0,
+      "passed": true,
+      "wall_s": 9.468999999924563
+    },
+    {
+      "model": "ornith-1.0-9b",
+      "phase": "parallel",
+      "index": 1,
+      "passed": true,
+      "wall_s": 7.984000000054948
+    },
+    {
+      "model": "qwen35-9b-antidoom",
+      "phase": "parallel",
+      "index": 1,
+      "passed": true,
+      "wall_s": 9.437000000034459
+    },
+    {
+      "model": "ornith-1.0-9b",
+      "phase": "parallel",
+      "index": 2,
+      "passed": true,
+      "wall_s": 7.437999999965541
+    },
+    {
+      "model": "qwen35-9b-antidoom",
+      "phase": "parallel",
+      "index": 2,
+      "passed": true,
+      "wall_s": 9.202999999979511
+    }
+  ],
+  "native_both_generating_samples": 13,
+  "sample_count": 33,
+  "resources": {
+    "gpu_free_mib": {
+      "min": 4811,
+      "max": 4819
+    },
+    "gpu_used_mib": {
+      "min": 11179,
+      "max": 11187
+    },
+    "ram_available_mib": {
+      "min": 7337,
+      "max": 7456
+    },
+    "disk_free_mib": {
+      "min": 2721,
+      "max": 2729
+    }
+  },
+  "context_refusal": {
+    "attempted": true,
+    "passed": true,
+    "reason": "complete schema/input plus output exceeds resident effective context",
+    "prompt_bound": 3513,
+    "output_limit": 1024
+  },
+  "final_live": [],
+  "final_uncertain": [],
+  "limits": "Native model active states and overlapping response intervals demonstrate backend concurrent requests, not GPU kernel overlap. Each telemetry row reads state/memory/nativeinventory sequentially, not atomically. Three parallel pairs, fixedcase, not general model ranking. First failed native-state trial retained separately."
+}

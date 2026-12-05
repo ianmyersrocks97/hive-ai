@@ -1,0 +1,206 @@
+{
+  "job_id": "wo-f93d4251f90ee255",
+  "state": "VERIFIED",
+  "goal": "Audit owned source coach-setup for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 46.",
+  "created_at": "2026-12-04T23:22:06+00:00",
+  "started_at": "2026-12-04T23:22:08+00:00",
+  "terminal_at": "2026-12-04T23:22:09+00:00",
+  "queue_wait_s": 2.0,
+  "duration_s": 1.0,
+  "blocker": null,
+  "usage": {
+    "active_s": 1.0619999999180436,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  },
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 2
+  },
+  "composition_calls": {},
+  "history": [
+    {
+      "at": "2026-12-04T23:22:08+00:00",
+      "lease": {
+        "at": 1796426528.1721368,
+        "owner": "fe3df6c503e5439285c9ae98364502e6",
+        "pid": 33260,
+        "token": "134408996995766910"
+      },
+      "reason": "execution claimed from QUEUED",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T23:22:09+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-f93d4251f90ee255\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [
+              "onboarding.css"
+            ],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+          "references": [
+            {
+              "path": "onboarding.css",
+              "reference": "onboarding.css",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "setup.mjs",
+              "reference": "setup.mjs",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/fe38422788f4d2330e3a2a401a685aa90b5347cbcc80e765c238ae9662676782.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-f93d4251f90ee255\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-f93d4251f90ee255\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 10,
+          "paths": [
+            "coach-draft.mjs",
+            "completion.mjs",
+            "index.html",
+            "onboarding-domain.mjs",
+            "onboarding-form.mjs",
+            "onboarding-questions.mjs",
+            "onboarding.css",
+            "setup.mjs",
+            "studio-finish.mjs",
+            "transfer.mjs"
+          ],
+          "total_bytes": 22847
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/ce7c3c5502fa604de688764c0a6804a9c219d0c9256722580bd3c55c00b8bfc0.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-f93d4251f90ee255\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-f93d4251f90ee255\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 535,
+      "sha256": "a49c7a320f39898913be2b60b394d253223e0d5fc4f98e9b7c2962dce1b9e18b",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-f93d4251f90ee255\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [
+              "onboarding.css"
+            ],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+          "references": [
+            {
+              "path": "onboarding.css",
+              "reference": "onboarding.css",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "setup.mjs",
+              "reference": "setup.mjs",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-f93d4251f90ee255\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 11462,
+      "sha256": "9c554d822bb3a79e3d2ef7d5dcb5da11f31c1bb74e9dbcdb9dbbc33377d10118",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-f93d4251f90ee255\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 10,
+          "paths": [
+            "coach-draft.mjs",
+            "completion.mjs",
+            "index.html",
+            "onboarding-domain.mjs",
+            "onboarding-form.mjs",
+            "onboarding-questions.mjs",
+            "onboarding.css",
+            "setup.mjs",
+            "studio-finish.mjs",
+            "transfer.mjs"
+          ],
+          "total_bytes": 22847
+        },
+        "ok": true
+      }
+    }
+  ],
+  "ordinal": 46,
+  "source_rel": "coach-setup",
+  "source_sha256": "e01ca1e2c104bb93f8f3ebeda00dd295d398903f9a1da9b8b798eca2048cfcaa",
+  "repeated_source_content": true,
+  "repeat_of_ordinal": 8,
+  "workload_class": "replay+audit+preview",
+  "save_as": "sustain-sustained-85m-02-0046-coach-setup"
+}

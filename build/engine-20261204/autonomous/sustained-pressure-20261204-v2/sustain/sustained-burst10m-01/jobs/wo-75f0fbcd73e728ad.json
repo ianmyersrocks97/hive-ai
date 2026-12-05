@@ -1,0 +1,196 @@
+{
+  "job_id": "wo-75f0fbcd73e728ad",
+  "state": "VERIFIED",
+  "goal": "Audit owned source apps/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 42.",
+  "created_at": "2026-12-04T22:52:36+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:52:54+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 0.48400000005494803,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  },
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 2
+  },
+  "composition_calls": {},
+  "history": [
+    {
+      "at": "2026-12-04T22:52:54+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-75f0fbcd73e728ad\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f",
+          "references": [
+            {
+              "path": "apps/fuel/icon-192.png",
+              "reference": "/apps/fuel/icon-192.png",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "apps/shell.css",
+              "reference": "/apps/shell.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "arcade/tub-flight/style.css",
+              "reference": "/arcade/tub-flight/style.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "manifest.webmanifest",
+              "reference": "manifest.webmanifest",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/02a5744c795606f7053373221c6031f5af882c285a1a6f100726d146439b49de.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-75f0fbcd73e728ad\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-75f0fbcd73e728ad\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 4,
+          "paths": [
+            "icon-192.png",
+            "icon-512.png",
+            "icon-maskable-512.png",
+            "index.html"
+          ],
+          "total_bytes": 230752
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/b470ed6644160715f017fbbf9ef4faa64137fce9c1d45e86acd5c9470bf70cfe.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-75f0fbcd73e728ad\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-75f0fbcd73e728ad\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 688,
+      "sha256": "5aabb8ae7b447a7bc1927d9648cd2d655969f04bccc6153f3f156ce1bd308e1f",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-75f0fbcd73e728ad\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f",
+          "references": [
+            {
+              "path": "apps/fuel/icon-192.png",
+              "reference": "/apps/fuel/icon-192.png",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "apps/shell.css",
+              "reference": "/apps/shell.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "arcade/tub-flight/style.css",
+              "reference": "/arcade/tub-flight/style.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "manifest.webmanifest",
+              "reference": "manifest.webmanifest",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-75f0fbcd73e728ad\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 227125,
+      "sha256": "744f9b2e4805fac629937db36e980aa46f8694fe752f436b5cec66f873b7d614",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-75f0fbcd73e728ad\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 4,
+          "paths": [
+            "icon-192.png",
+            "icon-512.png",
+            "icon-maskable-512.png",
+            "index.html"
+          ],
+          "total_bytes": 230752
+        },
+        "ok": true
+      }
+    }
+  ]
+}

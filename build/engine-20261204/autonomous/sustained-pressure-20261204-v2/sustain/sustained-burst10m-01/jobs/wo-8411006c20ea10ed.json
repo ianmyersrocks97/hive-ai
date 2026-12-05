@@ -1,0 +1,353 @@
+{
+  "job_id": "wo-8411006c20ea10ed",
+  "state": "VERIFIED",
+  "goal": "Audit owned source haunt/tests for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 28.",
+  "created_at": "2026-12-04T22:51:16+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:52:07+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 3.6860000000689155,
+    "cached_tokens": 0,
+    "input_tokens": 2860,
+    "model_calls": 5,
+    "output_tokens": 433
+  },
+  "composition_usage": {
+    "model_calls": 5,
+    "source_reads": 1,
+    "tokens": 3293,
+    "tool_actions": 3
+  },
+  "composition_calls": {
+    "check:0:1": {
+      "generation": 0,
+      "lease": "rl-b9ec680b3c7f",
+      "raw_ref": "artifacts/e7f2b0b7887551a5d014dd0562d6e0cea8efbc52014c6bd039d1767ad14a1d0d.json",
+      "reply_ref": "artifacts/6f97cdda0ed01266114d757e69b88b35fa5dc5bcead1d22dfc8b6cbe732ba14f.json",
+      "request_ref": "artifacts/17d37ce09cb71139c9daa2f194238039c871b06bc3bf7eb5f883bef6aa3ff584.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2001,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 44,
+        "completion_tokens_details": {
+          "reasoning_tokens": 16
+        },
+        "prompt_tokens": 534,
+        "total_tokens": 578
+      }
+    },
+    "check:1:1": {
+      "generation": 0,
+      "lease": "rl-8abe93423111",
+      "raw_ref": "artifacts/8417a02e5a044314e4e6ce94b5bc71c363d45fe15f8f827a9453f178b5630609.json",
+      "reply_ref": "artifacts/043a59a4f1098e18512b38c31591c00ab9ed5756d6288bcfb596f18bb679964c.json",
+      "request_ref": "artifacts/a79226631ca3270d0a2885bdde47318ff3cefde6c189577f59a45579b820c20e.json",
+      "reserved_s": 120,
+      "reserved_tokens": 1763,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 93,
+        "completion_tokens_details": {
+          "reasoning_tokens": 66
+        },
+        "prompt_tokens": 340,
+        "total_tokens": 433
+      }
+    },
+    "choose:0:1:0": {
+      "generation": 0,
+      "lease": "rl-3f977405f107",
+      "raw_ref": "artifacts/205d8071bcb29cf511acd13d52270cc96d94b014937910441cb65d7afc553a16.json",
+      "reply_ref": "artifacts/64795671f3749c92e7834630686c93296bcd8cf8ce3297c24b39e97ddc084473.json",
+      "request_ref": "artifacts/e665b4b5af5c55a903599d52e3fbe8eba49b6139074df1b74bde1971fbb9b591.json",
+      "reserved_s": 120,
+      "reserved_tokens": 1942,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 106,
+        "completion_tokens_details": {
+          "reasoning_tokens": 21
+        },
+        "prompt_tokens": 491,
+        "total_tokens": 597
+      }
+    },
+    "choose:0:1:1": {
+      "generation": 0,
+      "lease": "rl-07e3f93c13d4",
+      "raw_ref": "artifacts/123836e7540b650935eccfc36e9713f5141516f9529ab592e485694199b0fc26.json",
+      "reply_ref": "artifacts/c01cb7edd2444826a402c6a57e3011746cf13541d9f5211a4073a4631cbc8490.json",
+      "request_ref": "artifacts/e7246d590e45728057aa321cad95962d70fff712b806297193757d25c79451d1.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2429,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 85,
+        "completion_tokens_details": {
+          "reasoning_tokens": 45
+        },
+        "prompt_tokens": 749,
+        "total_tokens": 834
+      }
+    },
+    "choose:1:1:0": {
+      "generation": 0,
+      "lease": "rl-1654f6a6df87",
+      "raw_ref": "artifacts/da86d0241890d4f5d40bbe7d8abe6e7c0021d84c1dfda53fc4c82725d5a7ac70.json",
+      "reply_ref": "artifacts/0ac94a25c4590b95ae4ad492439550fcc54a455fa3810b660782902b4ec21787.json",
+      "request_ref": "artifacts/3983a7d5efad9d3ef204f11bb017ff8b280703c04dbfa27192944814788b77f1.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2339,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 105,
+        "completion_tokens_details": {
+          "reasoning_tokens": 16
+        },
+        "prompt_tokens": 746,
+        "total_tokens": 851
+      }
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-04T22:52:07+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "page",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8411006c20ea10ed\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "page",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": false
+          },
+          "external": [],
+          "index_sha256": "519efcd349b428a2e50fd5ae9e687aa6e2cb0e4063e590acbbc39f0746e83734",
+          "references": [
+            {
+              "path": "out-of-scope",
+              "reference": "../ai/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../architecture/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../changelog/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../llms.txt",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../manifest.json",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../mechanics/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../roadmap/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../source/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../status/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../tests/index.html",
+              "source": "html",
+              "status": "escaping"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/2672da3accf6a20658a12b5f90d2cac232819638fc5c9d580565b71aa212cd19.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8411006c20ea10ed\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8411006c20ea10ed\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 1987
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/7452729b3f766a041a1eaf6dd5ea7f787ceeac29616279ae2202b5192f45ea92.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8411006c20ea10ed\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8411006c20ea10ed\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 1002,
+      "sha256": "23d934c5d64d049d63e84cc4deb5c2d19a8bdd7e5dd0fa3077ef4203b61a0e79",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8411006c20ea10ed\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "page",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": false
+          },
+          "external": [],
+          "index_sha256": "519efcd349b428a2e50fd5ae9e687aa6e2cb0e4063e590acbbc39f0746e83734",
+          "references": [
+            {
+              "path": "out-of-scope",
+              "reference": "../ai/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../architecture/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../changelog/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../llms.txt",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../manifest.json",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../mechanics/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../roadmap/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../source/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../status/index.html",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../tests/index.html",
+              "source": "html",
+              "status": "escaping"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8411006c20ea10ed\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 1016,
+      "sha256": "c38c1259dce0b8724b5f66e0810666f69c9c79d026b15b6c6e6be650cae6a91b",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8411006c20ea10ed\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 1987
+        },
+        "ok": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "at_epoch": 1796425161.252544,
+  "classification": "exposed-case debugging, not held-out acceptance",
+  "rows": [
+    {
+      "job_id": "sj-721dc158e657",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "usage": {
+        "active_s": 5.641,
+        "calls": 3,
+        "in": 4131,
+        "out": 840
+      },
+      "last_diag": {
+        "attempt": 3,
+        "excerpt": "    history_key = f\"{key}/history\"\nIndentationError: unexpected indent",
+        "kind": "CHECK_FAILED",
+        "log": "C:\\hive-jobs\\sj-721dc158e657\\logs\\3-independent-durable-history-cadence-fence.log",
+        "summary": "independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.36s)"
+      },
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.36s)"
+      },
+      "attempts": [
+        {
+          "step": "apply#1",
+          "applied": true,
+          "diagnostic": null
+        },
+        {
+          "step": "apply#2",
+          "applied": true,
+          "diagnostic": null
+        },
+        {
+          "step": "apply#3",
+          "applied": true,
+          "diagnostic": null
+        }
+      ],
+      "final_python_syntax": "unexpected indent (supervisor.py, line 630)"
+    },
+    {
+      "job_id": "sj-8229c79e9709",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "usage": {
+        "active_s": 6.499,
+        "calls": 3,
+        "in": 4224,
+        "out": 1073
+      },
+      "last_diag": {
+        "attempt": 3,
+        "excerpt": "",
+        "kind": "NO_CHANGE",
+        "log": null,
+        "summary": "the edits produced no change to the source"
+      },
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the edits produced no change to the source"
+      },
+      "attempts": [
+        {
+          "step": "apply#1",
+          "applied": false,
+          "diagnostic": {
+            "attempt": 1,
+            "excerpt": "",
+            "kind": "EDIT_REJECTED",
+            "log": null,
+            "summary": "EDIT_REJECTED: src/hive/supervisor.py:630:9: replacement breaks previously valid Python: expected 'except' or 'finally' block; preserve source indentation and syntax"
+          }
+        },
+        {
+          "step": "apply#2",
+          "applied": true,
+          "diagnostic": null
+        },
+        {
+          "step": "apply#3",
+          "applied": false,
+          "diagnostic": {
+            "attempt": 3,
+            "excerpt": "",
+            "kind": "NO_CHANGE",
+            "log": null,
+            "summary": "the edits produced no change to the source"
+          }
+        }
+      ],
+      "final_python_syntax": "valid"
+    },
+    {
+      "job_id": "sj-f3b2b87dfb69",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "usage": {
+        "active_s": 4.687,
+        "calls": 3,
+        "in": 4386,
+        "out": 652
+      },
+      "last_diag": {
+        "attempt": 3,
+        "excerpt": "      \"passed\": false,\n      \"error\": \"AssertionError: exact YIELDED snapshot was lost when cadence slot 1 was reused\"\n    },\n    {\n      \"case\": \"interrupted-durable-owner-fence\",\n      \"passed\": true,\n      \"durable_paths\": {\n        \"interrupted\": [\n          \"supervisor/maintenance/1/history\"\n        ],\n        \"completed\": [\n          \"supervisor/maintenance/1\"\n        ]\n      }\n    }",
+        "kind": "CHECK_FAILED",
+        "log": "C:\\hive-jobs\\sj-f3b2b87dfb69\\logs\\3-independent-durable-history-cadence-fence.log",
+        "summary": "independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.56s)"
+      },
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.56s)"
+      },
+      "attempts": [
+        {
+          "step": "apply#1",
+          "applied": false,
+          "diagnostic": {
+            "attempt": 1,
+            "excerpt": "",
+            "kind": "NO_CHANGE",
+            "log": null,
+            "summary": "the edits produced no change to the source"
+          }
+        },
+        {
+          "step": "apply#2",
+          "applied": true,
+          "diagnostic": null
+        },
+        {
+          "step": "apply#3",
+          "applied": true,
+          "diagnostic": null
+        }
+      ],
+      "final_python_syntax": "valid"
+    }
+  ],
+  "conclusion": "Guard preserved syntax on the real retry, but all three local-model maintenance-history tasks failed the fixed verifier. Counterexample guidance did not establish a solved repair. Parent integrated maintenance fix is separately authored and independently checked. No further identical retry scheduled."
+}

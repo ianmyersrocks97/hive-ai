@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "scope": {
+    "store": "C:/hive-work/demo/c5d",
+    "created_at_or_after": "2026-12-04T20:47:00Z",
+    "source": "canonical HIVE public source_workflow.list_jobs/get_job; contract backend from referenced content-addressed artifact via Store.read_artifact",
+    "generated_at": "2026-12-05T00:10:17.555911+00:00",
+    "backend_note": "Contract backend is requested backend; effective backend independently confirmed for sj-a2f73d47a37b from provider request/response IDs and guarded residency."
+  },
+  "count": 12,
+  "states": {
+    "DELIVERED": 3,
+    "FAILED": 9
+  },
+  "rows": [
+    {
+      "job_id": "sj-1ac6d27be306",
+      "created_at": "2026-12-04T21:18:12+00:00",
+      "state": "FAILED",
+      "backend": "openai/gpt-oss-20b (local)",
+      "usage": {
+        "calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "active_s": 0.0
+      },
+      "failure_reason": "Preparation failed: required objective-evidence artifact path was missing (FileNotFoundError); 0 model calls.",
+      "independent_delivery_check": null,
+      "independent_receipt": null,
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "canonical episode provenance; contract had no backend override"
+    },
+    {
+      "job_id": "sj-09f945b9e753",
+      "created_at": "2026-12-04T21:19:12+00:00",
+      "state": "FAILED",
+      "backend": "openai/gpt-oss-20b (local)",
+      "usage": {
+        "calls": 3,
+        "input_tokens": 3500,
+        "output_tokens": 614,
+        "active_s": 22.844
+      },
+      "failure_reason": "All three attempts ended with EDIT_REJECTED because the exact target text was not found exactly once in src/hive/local_profile.py.",
+      "independent_delivery_check": null,
+      "independent_receipt": null,
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "canonical episode provenance; contract had no backend override"
+    },
+    {
+      "job_id": "sj-4a87fbde3c5d",
+      "created_at": "2026-12-04T21:20:43+00:00",
+      "state": "DELIVERED",
+      "backend": "openai/gpt-oss-20b (local)",
+      "usage": {
+        "calls": 1,
+        "input_tokens": 779,
+        "output_tokens": 391,
+        "active_s": 8.609
+      },
+      "failure_reason": null,
+      "independent_delivery_check": "Independent reserved-VRAM checker and compile checks PASS; first delivery byte mismatch was repaired on retry.",
+      "independent_receipt": "gpu-profile-delivered.json",
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "canonical episode provenance; contract had no backend override"
+    },
+    {
+      "job_id": "sj-81174d119a2f",
+      "created_at": "2026-12-04T21:51:14+00:00",
+      "state": "DELIVERED",
+      "backend": "ornith-1.0-9b",
+      "usage": {
+        "calls": 2,
+        "input_tokens": 1589,
+        "output_tokens": 1230,
+        "active_s": 11.312
+      },
+      "failure_reason": null,
+      "independent_delivery_check": "Independent reserved-VRAM checker and compile checks PASS.",
+      "independent_receipt": "gpu-profile-ornith.final.json",
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "explicit source contract"
+    },
+    {
+      "job_id": "sj-ad3bd7534f9a",
+      "created_at": "2026-12-04T22:01:32+00:00",
+      "state": "FAILED",
+      "backend": "qwen35-9b-antidoom",
+      "usage": {
+        "calls": 3,
+        "input_tokens": 2377,
+        "output_tokens": 6144,
+        "active_s": 53.218
+      },
+      "failure_reason": "All three Qwen replies were truncated at the 2,048 completion-token per-call limit before JSON closed (6,144 output tokens total across calls).",
+      "independent_delivery_check": null,
+      "independent_receipt": null,
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "explicit source contract"
+    },
+    {
+      "job_id": "sj-0088a449f7a9",
+      "created_at": "2026-12-04T22:31:47+00:00",
+      "state": "FAILED",
+      "backend": "openai/gpt-oss-20b",
+      "usage": {
+        "calls": 3,
+        "input_tokens": 5702,
+        "output_tokens": 466,
+        "active_s": 3.781
+      },
+      "failure_reason": "Independent occupied-slot check failed: readiness reported local inference eligible while the exclusive slot was busy.",
+      "independent_delivery_check": null,
+      "independent_receipt": null,
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "explicit source contract"
+    },
+    {
+      "job_id": "sj-5832959092e3",
+      "created_at": "2026-12-04T22:31:47+00:00",
+      "state": "DELIVERED",
+      "backend": "openai/gpt-oss-20b",
+      "usage": {
+        "calls": 2,
+        "input_tokens": 1639,
+        "output_tokens": 361,
+        "active_s": 2.578
+      },
+      "failure_reason": null,
+      "independent_delivery_check": "Independent delivery review PASS: original bytes, manifest, patch/rollback application and three synthetic free-memory samples checked.",
+      "independent_receipt": "independent-source-gpt-and-harness.md",
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "explicit source contract"
+    },
+    {
+      "job_id": "sj-7a5b9036fb78",
+      "created_at": "2026-12-04T22:37:44+00:00",
+      "state": "FAILED",
+      "backend": "openai/gpt-oss-20b",
+      "usage": {
+        "calls": 3,
+        "input_tokens": 6070,
+        "output_tokens": 648,
+        "active_s": 4.296
+      },
+      "failure_reason": "All three attempts failed; last attempt was EDIT_REJECTED because the exact target text was not found exactly once in src/hive/resource_leases.py.",
+      "independent_delivery_check": null,
+      "independent_receipt": null,
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "explicit source contract"
+    },
+    {
+      "job_id": "sj-721dc158e657",
+      "created_at": "2026-12-04T22:39:51+00:00",
+      "state": "FAILED",
+      "backend": "openai/gpt-oss-20b",
+      "usage": {
+        "calls": 3,
+        "input_tokens": 4131,
+        "output_tokens": 840,
+        "active_s": 5.641
+      },
+      "failure_reason": "Fixed checker failed after three attempts; final candidate had IndentationError: unexpected indent in src/hive/supervisor.py:630.",
+      "independent_delivery_check": null,
+      "independent_receipt": null,
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "explicit source contract"
+    },
+    {
+      "job_id": "sj-8229c79e9709",
+      "created_at": "2026-12-04T22:51:36+00:00",
+      "state": "FAILED",
+      "backend": "openai/gpt-oss-20b",
+      "usage": {
+        "calls": 3,
+        "input_tokens": 4224,
+        "output_tokens": 1073,
+        "active_s": 6.499
+      },
+      "failure_reason": "Three attempts failed: syntax-breaking edit rejected before write; later syntax-valid behavior candidate failed; final attempt made no change.",
+      "independent_delivery_check": null,
+      "independent_receipt": null,
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "explicit source contract"
+    },
+    {
+      "job_id": "sj-f3b2b87dfb69",
+      "created_at": "2026-12-04T22:57:09+00:00",
+      "state": "FAILED",
+      "backend": "openai/gpt-oss-20b",
+      "usage": {
+        "calls": 3,
+        "input_tokens": 4386,
+        "output_tokens": 652,
+        "active_s": 4.687
+      },
+      "failure_reason": "Fixed checker failed after three attempts; exact earlier YIELDED snapshot was lost when cadence slot 1 was reused.",
+      "independent_delivery_check": null,
+      "independent_receipt": null,
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_basis": "explicit source contract"
+    },
+    {
+      "job_id": "sj-a2f73d47a37b",
+      "created_at": "2026-12-05T00:06:12+00:00",
+      "state": "FAILED",
+      "backend": "ornith-1.0-9b",
+      "backend_basis": "explicit contract; effective backend independently confirmed by provider request/response IDs and guarded residency",
+      "usage": {
+        "calls": 3,
+        "input_tokens": 4736,
+        "output_tokens": 4190,
+        "active_s": 35.781,
+        "run_wall_s": 49.391
+      },
+      "failure_reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply was cut off at the output limit before the JSON closed",
+      "independent_delivery_check": null,
+      "independent_attempt_audit": "All three gateway request/response IDs identify Ornith 1.0 9B; their usage totals match the canonical job and guarded residency. Attempt 1 passed source-boundary and interrupted-owner-fence checks but lost the exact first YIELDED snapshot. Attempt 2 passed the source-boundary check and failed repeated-yield and interrupted-owner-fence checks. Attempt 3 was truncated before a third edit or behavioral check. See maintenance-ornith-escalation/independent-result.md.",
+      "independent_receipt": "maintenance-ornith-escalation/independent-result.md",
+      "canonical_source": "HIVE source_workflow.get_job + read-only contract artifact",
+      "backend_provenance_note": "The stored canonical episode incorrectly labels this job as openai/gpt-oss-20b (local); source_workflow._episode hardcodes that label. Provider IDs and guarded residency independently confirm Ornith. Keep the historical receipt unchanged."
+    }
+  ]
+}

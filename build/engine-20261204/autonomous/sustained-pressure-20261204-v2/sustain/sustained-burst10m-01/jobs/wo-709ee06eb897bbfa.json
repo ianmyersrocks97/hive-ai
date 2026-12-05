@@ -1,0 +1,346 @@
+{
+  "job_id": "wo-709ee06eb897bbfa",
+  "state": "VERIFIED",
+  "goal": "Audit owned source play/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 30.",
+  "created_at": "2026-12-04T22:51:16+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:52:08+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 0.15600000007543713,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  },
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 2
+  },
+  "composition_calls": {},
+  "history": [
+    {
+      "at": "2026-12-04T22:52:08+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-709ee06eb897bbfa\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "5c8cd014a44daf8c9a18102adbaa58bdd43ede3ec17a315f95acedf381db93e2",
+          "references": [
+            {
+              "path": "atmosphere.css",
+              "reference": "atmosphere.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "atmosphere.js",
+              "reference": "atmosphere.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "channel-runtime.js",
+              "reference": "channel-runtime.js?v=game-name-2",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "index.html",
+              "reference": "./?ch=corgi",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "mbs-runtime.js",
+              "reference": "mbs-runtime.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "mbs-shim.js",
+              "reference": "mbs-shim.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "mount.js",
+              "reference": "mount.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "network-flow.css",
+              "reference": "network-flow.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "network-flow.js",
+              "reference": "network-flow.js?v=neon-tv-2",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "play.css",
+              "reference": "play.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/dj-identity.js",
+              "reference": "/tv/dj-identity.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/mbs-channels.js",
+              "reference": "/tv/mbs-channels.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/phone-layout.js",
+              "reference": "/tv/phone-layout.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/run-progress.js",
+              "reference": "/tv/run-progress.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/state.js",
+              "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/01b790e3192591a58de58605f6958e9947cdedd34bdab8573d8aafe664039ae0.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-709ee06eb897bbfa\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-709ee06eb897bbfa\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 1779
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/2d16b1e131f7667f2f00e56b13e1ba48b213d9e9b7e54c33fbe5a71ae71b2f11.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-709ee06eb897bbfa\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-709ee06eb897bbfa\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 1428,
+      "sha256": "99fe26f5aa6056dd2db0544949dba6695539f07697d2552604edb877edae1c24",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-709ee06eb897bbfa\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "5c8cd014a44daf8c9a18102adbaa58bdd43ede3ec17a315f95acedf381db93e2",
+          "references": [
+            {
+              "path": "atmosphere.css",
+              "reference": "atmosphere.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "atmosphere.js",
+              "reference": "atmosphere.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "channel-runtime.js",
+              "reference": "channel-runtime.js?v=game-name-2",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "index.html",
+              "reference": "./?ch=corgi",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "mbs-runtime.js",
+              "reference": "mbs-runtime.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "mbs-shim.js",
+              "reference": "mbs-shim.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "mount.js",
+              "reference": "mount.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "network-flow.css",
+              "reference": "network-flow.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "network-flow.js",
+              "reference": "network-flow.js?v=neon-tv-2",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "play.css",
+              "reference": "play.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/dj-identity.js",
+              "reference": "/tv/dj-identity.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/mbs-channels.js",
+              "reference": "/tv/mbs-channels.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/phone-layout.js",
+              "reference": "/tv/phone-layout.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/run-progress.js",
+              "reference": "/tv/run-progress.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/state.js",
+              "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-709ee06eb897bbfa\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 844,
+      "sha256": "9ee92b7ec95b49188d8da36bfe27e366717943f40bb3f27a8e1ecb340baa4ddc",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-709ee06eb897bbfa\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 1779
+        },
+        "ok": true
+      }
+    }
+  ]
+}

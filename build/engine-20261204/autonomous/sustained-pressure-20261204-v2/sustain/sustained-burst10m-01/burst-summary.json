@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "run_id": "sustained-burst10m-01",
+  "window_start": "2026-12-04T22:48:26.404Z",
+  "window_end": "2026-12-04T22:58:27.506Z",
+  "refreshed_at": "2026-12-04T23:02:39.333Z",
+  "shared_store": "C:/hive-work/demo/c5d",
+  "canonical_final_states": {
+    "VERIFIED": 100,
+    "BLOCKED": 0,
+    "nonterminal": 0
+  },
+  "submission_count": 100,
+  "unique_source_content_sha256": 38,
+  "repeated_content_submissions": 62,
+  "workload_mix": {
+    "replay+audit+preview": 75,
+    "local+research+audit+preview": 25
+  },
+  "queue": {
+    "shared_store_peak_sampled_depth": 12,
+    "peak_at": [
+      "2026-12-04T22:57:26.600Z",
+      "2026-12-04T22:57:27.010Z"
+    ],
+    "queue_depth_observation_rows": 179,
+    "nominal_poll_interval_s": 5,
+    "sampled_running_transition_count": 37,
+    "sampled_submit_to_first_running_observation_s": {
+      "min": 0.202,
+      "median": 25.154,
+      "max": 55.728
+    },
+    "canonical_history_queue_wait": {
+      "n": 0,
+      "min_s": null,
+      "median_s": null,
+      "p95_s": null,
+      "max_s": null
+    },
+    "canonical_history_note": "No refreshed job history contained a RUNNING transition; canonical queue-wait stats therefore n=0. Sampled RUNNING transitions are upper bounds with ~5s observation delay."
+  },
+  "latency": {
+    "canonical_created_to_terminal_s": {
+      "n": 100,
+      "min_s": 1.0,
+      "median_s": 28.0,
+      "p95_s": 69.0,
+      "max_s": 75.0,
+      "p95_method": "nearest-rank"
+    },
+    "canonical_running_to_terminal_s": {
+      "n": 0,
+      "min_s": null,
+      "median_s": null,
+      "p95_s": null,
+      "max_s": null
+    },
+    "timestamp_resolution_s": 1
+  },
+  "drain": {
+    "submission_window_ended_at": "2026-12-04T22:58:27.506Z",
+    "last_canonical_terminal_job_id": "wo-17818486c78191d8",
+    "last_canonical_terminal_at": "2026-12-04T22:59:31Z",
+    "elapsed_from_window_end_to_last_terminal_s": 63.494,
+    "all_jobs_terminal_at_refresh": true,
+    "terminal_timestamp_resolution_note": "Canonical job history timestamps are recorded to whole seconds; drain duration is based on the latest terminal history timestamp and has approximately one-second timestamp resolution."
+  },
+  "resources": {
+    "sample_count": 18,
+    "minimum_disk_free_mib": 1906,
+    "minimum_gpu_free_mib": 3348,
+    "minimum_ram_available_mib": 12079
+  },
+  "independent_artifact_validation": {
+    "snapshot_receipts_passed": 100,
+    "artifact_hashes_passed": 100,
+    "zip_count": 100,
+    "zip_crc_failures": 0,
+    "zip_member_total": 689,
+    "zip_packages_with_all_members_matching_frozen_snapshot": 100,
+    "exactly_matched_zip_member_count": 689
+  },
+  "limits": [
+    "Concurrent P03 stream and planned ~20.2s supervisor restart overlapped this run; peak queue/resource figures include shared workload.",
+    "Submission content repeats are disclosed; 38 unique source-content hashes across 100 jobs.",
+    "Terminal-success means HIVE VERIFIED, not downstream usefulness."
+  ]
+}

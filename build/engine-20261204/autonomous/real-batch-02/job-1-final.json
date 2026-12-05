@@ -1,0 +1,138 @@
+{
+  "blocker": null,
+  "composition": {
+    "brief_sha256": "684481fc39ac034e1b47f3c0b50f819b3ed4f7c8091feea25ac16bab73f2722d",
+    "calls": {},
+    "decisions": [],
+    "episode_ref": "artifacts/a422c0f6ac9ea7d9331c374e50411a787167db38a04ff5dc8fe315b62512b351.json",
+    "evidence": [],
+    "family": "677f656c0f09a13500f3ac20",
+    "recipe_ref": "artifacts/b076c929896110ef39aa24c85fcd0f0aa5df2e42be658f8af58c81830d04f07a.json",
+    "retrieved": [
+      "artifacts/91b73dc8a73d0d0f8f7070b3e3f933c44b972fc665ec7100e5ffba8c430a7b91.json",
+      "artifacts/1ae1e24bfab2acb0177a51ff5aabf21bcd1f5ff3f3dca85e54899ed92e7982d0.json",
+      "artifacts/9075947fc51964deabe1f0e6bea1a01cab7280c7e6bfcdd83def1c93792a20bb.json"
+    ],
+    "reuse": "parameterized_reuse",
+    "usage": {
+      "model_calls": 0,
+      "source_reads": 0,
+      "tokens": 0,
+      "tool_actions": 2
+    },
+    "used_evidence": [],
+    "used_procedure": "artifacts/9075947fc51964deabe1f0e6bea1a01cab7280c7e6bfcdd83def1c93792a20bb.json",
+    "retained_update": "artifacts/3f2f0f4d166f11df6715cd9510fc6c9e60dabd66f2a94302f65f10725478a84a.json"
+  },
+  "created_at": "2026-12-04T21:37:33+00:00",
+  "cursor": 2,
+  "definition_ref": "artifacts/e22fe214c343b3446a34402e22c7278e6fe4c1915efbd527940215afab056041.json",
+  "goal": "Audit local page and CSS references, then package the exact public files for offline review.",
+  "history": [
+    {
+      "state": "VERIFIED",
+      "reason": null,
+      "at": "2026-12-04T21:38:24+00:00"
+    }
+  ],
+  "job_id": "wo-84e419fff80ec94b",
+  "kind": "work_order",
+  "lease": null,
+  "state": "VERIFIED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-84e419fff80ec94b\\step-1\\attempt-1\\audit.md",
+      "attempts": [
+        {
+          "action": "styles",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-84e419fff80ec94b\\step-1\\attempt-1\\audit.md",
+          "body_ref": "artifacts/c61924219638da0e633515902e0271b8341fe01e91bb173d2588108eeb5c0575.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-84e419fff80ec94b\\step-1\\attempt-1\\audit.md",
+            "discrepancy": "",
+            "facts": {
+              "action": "styles",
+              "coverage": {
+                "css_files_examined": [],
+                "css_url_level": true
+              },
+              "external": [
+                "https://mominc.online/dispatch/mother-has-a-plan/"
+              ],
+              "index_sha256": "46ec49e06f118af9c28589137a2d823e29baf6d48678b35d2db7b7231d0c8c9d",
+              "references": [
+                {
+                  "path": "index.html",
+                  "reference": "/",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "tv",
+                  "reference": "/tv/",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/assets/mom-inc-mark.png",
+                  "reference": "/tv/assets/mom-inc-mark.png",
+                  "source": "html",
+                  "status": "missing"
+                }
+              ],
+              "schema": 1,
+              "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/344231f2ae2e82241fbbd4218b6db5e8ad39340b19d7df22df1149d70663f8f3.json",
+          "packet_ref": "artifacts/38fb569057c491d0507acdd891edab0147ddc73bc74855f2a4ad6df523d699af.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.audit",
+      "output_manifest": {
+        "audit.json": "0701daa4abc9ab011fb31a441c92145b9ec8f34bbff784f891957ea6bd0eb632",
+        "audit.md": "481f04c69d53276f387154bcb2c4ceb88da038281bc75029bc76decebcac66b7"
+      }
+    },
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-84e419fff80ec94b\\step-2\\attempt-1\\preview.zip",
+      "attempts": [
+        {
+          "action": "package",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-84e419fff80ec94b\\step-2\\attempt-1\\preview.zip",
+          "body_ref": "artifacts/e7781ff9bf4635b2fc0585cc18ec773f6c595280e1de747b27cf00c82e049802.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-84e419fff80ec94b\\step-2\\attempt-1\\preview.zip",
+            "discrepancy": "",
+            "facts": {
+              "file_count": 1,
+              "paths": [
+                "index.html"
+              ],
+              "total_bytes": 5092
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/7f44526aa389663a9fda6956a7b5d5d13260c0737498c9adb551ebbb1063e98b.json",
+          "packet_ref": "artifacts/50410d1ce5e09cc629ffe1b7bca2ab1902bf5cdc06426dcaa718430ab957131a.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.preview",
+      "output_manifest": {
+        "preview.zip": "78d6630c780f8caf832f7b959b1071274e6a2c30969f89d05f9d5c5bc8d4fa65"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 0.17200000013690442,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  }
+}

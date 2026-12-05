@@ -1,0 +1,1217 @@
+........................................................................ [  2%]
+................................s....................................... [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+.........s.............................................................. [ 14%]
+..............s........................................................s [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+.............................................FF......................... [ 31%]
+.................................s..................................s... [ 34%]
+....................................s................................... [ 37%]
+......................................................s................s [ 40%]
+.........................................................s.............. [ 43%]
+........................................................................ [ 45%]
+......................................................s................. [ 48%]
+........................................................................ [ 51%]
+...............................................................sssss.... [ 54%]
+................................F....................................... [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+.............................................FFFFFFFF................F.. [ 68%]
+.FFFFFFFF.....................................F.............F.FF..FF.F.. [ 71%]
+....s...................................s...........................ssss [ 74%]
+s....................................................................... [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+..............................................F......................... [ 89%]
+........................................................................ [ 91%]
+.....................s.................................................. [ 94%]
+........................................................................ [ 97%]
+..........................................................               [100%]
+================================== FAILURES ===================================
+____________________ test_chain_has_at_most_three_retries _____________________
+
+world = <test_g2_acquire.World object at 0x000002269F1553D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002269F140DD0>
+
+    def test_chain_has_at_most_three_retries(world, monkeypatch):
+        first = _seeds(monkeypatch)
+>       rec = _run(world, monkeypatch, ["o0/a"], [1, 2, 3, 4, 5])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_g2_carry_best.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_g2_carry_best.py:82: in _run
+    return go(world, rid, hooks(world, names), run_kw=kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_g2_acquire.py:132: in go
+    return A.run(w.store, rid, hooks=h, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\acquire.py:411: in run
+    _record_outcome(s, rec, rdir)
+src\hive\acquire.py:565: in _record_outcome
+    p.write_text(json.dumps(m, sort_keys=True, indent=1), encoding="utf-8", newline="\n")
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1078: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_chain_has_at_most_three_r0/store/acquisition/a-dd909a3ed1f7c3a32535/run-manifest.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\n'
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\pytest-of-ianmy\\pytest-171\\test_chain_has_at_most_three_r0\\store\\acquisition\\a-dd909a3ed1f7c3a32535\\run-manifest.json'
+
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+---------------------------- Captured stdout call -----------------------------
+{"verdict": "PASS", "pass_count": 24, "n": 24, "receipt_sha256": "07e28ae78607ff7518998afcc5809c1c5f281004b64fa86b29e8d0e9c4536bd5"}
+{"verdict": "PASS", "pass_count": 24, "n": 24, "receipt_sha256": "e5a31917c31f79b4de97b0c024e10e5b35e2e4dfa7590ec6a55c58d2d6fc3963"}
+{"verdict": "PASS", "pass_count": 24, "n": 24, "receipt_sha256": "62472546730aa775fcf63ddaac17c10501105ff13689efe410ce681a706bb2ff"}
+{"verdict": "PASS", "pass_count": 24, "n": 24, "receipt_sha256": "af3412134d2245ec88a337dfaa9cc0e497c38b25ddab3d0adaa5fc6484fa7048"}
+______________ test_resume_mid_chain_makes_no_repeat_model_call _______________
+
+world = <test_g2_acquire.World object at 0x000002269F744BD0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002269D63B690>
+
+    def test_resume_mid_chain_makes_no_repeat_model_call(world, monkeypatch):
+        _partial(monkeypatch, [1, 1])
+        names = ["o0/a"]
+>       rid = queued(world, names)
+              ^^^^^^^^^^^^^^^^^^^^
+
+tests\test_g2_carry_best.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_g2_acquire.py:150: in queued
+    make_repos(w, len(names), names=names, files=files)
+tests\test_g2_acquire.py:108: in make_repos
+    repo, sha = make_repo(w.tmp / nm.replace("/", "_"), files or REPO)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_g2_stage.py:53: in make_repo
+    git(r, "config", "user.email", "t@t.test")
+tests\test_g2_stage.py:46: in git
+    return subprocess.run(["git", "-C", str(cwd), *a], check=True, capture_output=True, text=True).stdout.strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', '-C', 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\pytest-of-ianmy\\pytest-171\\test_resume_mid_chain_makes_no0\\o0_a\\repo', 'config', 'user.email', 't@t.test'],)
+kwargs = {'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\pytest-of-ianmy\\pytest-171\\test_resume_mid_chain_makes_no0\\o0_a\\repo', 'config', 'user.email', 't@t.test']' returned non-zero exit status 128.
+
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\subprocess.py:571: CalledProcessError
+____________________ test_integration_proof_on_public_data ____________________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_integration_proof_on_publ0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002269FB7F610>
+
+    @pytest.mark.skipif(not docker_ok() or not (ROOT / "build/m2/data/f_dev_R.jsonl").exists(), reason="Docker or public M2 data unavailable")
+    def test_integration_proof_on_public_data(tmp_path, monkeypatch):
+        monkeypatch.setattr(W, "MANIFEST_PATH", tmp_path / "nope.json"); monkeypatch.delenv("M2_MANIFEST", raising=False); monkeypatch.delenv("M2_STUB_URL", raising=False)
+        m = load_script(); m.configure(tmp_path / "out", ROOT / "build/m2/data", "http://127.0.0.1:1/v1")  # stub-mode paths: never writes build/m2
+>       res = m.prove()
+              ^^^^^^^^^
+
+tests\test_m2_harness.py:377: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts\m2_campaign.py:469: in prove
+    log_evaluator_writes(); pol = W.load_policy()
+    ^^^^^^^^^^^^^^^^^^^^^^
+scripts\m2_campaign.py:446: in log_evaluator_writes
+    n_cases = dpath(part, e).read_bytes().count(b"\n")  # bytes only: private partitions are never parsed here
+              ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+part = 'f_final', effect = 'R'
+
+    def dpath(part, effect):
+        tried = [d / n for d in (DATA, ROOT / ".hive" / "m2-private") for n in (f"{part}_{effect}.jsonl", f"{effect}/{part}.jsonl", f"{part}.{effect}.jsonl")]
+        for p in tried:
+            if p.exists(): return p
+>       raise SystemExit("no data file for %s/%s; tried: %s" % (part, effect, ", ".join(str(t) for t in tried)))
+E       SystemExit: no data file for f_final/R; tried: C:\hive-verify-7ec6064\build\m2\data\f_final_R.jsonl, C:\hive-verify-7ec6064\build\m2\data\R\f_final.jsonl, C:\hive-verify-7ec6064\build\m2\data\f_final.R.jsonl, C:\hive-verify-7ec6064\.hive\m2-private\f_final_R.jsonl, C:\hive-verify-7ec6064\.hive\m2-private\R\f_final.jsonl, C:\hive-verify-7ec6064\.hive\m2-private\f_final.R.jsonl
+
+scripts\m2_campaign.py:58: SystemExit
+___________ test_f1_a_tampered_hosted_ledger_fails_closed[emptied] ____________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f1_a_tampered_hosted_ledg0')
+patched = None, how = 'emptied'
+
+    @pytest.mark.parametrize("how", ["emptied", "deleted", "truncated_to_genesis", "tail_cut", "torn", "negative_line", "edited_line", "head_deleted"])
+    def test_f1_a_tampered_hosted_ledger_fails_closed(tmp_path, patched, how):
+>       srv, m, led = _two_calls_then_budget_stop(tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_p_fix_hosted.py:79: in _two_calls_then_budget_stop
+    assert m.call("propose", MSGS, 1)["status"] == "ok"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424148.3298824, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+___________ test_f1_a_tampered_hosted_ledger_fails_closed[deleted] ____________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f1_a_tampered_hosted_ledg1')
+patched = None, how = 'deleted'
+
+    @pytest.mark.parametrize("how", ["emptied", "deleted", "truncated_to_genesis", "tail_cut", "torn", "negative_line", "edited_line", "head_deleted"])
+    def test_f1_a_tampered_hosted_ledger_fails_closed(tmp_path, patched, how):
+>       srv, m, led = _two_calls_then_budget_stop(tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_p_fix_hosted.py:79: in _two_calls_then_budget_stop
+    assert m.call("propose", MSGS, 1)["status"] == "ok"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424148.5080266, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_____ test_f1_a_tampered_hosted_ledger_fails_closed[truncated_to_genesis] _____
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f1_a_tampered_hosted_ledg2')
+patched = None, how = 'truncated_to_genesis'
+
+    @pytest.mark.parametrize("how", ["emptied", "deleted", "truncated_to_genesis", "tail_cut", "torn", "negative_line", "edited_line", "head_deleted"])
+    def test_f1_a_tampered_hosted_ledger_fails_closed(tmp_path, patched, how):
+>       srv, m, led = _two_calls_then_budget_stop(tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_p_fix_hosted.py:79: in _two_calls_then_budget_stop
+    assert m.call("propose", MSGS, 1)["status"] == "ok"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424148.6739984, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+___________ test_f1_a_tampered_hosted_ledger_fails_closed[tail_cut] ___________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f1_a_tampered_hosted_ledg3')
+patched = None, how = 'tail_cut'
+
+    @pytest.mark.parametrize("how", ["emptied", "deleted", "truncated_to_genesis", "tail_cut", "torn", "negative_line", "edited_line", "head_deleted"])
+    def test_f1_a_tampered_hosted_ledger_fails_closed(tmp_path, patched, how):
+>       srv, m, led = _two_calls_then_budget_stop(tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_p_fix_hosted.py:79: in _two_calls_then_budget_stop
+    assert m.call("propose", MSGS, 1)["status"] == "ok"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424148.8409636, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_____________ test_f1_a_tampered_hosted_ledger_fails_closed[torn] _____________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f1_a_tampered_hosted_ledg4')
+patched = None, how = 'torn'
+
+    @pytest.mark.parametrize("how", ["emptied", "deleted", "truncated_to_genesis", "tail_cut", "torn", "negative_line", "edited_line", "head_deleted"])
+    def test_f1_a_tampered_hosted_ledger_fails_closed(tmp_path, patched, how):
+>       srv, m, led = _two_calls_then_budget_stop(tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_p_fix_hosted.py:79: in _two_calls_then_budget_stop
+    assert m.call("propose", MSGS, 1)["status"] == "ok"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424149.1859746, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+________ test_f1_a_tampered_hosted_ledger_fails_closed[negative_line] _________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f1_a_tampered_hosted_ledg5')
+patched = None, how = 'negative_line'
+
+    @pytest.mark.parametrize("how", ["emptied", "deleted", "truncated_to_genesis", "tail_cut", "torn", "negative_line", "edited_line", "head_deleted"])
+    def test_f1_a_tampered_hosted_ledger_fails_closed(tmp_path, patched, how):
+>       srv, m, led = _two_calls_then_budget_stop(tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_p_fix_hosted.py:79: in _two_calls_then_budget_stop
+    assert m.call("propose", MSGS, 1)["status"] == "ok"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424149.3503387, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_________ test_f1_a_tampered_hosted_ledger_fails_closed[edited_line] __________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f1_a_tampered_hosted_ledg6')
+patched = None, how = 'edited_line'
+
+    @pytest.mark.parametrize("how", ["emptied", "deleted", "truncated_to_genesis", "tail_cut", "torn", "negative_line", "edited_line", "head_deleted"])
+    def test_f1_a_tampered_hosted_ledger_fails_closed(tmp_path, patched, how):
+>       srv, m, led = _two_calls_then_budget_stop(tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_p_fix_hosted.py:79: in _two_calls_then_budget_stop
+    assert m.call("propose", MSGS, 1)["status"] == "ok"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424149.5218022, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_________ test_f1_a_tampered_hosted_ledger_fails_closed[head_deleted] _________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f1_a_tampered_hosted_ledg7')
+patched = None, how = 'head_deleted'
+
+    @pytest.mark.parametrize("how", ["emptied", "deleted", "truncated_to_genesis", "tail_cut", "torn", "negative_line", "edited_line", "head_deleted"])
+    def test_f1_a_tampered_hosted_ledger_fails_closed(tmp_path, patched, how):
+>       srv, m, led = _two_calls_then_budget_stop(tmp_path)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_p_fix_hosted.py:79: in _two_calls_then_budget_stop
+    assert m.call("propose", MSGS, 1)["status"] == "ok"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424149.755446, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+___________ test_f3_key_fragment_at_the_error_body_cut_is_scrubbed ____________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f3_key_fragment_at_the_er0')
+patched = None
+
+    def test_f3_key_fragment_at_the_error_body_cut_is_scrubbed(tmp_path, patched):
+        srv = Raw(401, lambda auth: b"x" * 480 + auth.encode())  # the provider echoes the header near byte 500
+        m = live_model(tmp_path, srv)
+>       assert m.call("propose", MSGS, 1)["status"] == "transport_failure"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424154.1839755, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_ test_f6_usage_of_the_wrong_shape_is_charged_the_worst_case_not_an_exception[usage0] _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f6_usage_of_the_wrong_sha0')
+patched = None, usage = [1]
+
+    @pytest.mark.parametrize("usage", [[1], "x", 5])
+    def test_f6_usage_of_the_wrong_shape_is_charged_the_worst_case_not_an_exception(tmp_path, patched, usage):
+        body = json.dumps({"model": NIM, "choices": [{"message": {"content": "x"}}], "usage": usage}).encode()
+        led = tmp_path / "ledger.jsonl"
+        m = live_model(tmp_path, Raw(200, body), ledger_path=led)
+>       assert m.call("propose", MSGS, 1)["status"] == "ok"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424154.4440925, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_ test_f6_usage_of_the_wrong_shape_is_charged_the_worst_case_not_an_exception[x] _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f6_usage_of_the_wrong_sha1')
+patched = None, usage = 'x'
+
+    @pytest.mark.parametrize("usage", [[1], "x", 5])
+    def test_f6_usage_of_the_wrong_shape_is_charged_the_worst_case_not_an_exception(tmp_path, patched, usage):
+        body = json.dumps({"model": NIM, "choices": [{"message": {"content": "x"}}], "usage": usage}).encode()
+        led = tmp_path / "ledger.jsonl"
+        m = live_model(tmp_path, Raw(200, body), ledger_path=led)
+>       assert m.call("propose", MSGS, 1)["status"] == "ok"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424154.6268127, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_ test_f6_usage_of_the_wrong_shape_is_charged_the_worst_case_not_an_exception[5] _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f6_usage_of_the_wrong_sha2')
+patched = None, usage = 5
+
+    @pytest.mark.parametrize("usage", [[1], "x", 5])
+    def test_f6_usage_of_the_wrong_shape_is_charged_the_worst_case_not_an_exception(tmp_path, patched, usage):
+        body = json.dumps({"model": NIM, "choices": [{"message": {"content": "x"}}], "usage": usage}).encode()
+        led = tmp_path / "ledger.jsonl"
+        m = live_model(tmp_path, Raw(200, body), ledger_path=led)
+>       assert m.call("propose", MSGS, 1)["status"] == "ok"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424154.7864034, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+__________ test_f6_message_of_the_wrong_shape_is_a_clean_model_error __________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f6_message_of_the_wrong_s0')
+patched = None
+
+    def test_f6_message_of_the_wrong_shape_is_a_clean_model_error(tmp_path, patched):
+        body = json.dumps({"model": NIM, "choices": [{"message": ["not", "a", "dict"]}]}).encode()
+        m = live_model(tmp_path, Raw(200, body))
+>       assert m.call("propose", MSGS, 1)["status"] == "transport_failure"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424155.1123998, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_______________ test_f6_incomplete_read_is_a_clean_model_error ________________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f6_incomplete_read_is_a_c0')
+patched = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002269FF8F1D0>
+
+    def test_f6_incomplete_read_is_a_clean_model_error(tmp_path, patched, monkeypatch):
+        m = live_model(tmp_path, Hosted())
+    
+        def boom(self, req, timeout): raise http.client.IncompleteRead(b"par")
+        monkeypatch.setattr(M.Model, "_fetch", boom)
+>       assert m.call("propose", MSGS, 1)["status"] == "transport_failure"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:276: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424155.277219, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+___________ test_f6_a_trickling_reply_hits_a_total_wall_time_limit ____________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_f6_a_trickling_reply_hits0')
+patched = None
+
+    def test_f6_a_trickling_reply_hits_a_total_wall_time_limit(tmp_path, patched):
+        body = json.dumps({"model": NIM, "choices": [{"message": {"content": "x" * 40}}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}}).encode()
+        m = live_model(tmp_path, Raw(200, body, trickle=0.2), timeout=1.0)  # ~30 chunks x 0.2 s: every socket read is fast, the total is not
+        m.pol["transport_retries"] = 0
+        t0 = time.time()
+>       assert m.call("propose", MSGS, 1)["status"] == "transport_failure"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424155.4580956, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_ test_request_timeout_is_an_explicit_status_charged_the_worst_case_and_not_retried _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_request_timeout_is_an_exp0')
+patched = None
+
+    def test_request_timeout_is_an_explicit_status_charged_the_worst_case_and_not_retried(tmp_path, patched):
+        led = tmp_path / "ledger.jsonl"
+        slow = Raw(200, lambda auth: (time.sleep(1.5), b"{}")[1])
+        m = live_model(tmp_path, slow, ledger_path=led, timeout=0.4)
+        m.pol["transport_retries"] = 0
+>       assert m.call("propose", MSGS, 1)["status"] == "transport_failure"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_fix_hosted.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424155.6703362, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_ test_cancel_mid_request_is_recorded_charged_the_worst_case_and_never_retried _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_cancel_mid_request_is_rec0')
+patched = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000226A1450C90>
+
+    def test_cancel_mid_request_is_recorded_charged_the_worst_case_and_never_retried(tmp_path, patched, monkeypatch):
+        srv = Hosted()
+        led = tmp_path / "ledger.jsonl"
+        m = live_model(tmp_path, srv, ledger_path=led)
+        m.pol["transport_retries"] = 3  # even with retries allowed a cancel is final
+    
+        def interrupted(self, req, timeout): raise KeyboardInterrupt
+        monkeypatch.setattr(M.Model, "_fetch", interrupted)
+        with pytest.raises(KeyboardInterrupt):
+>           m.call("propose", MSGS, 1)
+
+tests\test_p_fix_hosted.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424156.003516, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_______________________ test_config_draft_and_defaults ________________________
+
+    def test_config_draft_and_defaults():
+        cfg = json.loads(CFG_PATH.read_text(encoding="utf-8"))
+>       assert M.list_backends() == [GPT, QWEN, "nvidia/nemotron-3.5-super-vl-120b-a12b", NIM] and cfg["backends"]["default"] == GPT
+E       AssertionError: assert (['openai/gpt-...-9b-antidoom'] == ['openai/gpt-...imi-k3.1-pro']
+E         
+E         Left contains 2 more items, first extra item: 'ornith-1.0-9b'
+E         Use -v to get more diff)
+
+tests\test_p_hosted_backend.py:132: AssertionError
+______ test_live_call_sends_the_key_only_as_a_header_and_never_writes_it ______
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_live_call_sends_the_key_o0')
+patched = None
+
+    def test_live_call_sends_the_key_only_as_a_header_and_never_writes_it(tmp_path, patched):
+        srv = Hosted("echo")  # the server echoes the Authorization header in content AND reasoning_content, and in its 401 text
+        m = live_model(tmp_path, srv)
+        assert m.list_models() == [NIM, "other/model"]
+>       r = m.call("propose", MSGS, 7)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_hosted_backend.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424176.0848181, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+____ test_redirects_are_not_followed_and_the_key_never_reaches_the_target _____
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_redirects_are_not_followe0')
+patched = None
+
+    def test_redirects_are_not_followed_and_the_key_never_reaches_the_target(tmp_path, patched):
+        target = Hosted()
+        srv = Hosted("redirect", redirect_to=target.url.rsplit("/v1", 1)[0])
+        m = live_model(tmp_path, srv)
+>       assert m.call("propose", MSGS, 1)["status"] == "transport_failure"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_hosted_backend.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424176.3595874, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_______________________ test_oversized_reply_is_refused _______________________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_oversized_reply_is_refuse0')
+patched = None
+
+    def test_oversized_reply_is_refused(tmp_path, patched):
+        srv = Hosted("big")
+        m = live_model(tmp_path, srv)
+>       r = m.call("propose", MSGS, 1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_hosted_backend.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424176.5328226, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_ test_worst_case_is_reserved_then_missing_usage_is_charged_at_the_worst_case _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_worst_case_is_reserved_th0')
+patched = None
+
+    def test_worst_case_is_reserved_then_missing_usage_is_charged_at_the_worst_case(tmp_path, patched):
+        srv = Hosted("no_usage")
+        m = live_model(tmp_path, srv)
+        price, mt = json.loads(CFG_PATH.read_text(encoding="utf-8"))["pricing"][NIM], m.pol["sampling"]["max_tokens"]
+        raw = json.dumps(m.body(MSGS, 1), sort_keys=True, ensure_ascii=True).encode()
+        worst = ((len(raw) + 256) * price["fresh_input"] + mt * price["output"]) / 1e6
+>       assert m.call("propose", MSGS, 1)["status"] == "ok"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_hosted_backend.py:276: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424177.0014825, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+_____________ test_measured_usage_latency_and_status_are_recorded _____________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_measured_usage_latency_an0')
+patched = None
+
+    def test_measured_usage_latency_and_status_are_recorded(tmp_path, patched):
+        srv = Hosted("ok")
+        m = live_model(tmp_path, srv)
+>       m.call("propose", MSGS, 1)
+
+tests\test_p_hosted_backend.py:297: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424177.2042294, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+__________ test_real_input_content_is_never_sent_to_a_hosted_backend __________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_real_input_content_is_nev0')
+patched = None
+
+    def test_real_input_content_is_never_sent_to_a_hosted_backend(tmp_path, patched):
+        srv = Hosted()
+        real = b"id,group,bytes\nsecret-customer.txt,docs,10\nother-private-row.png,img,2048\n"
+        m = live_model(tmp_path, srv, private_blobs=[real])
+        clean = [{"role": "user", "content": "Worked cases: a.txt docs 10"}]
+>       assert m.call("propose", clean, 1)["status"] == "ok"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p_hosted_backend.py:320: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\m2_model.py:642: in call
+    try: aled, aid = reserve_attempt(self.pol["model"]["id"], local=not self.hosted)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model_id = 'moonshotai/kimi-k3.1-pro', now = 1796424177.425713, local = False
+
+    def reserve_attempt(model_id, now=None, *, local=False):
+        """Count one live dispatch BEFORE the request (hash-chained, under usage_ledger's cross-process lock); Refused when the total or today's cap is spent.
+        A crash before outcome_attempt leaves the reservation counted. Day index = floor((now - t0)/24h), clamped to day 0 before t0 (ponytail: no pre-T0 refusal)."""
+        lim, now = campaign_limits(), time.time() if now is None else now
+        authorization = _local_campaign_authorization() if local else None
+        day = max(0, int((now - lim["_t0"]) // 86400))
+        try:
+            led = HostedLedger(lim["_path"], {})  # head file + chain: a deleted, truncated or rewritten ledger refuses instead of resetting the count
+            with led.locked():
+                if not led.path.exists(): raise Refused("campaign attempt ledger is missing (never recreated implicitly): run `hive campaign attempts --init` once")
+                led.check()
+                res = [r for r in _attempt_rows(led.path) if r.get("kind") == "reserve"]
+                if not authorization:
+                    if len(res) >= lim["total"]: raise Refused(f"campaign attempt cap {lim['total']} reached")
+>                   if day >= len(lim["day_caps"]) or sum(1 for r in res if r.get("day") == day) >= lim["day_caps"][day]: raise Refused(f"campaign day {day} attempt cap reached")
+                                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   hive.m2_model.Refused: campaign day 6 attempt cap reached
+
+src\hive\m2_model.py:91: Refused
+__ test_start_token_pid_reuse_is_dead_and_unconfirmable_token_uses_heartbeat __
+
+env = (WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_start_token_pid_reuse_is_0/s'), WindowsPath('C:/Users/ianmy/AppData/Local/Temp/pytest-of-ianmy/pytest-171/test_start_token_pid_reuse_is_0/allowed'))
+
+    def test_start_token_pid_reuse_is_dead_and_unconfirmable_token_uses_heartbeat(env):
+        from hive.storage import _start_token
+        store, _ = env
+>       assert _start_token(os.getpid()) and _start_token(dead_pid()) is None
+E       AssertionError: assert ('134408944268453148' and '134408981058369704' is None)
+E        +  where '134408944268453148' = <function _start_token at 0x000002269AAC72E0>(28872)
+E        +    where 28872 = <built-in function getpid>()
+E        +      where <built-in function getpid> = os.getpid
+E        +  and   '134408981058369704' = <function _start_token at 0x000002269AAC72E0>(30120)
+E        +    where 30120 = dead_pid()
+
+tests\test_supervisor.py:554: AssertionError
+============================== warnings summary ===============================
+tests/test_campaign_integration_review.py::test_local_dispatch_total_deadline_is_not_reset_by_response_chunks[body]
+tests/test_campaign_integration_review.py::test_local_dispatch_total_deadline_is_not_reset_by_response_chunks[headers]
+  tests\test_campaign_integration_review.py:250: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    @pytest.mark.parametrize("drip", ["body", "headers"])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_g2_carry_best.py::test_chain_has_at_most_three_retries - Fi...
+FAILED tests/test_g2_carry_best.py::test_resume_mid_chain_makes_no_repeat_model_call
+FAILED tests/test_m2_harness.py::test_integration_proof_on_public_data - Syst...
+FAILED tests/test_p_fix_hosted.py::test_f1_a_tampered_hosted_ledger_fails_closed[emptied]
+FAILED tests/test_p_fix_hosted.py::test_f1_a_tampered_hosted_ledger_fails_closed[deleted]
+FAILED tests/test_p_fix_hosted.py::test_f1_a_tampered_hosted_ledger_fails_closed[truncated_to_genesis]
+FAILED tests/test_p_fix_hosted.py::test_f1_a_tampered_hosted_ledger_fails_closed[tail_cut]
+FAILED tests/test_p_fix_hosted.py::test_f1_a_tampered_hosted_ledger_fails_closed[torn]
+FAILED tests/test_p_fix_hosted.py::test_f1_a_tampered_hosted_ledger_fails_closed[negative_line]
+FAILED tests/test_p_fix_hosted.py::test_f1_a_tampered_hosted_ledger_fails_closed[edited_line]
+FAILED tests/test_p_fix_hosted.py::test_f1_a_tampered_hosted_ledger_fails_closed[head_deleted]
+FAILED tests/test_p_fix_hosted.py::test_f3_key_fragment_at_the_error_body_cut_is_scrubbed
+FAILED tests/test_p_fix_hosted.py::test_f6_usage_of_the_wrong_shape_is_charged_the_worst_case_not_an_exception[usage0]
+FAILED tests/test_p_fix_hosted.py::test_f6_usage_of_the_wrong_shape_is_charged_the_worst_case_not_an_exception[x]
+FAILED tests/test_p_fix_hosted.py::test_f6_usage_of_the_wrong_shape_is_charged_the_worst_case_not_an_exception[5]
+FAILED tests/test_p_fix_hosted.py::test_f6_message_of_the_wrong_shape_is_a_clean_model_error
+FAILED tests/test_p_fix_hosted.py::test_f6_incomplete_read_is_a_clean_model_error
+FAILED tests/test_p_fix_hosted.py::test_f6_a_trickling_reply_hits_a_total_wall_time_limit
+FAILED tests/test_p_fix_hosted.py::test_request_timeout_is_an_explicit_status_charged_the_worst_case_and_not_retried
+FAILED tests/test_p_fix_hosted.py::test_cancel_mid_request_is_recorded_charged_the_worst_case_and_never_retried
+FAILED tests/test_p_hosted_backend.py::test_config_draft_and_defaults - Asser...
+FAILED tests/test_p_hosted_backend.py::test_live_call_sends_the_key_only_as_a_header_and_never_writes_it
+FAILED tests/test_p_hosted_backend.py::test_redirects_are_not_followed_and_the_key_never_reaches_the_target
+FAILED tests/test_p_hosted_backend.py::test_oversized_reply_is_refused - hive...
+FAILED tests/test_p_hosted_backend.py::test_worst_case_is_reserved_then_missing_usage_is_charged_at_the_worst_case
+FAILED tests/test_p_hosted_backend.py::test_measured_usage_latency_and_status_are_recorded
+FAILED tests/test_p_hosted_backend.py::test_real_input_content_is_never_sent_to_a_hosted_backend
+FAILED tests/test_supervisor.py::test_start_token_pid_reuse_is_dead_and_unconfirmable_token_uses_heartbeat
+28 failed, 2454 passed, 24 skipped, 2 warnings in 3889.40s (1:04:49)

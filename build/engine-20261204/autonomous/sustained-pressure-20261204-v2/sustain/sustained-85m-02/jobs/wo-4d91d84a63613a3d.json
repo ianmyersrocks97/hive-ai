@@ -1,0 +1,486 @@
+{
+  "job_id": "wo-4d91d84a63613a3d",
+  "state": "VERIFIED",
+  "goal": "Audit owned source games/goon for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 20.",
+  "created_at": "2026-12-04T22:55:51+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:55:59+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 3.999999999959016,
+    "cached_tokens": 0,
+    "input_tokens": 3062,
+    "model_calls": 5,
+    "output_tokens": 462
+  },
+  "composition_usage": {
+    "model_calls": 5,
+    "source_reads": 1,
+    "tokens": 3524,
+    "tool_actions": 3
+  },
+  "composition_calls": {
+    "check:0:1": {
+      "generation": 0,
+      "lease": "rl-957d34e4da17",
+      "raw_ref": "artifacts/edee6c6c0ab57bc0075d3724b27f1dd58e98f5a731eabeb6d4e50a18a14340b0.json",
+      "reply_ref": "artifacts/5afd6f44194aadc0a7a7a93799105d61493d3b2232b2df28e45e0c9865c80286.json",
+      "request_ref": "artifacts/be66bc99d49c1d27e2884597f2f108ab72ea870bf3f7ab2e6439044932b9d417.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2040,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 121,
+        "completion_tokens_details": {
+          "reasoning_tokens": 82
+        },
+        "prompt_tokens": 581,
+        "total_tokens": 702
+      }
+    },
+    "check:1:1": {
+      "generation": 0,
+      "lease": "rl-34069a9daf5c",
+      "raw_ref": "artifacts/8f6a6e66890798d1928d8c952af1ac366783ff7f97fb9d7873578d273d327859.json",
+      "reply_ref": "artifacts/a1a125db4e95a824035ecf1f92dcb413a5809d995f1d33724aa3edf1addf7648.json",
+      "request_ref": "artifacts/db9891707c9b4b25d209c81afec4e6edcd4f92017c9dd6feae3a8ef06a217429.json",
+      "reserved_s": 120,
+      "reserved_tokens": 1761,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 96,
+        "completion_tokens_details": {
+          "reasoning_tokens": 69
+        },
+        "prompt_tokens": 343,
+        "total_tokens": 439
+      }
+    },
+    "choose:0:1:0": {
+      "generation": 0,
+      "lease": "rl-8af95738f27d",
+      "raw_ref": "artifacts/feecc5746ecbad1db1fd970e20dc090a96a09c74cecfc2237fa0bb8ef048199f.json",
+      "reply_ref": "artifacts/ba306a1c09af80a4fa4941d50dc2b3a7e3845909bb9da701a27fc7dcd5fc215f.json",
+      "request_ref": "artifacts/f3b36cb773f0e2e71d7bf0205d37eb7971bd414d4c0d562023ccfc9dc682b574.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2004,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 57,
+        "completion_tokens_details": {
+          "reasoning_tokens": 18
+        },
+        "prompt_tokens": 571,
+        "total_tokens": 628
+      }
+    },
+    "choose:0:1:1": {
+      "generation": 0,
+      "lease": "rl-789380f395b3",
+      "raw_ref": "artifacts/df6c06a98438539dc7c4711d0644fa1bb32ebee4c2fb4f0dad4479f2eb8822e1.json",
+      "reply_ref": "artifacts/21fad01f806d9ff11e3da28ed0175fcfdc340c1164a1056c44b6c79382302a68.json",
+      "request_ref": "artifacts/5c7931a37c23df36c07eb403ba53791a66a88d702ca9d0837836e96d972102f5.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2474,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 80,
+        "completion_tokens_details": {
+          "reasoning_tokens": 37
+        },
+        "prompt_tokens": 785,
+        "total_tokens": 865
+      }
+    },
+    "choose:1:1:0": {
+      "generation": 0,
+      "lease": "rl-f2c7abb8cf29",
+      "raw_ref": "artifacts/67bf9aa8b52b7d5df3605d6fa53256b896570ad52168dcf09d389dd7b991a027.json",
+      "reply_ref": "artifacts/4c7e7086df85b1193a172822df728915987868a842da78a111907f5259c4935f.json",
+      "request_ref": "artifacts/332aa51df9b2e00962e814a75aaf0aa464f90f18fd7a7937d9ca76ee8bfebac6.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2384,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 108,
+        "completion_tokens_details": {
+          "reasoning_tokens": 30
+        },
+        "prompt_tokens": 782,
+        "total_tokens": 890
+      }
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-04T22:55:59+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "page",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d91d84a63613a3d\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "page",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": false
+          },
+          "external": [
+            "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Pacifico&family=Special+Elite&display=swap",
+            "https://mominc.online/games/goon/"
+          ],
+          "index_sha256": "75bee677b11a6d3cb0d0acac2d1d22d53db2406f6df8f7e50616484f44b4c17d",
+          "references": [
+            {
+              "path": "download/alarm",
+              "reference": "/download/alarm/",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../files/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../gala/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=goon",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=mominc",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/goon-game-still.png",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/goon-preview.webm",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/mom-inc-mark.png",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/atmosphere.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/card.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/identity.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/landing.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.css?v=separate1",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.js?v=separate1",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "tv/dj-identity.js",
+              "reference": "/tv/dj-identity.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/mbs-channels.js",
+              "reference": "/tv/mbs-channels.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/phone-layout.js",
+              "reference": "/tv/phone-layout.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/run-progress.js",
+              "reference": "/tv/run-progress.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/state.js",
+              "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/cb3336c669ae181199855ac3b3ac331bc4dfa48488459e3eadf098dfd45cfe02.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d91d84a63613a3d\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d91d84a63613a3d\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 7075
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/f3f3e9c51e40c07f64957f65963be1f595cba4736cfb4828b44ca32a02e281a4.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d91d84a63613a3d\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d91d84a63613a3d\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 1859,
+      "sha256": "cfdd73d60f54de8b3bfbf9dc288babfdc0b6f3f8c52ea244c90bc9df3ac83f1e",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d91d84a63613a3d\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "page",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": false
+          },
+          "external": [
+            "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Pacifico&family=Special+Elite&display=swap",
+            "https://mominc.online/games/goon/"
+          ],
+          "index_sha256": "75bee677b11a6d3cb0d0acac2d1d22d53db2406f6df8f7e50616484f44b4c17d",
+          "references": [
+            {
+              "path": "download/alarm",
+              "reference": "/download/alarm/",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../files/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../gala/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=goon",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=mominc",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/goon-game-still.png",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/goon-preview.webm",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/mom-inc-mark.png",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/atmosphere.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/card.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/identity.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/landing.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.css?v=separate1",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.js?v=separate1",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "tv/dj-identity.js",
+              "reference": "/tv/dj-identity.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/mbs-channels.js",
+              "reference": "/tv/mbs-channels.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/phone-layout.js",
+              "reference": "/tv/phone-layout.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/run-progress.js",
+              "reference": "/tv/run-progress.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/state.js",
+              "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d91d84a63613a3d\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 2730,
+      "sha256": "3c9f36a11800147369b04da21b4f411ff396fc835a616e587b06e7a04d82687f",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-4d91d84a63613a3d\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 7075
+        },
+        "ok": true
+      }
+    }
+  ],
+  "ordinal": 20,
+  "source_rel": "games/goon",
+  "source_sha256": "0e0490460fc54fcefd22a1740b2dbd7dc938c64c59c95267a43eb52e0c3f677b",
+  "repeated_source_content": false,
+  "repeat_of_ordinal": null,
+  "workload_class": "local+research+audit+preview",
+  "save_as": "sustain-sustained-85m-02-0020-games-goon"
+}

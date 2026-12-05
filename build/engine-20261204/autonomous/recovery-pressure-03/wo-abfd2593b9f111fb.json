@@ -1,0 +1,62 @@
+{
+  "blocker": "interrupted adapter has unknown side effects; inspect before submitting another order",
+  "created_at": "2026-12-04T23:29:26+00:00",
+  "cursor": 0,
+  "definition_ref": "artifacts/2f0d5bf8b55c0acb0ee38f79ffff840dbd371a432d75d9c078f8f594376a48d6.json",
+  "goal": "Staging recovery pressure-kill 2c841ff3a9dd443ca35f859b1d3f966d",
+  "history": [
+    {
+      "at": "2026-12-04T23:29:26+00:00",
+      "lease": {
+        "at": 1796426966.3647006,
+        "owner": "6ed1e6f2667d44aebd4e2865c1ea7910",
+        "pid": 29052,
+        "token": "134409005661402204"
+      },
+      "reason": "execution claimed from QUEUED",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T23:29:26+00:00",
+      "lease": {
+        "at": 1796426966.7975912,
+        "owner": "974f9ad080124879902837b710d06f11",
+        "pid": 3036,
+        "token": "134409005665773600"
+      },
+      "reason": "execution claimed from RUNNING",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T23:29:26+00:00",
+      "reason": "interrupted adapter has unknown side effects; inspect before submitting another order",
+      "state": "BLOCKED"
+    }
+  ],
+  "job_id": "wo-abfd2593b9f111fb",
+  "kind": "work_order",
+  "lease": null,
+  "state": "BLOCKED",
+  "steps": [
+    {
+      "attempts": [
+        {
+          "action": "run",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-abfd2593b9f111fb\\step-1\\attempt-1\\candidate.json",
+          "packet_ref": "artifacts/ffa826e6b6056cceba8746ad2ad4d7529a5f4cc0d4dbff519fb8c1de7e3399a5.json",
+          "reserved_s": 90,
+          "state": "RUNNING"
+        }
+      ],
+      "capability": "pressure-kill"
+    }
+  ],
+  "usage": {
+    "active_s": 90.0,
+    "cached_tokens": null,
+    "external_accounting": "see adapter receipts; not measured by the tool runner",
+    "input_tokens": null,
+    "model_calls": null,
+    "output_tokens": null
+  }
+}

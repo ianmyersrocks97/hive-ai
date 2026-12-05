@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "run_id": "p16-idle-arrival-01",
+  "at": "2026-12-04T22:31:06.321Z",
+  "store": "C:\\hive-work\\demo\\c5d",
+  "source": {
+    "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\compare\\myr5-vs-zombies-run",
+    "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\idle-yield-20261204\\input\\source",
+    "file_count": 1,
+    "bytes": 5940,
+    "sha256": "2e85f78ad4539e86afa72d80d653360cb8aef646b08a8bba8ebb8369b243d8c4",
+    "file_hashes": {
+      "index.html": "945d012e4c8b8f8eb5b42f44d816c814c2bc0e9a052260357fbfa6301b8b8bfb"
+    },
+    "omitted_hidden_files": 0
+  },
+  "contract": {
+    "schema": "hive-work-order-v1",
+    "goal": "Audit owned page compare/myr5-vs-zombies-run for local stylesheet references and package its exact public files for offline review; idle-yield p16-idle-arrival-01.",
+    "input": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\idle-yield-20261204\\input\\source",
+    "save_as": "idle-yield-p16-idle-arrival-01",
+    "steps": [
+      {
+        "capability": "site.audit",
+        "attempts": 3
+      },
+      {
+        "capability": "site.preview",
+        "attempts": 1
+      }
+    ],
+    "composition": {
+      "mode": "replay",
+      "use_memory": true,
+      "collect_stats": true
+    }
+  },
+  "supervisor_status_before": {
+    "control": {
+      "pause": false,
+      "stop": false
+    },
+    "pid": 28152,
+    "alive": false,
+    "heartbeat_at": 1796423296.4392674,
+    "episodes": 13,
+    "maintenance_runs": 12,
+    "source_jobs": 12
+  },
+  "queue_before": {
+    "at": "2026-12-04T22:31:06.194Z",
+    "supervisor": {
+      "control": {
+        "pause": false,
+        "stop": false
+      },
+      "pid": 28152,
+      "alive": false,
+      "heartbeat_at": 1796423296.4392674,
+      "episodes": 13,
+      "maintenance_runs": 12,
+      "source_jobs": 12
+    },
+    "work_order_queue": {
+      "BLOCKED": 15,
+      "VERIFIED": 49
+    },
+    "source_workflow_queue": {
+      "DELIVERED": 4,
+      "AWAITING_CHECK": 2,
+      "FAILED": 6
+    },
+    "work_order_queue_depth": 0,
+    "source_workflow_queue_depth": 0,
+    "active_work_order_leases": [],
+    "active_source_workflow_leases": [],
+    "dead_pid_lease_candidates": [],
+    "tracked_campaign_jobs": []
+  },
+  "maintenance_key": "supervisor/maintenance/13",
+  "maintenance_observations": [
+    {
+      "at": "2026-12-04T22:31:06.280Z",
+      "record_state": "MAINTENANCE",
+      "started_at": 1796423466.2630718,
+      "finished_at": null
+    }
+  ],
+  "idle_api_result": {
+    "ran": true,
+    "maintenance": {
+      "n": 13,
+      "state": "YIELDED",
+      "started_at": 1796423466.2630718,
+      "episodes": 13,
+      "result": {
+        "yielded": true,
+        "composition": {
+          "consolidated": 0,
+          "expired": [],
+          "processed": 2,
+          "yielded": true
+        }
+      },
+      "finished_at": 1796423466.311164
+    }
+  },
+  "idle_error": null,
+  "incoming_job": {
+    "at": "2026-12-04T22:31:06.303Z",
+    "job_id": "wo-9714a446f526b018",
+    "state": "QUEUED",
+    "contract": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\idle-yield-20261204\\contract.json",
+    "source_sha256": "2e85f78ad4539e86afa72d80d653360cb8aef646b08a8bba8ebb8369b243d8c4",
+    "submitted_during_maintenance": true
+  },
+  "maintenance_yielded_to_incoming_job": true,
+  "elapsed_s": 0.078,
+  "job_after_cycle": {
+    "job_id": "wo-9714a446f526b018",
+    "state": "QUEUED",
+    "goal": "Audit owned page compare/myr5-vs-zombies-run for local stylesheet references and package its exact public files for offline review; idle-yield p16-idle-arrival-01.",
+    "created_at": "2026-12-04T22:31:06+00:00",
+    "started_at": null,
+    "terminal_at": null,
+    "queue_wait_s": null,
+    "duration_s": null,
+    "blocker": null,
+    "usage": {
+      "active_s": 0.0,
+      "cached_tokens": 0,
+      "input_tokens": 0,
+      "model_calls": 0,
+      "output_tokens": 0
+    },
+    "composition_usage": {
+      "model_calls": 0,
+      "source_reads": 0,
+      "tokens": 0,
+      "tool_actions": 0
+    },
+    "composition_calls": {},
+    "history": [],
+    "attempts": [],
+    "artifacts": []
+  },
+  "supervisor_status_after": {
+    "control": {
+      "pause": false,
+      "stop": false
+    },
+    "pid": 28152,
+    "alive": false,
+    "heartbeat_at": 1796423296.4392674,
+    "episodes": 13,
+    "maintenance_runs": 12,
+    "source_jobs": 12
+  },
+  "boundary": "Runs the production SV.idle single-cycle path and normal W.submit while the real MAINTENANCE record is live. It does not stop/start a service or run/cancel the incoming job; root can let the existing supervisor drain it and then use refresh."
+}
+
+STDERR

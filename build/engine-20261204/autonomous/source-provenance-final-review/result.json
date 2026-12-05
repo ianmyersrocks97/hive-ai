@@ -1,0 +1,62 @@
+{
+  "observed_at": "2026-12-05T00:18:38.988898+00:00",
+  "head": "f541db43b2422a005de516599699081af8d9ab01",
+  "command": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "C:\\hive-test-provenance-root-318ac3f3ec2544acaf69f447f22d0532",
+    "--junitxml",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\source-provenance-final-review\\tests.xml",
+    "tests/test_source_provenance.py",
+    "tests/test_source_python_guard.py",
+    "tests/test_source_workflow.py"
+  ],
+  "exit_code": 0,
+  "elapsed_s": 15.485,
+  "legacy_job_id": "sj-a2f73d47a37b",
+  "legacy_stored_model": "openai/gpt-oss-20b (local)",
+  "read_only_projection": {
+    "model": "unknown (no provider-reported model identity)",
+    "model_identity_source": "unknown",
+    "requested_models": [
+      "ornith-1.0-9b"
+    ],
+    "requested_model_source": "contract (requested only)",
+    "provider_reported_models": [],
+    "model_calls": [
+      {
+        "step": "propose#1",
+        "requested_model": null,
+        "response_model": null,
+        "provider_request_id": null
+      },
+      {
+        "step": "propose#2",
+        "requested_model": null,
+        "response_model": null,
+        "provider_request_id": null
+      },
+      {
+        "step": "propose#3",
+        "requested_model": null,
+        "response_model": null,
+        "provider_request_id": null
+      }
+    ],
+    "model_identity_coverage": {
+      "recorded_calls": 3,
+      "provider_reported_calls": 0,
+      "missing_provider_identity_calls": 3
+    }
+  },
+  "unchanged_input_sha256": {
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\maintenance-ornith-escalation\\ornith-run.stdout.json": "8cf91d01448f7f34b43713abd6780d64d5e0daa4b15b13460d9d7e105adc5ff8",
+    "C:\\hive-work\\demo\\c5d\\artifacts\\a2f73d47a37be3a2fddba6407956e9d535455b1859daa9a95c62aaed733b8e82.json": "a2f73d47a37be3a2fddba6407956e9d535455b1859daa9a95c62aaed733b8e82"
+  },
+  "interpretation": "Old receipt lacked identity and is preserved. Independent gateway evidence establishes actual Ornith separately. This projection does not backfill the canonical Store or establish a new live source run."
+}

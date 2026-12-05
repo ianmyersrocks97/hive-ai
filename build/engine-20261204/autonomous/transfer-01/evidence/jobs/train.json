@@ -1,0 +1,282 @@
+{
+  "case": "train",
+  "job": {
+    "blocker": null,
+    "composition": {
+      "brief_sha256": "9d48e9b136f7c0d0c6856540201ec7df36ba171008a1e0ec220b6ba5d739a42a",
+      "calls": {},
+      "decisions": [],
+      "episode_ref": "artifacts/6bf8cc611d4be52f3ed0a159769f82dcdff6f842876d395ae6afd87b367a6cdb.json",
+      "evidence": [],
+      "family": "afa304996390a5a477b568a9",
+      "recipe_ref": "artifacts/b25375c85ff7c7721a261a0839f1cdc79bd2282df8c68f9b5422eb7e52834661.json",
+      "retrieved": [],
+      "reuse": "untried",
+      "usage": {
+        "model_calls": 0,
+        "source_reads": 0,
+        "tokens": 0,
+        "tool_actions": 3
+      },
+      "used_evidence": [],
+      "retained_update": "artifacts/ea64586badee66d38643003c1e30714c625b01799c8c65d59d3f744440e8210c.json"
+    },
+    "created_at": "2026-12-04T21:38:27+00:00",
+    "cursor": 2,
+    "definition_ref": "artifacts/f4c067b5db172788a66ec46b2cee4223f2a7439be79970e6a8d0a6918dcd908b.json",
+    "goal": "Audit the owned Coach setup source and package its exact public files; retain the observed audit route.",
+    "history": [
+      {
+        "state": "VERIFIED",
+        "reason": null,
+        "at": "2026-12-04T21:38:28+00:00"
+      }
+    ],
+    "job_id": "wo-51f008009f0afd40",
+    "kind": "work_order",
+    "lease": null,
+    "state": "VERIFIED",
+    "steps": [
+      {
+        "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-1\\attempt-2\\audit.md",
+        "attempts": [
+          {
+            "action": "page",
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-1\\attempt-1\\audit.md",
+            "body_ref": "artifacts/c9051e86388846793a52e16901504631f46ac304a45df481283cb4475e2ca183.json",
+            "observation": {
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-1\\attempt-1\\audit.md",
+              "discrepancy": "CSS url() coverage is missing; rerun with action=styles",
+              "facts": {
+                "action": "page",
+                "coverage": {
+                  "css_files_examined": [],
+                  "css_url_level": false
+                },
+                "external": [],
+                "index_sha256": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+                "references": [
+                  {
+                    "path": "onboarding.css",
+                    "reference": "onboarding.css",
+                    "source": "html",
+                    "status": "present"
+                  },
+                  {
+                    "path": "setup.mjs",
+                    "reference": "setup.mjs",
+                    "source": "html",
+                    "status": "present"
+                  },
+                  {
+                    "path": "tv/retro-pointer.js",
+                    "reference": "/tv/retro-pointer.js",
+                    "source": "html",
+                    "status": "missing"
+                  }
+                ],
+                "schema": 1,
+                "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+              },
+              "ok": false
+            },
+            "observation_ref": "artifacts/a626d60cce20fdb96f33e1418e0059f8d91863d3b0146cbaf85f4a49d3002b07.json",
+            "packet_ref": "artifacts/08a1c978b6bdd0374c635d85770daa003822185fcf0e1a523fa4d69a467b3d64.json",
+            "reserved_s": 120,
+            "state": "REJECTED"
+          },
+          {
+            "action": "styles",
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-1\\attempt-2\\audit.md",
+            "body_ref": "artifacts/cd9cd67dd06773347858e32f63dad7a4d33addd265f1f7614ff0a17686ea71cf.json",
+            "observation": {
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-1\\attempt-2\\audit.md",
+              "discrepancy": "",
+              "facts": {
+                "action": "styles",
+                "coverage": {
+                  "css_files_examined": [
+                    "onboarding.css"
+                  ],
+                  "css_url_level": true
+                },
+                "external": [],
+                "index_sha256": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+                "references": [
+                  {
+                    "path": "onboarding.css",
+                    "reference": "onboarding.css",
+                    "source": "html",
+                    "status": "present"
+                  },
+                  {
+                    "path": "setup.mjs",
+                    "reference": "setup.mjs",
+                    "source": "html",
+                    "status": "present"
+                  },
+                  {
+                    "path": "tv/retro-pointer.js",
+                    "reference": "/tv/retro-pointer.js",
+                    "source": "html",
+                    "status": "missing"
+                  }
+                ],
+                "schema": 1,
+                "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+              },
+              "ok": true
+            },
+            "observation_ref": "artifacts/0c57ba630bbedd8f7a3085eb7dedc83416b3d2d69475d5cb54cfb04e431d6a3b.json",
+            "packet_ref": "artifacts/2dda8ec959dea3967bf50a1b92ca63e6df1bf2b0e463e56bcee4bbe366dfe920.json",
+            "reserved_s": 120,
+            "state": "ACCEPTED"
+          }
+        ],
+        "capability": "site.audit",
+        "output_manifest": {
+          "audit.json": "e4051ae2b355617eb9ae71803b60aded9fc977e07858edb04cb20ee566003b29",
+          "audit.md": "a49c7a320f39898913be2b60b394d253223e0d5fc4f98e9b7c2962dce1b9e18b"
+        }
+      },
+      {
+        "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-2\\attempt-1\\preview.zip",
+        "attempts": [
+          {
+            "action": "package",
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-2\\attempt-1\\preview.zip",
+            "body_ref": "artifacts/d7b981e1328e3d8442e5238f7e38c6c587c317233e27ecac30b2d268d427a2c5.json",
+            "observation": {
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-2\\attempt-1\\preview.zip",
+              "discrepancy": "",
+              "facts": {
+                "file_count": 10,
+                "paths": [
+                  "coach-draft.mjs",
+                  "completion.mjs",
+                  "index.html",
+                  "onboarding-domain.mjs",
+                  "onboarding-form.mjs",
+                  "onboarding-questions.mjs",
+                  "onboarding.css",
+                  "setup.mjs",
+                  "studio-finish.mjs",
+                  "transfer.mjs"
+                ],
+                "total_bytes": 22847
+              },
+              "ok": true
+            },
+            "observation_ref": "artifacts/2dbcf1ee3331cfd3e02bd7aeac1b3f37efedb7da5349eaab6d597485f139772d.json",
+            "packet_ref": "artifacts/0224c5cedddbddde0284d779f35b75eda86394d6bfd617e29afbe22cf5f110d5.json",
+            "reserved_s": 120,
+            "state": "ACCEPTED"
+          }
+        ],
+        "capability": "site.preview",
+        "output_manifest": {
+          "preview.zip": "226a6b3f4e9e6ac2364cbc9256bc8d653ec3ea4a85308743c2f18de5e2e8d0ab"
+        }
+      }
+    ],
+    "usage": {
+      "active_s": 0.8290000001434237,
+      "cached_tokens": 0,
+      "input_tokens": 0,
+      "model_calls": 0,
+      "output_tokens": 0
+    }
+  },
+  "model_calls": 0,
+  "composition_model_calls": 0,
+  "active_s": 0.8290000001434237,
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 3
+  },
+  "attempt_count": 3,
+  "rejection_episodes": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "action": "page",
+      "discrepancy": "CSS url() coverage is missing; rerun with action=styles"
+    }
+  ],
+  "attempt_artifacts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "page",
+      "state": "REJECTED",
+      "verifier_ok": false,
+      "discrepancy": "CSS url() coverage is missing; rerun with action=styles",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-1\\attempt-1\\audit.md",
+      "artifact_hashes": {
+        "audit.json": "f5cc990dd3cc44c2b7bfaa14ef291d2772d7e6d69ef8a9dbb04066b8cf2fc71e",
+        "audit.md": "43c9e9373015c8c3920c9ed17ce2b5331d0d7ab1eeb7bebbf1fca94a5c2435a9"
+      }
+    },
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 2,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "verifier_ok": true,
+      "discrepancy": "",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-1\\attempt-2\\audit.md",
+      "artifact_hashes": {
+        "audit.json": "e4051ae2b355617eb9ae71803b60aded9fc977e07858edb04cb20ee566003b29",
+        "audit.md": "a49c7a320f39898913be2b60b394d253223e0d5fc4f98e9b7c2962dce1b9e18b"
+      }
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "verifier_ok": true,
+      "discrepancy": "",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-51f008009f0afd40\\step-2\\attempt-1\\preview.zip",
+      "artifact_hashes": {
+        "preview.zip": "226a6b3f4e9e6ac2364cbc9256bc8d653ec3ea4a85308743c2f18de5e2e8d0ab"
+      }
+    }
+  ],
+  "zip_byte_check": {
+    "passed": true,
+    "file_count": 10,
+    "expected_sha256": {
+      "coach-draft.mjs": "ef44b8a57845097f29691d07d4683eca555f45abf6e3660c35ad0f349aff7c64",
+      "completion.mjs": "00c28c52fdda6cafeb6479b08a7fd0775a25028964689f1eacb7ba51b74e08ff",
+      "index.html": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+      "onboarding-domain.mjs": "f73ddf7ed360e157fb26c4bc7023b10badcdf489ed8fd7af2697759be922b05e",
+      "onboarding-form.mjs": "b70c3ea57c12f7571230f7e40682b044c3569cb72223db3e83ed7d689fa5e08d",
+      "onboarding-questions.mjs": "5169c1500f4586c7b7c35410cfaf3a87230cc6448fa5a84c4ad4ba84aa3c7191",
+      "onboarding.css": "e9272ad87f27a467eaea5e617b13ba423505cd8c94269269cd206f268bc787b4",
+      "setup.mjs": "c00ebf36ad78b038dc09afa3cbe1255c45a8b00d287f687fd896d73d0dde7be4",
+      "studio-finish.mjs": "e94e6cfa4015a7ca8cbabe7bec920b2ad7bfdfcecc70686287f7dc3601cfdacb",
+      "transfer.mjs": "2dccc5df8a484d7246b37c419951e883ad7de98eafdf1b96db77adc2cfc00589"
+    },
+    "actual_sha256": {
+      "coach-draft.mjs": "ef44b8a57845097f29691d07d4683eca555f45abf6e3660c35ad0f349aff7c64",
+      "completion.mjs": "00c28c52fdda6cafeb6479b08a7fd0775a25028964689f1eacb7ba51b74e08ff",
+      "index.html": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+      "onboarding-domain.mjs": "f73ddf7ed360e157fb26c4bc7023b10badcdf489ed8fd7af2697759be922b05e",
+      "onboarding-form.mjs": "b70c3ea57c12f7571230f7e40682b044c3569cb72223db3e83ed7d689fa5e08d",
+      "onboarding-questions.mjs": "5169c1500f4586c7b7c35410cfaf3a87230cc6448fa5a84c4ad4ba84aa3c7191",
+      "onboarding.css": "e9272ad87f27a467eaea5e617b13ba423505cd8c94269269cd206f268bc787b4",
+      "setup.mjs": "c00ebf36ad78b038dc09afa3cbe1255c45a8b00d287f687fd896d73d0dde7be4",
+      "studio-finish.mjs": "e94e6cfa4015a7ca8cbabe7bec920b2ad7bfdfcecc70686287f7dc3601cfdacb",
+      "transfer.mjs": "2dccc5df8a484d7246b37c419951e883ad7de98eafdf1b96db77adc2cfc00589"
+    },
+    "zip_sha256": "226a6b3f4e9e6ac2364cbc9256bc8d653ec3ea4a85308743c2f18de5e2e8d0ab"
+  },
+  "run_wall_s": 0.984,
+  "returned_at": "2026-12-04T21:38:28.394Z"
+}

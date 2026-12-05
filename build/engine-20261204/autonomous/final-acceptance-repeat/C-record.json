@@ -1,0 +1,71 @@
+{
+  "blocker": null,
+  "created_at": "2026-12-04T23:14:58+00:00",
+  "cursor": 1,
+  "definition_ref": "artifacts/02147c2a2dbc07c85265b994ffc818aad449731f987bed9f37f7eae7df376914.json",
+  "goal": "Preserve a byte-faithful preview of the public Tub Flight game.",
+  "history": [
+    {
+      "at": "2026-12-04T23:15:14+00:00",
+      "lease": {
+        "at": 1796426114.3954155,
+        "owner": "fc6a5817843f4a3fb0fe861913de0a73",
+        "pid": 33260,
+        "token": "134408996995766910"
+      },
+      "reason": "execution claimed from QUEUED",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T23:15:14+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "job_id": "wo-41e80939488e63ac",
+  "kind": "work_order",
+  "lease": null,
+  "state": "VERIFIED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-41e80939488e63ac\\step-1\\attempt-1\\preview.zip",
+      "attempts": [
+        {
+          "action": "package",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-41e80939488e63ac\\step-1\\attempt-1\\preview.zip",
+          "body_ref": "artifacts/2a8b3056158869a6305adfb09941e1dae7ef5df51ef0969c4ce78aae9061b866.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-41e80939488e63ac\\step-1\\attempt-1\\preview.zip",
+            "discrepancy": "",
+            "facts": {
+              "file_count": 4,
+              "paths": [
+                "engine.mjs",
+                "game.mjs",
+                "index.html",
+                "style.css"
+              ],
+              "total_bytes": 12593
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/d1a0f04897f390e09ba382cad35dcca512062c95bab268714958d57a27b40362.json",
+          "packet_ref": "artifacts/8b2ae98968b50367daea62e4755d9a843b4073d541c5b1d484a6f5f38c4aa2e9.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.preview",
+      "output_manifest": {
+        "preview.zip": "e6472a422486bd18065d0a1a2593d70e487a29e8beeafc6e42796daacb1f43bb"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 0.2190000000409782,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  }
+}

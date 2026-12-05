@@ -1,0 +1,50 @@
+{
+  "case": "A",
+  "job_id": "wo-b8ebf323a7aa1d7e",
+  "verified": true,
+  "independent_checks": [
+    {
+      "independent_html_references": 18,
+      "external_references": 0,
+      "css_scope": "production observer only"
+    },
+    {
+      "zip_entries": 1,
+      "zip_bytes_match": true
+    }
+  ],
+  "retrieved": [],
+  "decisions": [
+    {
+      "action": "page",
+      "attempt": 1,
+      "evidence": [],
+      "reason": "Examine architecture/index.html for local references to verify against the public directory.",
+      "step": 0
+    },
+    {
+      "attempt": 1,
+      "checker_ref": "artifacts/a9788084f43d99cd52d35ddf4c4ac5d5bc5d63b7ffdedf8642607b86be3a3c49.json",
+      "step": 0
+    },
+    {
+      "action": "package",
+      "attempt": 1,
+      "evidence": [],
+      "reason": "The only allowed action is 'package', which directly fulfills the goal of delivering a byte-faithful preview of the architecture page. The acceptance criteria requires packaging exactly the supported public web files and verifying every path and byte.",
+      "step": 1
+    },
+    {
+      "attempt": 1,
+      "checker_ref": "artifacts/dd7fe905e3a9cb06ea48f33c0699ffa41ab81feab9afba435379f7f6368c858a.json",
+      "step": 1
+    }
+  ],
+  "usage": {
+    "active_s": 10.361000000000004,
+    "cached_tokens": 0,
+    "input_tokens": 1244,
+    "model_calls": 4,
+    "output_tokens": 1012
+  }
+}

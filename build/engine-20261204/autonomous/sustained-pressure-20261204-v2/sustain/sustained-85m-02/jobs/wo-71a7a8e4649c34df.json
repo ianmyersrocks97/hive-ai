@@ -1,0 +1,474 @@
+{
+  "job_id": "wo-71a7a8e4649c34df",
+  "state": "VERIFIED",
+  "goal": "Audit owned source games/corgi for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 16.",
+  "created_at": "2026-12-04T22:52:06+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:52:21+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 3.673000000136895,
+    "cached_tokens": 0,
+    "input_tokens": 3115,
+    "model_calls": 5,
+    "output_tokens": 373
+  },
+  "composition_usage": {
+    "model_calls": 5,
+    "source_reads": 1,
+    "tokens": 3488,
+    "tool_actions": 3
+  },
+  "composition_calls": {
+    "check:0:1": {
+      "generation": 0,
+      "lease": "rl-7e87a49fd3ba",
+      "raw_ref": "artifacts/392f5e56e3472ccb9d1d01a716c5de88a2624109550476f33f8e057344e98763.json",
+      "reply_ref": "artifacts/3178f79100509db7ba9b61087a4d10cb393f4acc388b7c4ec5c3a06557abb2d6.json",
+      "request_ref": "artifacts/4e397a1371e37d3c59aa8101596f83846e488827dd157df87f75cb65bfad062c.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2043,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 42,
+        "completion_tokens_details": {
+          "reasoning_tokens": 14
+        },
+        "prompt_tokens": 591,
+        "total_tokens": 633
+      }
+    },
+    "check:1:1": {
+      "generation": 0,
+      "lease": "rl-2b2ac3e7ef8e",
+      "raw_ref": "artifacts/347686bf1fdbb37fedf7a0dbaf970a359af717d3882534488e2b37d48f43acb8.json",
+      "reply_ref": "artifacts/0a29653c99a9f96b068d665f5dd2252b435aae8ba4fc9240fe910dbd92cee69c.json",
+      "request_ref": "artifacts/947b5ee2a943a1c0b6157d97daf73515cff7427233abd08a5657cab29a19da84.json",
+      "reserved_s": 120,
+      "reserved_tokens": 1761,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 44,
+        "completion_tokens_details": {
+          "reasoning_tokens": 17
+        },
+        "prompt_tokens": 344,
+        "total_tokens": 388
+      }
+    },
+    "choose:0:1:0": {
+      "generation": 0,
+      "lease": "rl-e0f19cfe7256",
+      "raw_ref": "artifacts/c596969bfafe43f87c780a9c5a69ff8cfa83f4181aab37f993ca8491eb021274.json",
+      "reply_ref": "artifacts/601e3ae0c80bd41fecda88156852769a92096c8ee6b88741c5566df4c7010c09.json",
+      "request_ref": "artifacts/059eb20a6fc1bcd3dc3928f44a45111d2ffb1e1fbc06c2cf0db42086a7ff4eef.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2004,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 103,
+        "completion_tokens_details": {
+          "reasoning_tokens": 18
+        },
+        "prompt_tokens": 571,
+        "total_tokens": 674
+      }
+    },
+    "choose:0:1:1": {
+      "generation": 0,
+      "lease": "rl-b4b174059568",
+      "raw_ref": "artifacts/d7bdb2200cf9341a48b19262483c69ae9852c7e89d82203afda7c1b014792445.json",
+      "reply_ref": "artifacts/f4165d63693306d15e946293d8017d43fa54acad7506f316fef65d08576ea41f.json",
+      "request_ref": "artifacts/397b46d9414116bb639eec497fc8c903fc8d08cd2bb76156c11b42898d84a3c3.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2477,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 77,
+        "completion_tokens_details": {
+          "reasoning_tokens": 37
+        },
+        "prompt_tokens": 806,
+        "total_tokens": 883
+      }
+    },
+    "choose:1:1:0": {
+      "generation": 0,
+      "lease": "rl-676cec49067d",
+      "raw_ref": "artifacts/0aaeeecde354099abf1e80cf670a506e8066fa159f30eec8f7207d1c0b775aa2.json",
+      "reply_ref": "artifacts/cff9c701f7a2eed0943dc90ef742cfb8200a3640b285c1372f82a71694be624f.json",
+      "request_ref": "artifacts/74a3622a114cf45dd39fc4792244b56805e14ee81c7120bff0816c712461bfdc.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2386,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 107,
+        "completion_tokens_details": {
+          "reasoning_tokens": 27
+        },
+        "prompt_tokens": 803,
+        "total_tokens": 910
+      }
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-04T22:52:21+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "page",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-71a7a8e4649c34df\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "page",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": false
+          },
+          "external": [
+            "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Pacifico&family=Special+Elite&display=swap",
+            "https://mominc.online/games/corgi/"
+          ],
+          "index_sha256": "d1b145bd7d104c5496b4c8f8dfcf8f1c2d4307b04739e6cb450c8802e77e2e6f",
+          "references": [
+            {
+              "path": "out-of-scope",
+              "reference": "../../files/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../play/corgi/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=corgi",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=mominc",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/corgi-game-still.png",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/corgi-preview.webm",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/cortisol-corgi-badge.png",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/atmosphere.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/card.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/identity.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/landing.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.js?v=neon-tv-2",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "tv/dj-identity.js",
+              "reference": "/tv/dj-identity.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/mbs-channels.js",
+              "reference": "/tv/mbs-channels.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/phone-layout.js",
+              "reference": "/tv/phone-layout.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/run-progress.js",
+              "reference": "/tv/run-progress.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/state.js",
+              "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/04b0d460d33c7b7e378bac7a036b12417192be260edf08d9ea167e173d3e55a7.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-71a7a8e4649c34df\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-71a7a8e4649c34df\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 7146
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/11747cf0e0fcb58b79c39285b754eae6b1f4e01fb274f412213b1792aa15366e.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-71a7a8e4649c34df\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-71a7a8e4649c34df\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 1806,
+      "sha256": "eb2bba3ff9aa457f897fa7c724bfaf74086ed97ac7c1a74d7d24753bab9c5763",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-71a7a8e4649c34df\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "page",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": false
+          },
+          "external": [
+            "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Pacifico&family=Special+Elite&display=swap",
+            "https://mominc.online/games/corgi/"
+          ],
+          "index_sha256": "d1b145bd7d104c5496b4c8f8dfcf8f1c2d4307b04739e6cb450c8802e77e2e6f",
+          "references": [
+            {
+              "path": "out-of-scope",
+              "reference": "../../files/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../play/corgi/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=corgi",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=mominc",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/corgi-game-still.png",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/corgi-preview.webm",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/assets/cortisol-corgi-badge.png",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/atmosphere.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/card.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/identity.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/landing.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.js?v=neon-tv-2",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "tv/dj-identity.js",
+              "reference": "/tv/dj-identity.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/mbs-channels.js",
+              "reference": "/tv/mbs-channels.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/phone-layout.js",
+              "reference": "/tv/phone-layout.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/run-progress.js",
+              "reference": "/tv/run-progress.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/state.js",
+              "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-71a7a8e4649c34df\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 2639,
+      "sha256": "920e1d00487978782f87c97642b9e0c64cfa4b1d3ec8b1d35cc975e83983aaca",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-71a7a8e4649c34df\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 7146
+        },
+        "ok": true
+      }
+    }
+  ],
+  "ordinal": 16,
+  "source_rel": "games/corgi",
+  "source_sha256": "b46b4f5042f629a048e31200310d4ec85132ec871fc65a979f4ed4ec52c35bb9",
+  "repeated_source_content": false,
+  "repeat_of_ordinal": null,
+  "workload_class": "local+research+audit+preview",
+  "save_as": "sustain-sustained-85m-02-0016-games-corgi"
+}

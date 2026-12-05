@@ -1,0 +1,62 @@
+{
+  "prepared_at": "2026-12-04T23:34:58.814758+00:00",
+  "status": "PREPARED_NOT_SUBMITTED",
+  "submitted": false,
+  "classification": "exposed debugging case; operator-selected fallback; no automatic arbiter or held-out quality claim",
+  "original_job": "sj-f3b2b87dfb69",
+  "original_contract_ref": "artifacts/f3b2b87dfb69d8096931a4f2c87668099ebc117965a3b732f8311b0ef75e21c4.json",
+  "original_contract_canonical_sha256": "f3b2b87dfb69d8096931a4f2c87668099ebc117965a3b732f8311b0ef75e21c4",
+  "proposed_contract_canonical_sha256": "a2f73d47a37be3a2fddba6407956e9d535455b1859daa9a95c62aaed733b8e82",
+  "field_diff": [
+    {
+      "path": "/backend",
+      "before": "openai/gpt-oss-20b",
+      "after": "ornith-1.0-9b"
+    }
+  ],
+  "only_backend_changed": true,
+  "contract_problems": [],
+  "checker_path_preserved": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_maintenance_history_source.py",
+  "checker_sha256": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+  "frozen_checker_sha256": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+  "baseline_sha256": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5",
+  "limits_preserved": {
+    "in": 4096,
+    "out": 2048,
+    "max_repairs": 2,
+    "max_edits": 3,
+    "call_timeout_s": 180
+  },
+  "base_preserved": {
+    "path": "C:/hive-work/cmp",
+    "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b"
+  },
+  "gpt_observed_state": "FAILED",
+  "gpt_observed_usage": {
+    "active_s": 4.687,
+    "calls": 3,
+    "in": 4386,
+    "out": 652
+  },
+  "gpt_last_diagnostic": {
+    "attempt": 3,
+    "excerpt": "      \"passed\": false,\n      \"error\": \"AssertionError: exact YIELDED snapshot was lost when cadence slot 1 was reused\"\n    },\n    {\n      \"case\": \"interrupted-durable-owner-fence\",\n      \"passed\": true,\n      \"durable_paths\": {\n        \"interrupted\": [\n          \"supervisor/maintenance/1/history\"\n        ],\n        \"completed\": [\n          \"supervisor/maintenance/1\"\n        ]\n      }\n    }",
+    "kind": "CHECK_FAILED",
+    "log": "C:\\hive-jobs\\sj-f3b2b87dfb69\\logs\\3-independent-durable-history-cadence-fence.log",
+    "summary": "independent-durable-history-cadence-fence CHECK_FAILED (exit 1, 0.56s)"
+  },
+  "native_calls": 0,
+  "model_calls": 0,
+  "canonical_store_access": false,
+  "files": {
+    "check_maintenance_history_source.py": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+    "commands.ps1": "9a942787f17e55de252f5491ddac3ba558b8b8a3714f1f32d32d454751285a6e",
+    "COMPARISON.md": "3df9f5e652cba674691fc07f608e02c37c1bc5b53ede962ec8c618928275c4e3",
+    "gpt-outcome.frozen.json": "595b5262468b3a9af4d5584ed90536c0a0124a4384d1d245abd7a8eb26a9015b",
+    "gpt-submission.frozen.json": "867c421724e3df17645f9c26234c773c4d65143236df90402f2101e0a0edd3a2",
+    "maintenance-history-ce512f7-supervisor.py": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5",
+    "original-gpt.contract.json": "190ca50a7813ac9d95bdc1c554060804ad8c03fed3af6eca63c6abba1dc13cc5",
+    "ornith.contract.json": "9cf4409e2be2ec87aaac40e9d4492e28b94f2141116688073303b9018582cc76",
+    "prepare.py": "3e7e1f647e0fefb97e180933845a278bd89cd195aa93451714740ede00436749"
+  }
+}

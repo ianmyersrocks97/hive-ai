@@ -1,0 +1,60 @@
+{
+  "schema": "hive-source-contract-v1",
+  "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+  "source_group": "hive-gpu-headroom",
+  "repository": {
+    "path": "C:/hive-work/cmp",
+    "revision": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf"
+  },
+  "allowed_files": [
+    "src/hive/local_profile.py"
+  ],
+  "constraints": [
+    "Only edit src/hive/local_profile.py. The independent checker is immutable. Do not change the reserve policy or fabricate a constant value.",
+    "Use Python standard library and the already installed nvidia-smi. Preserve failure on ambiguous GPU inventory.",
+    "Use small unique substrings for find/replace, avoiding long lines and alignment whitespace. JSON-escape strings only once. All required edits must be supplied together so the new free variable is defined before use."
+  ],
+  "regions": [
+    {
+      "file": "src/hive/local_profile.py",
+      "start": 16,
+      "end": 32
+    }
+  ],
+  "checks": [
+    {
+      "name": "independent-reserved-vram-check",
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_gpu_profile_source.py",
+        "{work}"
+      ],
+      "timeout_s": 30
+    },
+    {
+      "name": "compile-profile",
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "py_compile",
+        "src/hive/local_profile.py"
+      ],
+      "timeout_s": 30
+    }
+  ],
+  "workdir_root": "C:/hive-jobs",
+  "limits": {
+    "in": 4096,
+    "out": 2048,
+    "max_repairs": 2,
+    "max_edits": 5,
+    "call_timeout_s": 180
+  },
+  "artifacts": {
+    "how_to_run": "Apply change.patch only to the pinned base; run independent checker with staged checkout path. rollback.patch restores original bytes.",
+    "limitations": "Model-generated isolated patch; parent checkout already contains independently authored repair, compare equivalence rather than overwrite."
+  },
+  "evidence": "Real defect discovered during this campaign; separate executable assertions cover reserved-memory differences and three measured samples. Retry of sj-1ac6d27be306 after measured Windows long-path extraction failure; shorter staging root, same objective and checks. Policy candidate after observed double-escaped/misaligned finds and missing variable from failed job sj-09f945b9e753; unchanged objective acceptance.",
+  "backend": "ornith-1.0-9b",
+  "collect_stats": true
+}

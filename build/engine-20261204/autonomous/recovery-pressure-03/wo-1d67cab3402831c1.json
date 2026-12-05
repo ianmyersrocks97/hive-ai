@@ -1,0 +1,61 @@
+{
+  "blocker": "adapter stopped, timed out or exceeded 64 KiB response limit; partial candidate retained",
+  "created_at": "2026-12-04T23:29:26+00:00",
+  "cursor": 0,
+  "definition_ref": "artifacts/79b2f5ca2b09f3426386fd225c53d02941ccb1e98a172e8592fc70e43db08f24.json",
+  "goal": "Staging recovery pressure-hang 2c841ff3a9dd443ca35f859b1d3f966d",
+  "history": [
+    {
+      "at": "2026-12-04T23:29:27+00:00",
+      "lease": {
+        "at": 1796426967.0907404,
+        "owner": "8b45eb5cb4304d3ca79cde77560cef57",
+        "pid": 2448,
+        "token": "134409005668589681"
+      },
+      "reason": "execution claimed from QUEUED",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T23:29:29+00:00",
+      "reason": "adapter stopped, timed out or exceeded 64 KiB response limit; partial candidate retained",
+      "state": "BLOCKED"
+    }
+  ],
+  "job_id": "wo-1d67cab3402831c1",
+  "kind": "work_order",
+  "lease": null,
+  "state": "BLOCKED",
+  "steps": [
+    {
+      "attempts": [
+        {
+          "action": "run",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-1d67cab3402831c1\\step-1\\attempt-1\\candidate.json",
+          "body_ref": null,
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-1d67cab3402831c1\\step-1\\attempt-1\\candidate.json",
+            "discrepancy": "adapter stopped, timed out or exceeded 64 KiB response limit; partial candidate retained",
+            "facts": {
+              "uncertain": true
+            },
+            "ok": false
+          },
+          "observation_ref": "artifacts/d4383ca4e72e487e2f6c9cbb31598e16c83fe9297046fb0ab80b4f87f1244c78.json",
+          "packet_ref": "artifacts/4a4cf2455ec9a563170b92aecd2f836dd558144de7cfff099657630734af02ce.json",
+          "reserved_s": 4,
+          "state": "INTERRUPTED"
+        }
+      ],
+      "capability": "pressure-hang"
+    }
+  ],
+  "usage": {
+    "active_s": 4.0,
+    "cached_tokens": null,
+    "external_accounting": "see adapter receipts; not measured by the tool runner",
+    "input_tokens": null,
+    "model_calls": null,
+    "output_tokens": null
+  }
+}

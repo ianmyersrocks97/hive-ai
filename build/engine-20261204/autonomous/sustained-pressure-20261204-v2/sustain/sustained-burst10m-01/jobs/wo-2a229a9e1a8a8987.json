@@ -1,0 +1,128 @@
+{
+  "job_id": "wo-2a229a9e1a8a8987",
+  "state": "VERIFIED",
+  "goal": "Audit owned source games/sag for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 22.",
+  "created_at": "2026-12-04T22:50:36+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:51:04+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 0.2029999999795109,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  },
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 2
+  },
+  "composition_calls": {},
+  "history": [
+    {
+      "at": "2026-12-04T22:51:04+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-2a229a9e1a8a8987\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "0ea4ed08a6d231d783f0ed0321aaa1c940e72d63a4692ec3c9ec651647b9feac",
+          "references": [],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/ccda4ae76cf82d1f6d46c524afe941ed669ec353cf0f01ae10a77c38fdf24488.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-2a229a9e1a8a8987\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-2a229a9e1a8a8987\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 101
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/de5120f64e838a523117e55481ccbd629ed042773b8590b46e92b6b8ad15ec76.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-2a229a9e1a8a8987\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-2a229a9e1a8a8987\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 335,
+      "sha256": "72cb7b8a513bb8551d1e86f5c27e65d5448f19aa8d3ca5d5e90a086adf8f81d8",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-2a229a9e1a8a8987\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "0ea4ed08a6d231d783f0ed0321aaa1c940e72d63a4692ec3c9ec651647b9feac",
+          "references": [],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-2a229a9e1a8a8987\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 212,
+      "sha256": "b27c5e01ceee0c8606908bba6fe0ec0d8d76798d6525a01ab345cb7f7b386cbd",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-2a229a9e1a8a8987\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 101
+        },
+        "ok": true
+      }
+    }
+  ]
+}

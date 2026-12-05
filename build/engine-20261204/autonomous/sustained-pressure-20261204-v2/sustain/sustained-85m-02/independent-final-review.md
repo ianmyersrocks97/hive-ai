@@ -1,0 +1,7 @@
+# Independent final sustained-pressure audit
+
+PASS: after campaign `finished_at` and its submission-window-closed event, every one of the 85 submitted cohort jobs was VERIFIED. The final audit rehashed all 38 source snapshots against their submission receipts, checked each content-addressed definition and exact input/contract, rehashed all accepted output manifests, and reopened 85 ZIPs for CRC, exact path membership and exact member bytes: 672 members, zero mismatches. The cohort contained 38 unique source hashes and 47 repeated-content submissions. Terminal work-order leases were clear.
+
+The preflight at approximately 23:56 UTC separately examined 80 submitted VERIFIED jobs, 38 snapshots and 644 ZIP members in 4.711 seconds while the submission window was still open; it was not a final result. The final audit began at `2026-12-05T00:02:38.891329+00:00` and took 0.75 seconds. The auditor used SQLite URI `mode=ro`, restricted to the cohort work-order keys and referenced definitions/artifacts; it made no canonical writes.
+
+This cohort excludes the separate 100-job burst, four repeat acceptance jobs and injected recovery fixtures. ZIP and manifest checks establish exact archived bytes, not visual quality or correctness beyond the existing work-order verifiers. Older jobs without persisted RUNNING history do not have backfilled canonical queue-wait timestamps. The auditor script and machine-readable result are adjacent to this report.

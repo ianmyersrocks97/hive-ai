@@ -1,0 +1,95 @@
+{
+  "baseline_revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+  "baseline_target_sha256": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5",
+  "checker_sha256": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+  "dependency_scope": "historical target module with current shared fixture dependencies; no model/service/canonical calls",
+  "runs": {
+    "baseline": {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_maintenance_history_source.py",
+        "C:\\hive-work\\cmp",
+        "--supervisor-file",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\maintenance-history-ce512f7-supervisor.py"
+      ],
+      "returncode": 1,
+      "result": {
+        "passed": false,
+        "cases": [
+          {
+            "case": "source-boundary",
+            "passed": true,
+            "detail": {
+              "scope": "only Supervisor._maintenance may change"
+            }
+          },
+          {
+            "case": "repeated-yield-durable-cadence",
+            "passed": false,
+            "error": "AssertionError: exact YIELDED snapshot was lost when cadence slot 1 was reused"
+          },
+          {
+            "case": "interrupted-durable-owner-fence",
+            "passed": false,
+            "error": "AssertionError: exact MAINTENANCE snapshot was lost when cadence slot 1 was reused"
+          }
+        ],
+        "history_scope": "supervisor/maintenance/",
+        "native_calls": 0,
+        "canonical_store_writes": 0
+      },
+      "stderr": ""
+    },
+    "current": {
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_maintenance_history_source.py",
+        "C:\\hive-work\\cmp"
+      ],
+      "returncode": 0,
+      "result": {
+        "passed": true,
+        "cases": [
+          {
+            "case": "source-boundary",
+            "passed": true,
+            "detail": {
+              "scope": "only Supervisor._maintenance may change"
+            }
+          },
+          {
+            "case": "repeated-yield-durable-cadence",
+            "passed": true,
+            "durable_paths": {
+              "first": [
+                "supervisor/maintenance/1/history"
+              ],
+              "second": [
+                "supervisor/maintenance/1/history"
+              ],
+              "completed": [
+                "supervisor/maintenance/1"
+              ]
+            }
+          },
+          {
+            "case": "interrupted-durable-owner-fence",
+            "passed": true,
+            "durable_paths": {
+              "interrupted": [
+                "supervisor/maintenance/1/history"
+              ],
+              "completed": [
+                "supervisor/maintenance/1"
+              ]
+            }
+          }
+        ],
+        "history_scope": "supervisor/maintenance/",
+        "native_calls": 0,
+        "canonical_store_writes": 0
+      },
+      "stderr": ""
+    }
+  }
+}

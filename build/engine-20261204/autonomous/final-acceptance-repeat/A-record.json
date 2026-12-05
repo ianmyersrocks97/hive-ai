@@ -1,0 +1,330 @@
+{
+  "blocker": null,
+  "composition": {
+    "brief_sha256": "de6652e99b19fc226b739954673b59b205a27e280e76c344b3f695c6ae4957e4",
+    "calls": {
+      "check:0:1": {
+        "generation": 0,
+        "lease": "rl-b40ef0f02bf9",
+        "raw_ref": "artifacts/e13425a19cb94cce0e5eb59740229884cfe8817d2decdb1d01d038477098eee3.json",
+        "reply_ref": "artifacts/307c3088bfa57129312b91e620db1d38236f438d780639b147fb821deed1b0ad.json",
+        "request_ref": "artifacts/78ffcddd80a00c771fcf0c3d3a5b89f8e14dd0bd5ccf35a2b253624ab67e584b.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1971,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 44,
+          "completion_tokens_details": {
+            "reasoning_tokens": 16
+          },
+          "prompt_tokens": 525,
+          "total_tokens": 569
+        }
+      },
+      "check:1:1": {
+        "generation": 0,
+        "lease": "rl-9a3aa4b6545a",
+        "raw_ref": "artifacts/c4974d0fe7037df5359af2fffb3b752a85fe9b927536117dc5abc6eab6e16889.json",
+        "reply_ref": "artifacts/290b55821e8092115c8eb87476de821a9ef006f7c116cf96799e7f4a7e549c96.json",
+        "request_ref": "artifacts/e5f5f6f6e8e1e028515b4aa1f5accc4af5dd4e021d691d34c6f5851bdd774b19.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1730,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 43,
+          "completion_tokens_details": {
+            "reasoning_tokens": 17
+          },
+          "prompt_tokens": 320,
+          "total_tokens": 363
+        }
+      },
+      "choose:0:1:0": {
+        "generation": 0,
+        "lease": "rl-2dfb14477e18",
+        "raw_ref": "artifacts/af6b1337ab586d8a8123e94b601085402fc918c1b1aaa0cc3c8e8ba9af0ada74.json",
+        "reply_ref": "artifacts/5e2d76b23090dbebf3f2c6feb96244d1a122f68e8b33a01417451cb5beb54b1b.json",
+        "request_ref": "artifacts/2698be2a33c88f3b58c202989f4eb68d32422a615bb42b60cae82537b1449858.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1846,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 75,
+          "completion_tokens_details": {
+            "reasoning_tokens": 32
+          },
+          "prompt_tokens": 285,
+          "total_tokens": 360
+        }
+      },
+      "choose:1:1:0": {
+        "generation": 0,
+        "lease": "rl-51c9e68ae35e",
+        "raw_ref": "artifacts/1a6cdb594f6dfcbd810d570daa9e7796f285140b5d86d5c1ab989f1dbb2e2ba6.json",
+        "reply_ref": "artifacts/eda9b44a867e84439aed2b2bdc7e284ea5406d4cd4514e06697004eb8b356fda.json",
+        "request_ref": "artifacts/00311e4afdb09a56399bb1a589c72ce5f0dee8cc69730ccdd61a3b734ddf827c.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1751,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 57,
+          "completion_tokens_details": {
+            "reasoning_tokens": 8
+          },
+          "prompt_tokens": 282,
+          "total_tokens": 339
+        }
+      }
+    },
+    "decisions": [
+      {
+        "action": "page",
+        "attempt": 1,
+        "evidence": [],
+        "reason": "Need to audit the local references in index.html to ensure they match the public directory.",
+        "step": 0
+      },
+      {
+        "attempt": 1,
+        "checker_ref": "artifacts/eb86d92dae28e3caedb599ce9adfd38d4f094eabac12b88fd9ac532f0fbda602.json",
+        "step": 0
+      },
+      {
+        "action": "package",
+        "attempt": 1,
+        "evidence": [],
+        "reason": "The goal requires packaging the public architecture page files into a byte-faithful preview, which is a supported action.",
+        "step": 1
+      },
+      {
+        "attempt": 1,
+        "checker_ref": "artifacts/29cc9bdc245f0096fb93480981119dea4f00ca781b05a988d2eb2fbcdeb44049.json",
+        "step": 1
+      }
+    ],
+    "episode_ref": "artifacts/faad4c656cdf5a4caa8606c4cbf6141dd8a4c114fea1246d81f4c8f8361ac456.json",
+    "evidence": [],
+    "family": "677f656c0f09a13500f3ac20",
+    "recipe_ref": "artifacts/12bda2436b6946105bff6af22d6c09072821dcaad3a747e7cb88c6215931e3b9.json",
+    "retained_update": "artifacts/1bfb6d67da02b15e83ad9a80bd35a0b947a9494e50e0bd504e979eed46020915.json",
+    "retrieved": [],
+    "reuse": "untried",
+    "usage": {
+      "model_calls": 4,
+      "source_reads": 0,
+      "tokens": 1631,
+      "tool_actions": 2
+    },
+    "used_evidence": []
+  },
+  "created_at": "2026-12-04T23:14:57+00:00",
+  "cursor": 2,
+  "definition_ref": "artifacts/c798370f8301bb39e7143bec33084b84a6af24988fd43677d702981a744a13ec.json",
+  "goal": "Audit the public architecture page and deliver a byte-faithful preview.",
+  "history": [
+    {
+      "at": "2026-12-04T23:15:00+00:00",
+      "lease": {
+        "at": 1796426100.2987795,
+        "owner": "70b6eeb602ac4ff8865f9abd78351663",
+        "pid": 33260,
+        "token": "134408996995766910"
+      },
+      "reason": "execution claimed from QUEUED",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T23:15:04+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "job_id": "wo-1713d61ee09cd9ea",
+  "kind": "work_order",
+  "lease": null,
+  "state": "VERIFIED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-1713d61ee09cd9ea\\step-1\\attempt-1\\audit.md",
+      "attempts": [
+        {
+          "action": "page",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-1713d61ee09cd9ea\\step-1\\attempt-1\\audit.md",
+          "body_ref": "artifacts/aacc20946a9286ca19f4801d87a249d082352bf99e7a666df51c19b4b9b39949.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-1713d61ee09cd9ea\\step-1\\attempt-1\\audit.md",
+            "discrepancy": "",
+            "facts": {
+              "action": "page",
+              "coverage": {
+                "css_files_examined": [],
+                "css_url_level": false
+              },
+              "external": [],
+              "index_sha256": "cabe28f0df9897227c1fd09e60b73befd9173734ef5f82b6c55d7c22a1e2f92b",
+              "references": [
+                {
+                  "path": "out-of-scope",
+                  "reference": "../ai/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../ai/systems/build-ops.md",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../ai/systems/content-runtime.md",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../ai/systems/haunt-runtime.md",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../ai/systems/haunts-finales.md",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../ai/systems/items-effects.md",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../ai/systems/phone-host.md",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../ai/systems/professions.md",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../architecture/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../changelog/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../llms.txt",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../manifest.json",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../mechanics/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../roadmap/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../source/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../status/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                },
+                {
+                  "path": "out-of-scope",
+                  "reference": "../tests/index.html",
+                  "source": "html",
+                  "status": "escaping"
+                }
+              ],
+              "schema": 1,
+              "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/35c6a5833f34025bfc41ca61e83202705e51f77f7930e90a1c79cabad78c6f40.json",
+          "packet_ref": "artifacts/5767e5a8fcd69279ce357cd2aa8ced09097afaea8148f164339333cebba40241.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.audit",
+      "output_manifest": {
+        "audit.json": "fa8c22334fd89818b5dcb2406e134a5f1725c01e9085de9f69fb5d024814ddf4",
+        "audit.md": "cb0ca36724cdc56fcbfb3db78b9c0089a700998a78e73579436ef3d2abedd9f5"
+      }
+    },
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-1713d61ee09cd9ea\\step-2\\attempt-1\\preview.zip",
+      "attempts": [
+        {
+          "action": "package",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-1713d61ee09cd9ea\\step-2\\attempt-1\\preview.zip",
+          "body_ref": "artifacts/861d94d13e777249ed06d8ed23d8645d16c0c0b1b5eeb7e0d2ee200fb5119533.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-1713d61ee09cd9ea\\step-2\\attempt-1\\preview.zip",
+            "discrepancy": "",
+            "facts": {
+              "file_count": 1,
+              "paths": [
+                "index.html"
+              ],
+              "total_bytes": 3830
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/9f108b0b6939042f2048275b9eab86de20f9133766a7f3086dbd209df2987b65.json",
+          "packet_ref": "artifacts/face5686512228c7a74805a23eefa6ed44904d993fcb665aeccb4407566de9f4.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.preview",
+      "output_manifest": {
+        "preview.zip": "b635d513c8febb7afceb8fd0087f8e746080233f7fd6982fbaefbaaac75bb0c7"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 2.9850000000614614,
+    "cached_tokens": 0,
+    "input_tokens": 1412,
+    "model_calls": 4,
+    "output_tokens": 219
+  }
+}

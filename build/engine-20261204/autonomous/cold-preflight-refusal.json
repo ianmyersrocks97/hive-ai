@@ -1,0 +1,52 @@
+﻿{
+  "operation_key": "campaign-cold-preflight-01",
+  "operation": "cold-reload",
+  "source": "openai/gpt-oss-20b",
+  "target": "openai/gpt-oss-20b",
+  "lease": "rl-6f9c95a67ec5",
+  "state": "failed",
+  "phases": [
+    {
+      "phase": "inspect",
+      "elapsed_s": 0.407,
+      "status": "ok"
+    },
+    {
+      "phase": "estimate",
+      "elapsed_s": 0.937,
+      "status": "ok"
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "before",
+      "at": 1796419725.5457315,
+      "gpu_total_mib": 16303,
+      "gpu_used_mib": 12642,
+      "gpu_free_mib": 3356,
+      "ram_available_mib": 11196,
+      "disk_free_mib": 3341,
+      "obs_running": false
+    }
+  ],
+  "phase_detail": {
+    "file_read": null,
+    "deserialize": null,
+    "gpu_transfer": null
+  },
+  "detail_unavailable": "LM Studio CLI does not expose these phases",
+  "original": {
+    "identifier": "openai/gpt-oss-20b",
+    "modelKey": "openai/gpt-oss-20b",
+    "contextLength": 32768,
+    "parallel": 4
+  },
+  "load_config": {
+    "context": 32768,
+    "parallel": 4,
+    "gpu": "max"
+  },
+  "error": "ValueError: LM Studio memory estimate unavailable",
+  "elapsed_s": 1.515,
+  "mutated": false
+}

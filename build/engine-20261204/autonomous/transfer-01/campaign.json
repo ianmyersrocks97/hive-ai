@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "round_id": "transfer-01",
+  "created_at": "2026-12-04T21:38:21.663Z",
+  "data_origin": "real owned source snapshots",
+  "sources": {
+    "train": {
+      "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\coach-setup",
+      "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\transfer-01\\inputs\\train",
+      "file_count": 11,
+      "bytes": 24555,
+      "sha256": "e01ca1e2c104bb93f8f3ebeda00dd295d398903f9a1da9b8b798eca2048cfcaa",
+      "file_hashes": {
+        "README.md": "07a0db770b5c2bcfb174fa6d2116ce8732d0a88affbdc9a0cdaf74bc0cb6fc15",
+        "coach-draft.mjs": "ef44b8a57845097f29691d07d4683eca555f45abf6e3660c35ad0f349aff7c64",
+        "completion.mjs": "00c28c52fdda6cafeb6479b08a7fd0775a25028964689f1eacb7ba51b74e08ff",
+        "index.html": "b783429f4a29dbf53b333b156c28cc0636ca48ca9fcbd33e97104514c1fede7e",
+        "onboarding-domain.mjs": "f73ddf7ed360e157fb26c4bc7023b10badcdf489ed8fd7af2697759be922b05e",
+        "onboarding-form.mjs": "b70c3ea57c12f7571230f7e40682b044c3569cb72223db3e83ed7d689fa5e08d",
+        "onboarding-questions.mjs": "5169c1500f4586c7b7c35410cfaf3a87230cc6448fa5a84c4ad4ba84aa3c7191",
+        "onboarding.css": "e9272ad87f27a467eaea5e617b13ba423505cd8c94269269cd206f268bc787b4",
+        "setup.mjs": "c00ebf36ad78b038dc09afa3cbe1255c45a8b00d287f687fd896d73d0dde7be4",
+        "studio-finish.mjs": "e94e6cfa4015a7ca8cbabe7bec920b2ad7bfdfcecc70686287f7dc3601cfdacb",
+        "transfer.mjs": "2dccc5df8a484d7246b37c419951e883ad7de98eafdf1b96db77adc2cfc00589"
+      },
+      "origin": "real owned source snapshot; no sibling directories copied"
+    },
+    "gala-terminal": {
+      "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\gala\\terminal",
+      "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\transfer-01\\inputs\\gala-terminal",
+      "file_count": 1,
+      "bytes": 4547,
+      "sha256": "94a12d4e8c5bddf1167f81f54ae75e579cd4b88ac6204810bdb6c04833d08195",
+      "file_hashes": {
+        "index.html": "40acdc237775f776e430914266c0ad44c3d0e1c48076c8e2fdff72f03330d7b7"
+      },
+      "origin": "real owned source snapshot; no sibling directories copied"
+    },
+    "apps-fuel": {
+      "source_path": "D:\\HIVE-operator-inputs\\mom-site\\0b3854a\\apps\\fuel",
+      "snapshot_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\transfer-01\\inputs\\apps-fuel",
+      "file_count": 5,
+      "bytes": 231519,
+      "sha256": "adfa6a07fcf10765a01c87853ff0e8afd6ae6815bd54881719611a1ad2e98251",
+      "file_hashes": {
+        "icon-192.png": "2588c6915ceceb9b2928cbcee581dc882c02a372b36c51f609c627b650080cfe",
+        "icon-512.png": "fd4e59d42046ee6f5ad3f0c89369f1e31e841e1f748213aa07620af0f3d666e6",
+        "icon-maskable-512.png": "6d976fe6700ef2769113fac50bdcaacd68aedacd0e86f5aed5835631ac80a7ec",
+        "index.html": "d0eca37129ac44d3b9f374e92097a3b7c3cfee3dffcd9b6c0d0607057eb3023f",
+        "manifest.webmanifest": "309e3aa3940bbd7f1fa12f5618746228d87cade41dc3e3a1f1557a1c38fd0e5b"
+      },
+      "origin": "real owned source snapshot; no sibling directories copied"
+    }
+  },
+  "pinned_registry": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\transfer-01\\pinned-builtin-registry.json",
+    "sha256": "de2fa69976f8efe0ef1b9d706636abab627626162422ca9a0d4b508bd90912e5",
+    "site_tools_source": "C:\\hive-work\\cmp\\src\\hive\\site_tools.py",
+    "site_tools_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+    "subset": {
+      "site.audit": {
+        "file": "audit.md",
+        "expect": "Audit index.html local references and verify the report against the public directory.",
+        "actions": {
+          "page": null,
+          "styles": null
+        }
+      },
+      "site.preview": {
+        "file": "preview.zip",
+        "expect": "Package exactly the supported public web files and verify every path and byte.",
+        "actions": {
+          "package": null
+        }
+      }
+    }
+  },
+  "capabilities": [
+    "site.audit",
+    "site.preview"
+  ],
+  "cases": [
+    "train",
+    "gala-memory",
+    "gala-no-memory",
+    "fuel-memory",
+    "fuel-no-memory"
+  ],
+  "isolated_family": "afa304996390a5a477b568a9",
+  "legacy_builtin_family": "677f656c0f09a13500f3ac20",
+  "comparison_design": {
+    "train": "coach-setup, replay, memory enabled, no actions fixed",
+    "heldout": [
+      "gala-terminal",
+      "apps-fuel"
+    ],
+    "arms": [
+      "replay/use_memory=true",
+      "replay/use_memory=false"
+    ],
+    "step_policy": "all heldout arms share exact input and action-free steps per source"
+  },
+  "execution_started": true,
+  "usage_claim": "Replay mode: expected 0 model calls; receipts decide.",
+  "jobs": {
+    "train": "wo-51f008009f0afd40",
+    "gala-memory": "wo-3fffb2c43ebe0544",
+    "gala-no-memory": "wo-e17a3196617d4cf8",
+    "fuel-memory": "wo-4d7d68fd84bbe439",
+    "fuel-no-memory": "wo-e3e57c1f6922300e"
+  },
+  "terminal_summary": {
+    "train": "VERIFIED",
+    "gala-memory": "VERIFIED",
+    "gala-no-memory": "VERIFIED",
+    "fuel-memory": "VERIFIED",
+    "fuel-no-memory": "VERIFIED"
+  }
+}

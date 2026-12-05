@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "case": "source-boundary",
+      "passed": true,
+      "detail": {
+        "scope": "only Supervisor._maintenance may change"
+      }
+    },
+    {
+      "case": "repeated-yield-durable-cadence",
+      "passed": true,
+      "durable_paths": {
+        "first": [
+          "supervisor/maintenance/1/history"
+        ],
+        "second": [
+          "supervisor/maintenance/1/history"
+        ],
+        "completed": [
+          "supervisor/maintenance/1"
+        ]
+      }
+    },
+    {
+      "case": "interrupted-durable-owner-fence",
+      "passed": true,
+      "durable_paths": {
+        "interrupted": [
+          "supervisor/maintenance/1/history"
+        ],
+        "completed": [
+          "supervisor/maintenance/1"
+        ]
+      }
+    }
+  ],
+  "history_scope": "supervisor/maintenance/",
+  "native_calls": 0,
+  "canonical_store_writes": 0
+}

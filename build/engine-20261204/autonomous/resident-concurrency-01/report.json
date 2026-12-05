@@ -1,0 +1,762 @@
+{
+  "run_id": "resident-two-model-01",
+  "started_at": "2026-12-04T22:19:07.244633+00:00",
+  "commit": "3b8823817b4f3767e715497caaee0083d63cf763",
+  "source_sha256": {
+    "src\\hive\\resource_leases.py": "c3c61d2254cd081dd6935aa59f36573d809378f6ad8506ee2afe207d3f333c05",
+    "src\\hive\\m2_model.py": "b5d57778fc5531f68c488920d5cd42b7d5f54b1b871e67bd5e5e0ae53b4e2518"
+  },
+  "scope": "Scored diagnostics, not delivered jobs or GPU kernel profiling",
+  "calls": [
+    {
+      "model": "ornith-1.0-9b",
+      "phase": "serial",
+      "index": 0,
+      "started_offset_s": 1.327999999979511,
+      "result": {
+        "content": "{\"answer\": 3348}",
+        "usage": {
+          "prompt_tokens": 92,
+          "completion_tokens": 301,
+          "total_tokens": 393,
+          "completion_tokens_details": {
+            "reasoning_tokens": 285
+          }
+        },
+        "status": "ok",
+        "finish": "stop",
+        "lease": "rl-4970ad2377f0",
+        "active_s": 8.906,
+        "outcome": "ok",
+        "est_in": 467,
+        "provider_request_id": "chatcmpl-nzn2ft1hw64yko66marj8",
+        "response_model": "ornith-1.0-9b",
+        "stats": {
+          "tokens_per_second": 115.32327227478615,
+          "time_to_first_token": 0.21403,
+          "generation_time": 2.815413,
+          "stop_reason": "eosFound"
+        },
+        "runtime": {
+          "name": "llama.cpp-win-x86_64-nvidia-cuda12-avx2",
+          "version": "2.83.0",
+          "supported_formats": [
+            "gguf"
+          ]
+        },
+        "model_info": {
+          "arch": "qwen35",
+          "quant": "Q4_K_M",
+          "format": "gguf",
+          "context_length": 4096
+        },
+        "cache_count_available": false,
+        "request_path": "/api/v0/chat/completions",
+        "measurement_source": "lmstudio_api_v0.stats",
+        "timing": {
+          "clock": "monotonic",
+          "request_wall_s": 2.938,
+          "total_wall_s": 8.906,
+          "http_response_wall_s": 2.922,
+          "gateway_total_wall_s": 10.109,
+          "legacy_timing_note": "request_wall_s includes validation and accounting; total_wall_s excludes lease reservation and settlement; historical values keep their original meaning",
+          "measurement_source": "lmstudio_api_v0.stats",
+          "first_token_s": 0.21403,
+          "prefill_s": null,
+          "generation_s": 2.815413,
+          "tokens_per_second": 115.32327227478615
+        }
+      },
+      "passed": true,
+      "finished_offset_s": 11.437000000034459,
+      "wall_s": 10.109000000054948
+    },
+    {
+      "model": "qwen35-9b-antidoom",
+      "phase": "serial",
+      "index": 0,
+      "started_offset_s": 11.437000000034459,
+      "result": {
+        "content": "{\"answer\": 3348}",
+        "usage": {
+          "prompt_tokens": 92,
+          "completion_tokens": 640,
+          "total_tokens": 732,
+          "completion_tokens_details": {
+            "reasoning_tokens": 623
+          }
+        },
+        "status": "ok",
+        "finish": "stop",
+        "lease": "rl-8465c79d197c",
+        "active_s": 5.671,
+        "outcome": "ok",
+        "est_in": 467,
+        "provider_request_id": "chatcmpl-fw615bs2n4ofd5hlvu7ysp",
+        "response_model": "qwen35-9b-antidoom",
+        "stats": {
+          "tokens_per_second": 119.02021220242152,
+          "time_to_first_token": 0.07794499999999999,
+          "generation_time": 5.446781,
+          "stop_reason": "eosFound"
+        },
+        "runtime": {
+          "name": "llama.cpp-win-x86_64-nvidia-cuda12-avx2",
+          "version": "2.83.0",
+          "supported_formats": [
+            "gguf"
+          ]
+        },
+        "model_info": {
+          "arch": "qwen35",
+          "quant": "Q4_K_M",
+          "format": "gguf",
+          "context_length": 4096
+        },
+        "cache_count_available": false,
+        "request_path": "/api/v0/chat/completions",
+        "measurement_source": "lmstudio_api_v0.stats",
+        "timing": {
+          "clock": "monotonic",
+          "request_wall_s": 5.515,
+          "total_wall_s": 5.671,
+          "http_response_wall_s": 5.484,
+          "gateway_total_wall_s": 6.875,
+          "legacy_timing_note": "request_wall_s includes validation and accounting; total_wall_s excludes lease reservation and settlement; historical values keep their original meaning",
+          "measurement_source": "lmstudio_api_v0.stats",
+          "first_token_s": 0.07794499999999999,
+          "prefill_s": null,
+          "generation_s": 5.446781,
+          "tokens_per_second": 119.02021220242152
+        }
+      },
+      "passed": true,
+      "finished_offset_s": 18.31200000003446,
+      "wall_s": 6.875
+    },
+    {
+      "model": "ornith-1.0-9b",
+      "phase": "parallel",
+      "index": 0,
+      "started_offset_s": 18.32799999997951,
+      "passed": false,
+      "error": "Refused: resident model is unknown, queued or not idle as required",
+      "finished_offset_s": 20.43700000003446,
+      "wall_s": 2.109000000054948
+    },
+    {
+      "model": "qwen35-9b-antidoom",
+      "phase": "parallel",
+      "index": 0,
+      "started_offset_s": 18.32799999997951,
+      "result": {
+        "content": "{\"answer\": 3348}",
+        "usage": {
+          "prompt_tokens": 92,
+          "completion_tokens": 640,
+          "total_tokens": 732,
+          "completion_tokens_details": {
+            "reasoning_tokens": 623
+          }
+        },
+        "status": "ok",
+        "finish": "stop",
+        "lease": "rl-fa415894e973",
+        "active_s": 5.766,
+        "outcome": "ok",
+        "est_in": 467,
+        "provider_request_id": "chatcmpl-vqx8fvyowxk418cdza3tq",
+        "response_model": "qwen35-9b-antidoom",
+        "stats": {
+          "tokens_per_second": 114.63501663822319,
+          "time_to_first_token": 0.043184,
+          "generation_time": 5.6173969999999995,
+          "stop_reason": "eosFound"
+        },
+        "runtime": {
+          "name": "llama.cpp-win-x86_64-nvidia-cuda12-avx2",
+          "version": "2.83.0",
+          "supported_formats": [
+            "gguf"
+          ]
+        },
+        "model_info": {
+          "arch": "qwen35",
+          "quant": "Q4_K_M",
+          "format": "gguf",
+          "context_length": 4096
+        },
+        "cache_count_available": false,
+        "request_path": "/api/v0/chat/completions",
+        "measurement_source": "lmstudio_api_v0.stats",
+        "timing": {
+          "clock": "monotonic",
+          "request_wall_s": 5.672,
+          "total_wall_s": 5.766,
+          "http_response_wall_s": 5.64,
+          "gateway_total_wall_s": 6.906,
+          "legacy_timing_note": "request_wall_s includes validation and accounting; total_wall_s excludes lease reservation and settlement; historical values keep their original meaning",
+          "measurement_source": "lmstudio_api_v0.stats",
+          "first_token_s": 0.043184,
+          "prefill_s": null,
+          "generation_s": 5.6173969999999995,
+          "tokens_per_second": 114.63501663822319
+        }
+      },
+      "passed": true,
+      "finished_offset_s": 25.234000000054948,
+      "wall_s": 6.906000000075437
+    }
+  ],
+  "context_refusal": {
+    "attempted": true,
+    "passed": true,
+    "reason": "complete schema/input plus output exceeds resident effective context",
+    "prompt_bound": 3513,
+    "output_limit": 1024
+  },
+  "disabled_trial": {
+    "authority": "Ian's HIVE four-hour directive: measured concurrent installed small-model inference with physical headroom and canonical accounting",
+    "authorization_id": "hive-autonomous-20261204",
+    "captured": {
+      "ornith-1.0-9b": {
+        "config": {
+          "autoFit": false,
+          "contextCheckpoints": 32,
+          "contextLength": 4096,
+          "evalBatchSize": 2048,
+          "flashAttention": true,
+          "gpu": {
+            "disabledGpus": [],
+            "numCpuExpertLayersRatio": "off",
+            "ratio": 1,
+            "splitStrategy": "evenly"
+          },
+          "gpuStrictVramCap": false,
+          "keepModelInMemory": true,
+          "lazyMode": "auto",
+          "llamaCppArgumentsOverride": {
+            "disabledParameters": [],
+            "enabled": false,
+            "excludeAllConfig": false,
+            "overrideParameters": []
+          },
+          "llamaKCacheQuantizationType": false,
+          "llamaVCacheQuantizationType": false,
+          "maxParallelPredictions": 1,
+          "numExperts": 0,
+          "offloadKVCacheToGpu": true,
+          "physicalBatchSize": 512,
+          "promptTemplate": {
+            "jinjaPromptTemplate": {
+              "template": "{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n            {%- elif 'video' in item or item.type == 'video' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain videos.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set video_count.value = video_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Video ' ~ video_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n            {%- elif 'text' in item %}\n                {{- item.text }}\n            {%- else %}\n                {{- raise_exception('Unexpected item type in content.') }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- if tools and tools is iterable and tools is not mapping %}\n    {{- '<|im_start|>system\\n' }}\n    {{- \"# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\" }}\n    {{- '\\n\\nIf you choose to call a function ONLY reply in the following format with NO suffix:\\n\\n<tool_call>\\n<function=example_function_name>\\n<parameter=example_parameter_1>\\nvalue_1\\n</parameter>\\n<parameter=example_parameter_2>\\nThis is the value for the second parameter\\nthat can span\\nmultiple lines\\n</parameter>\\n</function>\\n</tool_call>\\n\\n<IMPORTANT>\\nReminder:\\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\\n- Required parameters MUST be specified\\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\\n</IMPORTANT>' }}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {%- if content %}\n            {{- '\\n\\n' + content }}\n        {%- endif %}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" %}\n        {%- set content = render_content(message.content, false)|trim %}\n        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {{- raise_exception('No user query found in messages.') }}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = render_content(message.content, true)|trim %}\n    {%- if message.role == \"system\" %}\n        {%- if not loop.first %}\n            {{- raise_exception('System message must be at the beginning.') }}\n        {%- endif %}\n    {%- elif message.role == \"user\" %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content|trim %}\n        {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {%- if loop.first %}\n                    {%- if content|trim %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- else %}\n                        {{- '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- endif %}\n                {%- else %}\n                    {{- '\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                {%- endif %}\n                {%- if tool_call.arguments is defined %}\n                    {%- for args_name, args_value in tool_call.arguments|items %}\n                        {{- '<parameter=' + args_name + '>\\n' }}\n                        {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}\n                        {{- args_value }}\n                        {{- '\\n</parameter>\\n' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.previtem and loop.previtem.role != \"tool\" %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if not loop.last and loop.nextitem.role != \"tool\" %}\n            {{- '<|im_end|>\\n' }}\n        {%- elif loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- else %}\n        {{- raise_exception('Unexpected message role.') }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}\n"
+            },
+            "type": "jinja"
+          },
+          "reasoningBudgetMessage": "",
+          "ropeFrequencyBase": false,
+          "ropeFrequencyScale": false,
+          "seed": false,
+          "speculativeDraftMaxTokens": 3,
+          "speculativeDraftMinContinueProbability": 0,
+          "speculativeDraftMinTokens": 0,
+          "speculativeDraftModel": "",
+          "speculativeDraftMtp": false,
+          "speculativeDraftSimple": false,
+          "tryDirectIO": false,
+          "tryMmap": true,
+          "useFp16ForKVCache": true,
+          "useUnifiedKvCache": true
+        },
+        "config_sha256": "181d86768ab6c8ebd57f3f62d607f2a997443c2b7e84bdb7b669e92ff9196874",
+        "context_length": 4096,
+        "identity": {
+          "contextLength": 4096,
+          "engineConfigFileEnabled": false,
+          "identifier": "ornith-1.0-9b",
+          "modelKey": "ornith-1.0-9b",
+          "parallel": 1,
+          "path": "ornith-ai/Ornith-1.0-9B-GGUF/ornith-1.0-9b-Q4_K_M.gguf",
+          "sizeBytes": 5629108704
+        },
+        "identity_proof": {
+          "configured_root": "D:\\LMStudio\\models",
+          "pinned_sha256": "5720d1f671b4996481274fffe01868c3c36e87c135cc8538471cc7bd6087b106",
+          "registered_file": "D:\\LMStudio\\models\\ornith-ai\\Ornith-1.0-9B-GGUF\\ornith-1.0-9b-Q4_K_M.gguf",
+          "reported_file": "D:\\LMStudio\\models\\ornith-ai\\Ornith-1.0-9B-GGUF\\ornith-1.0-9b-Q4_K_M.gguf",
+          "root_source": "C:\\Users\\ianmy\\.lmstudio\\settings.json",
+          "scope": "configured-root path/config/size binding; source gateway must verify file hash; not GPU byte attestation",
+          "size_bytes": 5629108704
+        },
+        "modelKey": "ornith-1.0-9b",
+        "parallel": 1,
+        "status": "idle"
+      },
+      "qwen35-9b-antidoom": {
+        "config": {
+          "autoFit": false,
+          "contextCheckpoints": 32,
+          "contextLength": 4096,
+          "evalBatchSize": 2048,
+          "flashAttention": true,
+          "gpu": {
+            "disabledGpus": [],
+            "numCpuExpertLayersRatio": "off",
+            "ratio": 1,
+            "splitStrategy": "evenly"
+          },
+          "gpuStrictVramCap": false,
+          "keepModelInMemory": true,
+          "lazyMode": "auto",
+          "llamaCppArgumentsOverride": {
+            "disabledParameters": [],
+            "enabled": false,
+            "excludeAllConfig": false,
+            "overrideParameters": []
+          },
+          "llamaKCacheQuantizationType": false,
+          "llamaVCacheQuantizationType": false,
+          "maxParallelPredictions": 1,
+          "numExperts": 0,
+          "offloadKVCacheToGpu": true,
+          "physicalBatchSize": 512,
+          "promptTemplate": {
+            "jinjaPromptTemplate": {
+              "template": "{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n            {%- elif 'video' in item or item.type == 'video' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain videos.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set video_count.value = video_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Video ' ~ video_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n            {%- elif 'text' in item %}\n                {{- item.text }}\n            {%- else %}\n                {{- raise_exception('Unexpected item type in content.') }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- if tools and tools is iterable and tools is not mapping %}\n    {{- '<|im_start|>system\\n' }}\n    {{- \"# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\" }}\n    {{- '\\n\\nIf you choose to call a function ONLY reply in the following format with NO suffix:\\n\\n<tool_call>\\n<function=example_function_name>\\n<parameter=example_parameter_1>\\nvalue_1\\n</parameter>\\n<parameter=example_parameter_2>\\nThis is the value for the second parameter\\nthat can span\\nmultiple lines\\n</parameter>\\n</function>\\n</tool_call>\\n\\n<IMPORTANT>\\nReminder:\\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\\n- Required parameters MUST be specified\\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\\n</IMPORTANT>' }}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {%- if content %}\n            {{- '\\n\\n' + content }}\n        {%- endif %}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" %}\n        {%- set content = render_content(message.content, false)|trim %}\n        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {{- raise_exception('No user query found in messages.') }}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = render_content(message.content, true)|trim %}\n    {%- if message.role == \"system\" %}\n        {%- if not loop.first %}\n            {{- raise_exception('System message must be at the beginning.') }}\n        {%- endif %}\n    {%- elif message.role == \"user\" %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content|trim %}\n        {%- if loop.index0 > ns.last_query_index %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {%- if loop.first %}\n                    {%- if content|trim %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- else %}\n                        {{- '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- endif %}\n                {%- else %}\n                    {{- '\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                {%- endif %}\n                {%- if tool_call.arguments is defined %}\n                    {%- for args_name, args_value in tool_call.arguments|items %}\n                        {{- '<parameter=' + args_name + '>\\n' }}\n                        {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}\n                        {{- args_value }}\n                        {{- '\\n</parameter>\\n' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.previtem and loop.previtem.role != \"tool\" %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if not loop.last and loop.nextitem.role != \"tool\" %}\n            {{- '<|im_end|>\\n' }}\n        {%- elif loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- else %}\n        {{- raise_exception('Unexpected message role.') }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}"
+            },
+            "type": "jinja"
+          },
+          "reasoningBudgetMessage": "",
+          "ropeFrequencyBase": false,
+          "ropeFrequencyScale": false,
+          "seed": false,
+          "speculativeDraftMaxTokens": 3,
+          "speculativeDraftMinContinueProbability": 0,
+          "speculativeDraftMinTokens": 0,
+          "speculativeDraftModel": "",
+          "speculativeDraftMtp": false,
+          "speculativeDraftSimple": false,
+          "tryDirectIO": false,
+          "tryMmap": true,
+          "useFp16ForKVCache": true,
+          "useUnifiedKvCache": true
+        },
+        "config_sha256": "f797ffbddf8da48be7ed5f85fd2dc4f6410faa395fe8be9158fd5bf5c26fb967",
+        "context_length": 4096,
+        "identity": {
+          "contextLength": 4096,
+          "engineConfigFileEnabled": false,
+          "identifier": "qwen35-9b-antidoom",
+          "modelKey": "qwen35-9b-antidoom",
+          "parallel": 1,
+          "path": "jiguack/qwen35-9b-antidoom/qwen35-9b-antidoom-run9-Q4_K_M.gguf",
+          "sizeBytes": 5629108544
+        },
+        "identity_proof": {
+          "configured_root": "D:\\LMStudio\\models",
+          "pinned_sha256": "b3832377b93c507ae83f2aa75ec5f16983014bbaf29d0b7914f56e326a39f48d",
+          "registered_file": "D:\\LMStudio\\models\\jiguack\\qwen35-9b-antidoom\\qwen35-9b-antidoom-run9-Q4_K_M.gguf",
+          "reported_file": "D:\\LMStudio\\models\\jiguack\\qwen35-9b-antidoom\\qwen35-9b-antidoom-run9-Q4_K_M.gguf",
+          "root_source": "C:\\Users\\ianmy\\.lmstudio\\settings.json",
+          "scope": "configured-root path/config/size binding; source gateway must verify file hash; not GPU byte attestation",
+          "size_bytes": 5629108544
+        },
+        "modelKey": "qwen35-9b-antidoom",
+        "parallel": 1,
+        "status": "idle"
+      }
+    },
+    "expires_at": 1796423347.2805843,
+    "memory": {
+      "limits": {
+        "disk_reserve_mib": 512,
+        "gpu_reserve_mib": 2048,
+        "incremental_request_mib": 512,
+        "ram_reserve_mib": 2048
+      },
+      "measured": {
+        "at": 1796422748.5880282,
+        "disk_free_mib": 2771,
+        "gpu_free_mib": 4819,
+        "gpu_total_mib": 16303,
+        "gpu_used_mib": 11179,
+        "obs_running": false,
+        "ram_available_mib": 8013
+      },
+      "outstanding_requests": 2
+    },
+    "models": [
+      "ornith-1.0-9b",
+      "qwen35-9b-antidoom"
+    ],
+    "per_model_limit": 1,
+    "schema": "hive-resident-trial-v1",
+    "sdk_root": "C:/hive-tools",
+    "seconds": 600,
+    "slots": 2,
+    "start": 1796422747.2805843,
+    "trial_id": "resident-two-model-01",
+    "disabled_at": 1796422774.3530276,
+    "disable_reason": "bounded resident measurement completed; ordinary exclusive admission retained"
+  },
+  "final_resources": {
+    "mode": "canonical",
+    "accounting_store": "C:\\hive-work\\demo\\c5d",
+    "amendment": {
+      "id": "A1-resource-leases",
+      "version": 2,
+      "campaign_id": "c5d-20261128",
+      "at": "2026-11-29T20:38:08+00:00",
+      "supersedes": {
+        "improvement_experiments_per_incumbent": 2,
+        "model_using_improvement_experiments_per_day": 4
+      },
+      "grants": 2
+    },
+    "ceilings": {
+      "active_s": 4947.836,
+      "in": 8000000,
+      "out": 1000000
+    },
+    "ceiling_source": {
+      "active_s": "calibration",
+      "in": "carried:campaign limits",
+      "out": "carried:campaign limits"
+    },
+    "settled": {
+      "active_s": 1675.628,
+      "calls": 262,
+      "in": 298971,
+      "out": 89131
+    },
+    "reserved": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "remaining": {
+      "in": 7701029,
+      "out": 910869,
+      "active_s": 3272.208,
+      "tokens_calibration": -108730,
+      "tokens_window": -108730
+    },
+    "campaign_authorization": {
+      "aggregate_limits": "unlimited",
+      "authority": "Ian supplied HIVE_4_Hour_Autonomous_Build_and_Pressure_Test.md: productive local autonomous engineering and pressure tests, four-hour planning target, supersedes aggregate development/runtime token/time/dispatch caps, zero extra spend, preserve history and safety, no publication.",
+      "authorization_id": "hive-autonomous-20261204",
+      "baseline": {
+        "active_s": 803.399,
+        "calls": 109,
+        "in": 218491,
+        "out": 43625
+      },
+      "campaign_id": "c5d-20261128",
+      "fixture": false,
+      "operator_asserted": true,
+      "paid_api_spend": 0,
+      "planning_target_is_limit": false,
+      "planning_target_s": 14400,
+      "schema": "hive-local-campaign-authorization-v1",
+      "scope": "local_campaign",
+      "start": "2026-12-04T21:01:39Z"
+    },
+    "aggregate_limits_enforced": false,
+    "gpu_concurrency": 1,
+    "resident_trial": {
+      "authority": "Ian's HIVE four-hour directive: measured concurrent installed small-model inference with physical headroom and canonical accounting",
+      "authorization_id": "hive-autonomous-20261204",
+      "captured": {
+        "ornith-1.0-9b": {
+          "config": {
+            "autoFit": false,
+            "contextCheckpoints": 32,
+            "contextLength": 4096,
+            "evalBatchSize": 2048,
+            "flashAttention": true,
+            "gpu": {
+              "disabledGpus": [],
+              "numCpuExpertLayersRatio": "off",
+              "ratio": 1,
+              "splitStrategy": "evenly"
+            },
+            "gpuStrictVramCap": false,
+            "keepModelInMemory": true,
+            "lazyMode": "auto",
+            "llamaCppArgumentsOverride": {
+              "disabledParameters": [],
+              "enabled": false,
+              "excludeAllConfig": false,
+              "overrideParameters": []
+            },
+            "llamaKCacheQuantizationType": false,
+            "llamaVCacheQuantizationType": false,
+            "maxParallelPredictions": 1,
+            "numExperts": 0,
+            "offloadKVCacheToGpu": true,
+            "physicalBatchSize": 512,
+            "promptTemplate": {
+              "jinjaPromptTemplate": {
+                "template": "{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n            {%- elif 'video' in item or item.type == 'video' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain videos.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set video_count.value = video_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Video ' ~ video_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n            {%- elif 'text' in item %}\n                {{- item.text }}\n            {%- else %}\n                {{- raise_exception('Unexpected item type in content.') }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- if tools and tools is iterable and tools is not mapping %}\n    {{- '<|im_start|>system\\n' }}\n    {{- \"# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\" }}\n    {{- '\\n\\nIf you choose to call a function ONLY reply in the following format with NO suffix:\\n\\n<tool_call>\\n<function=example_function_name>\\n<parameter=example_parameter_1>\\nvalue_1\\n</parameter>\\n<parameter=example_parameter_2>\\nThis is the value for the second parameter\\nthat can span\\nmultiple lines\\n</parameter>\\n</function>\\n</tool_call>\\n\\n<IMPORTANT>\\nReminder:\\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\\n- Required parameters MUST be specified\\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\\n</IMPORTANT>' }}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {%- if content %}\n            {{- '\\n\\n' + content }}\n        {%- endif %}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" %}\n        {%- set content = render_content(message.content, false)|trim %}\n        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {{- raise_exception('No user query found in messages.') }}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = render_content(message.content, true)|trim %}\n    {%- if message.role == \"system\" %}\n        {%- if not loop.first %}\n            {{- raise_exception('System message must be at the beginning.') }}\n        {%- endif %}\n    {%- elif message.role == \"user\" %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content|trim %}\n        {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {%- if loop.first %}\n                    {%- if content|trim %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- else %}\n                        {{- '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- endif %}\n                {%- else %}\n                    {{- '\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                {%- endif %}\n                {%- if tool_call.arguments is defined %}\n                    {%- for args_name, args_value in tool_call.arguments|items %}\n                        {{- '<parameter=' + args_name + '>\\n' }}\n                        {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}\n                        {{- args_value }}\n                        {{- '\\n</parameter>\\n' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.previtem and loop.previtem.role != \"tool\" %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if not loop.last and loop.nextitem.role != \"tool\" %}\n            {{- '<|im_end|>\\n' }}\n        {%- elif loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- else %}\n        {{- raise_exception('Unexpected message role.') }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}\n"
+              },
+              "type": "jinja"
+            },
+            "reasoningBudgetMessage": "",
+            "ropeFrequencyBase": false,
+            "ropeFrequencyScale": false,
+            "seed": false,
+            "speculativeDraftMaxTokens": 3,
+            "speculativeDraftMinContinueProbability": 0,
+            "speculativeDraftMinTokens": 0,
+            "speculativeDraftModel": "",
+            "speculativeDraftMtp": false,
+            "speculativeDraftSimple": false,
+            "tryDirectIO": false,
+            "tryMmap": true,
+            "useFp16ForKVCache": true,
+            "useUnifiedKvCache": true
+          },
+          "config_sha256": "181d86768ab6c8ebd57f3f62d607f2a997443c2b7e84bdb7b669e92ff9196874",
+          "context_length": 4096,
+          "identity": {
+            "contextLength": 4096,
+            "engineConfigFileEnabled": false,
+            "identifier": "ornith-1.0-9b",
+            "modelKey": "ornith-1.0-9b",
+            "parallel": 1,
+            "path": "ornith-ai/Ornith-1.0-9B-GGUF/ornith-1.0-9b-Q4_K_M.gguf",
+            "sizeBytes": 5629108704
+          },
+          "identity_proof": {
+            "configured_root": "D:\\LMStudio\\models",
+            "pinned_sha256": "5720d1f671b4996481274fffe01868c3c36e87c135cc8538471cc7bd6087b106",
+            "registered_file": "D:\\LMStudio\\models\\ornith-ai\\Ornith-1.0-9B-GGUF\\ornith-1.0-9b-Q4_K_M.gguf",
+            "reported_file": "D:\\LMStudio\\models\\ornith-ai\\Ornith-1.0-9B-GGUF\\ornith-1.0-9b-Q4_K_M.gguf",
+            "root_source": "C:\\Users\\ianmy\\.lmstudio\\settings.json",
+            "scope": "configured-root path/config/size binding; source gateway must verify file hash; not GPU byte attestation",
+            "size_bytes": 5629108704
+          },
+          "modelKey": "ornith-1.0-9b",
+          "parallel": 1,
+          "status": "idle"
+        },
+        "qwen35-9b-antidoom": {
+          "config": {
+            "autoFit": false,
+            "contextCheckpoints": 32,
+            "contextLength": 4096,
+            "evalBatchSize": 2048,
+            "flashAttention": true,
+            "gpu": {
+              "disabledGpus": [],
+              "numCpuExpertLayersRatio": "off",
+              "ratio": 1,
+              "splitStrategy": "evenly"
+            },
+            "gpuStrictVramCap": false,
+            "keepModelInMemory": true,
+            "lazyMode": "auto",
+            "llamaCppArgumentsOverride": {
+              "disabledParameters": [],
+              "enabled": false,
+              "excludeAllConfig": false,
+              "overrideParameters": []
+            },
+            "llamaKCacheQuantizationType": false,
+            "llamaVCacheQuantizationType": false,
+            "maxParallelPredictions": 1,
+            "numExperts": 0,
+            "offloadKVCacheToGpu": true,
+            "physicalBatchSize": 512,
+            "promptTemplate": {
+              "jinjaPromptTemplate": {
+                "template": "{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n            {%- elif 'video' in item or item.type == 'video' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain videos.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set video_count.value = video_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Video ' ~ video_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n            {%- elif 'text' in item %}\n                {{- item.text }}\n            {%- else %}\n                {{- raise_exception('Unexpected item type in content.') }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- if tools and tools is iterable and tools is not mapping %}\n    {{- '<|im_start|>system\\n' }}\n    {{- \"# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\" }}\n    {{- '\\n\\nIf you choose to call a function ONLY reply in the following format with NO suffix:\\n\\n<tool_call>\\n<function=example_function_name>\\n<parameter=example_parameter_1>\\nvalue_1\\n</parameter>\\n<parameter=example_parameter_2>\\nThis is the value for the second parameter\\nthat can span\\nmultiple lines\\n</parameter>\\n</function>\\n</tool_call>\\n\\n<IMPORTANT>\\nReminder:\\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\\n- Required parameters MUST be specified\\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\\n</IMPORTANT>' }}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {%- if content %}\n            {{- '\\n\\n' + content }}\n        {%- endif %}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" %}\n        {%- set content = render_content(message.content, false)|trim %}\n        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {{- raise_exception('No user query found in messages.') }}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = render_content(message.content, true)|trim %}\n    {%- if message.role == \"system\" %}\n        {%- if not loop.first %}\n            {{- raise_exception('System message must be at the beginning.') }}\n        {%- endif %}\n    {%- elif message.role == \"user\" %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content|trim %}\n        {%- if loop.index0 > ns.last_query_index %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {%- if loop.first %}\n                    {%- if content|trim %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- else %}\n                        {{- '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- endif %}\n                {%- else %}\n                    {{- '\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                {%- endif %}\n                {%- if tool_call.arguments is defined %}\n                    {%- for args_name, args_value in tool_call.arguments|items %}\n                        {{- '<parameter=' + args_name + '>\\n' }}\n                        {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}\n                        {{- args_value }}\n                        {{- '\\n</parameter>\\n' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.previtem and loop.previtem.role != \"tool\" %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if not loop.last and loop.nextitem.role != \"tool\" %}\n            {{- '<|im_end|>\\n' }}\n        {%- elif loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- else %}\n        {{- raise_exception('Unexpected message role.') }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}"
+              },
+              "type": "jinja"
+            },
+            "reasoningBudgetMessage": "",
+            "ropeFrequencyBase": false,
+            "ropeFrequencyScale": false,
+            "seed": false,
+            "speculativeDraftMaxTokens": 3,
+            "speculativeDraftMinContinueProbability": 0,
+            "speculativeDraftMinTokens": 0,
+            "speculativeDraftModel": "",
+            "speculativeDraftMtp": false,
+            "speculativeDraftSimple": false,
+            "tryDirectIO": false,
+            "tryMmap": true,
+            "useFp16ForKVCache": true,
+            "useUnifiedKvCache": true
+          },
+          "config_sha256": "f797ffbddf8da48be7ed5f85fd2dc4f6410faa395fe8be9158fd5bf5c26fb967",
+          "context_length": 4096,
+          "identity": {
+            "contextLength": 4096,
+            "engineConfigFileEnabled": false,
+            "identifier": "qwen35-9b-antidoom",
+            "modelKey": "qwen35-9b-antidoom",
+            "parallel": 1,
+            "path": "jiguack/qwen35-9b-antidoom/qwen35-9b-antidoom-run9-Q4_K_M.gguf",
+            "sizeBytes": 5629108544
+          },
+          "identity_proof": {
+            "configured_root": "D:\\LMStudio\\models",
+            "pinned_sha256": "b3832377b93c507ae83f2aa75ec5f16983014bbaf29d0b7914f56e326a39f48d",
+            "registered_file": "D:\\LMStudio\\models\\jiguack\\qwen35-9b-antidoom\\qwen35-9b-antidoom-run9-Q4_K_M.gguf",
+            "reported_file": "D:\\LMStudio\\models\\jiguack\\qwen35-9b-antidoom\\qwen35-9b-antidoom-run9-Q4_K_M.gguf",
+            "root_source": "C:\\Users\\ianmy\\.lmstudio\\settings.json",
+            "scope": "configured-root path/config/size binding; source gateway must verify file hash; not GPU byte attestation",
+            "size_bytes": 5629108544
+          },
+          "modelKey": "qwen35-9b-antidoom",
+          "parallel": 1,
+          "status": "idle"
+        }
+      },
+      "disable_reason": "bounded resident measurement completed; ordinary exclusive admission retained",
+      "disabled_at": 1796422774.3530276,
+      "expires_at": 1796423347.2805843,
+      "memory": {
+        "limits": {
+          "disk_reserve_mib": 512,
+          "gpu_reserve_mib": 2048,
+          "incremental_request_mib": 512,
+          "ram_reserve_mib": 2048
+        },
+        "measured": {
+          "at": 1796422748.5880282,
+          "disk_free_mib": 2771,
+          "gpu_free_mib": 4819,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 11179,
+          "obs_running": false,
+          "ram_available_mib": 8013
+        },
+        "outstanding_requests": 2
+      },
+      "models": [
+        "ornith-1.0-9b",
+        "qwen35-9b-antidoom"
+      ],
+      "per_model_limit": 1,
+      "schema": "hive-resident-trial-v1",
+      "sdk_root": "C:/hive-tools",
+      "seconds": 600,
+      "slots": 2,
+      "start": 1796422747.2805843,
+      "trial_id": "resident-two-model-01"
+    },
+    "resident_uncertain_leases": [],
+    "lifecycle_unknown": null,
+    "lifecycle_next_action": null,
+    "imported_actual": {
+      "active_s": 99.012,
+      "calls": 18,
+      "in": 5100,
+      "out": 1111
+    },
+    "stub_counters": {
+      "active_s": 0.592,
+      "calls": 17,
+      "in": 11900,
+      "out": 1530
+    },
+    "calibration": {
+      "active_s": 900,
+      "applies": true,
+      "consumed_against_envelope": true,
+      "granted_tokens": 43711,
+      "interpretation": "calibration = <=900 active s AND <=32768 combined in+out tokens of NEW usage (after the inherited baseline), counted against this persisted record; carried campaign token ceilings stay as outer limits; it never renews",
+      "renewed": false,
+      "renews": false,
+      "total_tokens": 32768,
+      "used_only_for": "a dimension with no carried numeric ceiling"
+    },
+    "window_end": "2026-12-04T18:13:37Z",
+    "validation_window": {
+      "authority": "Ian replied Yes to the 90-minute, eight-dispatch, USD0 additional spend continuation with 24000 HIVE runtime tokens; development-token caps replaced.",
+      "authorization_id": "hive-engine-build-20261204",
+      "baseline": {
+        "active_s": 735.836,
+        "calls": 99,
+        "in": 212420,
+        "out": 42952
+      },
+      "closed_at": "2026-12-04T18:13:37Z",
+      "closure": {
+        "authorization_id": "hive-engine-build-20261204",
+        "authorized_end": "2026-12-04T19:10:59Z",
+        "effective_end": "2026-12-04T18:13:37Z",
+        "reason": "Engine A/B accepted, research correction verified, independent review passed; release unused runtime allowance before restoring supervisor.",
+        "settled": {
+          "active_s": 803.399,
+          "calls": 109,
+          "in": 218491,
+          "out": 43625
+        },
+        "unused_tokens": 17256
+      },
+      "end": "2026-12-04T19:10:59Z",
+      "paid_api_spend": 0,
+      "previous_window_end": "2026-12-04T04:55:27Z",
+      "seconds": 4212,
+      "start": "2026-12-04T18:00:47Z",
+      "tokens": 24000
+    },
+    "background_tokens_remaining": null,
+    "desktop_profile": {
+      "limits": {
+        "disk_reserve_mib": 512,
+        "gpu_reserve_mib": 2048,
+        "incremental_request_mib": 512,
+        "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+        "ram_reserve_mib": 2048,
+        "schema": 1
+      },
+      "measured": {
+        "at": 1796422296.0442405,
+        "disk_free_mib": 2827,
+        "gpu_free_mib": 4811,
+        "gpu_total_mib": 16303,
+        "gpu_used_mib": 11187,
+        "obs_running": false,
+        "ram_available_mib": 9114
+      },
+      "profile": "interactive",
+      "resident_policy": "keep current base; one heavy lease; no automatic model swaps"
+    },
+    "lease_s": 1800,
+    "live_leases": [],
+    "unknown_leases": [],
+    "throughput": {
+      "tokens_per_active_s": 110.53,
+      "samples": 262
+    },
+    "retired_caps_history": {
+      "experiments": 16,
+      "improvement_experiments": 4,
+      "improvements_per_incumbent": {
+        "site.ref-extract@1": 2,
+        "site.ref-resolve@1": 2
+      },
+      "usage": {
+        "active_s": 592.315,
+        "calls": 32,
+        "in": 171333,
+        "out": 31560
+      }
+    },
+    "money": {
+      "authorized_usd": 500,
+      "coding_estimate_list_price_usd": 105.95,
+      "invoice_costs": "unknown",
+      "paid_runtime": false,
+      "protected_final_verification_usd": 125,
+      "recovery_allocation_usd": 50,
+      "paid_dispatch": "blocked: no reconciled paid accounting at runtime; local inference only"
+    }
+  },
+  "elapsed_s": 27.109000000054948
+}

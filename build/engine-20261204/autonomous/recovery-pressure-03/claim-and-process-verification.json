@@ -1,0 +1,101 @@
+{
+  "at": 1796426991.284374,
+  "harness_status": "passed",
+  "elapsed_event_span_s": 3.4990148544311523,
+  "killed_worker_held_canonical_job_claim": true,
+  "workers_after": [
+    {
+      "pid": 29052,
+      "recorded_token": "134409005661402204",
+      "alive": false,
+      "actual_token": null
+    },
+    {
+      "pid": 3036,
+      "recorded_token": "134409005665773600",
+      "alive": false,
+      "actual_token": null
+    },
+    {
+      "pid": 2448,
+      "recorded_token": "134409005668589681",
+      "alive": false,
+      "actual_token": null
+    },
+    {
+      "pid": 9660,
+      "recorded_token": "134409005692430612",
+      "alive": false,
+      "actual_token": null
+    }
+  ],
+  "matching_adapter_processes": [],
+  "jobs": {
+    "wo-abfd2593b9f111fb": {
+      "state": "BLOCKED",
+      "claim_events": [
+        {
+          "at": "2026-12-04T23:29:26+00:00",
+          "lease": {
+            "at": 1796426966.3647006,
+            "owner": "6ed1e6f2667d44aebd4e2865c1ea7910",
+            "pid": 29052,
+            "token": "134409005661402204"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-04T23:29:26+00:00",
+          "lease": {
+            "at": 1796426966.7975912,
+            "owner": "974f9ad080124879902837b710d06f11",
+            "pid": 3036,
+            "token": "134409005665773600"
+          },
+          "reason": "execution claimed from RUNNING",
+          "state": "RUNNING"
+        }
+      ],
+      "attempts": 1,
+      "lease": null
+    },
+    "wo-1d67cab3402831c1": {
+      "state": "BLOCKED",
+      "claim_events": [
+        {
+          "at": "2026-12-04T23:29:27+00:00",
+          "lease": {
+            "at": 1796426967.0907404,
+            "owner": "8b45eb5cb4304d3ca79cde77560cef57",
+            "pid": 2448,
+            "token": "134409005668589681"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        }
+      ],
+      "attempts": 1,
+      "lease": null
+    },
+    "wo-35e8553dbce63377": {
+      "state": "VERIFIED",
+      "claim_events": [
+        {
+          "at": "2026-12-04T23:29:29+00:00",
+          "lease": {
+            "at": 1796426969.4912877,
+            "owner": "383b607ade85425f8808637d89a582ea",
+            "pid": 9660,
+            "token": "134409005692430612"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        }
+      ],
+      "attempts": 1,
+      "lease": null
+    }
+  },
+  "boundary": "Injected staging fixtures and post-fault audit; not additional owned-site deliveries or model inference. Canonical claim evidence verifies actual killed-worker ownership. Current process inspection does not prove continuous historical descendant tracing."
+}

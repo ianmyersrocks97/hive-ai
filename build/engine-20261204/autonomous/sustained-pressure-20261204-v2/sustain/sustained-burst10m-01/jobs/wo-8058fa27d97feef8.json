@@ -1,0 +1,431 @@
+{
+  "job_id": "wo-8058fa27d97feef8",
+  "state": "VERIFIED",
+  "goal": "Audit owned source games/fuel for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-burst10m-01, item 56.",
+  "created_at": "2026-12-04T22:54:16+00:00",
+  "started_at": null,
+  "terminal_at": "2026-12-04T22:54:50+00:00",
+  "queue_wait_s": null,
+  "duration_s": null,
+  "blocker": null,
+  "usage": {
+    "active_s": 4.312000000075443,
+    "cached_tokens": 0,
+    "input_tokens": 3004,
+    "model_calls": 5,
+    "output_tokens": 513
+  },
+  "composition_usage": {
+    "model_calls": 5,
+    "source_reads": 1,
+    "tokens": 3517,
+    "tool_actions": 3
+  },
+  "composition_calls": {
+    "check:0:1": {
+      "generation": 0,
+      "lease": "rl-917b59519196",
+      "raw_ref": "artifacts/a70ebd718001ccbddf92575eda063987b0f831e3016a4c061f10d4c1b6856d75.json",
+      "reply_ref": "artifacts/dfb902dcfb355f0eeeb2c4fe32e2dba2292959fb6fb9ba56888f23fa70b07e0d.json",
+      "request_ref": "artifacts/4e49db63a1107476833671202815dabf8a653eff59018cabac129bd6d2f2b5da.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2044,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 41,
+        "completion_tokens_details": {
+          "reasoning_tokens": 13
+        },
+        "prompt_tokens": 578,
+        "total_tokens": 619
+      }
+    },
+    "check:1:1": {
+      "generation": 0,
+      "lease": "rl-a845e16feb6f",
+      "raw_ref": "artifacts/b9b0d5ac0a51799b3ac04eb9f8b9d082fc57ccb3282dad6d58b9d4daf564b0dd.json",
+      "reply_ref": "artifacts/801dc5405a8b9f79ddee63c56452e8bf7fafec60319c2ff3d5fcdd70644270d9.json",
+      "request_ref": "artifacts/9b63b73c8e5a62557b3da5295a5705336d37b2d9cf88fb9dc15005478ca8d7ef.json",
+      "reserved_s": 120,
+      "reserved_tokens": 1762,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 47,
+        "completion_tokens_details": {
+          "reasoning_tokens": 20
+        },
+        "prompt_tokens": 342,
+        "total_tokens": 389
+      }
+    },
+    "choose:0:1:0": {
+      "generation": 0,
+      "lease": "rl-77dc7769316d",
+      "raw_ref": "artifacts/46fe5f05081de90c0a5d69571e565faf345db26e24dcfa070328305c531efb74.json",
+      "reply_ref": "artifacts/1c403c647a669a21d22dc0b7e79db19df962a635d8b6e0900e791ee60dfb7c61.json",
+      "request_ref": "artifacts/f19982dcd06c09a05900487c17f2aeaedd26c49764254e7814e94602979c97b7.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2007,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 142,
+        "completion_tokens_details": {
+          "reasoning_tokens": 50
+        },
+        "prompt_tokens": 571,
+        "total_tokens": 713
+      }
+    },
+    "choose:0:1:1": {
+      "generation": 0,
+      "lease": "rl-bf5dd56e4ccf",
+      "raw_ref": "artifacts/cc9de1e22160c09a3f6d9160dcd86fa1c83730fd5cbd95d1c67a440b2089dcc8.json",
+      "reply_ref": "artifacts/968b2330ef8a45f9b3432fadc54276e8925b5431028aa8a02c2bb66023e60be4.json",
+      "request_ref": "artifacts/764ed4b66fc5a92260cd37d1343a187ad327c602e06cbcfa326fcd1a9b6ad83a.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2440,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 129,
+        "completion_tokens_details": {
+          "reasoning_tokens": 89
+        },
+        "prompt_tokens": 758,
+        "total_tokens": 887
+      }
+    },
+    "choose:1:1:0": {
+      "generation": 0,
+      "lease": "rl-625ce3b57c59",
+      "raw_ref": "artifacts/aa8edc783a4717fe38989f91dd80e2a40bca210386dff9ab967ca183ce0129d1.json",
+      "reply_ref": "artifacts/35c053e8fc7ab11c854090f92d141e5ec1e086f93ad109a2a27a5f09bc4b3a48.json",
+      "request_ref": "artifacts/a93c96d3e00d4805c726ce2c1eea719ee38a05597143798e65c58400f61d73d4.json",
+      "reserved_s": 120,
+      "reserved_tokens": 2350,
+      "state": "complete",
+      "usage": {
+        "completion_tokens": 154,
+        "completion_tokens_details": {
+          "reasoning_tokens": 29
+        },
+        "prompt_tokens": 755,
+        "total_tokens": 909
+      }
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-04T22:54:50+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "page",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8058fa27d97feef8\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "page",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": false
+          },
+          "external": [
+            "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Pacifico&family=Special+Elite&display=swap",
+            "https://mominc.online/games/fuel/"
+          ],
+          "index_sha256": "9822beb0068f447f1359c7cf83970eb8213108875501d7ccd96ffe88f76c26c7",
+          "references": [
+            {
+              "path": "out-of-scope",
+              "reference": "../../files/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=fuel",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=mominc",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/atmosphere.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/card.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/identity.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/landing.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.js?v=neon-tv-2",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "tv/dj-identity.js",
+              "reference": "/tv/dj-identity.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/fuel-gate.js",
+              "reference": "/tv/fuel-gate.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/mbs-channels.js",
+              "reference": "/tv/mbs-channels.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/phone-layout.js",
+              "reference": "/tv/phone-layout.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/run-progress.js",
+              "reference": "/tv/run-progress.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/state.js",
+              "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/99b94263aa50a4cf9313d4b18cda2a38bbc1bc6208e21100ee88373a16d121b8.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8058fa27d97feef8\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8058fa27d97feef8\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 6909
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/f6d3cad7c42e4c45742868d39ef876822a8b7af3c60c1e9d48ddd67659d146c3.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8058fa27d97feef8\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8058fa27d97feef8\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 1569,
+      "sha256": "dba15e0ca45d8f5f4fc3a9a226b84f8f355c67b5eab9f255caef41410a153eb8",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8058fa27d97feef8\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "page",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": false
+          },
+          "external": [
+            "https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Pacifico&family=Special+Elite&display=swap",
+            "https://mominc.online/games/fuel/"
+          ],
+          "index_sha256": "9822beb0068f447f1359c7cf83970eb8213108875501d7ccd96ffe88f76c26c7",
+          "references": [
+            {
+              "path": "out-of-scope",
+              "reference": "../../files/",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=fuel",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/?ch=mominc",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/atmosphere.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/card.js",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/identity.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/landing.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.css",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "out-of-scope",
+              "reference": "../../tv/network-flow.js?v=neon-tv-2",
+              "source": "html",
+              "status": "escaping"
+            },
+            {
+              "path": "tv/dj-identity.js",
+              "reference": "/tv/dj-identity.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/fuel-gate.js",
+              "reference": "/tv/fuel-gate.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/mbs-channels.js",
+              "reference": "/tv/mbs-channels.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/phone-layout.js",
+              "reference": "/tv/phone-layout.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/retro-pointer.js",
+              "reference": "/tv/retro-pointer.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/run-progress.js",
+              "reference": "/tv/run-progress.js",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "tv/state.js",
+              "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8058fa27d97feef8\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 2651,
+      "sha256": "bc6e4c9a0e229e8015a1b970ec7d0108cb41dc378060bcaa589eafb03965bedb",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-8058fa27d97feef8\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 1,
+          "paths": [
+            "index.html"
+          ],
+          "total_bytes": 6909
+        },
+        "ok": true
+      }
+    }
+  ]
+}

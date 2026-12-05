@@ -1,0 +1,202 @@
+{
+  "job_id": "wo-7903fd3315a830eb",
+  "state": "VERIFIED",
+  "goal": "Audit owned source apps/misinformation for local page and stylesheet references, then package its exact public files for offline review; campaign sustained-85m-02, item 45.",
+  "created_at": "2026-12-04T23:20:51+00:00",
+  "started_at": "2026-12-04T23:21:01+00:00",
+  "terminal_at": "2026-12-04T23:21:02+00:00",
+  "queue_wait_s": 10.0,
+  "duration_s": 1.0,
+  "blocker": null,
+  "usage": {
+    "active_s": 0.5160000000614673,
+    "cached_tokens": 0,
+    "input_tokens": 0,
+    "model_calls": 0,
+    "output_tokens": 0
+  },
+  "composition_usage": {
+    "model_calls": 0,
+    "source_reads": 0,
+    "tokens": 0,
+    "tool_actions": 2
+  },
+  "composition_calls": {},
+  "history": [
+    {
+      "at": "2026-12-04T23:21:01+00:00",
+      "lease": {
+        "at": 1796426461.9970999,
+        "owner": "8d39a9c7b9204af5b5ef37d5a6de0043",
+        "pid": 33260,
+        "token": "134408996995766910"
+      },
+      "reason": "execution claimed from QUEUED",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T23:21:02+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "attempts": [
+    {
+      "step_index": 0,
+      "capability": "site.audit",
+      "attempt_index": 1,
+      "action": "styles",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7903fd3315a830eb\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "eaad1b97643ae794c178dd938316fe0296821f083341c940e9bbd1d4630d4ff0",
+          "references": [
+            {
+              "path": "apps/misinformation/icon-192.png",
+              "reference": "/apps/misinformation/icon-192.png",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "apps/shell.css",
+              "reference": "/apps/shell.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "manifest.webmanifest",
+              "reference": "manifest.webmanifest",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/350778c3795da19e519f29b13fe78fe47cc41498a414781b971bc524dc8802b7.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7903fd3315a830eb\\step-1\\attempt-1\\audit.md"
+    },
+    {
+      "step_index": 1,
+      "capability": "site.preview",
+      "attempt_index": 1,
+      "action": "package",
+      "state": "ACCEPTED",
+      "observation": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7903fd3315a830eb\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 4,
+          "paths": [
+            "icon-192.png",
+            "icon-512.png",
+            "icon-maskable-512.png",
+            "index.html"
+          ],
+          "total_bytes": 145584
+        },
+        "ok": true
+      },
+      "observation_ref": "artifacts/80211004bec0d3ca1915eb76efbd1008c0e04f5d8264a9cd4711b730860892d0.json",
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7903fd3315a830eb\\step-2\\attempt-1\\preview.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "step_index": 0,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7903fd3315a830eb\\step-1\\attempt-1\\audit.md",
+      "exists": true,
+      "bytes": 624,
+      "sha256": "858de606480c9c02e0d60490d224b2ae528cda2f4727cdcf0ba60d8f43b49d88",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7903fd3315a830eb\\step-1\\attempt-1\\audit.md",
+        "discrepancy": "",
+        "facts": {
+          "action": "styles",
+          "coverage": {
+            "css_files_examined": [],
+            "css_url_level": true
+          },
+          "external": [],
+          "index_sha256": "eaad1b97643ae794c178dd938316fe0296821f083341c940e9bbd1d4630d4ff0",
+          "references": [
+            {
+              "path": "apps/misinformation/icon-192.png",
+              "reference": "/apps/misinformation/icon-192.png",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "apps/shell.css",
+              "reference": "/apps/shell.css",
+              "source": "html",
+              "status": "missing"
+            },
+            {
+              "path": "manifest.webmanifest",
+              "reference": "manifest.webmanifest",
+              "source": "html",
+              "status": "present"
+            },
+            {
+              "path": "tv/game-loader.js",
+              "reference": "/tv/game-loader.js?v=1",
+              "source": "html",
+              "status": "missing"
+            }
+          ],
+          "schema": 1,
+          "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+        },
+        "ok": true
+      }
+    },
+    {
+      "step_index": 1,
+      "attempt_index": 1,
+      "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7903fd3315a830eb\\step-2\\attempt-1\\preview.zip",
+      "exists": true,
+      "bytes": 142648,
+      "sha256": "382b0b5f2221053b65debfdfbc5249e3e60a019bca179a29fe981110c4192aa4",
+      "verifier": {
+        "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-7903fd3315a830eb\\step-2\\attempt-1\\preview.zip",
+        "discrepancy": "",
+        "facts": {
+          "file_count": 4,
+          "paths": [
+            "icon-192.png",
+            "icon-512.png",
+            "icon-maskable-512.png",
+            "index.html"
+          ],
+          "total_bytes": 145584
+        },
+        "ok": true
+      }
+    }
+  ],
+  "ordinal": 45,
+  "source_rel": "apps/misinformation",
+  "source_sha256": "ddbc0a4da14a2451e8603f6bffae79df6d30661ec448155e285f2456ae2f04d7",
+  "repeated_source_content": true,
+  "repeat_of_ordinal": 7,
+  "workload_class": "replay+audit+preview",
+  "save_as": "sustain-sustained-85m-02-0045-apps-misinformation"
+}

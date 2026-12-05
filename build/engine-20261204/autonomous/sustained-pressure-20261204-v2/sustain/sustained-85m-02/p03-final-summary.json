@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "run_id": "sustained-85m-02",
+  "scope": "P03 sustained 85-minute arrival window only; excludes concurrent 10-minute burst, acceptance repeats, recovery fixtures, and later GPT restoration smoke",
+  "started_at": "2026-12-04T22:37:06.691Z",
+  "finished_at": "2026-12-05T00:02:07.228Z",
+  "planned_duration_s": 5100.0,
+  "elapsed_s": 5100.0,
+  "submitted": 85,
+  "unique_job_ids": 85,
+  "canonical_states": {
+    "VERIFIED": 85
+  },
+  "source_snapshot_count": 38,
+  "unique_source_content_sha256": 38,
+  "unique_job_source_hashes": 38,
+  "repeated_content_submissions": 47,
+  "workload_classes": {
+    "replay+audit+preview": 64,
+    "local+research+audit+preview": 21
+  },
+  "canonical_usage_known_only_subtotals": {
+    "model_calls": 129,
+    "input_tokens": 86690,
+    "output_tokens": 10875,
+    "cached_tokens": 0,
+    "active_s": 166.07400000019942
+  },
+  "canonical_usage_missing_rows": {},
+  "queue_samples": 1084,
+  "sampled_work_order_queue_peak": 12,
+  "sampled_source_queue_peak": 1,
+  "sampled_combined_queue_peak": 12,
+  "created_to_terminal_s": {
+    "n": 85,
+    "median": 4.0,
+    "p95_nearest_rank": 36.0,
+    "max": 88.0,
+    "timestamp_resolution": "whole-second canonical history"
+  },
+  "post_claim_history_cohort": {
+    "jobs": 48,
+    "queue_wait_s": {
+      "n": 48,
+      "median": 2.0,
+      "p95_nearest_rank": 39.0,
+      "max": 87.0,
+      "timestamp_resolution": "whole-second canonical history"
+    },
+    "running_duration_s": {
+      "n": 48,
+      "median": 1.0,
+      "p95_nearest_rank": 8.0,
+      "max": 14.0,
+      "timestamp_resolution": "whole-second canonical history"
+    }
+  },
+  "resource_samples": 160,
+  "minimum_disk_free_mib": 1589,
+  "minimum_gpu_free_mib": 3339,
+  "minimum_ram_available_mib": 10282,
+  "independent_artifact_validation": "independent-final-validation.json",
+  "independent_checks": {
+    "submitted": 85,
+    "states": {
+      "VERIFIED": 85
+    },
+    "artifacts_checked": 85,
+    "zip_members_exact_byte_checked": 672,
+    "errors": 0
+  },
+  "claim_boundary": "Canonical terminal state and independent frozen-source ZIP bytes are distinct checks. Run-history cohort uses only explicit RUNNING claims; jobs without a claim event are not assigned a queue wait or run duration."
+}

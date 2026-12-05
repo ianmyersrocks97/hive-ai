@@ -1,0 +1,440 @@
+{
+  "artifact_refs": {
+    "evidence_ref": "artifacts/8ecb2fdeaec4cc32cc82d4dec65f358979fc143b289309fdb5448637bb5c80a0.json",
+    "manifest_ref": "artifacts/c4d00853c76c1e0c58dadec62d281940490a38c4556f210a03cfd9a34ca6a360.json"
+  },
+  "attempts": 0,
+  "background": false,
+  "blocker": null,
+  "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+  "capture": {
+    "data_kind": "real",
+    "episode_ref": "artifacts/25a6de5c526078d764aeacbbafdc79d36672e4bc6fbccda4ea52ecd4c24837e0.json",
+    "grounded": true,
+    "skill_id": "sk-94c4509a3d55",
+    "state": "EVIDENCE_ADDED",
+    "version": 1
+  },
+  "contract_ref": "artifacts/5832959092e36f4c68c57a25f9484f62edd5f926fd83351107ae852081175e71.json",
+  "created_at": "2026-12-04T22:31:47+00:00",
+  "episode": {
+    "allowed_files": [
+      "src/hive/local_profile.py"
+    ],
+    "artifact_refs": {
+      "deliver_dir": "C:\\hive-jobs\\sj-5832959092e3\\deliver",
+      "evidence_ref": "artifacts/8ecb2fdeaec4cc32cc82d4dec65f358979fc143b289309fdb5448637bb5c80a0.json",
+      "manifest_ref": "artifacts/c4d00853c76c1e0c58dadec62d281940490a38c4556f210a03cfd9a34ca6a360.json",
+      "patch": "C:\\hive-jobs\\sj-5832959092e3\\deliver\\change.patch",
+      "rollback_patch": "C:\\hive-jobs\\sj-5832959092e3\\deliver\\rollback.patch"
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "checks": [
+      {
+        "exit": 0,
+        "log": "C:\\hive-jobs\\sj-5832959092e3\\logs\\2-independent-reserved-vram-check.log",
+        "name": "independent-reserved-vram-check",
+        "status": "PASS"
+      },
+      {
+        "exit": 0,
+        "log": "C:\\hive-jobs\\sj-5832959092e3\\logs\\2-compile-profile.log",
+        "name": "compile-profile",
+        "status": "PASS"
+      }
+    ],
+    "job_id": "sj-5832959092e3",
+    "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+    "outcome": "VERIFIED",
+    "provenance": {
+      "contract_ref": "artifacts/5832959092e36f4c68c57a25f9484f62edd5f926fd83351107ae852081175e71.json",
+      "data_kind": "real",
+      "invoked_skill": null,
+      "model": "openai/gpt-oss-20b (local)",
+      "reconciled_steps": [],
+      "retrieved_skills": [
+        "sk-94c4509a3d55"
+      ],
+      "steps": {
+        "apply#1": "DONE",
+        "apply#2": "DONE",
+        "behavior": "DONE",
+        "check#1": "DONE",
+        "check#2": "DONE",
+        "deliver": "DONE",
+        "packet#1": "DONE",
+        "packet#2": "DONE",
+        "prepare": "DONE",
+        "propose#1": "DONE",
+        "propose#2": "DONE"
+      },
+      "workflow": "source_workflow"
+    },
+    "repository": "C:/hive-work/cmp",
+    "resource_usage": {
+      "active_s": 2.578,
+      "calls": 2,
+      "in": 1639,
+      "out": 361
+    },
+    "source_group": "hive-gpu-headroom",
+    "source_revision": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf"
+  },
+  "episode_id": "sj-5832959092e3",
+  "heartbeat_at": 1796423721.372867,
+  "history": [
+    {
+      "at": "2026-12-04T22:31:47+00:00",
+      "detail": null,
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-12-04T22:33:05+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T22:35:01+00:00",
+      "detail": "resumed from dead owner",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-12-04T22:35:21+00:00",
+      "detail": "verified by existing checks and behaviour assertions",
+      "state": "DELIVERED"
+    }
+  ],
+  "job_id": "sj-5832959092e3",
+  "kind": "source",
+  "lease": {
+    "generation": 2,
+    "owner": null,
+    "pid": 26460,
+    "token": "134408973016393202"
+  },
+  "next_action": null,
+  "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+  "outcome": "VERIFIED",
+  "skills": {
+    "invoked": null,
+    "retrieval": {
+      "ids": [
+        "sk-94c4509a3d55"
+      ],
+      "route": null,
+      "state": "ok"
+    },
+    "retrieved": [
+      "sk-94c4509a3d55"
+    ]
+  },
+  "source_group": "hive-gpu-headroom",
+  "state": "DELIVERED",
+  "steps": {
+    "apply#1": {
+      "finished_at": "2026-12-04T22:35:19+00:00",
+      "op_key": "sj-5832959092e3:apply#1:1",
+      "planned": {
+        "post": {
+          "src/hive/local_profile.py": "4189835b839de707d9d83d95872493dffe1696aa7b32906071aa196521e78bcd"
+        },
+        "pre": {
+          "src/hive/local_profile.py": "f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac"
+        }
+      },
+      "receipt": {
+        "files": {
+          "src/hive/local_profile.py": {
+            "post": "4189835b839de707d9d83d95872493dffe1696aa7b32906071aa196521e78bcd",
+            "pre": "f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-12-04T22:35:19+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "apply#2": {
+      "finished_at": "2026-12-04T22:35:20+00:00",
+      "op_key": "sj-5832959092e3:apply#2:1",
+      "planned": {
+        "post": {
+          "src/hive/local_profile.py": "cd76b6298b3c03ef023214cb9b6ad12f18f760f2e08484e815a15dc85335dea2"
+        },
+        "pre": {
+          "src/hive/local_profile.py": "4189835b839de707d9d83d95872493dffe1696aa7b32906071aa196521e78bcd"
+        }
+      },
+      "receipt": {
+        "files": {
+          "src/hive/local_profile.py": {
+            "post": "cd76b6298b3c03ef023214cb9b6ad12f18f760f2e08484e815a15dc85335dea2",
+            "pre": "4189835b839de707d9d83d95872493dffe1696aa7b32906071aa196521e78bcd"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-12-04T22:35:20+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "behavior": {
+      "finished_at": "2026-12-04T22:35:21+00:00",
+      "op_key": "sj-5832959092e3:behavior:1",
+      "planned": null,
+      "receipt": {
+        "assertions": [
+          {
+            "detail": "changed files ['src/hive/local_profile.py']",
+            "id": "boundary",
+            "passed": true
+          }
+        ],
+        "changed_files": [
+          "src/hive/local_profile.py"
+        ],
+        "passed": true
+      },
+      "started_at": "2026-12-04T22:35:21+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "check#1": {
+      "finished_at": "2026-12-04T22:35:19+00:00",
+      "op_key": "sj-5832959092e3:check#1:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+              "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_gpu_profile_source.py",
+              "{work}"
+            ],
+            "attempt": 1,
+            "clock": "monotonic",
+            "duration_s": 0.2,
+            "excerpt": "    ^^^^^^^^^^^\nValueError: too many values to unpack (expected 2)",
+            "exit": 1,
+            "log": "C:\\hive-jobs\\sj-5832959092e3\\logs\\1-independent-reserved-vram-check.log",
+            "log_bytes": 435,
+            "log_sha256": "8404b258c24214db67de3916d2fc5d1e5577deb7a812a8e87c8608f32208377f",
+            "name": "independent-reserved-vram-check",
+            "status": "CHECK_FAILED",
+            "summary": "independent-reserved-vram-check CHECK_FAILED (exit 1, 0.2s)",
+            "timeout_s": 30
+          }
+        ],
+        "diagnostic": {
+          "attempt": 1,
+          "excerpt": "    ^^^^^^^^^^^\nValueError: too many values to unpack (expected 2)",
+          "kind": "CHECK_FAILED",
+          "log": "C:\\hive-jobs\\sj-5832959092e3\\logs\\1-independent-reserved-vram-check.log",
+          "summary": "independent-reserved-vram-check CHECK_FAILED (exit 1, 0.2s)"
+        },
+        "passed": false
+      },
+      "started_at": "2026-12-04T22:35:19+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "check#2": {
+      "finished_at": "2026-12-04T22:35:21+00:00",
+      "op_key": "sj-5832959092e3:check#2:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+              "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_gpu_profile_source.py",
+              "{work}"
+            ],
+            "attempt": 2,
+            "clock": "monotonic",
+            "duration_s": 0.2,
+            "excerpt": "",
+            "exit": 0,
+            "log": "C:\\hive-jobs\\sj-5832959092e3\\logs\\2-independent-reserved-vram-check.log",
+            "log_bytes": 529,
+            "log_sha256": "0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f",
+            "name": "independent-reserved-vram-check",
+            "status": "PASS",
+            "summary": "independent-reserved-vram-check PASS (exit 0, 0.2s)",
+            "timeout_s": 30
+          },
+          {
+            "argv": [
+              "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+              "-m",
+              "py_compile",
+              "src/hive/local_profile.py"
+            ],
+            "attempt": 2,
+            "clock": "monotonic",
+            "duration_s": 0.08,
+            "excerpt": "",
+            "exit": 0,
+            "log": "C:\\hive-jobs\\sj-5832959092e3\\logs\\2-compile-profile.log",
+            "log_bytes": 0,
+            "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "name": "compile-profile",
+            "status": "PASS",
+            "summary": "compile-profile PASS (exit 0, 0.08s)",
+            "timeout_s": 30
+          }
+        ],
+        "passed": true
+      },
+      "started_at": "2026-12-04T22:35:20+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "deliver": {
+      "finished_at": "2026-12-04T22:35:21+00:00",
+      "op_key": "sj-5832959092e3:deliver:1",
+      "planned": null,
+      "receipt": {
+        "deliver_dir": "C:\\hive-jobs\\sj-5832959092e3\\deliver",
+        "evidence_ref": "artifacts/8ecb2fdeaec4cc32cc82d4dec65f358979fc143b289309fdb5448637bb5c80a0.json",
+        "manifest_ref": "artifacts/c4d00853c76c1e0c58dadec62d281940490a38c4556f210a03cfd9a34ca6a360.json",
+        "patch": "C:\\hive-jobs\\sj-5832959092e3\\deliver\\change.patch",
+        "patch_sha256": "9276466dec01af4012a78751a8af71ae668eebfdc0e0e71fc5f7a30a597080e0",
+        "preview": [],
+        "rollback_patch": "C:\\hive-jobs\\sj-5832959092e3\\deliver\\rollback.patch"
+      },
+      "started_at": "2026-12-04T22:35:21+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#1": {
+      "finished_at": "2026-12-04T22:35:17+00:00",
+      "op_key": "sj-5832959092e3:packet#1:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 1240,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/90e6fad0502e713fdabb4e325b1eaa0dc66dce2dd1a02477d8316efc1aaaf850.json",
+        "packet_sha256": "3b98c2d6b0b71de90746ffa696ffc022058e6ddd4de0d906d22b48e0f3894ddc",
+        "path": "C:\\hive-jobs\\sj-5832959092e3\\packets\\packet-1.txt"
+      },
+      "started_at": "2026-12-04T22:35:17+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#2": {
+      "finished_at": "2026-12-04T22:35:19+00:00",
+      "op_key": "sj-5832959092e3:packet#2:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 1328,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/421f2b9a2bb0d8bfb7cfb2e7d8939c624817430fe086c9a92947b7fdbc40a57e.json",
+        "packet_sha256": "188112f5c60da4fe10b8909a2047134e79375437b4500a45525eb838414d6567",
+        "path": "C:\\hive-jobs\\sj-5832959092e3\\packets\\packet-2.txt"
+      },
+      "started_at": "2026-12-04T22:35:19+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "prepare": {
+      "finished_at": "2026-12-04T22:35:17+00:00",
+      "op_key": "sj-5832959092e3:prepare:2",
+      "planned": null,
+      "receipt": {
+        "base_patch": null,
+        "baseline_sha256": "b5c1edf390aa32ec4a2862060b452b9c53ea1bb67807bd15a845f807d92cae3e",
+        "files": 1330,
+        "revision": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf",
+        "tree": "76a9096011761362b5851d40f47b9bf5ec782ec8",
+        "work": "C:\\hive-jobs\\sj-5832959092e3\\work"
+      },
+      "started_at": "2026-12-04T22:35:01+00:00",
+      "state": "DONE",
+      "tries": 2
+    },
+    "propose#1": {
+      "finished_at": "2026-12-04T22:35:19+00:00",
+      "op_key": "sj-5832959092e3:propose#1:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 1.609,
+        "edits": [
+          {
+            "file": "src/hive/local_profile.py",
+            "find": "--query-gpu=memory.total,memory.used",
+            "replace": "--query-gpu=memory.total,memory.used,memory.free"
+          },
+          {
+            "file": "src/hive/local_profile.py",
+            "find": "total - used",
+            "replace": "free"
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-ba1eb4291176",
+        "reply_head": "{\"edits\":[{\"file\":\"src/hive/local_profile.py\",\"find\":\"--query-gpu=memory.total,memory.used\",\"replace\":\"--query-gpu=memory.total,memory.used,memory.free\"},{\"file\":\"src/hive/local_profile.py\",\"find\":\"total - used\",\"replace\":\"free\"}]}",
+        "reply_ref": "artifacts/66cb7c857d139aeb10c556e48cce47282f765412cb76fc9a367dc25d864aad8a.json",
+        "usage": {
+          "completion_tokens": 221,
+          "completion_tokens_details": {
+            "reasoning_tokens": 148
+          },
+          "prompt_tokens": 779,
+          "total_tokens": 1000
+        }
+      },
+      "started_at": "2026-12-04T22:35:17+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#2": {
+      "finished_at": "2026-12-04T22:35:20+00:00",
+      "op_key": "sj-5832959092e3:propose#2:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 0.969,
+        "edits": [
+          {
+            "file": "src/hive/local_profile.py",
+            "find": "total, used = [int(x.strip()) for x in raw[0].split(\",\")]",
+            "replace": "total, used, free = [int(x.strip()) for x in raw[0].split(\",\")]"
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-242765961a00",
+        "reply_head": "{\"edits\":[{\"file\":\"src/hive/local_profile.py\",\"find\":\"total, used = [int(x.strip()) for x in raw[0].split(\\\",\\\")]\", \"replace\":\"total, used, free = [int(x.strip()) for x in raw[0].split(\\\",\\\")]\" }]}",
+        "reply_ref": "artifacts/17d680fd74019970fa940f74b44ed5335f5b0cca851e9cf67c6be4d313fbb3fc.json",
+        "usage": {
+          "completion_tokens": 140,
+          "completion_tokens_details": {
+            "reasoning_tokens": 65
+          },
+          "prompt_tokens": 860,
+          "total_tokens": 1000
+        }
+      },
+      "started_at": "2026-12-04T22:35:19+00:00",
+      "state": "DONE",
+      "tries": 1
+    }
+  },
+  "usage": {
+    "active_s": 2.578,
+    "calls": 2,
+    "in": 1639,
+    "out": 361
+  },
+  "work_lease": {
+    "expires_at": 1796425385.5927193,
+    "renewals": 0,
+    "started_at": 1796423585.5927193
+  }
+}
