@@ -1,5 +1,13 @@
 # HIVE learning and model lifecycle
 
+## Cohesive Prompt 01 continuation — 5 December 2026
+
+Source `49a6bbd0a59d136cda1dd595bb712ec212596021` gates existing ranker dataset/checkpoint writes and adapter-plan dataset/export persistence through the shared disk accounting authority. Training first acquires its existing local-training lease; refusal settles that lease and prevents the trainer from starting. Known completion releases disk occupancy; uncertain interrupted work remains held. This is storage admission for existing paths, not evidence of model-weight training, new backend compatibility, learned quality or a qualified specialist. Estimates and uncovered paths are explicit in [DISK_POLICY.md](cohesive/DISK_POLICY.md).
+
+The integrated [122-test focused run](cohesive/p01-final-focused.xml) includes training and skill regressions. The coordinator also verified the actual registered supervisor after its cooperative restart: the [final snapshot](autonomous/operational-snapshots/cohesive-p01-final-20261205/snapshot.json) shows the entire original GPT configuration equal, only GPT OSS 20B loaded, and no unsettled model leases. The [canonical smoke](cohesive/p01-live-smoke.json) used zero inference and released its real disk reservation. No model swap, new training run, altered historical label or private-evaluation consumption occurred in Prompt 01. See [source provenance](cohesive/p01-source-manifest.json), [review resolutions](cohesive/P01_REVIEW_RESOLUTION.md) and [continuation ledger](cohesive/PROMPT_LEDGER.md).
+
+## Historical learning and lifecycle evidence — before cohesive Prompt 01
+
 **Status: bounded local evidence, not an acceptance claim.** This is private local evidence, not sanitized for public release. It includes references to local paths, job IDs, raw observations, and configuration receipts. Model and HIVE measurements below come from the saved receipts linked here; no missing values are inferred.
 
 ## Lifecycle and resource observations

@@ -1,0 +1,31 @@
+{
+  "schema": "hive-cohesive-task-binding-v1",
+  "at": "2026-12-05T01:51:08.438811+00:00",
+  "requirement_revision": "hive-cohesive-20261204-r1",
+  "order": "mom-task.order.json",
+  "order_sha256": "9f25ef62e9577c3098fb57c0445a057c31690d3607f26f979cba4e49f00629a7",
+  "input_manifest": {
+    "scene-input.json": {
+      "bytes": 194,
+      "sha256": "9f50c6c660fe2052694ff00ae2362dcb66d5f5b830e3be1e71745a60fea9c4dd"
+    },
+    "subject.png": {
+      "bytes": 1322975,
+      "sha256": "db1e69fb7e51d363995c8bdf732c9597fa794198c95c2f36e4cb205ee6dd33fc"
+    }
+  },
+  "classification": "New output on exposed development input, NOT fresh evaluation.",
+  "state": "BOUND_NOT_SUBMITTED",
+  "registry": "configs/engine-tools.example.json",
+  "entrypoint": "python -m hive --store C:/hive-work/demo/c5d work submit --contract build/engine-20261204/cohesive/mom-task.order.json --registry configs/engine-tools.example.json",
+  "acceptance_version": "prompt-emperor-purple-wide-r1",
+  "required_checks": [
+    "Exact input/registry/tool/source/requirement identities retained with outputs.",
+    "Existing independent observer reopens scene.blend in a fresh Blender process.",
+    "Packed subject bytes match original; purple accent, wide framing, softbox lights and 720x1280 dimensions.",
+    "Actual image review: full character, feet, sceptre and stage visible; no clipping or unintended artifacts.",
+    "Final independent review binds exact scene.blend and preview.png hashes.",
+    "Previously accepted A/B artifact hashes and reopen checks remain valid."
+  ],
+  "integration_requirements": "Prompt04 uses this task together with Prompt02 same-Body recovery and Prompt03 qualified coding route. Ordinary art output alone does not close R1/R2."
+}

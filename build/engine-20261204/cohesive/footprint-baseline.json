@@ -1,0 +1,120 @@
+{
+  "at": "2026-12-05T01:52:36.595389+00:00",
+  "source_revision": "783cae815a1ccd3f9ac36eb83a052790a1619624",
+  "capability_profile": "Existing canonical work/source runtime, resident local inference, web audit/preview, Blender create/reopen and lifecycle diagnostics.",
+  "tracked_source": {
+    "scope": [
+      "src/hive",
+      "scripts",
+      "configs"
+    ],
+    "files": 202,
+    "git_blob_bytes": 2711781
+  },
+  "components": [
+    {
+      "id": "python",
+      "root": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311",
+      "consumers": "canonical supervisor, CLI, source/work orders; entire existing environment, including optional packages",
+      "state": "observed",
+      "files": 31479,
+      "bytes": 1333765693,
+      "skipped_links": [],
+      "errors": []
+    },
+    {
+      "id": "blender",
+      "root": "C:/Program Files/Blender Foundation/Blender 4.5",
+      "consumers": "engine.blender.studio creation and independent reopen",
+      "state": "observed",
+      "files": 5732,
+      "bytes": 932388214,
+      "skipped_links": [],
+      "errors": []
+    },
+    {
+      "id": "lmstudio_app",
+      "root": "C:/Users/ianmy/AppData/Local/Programs/LM Studio",
+      "consumers": "resident GPT endpoint; entire installed application",
+      "state": "observed",
+      "files": 474,
+      "bytes": 786515785,
+      "skipped_links": [],
+      "errors": []
+    },
+    {
+      "id": "selected_backend",
+      "root": "C:/Users/ianmy/.lmstudio/extensions/backends/llama.cpp-win-x86_64-nvidia-cuda12-avx2-2.83.0",
+      "consumers": "selected installed inference backend, not running Git-build attestation",
+      "state": "observed",
+      "files": 21,
+      "bytes": 214189071,
+      "skipped_links": [],
+      "errors": []
+    },
+    {
+      "id": "shared_backend_vendor",
+      "root": "C:/Users/ianmy/.lmstudio/extensions/backends/vendor",
+      "consumers": "shared installed vendor pool; exact subset used by running engine unknown",
+      "state": "observed",
+      "files": 3494,
+      "bytes": 1328002250,
+      "skipped_links": [],
+      "errors": []
+    },
+    {
+      "id": "lms_cli",
+      "root": "C:/Users/ianmy/.lmstudio/bin/lms.exe",
+      "consumers": "operator inventory/runtime diagnostics",
+      "state": "observed",
+      "files": 1,
+      "bytes": 120804536,
+      "skipped_links": [],
+      "errors": []
+    },
+    {
+      "id": "node",
+      "root": "C:/Program Files/nodejs",
+      "consumers": "installed Node runtime used by LM Studio lifecycle control",
+      "state": "observed",
+      "files": 1987,
+      "bytes": 105853313,
+      "skipped_links": [],
+      "errors": []
+    },
+    {
+      "id": "lmstudio_sdk",
+      "root": "C:/hive-tools/node_modules",
+      "consumers": "@lmstudio/sdk 2.1.0 and installed dependency closure for lifecycle capture/control",
+      "state": "observed",
+      "files": 893,
+      "bytes": 6158567,
+      "skipped_links": [],
+      "errors": []
+    },
+    {
+      "id": "gpt_weights",
+      "root": "D:/LMStudio/models/lmstudio-community/gpt-oss-20b-GGUF/gpt-oss-20b-MXFP4.gguf",
+      "consumers": "shared resident source/composition model, counted once",
+      "state": "observed",
+      "files": 1,
+      "bytes": 12109565632,
+      "skipped_links": [],
+      "errors": []
+    },
+    {
+      "id": "scene_inputs",
+      "root": "C:\\hive-work\\cmp\\build\\engine-20261204\\input",
+      "consumers": "Prompt Emperor input to existing Blender capability",
+      "state": "observed",
+      "files": 2,
+      "bytes": 1323169,
+      "skipped_links": [],
+      "errors": []
+    }
+  ],
+  "comparison_contract": "Compare this SAME installed-root union and capability profile after consumer migration; shared model counted once. Retain unique donor behavior and include still-required packs. Zero deletion performed.",
+  "limits": "Logical file lengths, not NTFS allocated/compressed sizes. Installed environments include unused optional content. OS/driver/GUI state and Docker historical mission images excluded; this does not prove an exact minimal dependency closure or whole-machine footprint.",
+  "runtime_dependencies": [],
+  "new_dependencies_added_by_P01": []
+}

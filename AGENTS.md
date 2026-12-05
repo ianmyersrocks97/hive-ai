@@ -1,5 +1,25 @@
 # Hive AI working rules
 
+## Current cohesive campaign — 4 December 2026
+
+Ian authorized the attached cohesive master plan and twelve remaining build
+prompts, with fresh-context Sol diagnosis and Claude workers. Resume from
+`build/engine-20261204/cohesive/PROMPT_LEDGER.md` and the existing four engine
+reports. The source remains `C:/hive-work/cmp`, `build/prototype`; reconcile newer
+valid work rather than resetting to a historical hash. Local staging and
+$0-extra-spend still apply. No publication, live MOM edits, broad deletion,
+private evaluator disclosure or interruption of unrelated activity. The newest
+campaign directive overrides older time/token/dispatch ceilings below.
+
+Assign exact file ownership before parallel edits. Use fresh scoped packets and
+record actual worker model/provider identities. Preserve canonical Store,
+model configuration, accepted artifacts, failures and usage history. At a real
+coordinator context boundary, finish the current prompt and persist a complete
+continuation before halting for Ian's re-prompt; routine progress is not an
+approval gate. `cohesive/evaluation-reservation.json` identifies unused evaluator
+inputs: implementation workers must not read or train on them before the
+independent evaluation phase.
+
 ## Active local campaign — 4 December 2026
 
 The user's `HIVE_4_Hour_Autonomous_Build_and_Pressure_Test.md` directive,

@@ -1,5 +1,15 @@
 # HIVE autonomous build and pressure-test result
 
+## Cohesive Prompt 01 continuation — 5 December 2026, 02:27 UTC
+
+**Prompt 01 is accepted within the recorded scope.** Source commit `49a6bbd0a59d136cda1dd595bb712ec212596021` adds disk admission to source work, ordered tools and existing dataset/checkpoint/export paths. Reservations use the existing accounting Store, retain uncertain occupancy, and wake blocked work against current headroom. The coordinator fixed the independent reviews' reproduced defects, including normal tool retries, resource-wait release and hidden-input estimation. [Review resolution](cohesive/P01_REVIEW_RESOLUTION.md) separates the original review verdicts from final coordinator acceptance; [disk policy](cohesive/DISK_POLICY.md) records coverage and remaining limits.
+
+The final source passed **122 focused tests and two separate-process CLI e2e journeys**. The existing registered supervisor restarted cooperatively and executed canonical smoke `wo-b0c8616a0d8e0ce4`: VERIFIED, both archive members byte-exact, zero model calls, disk reservation RELEASED. At the [final snapshot](autonomous/operational-snapshots/cohesive-p01-final-20261205/snapshot.json), PID 35824/start token 134409112312125661 matched the canonical owner; the full original GPT configuration was unchanged and no resource holds remained unsettled. Accepted Blender A/B manifests were preserved byte-for-byte. See the [source manifest](cohesive/p01-source-manifest.json), [focused results](cohesive/p01-final-focused.xml), [e2e results](cohesive/e2e-p01-final/report.json), [live smoke](cohesive/p01-live-smoke.json) and [preservation checks](cohesive/p01-preservation-and-cli.json).
+
+Baseline, all 48 capability/15 principle dispositions, bound useful task, unused private evaluation reservation and scoped footprint are saved in the [prompt ledger](cohesive/PROMPT_LEDGER.md). R1/R2, healthy-Body recovery, actual model-weight training and the full campaign are still open. The known resident-trial `TimedOut.pol` baseline failure and historical G2 cause remain open; no exact-49a6bbd broad-suite pass is claimed. This remains local staging with no added billable API route, publication or live MOM change. The coordinator halted at Prompt 01 for a fresh context; [Prompts 02/03 packets](cohesive/NEXT_PROMPT_PACKETS.md) are ready, with no implementation worker active.
+
+## Historical campaign result — before cohesive Prompt 01
+
 **Operational local candidate, with explicit capability limits.** The completed pressure windows produced **185 distinct verified audit/preview jobs**, independently checked against their frozen inputs. The isolated broad regression passed **2,564 tests with 25 skipped** at its recorded revision. A final ordinary local-model job also passed after the source-provenance repair, exact GPT restoration and real service restart. No push, publication, deployment or live MOM change occurred; added expenditure was **$0**.
 
 ## Exact candidate and running state

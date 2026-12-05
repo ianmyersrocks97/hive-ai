@@ -1,5 +1,19 @@
 # HIVE autonomous campaign resume handoff
 
+## Current handoff — cohesive Prompt 01 accepted, 5 December 2026
+
+Resume the [cohesive prompt ledger](cohesive/PROMPT_LEDGER.md) and [fresh Prompts 02/03 packets](cohesive/NEXT_PROMPT_PACKETS.md). The coordinator finished Prompt 01 and halted at Ian's requested context boundary. No Prompt 02/03 implementation worker is running; the saved shared-contract diagnosis is a starting proposal. Continuing the already-authorized campaign does not need a new permission gate.
+
+- Active checkout remains `C:/hive-work/cmp`, branch `build/prototype`, canonical Store `C:/hive-work/demo/c5d`. Tested source is **`49a6bbd0a59d136cda1dd595bb712ec212596021`**; following documentation commits are valid successors. Do not reset to the historical candidates below or clear canonical records.
+- The existing `HIVE-supervisor-c5d` task was re-enabled and restarted through its established launcher. At the final checkpoint, PID **35824**, start token **134409112312125661**, matched the live canonical owner. Re-observe ownership before any control action; this recorded PID is not continuing authority to signal a process.
+- [Final runtime snapshot](autonomous/operational-snapshots/cohesive-p01-final-20261205/snapshot.json), SHA256 `91773c4c245bc0dd913c7fa3c3b806c93dfd8540be41d7f318366f9f80829773`: full original GPT configuration equal, 243 VERIFIED/17 BLOCKED work orders, 5 DELIVERED/12 FAILED/2 AWAITING_CHECK source jobs, zero unsettled model leases. The [disk resource observation](cohesive/p01-smoke-resources.json) shows zero active disk reservations. C/D free bytes were 1,446,903,808 / 1,430,745,088; remeasure before allocation.
+- [Source manifest](cohesive/p01-source-manifest.json) covers all 105 source files as executed. [122 focused tests](cohesive/p01-final-focused.xml) and [two CLI e2e journeys](cohesive/e2e-p01-final/report.json) passed. Canonical [smoke `wo-b0c8616a0d8e0ce4`](cohesive/p01-live-smoke.json) verified exact output bytes and disk release under the new supervisor. No exact-current-source full suite is claimed.
+- The [disk policy](cohesive/DISK_POLICY.md) and [review resolution](cohesive/P01_REVIEW_RESOLUTION.md) define the accepted scope. Preserve accepted Blender A/B, historical failures, full GPT configuration, private evaluator isolation and the still-bound/unsubmitted purple/wide Blender task. R1/R2, healthy-Body recovery, actual model-weight training, the known `TimedOut.pol` baseline failure and historical G2 cause remain open.
+
+Local staging and $0 extra provider spend remain the boundary: no push/publication/live MOM edit, broad cleanup, model swap or second supervisor. Use fresh Sol overseers and scoped Claude workers after route/capacity checks, with explicit cwd and non-overlapping file ownership. Read the exact next prompt before dispatch; the packet includes all source and contract pointers.
+
+## Historical handoff — superseded by the continuation above
+
 **Final source candidate is operational locally.** Runtime checkpoint: 2026-12-05 about 00:20 UTC, after the provenance fix, exact GPT restoration, real supervisor restart and independently verified ordinary smoke. The campaign began about 2026-12-04 20:47 UTC; final evidence assembly followed the runtime check. No source was pushed or deployed and no live MOM application changed. Added expenditure: **$0**.
 
 ## Target and current ownership

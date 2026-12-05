@@ -1,5 +1,15 @@
 # HIVE pressure test results
 
+## Cohesive Prompt 01 verification — 5 December 2026
+
+The scoped disk-admission continuation is accepted at source `49a6bbd0a59d136cda1dd595bb712ec212596021`. **122 focused tests passed in 64.80 seconds**, including real separate-process reservation contention, interruption/recovery, ordinary tool repair retries, model-resource refusal and hidden-input estimation. **Two CLI e2e journeys passed in 8.00 seconds**, using the existing Tester Army tools-only configuration and fixture Stores, with zero inference. See [focused XML](cohesive/p01-final-focused.xml), [e2e report](cohesive/e2e-p01-final/report.json) and [source hashes](cohesive/p01-source-manifest.json). The [review resolution](cohesive/P01_REVIEW_RESOLUTION.md) identifies coordinator fixes made after the last independent review; that earlier review is not represented as approval of later bytes.
+
+The canonical [live smoke](cohesive/p01-live-smoke.json) was run by the restarted registered supervisor: `wo-b0c8616a0d8e0ce4` VERIFIED, two exact ZIP members and a released disk hold, zero model calls. This controlled input is separate from the unused evaluation reservation and the bound Blender task. [Preservation checks](cohesive/p01-preservation-and-cli.json) confirmed the earlier accepted Blender A/B manifests unchanged; they do not claim a new native reopen. The [final snapshot](autonomous/operational-snapshots/cohesive-p01-final-20261205/snapshot.json) records full GPT configuration equality and 243 VERIFIED/17 BLOCKED work orders, with 5 DELIVERED/12 FAILED/2 AWAITING_CHECK source jobs unchanged.
+
+No broad suite or sustained capacity window was repeated for this source. The historical 2,564-pass/25-skip result below belongs to frozen `55cf917`, not `49a6bbd`. The pre-existing resident-trial `TimedOut.pol` failure and unresolved historical G2 cause remain recorded. Native disk peak estimates, Docker/model-weight storage and R1/R2 are not qualified by these checks. Continue from the [prompt ledger](cohesive/PROMPT_LEDGER.md) and [fresh-context packets](cohesive/NEXT_PROMPT_PACKETS.md).
+
+## Historical pressure campaign — before cohesive Prompt 01
+
 **Status: bounded campaign evidence complete; not a release acceptance.** The final report snapshot was generated 2026-12-05 after the source-provenance repair, controlled supervisor restart, and ordinary post-restore smoke. The smoke `wo-6bea3b514d93b166` reached HIVE `VERIFIED`; an independent checker confirmed seven provider receipts identify GPT OSS, exact frozen input hashes, and exact preview ZIP bytes. The corrected 85-minute P03 run is complete. Conflicting specialists and integrated multi-hour restart behavior remain untested. The canonical test target was `C:/hive-work/demo/c5d`; experiments used existing HIVE entry points and real owned source snapshots. No new service or database was introduced. This report and linked receipts are private local evidence, not sanitized for public release.
 
 ## Scope and evidence rules

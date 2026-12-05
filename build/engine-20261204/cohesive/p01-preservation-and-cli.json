@@ -1,0 +1,83 @@
+{
+  "at": "2026-12-05T02:17:20.741546+00:00",
+  "fixture_store": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-p01-cli-762k86_h",
+  "operator_cli": {
+    "argv": [
+      "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "-m",
+      "hive",
+      "--store",
+      "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-p01-cli-762k86_h",
+      "work",
+      "disk-release",
+      "df-e4583664ce11",
+      "--authority",
+      "P01 fixture checker",
+      "--evidence",
+      "This isolated test never launched a native writer"
+    ],
+    "returncode": 0,
+    "result": {
+      "admission": {
+        "2321877076": {
+          "available": 922976256,
+          "free": 1459847168,
+          "held": 0,
+          "held_by": [],
+          "label": "c:",
+          "need": 1024,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": 0,
+          "bytes": 1024,
+          "kind": "temp",
+          "observe_growth": true,
+          "path": "c:\\users\\ianmy\\appdata\\local\\temp\\hive-p01-cli-762k86_h\\out",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": true,
+      "observed_growth": {
+        "c:\\users\\ianmy\\appdata\\local\\temp\\hive-p01-cli-762k86_h\\out": 0
+      },
+      "op_key": "operator-release-check",
+      "outcome": "confirmed",
+      "pid": 5884,
+      "released_at": 1796437040.617381,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796437040.3083043,
+      "rid": "df-e4583664ce11",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134409106400702387",
+      "uncertain": "owner reported outcome unknown: a child may still be writing",
+      "confirmation": {
+        "authority": "P01 fixture checker",
+        "evidence": "This isolated test never launched a native writer",
+        "at": "2026-12-05T02:17:20+00:00"
+      }
+    }
+  },
+  "accepted_artifacts": [
+    {
+      "job": "wo-a516e51bf652205b",
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-a516e51bf652205b\\step-1\\attempt-1\\engine-receipt.json",
+      "files": 9,
+      "manifest_equal": true,
+      "native_sha256": "b1e3d78065867c8b3dbc9e4fc6cf3b92de3b1c8609b48b194c49a4f08bfaa9f5",
+      "preview_sha256": "9d8349e0c08b25a539b75ff67f27fe77ce2ff8925e8d846ed7084bac93c36f31"
+    },
+    {
+      "job": "wo-79b40baf7e094a85",
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-79b40baf7e094a85\\step-1\\attempt-1\\engine-receipt.json",
+      "files": 9,
+      "manifest_equal": true,
+      "native_sha256": "25c139eb0380b4c67b0bfc8733d0f380c6432c0a1c361bfba07ab96053496938",
+      "preview_sha256": "78d1c5a9522bb5022cd9cb18e664b4a20c49487aca71020397509931c66feda7"
+    }
+  ],
+  "scope": "separate-process operator release on isolated fixture; read-only byte checks of accepted native artifacts, no new native reopen"
+}
