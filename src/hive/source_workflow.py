@@ -588,13 +588,15 @@ def _propose(s, jid, c, jd, n, op, pk, stub):
                          collect_stats=c.get("collect_stats", False))
     except RL.Refused as e: raise Blocked(f"resource gate: {e}", "wait for the live lease to settle/expire, or ask the overseer for a `hive work grant`; nothing was sent to the model", "resource") from None
     except (M.Refused, M.Invalidated, M.CapReached) as e: raise Blocked(f"model gateway refused: {e}", "load openai/gpt-oss-20b in LM Studio (http://127.0.0.1:1234) and confirm the C3 approval; no hosted fallback is used", "model") from None
+    identity = {"requested_model": r.get("requested_model") or c.get("backend"), "response_model": r.get("response_model"), "provider_request_id": r.get("provider_request_id")}
     _bump(s, jid, **{"in": r["usage"].get("prompt_tokens", r["est_in"]), "out": r["usage"].get("completion_tokens", 0), "active_s": r["active_s"], "calls": 1})
     if r["status"] != "ok":
+        _mut(s, jid, lambda x: x["steps"][f"propose#{n}"].update(model_identity=identity))
         raise Blocked(f"local model call ended {r['outcome']} after {r['active_s']}s (lease {r['lease']} settled at the worst case)",
                       "check LM Studio is responsive (model loaded, GPU not saturated) and run the job again; the call is retried under a new operation key and a new lease", "model-timeout" if r["outcome"] == "timeout" else "model")
-    rep = s.put_artifact({"kind": "source_reply", "job_id": jid, "attempt": n, "content": r["content"], "finish": r["finish"], "usage": r["usage"], "lease": r["lease"]})
+    rep = s.put_artifact({"kind": "source_reply", "job_id": jid, "attempt": n, "content": r["content"], "finish": r["finish"], "usage": r["usage"], "lease": r["lease"], **identity})
     edits = _parse_edits(r["content"])
-    rc = {"reply_ref": rep, "lease": r["lease"], "usage": r["usage"], "finish": r["finish"], "active_s": r["active_s"], "edits": edits, "reply_head": r["content"][:600]}
+    rc = {"reply_ref": rep, "lease": r["lease"], "usage": r["usage"], "finish": r["finish"], "active_s": r["active_s"], "edits": edits, "reply_head": r["content"][:600], **identity}
     if edits is None:
         why = "the reply was cut off at the output limit before the JSON closed" if r["finish"] == "length" else "the reply held no JSON object with an edits list"
         rc["diagnostic"] = why; rc["edits"] = None
@@ -613,7 +615,9 @@ def _recover_reply(s, jd, pk):
             edits = _parse_edits(content)
             ref = s.put_artifact({"kind": "source_reply", "recovered": True, "content": content})
             return {"reply_ref": ref, "lease": None, "usage": r.get("usage") or {}, "finish": data["choices"][0].get("finish_reason"), "active_s": r.get("latency_s", 0), "edits": edits,
-                    "reply_head": content[:600], "recovered_from_call_log": True, **({} if edits else {"diagnostic": "recovered reply held no edits"})}
+                    "reply_head": content[:600], "recovered_from_call_log": True,
+                    "requested_model": json.loads(r["request_body"]).get("model"), "response_model": data.get("model"), "provider_request_id": data.get("id"),
+                    **({} if edits else {"diagnostic": "recovered reply held no edits"})}
     return None
 
 
@@ -772,6 +776,32 @@ def _retrieve(s, jid, c):
     _mut(s, jid, lambda x: x["skills"].update(retrieved=info["ids"] or ["none"], retrieval=info))
 
 
+def _episode_models(j, c):
+    """Attribute new episodes from saved receipts; never resolve a historic default through current config."""
+    calls = [{"step": key, **{field: (step.get("receipt") or step["model_identity"]).get(field) for field in ("requested_model", "response_model", "provider_request_id")}}
+             for key, step in j["steps"].items() if key.startswith("propose#") and (step.get("receipt") or step.get("model_identity"))]
+    requested = list(dict.fromkeys(x["requested_model"] for x in calls if isinstance(x["requested_model"], str) and x["requested_model"]))
+    reported = list(dict.fromkeys(x["response_model"] for x in calls if isinstance(x["response_model"], str) and x["response_model"]))
+    recorded_count = max(len(calls), j.get("usage", {}).get("calls", 0))
+    reported_count = sum(isinstance(x["response_model"], str) and bool(x["response_model"]) for x in calls)
+    missing_count = recorded_count - reported_count
+    requested_source = "proposal receipts" if requested else "unknown"
+    if not requested and c.get("backend"):
+        requested, requested_source = [c["backend"]], "contract (requested only)"  # never evidence that inference occurred
+    if j.get("data_kind") == "stub":
+        model, source = "loopback stub (no live inference)", "loopback stub"
+    elif reported and missing_count:
+        model, source = "partial provider identity (remaining calls unknown)", "proposal receipts (partial)"
+    elif reported:
+        model, source = reported[0] if len(reported) == 1 else "multiple provider-reported models", "proposal receipts"
+    else:
+        called = bool(calls) or j.get("usage", {}).get("calls", 0) > 0
+        model, source = "unknown (no provider-reported model identity)" if called else "none (no recorded model call)", "unknown"
+    return {"model": model, "model_identity_source": source, "requested_models": requested, "requested_model_source": requested_source,
+            "provider_reported_models": reported, "model_calls": calls,
+            "model_identity_coverage": {"recorded_calls": recorded_count, "provider_reported_calls": reported_count, "missing_provider_identity_calls": missing_count}}
+
+
 def _episode(s, j, c, outcome, failure_class=None, suffix=""):
     prep = (j["steps"].get("prepare") or {}).get("receipt") or {}
     chk = [st["receipt"] for k, st in sorted(j["steps"].items()) if k.startswith("check#") and st["state"] == "DONE" and st["receipt"].get("checks")]
@@ -783,7 +813,7 @@ def _episode(s, j, c, outcome, failure_class=None, suffix=""):
                     + ([{"name": "visual:" + r["id"], "status": "PASS", "exit": None, "log": vis["receipt_ref"]} for r in vis.get("checks", [])] if vis.get("passed") else []),
           "artifact_refs": {k: v for k, v in dl.items() if k.endswith("_ref") or k in ("deliver_dir", "patch", "rollback_patch")},
           "outcome": outcome, "provenance": {"workflow": "source_workflow", "contract_ref": j["contract_ref"], "retrieved_skills": j["skills"]["retrieved"], "invoked_skill": inv, **({"skill_id": inv} if inv else {}),
-                                            "model": "loopback stub (no live inference)" if j.get("data_kind") == "stub" else "openai/gpt-oss-20b (local)",
+                                            **_episode_models(j, c),
                                             "data_kind": j.get("data_kind", "real"), "steps": {k: v["state"] for k, v in j["steps"].items()}, "reconciled_steps": [k for k, v in j["steps"].items() if v.get("reconciled")],
                                             **({"visual_receipt": {"ref": vis["receipt_ref"], "sha256": vis["receipt_sha256"]}} if vis.get("passed") else {})},
           "resource_usage": j["usage"]}
@@ -808,6 +838,7 @@ def _learn_failure(s, j, force=False):
     A skill-dispatched job leaves the learning call to executable_skills.execute_skill, which owns attribution."""
     try:
         c = s.read_artifact(j["contract_ref"]); ep = _episode(s, j, c, "FAILED", _failure_class(j), f"!{j['state']}:{len(j['history'])}")
+        ep = s.get(EPI + ep["job_id"]) or ep
         s.set(EPI + ep["job_id"], ep)
         _mut(s, j["job_id"], lambda x: x.update(episode=ep))
         es = _lazy("executable_skills")

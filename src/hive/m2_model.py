@@ -872,7 +872,7 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
     try: fin = json.loads(last.get("response_text") or "{}")["choices"][0].get("finish_reason")
     except (ValueError, KeyError, IndexError, TypeError): pass
     return {"content": res["content"], "usage": use, "status": res["status"], "finish": fin, "lease": lease["rid"], "active_s": round(active, 3), "outcome": outcome, "est_in": est_in,
-            "provider_request_id": res.get("provider_request_id"), "response_model": res.get("response_model"),
+            "requested_model": model.pol["model"]["id"], "provider_request_id": res.get("provider_request_id"), "response_model": res.get("response_model"),
             "stats": res.get("stats"), "runtime": res.get("runtime"), "model_info": res.get("model_info"),
             "cache_count_available": _cache_count_available(use), "request_path": res.get("request_path"), "measurement_source": res.get("measurement_source"),
             "timing": {"clock": "monotonic", "request_wall_s": res.get("request_wall_s"), "total_wall_s": round(active, 3),
