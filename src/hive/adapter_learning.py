@@ -9,7 +9,7 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-from . import compositions as C, operator_runtime as O, resource_leases as RL
+from . import compositions as C, disk_admission as DA, operator_runtime as O, resource_leases as RL, skill_specialist as SS
 
 
 def validate_manifest(manifest):
@@ -68,31 +68,50 @@ def plan(root):
         unique = {C.digest({"group": x["source_group"], "request": x["request_ref"], "output": x["accepted_output"]}): x for x in examples}
         dataset = {"schema": 1, "kind": "composition_tool_selection", "examples": list(unique.values()),
                    "excluded": excluded, "split_by": "input artifact lineage before augmentation", "groups": groups}
-        dataset_ref = s.put_artifact(dataset)
-        packages = {name: bool(importlib.util.find_spec(name)) for name in ("torch", "transformers", "peft", "safetensors")}
-        provider = D.pol()["model"]
-        blockers = []
-        if len(groups) < 3 or not any(x == "held_out" for x in groups.values()):
-            blockers.append("Collect at least three distinct qualified real input groups, including an untouched held-out group; currently " + str(len(groups)))
-        missing = [k for k, available in packages.items() if not available]
-        if missing:
-            blockers.append("Provision or select an existing training environment with: " + ", ".join(missing))
-        if Path(provider["file"]).suffix.lower() == ".gguf":
-            blockers.append("Resolve a compatible owned trainable base/tokenizer/template; the serving GGUF is not a PEFT training base")
-        blockers.append("Verify adapter export and selection through the actual serving API before enabling training")
-        result = {"schema": 1, "status": "BLOCKED", "dataset_ref": dataset_ref,
-                  "qualified_examples": len(unique), "groups": len(groups), "excluded": len(excluded),
-                  "base": provider, "training_packages": packages,
-                  "provider_capabilities": {"gguf_inference": True, "adapter_format": None,
-                                            "preloaded_selection": None, "file_hotswap": None,
-                                            "per_request_adapter": None, "cache_identity_verified": False},
-                  "blockers": blockers, "parameter_updates": 0, "training_executed": False,
-                  "downstream_improvement": "not evaluated", "resource_owner": "existing canonical resource_leases",
-                  "next_action": blockers[0], "at": O._now()}
-        result["resolution_queue"] = [{"id": "adapter-prerequisite-" + str(i + 1), "state": "BLOCKED", "action": reason,
-                                        "owner": "existing HIVE operator", "dispatch": "no training until prerequisites verified"}
-                                       for i, reason in enumerate(blockers)]
-        with O._txn(s):
-            s.set(C.PREFIX + "adapter_task", result)
-        return result
+        # Disk admission before ANY persistence: the dataset artifact plus the adapter_task receipt row (estimate margin, see skill_specialist.CHECKPOINT_MARGIN).
+        try:
+            disk = SS.admit_store_disk(s, "adapter-plan-disk:" + C.digest(dataset), dataset=SS.estimate_bytes(dataset), export=SS.CHECKPOINT_MARGIN)
+        except RL.Refused as e:  # DiskRefused or an accounting-store refusal: nothing is written, no state changes
+            refusal = SS.disk_refusal(e)
+            return {"schema": 1, "status": "BLOCKED", "failure_class": "LOCAL_RESOURCE_LIMIT", **refusal, "dataset_ref": None,
+                    "qualified_examples": len(unique), "groups": len(groups), "excluded": len(excluded), "training_executed": False,
+                    "blockers": [refusal["reason"]], "next_action": "wait until the disk wake condition holds (free space on the Store volume), then re-run adapter-plan"}
+        outcome = "error"  # pure in-process writes (no subprocess): a failure or interrupt can safely release as error
+        try:
+            result = _persist(s, dataset, unique, groups, excluded)
+            outcome = "ok"
+            return result
+        finally:
+            DA.release(s, disk["rid"], outcome)
     return W._with(root, go)
+
+
+def _persist(s, dataset, unique, groups, excluded):
+    from . import discovery as D
+    dataset_ref = s.put_artifact(dataset)
+    packages = {name: bool(importlib.util.find_spec(name)) for name in ("torch", "transformers", "peft", "safetensors")}
+    provider = D.pol()["model"]
+    blockers = []
+    if len(groups) < 3 or not any(x == "held_out" for x in groups.values()):
+        blockers.append("Collect at least three distinct qualified real input groups, including an untouched held-out group; currently " + str(len(groups)))
+    missing = [k for k, available in packages.items() if not available]
+    if missing:
+        blockers.append("Provision or select an existing training environment with: " + ", ".join(missing))
+    if Path(provider["file"]).suffix.lower() == ".gguf":
+        blockers.append("Resolve a compatible owned trainable base/tokenizer/template; the serving GGUF is not a PEFT training base")
+    blockers.append("Verify adapter export and selection through the actual serving API before enabling training")
+    result = {"schema": 1, "status": "BLOCKED", "dataset_ref": dataset_ref,
+              "qualified_examples": len(unique), "groups": len(groups), "excluded": len(excluded),
+              "base": provider, "training_packages": packages,
+              "provider_capabilities": {"gguf_inference": True, "adapter_format": None,
+                                        "preloaded_selection": None, "file_hotswap": None,
+                                        "per_request_adapter": None, "cache_identity_verified": False},
+              "blockers": blockers, "parameter_updates": 0, "training_executed": False,
+              "downstream_improvement": "not evaluated", "resource_owner": "existing canonical resource_leases",
+              "next_action": blockers[0], "at": O._now()}
+    result["resolution_queue"] = [{"id": "adapter-prerequisite-" + str(i + 1), "state": "BLOCKED", "action": reason,
+                                    "owner": "existing HIVE operator", "dispatch": "no training until prerequisites verified"}
+                                   for i, reason in enumerate(blockers)]
+    with O._txn(s):
+        s.set(C.PREFIX + "adapter_task", result)
+    return result

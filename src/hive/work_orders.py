@@ -173,6 +173,8 @@ def submit(root, order, registry=None, *, frozen_registry=None):
         raise ValueError("save_as must be a simple workflow name")
     if type(c.get("wall_s", 600)) is not int or not 1 <= c.get("wall_s", 600) <= 1800:
         raise ValueError("wall_s must be 1..1800")
+    if "disk_bytes" in c and (type(c["disk_bytes"]) is not int or c["disk_bytes"] < 0):
+        raise ValueError("disk_bytes must be a non-negative incremental byte estimate")
     inp = manifest(c["input"])
     def go(s):
         source = Path(c["input"]).resolve()
@@ -222,7 +224,40 @@ def _live(j):
 
 
 def next_runnable(root):
-    return _with(root, lambda s: next((i for i in s.get(INDEX, []) if (j := s.get(JOB + i))["state"] in {"QUEUED", "PAUSED", "RUNNING"} and not _live(j)), None))
+    return _with(root, lambda s: next((i for i in s.get(INDEX, [])
+        if ((j := s.get(JOB + i))["state"] in {"QUEUED", "PAUSED", "RUNNING"} or _disk_woken(j)) and not _live(j)), None))
+
+
+def _disk_woken(j):
+    from . import disk_admission as DA
+    try:
+        return j["state"] == "BLOCKED" and DA.wake_ready(j.get("disk_wake"))
+    except OSError:
+        return False
+
+
+def _disk_demand(s, j, c, reg):
+    """Reserve all remaining attempts before composition/tool execution.
+
+    Bounds include output, tool temp files and per-job metadata on the Store's
+    volume. Metadata outside the job output path receives no growth credit.
+    External tools are trusted, so these are conservative planning estimates,
+    not an OS quota; an operator declaration may increase, never lower, them.
+    """
+    source = Path(c["input"])
+    files = manifest(source)  # same hidden-path and size boundary as the submitted input
+    size = sum((source / name).stat().st_size for name in files) if source.is_dir() else source.stat().st_size
+    total = 8 << 20  # retained request/check/usage evidence, including shared Store metadata
+    for i, step in enumerate(c["steps"]):
+        if i < j["cursor"]:
+            continue
+        used = len(j["steps"][i]["attempts"]) if i < len(j["steps"]) else 0
+        attempts = max(0, step.get("attempts", 3) - used)
+        # Native output/temp demand is larger than deterministic audit/ZIP work.
+        margin = 64 << 20 if step["capability"] in reg["capabilities"] or step["capability"] == "hive.goal" else 4 << 20
+        total += attempts * (size * 2 + margin)
+    return [{"path": str(s.root.resolve() / "output" / "workorders" / j["job_id"]),
+             "bytes": max(total, c.get("disk_bytes", 0)), "kind": "output"}]
 
 
 def _mut(s, jid, owner, fn):
@@ -258,13 +293,16 @@ def _command(argv, packet, reg, timeout, stopped):
     request, output, err = [outdir / (tag + n) for n in (".request.json", ".stdout", ".stderr")]
     request.write_text(_json(packet), encoding="utf-8")
     guard, proc = _new_job() if os.name == "nt" else None, None
+    temp = outdir / "tmp"
+    temp.mkdir(exist_ok=True)
     try:
         with request.open("rb") as fi, output.open("wb") as fo, err.open("wb") as fe:
             proc = subprocess.Popen(argv, cwd=reg["cwd"], stdin=fi, stdout=fo, stderr=fe, start_new_session=os.name != "nt",
-                                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+                                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                                    env=dict(os.environ, TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp)))
             if guard and not guard[0](proc):
                 proc.kill()
-                raise RuntimeError("could not attach adapter to process-tree guard")
+                raise AdapterInterrupted("could not attach adapter to process-tree guard; child outcome unknown")
             deadline = time.monotonic() + timeout
             while proc.poll() is None:
                 if stopped() or time.monotonic() > deadline or max(output.stat().st_size, err.stat().st_size) > 65536:
@@ -287,15 +325,19 @@ def _command(argv, packet, reg, timeout, stopped):
             raise RuntimeError("adapter exit " + str(proc.returncode) + ": " + error)
         return json.loads(data) if data.strip() else {}
     finally:
-        if guard:
-            guard[1]()
-        elif proc:
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-        if proc:
-            proc.wait(timeout=5)
+        try:
+            if guard:
+                if guard[1]() == 0:
+                    raise OSError("process-tree guard did not close")
+            elif proc:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            if proc:
+                proc.wait(timeout=5)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise AdapterInterrupted("adapter exit is unconfirmed: " + str(e)) from e
 
 
 def _goal(s, packet, verify=False):
@@ -362,6 +404,7 @@ def _remember(s, j, c, reg):
         if existing and existing["signature"] != sig:
             raise ValueError("workflow name already has another definition")
         flows[name] = {"signature": sig, "goal": c["goal"], "steps": c["steps"], "wall_s": c.get("wall_s", 600), "registry": reg,
+                       "disk_bytes": max(c.get("disk_bytes", 0), (existing or {}).get("disk_bytes", 0)),
                        "successful_inputs": len(prior["inputs"]), "evidence_jobs": prior["jobs"], "provenance": "repeated-verified-sequence" if len(prior["inputs"]) >= 2 else "operator-named-sequence"}
         s.set(FLOWS, flows)
 
@@ -372,7 +415,7 @@ def workflows(root):
 
 def reuse(root, name, source, goal=None):
     f = workflows(root)[name]
-    return submit(root, {"goal": goal or f["goal"], "input": source, "steps": f["steps"], "save_as": name, "wall_s": f["wall_s"]}, frozen_registry=f["registry"])
+    return submit(root, {"goal": goal or f["goal"], "input": source, "steps": f["steps"], "save_as": name, "wall_s": f["wall_s"], "disk_bytes": f.get("disk_bytes", 0)}, frozen_registry=f["registry"])
 
 
 def run_job(root, jid, *, max_steps=None):
@@ -380,13 +423,13 @@ def run_job(root, jid, *, max_steps=None):
         raise ValueError("max_steps must be a positive integer")
     def go(s):
         j = inspect(s, jid)
-        if j["state"] in {"VERIFIED", "BLOCKED"} or _live(j):
+        if j["state"] == "VERIFIED" or (j["state"] == "BLOCKED" and not _disk_woken(j)) or _live(j):
             return j
         if _paused(s):
             return j
         owner = uuid.uuid4().hex
         def claim(r):
-            if r["state"] not in {"QUEUED", "PAUSED", "RUNNING"} or _live(r):
+            if (r["state"] not in {"QUEUED", "PAUSED", "RUNNING"} and not _disk_woken(r)) or _live(r):
                 return
             previous = r["state"]
             r.update(state="RUNNING", lease={"owner": owner, "pid": os.getpid(), "token": _start_token(os.getpid()), "at": time.time()}, blocker=None)
@@ -396,12 +439,21 @@ def run_job(root, jid, *, max_steps=None):
         if (j.get("lease") or {}).get("owner") != owner:
             return j
         first_cursor = j["cursor"]
+        from . import disk_admission as DA
+        disk_lease, disk_outcome = None, "unknown"
         try:
             saved = s.read_artifact(j["definition_ref"])
             c, reg = saved["order"], saved["registry"]
             _pins(reg)
             if manifest(c["input"]) != saved["input_manifest"]:
                 raise IntegrityError("input changed since submission")
+            try:
+                disk_lease = DA.reserve(s, f"{jid}:disk", _disk_demand(s, j, c, reg))
+            except DA.DiskRefused as e:
+                _mut(s, jid, owner, lambda r: r.update(disk_wake=e.wake))
+                return _park(s, jid, owner, "BLOCKED", f"disk admission: {e}")
+            _mut(s, jid, owner, lambda r: r.update(disk_wake=None, disk_lease=disk_lease["rid"]))
+            disk_outcome = "ok"
             policy = ContextPolicy(store_root=s.root)
             route = (s.get(ROUTES + _signature(c, reg), {}).get("actions", [])
                      if c.get("composition", {}).get("use_memory", True) else [])
@@ -479,6 +531,7 @@ def run_job(root, jid, *, max_steps=None):
                 available, fatal = packet["remaining_s"], False
                 body_ref = None
                 try:
+                    disk_outcome = "unknown"
                     _pins(reg)
                     body_result = _invoke(s, name, packet, reg, spec)
                     body_ref = s.put_artifact(body_result or {})
@@ -496,6 +549,7 @@ def run_job(root, jid, *, max_steps=None):
                         raise ValueError("body did not write the declared artifact")
                     if manifest(c["input"]) != saved["input_manifest"]:
                         raise IntegrityError("input changed during execution")
+                    disk_outcome = "ok"
                 except AdapterInterrupted as e:
                     observation = {"ok": False, "discrepancy": str(e), "facts": {"uncertain": True}, "artifact": packet["artifact"]}
                     ref = s.put_artifact(observation)
@@ -506,8 +560,13 @@ def run_job(root, jid, *, max_steps=None):
                     return _park(s, jid, owner, "BLOCKED", str(e))
                 except IntegrityError as e:
                     fatal = True
+                    disk_outcome = "unknown" if external else "error"
                     observation = {"ok": False, "discrepancy": str(e), "facts": {"integrity_failure": True}}
                 except Exception as e:
+                    # _command has closed its process-tree guard and observed
+                    # exit. Ordinary tool/check failures retain the repair loop;
+                    # unconfirmed cleanup is typed AdapterInterrupted above.
+                    disk_outcome = "error"
                     observation = {"ok": False, "discrepancy": f"{type(e).__name__}: {str(e)[:600]}", "facts": {}}
                 elapsed = time.monotonic() - start
                 observation["artifact"] = packet["artifact"]
@@ -533,6 +592,9 @@ def run_job(root, jid, *, max_steps=None):
                 C.observe(s, jid, i, packet["attempt"], observation)
         except Exception as e:
             return _park(s, jid, owner, "BLOCKED", f"{type(e).__name__}: {str(e)[:700]}")
+        finally:
+            if disk_lease is not None:
+                DA.release(s, disk_lease["rid"], disk_outcome)
     return _with(root, go)
 
 

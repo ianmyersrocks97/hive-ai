@@ -113,6 +113,7 @@ def contract_problems(c):
         if not (isinstance(k, dict) and k.get("name") and isinstance(k.get("argv"), list) and k["argv"] and isinstance(k.get("timeout_s"), int)): bad.append(f"check {k!r} needs name, argv, timeout_s")
     lim = c.get("limits") or {}
     if int(lim.get("in", MAX_IN)) > MAX_IN or int(lim.get("out", MAX_OUT)) > MAX_OUT: bad.append(f"limits above the hard runtime maximum {MAX_IN}/{MAX_OUT}")
+    if "disk_bytes" in lim and (type(lim["disk_bytes"]) is not int or lim["disk_bytes"] < 0): bad.append("limits.disk_bytes must be a non-negative integer (incremental bytes this job may write)")
     return bad
 
 
@@ -174,8 +175,60 @@ def _git(repo, *a, text=True):
 
 
 def _jobdir(store_root, c, jid):
-    base = c.get("workdir_root") or os.environ.get("HIVE_SOURCE_ROOT") or str(Path(_root(store_root)) / "source")
+    placed = (_with(store_root, lambda s: s.get(JOB + jid)) or {}).get("placement") or {}   # a NEW job redirected by disk admission keeps its volume across restarts
+    base = placed.get("base") or c.get("workdir_root") or os.environ.get("HIVE_SOURCE_ROOT") or str(Path(_root(store_root)) / "source")
     return Path(base) / jid
+
+
+SOURCE_DISK_MARGIN = 64 << 20   # small-job scratch allowance; declared larger peaks raise this minimum
+
+
+def _disk_demand(c, jd):
+    """Incremental bytes this job still writes under jd: scratch/build/output margin, plus (until the snapshot exists) the git archive at its peak and the extracted tree + baseline copies."""
+    lim = c.get("limits") or {}
+    out = [{"path": str(jd), "bytes": SOURCE_DISK_MARGIN, "kind": "build"}]
+    if not ((Path(jd) / "baseline.json").exists() and (Path(jd) / "work").is_dir()):
+        n = size = 0
+        try:
+            for ln in _git(c["repository"]["path"], "ls-tree", "-r", "-l", c["repository"]["revision"]).splitlines():
+                meta = ln.split("\t", 1)[0].split()
+                n += 1; size += int(meta[3]) if len(meta) > 3 and meta[3].isdigit() else 0
+        except (subprocess.SubprocessError, OSError): pass   # unreadable revision: preparation reports it precisely; only the margin is admitted here
+        # Archive peak, extracted files, original/delivery/verification copies,
+        # plus cluster overhead. Conservative until concrete build peaks exist.
+        out += [{"path": str(jd), "bytes": size + 4096 * n, "kind": "temp"}, {"path": str(jd), "bytes": size * 4 + 16384 * n, "kind": "build"}]
+    for asset in c.get("assets") or []:
+        src = Path(c["repository"]["path"]) / asset["from"]
+        if src.is_file(): out.append({"path": str(jd), "bytes": 4 * (src.stat().st_size + 4096), "kind": "output"})
+    estimate = sum(x["bytes"] for x in out)
+    if lim.get("disk_bytes", 0) > estimate:
+        out.append({"path": str(jd), "bytes": lim["disk_bytes"] - estimate, "kind": "build"})
+    return out
+
+
+def _admit_disk(s, jid, c, fx):
+    """Reserve this job's disk demand beside its model leases -> (reservation, jobdir). A NEW job whose default volume lacks headroom may be redirected to an HIVE_DISK_ALT_ROOTS
+    volume that has it (persisted as job.placement); a contract workdir_root / HIVE_SOURCE_ROOT / existing job data is never moved. Raises disk_admission.DiskRefused."""
+    from . import disk_admission as DA
+    j = s.get(JOB + jid); placed = (j.get("placement") or {}).get("base")
+    fixed = c.get("workdir_root") or os.environ.get("HIVE_SOURCE_ROOT")
+    default = placed or fixed or str(Path(_root(s)) / "source")
+    fresh = not (Path(default) / jid).exists() or not any((Path(default) / jid).iterdir())
+    bases = [default] + ([] if placed or fixed or not fresh else [b for b in DA.alt_roots() if b != default])
+    def demands(base):
+        rows = _disk_demand(c, Path(base) / jid)
+        rows.append({"path": str(s.root.resolve()), "bytes": 8 << 20, "kind": "output", "observe_growth": False})
+        # Explicit temp overrides stay on their declared volume; otherwise the
+        # check inherits a job-local temp directory already in the main demand.
+        for spec in c["checks"]:
+            for key in ("TEMP", "TMP", "TMPDIR"):
+                value = (spec.get("env") or {}).get(key)
+                if value and Path(value).is_absolute():
+                    rows.append({"path": value, "bytes": max(SOURCE_DISK_MARGIN, c.get("limits", {}).get("disk_bytes", 0)), "kind": "temp", "observe_growth": False})
+        return rows
+    lease, base = DA.reserve_placed(s, f"{jid}:disk", demands, bases, fixture=fx)
+    if base != default: lease["placement"] = {"base": base, "from": default, "at": _now(), "why": "default volume lacked disk headroom; alternate root has it"}
+    return lease, Path(base) / jid
 
 
 def _manifest(root, ignore):
@@ -399,7 +452,8 @@ def _excerpt(text, n=1400):
 def _run_check(jd, c, spec, n, remaining_s):
     work, logd = jd / "work", jd / "logs"; logd.mkdir(exist_ok=True)
     argv = [a.replace("{work}", str(work)) for a in spec["argv"]]
-    env = dict(os.environ); env.update({k: str(v) for k, v in (spec.get("env") or {}).items()})
+    temp = jd / "tmp"; temp.mkdir(exist_ok=True)
+    env = dict(os.environ, TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp)); env.update({k: str(v) for k, v in (spec.get("env") or {}).items()})
     log = logd / f"{n}-{spec['name']}.log"
     t0, to = time.monotonic(), max(1, min(int(spec["timeout_s"]), int(remaining_s)))
     res = {"name": spec["name"], "argv": spec["argv"], "attempt": n, "timeout_s": to}
@@ -488,28 +542,47 @@ def run_job(store_root, job_id, stub_endpoint=None, until=None):
         j = s.get(JOB + job_id)
         if j is None: raise KeyError(f"no such source job {job_id!r}")
         if j["state"] in TERMINAL or j["state"] in HELD: return j
-        c = s.read_artifact(j["contract_ref"]); jd = _jobdir(s, c, job_id); jd.mkdir(parents=True, exist_ok=True)
+        c = s.read_artifact(j["contract_ref"])
         try: _claim(s, job_id)
         except Busy: return s.get(JOB + job_id)
-        if stub_endpoint and j.get("data_kind") != "stub":
-            _mut(s, job_id, lambda x: x.update(data_kind="stub"))
-        fx = bool(stub_endpoint)   # a loopback stub is explicit fixture accounting on this store; a live run always books in the canonical store
-        RL.ensure_amendment(s, fixture=fx); RL.reconcile(s, fixture=fx)
-        ok, why = RL.eligible(s, 1, 1, 1, category="local_inference", fixture=fx)
-        wl = j.get("work_lease")
-        now = time.time()
-        if not wl or wl["expires_at"] <= now:   # a fresh 30-minute branch lease: renewal needs remaining campaign resources and inherits all elapsed usage
-            if not ok: return _park(s, job_id, "BLOCKED", f"resource envelope: {why}", "ask the overseer for an explicit `hive work grant`; nothing renews itself", "resource")
-            _mut(s, job_id, lambda x: x.__setitem__("work_lease", {"started_at": now, "expires_at": now + LEASE_S, "renewals": (wl or {}).get("renewals", -1) + 1}))
+        from . import disk_admission as DA
+        dlease, outcome, started = None, "error", False
         try:
+            if stub_endpoint and j.get("data_kind") != "stub":
+                _mut(s, job_id, lambda x: x.update(data_kind="stub"))
+            fx = bool(stub_endpoint)
+            RL.ensure_amendment(s, fixture=fx); RL.reconcile(s, fixture=fx)
+            ok, why = RL.eligible(s, 1, 1, 1, category="local_inference", fixture=fx)
+            wl = j.get("work_lease")
+            now = time.time()
+            if not wl or wl["expires_at"] <= now:
+                if not ok: return _park(s, job_id, "BLOCKED", f"resource envelope: {why}", "wait for resource availability or inspect campaign authority (`hive work grant` when authorized)", "resource")
+                _mut(s, job_id, lambda x: x.__setitem__("work_lease", {"started_at": now, "expires_at": now + LEASE_S, "renewals": (wl or {}).get("renewals", -1) + 1}))
+            dlease, jd = _admit_disk(s, job_id, c, fx)
+            _mut(s, job_id, lambda x: x.update(disk_wake=None, disk_lease=dlease["rid"], **({"placement": dlease["placement"]} if "placement" in dlease else {})))
+            jd.mkdir(parents=True, exist_ok=True)
+            outcome, started = "unknown", True
             _drive(s, job_id, c, jd, stub_endpoint, until)
             finalize(s, job_id)
-        except PreparationRepairable as e: return _park(s, job_id, "PREPARATION_REPAIRABLE", str(e), e.next_action, "preparation", items=e.items)
-        except Blocked as e: return _park(s, job_id, "BLOCKED", str(e), e.next_action, e.kind)
+            outcome = "ok"
+        except DA.DiskRefused as e:
+            _mut(s, job_id, lambda x: x.update(disk_wake=e.wake))
+            return _park(s, job_id, "BLOCKED", f"disk admission: {e}", "automatic: recheck current free space and active reservations; uncertain writers need `hive work disk-release` evidence", "disk")
+        except PreparationRepairable as e:
+            outcome = "error"
+            return _park(s, job_id, "PREPARATION_REPAIRABLE", str(e), e.next_action, "preparation", items=e.items)
+        except Blocked as e:
+            outcome = "error"  # resource/model refusals have no native disk writer
+            return _park(s, job_id, "BLOCKED", str(e), e.next_action, e.kind)
         except NeedsReconciliation as e: return _park(s, job_id, "NEEDS_RECONCILIATION", str(e), e.next_action, "reconciliation")
-        except Paused as e: return _park(s, job_id, "PAUSED", str(e) or "paused at a step boundary", "`hive work resume` then run again", None)
+        except Paused as e:
+            outcome = "ok"
+            return _park(s, job_id, "PAUSED", str(e) or "paused at a step boundary", "`hive work resume` then run again", None)
         except Exception as e:
+            outcome = "unknown" if started else "error"
             return _park(s, job_id, "FAILED", f"{type(e).__name__}: {str(e)[:300]}", "inspect the job's steps and logs; a new contract is needed for a different approach", "failed", terminal=True)
+        finally:
+            if dlease: DA.release(s, dlease["rid"], outcome)
         return s.get(JOB + job_id)
     finally:
         if s is not store_root: s.close()
@@ -823,7 +896,7 @@ def _episode(s, j, c, outcome, failure_class=None, suffix=""):
     return ep
 
 
-_FC = {"visual": "WRONG_OUTPUT", "preparation": "PREPARATION", "model-timeout": "TIMEOUT", "tool": "TOOL", "tool-timeout": "TOOL", "resource": "TOOL", "model": "TOOL", "reconciliation": "TOOL"}
+_FC = {"visual": "WRONG_OUTPUT", "preparation": "PREPARATION", "model-timeout": "TIMEOUT", "tool": "TOOL", "tool-timeout": "TOOL", "resource": "TOOL", "disk": "TOOL", "model": "TOOL", "reconciliation": "TOOL"}
 
 
 def _failure_class(j):
@@ -929,12 +1002,19 @@ def create_job(store_root, spec):
     return submit(store_root, contract_from_spec(store_root, spec), campaign_id=spec.get("campaign_id"))["job_id"]
 
 
+def _disk_wake(j):
+    from . import disk_admission as DA
+    try: return DA.wake_ready(j.get("disk_wake"))
+    except OSError: return False
+
+
 def next_runnable(store_root):
     """A job the supervisor may drive now (queued/paused/lease-expired, or running under a dead owner). Waiting/blocked jobs are never auto-looped."""
     def go(s):
         for i in s.get(IDX, []):
             j = s.get(JOB + i)
             if j["state"] in ("QUEUED", "PAUSED", "LEASE_EXPIRED"): return i
+            if j["state"] == "BLOCKED" and (j.get("blocker") or {}).get("kind") == "disk" and _disk_wake(j): return i   # woken only when the refused volume has the headroom now
             if j["state"] == "RUNNING" and not _lease_alive(j["lease"].get("pid"), j["lease"].get("token"), j.get("heartbeat_at"), time.time(), 900): return i
         return None
     return _with(store_root, go)
@@ -1256,6 +1336,9 @@ def cli(args):
         except Blocked as e: return {"state": "BLOCKED", "kind": e.kind, "reason": str(e), "next_action": e.next_action, "model_calls": 0}
     if c == "resources-migrate": return RL.migrate(imports=args.imports or [])
     if c == "resources": return RL.status(r)
+    if c == "disk-release":
+        from .disk_admission import confirm_released
+        return confirm_released(r, args.reservation, args.authority, args.evidence)
     if c == "authorize-campaign": return RL.authorize_campaign(r, args.authorization_id, args.authority, args.planning_target_s)
     if c == "close-campaign": return RL.close_campaign_authorization(r, args.authorization_id, args.reason)
     if c == "model-lifecycle":

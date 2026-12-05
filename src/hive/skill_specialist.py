@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import executable_skills as ES
+from . import resource_leases as RL
 from .operator_runtime import _txn
 from .storage import Store, _json
 
@@ -29,6 +30,10 @@ K_BOOT, K_CUR, K_HIST, K_RCPT = "skill/bootstrap/", "skill/ranker/current", "ski
 CONFIG = {"epochs": 400, "lr": 0.3, "l2": 0.01, "threshold": 0.5, "min_total": 12, "min_pos": 4, "min_neg": 4, "min_groups": 3, "min_real": 6, "baseline_threshold": 0.5, "max_seconds": 100}
 TRAIN_LEASE_S = 120  # the local_training lease; max_seconds + the reload check must fit inside it
 ROOT = Path(__file__).resolve().parents[2]
+# Disk admission (Prompt 01): bytes still to be written are reserved BEFORE any artifact/checkpoint is persisted. These are ESTIMATES, not measured peaks: serialized UTF-8 JSON x 1.25
+# (+4 KiB filesystem cluster) for each artifact, plus a fixed margin for the checkpoint document, the receipt/history rows and SQLite WAL growth (checkpoint ~ 3x9 floats + config +
+# summaries is < 8 KiB; 256 KiB is ~30x that). Callers cannot lower either figure.
+CHECKPOINT_MARGIN = 256 * 1024
 STRUCTURAL_DECLINES = {"extension_outside_skill"}  # a decline whose reason is a checkable contract mismatch; score-threshold declines ("objective_unrelated") are heuristics -> unknown
 
 
@@ -37,6 +42,24 @@ def _now(): return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 class DeadlineExceeded(RuntimeError):
     """Training/validation ran past its wall-clock limit: no new checkpoint is activated."""
+
+
+def estimate_bytes(value):
+    """Conservative on-disk estimate of one persisted artifact: UTF-8 bytes of its canonical JSON x 1.25 + one 4 KiB cluster."""
+    return -(-len(_json(value).encode("utf-8")) * 5 // 4) + 4096
+
+
+def admit_store_disk(store_root, op_key, **kinds):
+    """Reserve `kind=bytes` (dataset | checkpoint | export) on the volume holding the Store's artifacts dir; -> reservation. Raises DiskRefused (a resource_leases.Refused) with .wake.
+    observe_growth=False: the Store's metadata root is shared with other writers, so their bytes are not attributed to this reservation. Never lowers below the estimate passed in."""
+    from . import disk_admission as DA
+    dest = str((Path(store_root.root if hasattr(store_root, "db") else store_root) / "artifacts").resolve())
+    return DA.reserve(store_root, op_key, [{"path": dest, "bytes": int(n), "kind": k, "observe_growth": False} for k, n in kinds.items()])
+
+
+def disk_refusal(e):
+    """The fields every refused-for-disk result carries (shared with adapter_learning)."""
+    return {"reason": f"{type(e).__name__}: {str(e)[:400]}", "disk_wake": getattr(e, "wake", None), "checkpoint_persisted": False, "parameter_updates": 0}
 
 
 def validate_config(cfg):
@@ -308,14 +331,31 @@ def train(store_root, config=None, lease=None, force_bootstrap_only=False):
     rid = resv.get("rid") or resv.get("reservation_id") if isinstance(resv, dict) else resv
     t0, mono0, outcome = time.time(), time.monotonic(), "ok"
     deadline = mono0 + cfg["max_seconds"]
-    try:
-        rcpt = _train_locked(store_root, cfg, ds, rd, trainable(ds, fixture), fixture, t0, deadline)
-    except DeadlineExceeded as e:
-        outcome, rcpt = "timeout", {"status": "TIMEOUT", "reason": str(e), "max_seconds": cfg["max_seconds"], "readiness": rd, "next_action": "reduce epochs or use a bounded max_seconds (<=105); previous active checkpoint retained"}
+    try:  # disk after the lease (a duplicate run is refused by the lease first); a refusal settles the lease unused and trains nothing
+        disk = admit_store_disk(store_root, f"skill-ranker-train-disk:{ds['version']}", dataset=estimate_bytes(ds), checkpoint=CHECKPOINT_MARGIN)
+    except RL.Refused as e:  # DiskRefused or an accounting-store refusal
+        settle(store_root, rid, 0, 0, 0, "cancelled")
+        return {"status": "LOCAL_RESOURCE_LIMIT", **disk_refusal(e), "readiness": rd, "dataset_version": ds["version"],
+                "next_action": "wait until the disk wake condition holds (free space on the Store volume); nothing was trained or written"}
     except BaseException:
-        settle(store_root, rid, 0, 0, round(time.time() - t0, 2), "error")  # a settlement error here surfaces; it is not swallowed
+        settle(store_root, rid, 0, 0, 0, "error")
         raise
-    settle(store_root, rid, 0, 0, round(time.time() - t0, 2), outcome)
+    disk_outcome = "unknown"  # until the body is known to have finished: a BaseException may leave the reload child running
+    try:
+        try:
+            rcpt = _train_locked(store_root, cfg, ds, rd, trainable(ds, fixture), fixture, t0, deadline)
+        except DeadlineExceeded as e:
+            outcome, rcpt = "timeout", {"status": "TIMEOUT", "reason": str(e), "max_seconds": cfg["max_seconds"], "readiness": rd, "next_action": "reduce epochs or use a bounded max_seconds (<=105); previous active checkpoint retained"}
+        except BaseException as e:
+            disk_outcome = "error" if isinstance(e, Exception) else "unknown"
+            settle(store_root, rid, 0, 0, round(time.time() - t0, 2), "error")  # a settlement error here surfaces; it is not swallowed
+            raise
+        disk_outcome = outcome
+        settle(store_root, rid, 0, 0, round(time.time() - t0, 2), outcome)
+    finally:
+        from . import disk_admission as DA
+        DA.release(store_root, disk["rid"], disk_outcome)
+    rcpt["disk_reservation"] = disk["rid"]
     return rcpt
 
 

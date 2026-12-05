@@ -146,6 +146,8 @@ def parser():
     w = wk_cmd.add_parser("skill-run", help="retrieve + select + INVOKE a retained skill (execute_skill) for a current contract; refused while a base job's visual gate is unresolved"); w.add_argument("--contract", required=True); w.add_argument("--skill")
     w = wk_cmd.add_parser("resources-migrate", help="one-time, idempotent: upgrade the canonical accounting store to amendment v2 and import scratch-store usage (actual vs stub split)"); w.add_argument("--import", dest="imports", action="append")
     wk_cmd.add_parser("resources", help="lease envelope: ceilings, usage, live leases, throughput, money boundary")
+    w = wk_cmd.add_parser("disk-release", help="confirm an uncertain disk writer stopped; retains operator authority and evidence")
+    w.add_argument("reservation"); w.add_argument("--authority", required=True); w.add_argument("--evidence", required=True)
     w = wk_cmd.add_parser("authorize-campaign", help="record explicit local campaign authority without aggregate caps; keeps accounting and safety gates")
     w.add_argument("--authorization-id", required=True); w.add_argument("--authority", required=True)
     w.add_argument("--planning-target-s", type=int, default=14400, help="advisory planning target, never an expiry")

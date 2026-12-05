@@ -799,6 +799,7 @@ def reconcile(store_root, now=None, fixture=None):
 
 def status(store_root, now=None, fixture=None):
     """Envelope, balance, live and unreconciled leases, throughput, money boundary, canonical identity. Fixture amendments are created on first use; a live one must be migrated."""
+    from . import disk_admission as DA
     now = time.time() if now is None else now
     s, owned, k = _anchor(store_root, fixture)
     try:
@@ -812,6 +813,7 @@ def status(store_root, now=None, fixture=None):
                 "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"], "settled": u["settled"], "reserved": u["reserved"], "remaining": _balance(a, u),
                 "campaign_authorization": _campaign(a), "aggregate_limits_enforced": _campaign(a) is None,
                 "gpu_concurrency": a["gpu_concurrency"],
+                "disk": DA.summary(s, k, now),   # per-volume headroom + active disk reservations (disk_admission)
                 "resident_trial": s.get(RESIDENT_TRIAL),
                 "resident_uncertain_leases": [l["rid"] for l in leases if _resident_uncertain(l, now)],
                 "lifecycle_unknown": s.get(LIFECYCLE_UNKNOWN),
