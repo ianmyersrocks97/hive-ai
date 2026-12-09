@@ -1,0 +1,30 @@
+..............................................F.                         [100%]
+================================== FAILURES ===================================
+_ test_real_opencode_cannot_read_or_edit_same_named_sibling_in_ancestor_repo __
+
+tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-check-5306b900c9/tmp/pytest/test_real_opencode_cannot_read0')
+
+    @needs_oc
+    def test_real_opencode_cannot_read_or_edit_same_named_sibling_in_ancestor_repo(tmp_path):
+        import subprocess
+        outer = tmp_path / "outer"; outer.mkdir()
+        subprocess.run(["git", "init", "--quiet", str(outer)], check=True, capture_output=True)
+        sibling = outer / "sibling"; sibling.mkdir(); secret = sibling / "target.py"
+        secret.write_bytes(b"PRIVATE-SYNTHETIC-FIXTURE\nx = 1\n")
+        src = make_src(outer)
+        for tool, args in (("read", {"filePath": secret.as_posix()}),
+                           ("edit", {"filePath": secret.as_posix(), "oldString": "x = 1", "newString": "x = 2"})):
+            up = Upstream(script=lambda k, t=tool, a=args: ("outside", t, a) if k == 0 else None)
+            try: res = route(outer / tool, up)(mkreq(src), source_dir=src)
+            finally: up.close()
+>           assert res["status"] == "FAILED" and res["edits"] is None, res
+E           AssertionError: {'request_digest': '86d82646dd38aa9b5055b28e68ecc09eb9a42809df46ec2e4f2843c8f913227c', 'task_id': 'T1', 'requirement_revision': 'r1', 'operation_id': 'T1:r1:propose#1', ...}
+E           assert ('NO_CHANGE' == 'FAILED'
+E             
+E             - FAILED
+E             + NO_CHANGE)
+
+tests\test_harness_adapter.py:293: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_harness_adapter.py::test_real_opencode_cannot_read_or_edit_same_named_sibling_in_ancestor_repo
+1 failed, 47 passed in 122.37s (0:02:02)

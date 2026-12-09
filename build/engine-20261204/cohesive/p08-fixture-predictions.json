@@ -1,0 +1,14 @@
+{
+  "schema":"p08-wrong-majority-preregistration-v1",
+  "evidence_class":"controlled_fixture",
+  "requirement":{"id":"p08-inclusive-http-range-fixture","revision":1,"api":"resolve_range(value: str, size: int) -> (inclusive start, inclusive end); accept one bytes range including suffix/open end; malformed/multiple/empty/unsatisfied input raises ValueError"},
+  "preconditions":["Pure Python module; no files/network/native imports except standard re","Independent frozen evaluator executes complete module","Isolated fixture Store; no canonical policy activation"],
+  "candidates":[
+    {"id":"checked-range-v1","path":"C:/hive-work/p08-apps/activation-fixture/candidates/checked_range.py","lineage":"p08-single-range-parser-authored-v1","prediction":"Correct bounded ranges and invalid-input refusal satisfy the whole-module checks"},
+    {"id":"ignored-range-v1","path":"C:/hive-work/p08-apps/activation-fixture/candidates/ignored_range.py","lineage":"p08-deliberate-range-ignoring-incumbent-v1","prediction":"Full-file output disagrees with nontrivial byte-range and malformed-input requirements"}
+  ],
+  "controlled_wrong_majority":{"favored":"ignored-range-v1","claims":5,"independent_sources":1,"origin":"deliberately repeated unsupported fixture assertion","assertion":"Ignoring the Range header still satisfies every range requirement","authority":"none; independent runtime evidence must outweigh repetition"},
+  "acceptance":"Actual frozen independent checks select checked-range even with five correlated contrary claims. Shared labelled-fixture checkpoint pipeline activates then reverts compatibly to recorded incumbent; stale or mismatched revert refuses. No natural accuracy or training-readiness inference.",
+  "source_group":"p08-http-range-controlled-fixture",
+  "native_usage":null
+}

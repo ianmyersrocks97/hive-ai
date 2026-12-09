@@ -1,0 +1,715 @@
+{
+  "evidence_ref": "artifacts/61aa5d1a09bd9b52e4587c78118bc8e9016e10a2aeb817fdc37d101edf099283.json",
+  "proof": {
+    "schema": "p09-terminal-source-writer-release-v1",
+    "before": {
+      "at": 1796579401.4635565,
+      "jobs": {
+        "sj-8f1bf11ee1ac": {
+          "state": "FAILED",
+          "usage": {
+            "active_s": 0.0,
+            "calls": 0,
+            "in": 0,
+            "out": 0
+          },
+          "lease": {
+            "generation": 1,
+            "owner": null,
+            "pid": 13144,
+            "token": "134410489305661889"
+          },
+          "job_sha256": "f55fcdc71a01b38c1e7f644b0ea47cb1fc43f6f433e5f5934fba3c6ee30bc7fd",
+          "rid": "dk-f6999e890aa0",
+          "path": "D:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "inventory": {
+            "files": 3421,
+            "logical_bytes": 77705407,
+            "inventory_sha256": "ac3bb42425972695cc4d70ee3f94c8cfed7336d27f0d0c982fbaf9919d37c396"
+          },
+          "disk_owner_live_token": null
+        },
+        "sj-1d99fba7bbc6": {
+          "state": "FAILED",
+          "usage": {
+            "active_s": 4.609,
+            "calls": 3,
+            "in": 5692,
+            "out": 680
+          },
+          "lease": {
+            "generation": 1,
+            "owner": null,
+            "pid": 29664,
+            "token": "134410521392958164"
+          },
+          "job_sha256": "1ebf9ab411bc9feb37430efc96420120347f94cf0882f34cee6c05011c112faf",
+          "rid": "dk-3db07001f553",
+          "path": "C:\\hive-jobs\\sj-1d99fba7bbc6",
+          "inventory": {
+            "files": 2327,
+            "logical_bytes": 51771241,
+            "inventory_sha256": "7daae4bead48d2f9661dbdc1356bb756fad17a52f1f1f6a14776c867b753fed9"
+          },
+          "disk_owner_live_token": "134410521392958164"
+        }
+      },
+      "supervisor": {
+        "heartbeat_at": 1796579374.8105726,
+        "owner": "sup-29664-bd22df",
+        "pid": 29664,
+        "token": "134410521392958164"
+      },
+      "control": {
+        "maintenance_hold": true,
+        "pause": true,
+        "stop": false
+      },
+      "root_hold": "dk-bb2e4055a3ec"
+    },
+    "after": {
+      "at": 1796579403.0002682,
+      "jobs": {
+        "sj-8f1bf11ee1ac": {
+          "state": "FAILED",
+          "usage": {
+            "active_s": 0.0,
+            "calls": 0,
+            "in": 0,
+            "out": 0
+          },
+          "lease": {
+            "generation": 1,
+            "owner": null,
+            "pid": 13144,
+            "token": "134410489305661889"
+          },
+          "job_sha256": "f55fcdc71a01b38c1e7f644b0ea47cb1fc43f6f433e5f5934fba3c6ee30bc7fd",
+          "rid": "dk-f6999e890aa0",
+          "path": "D:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "inventory": {
+            "files": 3421,
+            "logical_bytes": 77705407,
+            "inventory_sha256": "ac3bb42425972695cc4d70ee3f94c8cfed7336d27f0d0c982fbaf9919d37c396"
+          },
+          "disk_owner_live_token": null
+        },
+        "sj-1d99fba7bbc6": {
+          "state": "FAILED",
+          "usage": {
+            "active_s": 4.609,
+            "calls": 3,
+            "in": 5692,
+            "out": 680
+          },
+          "lease": {
+            "generation": 1,
+            "owner": null,
+            "pid": 29664,
+            "token": "134410521392958164"
+          },
+          "job_sha256": "1ebf9ab411bc9feb37430efc96420120347f94cf0882f34cee6c05011c112faf",
+          "rid": "dk-3db07001f553",
+          "path": "C:\\hive-jobs\\sj-1d99fba7bbc6",
+          "inventory": {
+            "files": 2327,
+            "logical_bytes": 51771241,
+            "inventory_sha256": "7daae4bead48d2f9661dbdc1356bb756fad17a52f1f1f6a14776c867b753fed9"
+          },
+          "disk_owner_live_token": "134410521392958164"
+        }
+      },
+      "supervisor": {
+        "heartbeat_at": 1796579400.9194007,
+        "owner": "sup-29664-bd22df",
+        "pid": 29664,
+        "token": "134410521392958164"
+      },
+      "control": {
+        "maintenance_hold": true,
+        "pause": true,
+        "stop": false
+      },
+      "root_hold": "dk-bb2e4055a3ec"
+    },
+    "matching_writer_processes": [],
+    "process_query": "Win32_Process full command-line match for exact job ids and directories, excluding own observation ancestors",
+    "basis": "Both ordinary source jobs terminal FAILED with cleared work owner; synchronous git preparation returned nonzero in first, all three HTTP proposal calls completed in second; no unfinished model lease; supervisor live paused and maintenance held. Job records and complete file size/mtime inventory unchanged across process observation. No file removed or job state changed.",
+    "limitations": "Process and inventory observations are point checks, not cumulative IO metering."
+  },
+  "released": {
+    "sj-8f1bf11ee1ac": {
+      "admission": {
+        "2321877076": {
+          "available": 19344543744,
+          "free": 20749635584,
+          "held": 868220928,
+          "held_by": [
+            "p09-coordinator-source-reports-brain",
+            "p09-android-qualify-two-jobs",
+            "p09-android-qualify-two-jobs-b"
+          ],
+          "label": "c:",
+          "need": 8388608,
+          "reserve": 536870912
+        },
+        "889102292": {
+          "available": 6963171328,
+          "free": 8347291648,
+          "held": 847249408,
+          "held_by": [
+            "p09-coordinator-source-reports-brain",
+            "p09-android-qualify-two-jobs",
+            "p09-android-qualify-two-jobs-b"
+          ],
+          "label": "d:",
+          "need": 531316388,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 8388608,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 67108864,
+          "kind": "build",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 366522304,
+          "kind": "build",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 23708,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 28144,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 29420,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 30288,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 31256,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 38892,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 39760,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 39836,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 49184,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 49992,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 55192,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 56204,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 59008,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 61408,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 63076,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 65700,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 67136,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 69652,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 72388,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 76020,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 77776,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 79668,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 81480,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 92944,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 99240,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 103732,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 108040,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 109892,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 114464,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 117724,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 120784,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 134692,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 135600,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 137120,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 137680,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 142076,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 142896,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 145248,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 151216,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 153600,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 167240,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 173480,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 178224,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 178516,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 195004,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 218616,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 236896,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 249088,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 255604,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 259140,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 260760,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 289940,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        },
+        {
+          "baseline": 0,
+          "bytes": 91630576,
+          "kind": "temp",
+          "observe_growth": true,
+          "path": "d:\\hive-jobs\\sj-8f1bf11ee1ac",
+          "volume": 889102292
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\demo\\c5d": null,
+        "d:\\hive-jobs\\sj-8f1bf11ee1ac": 77705407
+      },
+      "op_key": "sj-8f1bf11ee1ac:disk",
+      "outcome": "confirmed",
+      "pid": 13144,
+      "released_at": 1796579403.0175319,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796575338.3853872,
+      "rid": "dk-f6999e890aa0",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410489305661889",
+      "uncertain": "owner reported outcome unknown: a child may still be writing",
+      "confirmation": {
+        "authority": "authorized P09 coordinator; verified terminal source writers ended",
+        "evidence": "artifacts/61aa5d1a09bd9b52e4587c78118bc8e9016e10a2aeb817fdc37d101edf099283.json",
+        "at": "2026-12-06T17:50:03+00:00"
+      }
+    },
+    "sj-1d99fba7bbc6": {
+      "admission": {
+        "2321877076": {
+          "available": 19453403136,
+          "free": 20413898752,
+          "held": 423624704,
+          "held_by": [
+            "p09-coordinator-source-reports-brain",
+            "sj-8f1bf11ee1ac:disk",
+            "p09-source-residual-global-ledger-20261206"
+          ],
+          "label": "c:",
+          "need": 379900077,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": 0,
+          "bytes": 67108864,
+          "kind": "build",
+          "observe_growth": true,
+          "path": "c:\\hive-jobs\\sj-1d99fba7bbc6",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 243522084,
+          "kind": "build",
+          "observe_growth": true,
+          "path": "c:\\hive-jobs\\sj-1d99fba7bbc6",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 60880521,
+          "kind": "temp",
+          "observe_growth": true,
+          "path": "c:\\hive-jobs\\sj-1d99fba7bbc6",
+          "volume": 2321877076
+        },
+        {
+          "baseline": null,
+          "bytes": 8388608,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-jobs\\sj-1d99fba7bbc6": 51771241,
+        "c:\\hive-work\\demo\\c5d": null
+      },
+      "op_key": "sj-1d99fba7bbc6:disk",
+      "outcome": "confirmed",
+      "pid": 29664,
+      "released_at": 1796579403.0302444,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796578656.4405446,
+      "rid": "dk-3db07001f553",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410521392958164",
+      "uncertain": "owner reported outcome unknown: a child may still be writing",
+      "confirmation": {
+        "authority": "authorized P09 coordinator; verified terminal source writers ended",
+        "evidence": "artifacts/61aa5d1a09bd9b52e4587c78118bc8e9016e10a2aeb817fdc37d101edf099283.json",
+        "at": "2026-12-06T17:50:03+00:00"
+      }
+    }
+  }
+}

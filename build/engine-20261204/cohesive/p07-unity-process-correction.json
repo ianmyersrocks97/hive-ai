@@ -1,0 +1,28 @@
+{
+  "at": 1796516698.2984772,
+  "processes": [
+    {
+      "ProcessId": 3356,
+      "ParentProcessId": 20516,
+      "Name": "python.exe",
+      "CreationDate": "/Date(1796492005298)/",
+      "CommandLine": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m mom_pipeline.continuous_video run --config \"D:\\MOM Rig\\mom-station\\pipeline\\config\\continuous-video.json\""
+    },
+    {
+      "ProcessId": 26004,
+      "ParentProcessId": 3356,
+      "Name": "conhost.exe",
+      "CreationDate": "/Date(1796492005306)/",
+      "CommandLine": "\\??\\C:\\Windows\\system32\\conhost.exe 0x4"
+    },
+    {
+      "ProcessId": 10844,
+      "ParentProcessId": 30372,
+      "Name": "BestiaryStudio.exe",
+      "CreationDate": "/Date(1796516479668)/",
+      "CommandLine": "\"D:\\Bestiary-Studio\\build\\BestiaryStudio.exe\""
+    }
+  ],
+  "correction": "A1 ancestry-only ownedStillAliveAfter is not valid ownership evidence. PID3356 and child26004 predate the Unity launch (09:33 vs16:02 local) and belong to unrelated continuous-video work. No interruption performed; no private state read. PID10844 external native app likewise left untouched.",
+  "unity_limits": "Retain original process-list receipts as observations, not start-token-verified descendant ownership. B1 timeout termination and all-process-exit claim need exact review before promotion."
+}

@@ -1,0 +1,14 @@
+{
+  "index": 48,
+  "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-ix_gs0ci\\venv\\Scripts\\python.exe",
+    "-B",
+    "-c",
+    "\nimport copy, json\nfrom hive import pantheon_coverage as K, pantheon_operators as O\nregistry_before = copy.deepcopy(O.list_tools())\nreport = K.reconcile()\ndef mutate(x):\n    if isinstance(x, dict):\n        for k in list(x):\n            mutate(x[k])\n        x[\"__m\"] = 1\n    elif isinstance(x, list):\n        for y in list(x):\n            mutate(y)\n        x.append(\"__m\")\nmutate(report)\nprint(json.dumps({\"registry_unchanged\": O.list_tools() == registry_before,\n                  \"second_report_unchanged\": \"__m\" not in json.dumps(K.reconcile())}))\n"
+  ],
+  "cwd": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-ix_gs0ci\\installed-acceptance\\hostile-cwd",
+  "returncode": 0,
+  "expected": 0,
+  "stdout": "{\"registry_unchanged\": true, \"second_report_unchanged\": true}\n",
+  "stderr": ""
+}

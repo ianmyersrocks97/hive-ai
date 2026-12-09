@@ -1,0 +1,23 @@
+{
+  "at": 1796503709.9649003,
+  "classification": "Coordinator closeout storage procedure deviation; discovered after independent runtime review",
+  "initial_reservation": "dk-8f47f8c15c04",
+  "initial_declared_destination": "D:/MIcroMillionaire/07 - Agentic AI/Brain",
+  "omitted_service_destination": "D:/Tools/studio-brain/cache/ian",
+  "confirmed_revision_backup": {
+    "path": "D:\\Tools\\studio-brain\\cache\\ian\\revisions\\ee595b302d74e059-7551681a81a65681.md",
+    "bytes": 7945,
+    "sha256": "7551681a81a65681f1d20509d20acc2c2b12df110dbd71e207d9dffa70e82619"
+  },
+  "other_service_writes": "The existing service also maintains index.sqlite/WAL and transient lock/temp files under its cache. Incremental bytes and earlier context-call writes were not measured.",
+  "cause": "Coordinator accounted for owning notes but omitted the existing brain service backup/index destinations.",
+  "response": "Initial admitted operation released after tools completed. Follow-up admission dk-aa41d6af25c6 explicitly covers the Brain notes (1 MiB) and Ian service cache (16 MiB) before further writes; prior writes are not retroactively admitted. No deletion, database reset or model change.",
+  "evidence": [
+    "p05-brain-admission.json",
+    "p05-brain-release.json",
+    "p05-brain2-admission.json",
+    "D:/Tools/studio-brain/store.py:257",
+    "D:/Tools/studio-brain/memory.py:49"
+  ],
+  "acceptance_impact": "No HIVE source, checked delivery, task/effect identity or independent runtime outcome changed. This is a coordinator addendum, not independently reviewed as part of the earlier runtime verdict."
+}

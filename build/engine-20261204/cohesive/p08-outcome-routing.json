@@ -1,0 +1,20 @@
+{
+  "route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"task\": \"Implement narrow read-only HIVE outcome collector and ranker readiness; reuse existing grounding; exact all-attempt provenance, correlated lineage groups, unknown usage; Sonnet scoped files.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.3102000000071712,\n    \"throughput\": \"3224 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.19\n    },\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.17\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.07\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"30-60 min\",\n    \"complexity\": \"medium\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "model": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.6011935763103972,\n  \"uncertainty\": 0.4313143749985055,\n  \"complexity\": 0.5405888198757764,\n  \"reasoning\": \"Complexity: 54% | Confidence: 60% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.6538802484472048\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0\n    }\n  ],\n  \"inferenceTimeUs\": 358.69999998249114,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+      }
+    ],
+    "isError": false
+  }
+}

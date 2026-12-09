@@ -1,0 +1,16 @@
+{
+  "template": "hive:rcp:RCP02",
+  "nodes": [
+    {"id": "audit", "operator": "hive:tool:site.audit@1", "operator_kind": "parser",
+     "inputs": {"site": "schema:site-dir@v1"}, "outputs": {"report": "schema:site-audit-report@v1"},
+     "settings": {"work_order_step": 1}},
+    {"id": "preview", "operator": "hive:tool:site.preview@1", "operator_kind": "rules",
+     "inputs": {"site": "schema:site-dir@v1"}, "outputs": {"archive": "schema:site-preview-zip@v1"},
+     "settings": {"work_order_step": 2}}
+  ],
+  "edges": [],
+  "combine": "sequential",
+  "run": "sequential",
+  "verifier": "NONE",
+  "context_policy": {}
+}

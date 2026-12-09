@@ -1,0 +1,249 @@
+{
+  "schema": "hive-pantheon-bound-job-v1",
+  "job_id": "wo-3e5c72f681cee4f4",
+  "bound": true,
+  "canonical": {
+    "state": "VERIFIED",
+    "desired_state": "RUNNING",
+    "requirement_revision": 1,
+    "cursor": 2,
+    "event_cursor": 13,
+    "blocker": null,
+    "model_calls": 0,
+    "active_s": 0.2979999997187406
+  },
+  "task": {
+    "task_id": "hive:task:example-site-audit",
+    "task_rev": 1,
+    "family": "hive:family:retrieval@v1",
+    "capability_ids": [
+      "hive:cap:C08"
+    ],
+    "mode": "duty",
+    "activity": "PRACTICE",
+    "risk": "R1",
+    "budget": {
+      "attempts": 3,
+      "context_tokens": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "spend": 0,
+      "wall_seconds": 600
+    },
+    "acceptance": {
+      "required_outputs": [
+        "audit.md",
+        "audit.json",
+        "preview.zip"
+      ]
+    },
+    "sha256": "73ff5c4a29f24ca34c68b15056aa05d4742d1e823e2a57b21c50b442f52befad"
+  },
+  "recipe": {
+    "recipe_id": "bc4b8edd55be64b68b02ad44d9e7a0e514fa2f52bedd9bb2a5e1adf44ccddc2b",
+    "template": "hive:rcp:RCP02",
+    "topology_class": "RULES",
+    "combine": "sequential",
+    "verifier": "NONE",
+    "models": 0
+  },
+  "binding": {
+    "intent_id": "pt-2e5d74c97e584d0a",
+    "bound_at": "2026-12-08T10:58:55+00:00",
+    "requirement_revision": 1,
+    "digest": "d35db09a19ff887501a8d050c70632c45fdbabd09684d395c064bf70abb3afd7"
+  },
+  "stale": false,
+  "problems": [],
+  "qualification": {
+    "status": "UNKNOWN",
+    "fingerprint": "e9803d293f9e3647ecb118d4d7dde4d70cfd35adbd167771638ef2e60d3b1bdd",
+    "current_fingerprint": "e9803d293f9e3647ecb118d4d7dde4d70cfd35adbd167771638ef2e60d3b1bdd",
+    "fingerprint_current": true,
+    "evidence": []
+  },
+  "run_fingerprint": "2ad82129ba371745e36b4f38ce1109fd69948156308ae2d4693912b8cc2eefef",
+  "steps": [
+    {
+      "capability": "site.audit",
+      "node": "audit",
+      "operator": "hive:tool:site.audit@1",
+      "operator_kind": "parser",
+      "step": 1,
+      "state": "ACCEPTED",
+      "attempts": [
+        {
+          "attempt": 1,
+          "action": "page",
+          "state": "REJECTED",
+          "invocation_id": "84480996e76a4874a38027cf441aef69",
+          "observation_ok": false,
+          "observation_ref": "artifacts/ba070890d01d77f581dfab9ac50a1ceadb2df40ebdf0cfbe76fdd76d4ef639ae.json"
+        },
+        {
+          "attempt": 2,
+          "action": "styles",
+          "state": "ACCEPTED",
+          "invocation_id": "94cd426952cf4ccbaa0051f29d221321",
+          "observation_ok": true,
+          "observation_ref": "artifacts/1992b10fa5d1744f681f867ea486f57bccd032c312bd2ff4275961ae71f1b04e.json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audit.json",
+          "sha256": "04fe8c6a9a1f0dc942fb67761a62699ce4d63bf6c66051f11bf9d80e6adb8520",
+          "store_path": "output/workorders/wo-3e5c72f681cee4f4/step-1/attempt-2/audit.json"
+        },
+        {
+          "name": "audit.md",
+          "sha256": "868d4900d2a0cc5a2e6fa8c839da1ac06d415ca7b63c521b4b95791f28489a26",
+          "store_path": "output/workorders/wo-3e5c72f681cee4f4/step-1/attempt-2/audit.md"
+        }
+      ],
+      "verified_on_disk": true,
+      "observation_ok": true,
+      "winning_attempt": {
+        "invocation_id": "94cd426952cf4ccbaa0051f29d221321",
+        "observation_ref": "artifacts/1992b10fa5d1744f681f867ea486f57bccd032c312bd2ff4275961ae71f1b04e.json"
+      }
+    },
+    {
+      "capability": "site.preview",
+      "node": "preview",
+      "operator": "hive:tool:site.preview@1",
+      "operator_kind": "rules",
+      "step": 2,
+      "state": "ACCEPTED",
+      "attempts": [
+        {
+          "attempt": 1,
+          "action": "package",
+          "state": "ACCEPTED",
+          "invocation_id": "9aff8b16ff554c5fa2308060db04cd1a",
+          "observation_ok": true,
+          "observation_ref": "artifacts/2707c05383d9155901bfd677b5fd612fe9fa3a9c412f38c6545429c0154ff519.json"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "preview.zip",
+          "sha256": "58391766daf6926be04759fa49a1a9a3a49b179b3ca1e90e5dcaab9f964e8059",
+          "store_path": "output/workorders/wo-3e5c72f681cee4f4/step-2/attempt-1/preview.zip"
+        }
+      ],
+      "verified_on_disk": true,
+      "observation_ok": true,
+      "winning_attempt": {
+        "invocation_id": "9aff8b16ff554c5fa2308060db04cd1a",
+        "observation_ref": "artifacts/2707c05383d9155901bfd677b5fd612fe9fa3a9c412f38c6545429c0154ff519.json"
+      }
+    }
+  ],
+  "effects": [
+    {
+      "operation_id": "hive:op:wo-3e5c72f681cee4f4/r1/step-1",
+      "step": 1,
+      "capability": "site.audit",
+      "permission": "Make",
+      "risk": "R1",
+      "effect_class": "idempotent",
+      "gate": {
+        "required": [
+          "policy"
+        ],
+        "missing": [
+          "policy"
+        ],
+        "ready": false
+      },
+      "basis": "no S08 policy receipt exists in this build; the work-order executor itself confines writes to the job's output folder (no user files, no network, no spend)"
+    },
+    {
+      "operation_id": "hive:op:wo-3e5c72f681cee4f4/r1/step-2",
+      "step": 2,
+      "capability": "site.preview",
+      "permission": "Make",
+      "risk": "R1",
+      "effect_class": "idempotent",
+      "gate": {
+        "required": [
+          "policy"
+        ],
+        "missing": [
+          "policy"
+        ],
+        "ready": false
+      },
+      "basis": "no S08 policy receipt exists in this build; the work-order executor itself confines writes to the job's output folder (no user files, no network, no spend)"
+    }
+  ],
+  "acceptance": {
+    "evaluated": true,
+    "met": true,
+    "checks": [
+      {
+        "required_output": "audit.md",
+        "present": true
+      },
+      {
+        "required_output": "audit.json",
+        "present": true
+      },
+      {
+        "required_output": "preview.zip",
+        "present": true
+      }
+    ],
+    "note": "mechanical presence check against re-hashed outputs; not a VER verdict"
+  },
+  "claims": [
+    {
+      "claim_id": "hive:claim:wo-3e5c72f681cee4f4/step-1/audit.json",
+      "artifact": "step-1/audit.json",
+      "sha256": "04fe8c6a9a1f0dc942fb67761a62699ce4d63bf6c66051f11bf9d80e6adb8520",
+      "markers": [
+        "OBS"
+      ],
+      "scope": "hive:scope:work-order/wo-3e5c72f681cee4f4/step-1"
+    },
+    {
+      "claim_id": "hive:claim:wo-3e5c72f681cee4f4/step-1/audit.md",
+      "artifact": "step-1/audit.md",
+      "sha256": "868d4900d2a0cc5a2e6fa8c839da1ac06d415ca7b63c521b4b95791f28489a26",
+      "markers": [
+        "OBS"
+      ],
+      "scope": "hive:scope:work-order/wo-3e5c72f681cee4f4/step-1"
+    },
+    {
+      "claim_id": "hive:claim:wo-3e5c72f681cee4f4/step-2/preview.zip",
+      "artifact": "step-2/preview.zip",
+      "sha256": "58391766daf6926be04759fa49a1a9a3a49b179b3ca1e90e5dcaab9f964e8059",
+      "markers": [
+        "OBS"
+      ],
+      "scope": "hive:scope:work-order/wo-3e5c72f681cee4f4/step-2"
+    }
+  ],
+  "markers": {
+    "issued": [
+      "OBS"
+    ],
+    "withheld": {
+      "VER": "VER and REF are S05-owned: this build has no S05 verdict registry, and the bridge accepts no externally supplied verdict or grant"
+    }
+  },
+  "controls": {
+    "stop_file": false,
+    "supervisor_pause": false,
+    "held_pause": null,
+    "desired_state": "RUNNING",
+    "lease_live": false
+  },
+  "result": {
+    "recorded_at": "2026-12-08T10:58:55+00:00",
+    "ref": "artifacts/7e3b6c5354af0f47326984a1c98f039fce8fa76546b46a81e1d09c27597bcbbd.json",
+    "sha256": "7e3b6c5354af0f47326984a1c98f039fce8fa76546b46a81e1d09c27597bcbbd"
+  }
+}

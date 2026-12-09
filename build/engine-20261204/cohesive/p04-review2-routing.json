@@ -1,0 +1,32 @@
+{
+  "actual_model": "gpt-6.1-sol",
+  "surface": "native collaboration fresh-context Sol",
+  "provider_usage": "unknown",
+  "rationale": "Ian-requested independent Sol overseer; keyword fallback is not semantic confidence.",
+  "hooks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Fresh read-only Sol independent review of finished P04 corrections R1-R6: unknown inference occupancy persists without idle shortcut, repeated cancellation, unknown usage, positive revision checks, concurrent intent outbox, atomic source packet basis. Inspect exact manifest, no writes/tests/inference.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.2602000003680587,\n    \"throughput\": \"3843 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.38\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.36\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.34\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.675059472787134,\n  \"uncertainty\": 0.1773579966612302,\n  \"complexity\": 0.3766,\n  \"reasoning\": \"Complexity: 38% | Confidence: 68% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.35576\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.48372800000000005\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 127.49999994412065,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "p09-operational-review-v1",
+  "reviewer": "claude-opus-5-5 independent read-only",
+  "verdict": "NEEDS_FIXES",
+  "scoped_verdicts": {"source_workflow_resident_context": "PASS_SCOPED", "operational_learning": "NEEDS_FIXES"},
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "branch": "build/prototype",
+  "root_hold": {"rid": "dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_token_matches": true},
+  "canonical_access": "executable_skills.ReadOnlyStore with explicit db.close(); no writes",
+  "probes_run": 0,
+  "scratch_writes": 0,
+  "tests_run_by_reviewer": 0,
+  "tests_reported_by_coordinator": {"operational_learning": "18 passed (31 with the maintenance suites)", "resident_context": "7 new + 66 prior passed"},
+  "reviewed_sha256": {
+    "src/hive/operational_learning.py": "3a9630b28dfeb885246322a284eb14710c0a742cf34e0f36399eb5d497985234",
+    "src/hive/maintenance.py": "fdc1b75e8606d1968c1f4a41f8ee42361f14c2d5af17ce3945a5b84aee97d34d",
+    "tests/test_operational_learning.py": "da24e418cdf902296f59aa9268783d4eff8ef750f961834c9d17b980e38c4094",
+    "build/engine-20261204/cohesive/p09-operational-integration.md": "9643e8351c87175b856c6678fab45830eb5fc9334e0977a11c300e87efa8cf30",
+    "src/hive/source_workflow.py": "89a9395f36175f532a5836a68b39190a9547122baf28753c8be1b3e2071bc746",
+    "build/engine-20261204/cohesive/p09-source-context-before.py": "7b3d1302d5f7020900e27dba510850f4e597e8325a39f49cdfadc3c1b22102a3",
+    "tests/test_source_resident_context.py": "c271303a91c23325bfd877ab6b03cfacab173fe5f1dacfd88d50eee8f9f506b1",
+    "src/hive/m2_model.py": "721be74a5165e5e622e120b01c3a60998337d98a6d14ec4eda3a0cecfe9ed54f",
+    "src/hive/resource_leases.py": "968c235161f0d0818077dc313f68bcecd606bd7dcb43faf56ea88d4c6730a382",
+    "src/hive/supervisor.py": "e103f5a04bcc5e977382f47b892860b4e95d08132899a37deb1dba05cf755239",
+    "src/hive/selection_pipeline.py": "0f8ff9310eb64f9b200d70504c178fb56c4641b6e7022986b3f7c92d5efcda74",
+    "build/engine-20261204/cohesive/p09-path-preflight-check-v2.py": "500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece",
+    "build/engine-20261204/cohesive/p09-path-preflight.contract.json": "87f39dd5ad3c42fe20074078241cd3820b3a22347a806da4bd915048340b4640",
+    "build/engine-20261204/cohesive/p09-path-preflight-acceptance-v2.json": "6b9c90a4d3cc4a5bad4e1c22fdab5b01779a5a04359078d3903ff6543d38a2cd",
+    "build/engine-20261204/cohesive/p09-operational-registration.json": "466075139232b6b2e7229ef3fcd53e59cb42b6af8c582294d6110ebfeb4968b5"
+  },
+  "m2_model_scope_note": "only source_call 838-960 (resident gate) reviewed; the concurrent A-worker adapter-binding edits are not part of this verdict",
+  "blockers": [
+    {"id": "B1", "kind": "observed-canonical-readonly", "title": "wrong/merged defect labels: job.attempts never incremented; 13/14 canonical FAILED jobs (usage.calls=3) diagnosed 'code: before any proposal'; behaviour-evidence failure merged with check failures", "fix": "keep _observed unchanged (bound into evidence_sha256); derive attempts from propose# steps/usage.calls plus a digit-normalised reason_head only in _signature/_diagnose/_do_observe", "affects_registered_hyp": false, "gate": "before any oplearn_observe on canonical"},
+    {"id": "B2", "kind": "code-trace", "title": "run_unit exceptions propagate (_load Refused in watch/evaluate, ev[...] KeyError, submit mismatch, observe): maintenance fails on the same tier-1 unit every cycle and starves all learning units; would kill a dedicated supervisor step", "fix": "try/except in run_unit -> RUNTIME_REFUSED (final) or NEEDS_INPUT for observe", "gate": "before the cadence hook / first supervisor run"},
+    {"id": "B3", "kind": "code-trace", "title": "attach_comparison matches either delivered ref anywhere, including source_refs", "fix": "exact <= {candidate_ref, *output_refs}", "gate": "before attach_comparison"},
+    {"id": "B4", "kind": "code-trace", "title": "evaluator freeze not checked against content: register trusts evaluator_sha256 despite evaluator_path; attach accepts a pathless SP evaluator and never compares paths", "fix": "hash evaluator_path at register; attach requires ev.path equal to the registered path", "affects_registered_hyp": false, "gate": "before attach_comparison"}
+  ],
+  "should_fix": ["S1 successor evidence: older coalesced repeat of the same signature counts as new", "S2 BLOCKED/NEEDS_RECONCILIATION/AWAITING_CHECK candidate invisible (stays SUBMITTED)", "S3 resident_context contract + background candidate = guaranteed BLOCKED; refuse at register", "S4 native harness candidate is not low priority; producers omit harness model/route", "S5 identical-contract job created after the claim is adopted; check created_at < claimed_at", "S6 evidence may cite a non-FAILED job; attach/evaluate do not re-check DELIVERED", "resident unknown outcome: misleading 'settled/retry new lease' message; UNKNOWN hold has no release (existing RL policy)"],
+  "cadence_recommendation": {
+    "not_in_due": "_due runs inside _maintenance's O._txn; a second Store or a borrowed RunStates there is unsafe (nested BEGIN is swallowed, so eval_key differs)",
+    "seam": "OL.actionable(s): borrowed Store, kv reads only, submit/watch hids; units/tick gain observe=False",
+    "supervisor_step": "after ST.drain, before maintenance_due: if OL.actionable(self.s): r = OL.tick(root, {queue_waiting: self._queue_waiting}, observe=False); did_work -> 'maintenance'; then honour CTL.maintenance_hold -> 'idle'",
+    "submit_need": "(0,0,0): queueing is zero-inference; dispatch-time leases already gate the work",
+    "one_shot": "supervisor.control(store, maintenance_hold=True) before unpausing; maintenance is due now (n=31, 14.9h, +2 composition episodes)",
+    "observed_queue": {"ctl": {"pause": true, "stop": false}, "runnable_source_jobs": 0, "paused_held": "sj-9df800a40983 desired_state PAUSED", "legacy_jobs": 0, "work_orders": 0, "pending_hooks": 0, "side_runnable": false, "ol_state": "ol-a3c9433a43001d4a REGISTERED"}
+  },
+  "deviations": []
+}

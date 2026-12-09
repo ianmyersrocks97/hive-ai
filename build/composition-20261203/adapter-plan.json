@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "status": "BLOCKED",
+  "dataset_ref": "artifacts/b2305b3a28d3a6520ca99fb194e890cba25e224d1fefe3d71af736e790d2f1e0.json",
+  "qualified_examples": 4,
+  "groups": 2,
+  "excluded": 2,
+  "base": {
+    "id": "openai/gpt-oss-20b",
+    "file": "D:/LMStudio/models/lmstudio-community/gpt-oss-20b-GGUF/gpt-oss-20b-MXFP4.gguf",
+    "bytes": 12109565632,
+    "sha256": "65d06d31a3977d553cb3af137b5c26b5f1e9297a6aaa29ae7caa98788cde53ab",
+    "endpoint": "http://localhost:1234/v1",
+    "context": 32768
+  },
+  "training_packages": {
+    "torch": false,
+    "transformers": false,
+    "peft": false,
+    "safetensors": false
+  },
+  "provider_capabilities": {
+    "gguf_inference": true,
+    "adapter_format": null,
+    "preloaded_selection": null,
+    "file_hotswap": null,
+    "per_request_adapter": null,
+    "cache_identity_verified": false
+  },
+  "blockers": [
+    "Collect at least three distinct qualified real input groups, including an untouched held-out group; currently 2",
+    "Provision or select an existing training environment with: torch, transformers, peft, safetensors",
+    "Resolve a compatible owned trainable base/tokenizer/template; the serving GGUF is not a PEFT training base",
+    "Verify adapter export and selection through the actual serving API before enabling training"
+  ],
+  "parameter_updates": 0,
+  "training_executed": false,
+  "downstream_improvement": "not evaluated",
+  "resource_owner": "existing canonical resource_leases",
+  "next_action": "Collect at least three distinct qualified real input groups, including an untouched held-out group; currently 2",
+  "at": "2026-12-04T04:44:08+00:00",
+  "resolution_queue": [
+    {
+      "id": "adapter-prerequisite-1",
+      "state": "BLOCKED",
+      "action": "Collect at least three distinct qualified real input groups, including an untouched held-out group; currently 2",
+      "owner": "existing HIVE operator",
+      "dispatch": "no training until prerequisites verified"
+    },
+    {
+      "id": "adapter-prerequisite-2",
+      "state": "BLOCKED",
+      "action": "Provision or select an existing training environment with: torch, transformers, peft, safetensors",
+      "owner": "existing HIVE operator",
+      "dispatch": "no training until prerequisites verified"
+    },
+    {
+      "id": "adapter-prerequisite-3",
+      "state": "BLOCKED",
+      "action": "Resolve a compatible owned trainable base/tokenizer/template; the serving GGUF is not a PEFT training base",
+      "owner": "existing HIVE operator",
+      "dispatch": "no training until prerequisites verified"
+    },
+    {
+      "id": "adapter-prerequisite-4",
+      "state": "BLOCKED",
+      "action": "Verify adapter export and selection through the actual serving API before enabling training",
+      "owner": "existing HIVE operator",
+      "dispatch": "no training until prerequisites verified"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "hive-p08-data-independent-review-v2",
+  "verdict": "BLOCKED_MIXED_TASK_CLASS_EXPORT",
+  "provider": "OpenAI",
+  "model": "GPT-6.1 Sol (Codex)",
+  "native_token_cache_subscription_usage": null,
+  "root": "C:\\hive-work\\cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "hashes": {
+    "src/hive/outcome_learning.py": "ac2fddd096a1c2fc5181c0eefb050f1352925d95dfc18316d13773c1cb203117",
+    "tests/test_outcome_learning.py": "c7d84d64252b49332fb155c12753ecadd5c9fa65b8f1dff194f47c5600525b38",
+    "src/hive/executable_skills.py": "fbe771ba5b1c21b99216159babe305ff77a9a710cb11859632a8ff72616647bf",
+    "src/hive/skill_specialist.py": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c"
+  },
+  "hold": {
+    "rid": "dk-62d21e5abd16",
+    "state": "RESERVED",
+    "pid": 38048,
+    "token": "134409963067554557",
+    "verified_before_writes": true
+  },
+  "closed_blocker": {
+    "id": "DATA-EFFORT-1",
+    "verdict": "PASS_SCOPED_REPAIR",
+    "own_actual_readonly": [
+      {
+        "task": "wo-8bfecdca50f240f3",
+        "calls": 7,
+        "input": 19731,
+        "output": 4383,
+        "active_s": 29.657,
+        "unattributed_active_s": 0.251,
+        "complete": false,
+        "distinct_leases": 7,
+        "dedup_ops": 7,
+        "request_log": "match",
+        "ledger": "match"
+      },
+      {
+        "task": "wo-eb232ec799b2c63f",
+        "calls": 4,
+        "input": 7810,
+        "output": 1667,
+        "active_s": 13.063,
+        "unattributed_active_s": 0.499,
+        "complete": false,
+        "distinct_leases": 4,
+        "dedup_ops": 4,
+        "request_log": "match",
+        "ledger": "match"
+      }
+    ],
+    "inspection": "Settled composition leases count once despite calls/ops references; invalid_response rl-1449fbbf41e9 counts4154input/1024output. Missing/unsettled leases remain unknown; ops-only generations retained and flagged. Upper job/composition aggregates are corroboration,not added again. Source-read elapsed is unitemised; explicit residual/incomplete is appropriate.",
+    "native": "Own native handoff readback still has3unknown invocations,null call/token/time values,incomplete,legacy zero report preserved separately."
+  },
+  "blocking": [
+    {
+      "id": "DATA-CLASS-MIX-1",
+      "functions": [
+        "outcome_learning.collect coverage.task_evidence_classes",
+        "outcome_learning._canon"
+      ],
+      "finding": "Proposed hash-backed restrictions mixed with an unclassified task crash actual collect: coverage task_evidence_classes contains None and string keys; _canon json.dumps(sort_keys=True) raises TypeError comparing str and NoneType while creating document_sha256.",
+      "reproduction": "Readonly collect IDs wo-eb232ec799b2c63f,wo-8bfecdca50f240f3,wo-07ba53d41097be1b,sj-f37f0b3aa94a with p08-outcome-annotations.json. Real tool traceback retained in tool transcript; no writes were made by failed collection.",
+      "required": "Use stable string keys for class-count coverage (e.g. unknown) while task-level unknown remains null+reason; add mixed known/unknown class regression and refresh36record export."
+    }
+  ],
+  "annotations": {
+    "assessment": "Restrictions-only content appropriate; controlled declaration hash81296e69b518d8f8e9bec665f5446b4444151b521ee5c15a5aa7cee4318f898e,synthetic10ea45f8b05b01beead8b7d9fe941b9cacadef4f77e5603f8f88d0a0e224a54c verified. All source_evidence hashes independently verify against accepted P06/P07 receipts. No natural certification or labels; controlled-only/synthetic subset collect accepts classes and preserves null workorder labels.",
+    "limit": "Mixed unknown/restricted collection currently fails as above."
+  },
+  "readiness": {
+    "n": 2,
+    "positives": 1,
+    "negatives": 1,
+    "groups": 1,
+    "real_execution_kind": 2,
+    "bootstrap": 0,
+    "state": "COLLECTING_DATA",
+    "checkpoint": null,
+    "fit_justified": false
+  },
+  "tests": {
+    "retained_receipt": "p08-effort-repair-681377c5.json",
+    "passed": 29,
+    "source_stable": true,
+    "exit": 0,
+    "repeated": false,
+    "new_concern": "Mixed-class actual observation failure not covered by retained29 tests. Final integration still coordinator-owned,no result claimed."
+  },
+  "limits": [
+    "No broad273scan; own P06speech/native focused observations only.",
+    "Composition request/ledger token-pair multisets corroborate totals,not independent task outcomes or full identity proof.",
+    "Check logs supporting coverage do not themselves exclude labels.",
+    "No source/test changes,canonical mutation,models,native apps,delegates or held/private evaluator/TV reads; only these v2 reports written. Earlier reports retained.",
+    "Do not claim full outcome/data PASS until mixed-class export repaired and reviewed."
+  ]
+}

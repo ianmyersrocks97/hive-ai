@@ -1,0 +1,46 @@
+{
+  "requirement": "hive-cohesive-20261204-r1",
+  "prompt": "P03 maintenance-history source repair",
+  "role": "evaluator preparation only; not a candidate acceptance, no implementation change, no candidate read",
+  "evaluator_version": "cohesive-p03-r1.1",
+  "held_directory": "C:/hive-work/evaluators/cohesive-p03-r1",
+  "held_directory_note": "evaluator-private: neither the parent nor any implementer opens it before candidate freeze",
+  "frozen_hashes": {
+    "checker_sha256": "d8877a5283530801714f0fd28a3567dbf3f7c0a5388b67b6c0c1ae2cc93c0f15",
+    "inputs_sha256": "975de2a84a4b6c6181dc697945cfa77d27135dcbb670aea830aa8af94e262208",
+    "combined_freeze_sha256": "aeeeadc5be2e641efa42094702f62df95f7bb966bc40466650c95382892dad92",
+    "original_immutable_checker_sha256": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+    "original_immutable_checker_unchanged": true
+  },
+  "coverage": {
+    "cases": 4,
+    "types": [
+      "exact preservation of pre-existing persisted prior records, including unknown fields",
+      "repeated slot reuse with cadence and later completion/failure",
+      "injected write-failure sweep over the replacement transaction (whole-store rollback)",
+      "owner fencing before and during the unit, plus rerun after the lease is restored"
+    ],
+    "design": "behavioural over real isolated Store/Supervisor; any durable layout under supervisor/maintenance/ is accepted; no models, services or canonical Store writes; per-case values and expected records are private",
+    "freshness": "inputs authored for this evaluator and independent of the original checker's fixtures; this is freshness against that checker's cases, not a general-success claim"
+  },
+  "baseline": {
+    "target": "pinned defective base ce512f7b753b9b71bde61d92e40cc2f56b198d8b (cohesive/p03-frozen-baseline)",
+    "result": "FAIL (exit 1)",
+    "cases_failed": "3 of 4",
+    "self_validation": "satisfiability and detection confirmed with scratch variants derived only from the pinned baseline (one accepted; four atomicity/fence mutants rejected); variants then deleted; no current fixed or candidate source was read"
+  },
+  "invocation": {
+    "command": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe C:/hive-work/evaluators/cohesive-p03-r1/check_p03_history.py <REPOSITORY_ROOT> [--supervisor-file <FILE>]",
+    "env": "PYTHONDONTWRITEBYTECODE=1; temp is created under the held directory's tmp/",
+    "pass": "exit 0 and JSON passed=true; run the original immutable checker as well, which also enforces the only-_maintenance source boundary",
+    "before_use": "later evaluation must admit its own disk demand and verify both frozen hashes above"
+  },
+  "disk_admission": {
+    "module": "hive.disk_admission (canonical accounting store)",
+    "demand_bytes": 16777216,
+    "volume": "C:",
+    "reservation": "dk-8674f4bd5766, held by a helper process during writes and checks; release outcome recorded after check-process exit",
+    "free_at_admission_bytes": 1366282240
+  },
+  "spend": "$0 extra; no model, service, push, publication or canonical task/control change"
+}

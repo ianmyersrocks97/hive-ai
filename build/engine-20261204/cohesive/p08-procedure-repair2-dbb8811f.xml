@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.467" timestamp="2026-12-05T19:30:52.099962-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_p06_research_integration" name="test_selected_historical_dependency_rich_version_beats_the_newer_weak_origin_without_a_model" time="0.124"><error message="failed on setup with &quot;AssertionError: Refused: tests must not touch the real canonical accounting store: pass fixture=True / set HIVE_RESOURCE_FIXTURE=1, or point AMEND_FILE at a temporary canonical store&#10;assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair2-dbb8811f/pytest'), _trace=&lt;...dowsPath('C:/hive-work/p08-checks/p08-procedure-repair2-dbb8811f/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+            d1 = W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])
+&gt;           assert d1["state"] == "VERIFIED", d1["blocker"]
+E           AssertionError: Refused: tests must not touch the real canonical accounting store: pass fixture=True / set HIVE_RESOURCE_FIXTURE=1, or point AMEND_FILE at a temporary canonical store
+E           assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:321: AssertionError</error></testcase></testsuite></testsuites>

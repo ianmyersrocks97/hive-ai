@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="7" time="45.619" timestamp="2026-12-05T11:45:23.161999-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_p05_static_fixes" name="test_steer_after_propose_supersedes_the_saved_proposal_instead_of_applying_it" time="10.459" /><testcase classname="tests.test_p05_static_fixes" name="test_same_revision_instruction_edit_after_propose_rebuilds_under_a_new_operation" time="11.911" /><testcase classname="tests.test_p05_static_fixes" name="test_applied_attempt_that_goes_stale_keeps_its_effect_and_is_never_checked_or_delivered" time="9.280" /><testcase classname="tests.test_p05_static_fixes" name="test_compaction_installed_after_packet_rebuilds_it_and_audit_events_do_not" time="6.610" /><testcase classname="tests.test_p05_static_fixes" name="test_evidence_only_event_after_the_summary_is_retrievable_through_the_facade" time="1.756" /><testcase classname="tests.test_p05_static_fixes" name="test_native_counter_presence_is_preserved_from_parser_to_observation" time="0.061" /><testcase classname="tests.test_p05_static_fixes" name="test_delivery_artifact_resolves_its_producing_attempt_after_reopen" time="4.987"><failure message="ValueError: too many values to unpack (expected 1)">tmp_path = WindowsPath('D:/hive-work/p05-checks/p05-staticfix1-b202f6d0/pytest/test_delivery_artifact_resolve0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000141896513D0&gt;
+
+    def test_delivery_artifact_resolves_its_producing_attempt_after_reopen(tmp_path, monkeypatch):
+        J = Job(tmp_path, monkeypatch)
+        j = J.run(); assert j["state"] == "DELIVERED", j.get("blocker")
+        d = j["steps"]["deliver"]["receipt"]
+        assert d["attempt"] == 1
+        s = Store(J.store)
+        try: files = s.read_artifact(d["manifest_ref"])["files"]
+        finally: s.close()
+        for ref in (d["manifest_ref"], d["evidence_ref"], files["change.patch"]):
+            prov = task_cli.dispatch(ns(J.store, task_command="provenance", task=J.jid, artifact=ref))   # reopened Store, CLI facade
+&gt;           p, = prov["artifact"]["producers"]
+            ^^
+E           ValueError: too many values to unpack (expected 1)
+
+tests\test_p05_static_fixes.py:177: ValueError</failure></testcase></testsuite></testsuites>

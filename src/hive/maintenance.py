@@ -770,13 +770,78 @@ def _skill_units(store_root, ctx):
     for ep in _source_episodes(store_root, ctx):  # tier 2: a finished source job not yet consolidated into a skill / failure record
         if ep.get("job_id") and ep["job_id"] not in seen:
             units.append({"tier": 2, "kind": "consolidate_episode", "id": ep["job_id"], "need": (0, 0, 0), "category": "maintenance", "episode": ep})
+    import importlib.util  # P09 lane F: registered operational-learning hypotheses are ordinary maintenance units (submit / watch / evaluate / observe)
+    if importlib.util.find_spec("hive.operational_learning"):
+        try:
+            from . import operational_learning as OL
+            units += OL.units(store_root)
+        except Exception as e:  # visible, never silent and never fatal to the other learning units
+            units.append({"tier": 1, "kind": "oplearn_unavailable", "id": "!error", "need": (0, 0, 0), "category": "maintenance", "error": f"{type(e).__name__}: {str(e)[:160]}"})
+    try:  # P11: registered installed-component upstream watches are ordinary tier-2 units (one per supervisor-numbered cycle)
+        if importlib.util.find_spec("hive.upstream_learning"):
+            from . import upstream_learning as UL
+            units += UL.units(store_root)
+    except Exception as e:  # visible, never silent and never fatal; a failed module is NOT imported again by the dispatch below
+        units.append({"tier": 2, "kind": "upstream_inspect", "id": "!error", "need": (0, 0, 0), "category": "maintenance", "error": f"{type(e).__name__}: {str(e)[:160]}"})
     return sorted(units, key=lambda u: (u["tier"], u["id"]))
 
 
-def learning_unit(store_root, ctx, tiers=(1, 2)):
-    """Run the first eligible skill-learning unit of the given tiers. -> {kind, id, did_work, outcome, ...}; {} when none; None when the queue asked us to yield."""
+# ---------------------------------------------------------------- P11: restrictive maintenance scope (supervisor control key `maintenance_scope`)
+SCOPE_KINDS = ("upstream_watch", "oplearn_evaluate", "oplearn_observe")
+SCOPE_VISIBLE = ("oplearn_unavailable", "upstream_inspect")   # enumeration-failure reports: they never do work, so a scoped cycle still shows a broken enumerator
+
+
+def maintenance_scope(value):
+    """Validate the control value. -> (tuple of kinds | None, problem | None). None (absent/null) = the unchanged complete cycle; anything else must be a non-empty list of
+    unique kinds from SCOPE_KINDS. A scope can only RESTRICT what maintenance does; it grants nothing."""
+    if value is None: return None, None
+    if type(value) is not list or not value: return None, "maintenance_scope must be a non-empty list of unit kinds " + repr(SCOPE_KINDS)
+    if any(type(x) is not str for x in value): return None, "maintenance_scope entries must be strings"
+    unknown = [x for x in value if x not in SCOPE_KINDS]
+    if unknown: return None, "maintenance_scope names unknown kinds: " + repr(unknown)[:200]
+    if len(set(value)) != len(value): return None, "maintenance_scope kinds must be unique"
+    return tuple(value), None
+
+
+def _scoped_units(store_root, kinds):
+    """Only the requested kinds, read from their own owners' enumerators; the skill/improvement/episode/cap-candidate enumeration is never read."""
+    import importlib.util
+    units, want_ol = [], [k for k in kinds if k.startswith("oplearn_")]
+    if want_ol:
+        try:
+            if importlib.util.find_spec("hive.operational_learning"):
+                from . import operational_learning as OL
+                units += OL.units(store_root, kinds=want_ol)
+        except Exception as e:
+            units.append({"tier": 1, "kind": "oplearn_unavailable", "id": "!error", "need": (0, 0, 0), "category": "maintenance", "error": f"{type(e).__name__}: {str(e)[:160]}"})
+    if "upstream_watch" in kinds:
+        try:
+            if importlib.util.find_spec("hive.upstream_learning"):
+                from . import upstream_learning as UL
+                units += UL.units(store_root)
+        except Exception as e:
+            units.append({"tier": 2, "kind": "upstream_inspect", "id": "!error", "need": (0, 0, 0), "category": "maintenance", "error": f"{type(e).__name__}: {str(e)[:160]}"})
+    return sorted([u for u in units if u["kind"] in kinds or u["kind"] in SCOPE_VISIBLE], key=lambda u: (u["tier"], u["id"]))
+
+
+def run_scoped_cycle(store_root, ctx, kinds):
+    """One RESTRICTED maintenance cycle: at most one existing unit of the requested kinds through learning_unit (-> OL.run_unit / UL.run_unit), then return. No composition cycle,
+    promote, acquisition, capability repair, ranker, cleanup or learning-status write happens here, and no quota, timer or task authority is added: the supervisor still owns the
+    numbering, cadence, yield and its own record. -> the cycle result (did_work False for an unchanged watch) or {yielded: True, ...} while foreground work waits."""
+    scope, bad = maintenance_scope(list(kinds) if isinstance(kinds, (list, tuple)) else kinds)
+    if bad or scope is None: raise ValueError(bad or "a scoped cycle needs a scope")
+    base = {"scope": list(scope)}
+    if ctx["queue_waiting"]():
+        return {**base, "yielded": True, "at_step": "rank", "next_action": "none: interactive/recovery work has priority; the scoped cycle stays due"}
+    unit = learning_unit(store_root, ctx, tiers=(1, 2), kinds=scope)
+    if unit is None: return {**base, "yielded": True, "at_step": "learn"}
+    return {**base, "decision": "scoped maintenance", "did_work": bool(unit.get("did_work")), "unit": unit or None}
+
+
+def learning_unit(store_root, ctx, tiers=(1, 2), kinds=None):
+    """Run the first eligible skill-learning unit of the given tiers. -> {kind, id, did_work, outcome, ...}; {} when none; None when the queue asked us to yield. `kinds` (the scoped cycle) enumerates ONLY those kinds."""
     ES, blocked = _skills(), None
-    for u in [x for x in _skill_units(store_root, ctx) if x["tier"] in tiers]:
+    for u in [x for x in (_skill_units(store_root, ctx) if kinds is None else _scoped_units(store_root, kinds)) if x["tier"] in tiers]:
         if ctx["queue_waiting"]():
             return None
         base = {"tier": u["tier"], "kind": u["kind"], "id": u["id"], "did_work": False}
@@ -788,6 +853,33 @@ def learning_unit(store_root, ctx, tiers=(1, 2)):
             if not ok:
                 blocked = blocked or dict(base, status=gate_status(why), outcome=why, next_action="wait for a new resource lease or an explicit grant")
                 continue
+        if u["kind"].startswith("oplearn_"):
+            if u["kind"] == "oplearn_unavailable":
+                blocked = blocked or dict(base, status="NEEDS_INPUT", outcome=u["error"], next_action="operational_learning could not read its records")
+                continue
+            from . import operational_learning as OL
+            r = dict(base, **OL.run_unit(store_root, u, ctx))
+            if r["did_work"]:
+                return r
+            if r.get("yielded"):
+                return None
+            blocked = blocked or r
+            continue
+        if u["kind"].startswith("upstream_"):  # P11: a failing, unchanged or unimportable watch reports did_work False and never aborts or starves the units behind it
+            try:
+                if u["kind"] == "upstream_inspect":  # local: this unit exists BECAUSE importing/enumerating the module failed; it is never imported again here
+                    r = dict(base, outcome=u.get("error", "upstream watch enumeration failed"), status="NEEDS_INPUT", next_action="repair hive.upstream_learning; other maintenance continues")
+                else:
+                    from . import upstream_learning as UL
+                    r = dict(base, **UL.run_unit(store_root, u, ctx))
+            except Exception as e:  # an import or dispatch failure is visible, did_work False, and never aborts later units
+                r = dict(base, outcome=f"upstream watch dispatch failed: {type(e).__name__}: {str(e)[:160]}", status="NEEDS_INPUT", next_action="repair hive.upstream_learning; other maintenance continues")
+            if r["did_work"]:
+                return r
+            if r.get("yielded"):
+                return None
+            blocked = blocked or r
+            continue
         if u["kind"] == "cap_continuation":
             r = ES.open_capability_continuation(store_root, u["id"])
             return dict(base, did_work=True, outcome=r["status"], status="AWAITING_CHECK", detail={"improvement": r["imp_id"], "remaining_failures": r["remaining_failures"], "variants": len(r["delta"]["variants"]),

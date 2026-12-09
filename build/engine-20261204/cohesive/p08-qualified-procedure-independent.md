@@ -1,0 +1,9 @@
+# P08 qualified ordinary procedure review
+
+PASS_SCOPED_ACTUAL_PARAMETERIZED_PROCEDURE. wo-54f60d9a8866303f genuinely uses selected P06v2withall4originalclaimdependencies,currentversions andfresh4source/tool/basis bindings inbothactualtoolpackets.2acceptedsteps/1attempt each,0modelcalls,4source reads,2actions.
+
+Independentwholeaudit recomputation passes;33ZIPmembers CRC/names/allbytes match freshgala-v4includingrevision4note. ZIP SHA88c6ab8d3da30ff81c5a4767668bb42532beb2c34ebe4df39f77edfccb326d68. Missingfonts/deps remainexplicit,nositevisual/publicationclaim.
+
+Headv4andnewapplication recorded onlynewjob;oldv1/v2/v3prefix,wo17originclassification androllback/incumbenthistoryretained. Currentheldsupervisor27660tokenmatches;nocontrolsused.
+
+Stalepreconditionrefusal remains isolatedtest evidence,notnewcanonicalruntimecase. Exactreceipt/source/artifacthashes andlimits inJSON. OpenAI GPT-6.1Sol;nativeusageunknown.

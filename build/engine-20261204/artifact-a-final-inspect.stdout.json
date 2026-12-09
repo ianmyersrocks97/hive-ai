@@ -1,0 +1,159 @@
+{
+  "blocker": "ValueError: workflow name already has another definition",
+  "composition": {
+    "brief_sha256": "80dedae01502a0c594dc5582c72d804d7379d7d1a0def62ecd6a149289933b90",
+    "calls": {
+      "check:0:1": {
+        "generation": 0,
+        "lease": "rl-d6a95cb5de26",
+        "raw_ref": "artifacts/3aad4f564f800f2a58b3cf089ec0011b86ad8783666c997032a283df5c78e605.json",
+        "reply_ref": "artifacts/059d95851fbb5f8073fe9faf2fc93909b908b8b8644a851b54e9116138035d0c.json",
+        "request_ref": "artifacts/4c318d657cdef41854bce77b9bd9e45e0d5efd1c04e1a868d44fac6814013dc3.json",
+        "reserved_s": 120,
+        "reserved_tokens": 2111,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 100,
+          "completion_tokens_details": {
+            "reasoning_tokens": 45
+          },
+          "prompt_tokens": 719,
+          "total_tokens": 819
+        }
+      },
+      "choose:0:1:0": {
+        "generation": 0,
+        "lease": "rl-efec3d196b80",
+        "raw_ref": "artifacts/510985ccb6b049909b74d1e56aa65f40fd8b07151f2b0034388f1e30f7b8933f.json",
+        "reply_ref": "artifacts/63bfe549122ee02eea7d953e013b1a4d8dbfa2fa33a3957eec8bc2fb36b73cf7.json",
+        "request_ref": "artifacts/059a1ccc4932c4a5b2b41b770fbb78282a27ee88ab280954536b86d16eaaf10b.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1972,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 87,
+          "completion_tokens_details": {
+            "reasoning_tokens": 39
+          },
+          "prompt_tokens": 426,
+          "total_tokens": 513
+        }
+      }
+    },
+    "decisions": [
+      {
+        "action": "studio_softbox",
+        "attempt": 1,
+        "evidence": [],
+        "reason": "The goal specifies using softbox lighting for the 2.5D Prompt Emperor caller studio template.",
+        "step": 0
+      },
+      {
+        "attempt": 1,
+        "checker_ref": "artifacts/1aea1399b6996433a912ff12a4ef04145c0a5fb9f980856a99012e59a52f31a1.json",
+        "step": 0
+      }
+    ],
+    "episode_ref": "artifacts/5bf8f7f40490f54576571918f4a8944586959b187875a6d5521a99e9def9761f.json",
+    "evidence": [],
+    "family": "29d575837b81f0cdcb25e78b",
+    "recipe_ref": "artifacts/435f8c49b829b1a8049e99ad68ab191830148833a034888fd650c501a40ffd6a.json",
+    "retrieved": [],
+    "reuse": "untried",
+    "usage": {
+      "model_calls": 2,
+      "source_reads": 0,
+      "tokens": 1332,
+      "tool_actions": 1
+    },
+    "used_evidence": []
+  },
+  "created_at": "2026-12-04T18:08:23+00:00",
+  "cursor": 1,
+  "definition_ref": "artifacts/4cd77576caaa067f7249f2ff8b90f4280458906efadade889853c7e6e1de7b00.json",
+  "goal": "Create editable 2.5D Prompt Emperor caller studio template from the existing cutout. Use softbox lighting, a purple accent and tight shoulders-up framing, preserving full crown and face. Save native scene and720x1280 preview.",
+  "history": [
+    {
+      "at": "2026-12-04T18:08:59+00:00",
+      "reason": "ValueError: workflow name already has another definition",
+      "state": "BLOCKED"
+    }
+  ],
+  "job_id": "wo-60061e0b8bfbb6f9",
+  "kind": "work_order",
+  "lease": null,
+  "state": "BLOCKED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-60061e0b8bfbb6f9\\step-1\\attempt-1\\engine-receipt.json",
+      "attempts": [
+        {
+          "action": "studio_softbox",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-60061e0b8bfbb6f9\\step-1\\attempt-1\\engine-receipt.json",
+          "body_ref": "artifacts/2fe79d98f2a32f19449b3d45c731b67549be531db1b9f79d309ef274e0d5aa52.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-60061e0b8bfbb6f9\\step-1\\attempt-1\\engine-receipt.json",
+            "discrepancy": "",
+            "facts": {
+              "accent": "purple",
+              "blender_version": "4.5.10 LTS",
+              "camera_scale": 2.3499999046325684,
+              "cpu_only": true,
+              "dimensions": [
+                720,
+                1280
+              ],
+              "first_observation_sha256": "6d4b429a7223c8cb5769724e52ed89b4074375bb98f01d6c115727de40238a20",
+              "framing": "tight",
+              "fresh_blender_process": true,
+              "image_dependencies": 1,
+              "inference_calls": 0,
+              "lighting_action": "studio_softbox",
+              "lighting_objects": [
+                "Fill softbox",
+                "Key softbox"
+              ],
+              "native_observation_sha256": "b70901e83edeec1e1dd4cf742ede4f025efa6cf97c0503b9488ba0baeaea287b",
+              "native_scene_sha256": "76a3c465727208a60e4ffd9329ae297175753faf0f84039a8bbdbcc6660946be",
+              "native_seed": 42,
+              "observer_script_sha256": "fb49c26c61c28ba49e3d0b51a65325defff29802a2b153b857ca344d4b063937",
+              "packed_asset_sha256": "db1e69fb7e51d363995c8bdf732c9597fa794198c95c2f36e4cb205ee6dd33fc",
+              "reopened_native": true,
+              "subject_dimensions": [
+                2.450000047683716,
+                2.9284656047821045,
+                0.0
+              ],
+              "visual_review_pending": true
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/49e6de30d8aa02401b8ef88c41bf154391f799f897659c731dd197ea55cb508f.json",
+          "packet_ref": "artifacts/cd3a2c8220539a89836ab5ae6e2afa227cbfca92b004397d2112d88445106a8d.json",
+          "reserved_s": 600,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "engine.blender.studio",
+      "output_manifest": {
+        "2de04cd4.request.json": "bae88276c2f487e54035ab237e7c8cf71750bf6a47b22f52641e9626d94fbc4b",
+        "2de04cd4.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "2de04cd4.stdout": "a0a126fe29bc4a6fd9dcd544006405a3a4033b715ef33c1fa61dd8388cc5af86",
+        "engine-receipt.json": "366e3866aba76230129c84f00f0aceee7d5114c67e06c2544829a87590b39581",
+        "fad75263.request.json": "13225530cdde856f68e8cc2a1705dca49953c9e3c05c0c8e64308902ab164658",
+        "fad75263.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fad75263.stdout": "e1576c6a47be1d2d700d3ecc502b93ccfd3516eb5bc3e4020e5343764c5324df",
+        "preview.png": "45827689398596349dbbd9af5966566497c659981023977691ef293f9b584128",
+        "scene.blend": "76a3c465727208a60e4ffd9329ae297175753faf0f84039a8bbdbcc6660946be"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 34.65199999999999,
+    "cached_tokens": null,
+    "external_accounting": "see adapter receipts; not measured by the tool runner",
+    "input_tokens": null,
+    "model_calls": null,
+    "output_tokens": null
+  }
+}

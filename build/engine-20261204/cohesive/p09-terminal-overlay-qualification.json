@@ -1,0 +1,375 @@
+{
+ "schema": "p09-terminal-overlay-qualification-v1",
+ "at": 1796581071.251622,
+ "qualified": true,
+ "checks": {},
+ "resources_before": {
+  "free_bytes": {
+   "C:/": 22940651520,
+   "D:/": 6341738496
+  },
+  "cpu_load_pct": 68.0
+ },
+ "own_admission": {
+  "rid": "dk-90e260f0558c",
+  "op_key": "p09-terminal-overlay-qual-1",
+  "pid": 27844,
+  "token": "134410546710042741",
+  "root_hold": {
+   "rid": "dk-bb2e4055a3ec",
+   "pid": 21792,
+   "token": "134410452943140077"
+  }
+ },
+ "contract": {
+  "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-disk.contract.json",
+  "sha256": "d3406c1ff6dc1fb86cb0e707381d74aef68ff1da6963410149ee193643e40785",
+  "contract_problems": [],
+  "allowed_files": [
+   "src/hive/source_workflow.py"
+  ],
+  "harness": {
+   "route": "t3-claude",
+   "model": "claude-sonnet-5-5"
+  },
+  "limits": {
+   "in": 4096,
+   "out": 2048,
+   "max_repairs": 2,
+   "max_edits": 4,
+   "call_timeout_s": 180
+  },
+  "max_repairs": 2,
+  "collect_stats": true,
+  "workdir_root": "D:/hive-jobs"
+ },
+ "prepare": {
+  "job_id_in_scratch_store": "sj-f732ca364858",
+  "work": "C:\\hive-work\\p09-checks\\terminal-overlay-qual-1\\job\\work",
+  "work_path_len": 56,
+  "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "tree": "1b992bc68be2f68bc0b3e54d08386e80b22b9865",
+  "files": 1423,
+  "baseline_sha256": "8c0ec635f58b3733dd51c5352dfcc9d6ceeea5d8c4124ff55b6286073242e5a5",
+  "base_patch": "2f5739d6be16e7c086babbe858331770c2e214d6be770cde550b89c1a4c3c7d2"
+ },
+ "byte_compare": {
+  "pinned_files": 458,
+  "mismatched": [],
+  "missing_in_work": [],
+  "extra_in_pinned_dirs": [],
+  "pinned_not_in_parent": [],
+  "parent_aggregate_now": "82ddfbbd21d90bdca4dc8a3fb97d131163078f38da58ab0408478c1caec23a18",
+  "manifest_aggregate": "82ddfbbd21d90bdca4dc8a3fb97d131163078f38da58ab0408478c1caec23a18",
+  "parent_unchanged_since_manifest": true,
+  "dependency_modules": {
+   "count": 54,
+   "all_equal": true
+  },
+  "source_workflow_sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+  "source_workflow_equals_parent_and_expected": true,
+  "checker_asset_sha256": "be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a",
+  "checker_asset_equals_frozen": true
+ },
+ "packet": {
+  "est_in_tokens": 2470,
+  "limits": {
+   "in": 4096,
+   "out": 2048
+  },
+  "cap_ok": true,
+  "regions": [
+   {
+    "end": 782,
+    "file": "src/hive/source_workflow.py",
+    "start": 733
+   },
+   {
+    "end": 873,
+    "file": "src/hive/source_workflow.py",
+    "start": 869
+   }
+  ],
+  "packet_sha256": "e113453e1a462c268bcf0afe6b7660aa4ce548d1621af12958a9b5afea3e5b0c",
+  "path": "C:\\hive-work\\p09-checks\\terminal-overlay-qual-1\\job\\packets\\packet-1.txt",
+  "model_calls": 0
+ },
+ "checker_run": {
+  "argv": [
+   "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+   "-B",
+   "-X",
+   "utf8",
+   "C:\\hive-work\\p09-checks\\terminal-overlay-qual-1\\job\\work/.hive-checks/check_terminal_disk.py",
+   "C:\\hive-work\\p09-checks\\terminal-overlay-qual-1\\job\\work",
+   "C:\\hive-work\\p09-checks\\terminal-overlay-qual-1\\job\\work/../terminal-disk-checks",
+   "--expect-sha256",
+   "be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a",
+   "--acceptance",
+   "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-disk-acceptance-v1.json"
+  ],
+  "exit": 1,
+  "seconds": 19.3,
+  "stdout_bytes": 21978,
+  "stderr_tail": "error: invalid object 100644 2fa992c0b8b5c6acd2bdd4fa31de29d29799bdd5 for 'other.txt'\nerror: cannot read '2fa992c0b8b5c6acd2bdd4fa31de29d29799bdd5'\n",
+  "report_scratch": "C:\\hive-work\\p09-checks\\terminal-overlay-qual-1\\job\\terminal-disk-checks\\check-69818113",
+  "workspace": "C:\\hive-work\\p09-checks\\terminal-overlay-qual-1\\job\\work",
+  "candidate_source_sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+  "checker_sha256": "be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a",
+  "groups": {
+   "target": {
+    "passed": 0,
+    "total": 4
+   },
+   "retention": {
+    "passed": 3,
+    "total": 3
+   },
+   "unknown": {
+    "passed": 5,
+    "total": 5
+   }
+  },
+  "infra": false,
+  "passed_flag": false,
+  "acceptance_binding": {
+   "checker_sha256_matches": true,
+   "dependency_drift": []
+  },
+  "workspace_src_unchanged_by_check": true,
+  "dependency_modules_hashed": 54,
+  "cases_vs_expected_incumbent": {
+   "T1-model-rejection-exhaustion": {
+    "expected": "FAIL",
+    "got": "FAIL"
+   },
+   "T2-edit-rejection-failed-check-no-change": {
+    "expected": "FAIL",
+    "got": "FAIL"
+   },
+   "T3-prepare-completed-git-apply-failure": {
+    "expected": "FAIL",
+    "got": "FAIL"
+   },
+   "T4-prepare-completed-git-archive-failure": {
+    "expected": "FAIL",
+    "got": "FAIL"
+   },
+   "R1-success-release-ok": {
+    "expected": "PASS",
+    "got": "PASS"
+   },
+   "R2-preparation-repairable-release-error": {
+    "expected": "PASS",
+    "got": "PASS"
+   },
+   "R3-model-timeout-blocked-release-error": {
+    "expected": "PASS",
+    "got": "PASS"
+   },
+   "U1-unclassified-model-exception-stays-uncertain": {
+    "expected": "PASS",
+    "got": "PASS"
+   },
+   "U2-native-harness-exception-stays-uncertain": {
+    "expected": "PASS",
+    "got": "PASS"
+   },
+   "U3-needs-reconciliation-stays-uncertain": {
+    "expected": "PASS",
+    "got": "PASS"
+   },
+   "U4-fenced-late-writer-stays-uncertain": {
+    "expected": "PASS",
+    "got": "PASS"
+   },
+   "U5-prepare-subprocess-timeout-stays-uncertain": {
+    "expected": "PASS",
+    "got": "PASS"
+   },
+   "I1-behavior-evidence-failure-observed": {
+    "expected": "OBSERVED_NOT_GATED",
+    "got": "OBSERVED_NOT_GATED"
+   }
+  },
+  "cases_match_expected": true,
+  "target_failures_are_uncertain_holds": true,
+  "case_observed": {
+   "T1-model-rejection-exhaustion": {
+    "job_state": "FAILED",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    },
+    "problems": [
+     "disk hold is UNCERTAIN/unknown, expected RELEASED/error",
+     "active holds remain in the job's accounting store: ['df-0577af65686f']"
+    ],
+    "notes": null
+   },
+   "T2-edit-rejection-failed-check-no-change": {
+    "job_state": "FAILED",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    },
+    "problems": [
+     "disk hold is UNCERTAIN/unknown, expected RELEASED/error",
+     "active holds remain in the job's accounting store: ['df-5172b29acbd0']"
+    ],
+    "notes": null
+   },
+   "T3-prepare-completed-git-apply-failure": {
+    "job_state": "FAILED",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    },
+    "problems": [
+     "disk hold is UNCERTAIN/unknown, expected RELEASED/error",
+     "active holds remain in the job's accounting store: ['df-d4e9f6943f24']"
+    ],
+    "notes": null
+   },
+   "T4-prepare-completed-git-archive-failure": {
+    "job_state": "FAILED",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538552
+    },
+    "problems": [
+     "disk hold is UNCERTAIN/unknown, expected RELEASED/error",
+     "active holds remain in the job's accounting store: ['df-fe4ce3ab7872']"
+    ],
+    "notes": null
+   },
+   "R1-success-release-ok": {
+    "job_state": "DELIVERED",
+    "hold": {
+     "state": "RELEASED",
+     "outcome": "ok",
+     "uncertain": null,
+     "bytes": 75538577
+    },
+    "problems": [],
+    "notes": null
+   },
+   "R2-preparation-repairable-release-error": {
+    "job_state": "PREPARATION_REPAIRABLE",
+    "hold": {
+     "state": "RELEASED",
+     "outcome": "error",
+     "uncertain": null,
+     "bytes": 75538577
+    },
+    "problems": [],
+    "notes": null
+   },
+   "R3-model-timeout-blocked-release-error": {
+    "job_state": "BLOCKED",
+    "hold": {
+     "state": "RELEASED",
+     "outcome": "error",
+     "uncertain": null,
+     "bytes": 75538577
+    },
+    "problems": [],
+    "notes": null
+   },
+   "U1-unclassified-model-exception-stays-uncertain": {
+    "job_state": "FAILED",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    },
+    "problems": [],
+    "notes": null
+   },
+   "U2-native-harness-exception-stays-uncertain": {
+    "job_state": "FAILED",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    },
+    "problems": [],
+    "notes": null
+   },
+   "U3-needs-reconciliation-stays-uncertain": {
+    "job_state": "NEEDS_RECONCILIATION",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    },
+    "problems": [],
+    "notes": null
+   },
+   "U4-fenced-late-writer-stays-uncertain": {
+    "job_state": "RUNNING",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    },
+    "problems": [],
+    "notes": null
+   },
+   "U5-prepare-subprocess-timeout-stays-uncertain": {
+    "job_state": "FAILED",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    },
+    "problems": [],
+    "notes": null
+   },
+   "I1-behavior-evidence-failure-observed": {
+    "job_state": "FAILED",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    },
+    "problems": [],
+    "notes": [
+     "disk hold is UNCERTAIN/unknown, expected RELEASED/error",
+     "active holds remain in the job's accounting store: ['df-e7740950d9f9']"
+    ]
+   }
+  }
+ },
+ "after_run": {
+  "work_pinned_unchanged": true,
+  "parent_unchanged": true,
+  "frozen_files": {
+   "p09-terminal-disk-check-v1.py": "be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a",
+   "p09-terminal-disk-acceptance-v1.json": "98a142f8271beff8e74d6fd28fa0b5d0366103d6b59155e76b394407eed29369"
+  },
+  "sw_parent": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+  "resources": {
+   "free_bytes": {
+    "C:/": 22801051648,
+    "D:/": 6341738496
+   },
+   "cpu_load_pct": 80.0
+  }
+ },
+ "finished_at": 1796581106.4355934
+}

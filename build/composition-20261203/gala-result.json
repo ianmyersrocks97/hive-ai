@@ -1,0 +1,385 @@
+{
+  "blocker": null,
+  "composition": {
+    "brief_sha256": "ab79a11b18e5b982d1b66fc9b767a699322083b3d8d8f13d20fea52771fd28da",
+    "calls": {
+      "check:0:1": {
+        "generation": 0,
+        "lease": "rl-3101d58434a9",
+        "raw_ref": "artifacts/129e56bb204f703b4595a623f44e1dca6be922faa79249e48a91cd6fb4c150b4.json",
+        "reply_ref": "artifacts/56658344d788ac329a21a5f8c0e309bbfb9f52b5a330bca40a5ac705208be86e.json",
+        "request_ref": "artifacts/bccc09661093a5f9e145aa296b47d350a5ade3d77e8dfeff29e8f5bf1c90c9e8.json",
+        "reserved_s": 120,
+        "reserved_tokens": 2500,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 42,
+          "completion_tokens_details": {
+            "reasoning_tokens": 11
+          },
+          "prompt_tokens": 934,
+          "total_tokens": 976
+        }
+      },
+      "check:0:2": {
+        "generation": 0,
+        "request_ref": "artifacts/508bf37ecb1b871808e44ef21c643e791b9377c0c3eb661e777a9827e7744788.json",
+        "reserved_s": 120,
+        "reserved_tokens": 2588,
+        "state": "dispatching"
+      },
+      "choose:0:1:0": {
+        "generation": 0,
+        "lease": "rl-51cbcd7114d5",
+        "raw_ref": "artifacts/a3b35aac5d48ef81085712fe1887db59e5e1aae61af1fdbcf816e565287c9206.json",
+        "reply_ref": "artifacts/37b362a1204c43b0f1cb160a33a0ee9f752b1ff17794f071c99fca17641c78be.json",
+        "request_ref": "artifacts/a9fa66c72bd30c3da1f56b79e23f9238609b8636cdc15a3d7a80e6cce4c9fe52.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1770,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 53,
+          "completion_tokens_details": {
+            "reasoning_tokens": 13
+          },
+          "prompt_tokens": 296,
+          "total_tokens": 349
+        }
+      },
+      "choose:0:2:0": {
+        "generation": 0,
+        "lease": "rl-4b14ac9821d0",
+        "raw_ref": "artifacts/1f3cda158aa5828303a22add42f1b51905aaf59cc0ae64664d1f70742cacff69.json",
+        "reply_ref": "artifacts/a9c25768412b73ae0f7d47bf8876eb4fc2396f3c0db409f091590160d971db1f.json",
+        "request_ref": "artifacts/ff258a16ffd1340e88ee054650812af3dcce66603487b9f92032006af5ab065f.json",
+        "reserved_s": 120,
+        "reserved_tokens": 2594,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 49,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6
+          },
+          "prompt_tokens": 976,
+          "total_tokens": 1025
+        }
+      }
+    },
+    "decisions": [
+      {
+        "action": "page",
+        "attempt": 1,
+        "evidence": [],
+        "reason": "Audit the local index.html for missing references and verify against public directory as required by the goal.",
+        "step": 0
+      },
+      {
+        "attempt": 1,
+        "checker_ref": "artifacts/34519025117acb93b41e86dd05c9dd9fa667204e36a04b67b34288354ceee735.json",
+        "step": 0
+      },
+      {
+        "action": "styles",
+        "attempt": 2,
+        "evidence": [],
+        "reason": "CSS url() coverage is missing in the previous audit; running styles will audit linked CSS files for missing references.",
+        "step": 0
+      }
+    ],
+    "episode_ref": null,
+    "evidence": [],
+    "family": "677f656c0f09a13500f3ac20",
+    "recipe_ref": "artifacts/3c0d0d34dbd4cdc2d7b6773da3ea37db8cb3c846175e2bd731ae151d5ca4f36e.json",
+    "retrieved": [],
+    "reuse": "untried",
+    "usage": {
+      "model_calls": 4,
+      "source_reads": 0,
+      "tokens": 4938,
+      "tool_actions": 2
+    },
+    "used_evidence": []
+  },
+  "created_at": "2026-12-04T04:28:33+00:00",
+  "cursor": 1,
+  "definition_ref": "artifacts/788e3d3ee285bbc38451d5c7f830d33f7b954f0e8afae8bcdfa04972f055ccfa.json",
+  "goal": "Prepare the Gala handoff: use applicable verified procedures to audit local page and CSS dependencies and deliver a byte-faithful preview ZIP. Report missing references without editing source.",
+  "history": [],
+  "job_id": "wo-89db87a1e7d696de",
+  "kind": "work_order",
+  "lease": {
+    "at": 1796358528.7187006,
+    "owner": "c9a68a9236494db99d6599eb15c8f705",
+    "pid": 5588,
+    "token": "134408321135107990"
+  },
+  "state": "RUNNING",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-89db87a1e7d696de\\step-1\\attempt-2\\audit.md",
+      "attempts": [
+        {
+          "action": "page",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-89db87a1e7d696de\\step-1\\attempt-1\\audit.md",
+          "body_ref": "artifacts/074c19e9b879a33c7b6669e53776f214467090d331a448f9eebc6935bfc45b60.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-89db87a1e7d696de\\step-1\\attempt-1\\audit.md",
+            "discrepancy": "CSS url() coverage is missing; rerun with action=styles",
+            "facts": {
+              "action": "page",
+              "coverage": {
+                "css_files_examined": [],
+                "css_url_level": false
+              },
+              "external": [],
+              "index_sha256": "04cbd3cbeb2afbd0fea28aafa30a8686803afbeadf434c717a2997cb020dddd2",
+              "references": [
+                {
+                  "path": "armory.css",
+                  "reference": "armory.css?v=menus1",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "gala.css",
+                  "reference": "gala.css?v=menus1",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "gala/weapon-station.css",
+                  "reference": "/gala/weapon-station.css?v=training1",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "play/djscratch",
+                  "reference": "/play/djscratch/",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "shader-effects.css",
+                  "reference": "/shader-effects.css",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "shader-entry.mjs",
+                  "reference": "/shader-entry.mjs",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv",
+                  "reference": "/tv/?ch=goon",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/assets/mom-inc-mark.png",
+                  "reference": "/tv/assets/mom-inc-mark.png",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/dj-identity.js",
+                  "reference": "/tv/dj-identity.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/game-loader.js",
+                  "reference": "/tv/game-loader.js?v=1",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/mbs-channels.js",
+                  "reference": "/tv/mbs-channels.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/phone-layout.js",
+                  "reference": "/tv/phone-layout.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/retro-pointer.js",
+                  "reference": "/tv/retro-pointer.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/run-progress.js",
+                  "reference": "/tv/run-progress.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/state.js",
+                  "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+                  "source": "html",
+                  "status": "missing"
+                }
+              ],
+              "schema": 1,
+              "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+            },
+            "ok": false
+          },
+          "observation_ref": "artifacts/bc41214549567a45932c970560f4413f35f55c558a02c6ef3620f0596020166f.json",
+          "packet_ref": "artifacts/1979ba15b7671f485473b408ec1285339e0654f9706a2a7adea06f2fdb00221e.json",
+          "reserved_s": 120,
+          "state": "REJECTED"
+        },
+        {
+          "action": "styles",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-89db87a1e7d696de\\step-1\\attempt-2\\audit.md",
+          "body_ref": "artifacts/94e36dd0ddc6b37099ef6056f11826de8d190c43cbf9bc596d717aa026916edc.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-89db87a1e7d696de\\step-1\\attempt-2\\audit.md",
+            "discrepancy": "",
+            "facts": {
+              "action": "styles",
+              "coverage": {
+                "css_files_examined": [
+                  "armory.css",
+                  "gala.css"
+                ],
+                "css_url_level": true
+              },
+              "external": [],
+              "index_sha256": "04cbd3cbeb2afbd0fea28aafa30a8686803afbeadf434c717a2997cb020dddd2",
+              "references": [
+                {
+                  "path": "handborne/fonts/anton.ttf",
+                  "reference": "/handborne/fonts/anton.ttf",
+                  "source": "css:gala.css",
+                  "status": "missing"
+                },
+                {
+                  "path": "handborne/fonts/vt323.ttf",
+                  "reference": "/handborne/fonts/vt323.ttf",
+                  "source": "css:gala.css",
+                  "status": "missing"
+                },
+                {
+                  "path": "armory.css",
+                  "reference": "armory.css?v=menus1",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "gala.css",
+                  "reference": "gala.css?v=menus1",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "gala/weapon-station.css",
+                  "reference": "/gala/weapon-station.css?v=training1",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "play/djscratch",
+                  "reference": "/play/djscratch/",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "shader-effects.css",
+                  "reference": "/shader-effects.css",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "shader-entry.mjs",
+                  "reference": "/shader-entry.mjs",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv",
+                  "reference": "/tv/?ch=goon",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/assets/mom-inc-mark.png",
+                  "reference": "/tv/assets/mom-inc-mark.png",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/dj-identity.js",
+                  "reference": "/tv/dj-identity.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/game-loader.js",
+                  "reference": "/tv/game-loader.js?v=1",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/mbs-channels.js",
+                  "reference": "/tv/mbs-channels.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/phone-layout.js",
+                  "reference": "/tv/phone-layout.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/retro-pointer.js",
+                  "reference": "/tv/retro-pointer.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/run-progress.js",
+                  "reference": "/tv/run-progress.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/state.js",
+                  "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+                  "source": "html",
+                  "status": "missing"
+                }
+              ],
+              "schema": 1,
+              "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/7be8474e7fb824f586d293061c49c3c7b68ca32db0f16470a8bbf5317ddf18e5.json",
+          "packet_ref": "artifacts/4f836e493efa05799f26534cb7d5ddb58f8ee7100349d193a8e145da8c5abd5a.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.audit",
+      "output_manifest": {
+        "audit.json": "b57cb0f7744d26e47b20f9c5c1212ff66c016ac9650b54dfab5eba9a0297a5b0",
+        "audit.md": "89f2812119875bff637849847b0e4b5a6958ce83b0ec57bfe64aab6c8f015681"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 140.71000000012293,
+    "cached_tokens": 0,
+    "input_tokens": 2206,
+    "model_calls": 3,
+    "output_tokens": 144
+  }
+}

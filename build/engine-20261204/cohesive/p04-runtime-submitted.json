@@ -1,0 +1,161 @@
+{
+  "job_id": "wo-530e2eece0b4e727",
+  "held_pause": "p04-hold-before-restart",
+  "owner_before": {
+    "heartbeat_at": 1796490757.9131052,
+    "owner": "sup-3708-3b376a",
+    "pid": 3708,
+    "token": "134409324022392324"
+  },
+  "pause": {
+    "intent": {
+      "kind": "pause",
+      "intent_id": "p04-hold-before-restart",
+      "task_id": "wo-530e2eece0b4e727",
+      "expected_revision": 1,
+      "label": {
+        "support": "native",
+        "note": "held pause acknowledged at a committed step boundary; a running Body finishes its operation first; survives restart"
+      },
+      "model_calls": 0
+    },
+    "result": {
+      "intent_id": "p04-hold-before-restart",
+      "job": {
+        "job_id": "wo-530e2eece0b4e727",
+        "state": "PAUSED",
+        "desired_state": "PAUSED",
+        "held_pause": "p04-hold-before-restart",
+        "requirement_revision": 1
+      }
+    },
+    "projection": {
+      "schema": "hive-task-projection-v1",
+      "task_id": "wo-530e2eece0b4e727",
+      "kind": "work_order",
+      "state": "PAUSED",
+      "desired_state": "PAUSED",
+      "revision": 1,
+      "requirement_revision": 1,
+      "event_cursor": 209,
+      "blocker": null,
+      "current": {
+        "step": null,
+        "attempt": null,
+        "turn": null,
+        "operation_id": null,
+        "invocation_id": null
+      },
+      "controls": {
+        "status": {
+          "support": "native",
+          "note": "canonical projection, zero inference"
+        },
+        "ask": {
+          "support": "native",
+          "note": "side child; answered by the registered supervisor at a boundary"
+        },
+        "steer": {
+          "support": "native",
+          "note": "immutable amendment against the expected revision; fences the current execution, an old-revision Body result stays evidence"
+        },
+        "pause": {
+          "support": "native",
+          "note": "held pause acknowledged at a committed step boundary; a running Body finishes its operation first; survives restart"
+        },
+        "resume": {
+          "support": "native",
+          "note": "releases only the named held pause"
+        },
+        "cancel": {
+          "support": "native",
+          "note": "acknowledged at a committed boundary plus a Body cancel request; exit and resource release are observed separately"
+        },
+        "promote": {
+          "support": "native",
+          "note": "attach_evidence (no revision change) or steer, one transaction"
+        },
+        "enqueue": {
+          "support": "native",
+          "note": "canonical queue"
+        },
+        "new_task": {
+          "support": "native",
+          "note": "canonical queue"
+        }
+      },
+      "usage": {
+        "coverage": "complete",
+        "calls": 0,
+        "in": 0,
+        "out": 0,
+        "cache_read": 0,
+        "unknown_calls": 0,
+        "active_s": 0.0,
+        "raw": {
+          "active_s": 0.0,
+          "cached_tokens": 0,
+          "input_tokens": 0,
+          "model_calls": 0,
+          "output_tokens": 0
+        }
+      },
+      "control_history": [
+        {
+          "acknowledged_at": "2026-12-05T17:12:38+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p04-hold-before-restart",
+          "kind": "pause",
+          "reason": "P04 held pause across checked-source activation",
+          "requested_at": "2026-12-05T17:12:38+00:00",
+          "resource_released_at": null,
+          "status": "HELD",
+          "target": {
+            "invocation_id": null,
+            "requirement_revision": 1
+          }
+        }
+      ],
+      "surface_bindings": [],
+      "interception": "native T3 /side forks and starts generation with the composer model before any HIVE hook; this facade does not intercept /side (A01 native gap stays open)",
+      "model_calls": 0,
+      "goal": "Audit this local MOM handoff page and deliver a byte-faithful preview ZIP containing the accepted purple/wide preview, forward and rollback repair patches, and exact evidence manifest. Preserve all qualification limits.",
+      "held_pause": "p04-hold-before-restart",
+      "outcome": null,
+      "amendments": [],
+      "attached_evidence": [],
+      "side_children": [],
+      "selectable_evidence": [
+        {
+          "ref": "artifacts/4acd419f9f00a4661f34701869477693509105291c001775bcfa32b91fbfcd33.json",
+          "sha256": "4acd419f9f00a4661f34701869477693509105291c001775bcfa32b91fbfcd33"
+        }
+      ],
+      "step_cursor": 0,
+      "attempts": [],
+      "outputs": [],
+      "checks": [],
+      "native": []
+    }
+  },
+  "surface_binding": {
+    "task_id": "wo-530e2eece0b4e727",
+    "proof_ref": "artifacts/5c35442b648525caa8023bdbea90f5d30d26a8ce7e4127f7de32a9c9b40201b0.json",
+    "proof_sha256": "5c35442b648525caa8023bdbea90f5d30d26a8ce7e4127f7de32a9c9b40201b0",
+    "keys": [
+      "canonical_branch",
+      "canonical_workspace",
+      "metadata_scope",
+      "observed_at",
+      "qualification",
+      "recentRuns",
+      "schema",
+      "source",
+      "thread"
+    ],
+    "recorded_at": "2026-12-05T17:12:38+00:00",
+    "authority": "provenance only: grants no execution or control authority"
+  },
+  "binding_ref": "artifacts/4acd419f9f00a4661f34701869477693509105291c001775bcfa32b91fbfcd33.json",
+  "at": 1796490758.7663453
+}

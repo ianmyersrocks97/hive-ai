@@ -1,0 +1,123 @@
+{
+  "schema": "hive-p05-worker-routing-v1",
+  "routes": {
+    "sources": {
+      "requested_provider": "claudeAgent",
+      "requested_model": "claude-sonnet-5-5",
+      "actual_provider": "claudeAgent",
+      "actual_model": "claude-sonnet-5-5",
+      "usage": null,
+      "advice": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"task\": \"HIVE Prompt05 pure path-scoped current instruction resolver and exact-reference/lexical retrieval with dirty rename/source revalidation, isolated module context_sources.py and tests; scoped Claude Sonnet worker, no shared Store edits.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.32100000005448237,\n    \"throughput\": \"3115 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.27\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.25\n    },\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.25\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+              }
+            ],
+            "isError": false
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.8825908858460408,\n  \"uncertainty\": 0,\n  \"complexity\": 0.31383492063492063,\n  \"reasoning\": \"Complexity: 31% | Confidence: 88% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.7297671111111111\n    },\n    {\n      \"model\": \"opus\",\n      \"score\": 0.4707523809523809\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 524.0000000339933,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ],
+      "qualification": "weak/default or heuristic advice only; not observed route qualification",
+      "task_id": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A5dd3b983-ff82-4d66-9434-e364253b4dfe",
+      "child_thread_id": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A5dd3b983-ff82-4d66-9434-e364253b4dfe",
+      "status": "completed",
+      "requested_effort": "high",
+      "ownership_released": true,
+      "identity_evidence": "T3 task_status and t3_thread_read observed completed run executedModel 2026-12-05"
+    },
+    "usage": {
+      "requested_provider": "claudeAgent",
+      "requested_model": "claude-sonnet-5-5",
+      "actual_provider": "claudeAgent",
+      "actual_model": "claude-sonnet-5-5",
+      "usage": null,
+      "advice": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"task\": \"HIVE Prompt05 extend existing usage ledger endpoint normalization and harness proxy aggregation: missing/zero/retry/duplicate/cumulative/nested coverage, preserve unknown cache and raw semantics; scoped Claude Sonnet worker.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.4153999999980442,\n    \"throughput\": \"2407 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.38\n    },\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.34\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.31\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+              }
+            ],
+            "isError": false
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.578514831900564,\n  \"uncertainty\": 0.5814458698319481,\n  \"complexity\": 0.38804285714285713,\n  \"reasoning\": \"Complexity: 39% | Confidence: 58% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.3969542857142858\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.43887200000000004\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 378.00000002607703,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ],
+      "qualification": "weak/default or heuristic advice only; not observed route qualification",
+      "task_id": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Ab88538c3-99e0-45fd-9ae7-c1d548196d3b",
+      "child_thread_id": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Ab88538c3-99e0-45fd-9ae7-c1d548196d3b",
+      "status": "completed",
+      "requested_effort": "high",
+      "ownership_released": true,
+      "identity_evidence": "T3 task_status and t3_thread_read observed completed run executedModel 2026-12-05"
+    },
+    "integration": {
+      "requested_provider": "claudeAgent",
+      "requested_model": "claude-opus-5-5",
+      "actual_provider": null,
+      "actual_model": null,
+      "usage": null,
+      "advice": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"task\": \"HIVE Prompt05 single Claude Opus integration owner for canonical portable task packet, instruction freshness dispatch, immutable-prefix compaction and amendments/event suffix, branch result revision merge/dedup, project/provenance facade and host callback boundaries; reuse Store no new queue.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.3452000000397675,\n    \"throughput\": \"2897 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.28\n    },\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.16\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.13\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+              }
+            ],
+            "isError": false
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.632313557375133,\n  \"uncertainty\": 0.17857563995840048,\n  \"complexity\": 0.4689285714285714,\n  \"reasoning\": \"Complexity: 47% | High-complexity indicators: integration | Confidence: 63% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.6881428571428572\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.062142857142857166\n    }\n  ],\n  \"inferenceTimeUs\": 249.89999999525025,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ],
+      "qualification": "weak/default or heuristic advice only; not observed route qualification",
+      "task_id": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Ac3c1563d-38e9-4683-a5e1-9c7591ea0881",
+      "child_thread_id": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Ac3c1563d-38e9-4683-a5e1-9c7591ea0881",
+      "status": "starting",
+      "requested_effort": "high"
+    }
+  }
+}

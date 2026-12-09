@@ -1,0 +1,335 @@
+{
+  "schema": "hive-p05-project-surface-proof-v1",
+  "at": 1796502598.5059478,
+  "tasks": [
+    "sj-f37f0b3aa94a",
+    "sj-9df800a40983"
+  ],
+  "roots": [
+    "D:\\hive-work\\p05-scenario\\project-a",
+    "D:\\hive-work\\p05-scenario\\project-b"
+  ],
+  "initial": {
+    "projects": [
+      {
+        "project_id": "proj-76246918e98a847d",
+        "project_root": "D:\\hive-work\\p05-scenario\\project-a",
+        "tasks": [
+          {
+            "task_id": "sj-f37f0b3aa94a",
+            "state": "BLOCKED",
+            "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+          }
+        ],
+        "reference": null
+      },
+      {
+        "project_id": "proj-d7a6fbf86812cbfe",
+        "project_root": "D:\\hive-work\\p05-scenario\\project-b",
+        "tasks": [
+          {
+            "task_id": "sj-9df800a40983",
+            "state": "PAUSED",
+            "worktree_root": "D:\\hive-work\\p05-scenario\\project-b"
+          }
+        ],
+        "reference": {
+          "detached": false,
+          "history": [
+            {
+              "at": 1796499083.8343117,
+              "by": "operator",
+              "detached": true,
+              "label": null
+            },
+            {
+              "at": 1796499084.580378,
+              "by": "operator",
+              "detached": false,
+              "label": null
+            }
+          ],
+          "label": null,
+          "project_id": "proj-d7a6fbf86812cbfe"
+        }
+      }
+    ],
+    "surface_model_calls": 0,
+    "note": "project views are reference metadata over canonical task bindings; detaching never deletes source or cancels work"
+  },
+  "reopened": {
+    "projects": [
+      {
+        "project_id": "proj-76246918e98a847d",
+        "project_root": "D:\\hive-work\\p05-scenario\\project-a",
+        "tasks": [
+          {
+            "task_id": "sj-f37f0b3aa94a",
+            "state": "BLOCKED",
+            "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+          }
+        ],
+        "reference": null
+      },
+      {
+        "project_id": "proj-d7a6fbf86812cbfe",
+        "project_root": "D:\\hive-work\\p05-scenario\\project-b",
+        "tasks": [
+          {
+            "task_id": "sj-9df800a40983",
+            "state": "PAUSED",
+            "worktree_root": "D:\\hive-work\\p05-scenario\\project-b"
+          }
+        ],
+        "reference": {
+          "detached": true,
+          "history": [
+            {
+              "at": 1796499083.8343117,
+              "by": "operator",
+              "detached": true,
+              "label": null
+            },
+            {
+              "at": 1796499084.580378,
+              "by": "operator",
+              "detached": false,
+              "label": null
+            },
+            {
+              "at": 1796502597.5948517,
+              "by": "operator",
+              "detached": true,
+              "label": null
+            }
+          ],
+          "label": null,
+          "project_id": "proj-d7a6fbf86812cbfe"
+        }
+      }
+    ],
+    "surface_model_calls": 0,
+    "note": "project views are reference metadata over canonical task bindings; detaching never deletes source or cancels work"
+  },
+  "detached": {
+    "detached": true,
+    "history": [
+      {
+        "at": 1796499083.8343117,
+        "by": "operator",
+        "detached": true,
+        "label": null
+      },
+      {
+        "at": 1796499084.580378,
+        "by": "operator",
+        "detached": false,
+        "label": null
+      },
+      {
+        "detached": true,
+        "label": null,
+        "by": "operator",
+        "at": 1796502597.5948517
+      }
+    ],
+    "label": null,
+    "project_id": "proj-d7a6fbf86812cbfe"
+  },
+  "restored": {
+    "detached": false,
+    "history": [
+      {
+        "at": 1796499083.8343117,
+        "by": "operator",
+        "detached": true,
+        "label": null
+      },
+      {
+        "at": 1796499084.580378,
+        "by": "operator",
+        "detached": false,
+        "label": null
+      },
+      {
+        "at": 1796502597.5948517,
+        "by": "operator",
+        "detached": true,
+        "label": null
+      },
+      {
+        "detached": false,
+        "label": null,
+        "by": "operator",
+        "at": 1796502598.4327142
+      }
+    ],
+    "label": null,
+    "project_id": "proj-d7a6fbf86812cbfe"
+  },
+  "escape": {
+    "schema": "hive-context-evidence-v1",
+    "status": "partial",
+    "ok": false,
+    "root": {
+      "requested": "D:\\hive-work\\p05-scenario\\project-a",
+      "real": "D:/hive-work/p05-scenario/project-a"
+    },
+    "query": "",
+    "entries": [
+      {
+        "requested_ref": "../project-b/artifact.txt",
+        "resolved_path": null,
+        "rel_path": null,
+        "sha256": null,
+        "bytes": null,
+        "origin_id": null,
+        "method": "exact",
+        "revalidated": true,
+        "status": "refused",
+        "content": null,
+        "ref": null,
+        "aliases": [],
+        "error_kind": "traversal",
+        "detail": "path contains a '..' segment"
+      }
+    ],
+    "unresolved": [
+      {
+        "requested_ref": "../project-b/artifact.txt",
+        "status": "refused",
+        "detail": "path contains a '..' segment"
+      }
+    ],
+    "errors": [],
+    "stats": {
+      "exact_refs": 1,
+      "indexed_candidates": 0,
+      "files_read": 0,
+      "bytes_read": 0,
+      "cache_hits": 0,
+      "files_scanned": 0,
+      "skipped_binary": 0,
+      "skipped_links": 0,
+      "skipped_unsafe": 0,
+      "lexical_hits": 0,
+      "duplicates_merged": 0,
+      "revalidated": 0,
+      "elapsed_seconds": 0.000218
+    },
+    "authority": "evidence only; never overrides resolve_instructions()"
+  },
+  "instruction_fingerprints": [
+    "f3acce13aa13d5620496bb8f229e47e99deeec3f8b4eddf20b15a3dbeac7c4e5",
+    "57ec807c03ddceca42e9cbe00faccee177a209a2bbf66596d38d6be0a56ccb84"
+  ],
+  "source_manifests": [
+    {
+      ".git/COMMIT_EDITMSG": "029b41ba842d48e89f661930826650dc1c9259c31ac742e53cb89404b6d37575",
+      ".git/config": "8aaa67c70ca2329f13fa10d0191a861f5e5d9b26215676b9892f0df0b2c3e9b8",
+      ".git/description": "85ab6c163d43a17ea9cf7788308bca1466f1b0a8d1cc92e26e9bf63da4062aee",
+      ".git/HEAD": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+      ".git/hooks/applypatch-msg.sample": "0223497a0b8b033aa58a3a521b8629869386cf7ab0e2f101963d328aa62193f7",
+      ".git/hooks/commit-msg.sample": "efc1401b0e99d1ff51494d154d98b46c1e99059bcd8bf9f73cecde19fd3eb23b",
+      ".git/hooks/fsmonitor-watchman.sample": "9159720099ad5595b8e66645cbfd47763c1e920f46e0b50ae75e642bbec57ef0",
+      ".git/hooks/post-update.sample": "81765af2daef323061dcbc5e61fc16481cb74b3bac9ad8a174b186523586f6c5",
+      ".git/hooks/pre-applypatch.sample": "e15c5b469ea3e0a695bea6f2c82bcf8e62821074939ddd85b77e0007ff165475",
+      ".git/hooks/pre-commit.sample": "57185b7b9f05239d7ab52db045f5b89eb31348d7b2177eab214f5eb872e1971b",
+      ".git/hooks/pre-merge-commit.sample": "d3825a70337940ebbd0a5c072984e13245920cdf8898bd225c8d27a6dfc9cb53",
+      ".git/hooks/pre-push.sample": "ecce9c7e04d3f5dd9d8ada81753dd1d549a9634b26770042b58dda00217d086a",
+      ".git/hooks/pre-rebase.sample": "4febce867790052338076f4e66cc47efb14879d18097d1d61c8261859eaaa7b3",
+      ".git/hooks/pre-receive.sample": "a4c3d2b9c7bb3fd8d1441c31bd4ee71a595d66b44fcf49ddb310252320169989",
+      ".git/hooks/prepare-commit-msg.sample": "e9ddcaa4189fddd25ed97fc8c789eca7b6ca16390b2392ae3276f0c8e1aa4619",
+      ".git/hooks/push-to-checkout.sample": "a53d0741798b287c6dd7afa64aee473f305e65d3f49463bb9d7408ec3b12bf5f",
+      ".git/hooks/sendemail-validate.sample": "44ebfc923dc5466bc009602f0ecf067b9c65459abfe8868ddc49b78e6ced7a92",
+      ".git/hooks/update.sample": "8d5f2fa83e103cf08b57eaa67521df9194f45cbdbcb37da52ad586097a14d106",
+      ".git/index": "0175155df6b241951becb42df3ff59a9646468f7e1221119f21f904340c0c64c",
+      ".git/info/exclude": "6671fe83b7a07c8932ee89164d1f2793b2318058eb8b98dc5c06ee0a5a3b0ec1",
+      ".git/logs/HEAD": "de39d722c404da4ece4e7628edbe9020fda1c1941778866470ab2cc6e24568a3",
+      ".git/logs/refs/heads/main": "de39d722c404da4ece4e7628edbe9020fda1c1941778866470ab2cc6e24568a3",
+      ".git/objects/09/17d5959593b4ad4134fb46ee08a7884d50a49d": "2a757753787e7ebd0db4673811d5615f52a3f13e16803d4e937655414b4d022d",
+      ".git/objects/0a/9ec86ca563160aa3a32507d432c4d9ffd8bdae": "9a00978b64b251b1b78a1f16978d2dcf41cace5eddbfb67f1c38ed75cc09e133",
+      ".git/objects/13/6f2f5e18df1abf4ec1b1b9b037891d5595c878": "2263bfac16e01d422c5e65ed84683419af0ce19c01943471662eda6038230ef8",
+      ".git/objects/13/a761780be7a14f5e63cc6c99aea68cdf0893b6": "db87d8f9febb68b823f20eb9d1f8bc980052928960fd0b347419c31dc87b3f0c",
+      ".git/objects/2e/8193bae0352e2b8c260cddb7315e87d29fb30e": "2784019e623b160a6a828f5d47adb8707c1bb25adfaed1ffcddfec5de2eaca4c",
+      ".git/objects/2f/c7b43efb1150dea60b81943125cf8f572d363b": "2250e0e8e3b02df0bcde5d88c9536a9685653bad616f603fbfe03755d353c4db",
+      ".git/objects/35/ae9eb54f475952bb169ee27c2d09e63b715a4d": "4742b2deb04cb6274ff9d8aa96ddea6204e43489aeb5dd5ed072807779944232",
+      ".git/objects/3b/6879bcf7fc802007b1042231206696399255c2": "01862c2729dcbbec9b057d5fc9300c62cc7f4a877ae076b4c0c5e2d45473dbca",
+      ".git/objects/3e/c6973d22d731a4f38b32af1c96c972dc3bdee7": "3009be4a5eb066b3352aa385509283be67981a2aa3a0d70e4aa21737350952c2",
+      ".git/objects/3e/e96d7dd507c7b151627dfa13e4afca9c69129f": "71e20b38d52310e38a0f1200fc3ce038ce23a4f662290080d1113f017b046679",
+      ".git/objects/42/ae166830858c9bba06d5009462dba72df950a5": "630118f64e04bc9a4d24c3dabfc5db11c2154c8c6efbca07d35620bb3ea52f61",
+      ".git/objects/48/08367baa9e6c2f7b2063af87158361e18b2207": "298d01f757d3c523c0f778f0a1ce97a7e5dc8452fc2e9ced647a12868a872178",
+      ".git/objects/50/9745dcb0d47d9952d935b84a0e6d125b870eda": "dfe3c1bd5cb044b9366ece33968b950dcffe0b9054b3ed9d2d8aa974bfce9b72",
+      ".git/objects/5b/6ed96e73c205bde61937c9ba2dbd2a1a018ea2": "dd4aa38aeb7fb27da0fc03cb2b3376629b442ed5f05edc909652e4a0d27d934a",
+      ".git/objects/62/82c9df786c01db612c23d29bfcc7960d03a0bd": "dbdf35a14063043c5d351fd6eac03958ea70549f508a2f2a473a29dd1e06c66d",
+      ".git/objects/71/4fe31e2eb0c58dda2e2cc53843f60588a776ac": "167bb2cd9a0e2cf9b3a29ceb4d612c6495fcc22ad5408eb5cede7bfb4105f8fd",
+      ".git/objects/77/f95226d486a76cdd70bcbd689631a034da92c4": "230c4dd3723d516c9759ee7d29672d4be1049d5affdfcf39c37eb6f5eb8f77a4",
+      ".git/objects/78/e3d68301ded9f25a1bd0c0041e474d4d06ed30": "8e128f900626a4c6ab587471b064780c18aed91f2e7c007c64147fb6b081208b",
+      ".git/objects/8b/09eb526a9b0abca7b094b858cd73c34dcda7ec": "5b930a45dffcc8b0859a2f7acf6f11448808219d86335950d3975a3cd81b48a3",
+      ".git/objects/8d/62674aa931d97b9dc636757c69d946dcea8004": "91b6957228980a4468fee01406f6d584193bbadeef817cc35353ccf1a40b10e8",
+      ".git/objects/91/a6a9375c0b9ffcef9f168bb726dd91cf6c8190": "7178e2fe66d4aa15e82bffa36595249219ecf74beaeda0c40c188aa30b0e71bd",
+      ".git/objects/92/ae1ce0f5d23148437bfb16855aa7bf95d3cad8": "81e3683ec0eaa9a769b3694121595f7d716ab4da96445a9b3fad8390402722dd",
+      ".git/objects/9b/03723e8f12192fa620bd89c392600f8973661d": "db7668385f6c5069cea4c917c539fc210f560166f5b09209cedc0827231b647f",
+      ".git/objects/9f/fd4dc54a1075c88a7bfc8a4f12780f5f5ab5ce": "5f0a03f716ec7f991239f7908247b642d09dfb9b7d46bd9beea6226632893291",
+      ".git/objects/bf/3f2a99d7bb277178eb274617f17e5235810771": "f8e1a46f0845ca735471625d1a8ee0c685e7f38a4ebdf235e725c51c3e9dbd84",
+      ".git/objects/c3/15f87a20be9b44681187e1e6bd65030597fe08": "a7470db7501c54f25ac53c054787ac7effd99d5fa97c79f0aa14f77e7745d585",
+      ".git/objects/c3/674068a712df7ec813b6f570978af1b8499351": "9988df78697825cd3845fa7831b8cb1821aef2a47d68f46ec00255cf8a97fa1c",
+      ".git/objects/c7/bbe3365dbba1d2d39ee00a4602a881e34ca06e": "3f101d3592ab5e682b64072a43d8b1ef10defeaef086b266eb20f601077e200f",
+      ".git/objects/c8/bc92d58f9cc1a43a78f5779e860ff94e630d5f": "264cd3d3d6313f6fbb8c00918cbaf752853691707c92f42deefb62652326943b",
+      ".git/objects/ce/e84bbffac1c92d6f0e9b634a84e4559ead1a5e": "76f7975c574813176ee2e03f985c1ade8939097512754bb2f9ebbae4078d5387",
+      ".git/objects/d8/7f776b2f323c79df585014423cc38b281f6f11": "e92c899c9501a509d645c8b45fca1cd8c76198bd67030204e0f8ce0bbaa37a58",
+      ".git/objects/de/aa5036c8f7f684bc89b5a25ec5c53678305677": "55c743f0cc3eaab46c2567862cb7463d042bd76243ef5cd710914481085aff69",
+      ".git/objects/f1/dea49298409d0d78c364f45021d3d6743b032e": "f9970d20946346f780c5837a5b0f74246d6844014320275fdebe7fe890232a7b",
+      ".git/refs/heads/main": "165fef701cd5646a1dba9370d3bc570a12ac3ac33835d1c23c2b8c1c9a44db6c",
+      ".hive-checks/bad-archive-hash.json": "544922faef9df5dbcb7f6cfbe529d74dd742ca541dc751de7563aa0989d99824",
+      ".hive-checks/bad-member-hash.json": "ad0794e6508dd474baa43e752c9463cba1a547518191a54f2c36270aa7e9efbe",
+      ".hive-checks/check_handoff.py": "ed30c93c61e0fbb7ab75a05eb191697efa9d25968ef53d8be2042dcdb30a2f33",
+      "AGENTS.md": "16cf473d0f9fcc76a1167ef1868a8be1bf036339ff2f42e96cbe0c1d8a277d04",
+      "context/current_qualifications.py": "080b8ca41b04f8c44b1d9480b57c2f8a639182952be0e936dbb1e56f6386f9f0",
+      "context/evidence-current.json": "733f4a69b5e51c60c7e3ebac2d417c282eb041f2f50d83f1277faffde332ecec",
+      "docs/report.md": "138c97b1eb9a86d845d21682742501dc84177af157665319174e89f0c850ed6f",
+      "TASK.md": "19805fd86a543525431975fb41edbd8e99d216eb662cf3a573d1fd88789e27ee",
+      "tools/AGENTS.md": "e4a4ac63d7c01f349d00913fe19f41e08b5f17bca54702fd79c1f41c02a0850d",
+      "tools/verify_handoff.py": "b22f3408dd7e7acd82630b70660a0b521866042fab021c746a5208cdb571e384"
+    },
+    {
+      ".git/COMMIT_EDITMSG": "3396b61b568e5e7517d27e19282abc5e278943a2352ae803e73629ef50323360",
+      ".git/config": "8aaa67c70ca2329f13fa10d0191a861f5e5d9b26215676b9892f0df0b2c3e9b8",
+      ".git/description": "85ab6c163d43a17ea9cf7788308bca1466f1b0a8d1cc92e26e9bf63da4062aee",
+      ".git/HEAD": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+      ".git/hooks/applypatch-msg.sample": "0223497a0b8b033aa58a3a521b8629869386cf7ab0e2f101963d328aa62193f7",
+      ".git/hooks/commit-msg.sample": "efc1401b0e99d1ff51494d154d98b46c1e99059bcd8bf9f73cecde19fd3eb23b",
+      ".git/hooks/fsmonitor-watchman.sample": "9159720099ad5595b8e66645cbfd47763c1e920f46e0b50ae75e642bbec57ef0",
+      ".git/hooks/post-update.sample": "81765af2daef323061dcbc5e61fc16481cb74b3bac9ad8a174b186523586f6c5",
+      ".git/hooks/pre-applypatch.sample": "e15c5b469ea3e0a695bea6f2c82bcf8e62821074939ddd85b77e0007ff165475",
+      ".git/hooks/pre-commit.sample": "57185b7b9f05239d7ab52db045f5b89eb31348d7b2177eab214f5eb872e1971b",
+      ".git/hooks/pre-merge-commit.sample": "d3825a70337940ebbd0a5c072984e13245920cdf8898bd225c8d27a6dfc9cb53",
+      ".git/hooks/pre-push.sample": "ecce9c7e04d3f5dd9d8ada81753dd1d549a9634b26770042b58dda00217d086a",
+      ".git/hooks/pre-rebase.sample": "4febce867790052338076f4e66cc47efb14879d18097d1d61c8261859eaaa7b3",
+      ".git/hooks/pre-receive.sample": "a4c3d2b9c7bb3fd8d1441c31bd4ee71a595d66b44fcf49ddb310252320169989",
+      ".git/hooks/prepare-commit-msg.sample": "e9ddcaa4189fddd25ed97fc8c789eca7b6ca16390b2392ae3276f0c8e1aa4619",
+      ".git/hooks/push-to-checkout.sample": "a53d0741798b287c6dd7afa64aee473f305e65d3f49463bb9d7408ec3b12bf5f",
+      ".git/hooks/sendemail-validate.sample": "44ebfc923dc5466bc009602f0ecf067b9c65459abfe8868ddc49b78e6ced7a92",
+      ".git/hooks/update.sample": "8d5f2fa83e103cf08b57eaa67521df9194f45cbdbcb37da52ad586097a14d106",
+      ".git/index": "5ad7ea0e8e34df93f1ef82e9255ba6e8ff39fce174c0e7c44680871b587a85ef",
+      ".git/info/exclude": "6671fe83b7a07c8932ee89164d1f2793b2318058eb8b98dc5c06ee0a5a3b0ec1",
+      ".git/logs/HEAD": "bf43c684334c53d310a725ad85b09e705f73821fe2f03462e16809e47bde0215",
+      ".git/logs/refs/heads/main": "bf43c684334c53d310a725ad85b09e705f73821fe2f03462e16809e47bde0215",
+      ".git/objects/20/9107b9c8bca45705429b7c37b16a3cfec90251": "2e2b96b7ae0403f01347492dd0b35b3aa5724b7ac12859ee8182fa5f6e6ddcb5",
+      ".git/objects/60/61e26edd1ca6e9fac6cca47adf49ace8f79b93": "06dc307ce14fa6a515ebc9379338e4223317f85ad0fccf1bf3d3e58b9d0d589b",
+      ".git/objects/8f/b85e92a47761374fff14977f6acb7543872955": "fb3a399449ea93b88d3c2ce14b7f4a0ecb5ef6e86df2e856999751b1ef78290f",
+      ".git/objects/ae/e04197c81e694a3900f8e1618308c63918611d": "b872b85321d29242ce251a27b2762c90a7ee690836fdcd9edc5dc7f423e2d35f",
+      ".git/objects/b1/b644f0a2f1060589a5cdc1a870cb58c2f793ec": "05eb18a958a153e6a7a4ae33778bf6f67b38ecb58453ac06cdc76367aa8849ee",
+      ".git/objects/ce/59d80067447e78979a9f0b225a35d0933815e0": "0e34203bc7a158e481631aeead54882efa9a9cb902166f6a7d4c3d67d053b35b",
+      ".git/refs/heads/main": "7dcfbc0d31d7b74bdaea6ad642545ad578e32d7075952d5d2220096a0ccc82da",
+      "AGENTS.md": "7d126d5bfe9e18eed1b798991b4898a1b12eea9cbbb4339d6c46be49abf81baa",
+      "artifact.txt": "c6a382cba587b204307879efdd064b257c1e34aca95fa6514d07468ec6b86f06",
+      "tools/verify_handoff.py": "e54a868430a2b5938abc2f77dda74e40fb961da3b865524fb30685c02d96e069"
+    }
+  ],
+  "source_and_artifacts_unchanged": true,
+  "canonical_tasks_unchanged": true,
+  "model_calls": 0,
+  "execution_worker": false,
+  "scope": "Actual canonical CLI and authenticated loopback HTTP, including server close/reopen. Native T3 UI not claimed."
+}

@@ -1,0 +1,231 @@
+{
+  "meta": {
+    "artifact": "hive-v4-consolidated-intake",
+    "schema_version": 1,
+    "generated_utc": "2026-12-08T10:16:25Z",
+    "snapshot_label": "concurrent git snapshot - NOT a coherent baseline",
+    "role": "research sub-agent source/evidence reconciliation",
+    "workspace": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head_commit": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "provider": "opencode",
+    "model": "deepseek-v4.1-flash-free",
+    "provider_note": "free tier selected explicitly; no additional paid API spend incurred",
+    "historical_target_url": "https://mominc.online/hive/",
+    "publication_authorized": false,
+    "historical_target_note": "URL recorded as historical build target only; no publication, deploy or write to the public repo is authorized or performed.",
+    "output_owner": [
+      "C:/hive-work/cmp/build/unified-v4-20261208/intake.json",
+      "C:/hive-work/cmp/build/unified-v4-20261208/INTAKE.md"
+    ],
+    "forbidden_verifications_respected": [
+      "no read of private canonical Store",
+      "no read of private evaluator/holdout fixture contents (c3/m1/m2 confirmed existing only)",
+      "no agent/character memory read",
+      "no network or model calls",
+      "no runtime service start",
+      "no nested agent spawn",
+      "no broad drive scan",
+      "no git mutation, cleanup, or commit"
+    ]
+  },
+  "snapshot": {
+    "captured_utc": "2026-12-08T10:16:25Z",
+    "tracked_modified": 50,
+    "untracked": 2259,
+    "total_entries": 2309,
+    "buckets": { "build": 2177, "tests": 62, "src": 57, "docs": 8, "configs": 3, "pyproject.toml": 1, "scripts": 1 },
+    "status_note": "Heavy untracked churn plus modified tracked files. Treat every artifact as in-progress, not accepted. Do not assume the tree is a coherent baseline."
+  },
+  "sources": {
+    "present_verified": [
+      { "name": "HIVE_Pantheon_Unified_Spec_v4 (*-ca8d40b3)", "sha256": "5370f1e2537554f2e5e797ba10c7dfad4523ff92b697dae896ceb5f9f0dfdcf8", "bytes": 61142, "packet_seg": "ca8d40b3", "title": "HIVE / Pantheon - Unified Spec v4", "verified_against": "SPEC self/DECLARED" },
+      { "name": "HIVE_Pantheon_Handoff_Critique_and_Gap_Amendment_2026-12-07.md", "sha256": "f8e132e06bb80fa597d7c395cf7b745fa5895660439fa00f79885ccee36d3518", "bytes": 34926, "packet_seg": "0957717e", "title": "HIVE / Pantheon - Handoff Critique and Gap Amendment", "verified_against": "SPEC section 0.2 CG" },
+      { "name": "HIVE_Pantheon_Orchestrator_Amendment_v3_2026-12-07 (1).md", "sha256": "fed88e67f5a1(12)", "bytes": 65691, "packet_seg": "0a5ca5e5 (dup 95670956)", "title": "HIVE / Pantheon - Task-completion engine, evidence markers and starter Trials", "verified_against": "SPEC section 0.2 V3", "note": "H1 heading differs from filename; content declares 'adds to v2; preserves Card K, Card B' and appends tests T34+ without renumbering T01-T33." },
+      { "name": "HIVE_Theme_Slot_Spec.md", "sha256": "130516df786d(12)", "bytes": 23856, "packet_seg": "9c15058d", "title": "HIVE Theme Slot Spec", "verified_against": "SPEC section 0.2 TS" },
+      { "name": "HexGenieOS_H3XC0RTEX_Website_Amendment_Anatomy_Chakras_Product_Tiers_2026-12-07.md", "sha256": "86927c41113e(12)", "bytes": 81634, "packet_seg": "d55ac857", "title": "HexGenieOS / H3XC0RTEX - The Anatomy of Intelligence", "verified_against": "SPEC section 0.2 WA" }
+    ],
+    "present_other_packet_docs": [
+      { "title": "Orchestrator Handoff", "sha256": "6800625d7117(12)", "bytes": 54820, "packet_seg": "bdd85d30", "note": "Carries Card K, Card B, lane cards L0-L11, work orders W01+. NOT byte-identical to filed V2 (e29307a5); treat as earlier/substitute handoff only." },
+      { "title": "Ranked Priorities and Complete Build Plan (B)", "sha256": "b50c2a13c117(12)", "bytes": 72953, "packet_seg": "defefd68" },
+      { "title": "Onboarding, Roles and Tutorial Plan (O)", "sha256": "4b790fc0d0b1(12)", "bytes": 39418, "packet_seg": "a619af52" },
+      { "title": "Variables and Equations (E)", "sha256": "08b87a97aa62(12)", "bytes": 15455, "packet_seg": "9776a877" },
+      { "title": "Website and Demo Build Path", "sha256": "f86c3288a882(12)", "bytes": 40188, "packet_seg": "72093f05" },
+      { "title": "Intelligence Repository and Mathematical Selection Architecture", "sha256": "b56268a7120d(12)", "bytes": 40560, "packet_seg": "562860ff (dup c5341533)" },
+      { "title": "Emergent Swarm Intelligence and Autonomous Learning", "sha256": "00757239ff50(12)", "bytes": 27727, "packet_seg": "3f8f0916" },
+      { "title": "Modular Cybernetic Hardware Research", "sha256": "0d63638326a6(12)", "bytes": 56814, "packet_seg": "1b3e4153" },
+      { "title": "Competitive Research and Technology Acquisition", "sha256": "a8f91b659a07(12)", "bytes": 18457, "packet_seg": "111ea181" }
+    ],
+    "absent_declared": [
+      { "name": "HIVE_Pantheon_Unified_Architecture_and_Gap_Audit_2026-12-07.md (UA)", "expected_sha256": "9e31b839...", "reason": "Declared in SPEC section 0.2 but no packet attachment matches this SHA; no repo file carries this filename.", "impact": "U01/U02/U03/U16/U17 UA-refs and T01-T16 provenance rest on SPEC/T35 style refs; T01-T16 already adopted per SPEC section 8." },
+      { "name": "HIVE_Pantheon_Orchestrator_Handoff_v2_2026-12-07.md (V2)", "expected_sha256": "e29307a5...9f01 (per V3)", "reason": "Filed V2 SHA e29307a5 not present. The 'Orchestrator Handoff' attachment is 6800625d (different bytes).", "impact": "T17-T18 have NO filed definition available; N-series and Card K/B preserved only via V3 and substitute handoff. Fallback AX01->T19..AX15->T33 applies. Pull V2 in W01." },
+      { "name": "HexGenieOS_H3XC0RTEX_Final_Website_Build_Order_2026-12-07.md (FWBO)", "expected_sha256": "unknown", "reason": "No packet attachment titled 'Final Website Build Order'; 'Website and Demo Build Path' (f86c3288) is a different doc.", "impact": "Website display order (WEB section) not available for intake; projection contract captured from SPEC section 10 only." }
+    ],
+    "duplicate_attachments_note": "V3 (fed88e67) appears twice (0a5ca5e5, 95670956); Intelligence Repository (b56268a7) appears twice (562860ff, c5341533). Byte-identical duplicates, not versions."
+  },
+  "code_inventory": {
+    "manifest_path": "C:/Users/ianmy/AppData/Local/Temp/opencode/hive-v4-hashes-20261208.txt",
+    "scope": {
+      "src_hive": { "files": 266, "bytes": 8419621 },
+      "configs": { "files": 32, "bytes": 54751 },
+      "schemas": { "files": 3, "bytes": 19534 },
+      "pyproject": { "files": 1, "bytes": 522 }
+    },
+    "total_files": 302,
+    "combined_sha256": "7f8ec1c8aaab507700acdba810bebae835e21efd64e0a66846b4c190cc2457a6",
+    "schemas": ["schemas/capability-contract-v1.json", "schemas/capability-contract-v2.json", "schemas/structured-task-v1.json"],
+    "reusable_modules": [
+      {
+        "path": "src/hive/task_control.py", "bytes": 23377, "sha256": "eb8cb9a174ff7df612a48549a8ea5544d8c885e496e64681f58ba7499bf03688",
+        "inspected_surface": "Public task facade over canonical HIVE records: projection, typed intents, host provenance, pending side children. No function runs a task or calls a model. Mutations via work-order/source-job controls or side_tasks transactions; single flat JSON object; envelope fields kind, task_id, expected_revision, intent_id, invocation_id, turn, operation_id, attempt.",
+        "supports": ["U06 partial", "U03 partial", "U12 partial"],
+        "limitations": "Surface verified only; no runtime test executed. Facade does not itself execute tasks."
+      },
+      {
+        "path": "src/hive/learning_records.py", "bytes": 32383, "sha256": "ca6d4b629daca16a8d08a88085ca8b051d0b01552b7e0eca1107b7027c6d837d",
+        "inspected_surface": "PA-02 / X5+X7 immutable schema-v2 learning records on existing Store; reuses Store.put_artifact/read_artifact and Store.commit_in_txn; kv learning/<kind>/<id>; events job_id learning/<kind>/<id>; immutable; same id same body idempotent; different body RecordConflict; classes RecordError(ValueError), RecordConflict, Kind.",
+        "supports": ["U12 partial", "U15 partial", "U20 partial"],
+        "limitations": "Surface verified only; no runtime test executed."
+      },
+      {
+        "path": "src/hive/learning_status.py", "bytes": 16847, "sha256": "43a6d4bcf6d2255da1781014915bdcca99c0bc397735b906ac23b272772b2772",
+        "inspected_surface": "Read-only Pantheon projection of existing SP/checkpoint/PA02 evidence; status_from_root(root, comparison_id) at line 245; no writes, caller positive allowlists, no new authority, no hidden-checker reads. Single comparison arg.",
+        "supports": ["U11 partial", "U12 partial", "U20 partial"],
+        "limitations": "Single comparison_id; read-only; no runtime test executed."
+      },
+      {
+        "path": "src/hive/capability_registry.py", "bytes": 15438, "sha256": "4ab487522a7bc6fd6679b23bc8ed99cd0d86334ad7eefdb61389be28f0f16214",
+        "inspected_surface": "C4 generalized capability registry: signed admissions of discovered capabilities beside M2 chains; chain operator/capreg/<cap_id> append-only hash-linked; keygen/authority_info/sign/verify_sig/revocations_path/revocations/store_uuid/revoked_impls/record_revocation/cap_ids/head/history/append/signed_payload/versions/_state/resolve_discovered/rollback_target/eligible_discovered/_pass_ratio/_provenance/find_duplicate; class Unavailable(Refused); authority scripts/hive_admission.py.",
+        "supports": ["U08 partial", "U13 partial", "U17 partial"],
+        "limitations": "Generic capability admissions, NOT the 48-row capability inventory. No runtime test executed."
+      },
+      {
+        "path": "src/hive/model_registry.py", "bytes": 14548, "sha256": "7ef7bb9c27e54c77a489ca98a2d930c16c018c25f080ec72187ce7ca5563171a",
+        "inspected_surface": "Loopback-only cached Ollama model discovery (docstring truncated at read).",
+        "supports": ["U08 partial", "U25 partial"],
+        "limitations": "Model discovery only, not full adapter runtime/foundry. Surface partly truncated."
+      },
+      {
+        "path": "src/hive/compositions.py", "bytes": 73741, "sha256": "93c362842445dd5d6676fd6842b46709981568c190b1396cccbb0529109b9eef",
+        "inspected_surface": "Versioned work-order recipes/evidence on Store; cannot change brief, tool args, observer, resource envelope or lease.",
+        "supports": ["U04 partial", "U15 partial", "U18 partial"],
+        "limitations": "Surface verified only; no runtime test executed."
+      },
+      {
+        "path": "src/hive/selection_pipeline.py", "bytes": 40078, "sha256": "b66e5ea23df17851480da225fd64387921f74ff00a2a8d4eb42911c32b6e47f0",
+        "inspected_surface": "P08 typed selection/comparison/activation adapter; candidates non-executable; one RunStates run; nothing dropped.",
+        "supports": ["U14 partial", "U23 partial"],
+        "limitations": "Surface verified only; no runtime test executed."
+      }
+    ],
+    "existence_confirmed_not_inspected": [
+      "src/hive/dispatch_gate.py", "src/hive/usage_ledger.py", "src/hive/governor.py",
+      "src/hive/memory_store.py", "src/hive/sensing/ (adapter/episode/schema)", "src/hive/adapters/ (ollama/runanywhere/isolation/obscura)",
+      "scripts/hive_admission.py"
+    ],
+    "absent_artifacts": [
+      { "path": "slots.yaml (root and src/hive)", "reason": "Absent everywhere in checkout.", "impact": "U02 U02 identity/slot model has no stored seat or slot data." },
+      { "path": "seat|slot_alias|alias_existing|position_slot|slot_id mapping in src/hive/*.py", "reason": "No such key/alias table in code.", "impact": "U02 cannot be marked present; identity model is spec-only." },
+      { "path": "build/engine-20261204/cohesive/capability-inventory.json", "reason": "Absent in checkout.", "impact": "U16 blocked; only the public 48-row inventory (in website repo) exists." },
+      { "path": "capability-inventory.json under docs/build/implementation/src/configs", "reason": "Absent.", "impact": "U16 blocked locally." }
+    ]
+  },
+  "operator_inputs": {
+    "root": "D:/HIVE-operator-inputs",
+    "files": [
+      { "id": "BOM-docs-inventory.csv", "bytes": 2347, "sha256": "518ecfc2(12)" },
+      { "id": "configs-inventory.csv", "bytes": 717, "sha256": "502926ed(12)" },
+      { "id": "DERIVED-defect-configs-inventory.csv", "bytes": 716, "sha256": "436dc0d8(12)" },
+      { "id": "docs-inventory.csv", "bytes": 2344, "sha256": "c7b807b5(12)" },
+      { "id": "evaluator-inventory.csv", "bytes": 968, "sha256": "c4e22a2d(12)" },
+      { "id": "notes.txt", "bytes": 23, "sha256": "f6e3228c(12)", "content": "not a supported input" },
+      { "id": "scripts-inventory.json", "bytes": 3848, "sha256": "25a7a9e7(12)" },
+      { "id": "src-hive-inventory.csv", "bytes": 5892, "sha256": "cff7ae46(12)" }
+    ],
+    "classification": "STALE operator snapshot - evidence of prior generations, NOT current checkout state.",
+    "drift_evidence": [
+      "src-hive-inventory capability_registry.py = 9698 B vs current 15438 B",
+      "src-hive-inventory model_registry.py = 1585 B vs current 14548 B",
+      "scripts-inventory hive_admission.py = 9702 B (exists; current size unread)",
+      "docs-inventory is a different docs tree (ADAPTIVE_V02.md, M1_PROTOCOL.md, brief.md 3815 B) than checkout docs/",
+      "operator src tree lists adapters/, sensing/, dispatch_gate.py, usage_ledger.py, governor.py, orchestrator.py, pressure.py - all present in checkout (existence only)"
+    ],
+    "private_evaluator_note": "evaluator-inventory.csv enumerates c3/m1/m2 fixtures + oracles + gen_private/gen_public. Contents are private and were NOT read; existence only."
+  },
+  "namespace_collisions": [
+    { "id": "C1", "name": "V2 orchestrator handoff", "type": "SHA/identity mismatch", "evidence": "Filed V2 = e29307a5 (SPEC section 0.3, per V3). Packet 'Orchestrator Handoff' = 6800625d with Card K/B + L0-L11. Not identical; cannot treat substitute as V2." },
+    { "id": "C2", "name": "V3 filename vs heading", "type": "title/hash mismatch", "evidence": "File named Orchestrator_Amendment_v3 but SHA fed88e67 document H1 is 'Task-completion engine, evidence markers and starter Trials'; content says it preserves Card K/B." },
+    { "id": "C3", "name": "T17/T18/T19", "type": "test-ID collision", "evidence": "Prototype receipts: T17 crash/recovery PASS(test), T18 model portability PARTIAL, T19 budget PASS(test+live) (docs/CHECKPOINT_PROTOTYPE.md:82-84). v4 v2 reserves T01-T33 and V3 says 'append to T01-T33; do not renumber' => prototype T17-T19 are NOT v4 T17-T19." },
+    { "id": "C4", "name": "capability_registry.py / model_registry.py", "type": "module version drift", "evidence": "Stale operator inventory sizes 9698/1585 vs current 15438/14548. Same names, different generations." },
+    { "id": "C5", "name": "capability-inventory.json", "type": "absent-vs-public", "evidence": "SPEC section 0.4 public path hive/implementation/cohesive-20261206/capability-inventory.json (48 rows) exists only in website repo; absent in checkout docs/build/implementation/src/configs." },
+    { "id": "C6", "name": "docs tree", "type": "filename/lineage mismatch", "evidence": "Operator docs-inventory lists a different doc set (ADAPTIVE_V02.md, M1_PROTOCOL.md, brief.md 3815 B) than checkout docs/ (brief.md 59 lines etc.)." },
+    { "id": "C7", "name": "byte-identical duplicate attachments", "type": "duplication not versioning", "evidence": "V3 0a5ca5e5 == 95670956 (fed88e67); Intelligence Repository 562860ff == c5341533 (b56268a7)." }
+  ],
+  "tests": {
+    "T01_T16": "UA section 8 adopted (per SPEC section 8).",
+    "T17_T18": "V2-only; filed V2 absent => status MISSING INPUT; pull V2 in W01. Prototype receipts exist but are different definitions (collision C3).",
+    "T19_T33": "V2 definitions; if V2 not obtained, use fallback AX01->T19 .. AX15->T33 in order (SPEC section 8).",
+    "T34_T53": "V3 appends new tests (T43 parallel integration, T50 context economics, ...) and does NOT renumber T01-T33. V3 present as fed88e67.",
+    "prototype_receipts": { "T17": "PASS (test)", "T18": "PARTIAL (hosted NIM ran; no capability admitted through second backend)", "T19": "PASS (test+live)" },
+    "prototype_receipt_source": "docs/CHECKPOINT_PROTOTYPE.md:82-84; docs/PROTOTYPE_PLAN_M3_M5.md:376-378; docs/CHECKPOINT_M3M5_G0_G1.md:17,19",
+    "measurement_note": "No current physical topology, OBS margin, or learning effect is measured here; none claimed."
+  },
+  "ax_fallback_map": {
+    "rule": "SPEC section 8: if V2 does not define them, map in order AX01->T19 through AX15->T33.",
+    "map": {
+      "AX01": "T19", "AX02": "T20", "AX03": "T21", "AX04": "T22", "AX05": "T23",
+      "AX06": "T24", "AX07": "T25", "AX08": "T26", "AX09": "T27", "AX10": "T28",
+      "AX11": "T29", "AX12": "T30", "AX13": "T31", "AX14": "T32", "AX15": "T33"
+    }
+  },
+  "items": [
+    { "id": "U01", "theme": "Bootstrap: budget ledger, provider pool, source index, merge protocol, topology", "sources": { "UA": "-", "CG": "X04,X05,X15", "V2": "N09,N12", "V3": "-" }, "settled_in": "DEC-16, DEC-19", "built_in": "W00", "proof": "AX01, T43", "disposition": "implemented_partial", "evidence": ["src/hive/dispatch_gate.py present (existence)", "src/hive/usage_ledger.py present (existence)", "configs/campaign_limits.json present", "configs/resource_amendment.json present"], "gaps": ["No source index or merge-protocol artifact found", "No topology record (W00) artifact"], "unknowns": ["Budget ledger behavior unread/unverified"] },
+    { "id": "U02", "theme": "Identity and object model", "sources": { "UA": "G02", "CG": "-", "V2": "-", "V3": "Y03,Y07" }, "settled_in": "section 2, section 3", "built_in": "W02", "proof": "T03, T45, T51", "disposition": "planned_spec_only", "evidence": ["No slots.yaml anywhere", "No seat/slot alias mapping in src/hive"], "gaps": ["No slot/position/place/domain data store"], "unknowns": ["Object model may exist implicitly in code but no canonical identity table confirmed"] },
+    { "id": "U03", "theme": "Task contract, taxonomy, decomposition", "sources": { "UA": "G01", "CG": "X19", "V2": "N03", "V3": "-" }, "settled_in": "section 3.3", "built_in": "W01-A, W02", "proof": "T39", "disposition": "implemented_partial", "evidence": ["schemas/structured-task-v1.json present", "src/hive/task_control.py facade (inspected)"], "gaps": ["Decomposition behavior not verified"], "unknowns": [] },
+    { "id": "U04", "theme": "Recipe identity, fingerprints, requalification, component graph", "sources": { "UA": "G08", "CG": "X21", "V2": "N11", "V3": "Y08" }, "settled_in": "section 3.2, section 5.1", "built_in": "W02, W05a, W06b", "proof": "T08, T42", "disposition": "implemented_partial", "evidence": ["src/hive/compositions.py versioned recipes/fingerprints (inspected)", "src/hive/selection_pipeline.py frozen candidate specs (inspected)"], "gaps": ["Requalification flow not verified"], "unknowns": [] },
+    { "id": "U05", "theme": "Zero-model operators are first-class", "sources": { "UA": "-", "CG": "-", "V2": "-", "V3": "Y01" }, "settled_in": "section 5.2", "built_in": "W02, W06a", "proof": "T34", "disposition": "planned_spec_only", "evidence": [], "gaps": ["No zero-model operator artifact found"], "unknowns": ["Not confirmed present"] },
+    { "id": "U06", "theme": "Durable effects, revisions, recovery, single owner", "sources": { "UA": "G03", "CG": "X07,X08,X09", "V2": "-", "V3": "Y10" }, "settled_in": "DEC-07", "built_in": "W02, W03a", "proof": "T01, AX03, AX04", "disposition": "implemented_partial", "evidence": ["src/hive/task_control.py facade with expected_revision/operation_id (inspected)", "Prototype T17 crash/recovery PASS (test)"], "gaps": ["Full recovery matrix not verified"], "unknowns": [] },
+    { "id": "U07", "theme": "Dependency order: guard before anchor, thin selector before side task, early packet and body adapter", "sources": { "UA": "-", "CG": "X01,X02,X03", "V2": "-", "V3": "-" }, "settled_in": "section 7.1", "built_in": "schedule", "proof": "-", "disposition": "schedule_only", "evidence": ["Sequencing documented in SPEC section 7.1"], "gaps": ["No proof test by design"], "unknowns": [] },
+    { "id": "U08", "theme": "Permissions, egress, sandbox, risk classes", "sources": { "UA": "G05", "CG": "X10,X11", "V2": "N02", "V3": "-" }, "settled_in": "section 6.2", "built_in": "W02, W03a", "proof": "T04, AX02", "disposition": "implemented_partial", "evidence": ["src/hive/capability_registry.py signed admissions (inspected)", "src/hive/model_registry.py loopback-only discovery (inspected)", "Docker boundary probe per SPEC section 7.5 (partial)"], "gaps": ["Full egress/risk-class matrix not verified"], "unknowns": [] },
+    { "id": "U09", "theme": "Global halt and safe mode", "sources": { "UA": "-", "CG": "-", "V2": "N06", "V3": "-" }, "settled_in": "section 6.5", "built_in": "W03a", "proof": "T41", "disposition": "unknown", "evidence": [], "gaps": ["No halt/safe-mode artifact located"], "unknowns": ["May exist inside governor.py (unread)"] },
+    { "id": "U10", "theme": "Resource admission, protected workloads, night", "sources": { "UA": "G04,G21", "CG": "X27", "V2": "-", "V3": "-" }, "settled_in": "DEC-31", "built_in": "W03a, W03b", "proof": "T05, T13, AX11", "disposition": "implemented_partial", "evidence": ["Objective 10 one CPU residency + one OBS capture (SPEC section 7.5, in part)"], "gaps": ["Protected-workload night policy incomplete"], "unknowns": [] },
+    { "id": "U11", "theme": "Telemetry, budgets, context economics", "sources": { "UA": "G10", "CG": "X25", "V2": "-", "V3": "-" }, "settled_in": "section 6.5", "built_in": "W00, W04a", "proof": "T14, T50", "disposition": "implemented_partial", "evidence": ["Prototype T19 budget PASS (test+live)", "dispatch_gate/usage_ledger present (existence)"], "gaps": ["Context-economics T50 not verified"], "unknowns": [] },
+    { "id": "U12", "theme": "Evidence markers and claim model; dream boundary", "sources": { "UA": "G09,G17", "CG": "X13,X24", "V2": "-", "V3": "Y02,Y12" }, "settled_in": "section 5.3, section 6.1", "built_in": "W02, W04a", "proof": "T10, T35, T36, T46, T53", "disposition": "implemented_partial", "evidence": ["src/hive/learning_records.py immutable records (inspected)", "src/hive/learning_status.py read-only projection (inspected)", "PA A0-A6 in part (SPEC section 7.5)"], "gaps": ["Full marker set / dream boundary not verified"], "unknowns": [] },
+    { "id": "U13", "theme": "Verifier registry, calibration, independence", "sources": { "UA": "G06", "CG": "X06,X12", "V2": "N01,N07", "V3": "Y04,Y13" }, "settled_in": "section 6.4", "built_in": "W04a, W04b", "proof": "T07, T37, AX05, AX06", "disposition": "implemented_partial", "evidence": ["src/hive/capability_registry.py verify_sig (inspected)", "ecaluator c3/m1/m2 harness exists (existence only; private contents unread)"], "gaps": ["Independent calibrator not wired to registry (not verified)"], "unknowns": ["Calibration mathematics unmeasured"] },
+    { "id": "U14", "theme": "Selection objective, switching, exploration", "sources": { "UA": "G07,G19", "CG": "X35", "V2": "-", "V3": "-" }, "settled_in": "section 6.3", "built_in": "W06a, W06b", "proof": "T09", "disposition": "implemented_partial", "evidence": ["src/hive/selection_pipeline.py P08 typed adapter (inspected)"], "gaps": ["Switching/exploration policy not verified"], "unknowns": [] },
+    { "id": "U15", "theme": "Baselines, trial protocol, promotion integrity", "sources": { "UA": "G14,G18", "CG": "-", "V2": "N04,N05", "V3": "Y05,Y11" }, "settled_in": "section 5.5", "built_in": "W09a, W09c, W08a", "proof": "T11, T38, T40", "disposition": "implemented_partial", "evidence": ["src/hive/learning_records.py trust registry/receipts (inspected)", "src/hive/compositions.py promotion evidence (inspected)"], "gaps": ["Trial protocol end-to-end not verified"], "unknowns": [] },
+    { "id": "U16", "theme": "Capability coverage and product evaluation", "sources": { "UA": "G16,G30", "CG": "X32", "V2": "-", "V3": "Y06,Y14" }, "settled_in": "section 3.3", "built_in": "W09c, W12", "proof": "T39", "disposition": "blocked_missing_input", "evidence": ["No capability-inventory.json in checkout", "Public 48-row inventory exists only in website repo (SPEC section 0.4)"], "gaps": ["Cannot reconcile 48-topic coverage without inventory in checkout"], "unknowns": ["Public 48 rows not re-fetched (network forbidden)"] },
+    { "id": "U17", "theme": "Catalog, acquisition, retirement", "sources": { "UA": "G13,G15", "CG": "X20,X33,X36", "V2": "-", "V3": "Y15" }, "settled_in": "DEC-32, section 3.4", "built_in": "W05a, W05b", "proof": "AX09", "disposition": "implemented_partial", "evidence": ["src/hive/capability_registry.py admit/revoke/rollback (inspected)", "configs/capability_revocations.json present"], "gaps": ["Acquisition pipeline (competitive research doc present but not wired) not verified"], "unknowns": [] },
+    { "id": "U18", "theme": "Compositions and aggregation", "sources": { "UA": "G20", "CG": "-", "V2": "-", "V3": "-" }, "settled_in": "section 5", "built_in": "W06b", "proof": "T12, T52", "disposition": "implemented_partial", "evidence": ["src/hive/compositions.py (inspected)"], "gaps": ["Aggregation semantics not verified"], "unknowns": [] },
+    { "id": "U19", "theme": "Memory lifecycle, forgetting, provenance invalidation", "sources": { "UA": "G22", "CG": "X26", "V2": "-", "V3": "Y09" }, "settled_in": "sources, as written", "built_in": "W02b, W12", "proof": "T36", "disposition": "present_unverified", "evidence": ["src/hive/memory_store.py present (existence only)", "src/hive/learning_records.py immutable records"], "gaps": ["Forgetting/provenance-invalidation flow unverified"], "unknowns": ["memory_store.py behavior unread"] },
+    { "id": "U20", "theme": "Observer loop, compounding, research", "sources": { "UA": "G29", "CG": "X16,X17,X18", "V2": "-", "V3": "-" }, "settled_in": "DEC-07", "built_in": "W08a, W12", "proof": "T47, AX07, AX08, AX12", "disposition": "implemented_partial", "evidence": ["src/hive/learning_status.py read-only projection (inspected)", "Objective 06 research-to-action claim supersession (SPEC section 7.5, in part)"], "gaps": ["No measured learning effect claimed"], "unknowns": ["Compounding loop not verified end-to-end"] },
+    { "id": "U21", "theme": "Shell, world feed, onboarding, personalization", "sources": { "UA": "G23,G24", "CG": "X29", "V2": "-", "V3": "-" }, "settled_in": "section 4.5, section 7.2", "built_in": "W07a", "proof": "T06, AX13", "disposition": "planned_spec_only", "evidence": ["Onboarding/Roles/Tutorial plan (O) present as source doc only"], "gaps": ["No shell/world-feed code located"], "unknowns": [] },
+    { "id": "U22", "theme": "Release definitions, installer, Windows operations, reproducibility", "sources": { "UA": "G27", "CG": "X14,X37", "V2": "N10,N13", "V3": "-" }, "settled_in": "section 7.1 milestones", "built_in": "W07b", "proof": "T48, AX15", "disposition": "implemented_partial", "evidence": ["pyproject.toml present", "build receipts + docs checkpoints present", "docs/CHECKPOINT_* present"], "gaps": ["Installer/Windows-ops packaging not verified"], "unknowns": [] },
+    { "id": "U23", "theme": "Self-change policy and adaptation classes", "sources": { "UA": "G11", "CG": "X34", "V2": "-", "V3": "-" }, "settled_in": "DEC-30", "built_in": "W15", "proof": "T16", "disposition": "implemented_partial", "evidence": ["src/hive/selection_pipeline.py no-promotion semantics (inspected)", "Objective 11 controlled candidate no promotion (SPEC section 7.5, in part)"], "gaps": ["Adaptation-class policy not verified"], "unknowns": [] },
+    { "id": "U24", "theme": "Retention, removal, MOM protection", "sources": { "UA": "G12", "CG": "-", "V2": "-", "V3": "-" }, "settled_in": "DEC-28", "built_in": "W03a, W03b", "proof": "T13", "disposition": "planned_spec_only", "evidence": ["DEC-28 30-day retention referenced only"], "gaps": ["No retention/removal code verified"], "unknowns": ["MOM protection boundary must not cross private brains"] },
+    { "id": "U25", "theme": "Weight foundry and adapter runtime", "sources": { "UA": "G25", "CG": "X22,X23", "V2": "N08", "V3": "-" }, "settled_in": "DEC-26, DEC-27", "built_in": "W13", "proof": "T15, AX10", "disposition": "implemented_partial", "evidence": ["src/hive/model_registry.py Ollama discovery (inspected)", "src/hive/adapters/ present (existence)", "Objective 09 fixture-level train/export/gated serve (SPEC section 7.5, in part)"], "gaps": ["Foundry/weight training not verified; weights change only after non-weight promotion"], "unknowns": ["Adapter runtime serving unverified"] },
+    { "id": "U26", "theme": "Portability, devices, runtime delegation", "sources": { "UA": "G28", "CG": "X28,X30", "V2": "-", "V3": "-" }, "settled_in": "section 7.3", "built_in": "W11, W14", "proof": "AX14", "disposition": "implemented_partial", "evidence": ["Objective 05 portable context (first half AX14) (SPEC section 7.5, in part)", "adapters/runanywhere.py present (existence)"], "gaps": ["Second half device/runtime delegation unverified"], "unknowns": [] },
+    { "id": "U27", "theme": "Sensing and multimodal streams", "sources": { "UA": "G26", "CG": "X31", "V2": "-", "V3": "-" }, "settled_in": "section 6.2", "built_in": "W12", "proof": "T49", "disposition": "present_unverified", "evidence": ["src/hive/sensing/ present: adapter.py, episode.py, schema.py (existence only)"], "gaps": ["Multimodal stream behavior unverified"], "unknowns": ["Sensing modules exist but were not inspected"] }
+  ],
+  "item_disposition_counts": { "implemented_partial": 18, "planned_spec_only": 4, "schedule_only": 1, "blocked_missing_input": 1, "present_unverified": 2, "unknown": 1 },
+  "public_projection": {
+    "note": "Runtime half of the seam; display half is WEB section (FWBO absent).",
+    "files": [
+      { "path": "hive/CURRENT_STATUS.json", "schema_version": 1, "status": "existing" },
+      { "path": "hive/CURRENT_RELEASE.json", "status": "per-release" },
+      { "path": "hive/implementation/cohesive-20261206/capability-inventory.json", "schema": "hive-public-capability-inventory-v1", "rows": 48, "location": "website repo only" },
+      { "path": "hive/CURRENT_PROJECTION.json", "schema": "hive-public-projection-v1", "status": "new/absent until W07c; seed with registry filled + every status UNKNOWN" }
+    ],
+    "markers": ["OBS", "VER", "MEM", "INF", "HYP", "SIM", "DRM", "DIS", "UNK", "REF"],
+    "readiness_states": ["UNKNOWN", "NOT_DISCOVERED", "DISCOVERED", "AVAILABLE", "SMOKE_PASSED", "TRIAL_READY", "QUALIFIED_SCOPED", "INCONCLUSIVE", "BLOCKED", "REJECTED", "REVOKED"],
+    "id_forms": ["slot:position:S01", "slot:place:P01 (MEETING/Home)", "slot:domain:D01 (MEDIA)"],
+    "positions_seen": "S01-S18 captured from SPEC section 4.1 (S19-S21 not observed; likely truncated, verify in W02)"
+  },
+  "open_questions": [
+    "Obtain filed V2 (SHA e29307a5) to replace fallback AX01->T19..AX15->T33 and settle T17-T18.",
+    "Confirm whether the 'Orchestrator Handoff' 6800625d is a superseded v1 or a mistaken copy.",
+    "Obtain UA (SHA 9e31b839) and FWBO for full gap crosswalk and website display order.",
+    "Produce a real W00 topology record (no inference of machines/devices/OBS margin).",
+    "Produce/recover capability-inventory.json into the checkout for U16."
+  ]
+}

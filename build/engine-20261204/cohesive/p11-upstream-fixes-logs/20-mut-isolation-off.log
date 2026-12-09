@@ -1,0 +1,215 @@
+.......F...................FFFF...F.......                               [100%]
+================================== FAILURES ===================================
+_ test_one_failing_or_malformed_watch_never_blocks_another_and_a_disk_refusal_is_per_watch _
+
+w = <test_upstream_learning.World object at 0x000001A825CF7350>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A825CF6C10>
+
+    def test_one_failing_or_malformed_watch_never_blocks_another_and_a_disk_refusal_is_per_watch(w, monkeypatch):
+        broken, good = register(w, wid="aaa-broken"), register(w)
+        w.failures[broken["source"]] = RuntimeError("malformed upstream fixture")
+        s = Store(w.root)
+        with O._txn(s):  # a malformed registration record: unreadable spec ref
+            s.set(U.WATCH + "zzz-bad", {"spec_ref": "artifacts/" + "0" * 64 + ".json", "spec_sha256": "x"})
+            s.set(U.IDX, s.get(U.IDX) + ["zzz-bad"])
+        s.close()
+        assert [u["id"] for u in U.units(w.root)] == ["aaa-broken", "peft-adapter-key-compatibility", "zzz-bad"]
+        r = [U.run_unit(w.root, u, {"queue_waiting": lambda: False}) for u in U.units(w.root)]
+>       assert [x.get("failure") for x in r] == ["WATCH_ERROR", None, "REGISTRATION_INVALID"] and r[1]["did_work"] and not r[0]["did_work"] and not r[2]["did_work"]
+E       AssertionError: assert ([None, None, ...TION_INVALID'] == ['WATCH_ERROR...TION_INVALID']
+E         
+E         At index 0 diff: None != 'WATCH_ERROR'
+E         Use -v to get more diff)
+
+tests\test_upstream_learning.py:343: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-maintenance_hold] _
+
+w = <test_upstream_learning.World object at 0x000001A825A828D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A825CBD110>
+kind = 'error', how = 'maintenance_hold'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+>       r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_upstream_learning.py:518: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\p11-upstream-fixes-scratch\mut\src\hive\upstream_learning.py:327: in run_watch
+    got = _gather(spec, RETRIEVE)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+..\p11-upstream-fixes-scratch\mut\src\hive\upstream_learning.py:188: in _gather
+    envelope = R.source(spec["source"], str(ROOT), spec["question"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+url = 'https://raw.githubusercontent.com/huggingface/peft/v0.22.0/src/peft/peft_model.py'
+root = 'C:\\hive-work\\p11-upstream-fixes-scratch\\mut'
+q = 'strict_adapter_check missing unexpected keys error'
+
+    def src(url, root, q):
+        if kind in ("unavailable", "refused", "error"):
+            arrive()
+>           raise {"unavailable": urllib.error.URLError("down"), "refused": ValueError("no text"), "error": RuntimeError("boom")}[kind]
+E           RuntimeError: boom
+
+tests\test_upstream_learning.py:500: RuntimeError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-pause] _
+
+w = <test_upstream_learning.World object at 0x000001A82597BA90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A82597B4D0>
+kind = 'error', how = 'pause'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+>       r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_upstream_learning.py:518: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\p11-upstream-fixes-scratch\mut\src\hive\upstream_learning.py:327: in run_watch
+    got = _gather(spec, RETRIEVE)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+..\p11-upstream-fixes-scratch\mut\src\hive\upstream_learning.py:188: in _gather
+    envelope = R.source(spec["source"], str(ROOT), spec["question"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+url = 'https://raw.githubusercontent.com/huggingface/peft/v0.22.0/src/peft/peft_model.py'
+root = 'C:\\hive-work\\p11-upstream-fixes-scratch\\mut'
+q = 'strict_adapter_check missing unexpected keys error'
+
+    def src(url, root, q):
+        if kind in ("unavailable", "refused", "error"):
+            arrive()
+>           raise {"unavailable": urllib.error.URLError("down"), "refused": ValueError("no text"), "error": RuntimeError("boom")}[kind]
+E           RuntimeError: boom
+
+tests\test_upstream_learning.py:500: RuntimeError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-stop_file] _
+
+w = <test_upstream_learning.World object at 0x000001A825E27C90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A825E25C10>
+kind = 'error', how = 'stop_file'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+>       r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_upstream_learning.py:518: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\p11-upstream-fixes-scratch\mut\src\hive\upstream_learning.py:327: in run_watch
+    got = _gather(spec, RETRIEVE)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+..\p11-upstream-fixes-scratch\mut\src\hive\upstream_learning.py:188: in _gather
+    envelope = R.source(spec["source"], str(ROOT), spec["question"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+url = 'https://raw.githubusercontent.com/huggingface/peft/v0.22.0/src/peft/peft_model.py'
+root = 'C:\\hive-work\\p11-upstream-fixes-scratch\\mut'
+q = 'strict_adapter_check missing unexpected keys error'
+
+    def src(url, root, q):
+        if kind in ("unavailable", "refused", "error"):
+            arrive()
+>           raise {"unavailable": urllib.error.URLError("down"), "refused": ValueError("no text"), "error": RuntimeError("boom")}[kind]
+E           RuntimeError: boom
+
+tests\test_upstream_learning.py:500: RuntimeError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-foreground] _
+
+w = <test_upstream_learning.World object at 0x000001A825A60610>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A825A62550>
+kind = 'error', how = 'foreground'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+>       r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_upstream_learning.py:518: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\p11-upstream-fixes-scratch\mut\src\hive\upstream_learning.py:327: in run_watch
+    got = _gather(spec, RETRIEVE)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+..\p11-upstream-fixes-scratch\mut\src\hive\upstream_learning.py:188: in _gather
+    envelope = R.source(spec["source"], str(ROOT), spec["question"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+url = 'https://raw.githubusercontent.com/huggingface/peft/v0.22.0/src/peft/peft_model.py'
+root = 'C:\\hive-work\\p11-upstream-fixes-scratch\\mut'
+q = 'strict_adapter_check missing unexpected keys error'
+
+    def src(url, root, q):
+        if kind in ("unavailable", "refused", "error"):
+            arrive()
+>           raise {"unavailable": urllib.error.URLError("down"), "refused": ValueError("no text"), "error": RuntimeError("boom")}[kind]
+E           RuntimeError: boom
+
+tests\test_upstream_learning.py:500: RuntimeError
+_____ test_u1_control_the_same_failure_without_a_hold_is_persisted[error] _____
+
+w = <test_upstream_learning.World object at 0x000001A825C8A010>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A825C88750>
+kind = 'error'
+
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_control_the_same_failure_without_a_hold_is_persisted(w, monkeypatch, kind):
+        spec = register(w)
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: None))
+>       r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: False})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_upstream_learning.py:530: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\p11-upstream-fixes-scratch\mut\src\hive\upstream_learning.py:327: in run_watch
+    got = _gather(spec, RETRIEVE)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+..\p11-upstream-fixes-scratch\mut\src\hive\upstream_learning.py:188: in _gather
+    envelope = R.source(spec["source"], str(ROOT), spec["question"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+url = 'https://raw.githubusercontent.com/huggingface/peft/v0.22.0/src/peft/peft_model.py'
+root = 'C:\\hive-work\\p11-upstream-fixes-scratch\\mut'
+q = 'strict_adapter_check missing unexpected keys error'
+
+    def src(url, root, q):
+        if kind in ("unavailable", "refused", "error"):
+            arrive()
+>           raise {"unavailable": urllib.error.URLError("down"), "refused": ValueError("no text"), "error": RuntimeError("boom")}[kind]
+E           RuntimeError: boom
+
+tests\test_upstream_learning.py:500: RuntimeError
+=========================== short test summary info ===========================
+FAILED tests/test_upstream_learning.py::test_one_failing_or_malformed_watch_never_blocks_another_and_a_disk_refusal_is_per_watch
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-maintenance_hold]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-pause]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-stop_file]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-foreground]
+FAILED tests/test_upstream_learning.py::test_u1_control_the_same_failure_without_a_hold_is_persisted[error]
+6 failed, 36 passed in 8.34s
+{"hold_before": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "hold_before_release": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "rid": "dk-6e7774a425bb", "released": "RELEASED", "outcome": "ok", "observed_growth": {"c:\\hive-work\\p11-upstream-fixes-scratch": 1635533}, "exit": 1}

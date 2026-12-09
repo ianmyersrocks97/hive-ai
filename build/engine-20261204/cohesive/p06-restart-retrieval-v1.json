@@ -1,0 +1,94 @@
+{
+  "at": 1796511918.4882936,
+  "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "hive",
+    "--store",
+    "C:/hive-work/demo/c5d",
+    "task",
+    "knowledge",
+    "--source",
+    "gala.css"
+  ],
+  "cwd": "C:/hive-work/cmp",
+  "exit": 0,
+  "stdout_bytes": 2408,
+  "stdout_sha256": "f490f618c198471447bbb047612026f49c250d52bf3e9a4ca68c8ffef57908ef",
+  "after_registered_restart": "p06-control-restart-1796511904591606600.json",
+  "result": {
+    "claims": [
+      {
+        "claim_id": "cl-0be8588a14656463",
+        "version": 2,
+        "status": "working",
+        "basis": "extract",
+        "assertion": "The CSS file defines two @font-face rules that reference font files via url()",
+        "sources": [
+          {
+            "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+            "source": "gala.css"
+          }
+        ],
+        "ref": "artifacts/82b4cd0722d72fc47df81baccb1cc3537ab5f8477af6861c8b6a76c8c8a326d1.json",
+        "history": [
+          "artifacts/fb619b90280edb34cdd1578ad1005d717740add3b46c3b67094dcbb3734b6f80.json"
+        ],
+        "confidence": "interpretation_unreviewed",
+        "support_groups": 1,
+        "open_questions": [],
+        "disagreements": [],
+        "outcome_reviews": 1
+      },
+      {
+        "claim_id": "cl-d3d1a3d91de2f089",
+        "version": 2,
+        "status": "working",
+        "basis": "extract",
+        "assertion": "The referenced URLs are '/handborne/fonts/vt323.ttf' and '/handborne/fonts/anton.ttf'",
+        "sources": [
+          {
+            "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+            "source": "gala.css"
+          }
+        ],
+        "ref": "artifacts/e043361dd4a1edd7c2ca4e72035feb197d5267eb64ad92b25dc2e93946ce8dc0.json",
+        "history": [
+          "artifacts/74cdef63a7a46311c31fd4816951c00a2564ab8c01b54a105afb37bd764bc267.json"
+        ],
+        "confidence": "interpretation_unreviewed",
+        "support_groups": 1,
+        "open_questions": [],
+        "disagreements": [],
+        "outcome_reviews": 1
+      }
+    ],
+    "procedures": [
+      {
+        "procedure_id": "pr-34845eb9f75c1e856fc6",
+        "family": "677f656c0f09a13500f3ac20",
+        "version": 1,
+        "status": "checked",
+        "actions": [
+          "styles",
+          "package"
+        ],
+        "ref": "artifacts/64552ef10729843dc7c556edfd6ea9a82e1f020d59fc944dafbe4a0f4c4eef2e.json",
+        "history": [],
+        "applications": [
+          {
+            "job_id": "wo-eb232ec799b2c63f",
+            "reuse_kind": "model_directed_adaptation",
+            "version": 1
+          }
+        ]
+      }
+    ],
+    "note": "compact current versions; expand `ref`/`history` with read_artifact. status source_supported = exact fetched extract only; working = interpretation/unsupported; independence of support groups not established",
+    "surface_model_calls": 0
+  },
+  "scope": "Separate-process compact CLI retrieval, no model and no full episode/source report ingested"
+}

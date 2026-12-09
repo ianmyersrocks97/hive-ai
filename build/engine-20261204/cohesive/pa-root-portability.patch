@@ -1,0 +1,11 @@
+--- a/tests/test_learning_foundations.py
++++ b/tests/test_learning_foundations.py
+@@ -794,7 +794,7 @@
+ 
+ def test_modules_never_write_the_active_pointer_or_use_other_stores():
+     for name in ("learning_manifest.py", "learning_protocol.py", "learning_records.py"):
+-        src = (Path(__file__).resolve().parents[1] / "overlay/src/hive" / name).read_text(encoding="utf-8")
++        src = Path({"learning_manifest.py": M, "learning_protocol.py": P, "learning_records.py": R}[name].__file__).read_text(encoding="utf-8")
+         code = "\n".join(l for l in src.splitlines() if not l.strip().startswith("#"))
+         assert not re.search(r"\.promote(_fixture)?\(|\._switch\(|\.rollback(_compatible)?\(|set\(\s*[\"']current_checkpoint|set\(\s*[\"']previous_checkpoint", code), name
+         assert "sqlite3" not in code and "CREATE TABLE" not in code and "c5d" not in code.casefold(), name

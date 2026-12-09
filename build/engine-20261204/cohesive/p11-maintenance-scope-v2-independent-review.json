@@ -1,0 +1,209 @@
+{
+  "schema": "p11-maintenance-scope-v2-independent-review-v1",
+  "verdict": {
+    "scoped_patch": "C1_CLOSED_STATIC_REVIEW_CLEARED_FOR_EXACT_TESTED_BYTE_INTEGRATION_WITH_BACKUPS",
+    "root_controller": "NOT_CLEARED_AS_WRITTEN_FOUR_BOUNDED_CONTROL_BLOCKERS",
+    "full_p11_acceptance": false,
+    "tests_run_by_reviewer": 0
+  },
+  "target": {
+    "cwd": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "dirty_overlay": "preserved; no existing edits"
+  },
+  "review_method": "Read-only source, patch, author Markdown/test-source review; exact context-only unified-hunk reconstruction in memory; normalized and exact CRLF equality to retained tested overlay. No importing/executing candidates, tests, native/model/controller/staging actions or Store mutation.",
+  "line_ending_comparison": {
+    "maintenance": {
+      "before_sha256": "7576d1eb5790bed10b170746ab1b2a95f5d7df6aa3dcf03107e2addedcda819c",
+      "patch_sha256": "5cd176ab3d8ba24fe66f6616cc09a499397adff038b3e31c2959df65633a3509",
+      "tested_path": "C:\\hive-work\\p09-checks\\p11-scope-v2b-20261206T131533\\full\\src\\hive\\maintenance.py",
+      "tested_sha256": "820196718004b3108ac3818fb327c61d1a6b1a8f3b645ab0030065077224bf7d",
+      "tested_bytes": 72749,
+      "tested_CRLF": 1194,
+      "tested_LF": 1194,
+      "normalized_candidate_equals_tested": true,
+      "exact_CRLF_serialization_equals_tested": true,
+      "normalized_sha256": "74f50c30c93351408c98325aefaff2ae02d33fd56276f4b52a934d6fa4e1e171",
+      "all_context_hunks_exact": true
+    },
+    "supervisor": {
+      "before_sha256": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7",
+      "patch_sha256": "91111984c2df1606efe58c183b24a7c325150fc3cf62cb1b2446413142aee1a8",
+      "tested_path": "C:\\hive-work\\p09-checks\\p11-scope-v2b-20261206T131533\\full\\src\\hive\\supervisor.py",
+      "tested_sha256": "44fac47fdd6ab2a24f63a94bcd8007eee656abd3a56a4d920f9c6aedb1b2c2ee",
+      "tested_bytes": 42207,
+      "tested_CRLF": 763,
+      "tested_LF": 763,
+      "normalized_candidate_equals_tested": true,
+      "exact_CRLF_serialization_equals_tested": true,
+      "normalized_sha256": "f921af91a5d960a5bffc1882e4388e6867f49a73ffd3336c1e2a6f07e936b800",
+      "all_context_hunks_exact": true
+    }
+  },
+  "baseline_and_candidate_hashes": {
+    "maintenance": {
+      "before_sha256": "7576d1eb5790bed10b170746ab1b2a95f5d7df6aa3dcf03107e2addedcda819c",
+      "before_CRLF": 0,
+      "before_LF": 1142,
+      "patch_sha256": "5cd176ab3d8ba24fe66f6616cc09a499397adff038b3e31c2959df65633a3509",
+      "patch_equal_v1": true,
+      "candidate_LF_sha256": "74f50c30c93351408c98325aefaff2ae02d33fd56276f4b52a934d6fa4e1e171",
+      "candidate_CRLF_sha256": "820196718004b3108ac3818fb327c61d1a6b1a8f3b645ab0030065077224bf7d",
+      "candidate_ast_sha256": "62bcb842653e3acb9ca94568ae8a8536af4ffc8c6e6e4954fe0fd4426538a7f6",
+      "added_lines": 52
+    },
+    "supervisor": {
+      "before_sha256": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7",
+      "before_CRLF": 735,
+      "before_LF": 735,
+      "patch_sha256": "91111984c2df1606efe58c183b24a7c325150fc3cf62cb1b2446413142aee1a8",
+      "patch_equal_v1": false,
+      "candidate_LF_sha256": "f921af91a5d960a5bffc1882e4388e6867f49a73ffd3336c1e2a6f07e936b800",
+      "candidate_CRLF_sha256": "44fac47fdd6ab2a24f63a94bcd8007eee656abd3a56a4d920f9c6aedb1b2c2ee",
+      "candidate_ast_sha256": "67e217eb2d6d575249e87ed9f1dbfc8789fe810d5779d8b095aae9e151598f23",
+      "added_lines": 28
+    }
+  },
+  "test_sha256": "c6ca30f105c20a6363eb6d3619df369dec43f8cece4b5a3a0c634a1658019cee",
+  "helper_sha256": "68fa4889129ed23f0db246a8c4eea1568bae6c931ad7b0f34de960279daaced7",
+  "integration_qualification": [
+    "Root rechecks exact before bytes MT7576d1eb/SV86c4ec68 under proper admission, makes exact binary backups with those hashes, then integrates ONLY the two exact retained tested files named in line_ending_comparison.",
+    "Explicitly disclose MT LF -> CRLF normalization (1142 LF before ->1194 CRLF after). SV was all735 CRLF before and remains CRLF,763 after. Do not claim CRLF was preserved for MT.",
+    "Verify exact after hashes MT820196718004b3108ac3818fb327c61d1a6b1a8f3b645ab0030065077224bf7d and SV44fac47fdd6ab2a24f63a94bcd8007eee656abd3a56a4d920f9c6aedb1b2c2ee, testc6ca30f1 remains. No runtime or criteria delta beyond reviewed hunks.",
+    "User reports root git -c core.autocrlf=false apply --check rejects SV hunk386 because LF patch vs CRLF baseline. Reviewer did not rerun it; exact tested-byte copy avoids that patch transport mismatch.",
+    "This review performs no backup/copy/integration. Parent owns admission and integration; final real-tree regression/root restart/readiness remain later."
+  ],
+  "C1_verified": [
+    "Valid exact ordered scope uses matching MAINT.scoped counters; first/different list falls back to full counters; one latest slot only.",
+    "Scoped expired composition term is disabled. Existing N/S rule sees no old backlog after completion, so unchanged backlog+expired CM cannot hot-loop; new records still legitimately trigger cadence.",
+    "Non-YIELDED including COMPLETE/FAILED increments common n and stores scoped last_at/last_count/last_composition_count; preserves every prior full field via dict expansion.",
+    "YIELDED writes no MAINT, stays due and reuses ordinal; history archiving stays intact.",
+    "Absent/null scope uses original full due formula, CM/run_cycle dispatch, four-field MAINT write dropping scoped slot. Existing owner, pause/stop/STOP/queue/background gates remain.",
+    "Scope filter permits three requested kinds and diagnostic unavailable/inspect reports only; no CM/full-cycle promote/repair/ranker/cleanup dispatch inside run_scoped_cycle. Unit tier/id ordering and first-work stop remain."
+  ],
+  "controller_findings": [
+    {
+      "id": "B1",
+      "severity": "blocker_for_controller_cycle",
+      "location": "p11-runtime-scope-control.py:95-121",
+      "summary": "No prospective due/STOP gate and no finite observation exit: a valid scope which is not due leaves an alive supervisor idling inside while True forever.",
+      "evidence": "v2 _due ignores expired CM for scopes and uses matching scoped counters; first/different scopes use full counters, not an unconditional force. Controller only checks scope syntax, alive owner, foreign work and refusal count. A STOP file also keeps the owner paused without changing those conditions.",
+      "smallest_fix": "While still paused/held, evaluate the requested scope's existing cadence from a read-only snapshot (no temporary supervisor/numbering/counter edits); return a saved NOT_DUE/STOP result before releasing if false/blocked. Add a bounded observer failure exit for no progress, owner/control/ordinal divergence; an observer budget is not a new maintenance timer or work authorization."
+    },
+    {
+      "id": "B2",
+      "severity": "blocker_for_controller_safety",
+      "location": "p11-runtime-scope-control.py:122-127; p09-runtime.py:44-50",
+      "summary": "Finally does not guarantee pause/hold or a failure receipt when the owner dies or is displaced.",
+      "evidence": "Loop asserts owner alive, then finally calls ctl.flags; flags itself asserts the same owner is alive and current. On owner death it deterministically raises before snapshot/save. A root-hold error at line123 also prevents the restrictive write/receipt; cleanup exception masks the original.",
+      "smallest_fix": "Separate failure capture, restrictive cleanup and evidence persistence with nested try/finally; record cleanup_error and held_confirmed explicitly. For unchanged exact INST but dead owner, a root-authorized restrict-only transaction may fence that same identity and set pause/hold without requiring it alive. If owner changed, do not control the foreign instance; save/report that hold was not confirmed and require fresh root recovery. Never label success unless paused+held was read back. Pin hold() to pid21792/token134410452943140077 as well as live state."
+    },
+    {
+      "id": "B3",
+      "severity": "blocker_for_controller_observation",
+      "location": "p11-runtime-scope-control.py:97-118",
+      "summary": "An existing terminal/YIELDED record at MAINT.n+1 can be mistaken for the new observed cycle; owner registration changes are not checked in the wait.",
+      "evidence": "YIELDED intentionally leaves n unchanged and reuses that ordinal. The controller does not snapshot the existing slot/history or require a fresh started_at. Same-scope old YIELDED is accepted immediately; different-scope old YIELDED causes immediate assertion. B.identity_state(owner) checks the process, not whether INST still names it.",
+      "smallest_fix": "Snapshot the expected slot/history before release; require a newly changed/fresh record for this release with exact scope and n, without requiring that polling catch fast MAINTENANCE. Revalidate exact INST owner/pid/token and requested control scope each poll; reject unexpected n advance. A fresh YIELDED remains non-completion (return2), with its receipt preserved."
+    },
+    {
+      "id": "B4",
+      "severity": "blocker_for_restricted_controller_release",
+      "location": "p11-runtime-scope-control.py:67-75,104-107; supervisor.py:_step/_operational_cycle; p09-runtime.py:no_foreign_work",
+      "summary": "Unpausing can run an earlier unscoped supervisor lane before the requested maintenance cycle.",
+      "evidence": "_step runs graph/jobs/source/orders/side drain and _operational_cycle before maintenance_hold/scope. The reused no_foreign_work guards source/orders/supervisor jobs/hooks but not runnable side tasks or OL.actionable. A REGISTERED/SUBMITTING hypothesis or SUBMITTED+terminal job is actionable and can invoke oplearn_submit/watch in the earlier lane, even though the requested scope forbids them.",
+      "smallest_fix": "Add explicit read-only refusal for runnable side work and OL.actionable before release (and recheck during observation), plus other earlier-lane readiness relevant to this root run. Keep the owner paused/held and save a preflight refusal if present; do not execute units directly to clear it. The helper cannot guarantee prevention of newly queued work racing after release; abort/re-hold and retain evidence on any such change."
+    }
+  ],
+  "verified_controller_design": [
+    "register invokes UL.register only; cycle only updates fenced controls and observes existing registered SV maintenance records, never directly executes a maintenance/unit function or creates a supervisor.",
+    "Reused ctl.flags atomically fences current owner/pid/token and liveness for normal operation.",
+    "Normal successful finally restores prior scope and sets pause+maintenance_hold; Store closes in outer finally. Afterward it compares selected unrelated boundaries/full counters.",
+    "Root must call register, then cycle --scope upstream_watch, then cycle --scope oplearn_evaluate --scope oplearn_observe as separate observed cycles if that ordering is intended. A mixed scope is tier/id ordered and may stop before watch."
+  ],
+  "preflight_limits": [
+    "ctl.checked performs real LM Studio capture via Node and git checks; it was read statically, not invoked. Fresh root readiness must pin final MT/SV/helpers and restart registered owner; hasattr/co_consts sentinel alone does not prove hashes.",
+    "Helper's command named preflight opens writable Store(CAN) before hold and later can create/open schema/WAL; do not describe its execution as an observation-only ReadOnlyStore check. Reviewer never invoked it.",
+    "hold() currently verifies record's own pid/token, not explicitly expected21792/token134410452943140077; tighten before helper report/registration/control writes.",
+    "COMPLETE can have unit None/did_work False or a different same-kind unit. Validate actual result.unit.kind/id, new watch observation ordinal/origin, and target OL state separately before claiming requested P11 work.",
+    "Snapshot model_leases is the index only, not hash of each lease record; unchanged index cannot certify no model calls/leases mutated. Pre/post admission and exact relevant resource records are still needed for real-run evidence.",
+    "A different scope is due only if inherited full episode/time triggers are due; an expired-CM-only full trigger is intentionally ignored by every scope."
+  ],
+  "retained_test_evidence": {
+    "authority": "p11-maintenance-scope-v2-report.md plus patches/test source; no v2 report JSON exists, as root clarified",
+    "author_patched": {
+      "passed": 242,
+      "failed": 0
+    },
+    "author_baseline": {
+      "passed": 189,
+      "skipped": 53
+    },
+    "author_mutant_failures": {
+      "X1": 7,
+      "X2": 4,
+      "X3": 6,
+      "X4": 18,
+      "X5": 9,
+      "historical_v1": 11
+    },
+    "historical_v1_passed": 42,
+    "static_test_function_definitions": 24,
+    "scope_cases_reported": 53,
+    "reviewer_executed": 0,
+    "independent_junit_counts_verified": false,
+    "overlay": "complete working overlay with .git/.hive/node_modules and four generated deep build trees excluded; focused maintenance/supervisor/learning family, not broad full suite",
+    "prior_attempts": "Copy long-path failure and two new-test failures retained by author; final author outcome supersedes those; no reviewer rerun"
+  },
+  "routing": {
+    "router": "weakmemory .43 / Sonnet .84115; complexity .41114",
+    "actual": "reused Codex gpt-6.1-sol high",
+    "extra_spend_usd": 0,
+    "native_usage": "unknown",
+    "new_provider": false,
+    "subagents": 0
+  },
+  "boundary": {
+    "writes": "Only the two new requested review reports",
+    "canonical": "Only exact root reservation lookup through ReadOnlyStore, explicit close, and storage._start_token for report authority",
+    "store_writes": 0,
+    "tests": 0,
+    "native": 0,
+    "model_calls": 0,
+    "staging": 0,
+    "cleanup": 0,
+    "private_inputs": false
+  },
+  "reviewed_file_sha256": {
+    "build/engine-20261204/cohesive/p11-maintenance-scope-independent-review.md": "0c43c2971e66e0e54a6394bfda15a4c91697c4cfd3d255b2e05db514506a812c",
+    "build/engine-20261204/cohesive/p11-maintenance-scope-v2-report.md": "baf5675c95af0ccc4a425ff72a5f929ce767529eec4dadb03dbfb9d394c8ad74",
+    "build/engine-20261204/cohesive/p11-maintenance-scope-v2-maintenance.patch": "5cd176ab3d8ba24fe66f6616cc09a499397adff038b3e31c2959df65633a3509",
+    "build/engine-20261204/cohesive/p11-maintenance-scope-v2-supervisor.patch": "91111984c2df1606efe58c183b24a7c325150fc3cf62cb1b2446413142aee1a8",
+    "build/engine-20261204/cohesive/p11-runtime-scope-control.py": "68fa4889129ed23f0db246a8c4eea1568bae6c931ad7b0f34de960279daaced7",
+    "tests/test_maintenance_scope.py": "c6ca30f105c20a6363eb6d3619df369dec43f8cece4b5a3a0c634a1658019cee",
+    "src/hive/maintenance.py": "7576d1eb5790bed10b170746ab1b2a95f5d7df6aa3dcf03107e2addedcda819c",
+    "src/hive/supervisor.py": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7"
+  },
+  "write_authority_checks": [
+    {
+      "label": "markdown",
+      "at": 1796592615.6834095,
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "json",
+      "at": 1796592615.6967916,
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "ReadOnlyStore_closed": true
+    }
+  ],
+  "markdown_sha256": "f95e63a9d18048c55b6678146778c69b2e29351b520e20072b01deed1c42a627"
+}

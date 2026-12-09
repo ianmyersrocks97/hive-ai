@@ -1,0 +1,107 @@
+{
+ "schema": "p09-terminal-v2-parent-probes-v1",
+ "classification": "exploratory, non-gating; P2 (WMI) not rerun",
+ "admission": "dk-536b60b0fca9",
+ "results": {
+  "compat": {
+   "pid": 36016,
+   "start_token": "134410620232247906",
+   "exit": 0,
+   "seconds": 9,
+   "results": {
+    "P1_breakaway_attempt": {
+     "job_state": "FAILED",
+     "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: probe-check CHECK_FAILED (exit 1, 0.05s)",
+     "hold": [
+      "RELEASED",
+      "error"
+     ],
+     "descendants": {
+      "count": 0,
+      "alive_at_return": [],
+      "wrote_after_return": [],
+      "stopped_by_probe": []
+     },
+     "marker_files": [
+      "refused",
+      "refused",
+      "refused"
+     ],
+     "model_calls": 3
+    },
+    "P3_assign_failure_never_ran": {
+     "job_state": "FAILED",
+     "reason": "OSError: assign refused (probe seam)",
+     "hold": [
+      "RELEASED",
+      "error"
+     ],
+     "descendants": {
+      "count": 0,
+      "alive_at_return": [],
+      "wrote_after_return": [],
+      "stopped_by_probe": []
+     },
+     "marker_files": [],
+     "model_calls": 1
+    },
+    "P4a_stop_unproven_normal_exit": {
+     "job_state": "FAILED",
+     "reason": "WriterMayRemain: check probe-check: its job object was not proven empty after termination; a descendant may still write",
+     "hold": [
+      "UNCERTAIN",
+      "unknown"
+     ],
+     "descendants": {
+      "count": 0,
+      "alive_at_return": [],
+      "wrote_after_return": [],
+      "stopped_by_probe": []
+     },
+     "marker_files": [
+      "ran"
+     ],
+     "model_calls": 1
+    },
+    "P4b_stop_unproven_after_timeout": {
+     "job_state": "FAILED",
+     "reason": "WriterMayRemain: check probe-check timed out and its job object was not proven empty after termination; a descendant may still write",
+     "hold": [
+      "UNCERTAIN",
+      "unknown"
+     ],
+     "descendants": {
+      "count": 0,
+      "alive_at_return": [],
+      "wrote_after_return": [],
+      "stopped_by_probe": []
+     },
+     "marker_files": [
+      "ran"
+     ],
+     "model_calls": 1
+    },
+    "P4c_stop_raises": {
+     "job_state": "FAILED",
+     "reason": "RuntimeError: probe: accounting query raised",
+     "hold": [
+      "UNCERTAIN",
+      "unknown"
+     ],
+     "descendants": {
+      "count": 0,
+      "alive_at_return": [],
+      "wrote_after_return": [],
+      "stopped_by_probe": []
+     },
+     "marker_files": [
+      "ran"
+     ],
+     "model_calls": 1
+    }
+   },
+   "stderr_tail": ""
+  }
+ },
+ "failures": []
+}

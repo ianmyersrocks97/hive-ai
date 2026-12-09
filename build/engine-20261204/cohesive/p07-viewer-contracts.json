@@ -1,0 +1,129 @@
+{
+  "at": 1796516004.9057431,
+  "repository": "C:\\hive-work\\p07-apps\\media\\runtime-project",
+  "revision": "2c4a97d8029ce13c81036ba4a63988d7332c94d5",
+  "contracts": {
+    "js": {
+      "schema": "hive-source-contract-v1",
+      "objective": "Implement the accessible replay transport behavior in viewer.js as specified by TASK.md and current authoritative amendments.",
+      "source_group": "hive-p07-viewer-js",
+      "repository": {
+        "path": "C:\\hive-work\\p07-apps\\media\\runtime-project",
+        "revision": "2c4a97d8029ce13c81036ba4a63988d7332c94d5"
+      },
+      "allowed_files": [
+        "viewer.js"
+      ],
+      "regions": [
+        {
+          "file": "viewer.js",
+          "start": 1,
+          "end": 500
+        }
+      ],
+      "context_files": [
+        "TASK.md"
+      ],
+      "constraints": [
+        "Own only viewer.js; return JSON edits, do not modify the native HIVE workspace.",
+        "No dependencies, network, publication, accepted-artifact edits or checker changes."
+      ],
+      "checks": [
+        {
+          "name": "viewer-js-behavior",
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "{work}/.hive-checks/check.cjs",
+            "js",
+            "{work}"
+          ],
+          "timeout_s": 30
+        }
+      ],
+      "workdir_root": "C:\\hive-work\\p07-apps\\media\\hive-jobs",
+      "harness": {
+        "route": "t3-claude",
+        "model": "claude-sonnet-5-5",
+        "timeout_s": 1800,
+        "read_files": [
+          "TASK.md",
+          ".hive-checks/check.cjs"
+        ]
+      },
+      "authorized_harness_routes": [
+        {
+          "route": "t3-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ],
+      "artifacts": {
+        "how_to_run": "Load the final integrated index.html via the owned local HTTP server.",
+        "limitations": "HIVE source checker covers event behavior/constraints; actual media/browser/pixels are separate."
+      }
+    },
+    "css": {
+      "schema": "hive-source-contract-v1",
+      "objective": "Implement the responsive amber replay review styling in viewer.css as specified by TASK.md and current authoritative amendments.",
+      "source_group": "hive-p07-viewer-css",
+      "repository": {
+        "path": "C:\\hive-work\\p07-apps\\media\\runtime-project",
+        "revision": "2c4a97d8029ce13c81036ba4a63988d7332c94d5"
+      },
+      "allowed_files": [
+        "viewer.css"
+      ],
+      "regions": [
+        {
+          "file": "viewer.css",
+          "start": 1,
+          "end": 500
+        }
+      ],
+      "context_files": [
+        "TASK.md"
+      ],
+      "constraints": [
+        "Own only viewer.css; return JSON edits, do not modify the native HIVE workspace.",
+        "No dependencies, network, publication, accepted-artifact edits or checker changes."
+      ],
+      "checks": [
+        {
+          "name": "viewer-css-behavior",
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "{work}/.hive-checks/check.cjs",
+            "css",
+            "{work}"
+          ],
+          "timeout_s": 30
+        }
+      ],
+      "workdir_root": "C:\\hive-work\\p07-apps\\media\\hive-jobs",
+      "harness": {
+        "route": "t3-claude",
+        "model": "claude-sonnet-5-5",
+        "timeout_s": 1800,
+        "read_files": [
+          "TASK.md",
+          ".hive-checks/check.cjs"
+        ]
+      },
+      "authorized_harness_routes": [
+        {
+          "route": "t3-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ],
+      "artifacts": {
+        "how_to_run": "Load the final integrated index.html via the owned local HTTP server.",
+        "limitations": "HIVE source checker covers event behavior/constraints; actual media/browser/pixels are separate."
+      }
+    }
+  },
+  "source_manifest": {
+    "TASK.md": "f3e6104e64d6f1df3ed7118589622f28d49d51e7ddf3f48e4000c025e2207f92",
+    "viewer.css": "e93abc29f4e7dbae06867c0494e6ea9b921710191ce2f84fbdfb4f8391da6edf",
+    "viewer.js": "a09e810b81b2264245ba7f915e01d5b05842bb4778f7530508b80fe06b9d3eed",
+    ".hive-checks/check.cjs": "da8ea4f9075fff522ad9075df474afbfadafafd375fc04558e61c3e61c4be97b"
+  }
+}

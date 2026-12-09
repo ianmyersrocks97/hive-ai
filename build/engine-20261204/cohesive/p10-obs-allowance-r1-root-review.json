@@ -1,0 +1,29 @@
+{
+  "schema": "p10-obs-allowance-r1-root-review-v1",
+  "at": 1796598701.5207865,
+  "verdict": "CHANGES_REQUIRED",
+  "reviewer": "existing campaign root; separate from author",
+  "reviewed_wrapper_sha256": "458fc8d7ff16c25bc88c9789556d89cf1c7bfa0bc2716b4031ce5a596df42fd0",
+  "reviewed_tests_sha256": "106a35c1f4f0477a8cd1f1e8fbf22caad5bddba1270836c56ad763f5035a70bb",
+  "author_report_sha256": "c22828009f4f02bbcc7288a53611836e618ba1bf8c83f9cb1cae55eb891ff0f0",
+  "confirmed": [
+    "Valid current native outputBytes and measured disk output combine by maximum; separate run allowance remains separate.",
+    "New fields preserve original disk out_bytes and retain invalid-counter reason/null.",
+    "Lifecycle/ownership/exit confirmation unchanged in exact diff."
+  ],
+  "blocking_finding": {
+    "id": "R1b",
+    "basis": "Supplied invalid-counter fake test intentionally uses 4MB/s recording, 1MB out allowance and stale421888B disk, yet expects CLOSED_CLEAN. A known-unavailable native byte observation silently leaves the demonstrated stale disk guard as sole bound.",
+    "requested_repair": "Stop the owned capture with an explicit measurement-unavailable error when no valid current byte counter exists; retain unavailable evidence and existing cleanup/settlement. Disk-overallowance and abort/rootdead/ownedexit precedence preserved. No new quota/timer.",
+    "not_reproduced_by_root": true,
+    "author_tests": "13 new and7 adjacent passed as retained author evidence; test acceptance assertion itself exposes the unsafe classification."
+  },
+  "actual_run004": {
+    "status": "ACCEPTED_MECHANICAL_UNCHANGED",
+    "recording_bytes": 3781234,
+    "out_allowance": 668725017,
+    "executed_wrapper_sha256": "3a42903dd4551baee8d82a3585ea318fc6d2d4b09208611fa326a83615dc6bc2"
+  },
+  "no_native_runs": true,
+  "followup": "p10-obs-allowance-r1-invalid-measurement-followup-20261206-root"
+}

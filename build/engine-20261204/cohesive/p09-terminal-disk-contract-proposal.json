@@ -1,0 +1,133 @@
+{
+ "schema": "p09-terminal-disk-contract-proposal-v1",
+ "status": "PROPOSAL_ONLY_NOT_SUBMITTED",
+ "created_at": 1796580460.4213927,
+ "no_canonical_mutation": true,
+ "no_dispatch": true,
+ "author_of_fix": "nobody yet; the root registers the new OL hypothesis and the runtime body owns the native candidate",
+ "contract_problems_as_validated_by_incumbent": [],
+ "parent_must_fill_before_submit": [
+  "repository base: HEAD 561aa33f plus the parent-owned FRESH dirty overlay: set base_patch.path and base_patch.sha256 (placeholders are intentionally invalid)",
+  "append to assets every untracked/overlay file the overlay needs inside the job work tree (the earlier path-preflight contract listed adapter_runtime.py, body_jobs.py, configs/capability_revocations.json, ... with sha256); keep the checker asset first",
+  "packet fit: limits.in is capped at 4096 by the runtime; estimated _run_claimed + objective + constraints = 1948 tokens before the second region, system text and footer; run the contract preflight (an oversize packet is PREPARATION_REPAIRABLE, not a model failure)",
+  "prequalify the check INSIDE the fresh overlay work tree before dispatch: incumbent must show T1-T4 FAIL and R1-R3, U1-U5 PASS (verified only against C:/hive-work/cmp so far; in-job execution is NOT qualified)",
+  "compare dependency_drift in the check report against the acceptance; any drift is a parent decision"
+ ],
+ "typed_boundary": {
+  "known_no_writer_release_error": [
+   "drive loop exhausted all attempts after only completed steps",
+   "CalledProcessError (non-zero exit of a completed git subprocess) during preparation"
+  ],
+  "keep_uncertain_unknown": [
+   "any other Exception once started: unclassified model/native error",
+   "harness adapter exceptions",
+   "NeedsReconciliation",
+   "Fenced",
+   "TimeoutExpired / killed trees",
+   "interrupted or cancelled runs"
+  ],
+  "not_gated": [
+   "behaviour-evidence failure after a passing check (case I1) is observed only"
+  ]
+ },
+ "contract": {
+  "schema": "hive-source-contract-v1",
+  "objective": "Fix the disk-hold leak in source_workflow.py: a source job that fails terminally after only positively completed synchronous operations leaves its disk hold UNCERTAIN (outcome unknown) although no writer remains, because _run_claimed's catch-all releases 'unknown' for every exception once started. Release the job's own hold with outcome 'error' in exactly two known-no-writer classes: (1) the drive loop gives up with no verified change after all allowed attempts, every attempt having completed; (2) a git subprocess in preparation completed with a non-zero exit (CalledProcessError). Use a typed signal or a recorded completion state, never message text, job ids or fixture names. KEEP 'unknown' (UNCERTAIN) for everything else: unclassified model/native-harness errors, NeedsReconciliation, Fenced, TimeoutExpired and any case where a writer or child may remain. Preserve success=ok, PreparationRepairable/Blocked=error, failure reasons and diagnostics.",
+  "source_group": "hive-source-terminal-disk-release",
+  "repository": {
+   "path": "C:\\hive-work\\cmp",
+   "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "base_patch": {
+   "path": "<PARENT_OWNED_FRESH_DIRTY_OVERLAY_PATCH_PATH>",
+   "sha256": "<PARENT_FILLS_SHA256_OF_THAT_PATCH>"
+  },
+  "assets": [
+   {
+    "from": "build/engine-20261204/cohesive/p09-terminal-disk-check-v1.py",
+    "to": ".hive-checks/check_terminal_disk.py",
+    "required": true,
+    "sha256": "be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a"
+   }
+  ],
+  "allowed_files": [
+   "src/hive/source_workflow.py"
+  ],
+  "regions": [
+   {
+    "file": "src/hive/source_workflow.py",
+    "anchor": "def _run_claimed(",
+    "end_anchor": "def _park("
+   },
+   {
+    "file": "src/hive/source_workflow.py",
+    "anchor": "raise RuntimeError(f\"no verified change after",
+    "before": 3,
+    "after": 1
+   }
+  ],
+  "constraints": [
+   "Only edit src/hive/source_workflow.py (a small typed helper beside the failing code is fine). Never edit the checker, tests, config, assets or parent checkout; the checker is frozen.",
+   "Do NOT turn unknown into error for every exception: five checker cases (unclassified model exception, native harness exception, needs-reconciliation, fenced late writer, timed-out git subprocess) must stay UNCERTAIN/unknown and keep refusing re-admission.",
+   "Keep other disk_admission, lease, fence, step-receipt and park behaviour unchanged. Return the complete updated allowed file through the HIVE host callback; HIVE alone applies and checks it. No model calls, GPU, downloads or installs."
+  ],
+  "checks": [
+   {
+    "name": "independent-terminal-disk-release",
+    "argv": [
+     "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+     "-B",
+     "-X",
+     "utf8",
+     "{work}/.hive-checks/check_terminal_disk.py",
+     "{work}",
+     "{work}/../terminal-disk-checks",
+     "--expect-sha256",
+     "be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a"
+    ],
+    "timeout_s": 600,
+    "env": {
+     "PYTHONDONTWRITEBYTECODE": "1"
+    }
+   }
+  ],
+  "collect_stats": true,
+  "harness": {
+   "route": "t3-claude",
+   "model": "claude-sonnet-5-5",
+   "context_length": 32768,
+   "max_out": 4096,
+   "sdk_root": "C:/hive-tools",
+   "state_root": "D:/hive-work/harness",
+   "timeout_s": 1800,
+   "call_timeout_s": 180,
+   "read_files": [
+    "src/hive/disk_admission.py"
+   ]
+  },
+  "limits": {
+   "in": 4096,
+   "out": 2048,
+   "max_repairs": 2,
+   "max_edits": 4,
+   "call_timeout_s": 180
+  },
+  "workdir_root": "D:/hive-jobs",
+  "artifacts": {
+   "how_to_run": "Independently run the frozen p09-terminal-disk-check-v1.py (sha256 be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a) on the delivered isolated source with its own admission, plus the affected source_workflow suites. Apply only by compatible source activation after review; rollback restores the exact preimage.",
+   "limitations": "One real operational defect (two natural failures); controlled whole-result mechanism checks on a fixture store, not an independent holdout and not automatically a new natural training label."
+  },
+  "provenance": {
+   "defect_jobs": [
+    "sj-1d99fba7bbc6",
+    "sj-8f1bf11ee1ac"
+   ],
+   "acceptance_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-disk-acceptance-v1.json",
+   "acceptance_sha256": "98a142f8271beff8e74d6fd28fa0b5d0366103d6b59155e76b394407eed29369",
+   "checker_sha256": "be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a",
+   "source_base_kind": "HEAD 561aa33f plus parent-owned fresh dirty overlay (placeholder until the parent freezes it)",
+   "incumbent_source_sha256_at_freeze": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+   "route_note": "Router had no match (.3 / Opus .588, weak heuristic). Actual author lane: Sonnet bounded coder on the authorized subscription, $0 extra spend."
+  }
+ }
+}

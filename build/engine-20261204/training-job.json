@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-04T18:32:10.661245+00:00",
+  "status": "BLOCKED",
+  "existing_interface": "python -m hive --store C:/hive-work/demo/c5d work adapter-plan",
+  "implementation": "src/hive/adapter_learning.py:plan exports a content-addressed dataset and prerequisite queue; it does not call a trainer.",
+  "dataset": {
+    "ref": "artifacts/acfc9b99b836ac5a1bdefdb75e949a7bbf2808c75d043458da2e88450eed13f1.json",
+    "qualified_examples": 7,
+    "groups": 3,
+    "group_ids": [
+      "4352c91c32467a7337b27b6649e3c83f753084979bddfb2af2825ff1f9c70463",
+      "d6cfbe6aa5875110977e55ac6c4690aa9dc5e24035f605291a0e8199d13895f8",
+      "e01ca1e2c104bb93f8f3ebeda00dd295d398903f9a1da9b8b798eca2048cfcaa"
+    ],
+    "provenance": "real examples from settled live inference receipts and fixed-observer accepted actions",
+    "dedup_key": "digest({group: source_group, request: request_ref, output: accepted_output})",
+    "split": "input artifact lineage before augmentation",
+    "holdout": "MISSING: all three current source groups have persisted train assignments. Acquire a new independently accepted source group with an untouched holdout assignment; do not relabel used training examples as held out.",
+    "excluded": 3,
+    "excluded_reason": "action was not accepted by the fixed observer"
+  },
+  "training_spec_not_dispatched": {
+    "served_base": {
+      "id": "openai/gpt-oss-20b",
+      "format": "GGUF MXFP4",
+      "path": "D:/LMStudio/models/lmstudio-community/gpt-oss-20b-GGUF/gpt-oss-20b-MXFP4.gguf",
+      "sha256": "65d06d31a3977d553cb3af137b5c26b5f1e9297a6aaa29ae7caa98788cde53ab",
+      "context": 32768,
+      "endpoint": "http://localhost:1234/v1"
+    },
+    "trainable_checkpoint": "MISSING: serving GGUF is not a PEFT trainable base; identify owned checkpoint, tokenizer and template with hashes.",
+    "trainer_method": "PEFT LoRA only after compatible train/serve manifest",
+    "required_modules": [
+      "torch",
+      "transformers",
+      "peft",
+      "safetensors"
+    ],
+    "observed_modules": {
+      "torch": false,
+      "transformers": false,
+      "peft": false,
+      "safetensors": false
+    },
+    "target_modules": "UNRESOLVED until chosen checkpoint architecture is inspected",
+    "adapter_format_and_serving_selection": "UNVERIFIED through actual LM Studio serving API",
+    "max_steps": 30,
+    "wall_clock_seconds": 600,
+    "memory_owner": "existing canonical resource_leases local_training lease and current resource gate",
+    "holdout_evaluation": "untouched source group; compare incumbent and candidate against fixed observer",
+    "output": "C:/hive-work/demo/c5d/output/training/engine-20261204/adapter (reserved specification only; no weights created)",
+    "save_reload": "reload checkpoint in fresh process; compare deterministic actions; then separately verify serving adapter identity/selection before activation",
+    "parameter_updates": 0,
+    "training_executed": false
+  },
+  "exact_blocker": "No untouched held-out group; torch/transformers/peft/safetensors absent in selected Python; trainable checkpoint/tokenizer/template/target modules unresolved; actual serving adapter export/selection/cache identity unverified.",
+  "next_command": {
+    "owner": "HIVE training prerequisite lane",
+    "command": {
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "-m",
+        "hive",
+        "--store",
+        "C:\\hive-work\\demo\\c5d",
+        "work",
+        "adapter-plan"
+      ],
+      "cwd": "C:\\hive-work\\cmp",
+      "env": {
+        "PYTHONPATH": "C:\\hive-work\\cmp\\src"
+      },
+      "expected": "Content-addressed dataset and persisted prerequisite queue; BLOCKED until prerequisites are resolved."
+    },
+    "when": "Preflight is runnable now without inference; trainer dispatch remains blocked."
+  },
+  "executable_preflight": {
+    "argv": [
+      "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+      "-m",
+      "hive",
+      "--store",
+      "C:\\hive-work\\demo\\c5d",
+      "work",
+      "adapter-plan"
+    ],
+    "cwd": "C:\\hive-work\\cmp",
+    "env": {
+      "PYTHONPATH": "C:\\hive-work\\cmp\\src"
+    },
+    "expected": "Content-addressed dataset and persisted prerequisite queue; BLOCKED until prerequisites are resolved."
+  },
+  "trainer_argv": null,
+  "trainer_argv_reason": "No compatible exact trainable base or trainer exists in the selected environment; do not fabricate a runnable weight-update command."
+}

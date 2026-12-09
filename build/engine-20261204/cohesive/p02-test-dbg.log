@@ -1,0 +1,90 @@
+...F...F
+================================== FAILURES ===================================
+_______ test_uncertain_send_is_never_dispatched_again_until_reconciled ________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/dbg/test_uncertain_send_is_never_d0')
+
+    def test_uncertain_send_is_never_dispatched_again_until_reconciled(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New")])
+        try:
+            j = SW.submit(store, contract); jid = j["job_id"]
+            SW.run_job(store, jid, stub_endpoint=stub.url, until="propose#1")
+            op = f"{jid}:propose#1:1"
+>           lease = RL.reserve(store, op, 500, 100, 30)                      # a propose attempt that reserved its lease and died inside the call
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_runtime_gates.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\resource_leases.py:882: in reserve
+    s, owned, k = _anchor(store_root, fixture)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store_root = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/dbg/test_uncertain_send_is_never_d0/store')
+fixture = None, key = None
+
+    def _anchor(store_root, fixture=None, key=None):
+        """-> (Store, owned, K). Live: the canonical store (validated: migrated, identity matches); fixture: the caller's own store."""
+        fx = _is_fx(fixture)
+        if fx:
+            if store_root is None: raise Refused("fixture accounting needs the caller's store")
+            s = _open(store_root)
+            cur = s.get(FX.AMEND)
+            if cur and not cur.get("fixture"):
+                if s is not store_root: s.close()
+                raise Refused("fixture/stub accounting refuses a store that holds live accounting (a canonical or copied live store): stubs book only on their own fixture store")
+            return s, s is not store_root, FX
+        cfg = _cfg(); root = Path(cfg["accounting"]["canonical_store"])
+        if "PYTEST_CURRENT_TEST" in os.environ and _norm(root) == _real_canonical():
+>           raise Refused("tests must not touch the real canonical accounting store: pass fixture=True / set HIVE_RESOURCE_FIXTURE=1, or point AMEND_FILE at a temporary canonical store")
+E           hive.resource_leases.Refused: tests must not touch the real canonical accounting store: pass fixture=True / set HIVE_RESOURCE_FIXTURE=1, or point AMEND_FILE at a temporary canonical store
+
+src\hive\resource_leases.py:140: Refused
+__________________________________ test_dbg ___________________________________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/dbg/test_dbg0')
+
+    def test_dbg(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New")])
+        try:
+            j = SW.submit(store, contract); jid = j["job_id"]
+            SW.run_job(store, jid, stub_endpoint=stub.url, until="propose#1")
+            op = f"{jid}:propose#1:1"
+>           lease = RL.reserve(store, op, 500, 100, 30)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+C:\Users\ianmy\AppData\Local\Temp\hp02\dbg_test.py:10: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\resource_leases.py:882: in reserve
+    s, owned, k = _anchor(store_root, fixture)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store_root = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/dbg/test_dbg0/store')
+fixture = None, key = None
+
+    def _anchor(store_root, fixture=None, key=None):
+        """-> (Store, owned, K). Live: the canonical store (validated: migrated, identity matches); fixture: the caller's own store."""
+        fx = _is_fx(fixture)
+        if fx:
+            if store_root is None: raise Refused("fixture accounting needs the caller's store")
+            s = _open(store_root)
+            cur = s.get(FX.AMEND)
+            if cur and not cur.get("fixture"):
+                if s is not store_root: s.close()
+                raise Refused("fixture/stub accounting refuses a store that holds live accounting (a canonical or copied live store): stubs book only on their own fixture store")
+            return s, s is not store_root, FX
+        cfg = _cfg(); root = Path(cfg["accounting"]["canonical_store"])
+        if "PYTEST_CURRENT_TEST" in os.environ and _norm(root) == _real_canonical():
+>           raise Refused("tests must not touch the real canonical accounting store: pass fixture=True / set HIVE_RESOURCE_FIXTURE=1, or point AMEND_FILE at a temporary canonical store")
+E           hive.resource_leases.Refused: tests must not touch the real canonical accounting store: pass fixture=True / set HIVE_RESOURCE_FIXTURE=1, or point AMEND_FILE at a temporary canonical store
+
+src\hive\resource_leases.py:140: Refused
+=========================== short test summary info ===========================
+FAILED ..\..\Users\ianmy\AppData\Local\Temp\hp02\dbg_test.py::test_uncertain_send_is_never_dispatched_again_until_reconciled
+FAILED ..\..\Users\ianmy\AppData\Local\Temp\hp02\dbg_test.py::test_dbg - hive...
+2 failed, 6 passed in 10.88s
+
+--- stderr ---

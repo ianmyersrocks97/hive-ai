@@ -1,0 +1,280 @@
+{
+  "artifact_refs": {
+    "evidence_ref": "artifacts/0cd22db3ac616e7e27bd0c802332efffa00346574428ab082bf91c6e2be8b8d5.json",
+    "manifest_ref": "artifacts/e56998cff2e88b7169a26ad53aeb6312ddfb6b35b929626687d910bb11460feb.json"
+  },
+  "attempts": 0,
+  "blocker": null,
+  "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+  "capture": {
+    "episode_ref": "artifacts/f825b7b071baa4abf8531e212bd46839c6291819fced168ee0ccbf6c6d5acbe5.json",
+    "failure_class": null,
+    "outcome": "FAILED",
+    "skill_id": null,
+    "state": "ALREADY_CAPTURED"
+  },
+  "contract_ref": "artifacts/10b4b5a5cc5bf543d3adf5c1edb356f5dc4320977f5a4adf5540cf6778787294.json",
+  "created_at": "2026-11-29T20:41:02+00:00",
+  "episode_id": "sj-10b4b5a5cc5b",
+  "heartbeat_at": 1795984968.1251493,
+  "history": [
+    {
+      "at": "2026-11-29T20:41:02+00:00",
+      "detail": null,
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-11-29T20:41:02+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-11-29T20:41:04+00:00",
+      "detail": "paused before propose#1",
+      "state": "PAUSED"
+    },
+    {
+      "at": "2026-11-29T20:41:12+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-11-29T20:41:12+00:00",
+      "detail": "TypeError: expected str, bytes or os.PathLike object, not Store",
+      "state": "FAILED"
+    },
+    {
+      "at": "2026-11-29T20:41:36+00:00",
+      "detail": "retry: m2_model.source_call took the open Store where it needed a path (weights marker); fixed",
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-11-29T20:41:41+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-11-29T20:42:48+00:00",
+      "detail": "verified by existing checks and behaviour assertions",
+      "state": "DELIVERED"
+    }
+  ],
+  "job_id": "sj-10b4b5a5cc5b",
+  "kind": "source",
+  "lease": {
+    "generation": 3,
+    "owner": null,
+    "pid": 6952,
+    "token": "134404585014566031"
+  },
+  "next_action": null,
+  "objective": "MOM's 2048 Reminder (Android, com.mominc.alarm2048): the in-app 'Update available' offer banner (the `banner` TextView in AlarmActivity.onCreate, gravity TOP over a FrameLayout) sits half under the status bar on this edge-to-edge app (targetSdk 37), so its upper half is hidden and only its lower edge can be tapped. Make the banner's TOP padding include the system status-bar inset so the whole banner and its tap target sit below the status bar. Keep the side and bottom padding (24 / 20), the colours, the text and every other behaviour unchanged.",
+  "outcome": "VERIFIED",
+  "skills": {
+    "invoked": null,
+    "retrieved": [
+      "state",
+      "problems",
+      "candidates"
+    ]
+  },
+  "source_group": "mom-ui-layout",
+  "state": "DELIVERED",
+  "steps": {
+    "apply#1": {
+      "finished_at": "2026-11-29T20:42:00+00:00",
+      "op_key": "sj-10b4b5a5cc5b:apply#1:1",
+      "planned": {
+        "post": {
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt": "19e9d96b6dbb5694d1da9e13638d72e7f34b9a4f75b6d43aff552aa1a03fd843"
+        },
+        "pre": {
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt": "5673e17f07746dea6f8ddb899e144ac88c74835430e62a3b71146347354c402e"
+        }
+      },
+      "receipt": {
+        "files": {
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt": {
+            "post": "19e9d96b6dbb5694d1da9e13638d72e7f34b9a4f75b6d43aff552aa1a03fd843",
+            "pre": "5673e17f07746dea6f8ddb899e144ac88c74835430e62a3b71146347354c402e"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-11-29T20:42:00+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "behavior": {
+      "finished_at": "2026-11-29T20:42:48+00:00",
+      "op_key": "sj-10b4b5a5cc5b:behavior:1",
+      "planned": null,
+      "receipt": {
+        "assertions": [
+          {
+            "detail": "changed files ['app/src/main/java/com/mominc/alarm2048/MainActivity.kt']",
+            "id": "boundary",
+            "passed": true
+          },
+          {
+            "detail": "regex /ViewCompat\\.setOnApplyWindowInsetsListener\\(\\s*banner/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+            "id": "uses-compat-insets-listener",
+            "passed": true
+          },
+          {
+            "detail": "regex /WindowInsetsCompat\\.Type\\.(statusBars|systemBars)\\(\\)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+            "id": "status-bar-inset-read",
+            "passed": true
+          },
+          {
+            "detail": "absent /(?<!Compat\\.)Type\\.(statusBars|systemBars)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: not found",
+            "id": "no-api30-platform-type",
+            "passed": true
+          },
+          {
+            "detail": "regex /setPadding\\(24,\\s*20\\s*\\+[^,]+,\\s*24,\\s*20\\)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+            "id": "side-and-bottom-padding-kept",
+            "passed": true
+          }
+        ],
+        "changed_files": [
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt"
+        ],
+        "passed": true
+      },
+      "started_at": "2026-11-29T20:42:48+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "check#1": {
+      "finished_at": "2026-11-29T20:42:48+00:00",
+      "op_key": "sj-10b4b5a5cc5b:check#1:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "{work}/gradlew.bat",
+              "--offline",
+              "--no-daemon",
+              "testDebugUnitTest",
+              "assembleDebug"
+            ],
+            "attempt": 1,
+            "duration_s": 47.37,
+            "excerpt": "",
+            "exit": 0,
+            "log": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b\\logs\\1-gradle-unit-tests-and-debug-build.log",
+            "log_bytes": 3241,
+            "log_sha256": "793487967b919d81844c127ec0476bc6b8b3c05abcfa3c7ee4b6e443a16f647c",
+            "name": "gradle-unit-tests-and-debug-build",
+            "status": "PASS",
+            "summary": "gradle-unit-tests-and-debug-build PASS (exit 0, 47.37s)",
+            "timeout_s": 900
+          }
+        ],
+        "passed": true
+      },
+      "started_at": "2026-11-29T20:42:00+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "deliver": {
+      "finished_at": "2026-11-29T20:42:48+00:00",
+      "op_key": "sj-10b4b5a5cc5b:deliver:1",
+      "planned": null,
+      "receipt": {
+        "deliver_dir": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b\\deliver",
+        "evidence_ref": "artifacts/0cd22db3ac616e7e27bd0c802332efffa00346574428ab082bf91c6e2be8b8d5.json",
+        "manifest_ref": "artifacts/e56998cff2e88b7169a26ad53aeb6312ddfb6b35b929626687d910bb11460feb.json",
+        "patch": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b\\deliver\\change.patch",
+        "patch_sha256": "1040cb538508476c7ec1d7e0694ea859c62ebe216788a631dcfd336ce3637c17",
+        "preview": [
+          {
+            "bytes": 18182491,
+            "name": "app-debug.apk",
+            "sha256": "08279b06f73d7baff2edd061afe0e1ae4d7c2812b6fcb60468dd2bc525cbc44e"
+          }
+        ],
+        "rollback_patch": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b\\deliver\\rollback.patch"
+      },
+      "started_at": "2026-11-29T20:42:48+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#1": {
+      "finished_at": "2026-11-29T20:41:04+00:00",
+      "op_key": "sj-10b4b5a5cc5b:packet#1:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 1427,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/9356ec5207791b26b72355c72f35e3cdd9f66248a7053b698fb8b408dd19a42f.json",
+        "packet_sha256": "6d0000188585175715ca1e74ceaf4c54ad3a0cfeb225186755fd987dc6ee9bb3",
+        "path": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b\\packets\\packet-1.txt"
+      },
+      "started_at": "2026-11-29T20:41:04+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "prepare": {
+      "finished_at": "2026-11-29T20:41:04+00:00",
+      "op_key": "sj-10b4b5a5cc5b:prepare:1",
+      "planned": null,
+      "receipt": {
+        "baseline_sha256": "d4232b775e70559879ad327db36f1b40a5594daeafc55c65cf81398710998821",
+        "files": 192,
+        "revision": "80eaa4bbc7e6e5b63879d9b60452b4d6eaced2a4",
+        "tree": "1faaf2c8c6dd59d9e5d5d6c4f60262753a47d8aa",
+        "work": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b\\work"
+      },
+      "started_at": "2026-11-29T20:41:02+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#1": {
+      "finished_at": "2026-11-29T20:42:00+00:00",
+      "op_key": "sj-10b4b5a5cc5b:propose#1:2",
+      "planned": null,
+      "receipt": {
+        "active_s": 18.805,
+        "edits": [
+          {
+            "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt",
+            "find": "banner = android.widget.TextView(this).apply {\n      setBackgroundColor(0xFFFFD36E.toInt()); setTextColor(0xFF2A0A44.toInt()); textSize = 14f; setPadding(24, 20, 24, 20); visibility = View.GONE\n    }",
+            "replace": "banner = android.widget.TextView(this).apply {\n      setBackgroundColor(0xFFFFD36E.toInt()); setTextColor(0xFF2A0A44.toInt()); textSize = 14f; setPadding(24, 20, 24, 20); visibility = View.GONE\n    }\n    androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(banner) { v, insets ->\n      val statusBar = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top\n      v.setPadding(24, 20 + statusBar, 24, 20)\n      insets\n    }"
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-9612a301c59d",
+        "reply_head": "{\"edits\":[{\"file\":\"app/src/main/java/com/mominc/alarm2048/MainActivity.kt\",\"find\":\"banner = android.widget.TextView(this).apply {\\n      setBackgroundColor(0xFFFFD36E.toInt()); setTextColor(0xFF2A0A44.toInt()); textSize = 14f; setPadding(24, 20, 24, 20); visibility = View.GONE\\n    }\",\"replace\":\"banner = android.widget.TextView(this).apply {\\n      setBackgroundColor(0xFFFFD36E.toInt()); setTextColor(0xFF2A0A44.toInt()); textSize = 14f; setPadding(24, 20, 24, 20); visibility = View.GONE\\n    }\\n    androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(banner) { v, insets ->\\n      val s",
+        "reply_ref": "artifacts/cee3084f5e72b00f5fbfa8037048771a3748f290e2efb9dd66eeb9541b6212e6.json",
+        "usage": {
+          "completion_tokens": 296,
+          "completion_tokens_details": {
+            "reasoning_tokens": 48
+          },
+          "prompt_tokens": 973,
+          "total_tokens": 1269
+        }
+      },
+      "started_at": "2026-11-29T20:41:41+00:00",
+      "state": "DONE",
+      "tries": 2
+    }
+  },
+  "usage": {
+    "active_s": 18.805,
+    "calls": 1,
+    "in": 973,
+    "out": 296
+  },
+  "work_lease": {
+    "expires_at": 1795986701.7527614,
+    "renewals": 0,
+    "started_at": 1795984901.7527614
+  }
+}

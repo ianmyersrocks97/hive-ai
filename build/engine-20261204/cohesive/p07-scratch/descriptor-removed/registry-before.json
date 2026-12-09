@@ -1,0 +1,23 @@
+{
+  "capabilities": {
+    "staged_app": {
+      "file": "app-receipt.json",
+      "expect": "Read the exact local staged review page with a current session binding.",
+      "actions": {
+        "inspect": [
+          "{python}",
+          "-B",
+          "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\target\\inspect_app.py",
+          "body"
+        ]
+      },
+      "verify": [
+        "{python}",
+        "-B",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\target\\inspect_app.py",
+        "verify"
+      ],
+      "timeout_s": 30
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "profile": "interactive_obs",
+  "measured": {
+    "at": 1796358320.7127664,
+    "gpu_total_mib": 16303,
+    "gpu_used_mib": 13234,
+    "gpu_free_mib": 3069,
+    "ram_available_mib": 10450,
+    "disk_free_mib": 3730,
+    "obs_running": true
+  },
+  "limits": {
+    "schema": 1,
+    "gpu_reserve_mib": 1024,
+    "incremental_request_mib": 512,
+    "ram_reserve_mib": 2048,
+    "disk_reserve_mib": 512,
+    "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights."
+  },
+  "resident_policy": "keep current base; one heavy lease; no automatic model swaps"
+}

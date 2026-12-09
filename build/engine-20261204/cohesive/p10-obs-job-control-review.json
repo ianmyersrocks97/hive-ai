@@ -1,0 +1,40 @@
+{
+  "schema": "p10-obs-job-control-review-v1",
+  "reviewer": "Claude Sonnet 5.5 (independent; not the author)",
+  "target": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "helper": {"path": "build/engine-20261204/cohesive/p10-obs-job-control.py", "sha256": "a57359ccc0b79cbfaccf44033af90a85458317cc5b756270cd392e23f05dacb4", "lines": 92},
+  "contract": {"sha256": "6b6ee5b3965c45dd41ab8222f645faf7ed268460ec457ec6ad0856b1e71a1993", "contract_problems": [], "asset_sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"},
+  "root_hold": {"rid": "dk-bb2e4055a3ec", "pid": 21792, "token": "134410452943140077", "verified": "closed ReadOnlyStore + _start_token immediately before each report write: RESERVED, live, matching"},
+  "verdict": "submit acceptable; advance NOT READY until B1 and I1 are fixed",
+  "executed": "nothing (no tests, model, OBS, Store mutation or source/helper edit); read-only probes of the canonical store only",
+  "blockers": [
+    {"id": "B1", "evidence": "static + read-only state names", "where": "p09-runtime.py:131 (reused advance loop)",
+     "summary": "PREPARATION_REPAIRABLE (a real source_workflow park state, not terminal, never auto-run) is not in the parked set, so advance spins unpaused, writes no job-finished marker and OBS records to its allowance.",
+     "fix": "add PREPARATION_REPAIRABLE to the parked states (or: not terminal, not RUNNING/QUEUED, next_runnable != job); change the p09 loop or use a helper-local copy"}
+  ],
+  "important": [
+    {"id": "I1", "summary": "pause/hold restoration is conditional: flags() in advance's finally asserts same live owner; supervisor exit/replacement or helper hard-kill leaves CTL.pause False.", "fix": "helper finally: if CTL pause/hold not True call SV.control(CAN, pause=True, maintenance_hold=True); record control_after; run detached with long timeout; document recovery command"},
+    {"id": "I2", "summary": "SW.next_runnable returns only the FIRST runnable id so a foreign job queued after ours is invisible; ST.runnable and OL.actionable are checked once before unpause, not in the loop.", "fix": "assert runnable source jobs (QUEUED/PAUSED/LEASE_EXPIRED, desired RUNNING) == [JID] at start; add ST.runnable and OL.actionable to the in-loop check"},
+    {"id": "I3", "summary": "contract sha does not cover the checker file (9f51fe87...) or the 120-file support PYTHONPATH tree; session/ready run_root, requirements sha, session pid/token vs reservation, and absence of abort.json/receipt.json are not checked.", "fix": "hash checker + support set at submit and advance; add the session/ready/abort assertions"},
+    {"id": "I4", "summary": "checked() compares on-disk hashes to the P09 scoped readiness proof (131 files, all match now) but not that the running supervisor (pid 11088) started after the newest pinned file mtime.", "fix": "assert supervisor start time (from token) is later than max pinned mtime"},
+    {"id": "I5", "summary": "pre-start refusals leave OBS recording until its allowance (no abort.json written).", "fix": "write control/abort.json with the reason on any pre-start failure"},
+    {"id": "I6", "summary": "attempt-ledger admission targets the right directory (C:/Users/ianmy/.hive-spend/campaign-c5d-attempts.jsonl, parent matches) but path is hard-coded and intact/authorization are not re-checked before unpause; ledger shows used 651 > total 256, remaining 0, intact True, so the run depends on the active campaign authorization.", "fix": "derive path from M.campaign_limits()['_path'].parent; assert campaign_attempts()['intact'] and authorization right before unpause"}
+  ],
+  "verified_ok": [
+    "contract_problems == [] and asset sha match; _hydrate leaves the contract unchanged (no invoked_skill_id) so read_artifact(contract_ref) == c is expected true",
+    "exclusive_intent + next_runnable-is-None prevent adopting another job; _eff_harness is None asserted; no SW.run_job, executor, or model lifecycle (checked() shells lifecycle 'capture' only, before the job)",
+    "data shapes: _netstat_listeners yields (address,pid); identity_state needs int pid + str token; hold pid int/token str; DA.KINDS includes output; demands valid",
+    "capture proof: reservation RESERVED + owner alive + run root in demands; ready/owner pid+token equal and alive; listener on 27110 exactly the OBS pid",
+    "markers: job-started after all proofs and before unpause; job-finished in finally for terminal/parked/error exits; wrapper-gone failure kept as finish_marker_error; atomic writes under the capture reservation; save() re-proves root hold",
+    "restoration on the normal path: maintenance_hold true throughout, MAINT unchanged and checkpoint before/after asserted",
+    "helper makes no useful-output claim; model_identity exists only after a reply"
+  ],
+  "live_state_read_only": {"CTL": {"maintenance_hold": true, "pause": true, "stop": false}, "supervisor_pid": 11088, "source_next_runnable": null, "legacy_jobs": ["COMPLETE", "FAILED"], "ST.runnable": false, "OL.actionable": [], "pending_hooks": 0, "graphs": "1 (DONE)", "unsettled_model_leases": [], "campaign_authorization": true, "current_checkpoint": null, "no_submission_file_yet": true, "readiness_files_differing": []},
+  "notes": [
+    "C13 only tests that checker is truthy and 'gpt-oss' appears in model_identity: consumers must read checker.status and per-check status",
+    "submit: an assertion failing after SW.submit leaves a QUEUED job without a submission file and blocks a rerun; save/print the job id first",
+    "the checker v2 reserves its own 96 MiB scratch and requires the root hold live while it runs"
+  ],
+  "recommendation": "fix B1 and I1 (plus I2, I5, I3 cheaply), re-pin the helper sha, send the diff only; until then run submit only",
+  "usage": "native tokens/cache unknown; Claude Sonnet 5.5 (high), authorized subscription, $0 extra; no nested agents or polling"
+}

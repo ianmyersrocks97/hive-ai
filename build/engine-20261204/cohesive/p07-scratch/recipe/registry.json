@@ -1,0 +1,19 @@
+{
+  "capabilities": {
+    "mom.capture": {
+      "file": "capture-receipt.json",
+      "expect": "Deliver and check native editable replay, engine trace and five-second 320x420 silent MP4 with full decode and editable reopen.",
+      "actions": {"capture": ["{python}", "-B", "C:/hive-work/cmp/src/hive/mom_capture_tools.py", "execute"]},
+      "verify": ["{python}", "-B", "C:/hive-work/cmp/src/hive/mom_capture_tools.py", "observe"],
+      "timeout_s": 180
+    },
+    "capture_package": {
+      "file": "native-replay.zip",
+      "expect": "Bundle the sole prior accepted native capture into a 12-member exact-byte ZIP, including all editable source and manifests.",
+      "actions": {"package": ["{python}", "-B", "package.py", "body"]},
+      "verify": ["{python}", "-B", "package.py", "verify"],
+      "repeat_safe": true,
+      "timeout_s": 30
+    }
+  }
+}

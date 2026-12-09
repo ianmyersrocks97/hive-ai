@@ -1,0 +1,584 @@
+{
+  "schema": "hive-p10-residency-rereview-v1",
+  "verdict": "PASS_R1_R3_READY_FOR_SUPERVISED_FRESH_CPU_PASS1",
+  "scope": "Focused static re-review of prior P10 findings R1-R3 only; no broader re-audit.",
+  "prior_review": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-independent-review.json",
+  "repaired_wrapper_sha256": "7f334560ca8950edd393ce03f07e872382d183ba9c9aeed1014617336418c2ad",
+  "repaired_check_sha256": "22e729fd7f38f8eb1b33c1a32bfdbba2ef6ecfab7c6f1025414da65d463f4f7f",
+  "findings": [
+    {
+      "id": "R1",
+      "status": "CLOSED",
+      "locations": [
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 219
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 233
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-check.py",
+          "line": 369
+        }
+      ],
+      "assessment": "One lifecycle lock covers closed check, registration and ChildJob.start. The job enters jobs before child creation/resume. _sweep_set marks closed before waiting for that lock, then captures the registry after any in-flight start completes. Consequently a start already past its check is included in the sweep; later starts refuse. Existing ChildJob assignment-before-resume and kill-on-close ownership remain inherited and unchanged.",
+      "meaningful_counterexamples": "Kill before start, kill while start is held before child creation, late second start after closed, failed assignment and a sweep racing sequential starts are represented in the retained check source. The specific original missed-registration interleaving is closed. In-flight start is serialized before cancellation completes, not interrupted at an arbitrary point inside native creation.",
+      "evidence_limits": "Author-run check_multijob_kill_races passes on repaired bytes and fails on original bytes. No reviewer probe executed. Kill initiates child-tree termination; positive exit confirmation remains required for release. No new guarantee of OS-call preemption is claimed."
+    },
+    {
+      "id": "R2",
+      "status": "CLOSED",
+      "locations": [
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 319
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 370
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 488
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-check.py",
+          "line": 310
+        }
+      ],
+      "assessment": "Before spawning, all prior rows must have exit_confirmed True, gone True and no errors, in addition to the live-process check. A false stop, stop exception or unproven disappearance is retained as a teardown error and raises RunFailure when no earlier exception is active. An earlier mechanical exception is preserved with teardown_errors copied into report.failure. The same contract covers the final child, so it cannot reach outcome ok after failed teardown.",
+      "meaningful_counterexamples": "Retained tests really kill the tree then return False/raise, covering a dead direct PID after failed confirmation in resident, middle reload and final reload positions; prespawn checks reject incomplete/errored prior rows. This addresses the original false-negative liveness workaround rather than merely checking that a live PID blocks.",
+      "evidence_limits": "Author-run check_unconfirmed_teardown_variants, check_prespawn_requires_positive_teardown and updated live-child check pass on repaired bytes. Original variants fail, including RunFailure not raised. Reviewer ran no tests. The frozen Operation still governs final error/unknown settlement."
+    },
+    {
+      "id": "R3",
+      "status": "CLOSED",
+      "locations": [
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 281
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 546
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 585
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 600
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 619
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-check.py",
+          "line": 464
+        }
+      ],
+      "assessment": "Requests and complete parsed response objects are retained. expected_requests reconstructs five bodies from frozen sequence/sampling and registry bindings. Qualification compares bodies, digests, ordering, binding kind and report sampling in both arms; verifies summaries against raw response fields; recomputes mechanical checks and exact binding echo; and compares actual raw content strings and recomputed hashes between arms. Process PID/start token/role/argv evidence, serve spec, ready PID and listener owner token/port/ready PID are cross-linked. Post-request base state, request count and disabled/no LoRA layers are checked. engine() hashes both current AR and AL against frozen pins.",
+      "meaningful_counterexamples": "The original equal-own-T0/stale-content-hash counterexample now fails from raw content inequality even when all stored summaries and comparison are rewritten consistently. UNKNOWN physical state, altered/missing echo, changed request sampling with a re-stamped digest, changed prompt/binding, mismatched child identities and current AL hash drift have explicit retained mutation checks and a direct rejecting path in source.",
+      "evidence_limits": "New requests_match_frozen_sequence_and_pins and children_bound_to_process_rows stages only strengthen the unchanged requirements; no relaxed acceptance or all-pass prediction was introduced. Same-family qualification remains explicitly non-independent. Original-wrapper negative runs encounter missing request/response schema before some later mutation assertions, so 9/6 is not proof that every individual R3 mutation was executed against the original."
+    }
+  ],
+  "unresolved_R1_R3_blockers": [],
+  "readiness": {
+    "review_ready": true,
+    "cpu_window_released": false,
+    "cpu_pass_executed": false,
+    "root_action": "Root may release a supervised fresh pass1 window and run reviewed CLI after fresh preflight/admission. Root must preserve canonical/foreground work, use an absent/empty run001 output and exact reviewed hashes, then independently read actual report/raw evidence and canonical settlement before accepting results.",
+    "conditions": [
+      "Explicit root window release (not granted by this re-review).",
+      "Fresh host/CPU/RAM/OBS and canonical admission; no reused lease or stale output.",
+      "Exact wrapper 7f334560ca8950edd393ce03f07e872382d183ba9c9aeed1014617336418c2ad and unchanged requirements a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5.",
+      "No hidden retries; failure, mismatch, timeout or unconfirmed resource release retains the appropriate failed/inconclusive/unknown state."
+    ]
+  },
+  "scope_limits_preserved": [
+    "Descriptive controlled-fixture CPU serving-shape comparison only; one resident adapter-loaded process versus five fresh processes reloading this same base.",
+    "RSS threshold is plausibility only, not proof of uncached disk IO, allocation ownership or VRAM reclamation. Peak summaries are sums of per-process lifetime peaks at sample times, not simultaneous tree peaks.",
+    "File-cache state and A/B order remain confounded and unobserved; no order-independent/general performance gain follows from a single pass.",
+    "No full Prompt10, useful specialist, GPU/overlap, native cache, ordinary m2 gating or production-selection claim; the direct path is sufficient for this narrow experiment and no new gated backend is required.",
+    "No new real PEFT measurements exist. Base-only/adapter behavior, actual RSS, loader termination and timing need the supervised real pass. Qualification is same-family derivation, not an independent result check.",
+    "Expected verdicts stay REFERENCE, FAIL, PASS, PASS, PASS; the incumbent marker FAIL stays explicit.",
+    "Original run003 scope and previous review/history remain preserved. Missing GPU sensor is explicitly inconclusive, not evidence of GPU use."
+  ],
+  "author_evidence": {
+    "reviewer_test_execution": false,
+    "runs": [
+      {
+        "path": "C:/hive-work/p10-checks/p10-residency-check-fixes-20261206-a/results.json",
+        "sha256": "43dfba2ba3f8bc8e6180a4c3c0ec0a94b735d7c7463074c335f54a79bb52dcdd",
+        "passed": 15,
+        "failed": 0,
+        "fake_engine_only": true,
+        "wrapper_path": null,
+        "wrapper_sha256": "7f334560ca8950edd393ce03f07e872382d183ba9c9aeed1014617336418c2ad",
+        "check_sha256": "12847fa464be359da9b8803655188052f4d2e5e21f5620b23cc891204315b5c4",
+        "requirements_sha256": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+        "checks": [
+          {
+            "check": "check_happy_both_orders",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_input_problems",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_mechanical_failure_is_preserved_and_stops",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_memory_observation",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_multijob",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_multijob_kill_races",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_never_two_children_alive",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_not_equivalent_keeps_numbers",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_prespawn_requires_positive_teardown",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_proc_alive",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_qualification_flips",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_request_timeout_and_watchdog",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_unconfirmed_teardown_variants",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_units",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_wrong_identity_and_refusals",
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "path": "C:/hive-work/p10-checks/p10-residency-check-fixes-20261206-orig/results.json",
+        "sha256": "47cba40eaf65c0906008255ec4147174228a00bf394920f301ef27a612f567ec",
+        "passed": 9,
+        "failed": 6,
+        "fake_engine_only": true,
+        "wrapper_path": "build\\engine-20261204\\cohesive\\p10-residency-run.original-95335638.py.txt",
+        "wrapper_sha256": "95335638a0db7cb94128d18caa8f68112b363d7e2ecbebdca7c1b2d51dac5260",
+        "check_sha256": "22e729fd7f38f8eb1b33c1a32bfdbba2ef6ecfab7c6f1025414da65d463f4f7f",
+        "requirements_sha256": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+        "checks": [
+          {
+            "check": "check_happy_both_orders",
+            "ok": false,
+            "error": "KeyError: 'request'"
+          },
+          {
+            "check": "check_input_problems",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_mechanical_failure_is_preserved_and_stops",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_memory_observation",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_multijob",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_multijob_kill_races",
+            "ok": false,
+            "error": "AssertionError: "
+          },
+          {
+            "check": "check_never_two_children_alive",
+            "ok": false,
+            "error": "AssertionError: RunFailure: earlier child still alive before spawning B-1-initial-base: [28080] lacks 'teardown not positively confirmed'"
+          },
+          {
+            "check": "check_not_equivalent_keeps_numbers",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_prespawn_requires_positive_teardown",
+            "ok": false,
+            "error": "KeyError: 'snapshot'"
+          },
+          {
+            "check": "check_proc_alive",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_qualification_flips",
+            "ok": false,
+            "error": "KeyError: 'response'"
+          },
+          {
+            "check": "check_request_timeout_and_watchdog",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_unconfirmed_teardown_variants",
+            "ok": false,
+            "error": "AssertionError: RunFailure not raised"
+          },
+          {
+            "check": "check_units",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_wrong_identity_and_refusals",
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "path": "C:/hive-work/p10-checks/p10-residency-check-fixes-20261206-b/results.json",
+        "sha256": "da562fca138befeab87dfcf958dcf6596c3231955eef14bb1e1fbc290d066f26",
+        "passed": 15,
+        "failed": 0,
+        "fake_engine_only": true,
+        "wrapper_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-residency-run.py",
+        "wrapper_sha256": "7f334560ca8950edd393ce03f07e872382d183ba9c9aeed1014617336418c2ad",
+        "check_sha256": "22e729fd7f38f8eb1b33c1a32bfdbba2ef6ecfab7c6f1025414da65d463f4f7f",
+        "requirements_sha256": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+        "checks": [
+          {
+            "check": "check_happy_both_orders",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_input_problems",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_mechanical_failure_is_preserved_and_stops",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_memory_observation",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_multijob",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_multijob_kill_races",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_never_two_children_alive",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_not_equivalent_keeps_numbers",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_prespawn_requires_positive_teardown",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_proc_alive",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_qualification_flips",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_request_timeout_and_watchdog",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_unconfirmed_teardown_variants",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_units",
+            "ok": true,
+            "error": null
+          },
+          {
+            "check": "check_wrong_identity_and_refusals",
+            "ok": true,
+            "error": null
+          }
+        ]
+      }
+    ],
+    "disk_holds_readback": [
+      {
+        "rid": "dk-52fd225e79ff",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "op_key": "p10-residency-check-fixes-20261206-a"
+      },
+      {
+        "rid": "dk-d9aa29c6467d",
+        "state": "RELEASED",
+        "outcome": "error",
+        "op_key": "p10-residency-check-fixes-20261206-orig"
+      },
+      {
+        "rid": "dk-72238d845ca2",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "op_key": "p10-residency-check-fixes-20261206-b"
+      }
+    ],
+    "interpretation": "Final b is 15 PASS / 0 FAIL, pinned to the repaired wrapper and final check bytes. Original is 9 PASS / 6 FAIL using the same final checks and retained original wrapper. First a has 15/0 on repaired wrapper with earlier check hash 12847fa4...; final b is the authoritative final-byte receipt. All are author-executed fake-engine results."
+  },
+  "retained_author_report_sample": {
+    "path": "C:/hive-work/p10-checks/p10-residency-check-fixes-20261206-b/tmp/p10-check-45ciprss/check_happy_both_orders/w/run1/out/report.json",
+    "sha256": "983538d8f4f82fd3862cdf6fbb441c6a71be84797496949e3d7b9f3ae78d708b",
+    "read_only_observation": "Raw request/response and process binding fields exist; steps per process 5,1,1,1,1,1; all teardown rows positively confirmed/gone with no errors; no failure; expected five verdicts including FAIL in both arms; outcome-equivalent true. This is a retained fake-engine report, not a real measurement or new independent run."
+  },
+  "target": {
+    "cwd": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "first_shell": "Explicit Set-Location then cwd/root/branch/HEAD printed; expected target matched.",
+    "accepted_dirty_sources_preserved": true
+  },
+  "canonical_readback": {
+    "at_epoch": 1796583305.4612708,
+    "access": "executable_skills.ReadOnlyStore only; explicitly closed in finally",
+    "root_hold": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077"
+    },
+    "root_live_token": "134410452943140077",
+    "author_disk_holds": [
+      {
+        "rid": "dk-52fd225e79ff",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "op_key": "p10-residency-check-fixes-20261206-a"
+      },
+      {
+        "rid": "dk-d9aa29c6467d",
+        "state": "RELEASED",
+        "outcome": "error",
+        "op_key": "p10-residency-check-fixes-20261206-orig"
+      },
+      {
+        "rid": "dk-72238d845ca2",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "op_key": "p10-residency-check-fixes-20261206-b"
+      }
+    ]
+  },
+  "method": {
+    "review_only": true,
+    "wrapper_imported_or_executed": false,
+    "tests_or_probes_run": false,
+    "torch_or_models_run": false,
+    "workers_servers_or_builds_started": false,
+    "canonical_or_shared_source_or_config_mutation": false,
+    "nested_delegates_or_polling": false,
+    "scratch_created": false,
+    "brain_or_private_evaluator_read": false,
+    "python": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -X utf8",
+    "env": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "C:/hive-work/cmp/src"
+    },
+    "owned_outputs": [
+      "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-rereview.md",
+      "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-rereview.json"
+    ]
+  },
+  "routing": {
+    "advisory": "No-match 0.3 / Sonnet 0.947 heuristic per root task; not re-queried.",
+    "actual": "Reused Codex gpt-6.1-sol high, prior reviewer, bounded subscription route with root integration",
+    "additional_spend_usd": 0,
+    "native_usage": "unknown"
+  },
+  "run_roots_at_observation": {
+    "run-001": false,
+    "run-002": false
+  },
+  "hashes_before_after": [
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-fixes-report.md",
+      "before": "6539233c0825aecd444734bed0cd846073d2c0ab44cb14aa3edd13c07d7cdb08",
+      "after": "6539233c0825aecd444734bed0cd846073d2c0ab44cb14aa3edd13c07d7cdb08",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+      "before": "7f334560ca8950edd393ce03f07e872382d183ba9c9aeed1014617336418c2ad",
+      "after": "7f334560ca8950edd393ce03f07e872382d183ba9c9aeed1014617336418c2ad",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-check.py",
+      "before": "22e729fd7f38f8eb1b33c1a32bfdbba2ef6ecfab7c6f1025414da65d463f4f7f",
+      "after": "22e729fd7f38f8eb1b33c1a32bfdbba2ef6ecfab7c6f1025414da65d463f4f7f",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.original-95335638.py.txt",
+      "before": "95335638a0db7cb94128d18caa8f68112b363d7e2ecbebdca7c1b2d51dac5260",
+      "after": "95335638a0db7cb94128d18caa8f68112b363d7e2ecbebdca7c1b2d51dac5260",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-check.original-bae57fad.py.txt",
+      "before": "bae57fadb54a55901682cefe1ac674ec76b0bbf0157e3cdc93dfe9f93495583f",
+      "after": "bae57fadb54a55901682cefe1ac674ec76b0bbf0157e3cdc93dfe9f93495583f",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-requirements.json",
+      "before": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+      "after": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-independent-review.md",
+      "before": "078da8291c5855c43c1985acdeedf61b68ec991e743627bd1741b684884a4013",
+      "after": "078da8291c5855c43c1985acdeedf61b68ec991e743627bd1741b684884a4013",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-independent-review.json",
+      "before": "aebb33fa720ca84fc86f5015c45ed0c03f4ee1981c32a6d20753d5315170dc65",
+      "after": "aebb33fa720ca84fc86f5015c45ed0c03f4ee1981c32a6d20753d5315170dc65",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/adapter_runtime.py",
+      "before": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "after": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/adapter_learning.py",
+      "before": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+      "after": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-checks/p10-residency-check-fixes-20261206-a/results.json",
+      "before": "43dfba2ba3f8bc8e6180a4c3c0ec0a94b735d7c7463074c335f54a79bb52dcdd",
+      "after": "43dfba2ba3f8bc8e6180a4c3c0ec0a94b735d7c7463074c335f54a79bb52dcdd",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-checks/p10-residency-check-fixes-20261206-orig/results.json",
+      "before": "47cba40eaf65c0906008255ec4147174228a00bf394920f301ef27a612f567ec",
+      "after": "47cba40eaf65c0906008255ec4147174228a00bf394920f301ef27a612f567ec",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-checks/p10-residency-check-fixes-20261206-b/results.json",
+      "before": "da562fca138befeab87dfcf958dcf6596c3231955eef14bb1e1fbc290d066f26",
+      "after": "da562fca138befeab87dfcf958dcf6596c3231955eef14bb1e1fbc290d066f26",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-checks/p10-residency-check-fixes-20261206-b/tmp/p10-check-45ciprss/check_happy_both_orders/w/run1/out/report.json",
+      "before": "983538d8f4f82fd3862cdf6fbb441c6a71be84797496949e3d7b9f3ae78d708b",
+      "after": "983538d8f4f82fd3862cdf6fbb441c6a71be84797496949e3d7b9f3ae78d708b",
+      "unchanged": true
+    }
+  ],
+  "created_at_epoch": 1796583449.1009052,
+  "output_before": {
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-residency-rereview.md": "ABSENT",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-residency-rereview.json": "ABSENT"
+  },
+  "hold_before_markdown_write": {
+    "at_epoch": 1796583449.1160326,
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_start_token": "134410452943140077",
+    "readonly_store_explicitly_closed": true
+  },
+  "markdown_sha256": "bb102b238580af32abd7a8ba02f71c5d727eec6a31c765562fe4d0765f3c9b3d",
+  "hold_before_json_write": {
+    "at_epoch": 1796583449.1306026,
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_start_token": "134410452943140077",
+    "readonly_store_explicitly_closed": true
+  }
+}

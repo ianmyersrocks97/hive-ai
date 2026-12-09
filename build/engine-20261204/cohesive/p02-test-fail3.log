@@ -1,0 +1,198 @@
+...........F....F..........F..F...........................s............. [ 62%]
+.FF..FF..........................F.........                              [100%]
+================================== FAILURES ===================================
+_ test_source_job_is_blocked_by_disk_with_exact_reason_then_woken_and_released _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_source_job_is_blocked_by_0')
+vols = <test_disk_admission.Vols object at 0x000002039640DBD0>
+
+    def test_source_job_is_blocked_by_disk_with_exact_reason_then_woken_and_released(tmp_path, vols):
+        store, contract, jid = _job(tmp_path)
+        vols.free["A"] = 100 * MIB                                                                     # below the 512 MiB reserve + the job's 64 MiB margin
+        stub = Stub([edit("title = Old", "title = New")])
+        try:
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+            assert j["state"] == "BLOCKED" and j["blocker"]["kind"] == "disk" and stub.calls == 0     # nothing dispatched to the model, nothing written
+            assert "disk admission refused on volume" in j["blocker"]["reason"] and "shortfall" in j["blocker"]["reason"] and j["disk_wake"]["need_free_bytes"] > 100 * MIB
+            assert not (tmp_path / "jobs" / jid).exists()
+            assert SW.next_runnable(store) is None                                                     # still short: no spin
+            vols.free["A"] = 4000 * MIB
+            assert SW.next_runnable(store) == jid                                                      # wake condition met: only this job is re-admitted
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+        finally: stub.close()
+        assert j["state"] == "DELIVERED" and j["disk_wake"] is None
+>       assert RL.status(store)["disk"]["active"] == []                                                # confirmed release at the end of the run
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'rid': 'df-...: 11136, ...}] == []
+E         
+E         Left contains one more item: {'rid': 'df-d802dcd9b8ce', 'op_key': 'sj-006a5e0f069a:disk', 'state': 'UNCERTAIN', 'pid': 11136, ...}
+E         Use -v to get more diff
+
+tests\test_disk_admission.py:211: AssertionError
+________ test_crashed_job_owner_requires_confirmation_before_next_run _________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_crashed_job_owner_require0')
+vols = <test_disk_admission.Vols object at 0x00000203963EB890>
+
+    def test_crashed_job_owner_requires_confirmation_before_next_run(tmp_path, vols):
+        store, contract, jid = _job(tmp_path)
+        vols.free["A"] = 4000 * MIB
+        dead = DA.reserve(store, f"{jid}:disk", dem(tmp_path / "jobs" / jid, 3000 * MIB))               # a previous run reserved, then died without release
+        _set_owner(store, dead["rid"], _dead_pid(), None)
+        stub = Stub([edit("title = Old", "title = New")])
+        try:
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+            assert j["state"] == "BLOCKED" and stub.calls == 0
+            DA.confirm_released(store, dead["rid"], "fixture operator", "fixture had no native children")
+            assert SW.next_runnable(store) == jid
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+        finally: stub.close()
+>       assert j["state"] == "DELIVERED" and j["disk_lease"] != dead["rid"] and RL.status(store)["disk"]["active"] == []
+E       AssertionError: assert ('DELIVERED' == 'DELIVERED'
+E         
+E           DELIVERED and 'df-ddbee9ee9d39' != 'df-44711cc86cc5' and [{'rid': 'df-...: 11136, ...}] == []
+E         
+E         Left contains one more item: {'rid': 'df-ddbee9ee9d39', 'op_key': 'sj-c56d105a0d19:disk', 'state': 'UNCERTAIN', 'pid': 11136, ...}
+E         Use -v to get more diff)
+
+tests\test_disk_admission.py:288: AssertionError
+___ test_related_skill_applies_current_base_patch_and_keeps_required_visual ___
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_related_skill_applies_cur0')
+
+    def test_related_skill_applies_current_base_patch_and_keeps_required_visual(tmp_path):
+        store, contract, _ = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New"), T.edit("title = New", "title = Next")])
+        try:
+            first = T.run(store, contract, stub)
+            related = copy.deepcopy(contract)
+            related.update(objective="Rename the title to Next", source_group="related-layout",
+                           base_patch={"path": first["steps"]["deliver"]["receipt"]["patch"],
+                                       "sha256": first["steps"]["deliver"]["receipt"]["patch_sha256"]},
+                           visual={"required": True}, after_jobs=[first["job_id"]])
+            related["behavior"][0]["pattern"] = "title = Next"
+            related["checks"][0]["argv"][-1] = related["checks"][0]["argv"][-1].replace("title = New", "title = Next")
+>           result = ES.execute_skill(store, first["capture"]["skill_id"], dict(related, _stub_endpoint=stub.url))
+                                             ^^^^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_function_first_integration.py:24: KeyError
+_____ test_skill_replay_reports_later_visual_acceptance_without_dispatch ______
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_skill_replay_reports_late0')
+
+    def test_skill_replay_reports_later_visual_acceptance_without_dispatch(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New")] * 2)
+        try:
+            first = T.run(store, contract, stub)
+            related = dict(contract, objective="Rename the title to New in a related job",
+                           operation_key="related-visual-replay", visual={"required": True},
+                           _stub_endpoint=stub.url)
+>           pending = SW.run_skill(store, related, first["capture"]["skill_id"])
+                                                   ^^^^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_function_first_integration.py:95: KeyError
+_______ test_uncertain_send_is_never_dispatched_again_until_reconciled ________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_uncertain_send_is_never_d0')
+
+    def test_uncertain_send_is_never_dispatched_again_until_reconciled(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New")])
+        try:
+            j = SW.submit(store, contract); jid = j["job_id"]
+            SW.run_job(store, jid, stub_endpoint=stub.url, until="propose#1")
+            op = f"{jid}:propose#1:1"
+            lease = RL.reserve(store, op, 500, 100, 30)                      # a propose attempt that reserved its lease and died inside the call
+            s = Store(store); jj = s.get(SW.JOB + jid); jj["steps"]["propose#1"] = {"op_key": op, "state": "STARTED", "tries": 1}; jj["state"] = "QUEUED"; s.set(SW.JOB + jid, jj); s.close()
+            out = SW.run_job(store, jid, stub_endpoint=stub.url)
+            assert out["state"] == "NEEDS_RECONCILIATION" and stub.calls == 0 and lease["rid"] in out["blocker"]["reason"]   # held by a live process: never re-sent
+            with pytest.raises(ValueError, match="still held"): SW.reconcile_step(store, jid, "propose#1", "redo")
+            s = Store(store); l = s.get("resources/lease/" + lease["rid"]); l["pid"] = 2 ** 22 - 1; l["token"] = "gone"; s.set("resources/lease/" + lease["rid"], l); s.close()   # owner died
+            assert RL.status(store)["unknown_leases"] == [lease["rid"]]
+            assert SW.reconcile_step(store, jid, "propose#1", "redo")["state"] == "QUEUED"
+            st = RL.status(store); assert st["settled"]["in"] == 500 and st["settled"]["out"] == 100 and st["unknown_leases"] == []   # booked in full, nothing hidden
+            done = SW.run_job(store, jid, stub_endpoint=stub.url)
+>           assert done["state"] == "DELIVERED" and stub.calls == 1
+E           AssertionError: assert ('BLOCKED' == 'DELIVERED'
+E             
+E             - DELIVERED
+E             + BLOCKED)
+
+tests\test_runtime_gates.py:107: AssertionError
+_ test_skill_run_selects_and_invokes_the_retained_skill_and_refuses_on_unresolved_visual_gate _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_skill_run_selects_and_inv0')
+
+    def test_skill_run_selects_and_invokes_the_retained_skill_and_refuses_on_unresolved_visual_gate(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        contract["ignore"] = [".git", "zzz"]
+        stub = T.Stub([T.edit("title = Old", "title = New")] * 3)
+        try:
+>           j = T.run(store, contract, stub); sid = j["capture"]["skill_id"]
+                                                    ^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_runtime_gates.py:118: KeyError
+_ test_capture_from_a_real_job_then_a_fresh_process_invokes_the_retained_procedure _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_capture_from_a_real_job_t0')
+
+    def test_capture_from_a_real_job_then_a_fresh_process_invokes_the_retained_procedure(tmp_path):
+        store, c1, _ = make(tmp_path)
+        ES.mark_fixture_store(store, "integration test: loopback stub model")  # a direct run_job stub run is otherwise indistinguishable from real work
+        stub = Stub([edit("title = Old", "title = New"), edit("title = Old", "title = Newer")])
+        try:
+            j1 = SW.submit(store, c1)
+            j1 = SW.run_job(store, j1["job_id"], stub_endpoint=stub.url)
+>           assert j1["state"] == "DELIVERED" and j1["outcome"] == "VERIFIED" and j1["capture"]["state"] == "CAPTURED"
+                                                                                  ^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_skills_integration.py:47: KeyError
+_ test_a_failing_invoked_skill_queues_one_bounded_improvement_and_infra_does_not _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_a_failing_invoked_skill_q0')
+
+    def test_a_failing_invoked_skill_queues_one_bounded_improvement_and_infra_does_not(tmp_path):
+        store, c1, _ = make(tmp_path)
+        ES.mark_fixture_store(store, "integration test: loopback stub model")
+        stub = Stub([edit("title = Old", "title = New")])
+        try:
+            j1 = SW.run_job(store, SW.submit(store, c1)["job_id"], stub_endpoint=stub.url)
+>           sid = j1["capture"]["skill_id"]
+                  ^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_skills_integration.py:78: KeyError
+____ test_skill_reuse_dispatches_the_same_executor_with_a_current_contract ____
+
+env = (WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_skill_reuse_dispatches_th0/store'), {'schema': 'hive-s...efd41fc143ddabd7d'}, ...}, WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_skill_reuse_dispatches_th0'))
+
+    def test_skill_reuse_dispatches_the_same_executor_with_a_current_contract(env):
+        """Learning lane integration: a delivered job is captured as a skill; execute_skill dispatches create_job/run_job with the CURRENT spec (no patch replay)."""
+        from hive import executable_skills as ES
+        store, contract, tmp = env
+        stub = Stub([edit("title = Old", "title = New"), edit("title = Old", "title = New")])
+        try:
+            j = run(store, contract, stub)
+>           assert j["state"] == "DELIVERED" and j["capture"]["state"] == "CAPTURED" and j["episode"]["outcome"] == "VERIFIED"
+                                                 ^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_source_workflow.py:188: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_disk_admission.py::test_source_job_is_blocked_by_disk_with_exact_reason_then_woken_and_released
+FAILED tests/test_disk_admission.py::test_crashed_job_owner_requires_confirmation_before_next_run
+FAILED tests/test_function_first_integration.py::test_related_skill_applies_current_base_patch_and_keeps_required_visual
+FAILED tests/test_function_first_integration.py::test_skill_replay_reports_later_visual_acceptance_without_dispatch
+FAILED tests/test_runtime_gates.py::test_uncertain_send_is_never_dispatched_again_until_reconciled
+FAILED tests/test_runtime_gates.py::test_skill_run_selects_and_invokes_the_retained_skill_and_refuses_on_unresolved_visual_gate
+FAILED tests/test_skills_integration.py::test_capture_from_a_real_job_then_a_fresh_process_invokes_the_retained_procedure
+FAILED tests/test_skills_integration.py::test_a_failing_invoked_skill_queues_one_bounded_improvement_and_infra_does_not
+FAILED tests/test_source_workflow.py::test_skill_reuse_dispatches_the_same_executor_with_a_current_contract
+9 failed, 105 passed, 1 skipped in 72.72s (0:01:12)
+
+--- stderr ---

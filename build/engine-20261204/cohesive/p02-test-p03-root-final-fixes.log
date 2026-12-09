@@ -1,0 +1,87 @@
+..............................................................FFFF...... [ 47%]
+........................................................................ [ 94%]
+........                                                                 [100%]
+================================== FAILURES ===================================
+_____ test_capture_failure_is_refused_without_a_lease_or_usage[failure0] ______
+
+harness = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/p03-root-final-fixes/pytest/test_capture_failure_is_refuse0/acct')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F3EEA8E250>
+failure = OSError('missing settings')
+
+    @pytest.mark.parametrize("failure", [OSError("missing settings"), ValueError("bad capture JSON"), subprocess.CalledProcessError(1, "lms"), subprocess.TimeoutExpired("node", 15)])
+    def test_capture_failure_is_refused_without_a_lease_or_usage(harness, monkeypatch, failure):
+        before = RL.status(harness, fixture=True)
+        def fail(*a, **k): raise failure
+        monkeypatch.setattr(RL, "_harness_snapshot", fail)
+        with pytest.raises(RL.Refused, match="nothing was reserved or sent"):
+            hreserve(harness, "capture-failure")
+        assert RL.operation(harness, "capture-failure", fixture=True) is None
+>       assert RL.status(harness, fixture=True)["usage"] == before["usage"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'usage'
+
+tests\test_harness_resident_capture.py:31: KeyError
+_____ test_capture_failure_is_refused_without_a_lease_or_usage[failure1] ______
+
+harness = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/p03-root-final-fixes/pytest/test_capture_failure_is_refuse1/acct')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F3EED8CAD0>
+failure = ValueError('bad capture JSON')
+
+    @pytest.mark.parametrize("failure", [OSError("missing settings"), ValueError("bad capture JSON"), subprocess.CalledProcessError(1, "lms"), subprocess.TimeoutExpired("node", 15)])
+    def test_capture_failure_is_refused_without_a_lease_or_usage(harness, monkeypatch, failure):
+        before = RL.status(harness, fixture=True)
+        def fail(*a, **k): raise failure
+        monkeypatch.setattr(RL, "_harness_snapshot", fail)
+        with pytest.raises(RL.Refused, match="nothing was reserved or sent"):
+            hreserve(harness, "capture-failure")
+        assert RL.operation(harness, "capture-failure", fixture=True) is None
+>       assert RL.status(harness, fixture=True)["usage"] == before["usage"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'usage'
+
+tests\test_harness_resident_capture.py:31: KeyError
+_____ test_capture_failure_is_refused_without_a_lease_or_usage[failure2] ______
+
+harness = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/p03-root-final-fixes/pytest/test_capture_failure_is_refuse2/acct')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F3EED8C350>
+failure = CalledProcessError(1, 'lms')
+
+    @pytest.mark.parametrize("failure", [OSError("missing settings"), ValueError("bad capture JSON"), subprocess.CalledProcessError(1, "lms"), subprocess.TimeoutExpired("node", 15)])
+    def test_capture_failure_is_refused_without_a_lease_or_usage(harness, monkeypatch, failure):
+        before = RL.status(harness, fixture=True)
+        def fail(*a, **k): raise failure
+        monkeypatch.setattr(RL, "_harness_snapshot", fail)
+        with pytest.raises(RL.Refused, match="nothing was reserved or sent"):
+            hreserve(harness, "capture-failure")
+        assert RL.operation(harness, "capture-failure", fixture=True) is None
+>       assert RL.status(harness, fixture=True)["usage"] == before["usage"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'usage'
+
+tests\test_harness_resident_capture.py:31: KeyError
+_____ test_capture_failure_is_refused_without_a_lease_or_usage[failure3] ______
+
+harness = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/p03-root-final-fixes/pytest/test_capture_failure_is_refuse3/acct')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F3F0296C90>
+failure = TimeoutExpired('node', 15)
+
+    @pytest.mark.parametrize("failure", [OSError("missing settings"), ValueError("bad capture JSON"), subprocess.CalledProcessError(1, "lms"), subprocess.TimeoutExpired("node", 15)])
+    def test_capture_failure_is_refused_without_a_lease_or_usage(harness, monkeypatch, failure):
+        before = RL.status(harness, fixture=True)
+        def fail(*a, **k): raise failure
+        monkeypatch.setattr(RL, "_harness_snapshot", fail)
+        with pytest.raises(RL.Refused, match="nothing was reserved or sent"):
+            hreserve(harness, "capture-failure")
+        assert RL.operation(harness, "capture-failure", fixture=True) is None
+>       assert RL.status(harness, fixture=True)["usage"] == before["usage"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'usage'
+
+tests\test_harness_resident_capture.py:31: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_harness_resident_capture.py::test_capture_failure_is_refused_without_a_lease_or_usage[failure0]
+FAILED tests/test_harness_resident_capture.py::test_capture_failure_is_refused_without_a_lease_or_usage[failure1]
+FAILED tests/test_harness_resident_capture.py::test_capture_failure_is_refused_without_a_lease_or_usage[failure2]
+FAILED tests/test_harness_resident_capture.py::test_capture_failure_is_refused_without_a_lease_or_usage[failure3]
+
+--- stderr ---

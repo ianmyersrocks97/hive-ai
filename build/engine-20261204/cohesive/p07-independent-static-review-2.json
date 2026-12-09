@@ -1,0 +1,26 @@
+{
+  "schema": "p07-independent-static-review-v1",
+  "reviewer": "OpenAI Codex gpt-6.1-sol /root/p07_static_review",
+  "usage": "unknown",
+  "core_verdict": "CHANGES_REQUIRED",
+  "blockers": [
+    "Source child upstream contract is not consumed at dispatch, apply, delivery or final acceptance. Source packet must expose exact dependencies and every effect boundary must fence them.",
+    "A->B->combine with direct combine deps[B] only checks B's accepted bytes and stored upstream hash; A changing during combine can escape final checks. Validate full live transitive ancestry with cycle refusal."
+  ],
+  "accepted_repairs": ["child accepted manifest equality", "Body-side fresh preflight", "all accepted packets rechecked inside VERIFIED", "accepted integrator rebind refusal", "procedure source_job/version fields", "preserved research_sources"],
+  "core_hashes": {
+    "src/hive/workflow_graph.py": "51c8f29f3a6420e1da8f46e7ce91ed699457227cbe0b3c5878d5cf44bab484ea",
+    "src/hive/work_orders.py": "756063676b405441ceeb3499e664da01030492f31e3204991ea74f6e4f7217b5",
+    "src/hive/body_jobs.py": "1127deccce446c9bcb21423fc1b44b6b4bfede2e0a6dfb1234f520bbbc5f9c0d",
+    "src/hive/source_workflow.py": "8f417945a9c8942fb2b858138aa93827929cba2b86b5463835db50780363a24c",
+    "tests/test_p07_workflows.py": "ce49d2b02df990fd399e2b6c0d799635c11a928523ddab7bd8ce1d07c7a87bf5"
+  },
+  "helper_verdict": "PASS_SCOPED_STATIC",
+  "helper_hashes": {
+    "p07-runtime.py": "2d572cb5913e8df2657e4c0ac9968ae3673c54d33d9f70dd4913ba9a02c83d2c",
+    "p07-family-run.py": "f18f741195880a5b9546ccaac847ed845a9597e4885b1199d8267b5b947583d6",
+    "p07-audit.py": "86a799a4f383a01ee9d7114d896e551a2e25fa31d83fb2c271bc196b63bdd115",
+    "p07-scratch/integrator/integrate.py": "d45dc810ff10f692407149cad169b14fc8a16fc27eea8f229fa288ac6e886cf3"
+  },
+  "limits": ["305 pass / 1 skip is fixture evidence only", "Caller must inspect preservation flags; audit observation alone is not an acceptance gate", "Polling is not an atomic at-most-one-claim limiter; compare all before/after transitions", "Helpers changed during review; final lines reread and hashes verified", "No canonical/app/device/model controls or tests executed by reviewer"]
+}

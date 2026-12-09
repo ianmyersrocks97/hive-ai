@@ -14,8 +14,9 @@ from . import capcontract as CC
 from . import operator_runtime as O
 from .operator_runtime import Refused, _json, _now, _sha, _txn
 from .storage import Store
+from .resources import config_path
 
-TYPES_PATH = O.ROOT / "configs" / "capability_types.json"
+TYPES_PATH = config_path("capability_types.json")
 CONTRACT_SCHEMA, PLAN_SCHEMA = "hive-task-contract-v1", "hive-typed-plan-v1"
 PARSER = "deterministic-v1"
 NAME = re.compile(r"[A-Za-z0-9._ -]{1,128}")

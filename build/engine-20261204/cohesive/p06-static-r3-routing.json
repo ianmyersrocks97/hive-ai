@@ -1,0 +1,20 @@
+{
+  "r": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"task\": \"Independent final recheck of Prompt06 shown-claim race fix: exact fresh shown claim refs retained through model reply, only successful CAS replacements, shown source/tool/procedure snapshot pinned, dispatch rejects supersession. Read-only scoped acceptance, authorized native Sol.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.2604000000283122,\n    \"throughput\": \"3840 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.29\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.28\n    },\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.27\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.85,\n    \"reason\": \"Task contains keywords matching coder specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.75,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    },\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.65,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.85,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"tester\",\n      \"reviewer\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "m": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.7028278047222444,\n  \"uncertainty\": 0,\n  \"complexity\": 0.41250924369747904,\n  \"reasoning\": \"Complexity: 41% | Confidence: 70% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.6187638655462185\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.1749815126050419\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 586.2000002525747,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+      }
+    ],
+    "isError": false
+  }
+}

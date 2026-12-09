@@ -1,0 +1,89 @@
+{
+  "schema": "hive-p08-procedure-repair-independent-v1",
+  "verdict": "PASS_SCOPED_STATIC_FOR_QUALIFIED_RUNTIME",
+  "provider": "OpenAI",
+  "model": "GPT-6.1 Sol (Codex)",
+  "native_token_cache_subscription_usage": null,
+  "root": "C:\\hive-work\\cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "hashes": {
+    "src/hive/compositions.py": "93c362842445dd5d6676fd6842b46709981568c190b1396cccbb0529109b9eef",
+    "tests/test_p06_research_integration.py": "eac65e6ab3a0c1011573634b42e19e922b5c16a9745e9146b5f52717d77ab952",
+    "tests/test_compositions.py": "0181fd85425d2fab0b8d76872af2c8b8ccdb0091a6582996a38064a69f80de66"
+  },
+  "hold": {
+    "rid": "dk-62d21e5abd16",
+    "state": "RESERVED",
+    "pid": 38048,
+    "token": "134409963067554557",
+    "verified_before_write": true
+  },
+  "blocking_findings": [],
+  "repair_assessment": [
+    "Explicit procedure_ref is immutable order input,requires replay/memory; validates registered retained same-family artifact and historical memoryversion/capabilities/scope at submit. Only specified retained ref retrieved,no newer-origin fallback.",
+    "_replay_selected bypasses preferred shortcut,requires exact selected ref in live applicable memories,uses recorded allowed action and commits originalclaim/source/tool/procedure version plus currenthead; retries/defaultfallback refused.",
+    "Existing _validate_basis/dispatch_research rechecks source,claim,tool,head and applicability before effect. Tests exercise all4 moveddimensions.",
+    "Unselected preferred actions are accurately candidate-only,commit source/tool basis for research orders,refuse allstale memories and do not set used_procedure/reuse_kind. Nonresearch candidates preserved.",
+    "Original P06v2 record and4claimdependencies untouched; currentv3origin not substituted. Accepted wo17 remains origin/preferredcandidate evidence."
+  ],
+  "own_readonly_order_viability": {
+    "path": "p08-procedure-qualified.order.json",
+    "sha256": "08ff11a3e420210440b3d0125e42c9829d05f90fca6a085ed310f8b33bf1803e",
+    "input": "C:/hive-work/p08-apps/procedure/gala-v4",
+    "procedure": "artifacts/17c5186bd48da391bb626d10f4afa5717c032cd557eeb7aeb223ff0e6b575163.json",
+    "version": 2,
+    "recipe": "artifacts/b076c929896110ef39aa24c85fcd0f0aa5df2e42be658f8af58c81830d04f07a.json",
+    "backend": "openai/gpt-oss-20b",
+    "recipe_has_no_preferred_actions": true,
+    "own_checks": "validate and _check_selected_procedure passed using ReadOnlyStore; currenttoolidentity equals selectedrecord; all3local evidence-source hashes equal gala-v4 files; all4currentclaimheads have support and matchinglocal source hashes.",
+    "claim_heads": {
+      "cl-0be8588a14656463": {
+        "version": 6,
+        "status": "source_supported"
+      },
+      "cl-255ac4b38878fcd1": {
+        "version": 5,
+        "status": "working"
+      },
+      "cl-5b3112f2d4287585": {
+        "version": 3,
+        "status": "working"
+      },
+      "cl-d3d1a3d91de2f089": {
+        "version": 6,
+        "status": "source_supported"
+      }
+    },
+    "not_yet_observed": "No job submitted by review. HTTPS W3C source must be freshly fetched under actualjob; subsequent basis/head changes may correctly refuse. Working claims are operational scope,not generaltruth.",
+    "expected_runtime": "parameterized_reuse with exact selected/used17c518ref,4originalclaimheads,bothsteps researchbasis+source/toolidentities,0modelcalls ifapplicable; new outputnote/ZIP audit check and independent stale refusal still required."
+  },
+  "retained_tests": [
+    {
+      "receipt": "p08-procedure-repair4-cc032bbb.json",
+      "passed": 36,
+      "exit": 0,
+      "source_stable": true,
+      "scope": "P06research integration+compositions,selectedhistoricalv2/newweakv3,stale refusal,movedsource/claim/tool/head,preferredcandidate,selectornegative cases"
+    },
+    {
+      "receipt": "p08-procedure-repair-affected-0c756f9d.json",
+      "passed": 17,
+      "exit": 0,
+      "source_stable": true
+    },
+    {
+      "receipt": "p08-procedure-repair-citations-ac921576.json",
+      "passed": 1,
+      "exit": 0,
+      "source_stable": true
+    }
+  ],
+  "failed_author_attempts": "Initial fixture isolation errors and newerhead control-assumption failure retained in author report; passingfinalfocused receipt reviewed,not rerun.",
+  "limits": [
+    "Scoped source/viability PASS,not actual newprocedure completion or wholecampaign/runtimeacceptance. Root integratedsuite currently pending/notclaimed.",
+    "No broad rerun or newnegative needed:retained focusedcases cover repairedboundaries and ownreadonlycanonical viability matches intendedorder.",
+    "No source/testedits,canonicalmutation,model/native/browsercontrols,privateevaluator/TVreads. Onlynewreviewreportswritten.",
+    "Use originalclaimpreconditions with visible currentversions; exact oldclaimversion replay is not claimed. No canonicalheads patched to force acceptance."
+  ]
+}

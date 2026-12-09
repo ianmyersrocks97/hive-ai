@@ -1,0 +1,34 @@
+{
+ "label": "discover1",
+ "argv": [
+  "C:/Program Files/nodejs/node.exe",
+  "--experimental-strip-types",
+  "mcp.ts"
+ ],
+ "cwd": "C:/hive-work/opengame-native-04d426f",
+ "pid": 38028,
+ "start_token": "134410532650751325",
+ "started_at": 1796579665.0708961,
+ "steps": [
+  {
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "hive-p09-laneD-probe",
+     "version": "0"
+    }
+   },
+   "id": 1,
+   "t_send": 0.015562057495117188,
+   "stdout_closed": true,
+   "t_recv": 0.40543484687805176
+  }
+ ],
+ "alive_at_end_of_steps": true,
+ "stop": "stdin-eof",
+ "exit_code": 1,
+ "duration_s": 0.41147732734680176,
+ "stderr": "node:fs:484\r\n    return binding.readFileUtf8(path, stringToFlags(options.flag));\r\n                   ^\r\n\r\nError: ENOENT: no such file or directory, open 'C:\\hive-work\\opengame-native-04d426f\\shared\\template-config.json'\r\n    at readFileSync (node:fs:484:20)\r\n    at file:///C:/hive-work/opengame-native-04d426f/shared/template-config.ts:3:29\r\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\r\n    at async node:internal/modules/esm/loader:643:26\r\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\r\n  errno: -4058,\r\n  code: 'ENOENT',\r\n  syscall: 'open',\r\n  path: 'C:\\\\hive-work\\\\opengame-native-04d426f\\\\shared\\\\template-config.json'\r\n}\r\n\r\nNode.js v24.19.0\r\n"
+}

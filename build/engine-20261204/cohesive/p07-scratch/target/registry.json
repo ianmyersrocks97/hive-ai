@@ -1,0 +1,11 @@
+{
+  "capabilities": {
+    "staged_app": {
+      "file": "app-receipt.json",
+      "expect": "Read back the exact local staged review HTML under the current process and build binding.",
+      "actions": {"inspect": ["{python}", "-B", "inspect_app.py", "body"]},
+      "verify": ["{python}", "-B", "inspect_app.py", "verify"],
+      "timeout_s": 30
+    }
+  }
+}

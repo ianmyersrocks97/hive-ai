@@ -1,0 +1,196 @@
+{
+  "requirement": "hive-cohesive-20261204-r1",
+  "at": 1796450797.141221,
+  "routes": [
+    {
+      "route": "opencode-local",
+      "installed": "OpenCode 1.18.33",
+      "qualification": "VERIFIED_SCOPED",
+      "evidence": "p03-opencode-qualification-7e6b57d8a9.json",
+      "jobs": [
+        "sj-7e258885e768",
+        "sj-eca60817cde4"
+      ],
+      "usage": {
+        "semantics": "gateway_sum_of_per_request_endpoint_usage",
+        "coverage": "complete",
+        "calls": 10,
+        "calls_with_usage": 10,
+        "known_zero_calls": 0,
+        "unknown_calls": 0,
+        "in": 85389,
+        "out": 1118,
+        "known_in": 85389,
+        "known_out": 1118,
+        "cache_read": 0,
+        "cache_write": null,
+        "cache_write_note": "not exposed by the endpoint",
+        "frozen": false,
+        "uncertain_ordinals": [],
+        "model_mismatch_ordinals": [],
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_digest": "caedfd32a88e5d12cc0d5a066148540e683035c58cd7c1255d6519d27179f2d5",
+        "authoritative": "gateway",
+        "harness_native": {
+          "in": 85389,
+          "out": 642,
+          "reasoning": 476,
+          "cache_read": 0,
+          "cache_write": 0,
+          "semantics": "sum_of_opencode_step_finish_tokens",
+          "added_to_gateway": false
+        },
+        "native_vs_gateway": {
+          "in_delta": 0,
+          "out_delta": 0,
+          "note": "compare native in + cache_read and native out + reasoning; gateway totals remain authoritative"
+        },
+        "double_counted": false
+      },
+      "actual_provider": "LM Studio via per-invocation admitted loopback proxy",
+      "actual_model": "openai/gpt-oss-20b",
+      "operation_id": "p03-opencode-qualification-7e6b57d8a9/r4/repair",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "generation": 1,
+      "native": {
+        "session_id": "ses_dbb32647affeY215KMxi2vowa8",
+        "turn": 10,
+        "exit": 0,
+        "tools": [
+          "glob",
+          "read",
+          "read",
+          "grep",
+          "glob",
+          "read",
+          "bash",
+          "edit",
+          "bash"
+        ]
+      },
+      "event_cursor": 31,
+      "request_digest": "caedfd32a88e5d12cc0d5a066148540e683035c58cd7c1255d6519d27179f2d5",
+      "output_refs": [
+        "D:\\hive-work\\harness\\inv\\7ffe5061af334381ad1a47e85885b13b\\events.jsonl",
+        "D:\\hive-work\\harness\\inv\\7ffe5061af334381ad1a47e85885b13b\\proxy-ledger.jsonl"
+      ],
+      "check_refs": [
+        {
+          "tool": "bash",
+          "status": "completed",
+          "input": {
+            "command": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe ./.hive-checks/check_maintenance_history_source.py ."
+          },
+          "error": null
+        },
+        {
+          "tool": "bash",
+          "status": "completed",
+          "input": {
+            "command": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe ./.hive-checks/check_maintenance_history_source.py ."
+          },
+          "error": null
+        }
+      ],
+      "lease_ids": [
+        "rl-d37049ebb953",
+        "rl-ba5a48702c0b",
+        "rl-ac82b16eb74c",
+        "rl-b487bd2bb930",
+        "rl-5da44d3bcaf3",
+        "rl-92050a5b9052",
+        "rl-cf114bad656a",
+        "rl-94348388eca4",
+        "rl-a1aa3f8026a1",
+        "rl-e0e4eae3e155"
+      ],
+      "native_final_check_passed": true,
+      "independent_public_check": {
+        "exit": 0,
+        "stdout": "{\n  \"passed\": true,\n  \"cases\": [\n    {\n      \"case\": \"source-boundary\",\n      \"passed\": true,\n      \"detail\": {\n        \"scope\": \"only Supervisor._maintenance may change\"\n      }\n    },\n    {\n      \"case\": \"repeated-yield-durable-cadence\",\n      \"passed\": true,\n      \"durable_paths\": {\n        \"first\": [\n          \"supervisor/maintenance/1/history\"\n        ],\n        \"second\": [\n          \"supervisor/maintenance/1/history\"\n        ],\n        \"completed\": [\n          \"supervisor/maintenance/1\"\n        ]\n      }\n    },\n    {\n      \"case\": \"interrupted-durable-owner-fence\",\n      \"passed\": true,\n      \"durable_paths\": {\n        \"interrupted\": [\n          \"supervisor/maintenance/1/history\"\n        ],\n        \"completed\": [\n          \"supervisor/maintenance/1\"\n        ]\n      }\n    }\n  ],\n  \"history_scope\": \"supervisor/maintenance/\",\n  \"native_calls\": 0,\n  \"canonical_store_writes\": 0\n}\n",
+        "stderr": "",
+        "checker_sha256": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+        "candidate_sha256": "8a6076545cf35f139d5d5968ab84d6715c6b3f482d09f1ae4c7c83d30c3a1354",
+        "unchanged": true
+      },
+      "scope": "Real installed CLI and resident model read/edit/check, per-request canonical admission; isolated qualified candidate. Ordinary source useful delivery is the separate Claude job. OpenCode session resume remains unqualified.",
+      "earlier_outcomes": [
+        {
+          "jobs": [
+            "sj-7e258885e768",
+            "sj-eca60817cde4"
+          ],
+          "result": "first five native invocations REFUSED before inference; sixth completed six model calls then failed native checker environment. Source failures preserved."
+        },
+        {
+          "receipt": "p03-opencode-qualification-764e3eaad5.json",
+          "result": "ten actual requests; model candidate failed syntax and independent check. Preserved unchanged."
+        },
+        {
+          "receipt": "p03-opencode-r4-route.json",
+          "result": "changed causal packet: target initial fenced transaction first, narrow API reads, checker after final edit"
+        }
+      ],
+      "resource_identity_scope": "API logical model identity plus full configuration; physical bundle-to-GGUF mapping and GPU bytes unverified"
+    },
+    {
+      "route": "t3-codex",
+      "qualification": "VERIFIED_SCOPED",
+      "evidence": "p03-codex-control-recovery.json",
+      "actual_provider": "codex",
+      "actual_model": "gpt-6.1-sol",
+      "start": true,
+      "observe": true,
+      "control_requested": true,
+      "interruption_observed": true,
+      "same_t3_thread_continued": true,
+      "raw_provider_session_id": null,
+      "usage_coverage": "unknown",
+      "scope": "T3-owned native read-only pinned defect diagnosis. No HIVE Codex source delivery is claimed."
+    },
+    {
+      "route": "t3-claude",
+      "qualification": "VERIFIED_SCOPED",
+      "job_id": "sj-0ca26f96a515",
+      "operation_id": "sj-0ca26f96a515/r1/propose#1",
+      "invocation_id": "75b7b4adf1b047efb19cf0c39113d072",
+      "request_digest": "4e4f70d58d613bbbe8ca8e7bd5793443461532c4fcd661ea0e9164bd91663bee",
+      "native_owner": "T3",
+      "task_id": "node:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A97a01fe6-7c52-45a5-a25f-800db3fd8afd",
+      "qualification_scope": "T3-owned authenticated runtime author, host callback recovered at generation 2, ordinary HIVE source job DELIVERED/VERIFIED with forward/rollback patches; separate frozen evaluator PASS.",
+      "actual_provider": "claudeAgent",
+      "actual_model": "claude-sonnet-5-5",
+      "usage_coverage": "unknown",
+      "receipt": "p03-claude-runtime-delivery.json",
+      "native_receipts": "p03-claude-native-receipts.json",
+      "independent_evaluation": "p03-independent-evaluation.json",
+      "held_cases_passed": 4,
+      "public_cases_passed": 3,
+      "candidate_sha256": "ef107a40120e1dd218db325600025c7f928d9fb9e9c1cfe18e161790778a1805"
+    }
+  ],
+  "separation": "Historical 12-job 3 DELIVERED/9 FAILED cohort unchanged. New jobs listed separately; developer capture/adapter fixes are not runtime-generated maintenance repairs. Held evaluator remains unopened by parent/implementers.",
+  "coordinator_setup_errors": [
+    {
+      "job_id": "sj-e65ac5ad612a",
+      "outcome": "BLOCKED before harness intent",
+      "reason": "coordinator used unsupported alias claude-t3; corrected immutable contract uses t3-claude. No native execution or model usage."
+    }
+  ],
+  "implementation_status": "ACCEPTED_SCOPED: final review fixes, operator proof controls, exact-source focused checks and CLI journeys completed.",
+  "local_actual_totals": {
+    "calls": 26,
+    "input_tokens": 249185,
+    "output_tokens": 3386,
+    "coverage": "complete for the three actual model invocations; five earlier refusals sent nothing",
+    "t3_usage": "unknown, excluded"
+  },
+  "limits": [
+    "No OpenCode -s session recovery claim",
+    "No standalone HIVE-owned Codex daemon; T3 is native owner",
+    "Allowed candidate checks have user OS permissions; workspace diff is not a whole-machine sandbox",
+    "Hosted/subscription raw provider session identity and usage remain unobservable where T3 does not expose them",
+    "No R1/R2, model-weight training, live publication or TV evaluation claim"
+  ],
+  "acceptance": "p03-acceptance-summary.json"
+}

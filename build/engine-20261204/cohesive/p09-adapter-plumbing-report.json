@@ -1,0 +1,482 @@
+{
+ "active_s": 113.33,
+ "admission": {
+  "disk_admission": {
+   "2321877076": {
+    "available": 19642839040,
+    "free": 20813049856,
+    "held": 633339904,
+    "held_by": [
+     "p09-coordinator-source-reports-brain",
+     "p09-android-qualify-two-jobs"
+    ],
+    "label": "c:",
+    "need": 272629760,
+    "reserve": 536870912
+   }
+  },
+  "disk_rid": "dk-005f0852dc59",
+  "lease_rid": "rl-fa05a443d6a0",
+  "owner_pid": 29372
+ },
+ "children_exited": true,
+ "owner_pid": 29372,
+ "plan": {
+  "idle_cores": 10.26,
+  "priority": "below_normal",
+  "ram_need_mib": 4300,
+  "ram_reserve_mib": 2048,
+  "threads": 4
+ },
+ "sample": {
+  "at": 1796573066.2912197,
+  "cpu_busy": 0.359,
+  "cpu_logical": 16,
+  "gpu": "not used: CUDA_VISIBLE_DEVICES empty",
+  "obs_running": false,
+  "ram_available_mib": 10966,
+  "ram_total_mib": 65438
+ },
+ "schema": "hive-p09-plumbing-report-v1",
+ "scope": "plumbing_fixture",
+ "stages": {
+  "adapter": {
+   "adapter_sha256": "428d3ee5ef34cbe169d48d8e0a997b750a6da3b93319c3b6052e4049fe77e0c5",
+   "files": [
+    {
+     "bytes": 5336,
+     "name": "README.md",
+     "sha256": "baadb9faf997d5166970a2c19421da4bb6e3c875b30cbfe35790764dfe08a759"
+    },
+    {
+     "bytes": 1219,
+     "name": "adapter_config.json",
+     "sha256": "e362cb776bb465ec3860005227dfe51ebd6b8419c21d2f90ac2437f5f11390f7"
+    },
+    {
+     "bytes": 9204512,
+     "name": "adapter_model.safetensors",
+     "sha256": "84f25236d80a50eb9a6375875ce390b3f6de79487f134a6549561c006c0bc32b"
+    }
+   ],
+   "id": "9ef1f8d83ef3e60f0573d8200ffd76d131422f4b0bbbd6853b3a1f54293a4e63",
+   "incumbent": null
+  },
+  "base_identity": {
+   "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+   "id": "fab055c20fda268163e1dc8e5eab2c5c9e4afe93826cc9206cd5b97e196438ad",
+   "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+   "tokenizer_sha256": "5942137a17389d53c534dc5881a4e685abb711a29e1be1c292502afd22365a43",
+   "wall_s": 1.3
+  },
+  "probes": {
+   "adapter_matches_fixture_target": true,
+   "adapter_repeatable": true,
+   "base_restored_equal": true,
+   "concurrent": {
+    "adapter_state_after": [
+     "base"
+    ],
+    "all_match_sequential": true,
+    "lock_wait_s": [
+     4.953,
+     2.39,
+     0.0,
+     10.64,
+     8.265,
+     6.593,
+     12.406,
+     13.985
+    ],
+    "wall_s": 16.23
+   },
+   "effective_logit_change": true,
+   "fault": {
+    "http": 500,
+    "next_base_request_equals_earlier_base": true,
+    "reset_to_base": true,
+    "state_after": "base"
+   },
+   "refusals_http": {
+    "label_names_other_adapter": 409,
+    "unpinned": 400,
+    "wrong_adapter_sha256": 409,
+    "wrong_base": 409,
+    "wrong_runtime": 409
+   },
+   "registry": {
+    "candidates": [
+     {
+      "id": "9ef1f8d83ef3e60f0573d8200ffd76d131422f4b0bbbd6853b3a1f54293a4e63",
+      "rejection": null,
+      "status": "candidate"
+     }
+    ],
+    "events": [
+     "register",
+     "register",
+     "activate",
+     "restore"
+    ],
+    "incumbent_after_restore": null
+   },
+   "sequential": [
+    {
+     "adapter_binding_verified": true,
+     "cache_count_available": false,
+     "content": "Marker: P09 Plumbing Fixture.",
+     "hive_cache": {
+      "cached_tokens": null,
+      "invalidated_previous": false,
+      "native_cache_proof": false,
+      "prefill": "fresh",
+      "reason": "runtime exposes no native prefix cache",
+      "reuse": false
+     },
+     "hive_engine": {
+      "adapter_state_after": "base",
+      "adapter_state_before": "base",
+      "lock_wait_s": 0.0,
+      "wall_s": 1.766
+     },
+     "status": "ok",
+     "tag": "fixture-base-1",
+     "usage": {
+      "completion_tokens": 9,
+      "prompt_tokens": 24,
+      "total_tokens": 33
+     },
+     "which": "base"
+    },
+    {
+     "adapter_binding_verified": true,
+     "cache_count_available": false,
+     "content": "P09-PLUMBING-MARKER-7",
+     "hive_cache": {
+      "cached_tokens": null,
+      "invalidated_previous": true,
+      "native_cache_proof": false,
+      "prefill": "fresh",
+      "reason": "runtime exposes no native prefix cache",
+      "reuse": false
+     },
+     "hive_engine": {
+      "adapter_state_after": "base",
+      "adapter_state_before": "base",
+      "lock_wait_s": 0.0,
+      "wall_s": 2.703
+     },
+     "status": "ok",
+     "tag": "fixture-adapter-1",
+     "usage": {
+      "completion_tokens": 13,
+      "prompt_tokens": 24,
+      "total_tokens": 37
+     },
+     "which": "adapter"
+    },
+    {
+     "adapter_binding_verified": true,
+     "cache_count_available": false,
+     "content": "Marker: P09 Plumbing Fixture.",
+     "hive_cache": {
+      "cached_tokens": null,
+      "invalidated_previous": true,
+      "native_cache_proof": false,
+      "prefill": "fresh",
+      "reason": "runtime exposes no native prefix cache",
+      "reuse": false
+     },
+     "hive_engine": {
+      "adapter_state_after": "base",
+      "adapter_state_before": "base",
+      "lock_wait_s": 0.0,
+      "wall_s": 1.578
+     },
+     "status": "ok",
+     "tag": "fixture-base-2",
+     "usage": {
+      "completion_tokens": 9,
+      "prompt_tokens": 24,
+      "total_tokens": 33
+     },
+     "which": "base"
+    },
+    {
+     "adapter_binding_verified": true,
+     "cache_count_available": false,
+     "content": "P09-PLUMBING-MARKER-7",
+     "hive_cache": {
+      "cached_tokens": null,
+      "invalidated_previous": true,
+      "native_cache_proof": false,
+      "prefill": "fresh",
+      "reason": "runtime exposes no native prefix cache",
+      "reuse": false
+     },
+     "hive_engine": {
+      "adapter_state_after": "base",
+      "adapter_state_before": "base",
+      "lock_wait_s": 0.0,
+      "wall_s": 2.406
+     },
+     "status": "ok",
+     "tag": "fixture-adapter-2",
+     "usage": {
+      "completion_tokens": 13,
+      "prompt_tokens": 24,
+      "total_tokens": 37
+     },
+     "which": "adapter"
+    },
+    {
+     "adapter_binding_verified": true,
+     "cache_count_available": false,
+     "content": "2",
+     "hive_cache": {
+      "cached_tokens": null,
+      "invalidated_previous": true,
+      "native_cache_proof": false,
+      "prefill": "fresh",
+      "reason": "runtime exposes no native prefix cache",
+      "reuse": false
+     },
+     "hive_engine": {
+      "adapter_state_after": "base",
+      "adapter_state_before": "base",
+      "lock_wait_s": 0.0,
+      "wall_s": 0.468
+     },
+     "status": "ok",
+     "tag": "retention-base",
+     "usage": {
+      "completion_tokens": 2,
+      "prompt_tokens": 24,
+      "total_tokens": 26
+     },
+     "which": "base"
+    },
+    {
+     "adapter_binding_verified": true,
+     "cache_count_available": false,
+     "content": "2+2=4",
+     "hive_cache": {
+      "cached_tokens": null,
+      "invalidated_previous": true,
+      "native_cache_proof": false,
+      "prefill": "fresh",
+      "reason": "runtime exposes no native prefix cache",
+      "reuse": false
+     },
+     "hive_engine": {
+      "adapter_state_after": "base",
+      "adapter_state_before": "base",
+      "lock_wait_s": 0.0,
+      "wall_s": 1.344
+     },
+     "status": "ok",
+     "tag": "retention-adapter",
+     "usage": {
+      "completion_tokens": 6,
+      "prompt_tokens": 24,
+      "total_tokens": 30
+     },
+     "which": "adapter"
+    }
+   ],
+   "served_text_differs_base_vs_adapter": true,
+   "target_logprob": {
+    "adapter": -0.29657160487946266,
+    "base": -34.081461462254524
+   }
+  },
+  "serve": {
+   "exit_code": 1,
+   "identity_after": {
+    "identity": {
+     "adapters": {
+      "9ef1f8d83ef3e60f0573d8200ffd76d131422f4b0bbbd6853b3a1f54293a4e63": "428d3ee5ef34cbe169d48d8e0a997b750a6da3b93319c3b6052e4049fe77e0c5"
+     },
+     "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+     "labels": {
+      "qwen3-0.6b": null,
+      "qwen3-0.6b@9ef1f8d83ef3": "9ef1f8d83ef3e60f0573d8200ffd76d131422f4b0bbbd6853b3a1f54293a4e63"
+     },
+     "runtime": {
+      "device": "cpu",
+      "dtype": "float32",
+      "engine_sha256": "7e8c70bcec81f1c34a91bbdc2471c4e61314d27e1d0f04452f9bcfed6c3bf84d",
+      "packages": {
+       "accelerate": "1.15.0",
+       "numpy": "2.5.2",
+       "peft": "0.20.0",
+       "safetensors": "0.8.0",
+       "torch": "2.9.0+cu128",
+       "transformers": "5.17.0"
+      },
+      "python": "3.12.10",
+      "sha256": "8353a2c7acb314d15e361ab8b791534423a024883e3eda8f052cf07424cc6456"
+     },
+     "runtime_sha256": "8353a2c7acb314d15e361ab8b791534423a024883e3eda8f052cf07424cc6456",
+     "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+     "tokenizer_sha256": "5942137a17389d53c534dc5881a4e685abb711a29e1be1c292502afd22365a43"
+    },
+    "peak_rss_mib": 3662.3,
+    "poisoned": null,
+    "requests": 18,
+    "state": "base"
+   },
+   "load_wall_s": 12.53,
+   "peak_rss_after_load_mib": 3662.3,
+   "port": 58393
+  },
+  "serve_process": {
+   "pid": 8768
+  },
+  "train": {
+   "result": {
+    "adapter_files": [
+     {
+      "bytes": 5336,
+      "name": "README.md",
+      "sha256": "baadb9faf997d5166970a2c19421da4bb6e3c875b30cbfe35790764dfe08a759"
+     },
+     {
+      "bytes": 1219,
+      "name": "adapter_config.json",
+      "sha256": "e362cb776bb465ec3860005227dfe51ebd6b8419c21d2f90ac2437f5f11390f7"
+     },
+     {
+      "bytes": 9204512,
+      "name": "adapter_model.safetensors",
+      "sha256": "84f25236d80a50eb9a6375875ce390b3f6de79487f134a6549561c006c0bc32b"
+     }
+    ],
+    "adapter_sha256": "428d3ee5ef34cbe169d48d8e0a997b750a6da3b93319c3b6052e4049fe77e0c5",
+    "base_greedy_before": "Marker: P09 Plumbing Fixture.",
+    "base_state_digest_after": "69558ceb76ce6c74b21d5cec5c50a2fa0c29604b1078ed69600962fbf29921ea",
+    "base_state_digest_before": "69558ceb76ce6c74b21d5cec5c50a2fa0c29604b1078ed69600962fbf29921ea",
+    "base_weights_unchanged": true,
+    "criterion": "greedy fixture output equals target (fixture-only, not a quality metric)",
+    "cuda_available": false,
+    "final_greedy": "P09-PLUMBING-MARKER-7",
+    "lora": {
+     "alpha": 16,
+     "dropout": 0.0,
+     "r": 8,
+     "targets": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+     ]
+    },
+    "lora_B_tensors_changed": 112,
+    "lora_tensors": 224,
+    "lora_tensors_changed": 224,
+    "optimizer": {
+     "lr": 0.003,
+     "name": "AdamW",
+     "seed": 7,
+     "weight_decay": 0.0
+    },
+    "peak_rss_mib": 4223.3,
+    "runtime": {
+     "device": "cpu",
+     "dtype": "float32",
+     "engine_sha256": "7e8c70bcec81f1c34a91bbdc2471c4e61314d27e1d0f04452f9bcfed6c3bf84d",
+     "packages": {
+      "accelerate": "1.15.0",
+      "numpy": "2.5.2",
+      "peft": "0.20.0",
+      "safetensors": "0.8.0",
+      "torch": "2.9.0+cu128",
+      "transformers": "5.17.0"
+     },
+     "python": "3.12.10",
+     "sha256": "8353a2c7acb314d15e361ab8b791534423a024883e3eda8f052cf07424cc6456"
+    },
+    "saved_tensors_equal_live": true,
+    "schema": "hive-p09-train-result-v1",
+    "status": "criterion_met",
+    "step_count": 7,
+    "steps": [
+     {
+      "grad_norm": 13.63270092010498,
+      "greedy": "P09-PLUMB-PLUMB-PLUMB-PLUMB",
+      "loss_after_update": 0.9928418397903442,
+      "loss_before_update": 2.7591187953948975,
+      "step": 1,
+      "update_l2": 3.2126574516296387,
+      "wall_s": 10.95
+     },
+     {
+      "grad_norm": 6.506638526916504,
+      "greedy": "P09",
+      "loss_after_update": 0.8416838049888611,
+      "loss_before_update": 0.9928418397903442,
+      "step": 2,
+      "update_l2": 3.2514376640319824,
+      "wall_s": 2.61
+     },
+     {
+      "grad_norm": 21.05181121826172,
+      "greedy": "P09-PLUMBING-MARKER-7-7-",
+      "loss_after_update": 1.4019548892974854,
+      "loss_before_update": 0.8416838049888611,
+      "step": 3,
+      "update_l2": 2.714229106903076,
+      "wall_s": 4.08
+     },
+     {
+      "grad_norm": 3.4704058170318604,
+      "greedy": "P09-PLUMBING-MARKER-7-7-",
+      "loss_after_update": 1.009305715560913,
+      "loss_before_update": 1.4019548892974854,
+      "step": 4,
+      "update_l2": 2.216202735900879,
+      "wall_s": 4.0
+     },
+     {
+      "grad_norm": 2.005117177963257,
+      "greedy": "P09-PLUMBING-MARKER-7-7-",
+      "loss_after_update": 0.6867246627807617,
+      "loss_before_update": 1.009305715560913,
+      "step": 5,
+      "update_l2": 1.9302037954330444,
+      "wall_s": 4.39
+     },
+     {
+      "grad_norm": 12.601016998291016,
+      "greedy": "P09-PLUMBINGINGING-7",
+      "loss_after_update": 0.28230470418930054,
+      "loss_before_update": 0.6867246627807617,
+      "step": 6,
+      "update_l2": 1.7831192016601562,
+      "wall_s": 3.98
+     },
+     {
+      "grad_norm": 12.377486228942871,
+      "greedy": "P09-PLUMBING-MARKER-7",
+      "loss_after_update": 0.022861411795020103,
+      "loss_before_update": 0.28230470418930054,
+      "step": 7,
+      "update_l2": 1.6754980087280273,
+      "wall_s": 5.09
+     }
+    ],
+    "target": "P09-PLUMBING-MARKER-7",
+    "threads": 4,
+    "total_param_delta_l2": 12.739826569496028,
+    "trainable_params": 2293760,
+    "wall_s": 59.86
+   },
+   "returncode": 0,
+   "wall_s": 69.92
+  },
+  "train_process": {
+   "pid": 39336
+  }
+ },
+ "useful_specialist_claim": false
+}

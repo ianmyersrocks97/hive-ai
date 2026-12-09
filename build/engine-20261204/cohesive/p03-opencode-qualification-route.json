@@ -1,0 +1,104 @@
+{
+  "hooks_route": {
+    "task": "P03 actual installed OpenCode 1.18.33 read/edit/check qualification against pinned ce512f7 maintenance-history defect, existing isolated input, no source-job replay. Resident LM Studio openai/gpt-oss-20b only, shared admission and exact frozen public checker. Local staging, zero extra spend; no model swap.",
+    "routing": {
+      "method": "keyword",
+      "backend": "keyword matching (no match)",
+      "latencyMs": 0.28890000097453594,
+      "throughput": "3461 routes/s"
+    },
+    "matchedPattern": "no-match-default",
+    "matched": false,
+    "reason": "no-match-default",
+    "note": "No keyword or learned pattern matched.",
+    "semanticMatches": [
+      {
+        "pattern": "frontend-task",
+        "score": 0.22
+      },
+      {
+        "pattern": "swarm-task",
+        "score": 0.17
+      },
+      {
+        "pattern": "database-task",
+        "score": 0.16
+      }
+    ],
+    "primaryAgent": {
+      "type": "coder",
+      "confidence": 0.3,
+      "reason": "Nothing matched; default suggestion only. No keyword or learned pattern matched."
+    },
+    "alternativeAgents": [
+      {
+        "type": "researcher",
+        "confidence": 0.2,
+        "reason": "Default suggestion (nothing matched)"
+      },
+      {
+        "type": "tester",
+        "confidence": 0.1,
+        "reason": "Default suggestion (nothing matched)"
+      }
+    ],
+    "estimatedMetrics": {
+      "successProbability": null,
+      "estimatedDuration": "2-4 hours",
+      "complexity": "high"
+    },
+    "swarmRecommendation": {
+      "topology": "hierarchical",
+      "agents": [
+        "coder",
+        "researcher",
+        "tester"
+      ],
+      "coordination": "queen-led"
+    },
+    "embedder": "hash"
+  },
+  "hooks_model_route": {
+    "model": "sonnet",
+    "confidence": 0.7288403709664926,
+    "uncertainty": 0,
+    "complexity": 0.38801330049261085,
+    "reasoning": "Complexity: 39% | Confidence: 73% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline",
+    "alternatives": [
+      {
+        "model": "opus",
+        "score": 0.5820199507389163
+      },
+      {
+        "model": "haiku",
+        "score": 0.43898786206896545
+      },
+      {
+        "model": "inherit",
+        "score": 0.1
+      }
+    ],
+    "inferenceTimeUs": 104.39999960362911,
+    "costMultiplier": 0.2,
+    "implementation": "heuristic-thompson-bandit"
+  },
+  "selection": {
+    "execution_owner": "HIVE native adapter for this owned qualification",
+    "harness": "installed OpenCode 1.18.33",
+    "provider_label": "lmstudio",
+    "requested_model": "openai/gpt-oss-20b",
+    "reason": "User requires this actual installed local route; heuristic Claude advice cannot substitute for its qualification.",
+    "extra_provider_spend": 0
+  },
+  "scope": {
+    "ordinary_runtime_delivery": "sj-0ca26f96a515 (Claude)",
+    "local_qualification_input": "C:/hive-jobs/sj-eca60817cde4/work at pinned ce512f7",
+    "source_job_replayed": false
+  },
+  "cleanup": {
+    "action": "delete five verified unchanged no-inference native workspace copies",
+    "approval_review": "rejected: approval required by policy but sandbox_approval is false",
+    "executed": false,
+    "disposition": "leave all copies; reuse existing pinned input for qualification without another source archive"
+  }
+}

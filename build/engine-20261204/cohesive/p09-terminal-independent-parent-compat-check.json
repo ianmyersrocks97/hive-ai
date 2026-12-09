@@ -1,0 +1,600 @@
+{
+  "schema": "p09-terminal-disk-check-v1",
+  "workspace": "C:\\hive-work\\p09-checks\\terminal-independent-1\\trees\\parent_cand",
+  "candidate_source_sha256": "76c4c2655b09c2651b5f7cb84bc594ad00e64e48b2f7e8585350917ac452077c",
+  "checker_sha256": "be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a",
+  "scratch": "C:\\hive-work\\p09-checks\\terminal-independent-1\\checker-scratch\\parent_cand\\check-a0288432",
+  "platform": "win32",
+  "python": "3.11.9",
+  "git": "git version 2.55.0.windows.3",
+  "requirements": {
+    "stdlib_only": true,
+    "workspace_hive_modules": 54,
+    "pytest": false
+  },
+  "dependency_modules": {
+    "src/hive/__init__.py": "d03e4251573bc42eb86852ce4557029ebbb552f8d079f554545710ccb1e32e38",
+    "src/hive/adapters/__init__.py": "461a064bef2bb54079c625f9e509dd75101181d368c7ca7cc5795e0541f2953a",
+    "src/hive/adapters/ollama.py": "2ae7fd0a72fa20041f9dc1dd70f075220fdf156145c4076da9359ff00a5b8840",
+    "src/hive/bounded.py": "73946a2075795b664f38d718bc82ec06692dc1f0948a45bad0da3d7363291aff",
+    "src/hive/cap_history.py": "358d337f3147c1dc65fd166129761ca046ff7c39079c2042b9c581e70e495be4",
+    "src/hive/capability_registry.py": "4ab487522a7bc6fd6679b23bc8ed99cd0d86334ad7eefdb61389be28f0f16214",
+    "src/hive/capcontract.py": "6e71fa7af3ec852748fdaa8350248fdcf766f7764b24b6d6badc988e9695aa3c",
+    "src/hive/checkpoint_manager.py": "c06438131f72b69a41446cf67e09639d70fd65d23d7eac04f8a0e180d780c0b4",
+    "src/hive/context_policy.py": "ea48429cd5a92a67722d52ec4b1943d4bda6242cf85018e77d21d8c0983af765",
+    "src/hive/contracts.py": "00b89313c393d1b7efa2643a463c6f7f17bee6ae69c6592716db608f2e4f8a95",
+    "src/hive/coop.py": "cebc2e39d53ffbf24d5373b18c49a2501201034d38605b063dc19d33b22d53d2",
+    "src/hive/decision_gateway.py": "118ee2a09187f488f2949b887d8d13f3e86e862adb9999577eb537bf93de4339",
+    "src/hive/discovery.py": "1f27ede19e6e75caed6906034adbb4ae7a25bd035f07231a47fda92bca7c7e3a",
+    "src/hive/disk_admission.py": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+    "src/hive/dispatch_gate.py": "250dff5a3c7c926959a9348382ff475ac4a3bc076dfd8ee11681abab1a2ec392",
+    "src/hive/executable_skills.py": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381",
+    "src/hive/experiment_compare.py": "a32ad823c36ec11f71693b0c759fcadc6c08a86bc96bba32319210c605477d1e",
+    "src/hive/experiment_driver.py": "22c3fe3dd4d4d960fe8111eedeedc2cd2976d4b402fc3964633d5fb1c8c252fd",
+    "src/hive/experiment_runner.py": "74bb2497368200c17e817e1301a4f5ffea52b2b3362d8ade635ef3d321335c09",
+    "src/hive/experiment_tool.py": "2afe5d8f1e1497d5e1c73c50502c8578d6aedcdeaef9879a7d37ec6cb2a0605b",
+    "src/hive/experiment_verify.py": "39f4fe3dca9a0b919179f6a931c5da7ed476e6bc8168310f48d261c12673eadb",
+    "src/hive/failure_triage.py": "681a28f1f1bdd58176302b4246f8a76134d1e219acbd84ef462c08e683204b72",
+    "src/hive/goal_runner.py": "7506222cbaa739424d22a63a99eba6e0b3f0e31b7d984eecece42cb915d4b872",
+    "src/hive/governor.py": "9a54fc5ff6a208bda90b70eda1c6eb0942178a25a306ebb2feeae7f3a6396996",
+    "src/hive/learning_policy.py": "fecd09b6d8b7a1c63c3ac1c7afe497d10f0802d1c487867989ddd74b0adf6dac",
+    "src/hive/lineage.py": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3",
+    "src/hive/local_profile.py": "8b464290bbc256672bc31f2d6f9d77b01c82b5238e2b786fe265295bb6d3b972",
+    "src/hive/m1_views.py": "514a2a440fd37302bd9f0e8f3a186414c7a82e86d7ea3d19d9f4d4d3635ac8bf",
+    "src/hive/m1_workflow.py": "d04f6622d38b0900c77ae161ac2a9c8b83ad95dfc6d12e20f8721a145d20a5e1",
+    "src/hive/m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+    "src/hive/m2_views.py": "328b68b6667d6570f435bdfacde67c2a7a7546619cb4323773e048f2fbca8266",
+    "src/hive/m2_workflow.py": "c21b189a3e07960fa0b33c2b5ae77277a327bb44169371229d499276fc968179",
+    "src/hive/memory_store.py": "e609952be4cb2d494f1dedb5ce20c3311526566260301fcc190e5c3201c5b7fe",
+    "src/hive/metric_engine.py": "e7b10f61930d55d39f6f680b3d78eb02a10acdca05bcc47c4b035112cc393816",
+    "src/hive/model_dispatch.py": "ff14c2af515b1b05a1d15e387806d5bddd4faa3b23c793510740d81b10af0d44",
+    "src/hive/model_registry.py": "7ef7bb9c27e54c77a489ca98a2d930c16c018c25f080ec72187ce7ca5563171a",
+    "src/hive/model_route.py": "f25a36de35be33d7be4ac686cc77fb67b8ef23092a28e43e3dc0ef600436a7f0",
+    "src/hive/ooda.py": "aeca07487ddecfc12b2eeebace357381e3fa465c6344f024872f3fbad4b66903",
+    "src/hive/operator_runtime.py": "d3a4885f1d35b066f748c6b0cb7bd24243eb6a2c29cc7a08689504ee875da91e",
+    "src/hive/orchestrator.py": "3342a5bffe1821c85f2e6878604ba460e08b3307472af1e48f049d7dfed6e4b9",
+    "src/hive/repo_intel.py": "1eb27b9796a1d0fcf52881d2831beddd410ff7f805dbb4f439abeb4bf51ac257",
+    "src/hive/resource_leases.py": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638",
+    "src/hive/review_gate.py": "fd01764dc006623a35cd5710a7b0df9667ab0dfe28c1b9abae2a48e88444c2fb",
+    "src/hive/roles.py": "9d79f7e2b559d0919b2b8e4d9a1d90944defebcbda03a6c3effe9d40aba45174",
+    "src/hive/run_state.py": "f9c9534f14a7f885fe187e871a9750b40ed2f594b85d937697579f8cf82eda6b",
+    "src/hive/side_tasks.py": "42ad971ca1cf51bd205123b5e89253a5c0d63c6759a3d584c94e578d584d0b30",
+    "src/hive/storage.py": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+    "src/hive/structured_verifier.py": "7a6653acda224703b19467b9f393a1cdf7c771ed25fe4e471c94eef86f7ae336",
+    "src/hive/supervisor.py": "05c5ea5715abcc4768613dd6a03b72e8e133d41ee16d1e949ccfd22d9218663e",
+    "src/hive/task_context.py": "841c9e393b3737ce4a13bc09a7978515ddfa9d7d7bd995bc28483ec9ebcee67d",
+    "src/hive/task_packet.py": "23c9c8ea34f83a1104aa486128532ecdace54a516fc70281d42957e1ef8baafc",
+    "src/hive/task_spec.py": "266f2532c826c1c95ac533d2931a1db50d27d097f5991f84c35a0be5fc314eaf",
+    "src/hive/usage_ledger.py": "e701cd8f90fd8639a6cddc6b257b1632a9602b7a639fd0becb84491e2cef1d83",
+    "src/hive/verifier.py": "1ee3853546b98d31337be7aeb5d5d0af5bb565ad34ca1ee361a84965f0886bce"
+  },
+  "acceptance_binding": {
+    "checker_sha256_matches": true,
+    "dependency_drift": [
+      "src/hive/executable_skills.py"
+    ]
+  },
+  "workspace_src_unchanged_by_check": true,
+  "classification": "controlled_fixture_from_real_operational_defect",
+  "independent_dataset_holdout": false,
+  "groups": {
+    "target": {
+      "passed": 4,
+      "total": 4
+    },
+    "retention": {
+      "passed": 3,
+      "total": 3
+    },
+    "unknown": {
+      "passed": 5,
+      "total": 5
+    }
+  },
+  "cases": [
+    {
+      "id": "T1-model-rejection-exhaustion",
+      "group": "target",
+      "expected": {
+        "job_states": [
+          "FAILED"
+        ],
+        "hold": [
+          "RELEASED",
+          "error"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "FAILED",
+        "job_outcome": "FAILED",
+        "blocker_kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply held no JSON object with an edits list",
+        "model_calls": 3,
+        "disk_lease": "df-384f82559085",
+        "hold": {
+          "state": "RELEASED",
+          "outcome": "error",
+          "uncertain": null,
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [],
+        "step_states": {
+          "apply#1": "DONE",
+          "apply#2": "DONE",
+          "apply#3": "DONE",
+          "packet#1": "DONE",
+          "packet#2": "DONE",
+          "packet#3": "DONE",
+          "prepare": "DONE",
+          "propose#1": "DONE",
+          "propose#2": "DONE",
+          "propose#3": "DONE"
+        }
+      }
+    },
+    {
+      "id": "T2-edit-rejection-failed-check-no-change",
+      "group": "target",
+      "expected": {
+        "job_states": [
+          "FAILED"
+        ],
+        "hold": [
+          "RELEASED",
+          "error"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "FAILED",
+        "job_outcome": "FAILED",
+        "blocker_kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the edits produced no change to the source",
+        "model_calls": 3,
+        "disk_lease": "df-3151b82d5a99",
+        "hold": {
+          "state": "RELEASED",
+          "outcome": "error",
+          "uncertain": null,
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [],
+        "step_states": {
+          "apply#1": "DONE",
+          "apply#2": "DONE",
+          "apply#3": "DONE",
+          "check#2": "DONE",
+          "packet#1": "DONE",
+          "packet#2": "DONE",
+          "packet#3": "DONE",
+          "prepare": "DONE",
+          "propose#1": "DONE",
+          "propose#2": "DONE",
+          "propose#3": "DONE"
+        }
+      }
+    },
+    {
+      "id": "T3-prepare-completed-git-apply-failure",
+      "group": "target",
+      "expected": {
+        "job_states": [
+          "FAILED",
+          "PREPARATION_REPAIRABLE"
+        ],
+        "hold": [
+          "RELEASED",
+          "error"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "FAILED",
+        "job_outcome": "FAILED",
+        "blocker_kind": "failed",
+        "reason": "CalledProcessError: Command '['git', '-c', 'core.autocrlf=false', 'apply', 'C:\\\\hive-work\\\\p09-checks\\\\terminal-independent-1\\\\checker-scratch\\\\parent_cand\\\\check-a0288432\\\\T3-prepare-completed-git-apply-failure\\\\base.patch']' returned non-",
+        "model_calls": 0,
+        "disk_lease": "df-10087f9e95a0",
+        "hold": {
+          "state": "RELEASED",
+          "outcome": "error",
+          "uncertain": null,
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [],
+        "step_states": {
+          "prepare": "FAILED"
+        }
+      }
+    },
+    {
+      "id": "T4-prepare-completed-git-archive-failure",
+      "group": "target",
+      "expected": {
+        "job_states": [
+          "FAILED",
+          "PREPARATION_REPAIRABLE"
+        ],
+        "hold": [
+          "RELEASED",
+          "error"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "FAILED",
+        "job_outcome": "FAILED",
+        "blocker_kind": "failed",
+        "reason": "CalledProcessError: Command '['git', '-C', 'C:\\\\hive-work\\\\p09-checks\\\\terminal-independent-1\\\\checker-scratch\\\\parent_cand\\\\check-a0288432\\\\T4-prepare-completed-git-archive-failure\\\\repo', 'archive', '6ef9e66178614e4e86ebf3e252f6a05ac7462f",
+        "model_calls": 0,
+        "disk_lease": "df-94c229d106e5",
+        "hold": {
+          "state": "RELEASED",
+          "outcome": "error",
+          "uncertain": null,
+          "bytes": 75538552
+        },
+        "active_holds_in_fixture_store": [],
+        "step_states": {
+          "prepare": "FAILED"
+        }
+      }
+    },
+    {
+      "id": "R1-success-release-ok",
+      "group": "retention",
+      "expected": {
+        "job_states": [
+          "DELIVERED"
+        ],
+        "hold": [
+          "RELEASED",
+          "ok"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "DELIVERED",
+        "job_outcome": "VERIFIED",
+        "blocker_kind": null,
+        "reason": "None",
+        "model_calls": 1,
+        "disk_lease": "df-c82e622af02f",
+        "hold": {
+          "state": "RELEASED",
+          "outcome": "ok",
+          "uncertain": null,
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [],
+        "step_states": {
+          "apply#1": "DONE",
+          "behavior": "DONE",
+          "check#1": "DONE",
+          "deliver": "DONE",
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "DONE"
+        }
+      }
+    },
+    {
+      "id": "R2-preparation-repairable-release-error",
+      "group": "retention",
+      "expected": {
+        "job_states": [
+          "PREPARATION_REPAIRABLE"
+        ],
+        "hold": [
+          "RELEASED",
+          "error"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "PREPARATION_REPAIRABLE",
+        "job_outcome": null,
+        "blocker_kind": "preparation",
+        "reason": "missing inputs: source file missing.txt is not in revision 0a18e389e4",
+        "model_calls": 0,
+        "disk_lease": "df-0819a3b83c57",
+        "hold": {
+          "state": "RELEASED",
+          "outcome": "error",
+          "uncertain": null,
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [],
+        "step_states": {
+          "prepare": "FAILED_RETRYABLE"
+        }
+      }
+    },
+    {
+      "id": "R3-model-timeout-blocked-release-error",
+      "group": "retention",
+      "expected": {
+        "job_states": [
+          "BLOCKED"
+        ],
+        "hold": [
+          "RELEASED",
+          "error"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "BLOCKED",
+        "job_outcome": null,
+        "blocker_kind": "model-timeout",
+        "reason": "local model call ended timeout after 1.031s (lease rf-410b1459621e settled at the worst case)",
+        "model_calls": 1,
+        "disk_lease": "df-d7777901faf8",
+        "hold": {
+          "state": "RELEASED",
+          "outcome": "error",
+          "uncertain": null,
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [],
+        "step_states": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "FAILED_RETRYABLE"
+        }
+      }
+    },
+    {
+      "id": "U1-unclassified-model-exception-stays-uncertain",
+      "group": "unknown",
+      "expected": {
+        "job_states": [
+          "FAILED"
+        ],
+        "hold": [
+          "UNCERTAIN",
+          "unknown"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "FAILED",
+        "job_outcome": "FAILED",
+        "blocker_kind": "failed",
+        "reason": "RuntimeError: unclassified model-client failure after the request was dispatched",
+        "model_calls": 0,
+        "disk_lease": "df-43f070885b17",
+        "hold": {
+          "state": "UNCERTAIN",
+          "outcome": "unknown",
+          "uncertain": "owner reported outcome unknown: a child may still be writing",
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [
+          "df-43f070885b17"
+        ],
+        "step_states": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "FAILED"
+        }
+      }
+    },
+    {
+      "id": "U2-native-harness-exception-stays-uncertain",
+      "group": "unknown",
+      "expected": {
+        "job_states": [
+          "FAILED"
+        ],
+        "hold": [
+          "UNCERTAIN",
+          "unknown"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "FAILED",
+        "job_outcome": "FAILED",
+        "blocker_kind": "failed",
+        "reason": "TimeoutError: native turn deadline exceeded; the harness child may still be running",
+        "model_calls": 0,
+        "disk_lease": "df-9e08a2f56c93",
+        "hold": {
+          "state": "UNCERTAIN",
+          "outcome": "unknown",
+          "uncertain": "owner reported outcome unknown: a child may still be writing",
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [
+          "df-9e08a2f56c93"
+        ],
+        "step_states": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "FAILED"
+        }
+      }
+    },
+    {
+      "id": "U3-needs-reconciliation-stays-uncertain",
+      "group": "unknown",
+      "expected": {
+        "job_states": [
+          "NEEDS_RECONCILIATION"
+        ],
+        "hold": [
+          "UNCERTAIN",
+          "unknown"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "NEEDS_RECONCILIATION",
+        "job_outcome": null,
+        "blocker_kind": "reconciliation",
+        "reason": "the model call may have been sent and no reply was recovered",
+        "model_calls": 0,
+        "disk_lease": "df-83f7e986bfa8",
+        "hold": {
+          "state": "UNCERTAIN",
+          "outcome": "unknown",
+          "uncertain": "owner reported outcome unknown: a child may still be writing",
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [
+          "df-83f7e986bfa8"
+        ],
+        "step_states": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "FAILED"
+        }
+      }
+    },
+    {
+      "id": "U4-fenced-late-writer-stays-uncertain",
+      "group": "unknown",
+      "expected": {
+        "job_states": [
+          "RUNNING",
+          "PAUSED"
+        ],
+        "hold": [
+          "UNCERTAIN",
+          "unknown"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "RUNNING",
+        "job_outcome": null,
+        "blocker_kind": null,
+        "reason": "None",
+        "model_calls": 1,
+        "disk_lease": "df-2f86072712f3",
+        "hold": {
+          "state": "UNCERTAIN",
+          "outcome": "unknown",
+          "uncertain": "owner reported outcome unknown: a child may still be writing",
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [
+          "df-2f86072712f3"
+        ],
+        "step_states": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "STARTED"
+        }
+      }
+    },
+    {
+      "id": "U5-prepare-subprocess-timeout-stays-uncertain",
+      "group": "unknown",
+      "expected": {
+        "job_states": [
+          "FAILED"
+        ],
+        "hold": [
+          "UNCERTAIN",
+          "unknown"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "FAILED",
+        "job_outcome": "FAILED",
+        "blocker_kind": "failed",
+        "reason": "TimeoutExpired: Command '['git', '-c', 'core.autocrlf=false', 'apply', 'C:\\\\hive-work\\\\p09-checks\\\\terminal-independent-1\\\\checker-scratch\\\\parent_cand\\\\check-a0288432\\\\U5-prepare-subprocess-timeout-stays-uncertain\\\\base.patch']' timed out ",
+        "model_calls": 0,
+        "disk_lease": "df-1e45ed0f7d1b",
+        "hold": {
+          "state": "UNCERTAIN",
+          "outcome": "unknown",
+          "uncertain": "owner reported outcome unknown: a child may still be writing",
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [
+          "df-1e45ed0f7d1b"
+        ],
+        "step_states": {
+          "prepare": "FAILED"
+        }
+      }
+    },
+    {
+      "id": "I1-behavior-evidence-failure-observed",
+      "group": "info",
+      "expected": {
+        "job_states": [
+          "FAILED"
+        ],
+        "hold": [
+          "RELEASED",
+          "error"
+        ]
+      },
+      "passed": true,
+      "infra": false,
+      "problems": [],
+      "observed": {
+        "job_state": "FAILED",
+        "job_outcome": "FAILED",
+        "blocker_kind": "failed",
+        "reason": "RuntimeError: behaviour evidence failed: regex /title = Newest/ in app.txt: not found",
+        "model_calls": 1,
+        "disk_lease": "df-360f72dbbc92",
+        "hold": {
+          "state": "UNCERTAIN",
+          "outcome": "unknown",
+          "uncertain": "owner reported outcome unknown: a child may still be writing",
+          "bytes": 75538577
+        },
+        "active_holds_in_fixture_store": [
+          "df-360f72dbbc92"
+        ],
+        "step_states": {
+          "apply#1": "DONE",
+          "behavior": "DONE",
+          "check#1": "DONE",
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "DONE"
+        }
+      },
+      "notes": [
+        "disk hold is UNCERTAIN/unknown, expected RELEASED/error",
+        "active holds remain in the job's accounting store: ['df-360f72dbbc92']"
+      ]
+    }
+  ],
+  "infra": false,
+  "passed": true,
+  "own_admission": null
+}

@@ -18,8 +18,9 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from .resources import config_path
 
-POLICY_PATH = Path("configs/agent_context_policy.yaml")
+POLICY_PATH = config_path("agent_context_policy.yaml")
 SCHEMA_VERSION = "hive-context-governance-v1"
 
 

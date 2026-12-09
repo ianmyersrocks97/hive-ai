@@ -1,0 +1,501 @@
+...............FFFFFFFFFFFFFFFF...........                               [100%]
+================================== FAILURES ===================================
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-maintenance_hold] _
+
+w = <test_upstream_learning.World object at 0x00000148A00C1E50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001489FF23C10>
+kind = 'unavailable', how = 'maintenance_hold'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:44+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-pause] _
+
+w = <test_upstream_learning.World object at 0x00000148A0048410>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000148A004A510>
+kind = 'unavailable', how = 'pause'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:45+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-stop_file] _
+
+w = <test_upstream_learning.World object at 0x00000148A035AB50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000148A03284D0>
+kind = 'unavailable', how = 'stop_file'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:45+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-foreground] _
+
+w = <test_upstream_learning.World object at 0x000001489FF26310>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001489FF25310>
+kind = 'unavailable', how = 'foreground'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:45+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-maintenance_hold] _
+
+w = <test_upstream_learning.World object at 0x000001489FF209D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001489FF214D0>
+kind = 'refused', how = 'maintenance_hold'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:45+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-pause] _
+
+w = <test_upstream_learning.World object at 0x00000148A00C8250>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000148A00CBDD0>
+kind = 'refused', how = 'pause'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:45+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-stop_file] _
+
+w = <test_upstream_learning.World object at 0x000001489FDB8DD0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001489FDB8F90>
+kind = 'refused', how = 'stop_file'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:45+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-foreground] _
+
+w = <test_upstream_learning.World object at 0x000001489FDC7E90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001489FDC5350>
+kind = 'refused', how = 'foreground'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:45+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-maintenance_hold] _
+
+w = <test_upstream_learning.World object at 0x00000148A05436D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000148A0543C90>
+kind = 'identity', how = 'maintenance_hold'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:46+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-pause] _
+
+w = <test_upstream_learning.World object at 0x000001489FEB1610>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001489FEB2E50>
+kind = 'identity', how = 'pause'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:46+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-stop_file] _
+
+w = <test_upstream_learning.World object at 0x00000148A17089D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000148A1708D90>
+kind = 'identity', how = 'stop_file'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:46+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-foreground] _
+
+w = <test_upstream_learning.World object at 0x00000148A0045290>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000148A00460D0>
+kind = 'identity', how = 'foreground'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:46+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-maintenance_hold] _
+
+w = <test_upstream_learning.World object at 0x00000148A0044190>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000148A0046910>
+kind = 'error', how = 'maintenance_hold'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:46+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-pause] _
+
+w = <test_upstream_learning.World object at 0x00000148A021EE90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000148A021D310>
+kind = 'error', how = 'pause'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:46+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-stop_file] _
+
+w = <test_upstream_learning.World object at 0x00000148A01365D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000148A0134FD0>
+kind = 'error', how = 'stop_file'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:46+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-foreground] _
+
+w = <test_upstream_learning.World object at 0x00000148A0035ED0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000148A0035C10>
+kind = 'error', how = 'foreground'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+        assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+        after = kv_rows(w.root)
+        after.pop("supervisor/control", None)  # the test's own hold flag; everything else must be byte-identical: no watch, state, ordinal, claim, action or accounting row
+>       assert after == before and w.artifacts() == n_art
+E       assert ({'upstream/wa...ut":0}}', ...} == {'upstream/wa...patibility"]'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 5 more items:
+E         {'resources/amendment': '{"amendment_id":"A1-resource-leases","at":"2026-12-06T20:16:47+00:00","authority":"Ian\'s '
+E                                 'function-first prototype plan 2026-11-29 section 7 '
+E                                 '(user-requested); overseer record '
+E                                 'build/function-first/WORKER_CONTRACT.md","calibration":{"active_s":900,"applies":false,"granted_tokens":0,"interpretation":"calibration '...
+E         
+E         ...Full output truncated (13 lines hidden), use '-vv' to show)
+
+tests\test_upstream_learning.py:522: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-maintenance_hold]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-pause]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-stop_file]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-foreground]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-maintenance_hold]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-pause]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-stop_file]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-foreground]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-maintenance_hold]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-pause]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-stop_file]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-foreground]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-maintenance_hold]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-pause]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-stop_file]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-foreground]
+16 failed, 26 passed in 9.32s
+{"hold_before": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "hold_before_release": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "rid": "dk-a6d39a2042e8", "released": "RELEASED", "outcome": "ok", "observed_growth": {"c:\\hive-work\\p11-upstream-fixes-scratch": 1659639}, "exit": 1}

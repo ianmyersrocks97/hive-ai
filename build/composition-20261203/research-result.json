@@ -1,0 +1,292 @@
+﻿{
+  "blocker": "ValueError: invalid or unauthorized JSON decision; receipt charged and saved for bounded repair: model reply violates the authorized role or action/research branch",
+  "composition": {
+    "brief_sha256": "c65141973e949a56d72740f38943b20637cdcf2cf569a1a6abf3cc0a669382a7",
+    "calls": {
+      "check:0:1": {
+        "generation": 0,
+        "lease": "rl-d970359b453a",
+        "raw_ref": "artifacts/1f57587c827f18a6e8ce180002bfe24087ac202a8d085dc9c416131abc47b24a.json",
+        "reply_ref": "artifacts/c9695e046b02033f8ed97aa042f4181c4c3b1e3abf92e6ee9d79b1c5a3923923.json",
+        "request_ref": "artifacts/246563c0241ad3be521416a7e8cf956a1b2e368d7274ad1357c280463296a9da.json",
+        "reserved_s": 120,
+        "reserved_tokens": 2610,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 167,
+          "completion_tokens_details": {
+            "reasoning_tokens": 121
+          },
+          "prompt_tokens": 1012,
+          "total_tokens": 1179
+        }
+      },
+      "choose:0:1:0": {
+        "generation": 1,
+        "lease": "rl-43b3a631365f",
+        "raw_ref": "artifacts/f5ff649316b2ec315575a646fc95937c4998470e4b52b91626f0ab115a03cda7.json",
+        "reply_ref": "artifacts/3fca30ac2a8469f9fedfacfa5849d1f684a96827ef494429949d7b44540be65d.json",
+        "request_ref": "artifacts/9f6697f09d57bebafd913ba0dff4301204cb75a71946c5e964304f2886b72ae5.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1941,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 120,
+          "completion_tokens_details": {
+            "reasoning_tokens": 10
+          },
+          "prompt_tokens": 389,
+          "total_tokens": 509
+        }
+      },
+      "choose:1:1:0": {
+        "generation": 0,
+        "lease": "rl-0554e7989fc4",
+        "raw_ref": "artifacts/ab51639c3d81c91863c7b300e5840d1ac32fffabbe9cdaa252095ed0672fe267.json",
+        "request_ref": "artifacts/28cc8796428ab5aa2903a884235abefc8937bc68688872fe6c998a2a56d37552.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1934,
+        "state": "invalid_response",
+        "usage": {
+          "completion_tokens": 166,
+          "completion_tokens_details": {
+            "reasoning_tokens": 53
+          },
+          "prompt_tokens": 386,
+          "total_tokens": 552
+        }
+      }
+    },
+    "decisions": [
+      {
+        "action": "styles",
+        "attempt": 1,
+        "evidence": [],
+        "reason": "The goal requires reading gala.css to determine if background-image dependencies need style-level auditing. The retrieved procedure includes a styles action that can audit the CSS file. No additional research is needed at this step.",
+        "step": 0
+      },
+      {
+        "attempt": 1,
+        "checker_ref": "artifacts/bc8c30f3cc7e7e85647bb75125ef3130314080005a3517a82c20513a999c4b5b.json",
+        "step": 0
+      }
+    ],
+    "episode_ref": "artifacts/da823e0fac8c0e117b13de91e88142c0b9c47a3c617b6dfd78e687480a3a58ff.json",
+    "evidence": [],
+    "family": "677f656c0f09a13500f3ac20",
+    "recipe_ref": "artifacts/3c0d0d34dbd4cdc2d7b6773da3ea37db8cb3c846175e2bd731ae151d5ca4f36e.json",
+    "refusals": [
+      {
+        "generation": 0,
+        "key": "choose:0:1:0",
+        "lease": "rl-b11b588b34fd",
+        "raw_ref": "artifacts/19d405ecd1bc03b18526b073993fa27af318ae2b72f6cc3677562043ab6ca3f8.json",
+        "reply_ref": "artifacts/e6c48d61f730118149c4351660610d9978ca8455a736e3aef5116a35a290d19e.json",
+        "request_ref": "artifacts/d71ede2f08f430ab31505e4e03b48375315c05ec6090b197c13f53f577d15c37.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1890,
+        "state": "invalid_response",
+        "usage": {
+          "completion_tokens": 57,
+          "completion_tokens_details": {
+            "reasoning_tokens": 10
+          },
+          "prompt_tokens": 382,
+          "total_tokens": 439
+        }
+      }
+    ],
+    "retrieved": [
+      "artifacts/62a398bf4dad9653428a8775cc2848ed813ffdcc4b8ea516d6fd08a467abbd85.json"
+    ],
+    "reuse": "model_assisted_reuse",
+    "usage": {
+      "model_calls": 4,
+      "source_reads": 0,
+      "tokens": 2679,
+      "tool_actions": 1
+    },
+    "used_evidence": [],
+    "used_procedure": "artifacts/62a398bf4dad9653428a8775cc2848ed813ffdcc4b8ea516d6fd08a467abbd85.json"
+  },
+  "created_at": "2026-12-04T04:28:49+00:00",
+  "cursor": 1,
+  "definition_ref": "artifacts/3a5f1272772e1ba024890b2d4f2514e21b6b8a25ccf7c0bb654eab9f2347a147.json",
+  "goal": "Determine whether Gala background-image dependencies require style-level auditing by reading gala.css. Apply the retrieved evidence to choose the audit action, then deliver a checked byte-faithful preview ZIP. Report missing references without editing source.",
+  "history": [
+    {
+      "at": "2026-12-04T04:29:40+00:00",
+      "reason": "ValueError: research needs a bounded missing-fact question",
+      "state": "BLOCKED"
+    },
+    {
+      "at": "2026-12-04T04:33:00+00:00",
+      "reason": "Require research question and repair invalid semantic replies before caching completion",
+      "state": "QUEUED"
+    },
+    {
+      "state": "BLOCKED",
+      "reason": "ValueError: invalid or unauthorized JSON decision; receipt charged and saved for bounded repair: model reply violates the authorized role or action/research branch",
+      "at": "2026-12-04T04:33:25+00:00"
+    }
+  ],
+  "job_id": "wo-53487679d4c988bb",
+  "kind": "work_order",
+  "lease": null,
+  "state": "BLOCKED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-53487679d4c988bb\\step-1\\attempt-1\\audit.md",
+      "attempts": [
+        {
+          "action": "styles",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-53487679d4c988bb\\step-1\\attempt-1\\audit.md",
+          "body_ref": "artifacts/a6fecaa89dea50ad0ea3b04769cf6bcfe79a2f3bd074c0e0cc31876392d49be0.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-53487679d4c988bb\\step-1\\attempt-1\\audit.md",
+            "discrepancy": "",
+            "facts": {
+              "action": "styles",
+              "coverage": {
+                "css_files_examined": [
+                  "armory.css",
+                  "gala.css"
+                ],
+                "css_url_level": true
+              },
+              "external": [],
+              "index_sha256": "04cbd3cbeb2afbd0fea28aafa30a8686803afbeadf434c717a2997cb020dddd2",
+              "references": [
+                {
+                  "path": "handborne/fonts/anton.ttf",
+                  "reference": "/handborne/fonts/anton.ttf",
+                  "source": "css:gala.css",
+                  "status": "missing"
+                },
+                {
+                  "path": "handborne/fonts/vt323.ttf",
+                  "reference": "/handborne/fonts/vt323.ttf",
+                  "source": "css:gala.css",
+                  "status": "missing"
+                },
+                {
+                  "path": "armory.css",
+                  "reference": "armory.css?v=menus1",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "gala.css",
+                  "reference": "gala.css?v=menus1",
+                  "source": "html",
+                  "status": "present"
+                },
+                {
+                  "path": "gala/weapon-station.css",
+                  "reference": "/gala/weapon-station.css?v=training1",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "play/djscratch",
+                  "reference": "/play/djscratch/",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "shader-effects.css",
+                  "reference": "/shader-effects.css",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "shader-entry.mjs",
+                  "reference": "/shader-entry.mjs",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv",
+                  "reference": "/tv/?ch=goon",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/assets/mom-inc-mark.png",
+                  "reference": "/tv/assets/mom-inc-mark.png",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/dj-identity.js",
+                  "reference": "/tv/dj-identity.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/game-loader.js",
+                  "reference": "/tv/game-loader.js?v=1",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/mbs-channels.js",
+                  "reference": "/tv/mbs-channels.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/phone-layout.js",
+                  "reference": "/tv/phone-layout.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/retro-pointer.js",
+                  "reference": "/tv/retro-pointer.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/run-progress.js",
+                  "reference": "/tv/run-progress.js",
+                  "source": "html",
+                  "status": "missing"
+                },
+                {
+                  "path": "tv/state.js",
+                  "reference": "/tv/state.js?mbs-rev=visit-hour-2",
+                  "source": "html",
+                  "status": "missing"
+                }
+              ],
+              "schema": 1,
+              "scope": "index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal"
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/13b55ea30aa9bf0bbd268230877161f096223fe820f627d4bcdbd1d60bd20ba1.json",
+          "packet_ref": "artifacts/be812ee2a53551425e9f5e8c0ed9412d61a0090e497d8af9cbab03c5f26edf83.json",
+          "reserved_s": 120,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "site.audit",
+      "output_manifest": {
+        "audit.json": "b57cb0f7744d26e47b20f9c5c1212ff66c016ac9650b54dfab5eba9a0297a5b0",
+        "audit.md": "89f2812119875bff637849847b0e4b5a6958ce83b0ec57bfe64aab6c8f015681"
+      }
+    },
+    {
+      "attempts": [],
+      "capability": "site.preview"
+    }
+  ],
+  "usage": {
+    "active_s": 29.756000000054954,
+    "cached_tokens": 0,
+    "input_tokens": 2169,
+    "model_calls": 4,
+    "output_tokens": 510
+  }
+}

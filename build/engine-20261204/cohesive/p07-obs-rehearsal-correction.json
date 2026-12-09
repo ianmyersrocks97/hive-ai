@@ -1,0 +1,17 @@
+{
+  "schema": "p07-obs-rehearsal-correction-v1",
+  "first_receipt": "p07-obs-qualification-1796517365666459600.json",
+  "first_classification": "FAILED: copied empty not-yet-flushed MKV; original profile hash changed during run. Actual native recording remains separately retained, stale session refused and both owned OBS processes exited.",
+  "fix": "Copy native MKV after identity-checked owned process exit closes muxer; never overwrite first failed recording/receipt.",
+  "new_baseline": {
+    "at": 1796517576.1240275,
+    "parent_sha256": "8ae98f28bb13d2e0a29f8b788f9566103ce3b844f95e007e03aa819a8862d5cf",
+    "changed_profile": "basic/profiles/Bestiary_Studio_Part_2/basic.ini",
+    "before_sha256": "001ddd3ecb4e0ff6017dfc7b40347def3596433edcbef355968ad553b0bd33e4",
+    "after_sha256": "7b16fa8829a3af9cfc516a444fedbf9433e7ce30ba0b61c160bf146f6b444d90",
+    "cause": "unattributed concurrent change; portable OBS logs prove portable mode, while separate MOM campaign Bestiary player PID20172 was also running. Writer identity is not established.",
+    "policy": "Original profile not overwritten; first failed preservation retained. Fresh second rehearsal checks this new observed baseline only."
+  },
+  "new_binding_sha256": "42dee8e610e8de82951bfd502a0fe7f03585afda5a98c3f14e29251f07eeeaec",
+  "source_sha256": "d1d0d76317f19f088468fc91773adbf8d3d82e7ec753509276b26a4cf3a3b564"
+}

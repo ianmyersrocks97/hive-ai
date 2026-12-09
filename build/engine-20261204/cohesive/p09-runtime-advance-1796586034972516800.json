@@ -1,0 +1,300 @@
+{
+  "owner": {
+    "heartbeat_at": 1796586033.568513,
+    "owner": "sup-39292-9b1ea7",
+    "pid": 39292,
+    "token": "134410588407324684"
+  },
+  "started_at": 1796586034.9474568,
+  "before": {
+    "background": true,
+    "claimed_at": "2026-12-06T19:27:35+00:00",
+    "expected_job_id": "sj-6b8e03b50336",
+    "family": "hive-source-terminal-disk-release",
+    "hid": "ol-89aae1f5f8dc5bdb",
+    "history": [
+      {
+        "at": "2026-12-06T19:26:26+00:00",
+        "detail": null,
+        "state": "REGISTERED"
+      },
+      {
+        "at": "2026-12-06T19:27:35+00:00",
+        "detail": null,
+        "state": "SUBMITTING"
+      },
+      {
+        "at": "2026-12-06T19:27:35+00:00",
+        "detail": null,
+        "state": "SUBMITTED"
+      }
+    ],
+    "intent_id": "oplearn:ol-89aae1f5f8dc5bdb",
+    "job_id": "sj-6b8e03b50336",
+    "next": "the source job runs through the ordinary supervisor; maintenance watches it",
+    "revision": 2,
+    "state": "SUBMITTED",
+    "submitted_at": "2026-12-06T19:27:35+00:00"
+  },
+  "transitions": [
+    {
+      "at": 1796586034.9685109,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "BLOCKED",
+      "job_event_cursor": 1103,
+      "job_lease": {
+        "generation": 1,
+        "owner": null,
+        "pid": 39292,
+        "token": "134410588407324684"
+      }
+    }
+  ],
+  "after_hypothesis": {
+    "background": true,
+    "claimed_at": "2026-12-06T19:27:35+00:00",
+    "expected_job_id": "sj-6b8e03b50336",
+    "family": "hive-source-terminal-disk-release",
+    "hid": "ol-89aae1f5f8dc5bdb",
+    "history": [
+      {
+        "at": "2026-12-06T19:26:26+00:00",
+        "detail": null,
+        "state": "REGISTERED"
+      },
+      {
+        "at": "2026-12-06T19:27:35+00:00",
+        "detail": null,
+        "state": "SUBMITTING"
+      },
+      {
+        "at": "2026-12-06T19:27:35+00:00",
+        "detail": null,
+        "state": "SUBMITTED"
+      }
+    ],
+    "intent_id": "oplearn:ol-89aae1f5f8dc5bdb",
+    "job_id": "sj-6b8e03b50336",
+    "next": "the source job runs through the ordinary supervisor; maintenance watches it",
+    "revision": 2,
+    "state": "SUBMITTED",
+    "submitted_at": "2026-12-06T19:27:35+00:00"
+  },
+  "after_job": {
+    "amendments": [],
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": true,
+    "blocker": {
+      "items": [],
+      "kind": "host",
+      "reason": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 1f20cbd1ff634e478436bae478e994b7)"
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "contract_ref": "artifacts/6b8e03b50336032d7b843c15771a14a837f15358bb1a21e9ed710ae5ea71bb2a.json",
+    "controls": [],
+    "created_at": "2026-12-06T19:27:35+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-c603f987d4b8",
+    "disk_wake": null,
+    "episode": {
+      "allowed_files": [
+        "src/hive/source_workflow.py"
+      ],
+      "artifact_refs": {},
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [],
+      "diagnostics": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 1f20cbd1ff634e478436bae478e994b7)",
+      "failure_class": "CHECK_FAILED",
+      "job_id": "sj-6b8e03b50336!BLOCKED:3",
+      "objective": "Fix the disk-hold leak in source_workflow.py safely. Today _run_claimed releases 'unknown' (UNCERTAIN) for every failure once started. Release the job hold as error only when no writer can remain: (1) the drive loop gives up after all attempts completed; (2) a git subprocess in preparation completed non-zero (CalledProcessError). Never release while a check descendant may write: run each check inside a Windows Job Object (kill-on-close, created suspended and assigned before it runs, so detached/orphaned descendants are members); release as error only after termination plus proof the job has no active process, else keep the hold UNCERTAIN. Keep UNCERTAIN for unclassified model/native errors, NeedsReconciliation, Fenced, TimeoutExpired. Use typed signals, never message/id matching. Preserve success=ok and PreparationRepairable/Blocked=error.",
+      "outcome": "FAILED",
+      "provenance": {
+        "contract_ref": "artifacts/6b8e03b50336032d7b843c15771a14a837f15358bb1a21e9ed710ae5ea71bb2a.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "none (no recorded model call)",
+        "model_calls": [],
+        "model_identity_coverage": {
+          "missing_provider_identity_calls": 0,
+          "provider_reported_calls": 0,
+          "recorded_calls": 0
+        },
+        "model_identity_source": "unknown",
+        "provider_reported_models": [],
+        "reconciled_steps": [],
+        "requested_model_source": "unknown",
+        "requested_models": [],
+        "retrieved_skills": [
+          "sk-f93f1bde53fb"
+        ],
+        "steps": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "FAILED_RETRYABLE"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "C:\\hive-work\\cmp",
+      "resource_usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "in": 0,
+        "out": 0
+      },
+      "source_group": "hive-source-terminal-disk-release-safe",
+      "source_revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+    },
+    "episode_id": null,
+    "event_cursor": 1103,
+    "heartbeat_at": 1796585291.2706895,
+    "history": [
+      {
+        "at": "2026-12-06T19:27:35+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-06T19:27:35+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T19:28:24+00:00",
+        "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 1f20cbd1ff634e478436bae478e994b7)",
+        "state": "BLOCKED"
+      }
+    ],
+    "job_id": "sj-6b8e03b50336",
+    "kind": "source",
+    "lease": {
+      "generation": 1,
+      "owner": null,
+      "pid": 39292,
+      "token": "134410588407324684"
+    },
+    "next_action": "coordinator: read harness_bridge.pending_requests(store), run the native delegate/read/control, then supply_host_result(store, invocation_id, receipts); nothing was launched",
+    "objective": "Fix the disk-hold leak in source_workflow.py safely. Today _run_claimed releases 'unknown' (UNCERTAIN) for every failure once started. Release the job hold as error only when no writer can remain: (1) the drive loop gives up after all attempts completed; (2) a git subprocess in preparation completed non-zero (CalledProcessError). Never release while a check descendant may write: run each check inside a Windows Job Object (kill-on-close, created suspended and assigned before it runs, so detached/orphaned descendants are members); release as error only after termination plus proof the job has no active process, else keep the hold UNCERTAIN. Keep UNCERTAIN for unclassified model/native errors, NeedsReconciliation, Fenced, TimeoutExpired. Use typed signals, never message/id matching. Preserve success=ok and PreparationRepairable/Blocked=error.",
+    "outcome": null,
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [
+          "sk-f93f1bde53fb"
+        ],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "sk-f93f1bde53fb"
+      ]
+    },
+    "source_group": "hive-source-terminal-disk-release-safe",
+    "state": "BLOCKED",
+    "steps": {
+      "packet#1": {
+        "finished_at": "2026-12-06T19:28:11+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "5a286d14f9714bc1a364baa410de8b14",
+            "op_key": "sj-6b8e03b50336:packet#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T19:28:11+00:00",
+            "started_unix": 1796585291.2032447
+          }
+        ],
+        "op_key": "sj-6b8e03b50336:packet#1:1",
+        "operation_id": "sj-6b8e03b50336/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "requirement_revision": 1
+          },
+          "est_in_tokens": 3136,
+          "limits": {
+            "in": 4096,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/c0bf571b2bbc2b06465a9200013dc5b2d58c82f3d054b0130cdc24ebb390a13f.json",
+          "packet_sha256": "7ef5c5d28a2e87fd25bc1067199c1c0860bf55212c07a1f6666c606d73882241",
+          "path": "D:\\hive-jobs\\sj-6b8e03b50336\\packets\\packet-1.txt"
+        },
+        "started_at": "2026-12-06T19:28:11+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-06T19:28:11+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "fecc5db57b464f4086a791c64661c3bd",
+            "op_key": "sj-6b8e03b50336:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T19:27:35+00:00",
+            "started_unix": 1796585255.5503337
+          }
+        ],
+        "op_key": "sj-6b8e03b50336:prepare:1",
+        "operation_id": "sj-6b8e03b50336/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "base_patch": "2f5739d6be16e7c086babbe858331770c2e214d6be770cde550b89c1a4c3c7d2",
+          "baseline_sha256": "37df7efa141d839354ad990cc757fda35ad6b29c8e0e1bf4192738e288ec9b29",
+          "files": 1424,
+          "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+          "tree": "1b992bc68be2f68bc0b3e54d08386e80b22b9865",
+          "work": "D:\\hive-jobs\\sj-6b8e03b50336\\work"
+        },
+        "started_at": "2026-12-06T19:27:35+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "error": "Blocked: T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 1f20cbd1ff634e478436bae478e994b7)",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "harness_request_digest": "efd157bf5ed0639542138027ae8ce694ef96d556a2dc58534bcd8540ac0cd418",
+            "invocation_id": "1f20cbd1ff634e478436bae478e994b7",
+            "op_key": "sj-6b8e03b50336:propose#1:1",
+            "requirement_revision": 1,
+            "source_request_digest": "578862047ade2103f5ad80bd9ae26e02d0463619709481f0bae3d0bbeb6e8b28",
+            "started_at": "2026-12-06T19:28:11+00:00",
+            "started_unix": 1796585291.2777357
+          }
+        ],
+        "op_key": "sj-6b8e03b50336:propose#1:1",
+        "operation_id": "sj-6b8e03b50336/r1/propose#1",
+        "outbox_state": "DISPATCHED",
+        "planned": null,
+        "started_at": "2026-12-06T19:28:11+00:00",
+        "state": "FAILED_RETRYABLE",
+        "tries": 1
+      }
+    },
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "work_lease": {
+      "expires_at": 1796587055.4224892,
+      "renewals": 0,
+      "started_at": 1796585255.4224892
+    }
+  },
+  "pending_host": [],
+  "ordinary_maintenance_unchanged": true,
+  "completed_at": 1796586034.9725168
+}

@@ -1,0 +1,130 @@
+{
+  "schema": "hive-p08-helper-independent-review-v1",
+  "status": "PASS_SCOPED_HELPER_STATIC",
+  "scope": "Prospective history preservation and owned loopback hosts only; no new effects or full integration approval",
+  "created_at": 1796525037.7821631,
+  "target": {
+    "root": "C:\\hive-work\\cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "reviewed_sha256": {
+    "p08-audit.py": "d930a6d157023a6bb19fe9a02a59c950712ab84620ecaaf6ca42c188ee11dfc3",
+    "p08-scratch/test_preservation_controls.py": "221eddb61c4daf70666bb29081d5191cf813a50c1e78f3941f77a9a78238f8e2",
+    "p08-hosts.py": "3fdaefb8e5c8a8500f6d85f6331c37258eef911d9469e6f8ddca7a1e6c183b40",
+    "p08-procedure-fresh.order.json": "4f55f659c9f701a320d08c49526ceae5a05bef976482282cc210cedbc64db836",
+    "p08-runtime.py": "b3fcf5d5dd3a951c7b10e482940c23511f6b8f12de812499a693edf5d61bbd68",
+    "p08-range-http-binding.json": "4b2acbad1b48cb567bedc2a5f071d4bb14d252856cb32e00f1a87b915b1ea5b1",
+    "p08-bounded-blob-binding.json": "18f09e2eaa0e9af15816e26d83d5bc9264d9d35d4fe0b54efd2b349d5da6809a"
+  },
+  "memory_store_sha256": "e609952be4cb2d494f1dedb5ce20c3311526566260301fcc190e5c3201c5b7fe",
+  "public_stages": [
+    {
+      "method": "range-http",
+      "root": "C:\\hive-work\\p08-apps\\range-http",
+      "files_match": true,
+      "archive_matches": true,
+      "reparse_points": [],
+      "server_sha256": "63a5a1b7bce43c2357ab8fdae8f9a9c97c90ff1894e18422ca6b5f39b7464a42",
+      "binding_sha256": "4b2acbad1b48cb567bedc2a5f071d4bb14d252856cb32e00f1a87b915b1ea5b1"
+    },
+    {
+      "method": "bounded-blob",
+      "root": "C:\\hive-work\\p08-apps\\bounded-blob",
+      "files_match": true,
+      "archive_matches": true,
+      "reparse_points": [],
+      "server_sha256": "5534af48449211cbae0e09524013751c49123b44b141e26050a4003a59662245",
+      "binding_sha256": "18f09e2eaa0e9af15816e26d83d5bc9264d9d35d4fe0b54efd2b349d5da6809a"
+    }
+  ],
+  "freeze_exists_at_review": false,
+  "checks": [
+    {
+      "id": "history_exact_prefix",
+      "result": "PASS_STATIC",
+      "detail": "Every baseline procedure must remain present; all prior non-head/list fields stay equal. versions and applications must be exact ordered prefixes; prior version artifacts are re-read through content-address verification. Head version increments exactly by added version count, current_ref must be the final version, and unchanged version list requires unchanged content_sha256. Old head equality is expressly not claimed when head advances."
+    },
+    {
+      "id": "fresh_authority_and_chain",
+      "result": "PASS_STATIC",
+      "detail": "Audit builds authorized_jobs only from p08-runtime-state known IDs whose canonical job is VERIFIED, whose content-addressed definition artifact verifies and whose order equals p08-procedure-fresh.order.json exactly. Every new version must chain parent from old current_ref, increment version, preserve procedure_id/family/actions, be checked, cite authorized job and nonempty check_refs. New applications also require authorized job/nonempty checks and bounded version."
+    },
+    {
+      "id": "contract_digest_reconstruction",
+      "result": "PASS_STATIC",
+      "detail": "memory_store.procedure_version hashes contract before adding schema/version/parent/status/source_episode/source_job/check_refs/at fields. Audit removes precisely those added version envelope fields before calling the same memory_store._sha. This matches the current writer; the retained wrong-contract and artifact-tamper tests exercise the distinction. Reserved envelope fields are assumed absent from a caller contract, as for the existing writer contracts."
+    },
+    {
+      "id": "fresh_order_scope",
+      "result": "PASS_STATIC",
+      "detail": "Fresh order uses C:/hive-work/p08-apps/procedure/gala-v3, site.audit page then site.preview package, composition replay/use_memory and original evidence/tool preconditions. Missing shared files and absence of visual/publication claim stay explicit. Audit matching does not itself prove successful procedure reuse; actual canonical VERIFIED job and later accepted artifact readback remain necessary."
+    },
+    {
+      "id": "host_launch_gate",
+      "result": "PASS_SCOPED_STATIC",
+      "detail": "Host helper requires positively live apps reservation, frozen document state FROZEN_BEFORE_OUTCOMES, no old stop marker, own process token, exclusive native log creation, exact frozen binding hashes, stage roots beneath admitted BASE and exact current full stage file maps. Both stages/ZIPs match bindings in this review. Freeze file is currently absent, so no serving interval is admitted yet."
+    },
+    {
+      "id": "host_import_and_network_scope",
+      "result": "PASS_SCOPED_STATIC",
+      "detail": "Reviewed exact server.py files define Handler and guard their standalone entrypoints with __main__, so importing them does not start a second server. Servers bind literal 127.0.0.1 on fixed distinct ports 27108/27109. Handler log_message writes stdout, redirected to admitted BASE/hosts-native.log. There is no external process signalling or network destination in the helper/server code. Require the prescribed Python311 -B -X utf8 and PYTHONDONTWRITEBYTECODE=1 to prevent import-time bytecode destinations."
+    },
+    {
+      "id": "owned_shutdown",
+      "result": "PASS_STATIC_WITH_LIMIT",
+      "detail": "Stop marker must bind this process PID/token and current _start_token. Finally shuts down/closes the same in-memory server objects and joins serving threads, recording PID/token/end facts. No external PID signalling is added. all_threads_stopped covers serve_forever threads only, not daemon request-handler threads; positive process death and URL nonresponse are necessary live closeout evidence."
+    },
+    {
+      "id": "retained_controls_and_scope",
+      "result": "PASS_SCOPED",
+      "detail": "p08-runtime.py hash is unchanged from prior six-pass controls review. All earlier P01-P07 acceptance remains scoped to retained evidence; this report neither requalifies it nor permits graph bootstrap. Selection source is being repaired independently and is not re-reviewed here."
+    }
+  ],
+  "blocking_findings": [],
+  "limitations": [
+    "This is prospective helper static approval for the exact hashes only. No new procedure application, native host, model call, runtime control or audit main was executed; no real effect/reopen/live acceptance is claimed.",
+    "Retained seven-pass history fixtures prove the listed assertions only, not a future canonical job or append. No passed tests were repeated, and no new helper/source tests were run.",
+    "The host helper verifies apps admission itself; the coordinator must also keep its report/metadata reservation positively live for OUT start/end receipt writes. This review revalidates that exact hold immediately before report writes.",
+    "Host hash checks are at startup, not immutable live filesystem isolation. Current stages have no symlinks/junctions/reparse points; SimpleHTTPRequestHandler is not a symlink sandbox. Keep stages unchanged, confined and link-free throughout the admitted interval, and rehash afterward.",
+    "Use the prescribed Python -B/no-bytecode launcher. Without it, importing stage server.py can emit __pycache__ outside the exact frozen stage manifest; current reviewed code does not set sys.dont_write_bytecode itself.",
+    "Owned stop marker validation prevents signalling another process. The ended all_threads_stopped flag does not establish all request-handler threads/process termination; check owned PID/start-token death and both loopback URLs after shutdown.",
+    "A frozen state string and exact bindings are trusted coordinator inputs, not cryptographic role authority. Freeze must be completed honestly before launch; private evaluator contents were not inspected.",
+    "No source/test edits, canonical mutations, native/model execution, private historical evaluator/reserved-TV/new private-case reads or delegates occurred. Only assigned review JSON/Markdown authored.",
+    "No full integrated-source approval, production promotion, route fit, publication or runtime verdict."
+  ],
+  "retained_tests": {
+    "history_receipt": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-audit-history-bec89901.json",
+    "receipt_sha256": "06e6b5bf56429ad103013d51e3643c339c5a3ec6307b0d7463e486f388dfe96c",
+    "junit_sha256": "3cd1bacaff8b84ab23ba267189fe06fd769c443098bc781d208faceddb397a7c",
+    "result": "7 passed, 0 failed, 0 skipped",
+    "pytest_time_s": 0.339,
+    "wrapper_exit": 0,
+    "same_source": true,
+    "scratch_disk_rid": "dk-3b3cbb10674d",
+    "new_tests_run": false,
+    "unchanged_runtime_controls_receipt": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-controls-review-0bbb4a04.json",
+    "runtime_receipt_sha256": "7a7099b575e41f526348c973419e83603887e15a0b94a29a0c35411c618a8a26",
+    "runtime_result": "6 passed; same_source=true; exact runtime helper hash unchanged"
+  },
+  "routing": {
+    "requested_model": "Sol, explicit user independent review (provider-qualified ID not exposed)",
+    "actual_provider_model": "unknown; not independently exposed",
+    "native_token_cache_subscription_usage": "unknown",
+    "keyword_hook": "default 0.3",
+    "heuristic_hook": "Sonnet 0.7629",
+    "provenance": "Coordinator says both hooks ran before dispatch; advisory only; no delegate created here."
+  },
+  "pre_write_coordinator_hold": {
+    "at": 1796525037.7821631,
+    "mode": "sqlite mode=ro; PRAGMA query_only; _start_token",
+    "rid": "dk-62d21e5abd16",
+    "state": "RESERVED",
+    "pid": 38048,
+    "token": "134409963067554557",
+    "actual_start_token": "134409963067554557"
+  },
+  "authorizes_full_source": false,
+  "authorizes_native_execution_now": false,
+  "requires_completed_freeze_before_hosts": true
+}

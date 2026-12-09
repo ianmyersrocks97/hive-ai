@@ -1,0 +1,279 @@
+{
+  "owner": {
+    "heartbeat_at": 1796575334.880683,
+    "owner": "sup-13144-a1428f",
+    "pid": 13144,
+    "token": "134410489305661889"
+  },
+  "started_at": 1796575336.8479867,
+  "before": {
+    "family": "source-prepare-pathlength",
+    "hid": "ol-a3c9433a43001d4a",
+    "history": [
+      {
+        "at": "2026-12-06T16:07:49+00:00",
+        "detail": null,
+        "state": "REGISTERED"
+      }
+    ],
+    "next": "runtime submits the candidate source job at the next idle maintenance cycle",
+    "revision": 1,
+    "state": "REGISTERED"
+  },
+  "transitions": [
+    {
+      "at": 1796575336.8666773,
+      "hypothesis_state": "REGISTERED",
+      "job_state": null,
+      "job_event_cursor": null,
+      "job_lease": null
+    },
+    {
+      "at": 1796575337.222908,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 839,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-13144-5eabdf",
+        "pid": 13144,
+        "token": "134410489305661889"
+      }
+    },
+    {
+      "at": 1796575337.3409474,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 840,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-13144-5eabdf",
+        "pid": 13144,
+        "token": "134410489305661889"
+      }
+    },
+    {
+      "at": 1796575338.5098846,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 843,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-13144-5eabdf",
+        "pid": 13144,
+        "token": "134410489305661889"
+      }
+    },
+    {
+      "at": 1796575345.802182,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "FAILED",
+      "job_event_cursor": 846,
+      "job_lease": {
+        "generation": 1,
+        "owner": null,
+        "pid": 13144,
+        "token": "134410489305661889"
+      }
+    },
+    {
+      "at": 1796575347.0104542,
+      "hypothesis_state": "CANDIDATE_FAILED",
+      "job_state": "FAILED",
+      "job_event_cursor": 846,
+      "job_lease": {
+        "generation": 1,
+        "owner": null,
+        "pid": 13144,
+        "token": "134410489305661889"
+      }
+    }
+  ],
+  "after_hypothesis": {
+    "background": true,
+    "claimed_at": "2026-12-06T16:42:17+00:00",
+    "expected_job_id": "sj-8f1bf11ee1ac",
+    "family": "source-prepare-pathlength",
+    "hid": "ol-a3c9433a43001d4a",
+    "history": [
+      {
+        "at": "2026-12-06T16:07:49+00:00",
+        "detail": null,
+        "state": "REGISTERED"
+      },
+      {
+        "at": "2026-12-06T16:42:17+00:00",
+        "detail": null,
+        "state": "SUBMITTING"
+      },
+      {
+        "at": "2026-12-06T16:42:17+00:00",
+        "detail": null,
+        "state": "SUBMITTED"
+      },
+      {
+        "at": "2026-12-06T16:42:26+00:00",
+        "detail": null,
+        "state": "CANDIDATE_FAILED"
+      }
+    ],
+    "intent_id": "oplearn:ol-a3c9433a43001d4a",
+    "job_evidence": {
+      "attempts": 0,
+      "blocker_kind": "failed",
+      "contract_ref": "artifacts/8f1bf11ee1acdfb61e4930f0042a1f51f60096f20325ea1bbb73767164bae32d.json",
+      "failed_step": "prepare",
+      "job_id": "sj-8f1bf11ee1ac",
+      "outcome": "FAILED",
+      "reason": "CalledProcessError: Command '['git', '-c', 'core.autocrlf=false', 'apply', 'C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-source-base.patch']' returned non-zero exit status 1.",
+      "reason_class": "CalledProcessError",
+      "state": "FAILED",
+      "steps": {
+        "prepare": "FAILED"
+      }
+    },
+    "job_evidence_sha256": "add3a99b23f4ded14f6cde587a540827df9d8a371fd7623f4302c5da0227fc01",
+    "job_id": "sj-8f1bf11ee1ac",
+    "next": "register a successor (supersedes) citing the retained candidate failure as new evidence",
+    "retained": true,
+    "revision": 1,
+    "state": "CANDIDATE_FAILED",
+    "submitted_at": "2026-12-06T16:42:17+00:00"
+  },
+  "after_job": {
+    "amendments": [],
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": true,
+    "blocker": {
+      "items": [],
+      "kind": "failed",
+      "reason": "CalledProcessError: Command '['git', '-c', 'core.autocrlf=false', 'apply', 'C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-source-base.patch']' returned non-zero exit status 1."
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "contract_ref": "artifacts/8f1bf11ee1acdfb61e4930f0042a1f51f60096f20325ea1bbb73767164bae32d.json",
+    "controls": [],
+    "created_at": "2026-12-06T16:42:17+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-f6999e890aa0",
+    "disk_wake": null,
+    "episode": {
+      "allowed_files": [
+        "src/hive/source_workflow.py"
+      ],
+      "artifact_refs": {},
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [],
+      "diagnostics": "CalledProcessError: Command '['git', '-c', 'core.autocrlf=false', 'apply', 'C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-source-base.patch']' returned non-zero exit status 1.",
+      "failure_class": "CHECK_FAILED",
+      "job_id": "sj-8f1bf11ee1ac!FAILED:3",
+      "objective": "Fix the evidenced Windows MAX_PATH preparation failure: inspect every git-archive member destination before changing the work tree, refuse unsupported overlong destinations with PreparationRepairable listing offending members and actionable workdir_root guidance. Preserve safe short-root extraction and prepared resume, archive traversal/link checks, base_patch handling, source checks and all existing admission/ownership boundaries.",
+      "outcome": "FAILED",
+      "provenance": {
+        "contract_ref": "artifacts/8f1bf11ee1acdfb61e4930f0042a1f51f60096f20325ea1bbb73767164bae32d.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "none (no recorded model call)",
+        "model_calls": [],
+        "model_identity_coverage": {
+          "missing_provider_identity_calls": 0,
+          "provider_reported_calls": 0,
+          "recorded_calls": 0
+        },
+        "model_identity_source": "unknown",
+        "provider_reported_models": [],
+        "reconciled_steps": [],
+        "requested_model_source": "unknown",
+        "requested_models": [],
+        "retrieved_skills": [],
+        "steps": {
+          "prepare": "FAILED"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "C:\\hive-work\\cmp",
+      "resource_usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "in": 0,
+        "out": 0
+      },
+      "source_group": "hive-source-prepare-pathlength",
+      "source_revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+    },
+    "episode_id": null,
+    "event_cursor": 846,
+    "heartbeat_at": 1796575338.433111,
+    "history": [
+      {
+        "at": "2026-12-06T16:42:17+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-06T16:42:17+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T16:42:25+00:00",
+        "detail": "CalledProcessError: Command '['git', '-c', 'core.autocrlf=false', 'apply', 'C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-source-base.patch']' returned non-zero exit status 1.",
+        "state": "FAILED"
+      }
+    ],
+    "job_id": "sj-8f1bf11ee1ac",
+    "kind": "source",
+    "lease": {
+      "generation": 1,
+      "owner": null,
+      "pid": 13144,
+      "token": "134410489305661889"
+    },
+    "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+    "objective": "Fix the evidenced Windows MAX_PATH preparation failure: inspect every git-archive member destination before changing the work tree, refuse unsupported overlong destinations with PreparationRepairable listing offending members and actionable workdir_root guidance. Preserve safe short-root extraction and prepared resume, archive traversal/link checks, base_patch handling, source checks and all existing admission/ownership boundaries.",
+    "outcome": "FAILED",
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieved": []
+    },
+    "source_group": "hive-source-prepare-pathlength",
+    "state": "FAILED",
+    "steps": {
+      "prepare": {
+        "error": "CalledProcessError: Command '['git', '-c', 'core.autocrlf=false', 'apply', 'C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-source-base.patch']' returned non-zero exit status 1.",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "61255fe940f94b55b5aae335bcf14a39",
+            "op_key": "sj-8f1bf11ee1ac:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T16:42:18+00:00",
+            "started_unix": 1796575338.4463015
+          }
+        ],
+        "op_key": "sj-8f1bf11ee1ac:prepare:1",
+        "operation_id": "sj-8f1bf11ee1ac/r1/prepare",
+        "outbox_state": "DISPATCHED",
+        "planned": null,
+        "started_at": "2026-12-06T16:42:18+00:00",
+        "state": "FAILED",
+        "tries": 1
+      }
+    },
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "work_lease": {
+      "expires_at": 1796577137.2802684,
+      "renewals": 0,
+      "started_at": 1796575337.2802684
+    }
+  },
+  "pending_host": [],
+  "ordinary_maintenance_unchanged": true,
+  "completed_at": 1796575347.0149674
+}

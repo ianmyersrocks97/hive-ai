@@ -1,0 +1,226 @@
+{
+  "at": 1796521186.041918,
+  "review_finding": "Legacy input_acquired_at is derived from staged file mtime, not acoustic acquisition or original synthetic generation time.",
+  "source": "src/hive/speech_tools.py:319",
+  "original_calibration_receipt": {
+    "path": "C:\\hive-work\\p07-apps\\acquisition\\speech-receipt.json",
+    "sha256": "4d217a9962f8146cfee93d137f62ba8a550a4691677ca05b8ce2022d47a170e9",
+    "result": {
+      "path": "C:/hive-work/p07-apps/acquisition/speech-1.wav",
+      "sha256": "00fb72626a4d31b07bb4bb4d793d0cc34d7507ea45d3e85b083b30e843abb896",
+      "bytes": 84688,
+      "acquired_at": "2026-12-05T23:51:39.0792508Z",
+      "expected": "pause the scene",
+      "recognized": "pause the scene",
+      "confidence": 0.9492109,
+      "audio_duration_s": 1.0575963,
+      "recognition_at": "2026-12-05T23:51:39.1258666Z",
+      "exact_match": true
+    }
+  },
+  "ordinary_receipt": {
+    "path": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-07ba53d41097be1b\\step-1\\attempt-1\\speech-receipt.json",
+    "sha256": "2e7d3e376a81f00a2c616f3079be51830eeb2b80ca72d039895bef754661ddde",
+    "receipt": {
+      "action": "transcribe",
+      "args": {
+        "min_confidence": 0.0,
+        "timeout_s": 15
+      },
+      "capability": "speech.transcribe",
+      "input": {
+        "dir": "C:\\hive-work\\p07-apps\\acquisition\\input",
+        "grammar": {
+          "culture": "en-US",
+          "phrases": [
+            "show the purple studio",
+            "pause the scene",
+            "resume the scene"
+          ]
+        },
+        "grammar_json": {
+          "bytes": 166,
+          "name": "grammar.json",
+          "sha256": "6cd6676e5a7fffd995bfbd17b81b659c6f5f9801ea47471328d581778c7c35e8"
+        },
+        "speech_wav": {
+          "bytes": 84688,
+          "name": "speech.wav",
+          "sha256": "00fb72626a4d31b07bb4bb4d793d0cc34d7507ea45d3e85b083b30e843abb896"
+        }
+      },
+      "outcome": "accepted",
+      "provenance": {
+        "helper_argv": [
+          "-NoProfile",
+          "-NonInteractive",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "windows_speech.ps1"
+        ],
+        "powershell_exe": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "powershell_sha256": "d8f182560210d43baaf767d482ad1dc1207372522e91413b9d5e515a875e552d",
+        "speech_tools_sha256": "7f9f4ff6e406491696c8dc819ad2accc6eb9834c885e7a3639922890dee2bc0e",
+        "windows_speech_sha256": "122d0a8b1dda59b1e9d3cb717f21505a64602e3e9b77cc0df406da61389e0e38"
+      },
+      "reason": "",
+      "recognizer": {
+        "assembly_full_name": "System.Speech, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "assembly_location": "C:\\Windows\\Microsoft.Net\\assembly\\GAC_MSIL\\System.Speech\\v4.0_4.0.0.0__31bf3856ad364e35\\System.Speech.dll",
+        "assembly_sha256": "a5824a64a0e976fe257503c9c603e2bb04db47e42f99c2ea4ad8f44e3daefe38",
+        "culture": "en-US",
+        "description": "Microsoft Speech Recognizer 8.0 for Windows (English - US)",
+        "id": "MS-1033-80-DESK",
+        "name": "MS-1033-80-DESK",
+        "native_audio_format": {
+          "bits": 16,
+          "channels": 1,
+          "encoding": "Pcm",
+          "sample_rate": 22050
+        }
+      },
+      "result": {
+        "alternates": [
+          {
+            "confidence": 0.9492108821868896,
+            "text": "pause the scene"
+          }
+        ],
+        "audio_duration_s": 1.0575963,
+        "confidence": 0.9492108821868896,
+        "in_grammar": true,
+        "status": "recognized",
+        "text": "pause the scene"
+      },
+      "schema": "hive-speech-receipt-v1",
+      "scope": "Grammar-constrained command recognition of one supplied PCM WAV by the fixed local Windows recognizer; timestamped file ingestion, not microphone capture; no free-text ASR or meaning beyond the listed phrases.",
+      "times": {
+        "input_acquired_at": "2026-12-06T00:04:03.586574Z",
+        "input_read_at": "2026-12-06T01:23:38.727563Z",
+        "recognition_ended_at": "2026-12-06T01:23:40.9406019Z",
+        "recognition_started_at": "2026-12-06T01:23:40.5543092Z"
+      },
+      "transcript": {
+        "file": "native-transcript.json",
+        "sha256": "a5cebb8505795130b087732cafc01e3490b4a87f8210b75bb6fd7e5449866e15"
+      },
+      "wav": {
+        "bits": 16,
+        "channels": 1,
+        "duration_s": 1.91932,
+        "format": "PCM",
+        "frames": 42321,
+        "peak": 29577,
+        "rms": 2521.742,
+        "sample_rate": 22050
+      }
+    }
+  },
+  "interpretation": "Original receipt binds synthetic WAV generation/file acquisition at 2026-12-05T23:51:39.0792508Z. Ordinary receipt records actual input read and recognition times separately. Legacy input_acquired_at is file mtime only. No live microphone, acoustic acquisition time or general ASR qualification. No source or accepted receipt rewritten.",
+  "preflight": {
+    "source": "c27787fb069cf91ea4a83ae112df2a864d48303ef91dccbfd3512e7faae626af",
+    "model_capture": {
+      "ok": true,
+      "sdk_version": "2.1.0",
+      "action": "capture",
+      "model": "openai/gpt-oss-20b",
+      "config": {
+        "autoFit": false,
+        "gpu": {
+          "splitStrategy": "evenly",
+          "disabledGpus": [],
+          "ratio": 1,
+          "numCpuExpertLayersRatio": "off"
+        },
+        "gpuStrictVramCap": false,
+        "maxParallelPredictions": 4,
+        "useUnifiedKvCache": true,
+        "offloadKVCacheToGpu": true,
+        "contextLength": 32768,
+        "promptTemplate": {
+          "type": "jinja",
+          "jinjaPromptTemplate": {
+            "template": "{#-\n  In addition to the normal inputs of `messages` and `tools`, this template also accepts the\n  following kwargs:\n  - \"builtin_tools\": A list, can contain \"browser\" and/or \"python\".\n  - \"model_identity\": A string that optionally describes the model identity.\n  - \"reasoning_effort\": A string that describes the reasoning effort, defaults to \"medium\".\n #}\n\n{#- Tool Definition Rendering ============================================== #}\n{%- macro render_typescript_type(param_spec, required_params, is_nullable=false) -%}\n    {%- if param_spec.type == \"array\" -%}\n        {%- if param_spec['items'] -%}\n            {%- if param_spec['items']['type'] == \"string\" -%}\n                {{- \"string[]\" }}\n            {%- elif param_spec['items']['type'] == \"number\" -%}\n                {{- \"number[]\" }}\n            {%- elif param_spec['items']['type'] == \"integer\" -%}\n                {{- \"number[]\" }}\n            {%- elif param_spec['items']['type'] == \"boolean\" -%}\n                {{- \"boolean[]\" }}\n            {%- else -%}\n                {%- set inner_type = render_typescript_type(param_spec['items'], required_params) -%}\n                {%- if inner_type == \"object | object\" or inner_type|length > 50 -%}\n                    {{- \"any[]\" }}\n                {%- else -%}\n                    {{- inner_type + \"[]\" }}\n                {%- endif -%}\n            {%- endif -%}\n            {%- if param_spec.nullable -%}\n                {{- \" | null\" }}\n            {%- endif -%}\n        {%- else -%}\n            {{- \"any[]\" }}\n            {%- if param_spec.nullable -%}\n                {{- \" | null\" }}\n            {%- endif -%}\n        {%- endif -%}\n    {%- elif param_spec.type is defined and param_spec.type is iterable and param_spec.type is not string and param_spec.type is not mapping and param_spec.type[0] is defined -%}\n        {#- Handle array of types like [\"object\", \"object\"] from Union[dict, list] #}\n        {%- if param_spec.type | length > 1 -%}\n            {{- param_spec.type | join(\" | \") }}\n        {%- else -%}\n            {{- param_spec.type[0] }}\n        {%- endif -%}\n    {%- elif param_spec.oneOf -%}\n        {#- Handle oneOf schemas - check for complex unions and fallback to any #}\n        {%- set has_object_variants = false -%}\n        {%- for variant in param_spec.oneOf -%}\n            {%- if variant.type == \"object\" -%}\n                {%- set has_object_variants = true -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {%- if has_object_variants and param_spec.oneOf|length > 1 -%}\n            {{- \"any\" }}\n        {%- else -%}\n            {%- for variant in param_spec.oneOf -%}\n                {{- render_typescript_type(variant, required_params) -}}\n                {%- if variant.description %}\n                    {{- \"// \" + variant.description }}\n                {%- endif -%}\n                {%- if variant.default is defined %}\n                    {{ \"// default: \" + variant.default|tojson }}\n                {%- endif -%}\n                {%- if not loop.last %}\n                    {{- \" | \" }}\n                {% endif -%}\n            {%- endfor -%}\n        {%- endif -%}\n    {%- elif param_spec.type == \"string\" -%}\n        {%- if param_spec.enum -%}\n            {{- '\"' + param_spec.enum|join('\" | \"') + '\"' -}}\n        {%- else -%}\n            {{- \"string\" }}\n            {%- if param_spec.nullable %}\n                {{- \" | null\" }}\n            {%- endif -%}\n        {%- endif -%}\n    {%- elif param_spec.type == \"number\" -%}\n        {{- \"number\" }}\n    {%- elif param_spec.type == \"integer\" -%}\n        {{- \"number\" }}\n    {%- elif param_spec.type == \"boolean\" -%}\n        {{- \"boolean\" }}\n\n    {%- elif param_spec.type == \"object\" -%}\n        {%- if param_spec.properties -%}\n            {{- \"{\n\" }}\n            {%- for prop_name, prop_spec in param_spec.properties.items() -%}\n                {{- prop_name -}}\n                {%- if prop_name not in (param_spec.required or []) -%}\n                    {{- \"?\" }}\n                {%- endif -%}\n                {{- \": \" }}\n                {{ render_typescript_type(prop_spec, param_spec.required or []) }}\n                {%- if not loop.last -%}\n                    {{-\", \" }}\n                {%- endif -%}\n            {%- endfor -%}\n            {{- \"}\" }}\n        {%- else -%}\n            {{- \"object\" }}\n        {%- endif -%}\n    {%- else -%}\n        {{- \"any\" }}\n    {%- endif -%}\n{%- endmacro -%}\n\n{%- macro render_tool_namespace(namespace_name, tools) -%}\n    {{- \"## \" + namespace_name + \"\n\n\" }}\n    {{- \"namespace \" + namespace_name + \" {\n\n\" }}\n    {%- for tool in tools %}\n        {%- set tool = tool.function %}\n        {{- \"// \" + tool.description + \"\n\" }}\n        {{- \"type \"+ tool.name + \" = \" }}\n        {%- if tool.parameters and tool.parameters.properties %}\n            {{- \"(_: {\n\" }}\n            {%- for param_name, param_spec in tool.parameters.properties.items() %}\n                {%- if param_spec.description %}\n                    {{- \"// \" + param_spec.description + \"\n\" }}\n                {%- endif %}\n                {{- param_name }}\n                {%- if param_name not in (tool.parameters.required or []) -%}\n                    {{- \"?\" }}\n                {%- endif -%}\n                {{- \": \" }}\n                {{- render_typescript_type(param_spec, tool.parameters.required or []) }}\n                {%- if param_spec.default is defined -%}\n                    {%- if param_spec.enum %}\n                        {{- \", // default: \" + param_spec.default }}\n                    {%- elif param_spec.oneOf %}\n                        {{- \"// default: \" + param_spec.default }}\n                    {%- else %}\n                        {{- \", // default: \" + param_spec.default|tojson }}\n                    {%- endif -%}\n                {%- endif -%}\n                {%- if not loop.last %}\n                    {{- \",\n\" }}\n                {%- else %}\n                    {{- \"\n\" }}\n                {%- endif -%}\n            {%- endfor %}\n            {{- \"}) => any;\n\n\" }}\n        {%- else -%}\n            {{- \"() => any;\n\n\" }}\n        {%- endif -%}\n    {%- endfor %}\n    {{- \"} // namespace \" + namespace_name }}\n{%- endmacro -%}\n\n{%- macro render_builtin_tools(browser_tool, python_tool) -%}\n    {%- if browser_tool %}\n        {{- \"## browser\n\n\" }}\n        {{- \"// Tool for browsing.\n\" }}\n        {{- \"// The `cursor` appears in brackets before each browsing display: `[{cursor}]`.\n\" }}\n        {{- \"// Cite information from the tool using the following format:\n\" }}\n        {{- \"// `\u3010{cursor}\u2020L{line_start}(-L{line_end})?\u3011`, for example: `\u30106\u2020L9-L11\u3011` or `\u30108\u2020L3\u3011`.\n\" }}\n        {{- \"// Do not quote more than 10 words directly from the tool output.\n\" }}\n        {{- \"// sources=web (default: web)\n\" }}\n        {{- \"namespace browser {\n\n\" }}\n        {{- \"// Searches for information related to `query` and displays `topn` results.\n\" }}\n        {{- \"type search = (_: {\n\" }}\n        {{- \"query: string,\n\" }}\n        {{- \"topn?: number, // default: 10\n\" }}\n        {{- \"source?: string,\n\" }}\n        {{- \"}) => any;\n\n\" }}\n        {{- \"// Opens the link `id` from the page indicated by `cursor` starting at line number `loc`, showing `num_lines` lines.\n\" }}\n        {{- \"// Valid link ids are displayed with the formatting: `\u3010{id}\u2020.*\u3011`.\n\" }}\n        {{- \"// If `cursor` is not provided, the most recent page is implied.\n\" }}\n        {{- \"// If `id` is a string, it is treated as a fully qualified URL associated with `source`.\n\" }}\n        {{- \"// If `loc` is not provided, the viewport will be positioned at the beginning of the document or centered on the most relevant passage, if available.\n\" }}\n        {{- \"// Use this function without `id` to scroll to a new location of an opened page.\n\" }}\n        {{- \"type open = (_: {\n\" }}\n        {{- \"id?: number | string, // default: -1\n\" }}\n        {{- \"cursor?: number, // default: -1\n\" }}\n        {{- \"loc?: number, // default: -1\n\" }}\n        {{- \"num_lines?: number, // default: -1\n\" }}\n        {{- \"view_source?: boolean, // default: false\n\" }}\n        {{- \"source?: string,\n\" }}\n        {{- \"}) => any;\n\n\" }}\n        {{- \"// Finds exact matches of `pattern` in the current page, or the page given by `cursor`.\n\" }}\n        {{- \"type find = (_: {\n\" }}\n        {{- \"pattern: string,\n\" }}\n        {{- \"cursor?: number, // default: -1\n\" }}\n        {{- \"}) => any;\n\n\" }}\n        {{- \"} // namespace browser\n\n\" }}\n    {%- endif -%}\n\n    {%- if python_tool %}\n        {{- \"## python\n\n\" }}\n        {{- \"Use this tool to execute Python code in your chain of thought. The code will not be shown to the user. This tool should be used for internal reasoning, but not for code that is intended to be visible to the user (e.g. when creating plots, tables, or files).\n\n\" }}\n        {{- \"When you send a message containing Python code to python, it will be executed in a stateful Jupyter notebook environment. python will respond with the output of the execution or time out after 120.0 seconds. The drive at '/mnt/data' can be used to save and persist user files. Internet access for this session is UNKNOWN. Depends on the cluster.\n\n\" }}\n    {%- endif -%}\n{%- endmacro -%}\n\n{#- System Message Construction ============================================ #}\n{%- macro build_system_message() -%}\n    {%- if model_identity is not defined %}\n        {%- set model_identity = \"You are ChatGPT, a large language model trained by OpenAI.\" %}\n    {%- endif %}\n    {{- model_identity + \"\n\" }}\n    {{- \"Knowledge cutoff: 2024-06\n\" }}\n    {{- \"Current date: \" + strftime_now(\"%Y-%m-%d\") + \"\n\n\" }}\n    {%- if reasoning_effort is not defined %}\n        {%- set reasoning_effort = \"medium\" %}\n    {%- endif %}\n    {{- \"Reasoning: \" + reasoning_effort + \"\n\n\" }}\n    {%- if builtin_tools %}\n        {{- \"# Tools\n\n\" }}\n        {%- set available_builtin_tools = namespace(browser=false, python=false) %}\n        {%- for tool in builtin_tools %}\n            {%- if tool == \"browser\" %}\n                {%- set available_builtin_tools.browser = true %}\n            {%- elif tool == \"python\" %}\n                {%- set available_builtin_tools.python = true %}\n            {%- endif %}\n        {%- endfor %}\n        {{- render_builtin_tools(available_builtin_tools.browser, available_builtin_tools.python) }}\n    {%- endif -%}\n    {{- \"# Valid channels: analysis, commentary, final. Channel must be included for every message.\" }}\n    {%- if tools -%}\n        {{- \"\nCalls to these tools must go to the commentary channel: 'functions'.\" }}\n    {%- endif -%}\n{%- endmacro -%}\n\n{#- Main Template Logic ================================================= #}\n{#- Set defaults #}\n\n{#- Render system message #}\n{{- \"<|start|>system<|message|>\" }}\n{{- build_system_message() }}\n{{- \"<|end|>\" }}\n\n{#- Extract developer message #}\n{%- if messages[0].role == \"developer\" or messages[0].role == \"system\" %}\n    {%- set developer_message = messages[0].content %}\n    {%- set loop_messages = messages[1:] %}\n{%- else %}\n    {%- set developer_message = \"\" %}\n    {%- set loop_messages = messages %}\n{%- endif %}\n\n{#- Render developer message #}\n{%- if developer_message or tools %}\n    {{- \"<|start|>developer<|message|>\" }}\n    {%- if developer_message %}\n        {{- \"# Instructions\n\n\" }}\n        {{- developer_message }}\n    {%- endif %}\n    {%- if tools -%}\n        {{- \"\n\n\" }}\n        {{- \"# Tools\n\n\" }}\n        {{- render_tool_namespace(\"functions\", tools) }}\n    {%- endif -%}\n    {{- \"<|end|>\" }}\n{%- endif %}\n\n{#- Render messages #}\n{%- set last_tool_call = namespace(name=none) %}\n{%- for message in loop_messages -%}\n    {#- At this point only assistant/user/tool messages should remain #}\n    {%- if message.role == 'assistant' -%}\n        {#- Checks to ensure the messages are being passed in the format we expect #}\n        {%- if \"content\" in message %}\n            {%- if \"<|channel|>analysis<|message|>\" in message.content or \"<|channel|>final<|message|>\" in message.content %}\n                {{- raise_exception(\"You have passed a message containing <|channel|> tags in the content field. Instead of doing this, you should pass analysis messages (the string between '<|message|>' and '<|end|>') in the 'thinking' field, and final messages (the string between '<|message|>' and '<|end|>') in the 'content' field.\") }}\n            {%- endif %}\n        {%- endif %}\n        {%- if \"thinking\" in message %}\n            {%- if \"<|channel|>analysis<|message|>\" in message.thinking or \"<|channel|>final<|message|>\" in message.thinking %}\n                {{- raise_exception(\"You have passed a message containing <|channel|> tags in the thinking field. Instead of doing this, you should pass analysis messages (the string between '<|message|>' and '<|end|>') in the 'thinking' field, and final messages (the string between '<|message|>' and '<|end|>') in the 'content' field.\") }}\n            {%- endif %}\n        {%- endif %}\n        {%- if \"tool_calls\" in message %}\n            {#- We assume max 1 tool call per message, and so we infer the tool call name #}\n            {#- in \"tool\" messages from the most recent assistant tool call name #}\n            {%- set tool_call = message.tool_calls[0] %}\n            {%- if tool_call.function %}\n                {%- set tool_call = tool_call.function %}\n            {%- endif %}\n            {%- if message.content and message.thinking %}\n                {{- raise_exception(\"Cannot pass both content and thinking in an assistant message with tool calls! Put the analysis message in one or the other, but not both.\") }}\n            {%- elif message.content %}\n                {{- \"<|start|>assistant<|channel|>analysis<|message|>\" + message.content + \"<|end|>\" }}\n            {%- elif message.thinking %}\n                {{- \"<|start|>assistant<|channel|>analysis<|message|>\" + message.thinking + \"<|end|>\" }}\n            {%- endif %}\n            {{- \"<|start|>assistant to=\" }}\n            {{- \"functions.\" + tool_call.name + \"<|channel|>commentary \" }}\n            {{- (tool_call.content_type if tool_call.content_type is defined else \"json\") + \"<|message|>\" }}\n            {{- tool_call.arguments|tojson }}\n            {{- \"<|call|>\" }}\n            {%- set last_tool_call.name = tool_call.name %}\n        {%- elif loop.last and not add_generation_prompt %}\n            {#- Only render the CoT if the final turn is an assistant turn and add_generation_prompt is false #}\n            {#- This is a situation that should only occur in training, never in inference. #}\n            {%- if \"thinking\" in message %}\n                {{- \"<|start|>assistant<|channel|>analysis<|message|>\" + message.thinking + \"<|end|>\" }}\n            {%- endif %}\n            {#- <|return|> indicates the end of generation, but <|end|> does not #}\n            {#- <|return|> should never be an input to the model, but we include it as the final token #}\n            {#- when training, so the model learns to emit it. #}\n            {{- \"<|start|>assistant<|channel|>final<|message|>\" + message.content + \"<|return|>\" }}\n        {%- else %}\n            {#- CoT is dropped during all previous turns, so we never render it for inference #}\n            {{- \"<|start|>assistant<|channel|>final<|message|>\" + message.content + \"<|end|>\" }}\n            {%- set last_tool_call.name = none %}\n        {%- endif %}\n    {%- elif message.role == 'tool' -%}\n        {%- if last_tool_call.name is none %}\n            {{- raise_exception(\"Message has tool role, but there was no previous assistant message with a tool call!\") }}\n        {%- endif %}\n        {{- \"<|start|>functions.\" + last_tool_call.name }}\n        {{- \" to=assistant<|channel|>commentary<|message|>\" + message.content|tojson + \"<|end|>\" }}\n    {%- elif message.role == 'user' -%}\n        {{- \"<|start|>user<|message|>\" + message.content + \"<|end|>\" }}\n    {%- endif -%}\n{%- endfor -%}\n\n{#- Generation prompt #}\n{%- if add_generation_prompt -%}\n<|start|>assistant\n{%- endif -%}"
+          }
+        },
+        "ropeFrequencyBase": false,
+        "ropeFrequencyScale": false,
+        "evalBatchSize": 2048,
+        "physicalBatchSize": 512,
+        "flashAttention": true,
+        "contextCheckpoints": 32,
+        "reasoningBudgetMessage": "",
+        "speculativeDraftMtp": false,
+        "speculativeDraftSimple": false,
+        "speculativeDraftModel": "",
+        "speculativeDraftMaxTokens": 3,
+        "speculativeDraftMinTokens": 0,
+        "speculativeDraftMinContinueProbability": 0,
+        "keepModelInMemory": true,
+        "seed": false,
+        "useFp16ForKVCache": true,
+        "tryMmap": true,
+        "tryDirectIO": false,
+        "lazyMode": "auto",
+        "llamaCppArgumentsOverride": {
+          "enabled": false,
+          "disabledParameters": [],
+          "overrideParameters": [],
+          "excludeAllConfig": false
+        },
+        "numExperts": 4,
+        "llamaKCacheQuantizationType": false,
+        "llamaVCacheQuantizationType": false
+      },
+      "info": {
+        "type": "llm",
+        "modelKey": "openai/gpt-oss-20b",
+        "format": "gguf",
+        "displayName": "GPT-OSS 20B",
+        "publisher": "openai",
+        "path": "openai/gpt-oss-20b",
+        "sizeBytes": 12109664217,
+        "indexedModelIdentifier": "openai/gpt-oss-20b",
+        "deviceIdentifier": null,
+        "paramsString": "20B",
+        "architecture": "gpt-oss",
+        "quantization": {
+          "name": "MXFP4",
+          "bits": 4
+        },
+        "variants": [
+          "openai/gpt-oss-20b@mxfp4"
+        ],
+        "selectedVariant": "openai/gpt-oss-20b@mxfp4",
+        "identifier": "openai/gpt-oss-20b",
+        "instanceReference": "MMeDKMrj6o8UkqJyIyh4WuW8",
+        "ttlMs": null,
+        "vision": false,
+        "trainedForToolUse": true,
+        "maxContextLength": 131072,
+        "contextLength": 32768
+      },
+      "loaded": [
+        {
+          "identifier": "openai/gpt-oss-20b",
+          "path": "openai/gpt-oss-20b"
+        }
+      ]
+    },
+    "owner": {
+      "heartbeat_at": 1796521184.2400947,
+      "owner": "sup-37336-5a5bd9",
+      "pid": 37336,
+      "token": "134409940958673088"
+    },
+    "control": {
+      "pause": true,
+      "stop": false
+    },
+    "free": {
+      "C:/": 21322493952,
+      "D:/": 8485421056
+    }
+  }
+}

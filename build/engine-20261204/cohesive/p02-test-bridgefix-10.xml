@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="12" time="2.135" timestamp="2026-12-04T22:15:00.969257-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_body_recovery_regressions" name="test_missing_launch_identity_abandons_but_retains_unknown_writer_hold" time="0.119" /><testcase classname="tests.test_body_recovery_regressions" name="test_wait_does_not_return_before_body_resource_settlement" time="0.058" /><testcase classname="tests.test_body_recovery_regressions" name="test_failed_guard_close_does_not_claim_observed_exit" time="0.083" /><testcase classname="tests.test_body_recovery_regressions" name="test_blender_readback_requires_marker_single_start_and_output_hashes" time="0.032" /><testcase classname="tests.test_body_recovery_regressions" name="test_late_controls_leave_verified_order_unchanged" time="0.579" /><testcase classname="tests.test_body_recovery_regressions" name="test_old_resume_cannot_release_a_new_pause_in_commit_race" time="0.134" /><testcase classname="tests.test_body_recovery_regressions" name="test_ordinary_settle_cannot_clear_a_harness_physical_hold" time="0.120" /><testcase classname="tests.test_body_recovery_regressions" name="test_harness_physical_hold_counts_once_for_two_slots" time="0.127" /><testcase classname="tests.test_body_recovery_regressions" name="test_pause_cancel_retry_still_requires_matching_resume" time="0.172" /><testcase classname="tests.test_body_recovery_regressions" name="test_body_plumbing_failure_keeps_mind_owned_disk_charged" time="0.129"><failure message="IndexError: list index out of range">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/bridgefix-10/pytest/test_body_plumbing_failure_kee0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001B317A06310&gt;
+
+    def test_body_plumbing_failure_keeps_mind_owned_disk_charged(tmp_path, monkeypatch):
+        from test_body_jobs import fixture
+        root, jid, counter = fixture(tmp_path)
+        def fail_launch(*args): raise OSError('injected commit failure after launch boundary')
+        monkeypatch.setattr(B, 'launch', fail_launch)
+        result = W.run_job(root, jid)
+&gt;       assert result['state'] == 'BLOCKED' and len(result['steps'][0]['attempts']) == 1
+                                                    ^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\test_body_recovery_regressions.py:144: IndexError</failure></testcase><testcase classname="tests.test_body_recovery_regressions" name="test_completed_body_result_retries_ack_without_second_native_start" time="0.126"><failure message="IndexError: list index out of range">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/bridgefix-10/pytest/test_completed_body_result_ret0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001B3179FAF50&gt;
+
+    def test_completed_body_result_retries_ack_without_second_native_start(tmp_path, monkeypatch):
+        from test_body_jobs import fixture, starts, body_rec
+        root, jid, counter = fixture(tmp_path)
+        original = W._mut; failed = []
+        def once(s, job_id, owner, fn):
+            if getattr(fn, 'event_type', '') == 'workorder.body_resolved' and not failed:
+                failed.append(True)
+                raise OSError('injected acknowledgement Store failure')
+            return original(s, job_id, owner, fn)
+        monkeypatch.setattr(W, '_mut', once)
+        interrupted = W.run_job(root, jid)
+&gt;       first_invocation = interrupted['steps'][0]['attempts'][0]['invocation_id']
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\test_body_recovery_regressions.py:165: IndexError</failure></testcase><testcase classname="tests.test_body_recovery_regressions" name="test_popen_failure_fences_the_unregistered_invocation" time="0.087" /></testsuite></testsuites>

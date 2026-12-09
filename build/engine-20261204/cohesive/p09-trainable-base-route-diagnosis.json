@@ -1,0 +1,393 @@
+{
+  "schema": "p09-trainable-base-route-diagnosis-v1",
+  "at": 1796583129.7324102,
+  "verdict": "P09_OPEN;_QUEUED_CPU_ROUTE_NEEDS_SMALL_SHARED_FIX",
+  "existing_interfaces_sufficient": false,
+  "worker": {
+    "actual_model": "gpt-6.1-sol",
+    "effort": "medium",
+    "provider": "Codex",
+    "additional_spend_usd": 0,
+    "routing": "no-match .3 / Haiku .782 is heuristic only; does not establish qualification"
+  },
+  "identity": {
+    "cwd": "C:/hive-work/cmp",
+    "root": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "dirty_aggregate": "preserved; no source/config edit by this diagnosis",
+    "source_sha256": {
+      "src/hive/m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+      "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "src/hive/source_workflow.py": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+      "src/hive/resource_leases.py": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638",
+      "src/hive/outcome_learning.py": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+      "src/hive/supervisor.py": "05c5ea5715abcc4768613dd6a03b72e8e133d41ee16d1e949ccfd22d9218663e",
+      "configs/model_dispatch.json": "899c2da828ee83a78b30a553cfb266ff56736a7f544d2f1d3c654c50151c3492"
+    }
+  },
+  "inputs": {
+    "p09-residual-independent-review.md": "eab43e84436b646dab85913763c9c99bdf0a450db66bf11647b0ec7511ceb42f",
+    "p09-residual-independent-review.json": "e2c557da655b9a55cb9c73f1d942688ce5ae8e2642d2de96afb447189b308aa1",
+    "p09-residual-independent-review-addendum.json": "b968683ab291939174958b1dc552ba4838efe838478360217cc3bfa81ae373f3",
+    "p09-adapter-gated-run003-root-readback.json": "dacdd9b79bc433fa11823224454435c828f98f4ab7607840ca683c8f4ffdee39",
+    "p09-adapter-gated-run003-evidence.json": "a3ee7cb3d6aa098e64e9de714ef24ba769b8261c28cd43d498cb90682c8568ad",
+    "p09-adapter-gated-run003-qualification.json": "891f4163dc7fbb290b1d999b73a7f5c3851b9b7de6e383f147457b2a3c6fb1b5",
+    "p09-adapter-gated-run.py": "1b093f2e7ace3502d3b45e905ff53a3286a39fd9a5c06f7afb95ad7a705763b3"
+  },
+  "attachment": {
+    "path": "C:/Users/ianmy/.t3/userdata/attachments/f70b321c-e41e-47c7-862f-a51db9f388ad-f1597f8f-a1a8-4c4e-975b-89779b57368f-md.md",
+    "lanes": "A compatibility; B actual useful stream and source eligibility; C only after target/data qualified"
+  },
+  "scope": {
+    "model_calls": 0,
+    "training": false,
+    "serve": false,
+    "gpu": false,
+    "installs_downloads": false,
+    "canonical_writes": false,
+    "supervisor_calls": false,
+    "scratch_writes": false,
+    "brain_private_evaluator_TV_reads": false,
+    "nested_agents": false,
+    "weights_rehashed": false,
+    "only_writes": "three new cohesive p09-trainable-base-route reports"
+  },
+  "read_only_canonical": {
+    "root": "C:/hive-work/demo/c5d",
+    "explicit_close": true,
+    "checkpoint": null,
+    "supervisor": {
+      "heartbeat_at": 1796583127.690023,
+      "owner": "sup-29664-bd22df",
+      "pid": 29664,
+      "token": "134410521392958164"
+    },
+    "live_token": "134410521392958164",
+    "control": {
+      "maintenance_hold": true,
+      "pause": true,
+      "stop": false
+    },
+    "sample_live_leases": [],
+    "sample_active_disk_holds": [
+      "dk-bb2e4055a3ec",
+      "dk-7d78cb271e0d"
+    ]
+  },
+  "limitations": [
+    {
+      "at": "src/hive/supervisor.py:638-648",
+      "fact": "run_source_job calls run_job inline. No source_callback hook in inspected current tree. Supervisor must own CPU Operation and joined requests in this same process; a shell owner cannot lend a parent lease."
+    },
+    {
+      "at": "src/hive/source_workflow.py:1011-1024",
+      "fact": "Contract backend reaches source_call unless an effective harness route supersedes it. No CPU-service context is forwarded. resident_context and collect_stats must be false for proposed PEFT calls."
+    },
+    {
+      "at": "src/hive/m2_model.py:967-1037",
+      "fact": "source_call starts at discovery.pol, reserves default GPU demand before ordinary apply_backend, has no occupancy_parent parameter and makes Model without that parent. Gated callback instead constructs nonstub Model with op.lease.rid directly in its owning process."
+    },
+    {
+      "at": "configs/model_dispatch.json; hive-qwen3-0.6b-peft.approval.json",
+      "fact": "Only Qwen backend is fixed 27120 with run003 fixture selection-store and plumbing_fixture scope; hash-bound active approval covers fixture only. Append separate base-only backend/approval; never reuse fixture scope for useful tasks or change gpt-oss default."
+    },
+    {
+      "at": "src/hive/m2_model.py:523-622,652-691",
+      "fact": "Bound live inference requires approved slot and matching full base/tokenizer/template/runtime/adapter binding. Removing slot or using stub is not a solution. A fresh unlabelled slot can resolve the base when checkpoint is None; add a base-only refusal guard for any checkpoint/adapter."
+    },
+    {
+      "at": "src/hive/resource_leases.py:776-789,916-925,973-975",
+      "fact": "Parent must be same live PID AND start token, RESERVED/unexpired, CPU until_completion peft:<base_id>, no parent and zero token counts. Joined call is foreground local_inference and exactly zero incremental RAM/threads. Keep owner validation unchanged; background maintenance cannot join."
+    },
+    {
+      "at": "src/hive/adapter_runtime.py:344-380,397-417,600-692",
+      "fact": "PeftEngine already supports adapters=[]. Operation/ChildJob/YieldMonitor/owned_listener provide existing lifecycle primitives. run_fixture always trains; raw serve alone lacks admission. A small supervisor-scoped lifecycle helper can preserve frozen engine bytes and runtime identity."
+    },
+    {
+      "at": "src/hive/adapter_runtime.py:397-409",
+      "fact": "Actual engine limits: 2048 tokenizer input, max output clamped to 512. Backend context 4096 and gateway role 4096/2048 do not extend that. Proposed complete conservative input 2048/output 512; no LM Studio SDK resident capture or v0 stats."
+    },
+    {
+      "at": "src/hive/source_workflow.py:735-746",
+      "fact": "Initial eligible check defaults to GPU. First CPU job therefore runs at root release without active GPU leases. Idle resident gpt-oss stays. Future active-GPU concurrency would need join-aware CPU readiness with identical owner checks, not blanket bypass."
+    },
+    {
+      "at": "src/hive/adapter_runtime.py:168; src/hive/source_workflow.py:1027-1043",
+      "fact": "response_model echoes dispatch label; not sufficient base identity. Preserve verified binding/engine/runtime and owned service receipt through source_call result, source reply, recovery and episode attribution. Do not rewrite historic provenance from current config."
+    }
+  ],
+  "first_useful_job": {
+    "source_group": "hive-outcome-check-log-protection",
+    "observed": [
+      {
+        "job": "sj-81174d119a2f",
+        "collector": [
+          {
+            "role": "check_log:independent-reserved-vram-check",
+            "path": "C:\\hive-jobs\\sj-81174d119a2f\\logs\\2-independent-reserved-vram-check.log",
+            "expected_sha256": "0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f",
+            "status": "not_opened_protected_path",
+            "outcome_bearing": false
+          }
+        ],
+        "raw_sha256": "cb5dfa6da623c7c92254eccda3a47f65785460fb15c2abd50fc74f74b8813965",
+        "lf_sha256": "0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f",
+        "bytes": 530
+      },
+      {
+        "job": "sj-bddbc30736d9",
+        "collector": [
+          {
+            "role": "check_log:independent-reserved-vram-check",
+            "path": "C:\\hive-jobs\\sj-bddbc30736d9\\logs\\1-independent-reserved-vram-check.log",
+            "expected_sha256": "e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9",
+            "status": "not_opened_protected_path",
+            "outcome_bearing": false
+          }
+        ],
+        "raw_sha256": "76bebec8ec235c164ebf58ff127a8d4d0fb7adc93b295733d557e5346b924b95",
+        "lf_sha256": "e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9",
+        "bytes": 443
+      },
+      {
+        "job": "sj-bddbc30736d9",
+        "collector": [
+          {
+            "role": "check_log:independent-reserved-vram-check",
+            "path": "C:\\hive-jobs\\sj-bddbc30736d9\\logs\\2-independent-reserved-vram-check.log",
+            "expected_sha256": "0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f",
+            "status": "not_opened_protected_path",
+            "outcome_bearing": false
+          }
+        ],
+        "raw_sha256": "cb5dfa6da623c7c92254eccda3a47f65785460fb15c2abd50fc74f74b8813965",
+        "lf_sha256": "0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f",
+        "bytes": 530
+      }
+    ],
+    "source": "outcome_learning.py:34,98-115,242-244",
+    "task_class": "UNKNOWN; real execution is not a natural-source certificate",
+    "current_correction": "CRLF-to-LF hash check already exists; do not implement that old inventory item again",
+    "file_not_in_HEAD": "src/hive/outcome_learning.py is untracked at HEAD; freeze hash-bound asset before ordinary git-archive source job"
+  },
+  "canonical_job_ancestry": {
+    "sj-81174d119a2f": {
+      "contract_ref": "artifacts/81174d119a2f6158688acbdc37feaf7a717ba50ec7b0800dbe643be529bbfa36.json",
+      "source_group": "hive-gpu-headroom",
+      "state": "DELIVERED",
+      "repository": {
+        "path": "C:/hive-work/cmp",
+        "revision": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf"
+      },
+      "runtime_retest": null
+    },
+    "sj-8229c79e9709": {
+      "contract_ref": "artifacts/8229c79e97092b80014dafa8f177e8055964de3cc853b8bdd35f77f182ee7f6f.json",
+      "source_group": "hive-maintenance-history",
+      "state": "FAILED",
+      "repository": {
+        "path": "C:/hive-work/cmp",
+        "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b"
+      },
+      "runtime_retest": {
+        "hypothesis": "Final-batch Python syntax guard plus indentation prompt prevents invalid staging poisoning; same objective, pinned source, checks and per-call caps.",
+        "previous_job": "sj-721dc158e657",
+        "revision": "1256606"
+      }
+    },
+    "sj-0088a449f7a9": {
+      "contract_ref": "artifacts/0088a449f7a98eba1d2ce0a2419c3dc4e2b31f0a8a0ae881305799f99a09305d.json",
+      "source_group": "hive-resource-readiness",
+      "state": "FAILED",
+      "repository": {
+        "path": "C:/hive-work/cmp",
+        "revision": "7ec6064"
+      },
+      "runtime_retest": null
+    },
+    "sj-bddbc30736d9": {
+      "contract_ref": "artifacts/bddbc30736d9797027a668bde2dbae925057541eb409bcc4dbab800a062a42f6.json",
+      "source_group": "hive-gpu-headroom",
+      "state": "DELIVERED",
+      "repository": {
+        "path": "C:/hive-work/cmp",
+        "revision": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf"
+      },
+      "runtime_retest": {
+        "campaign": "P09",
+        "captured_context_length": 32768,
+        "checker_pins": {
+          "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_gpu_profile_source.py": "2a324aa16704dd9b8330598f9a2d0004667ccff0fe44a8acbe2486aefa61e2c8"
+        },
+        "classification": "same-source residual-after-procedure-fix measurement; task evidence class remains unqualified",
+        "compile_check_change": "Equivalent in-memory compile; py_compile explicitly writes bytecode despite -B.",
+        "executor_head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+        "executor_source_sha256": {
+          "src\\hive\\m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+          "src\\hive\\source_workflow.py": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14"
+        },
+        "hypothesis": "Use the reviewed syntax/anchor guards and actual resident output allowance before considering a weight change.",
+        "input_allowance": 4096,
+        "new_independent_group": false,
+        "output_allowance_derivation": "captured contextLength minus retained input allowance",
+        "previous_contract_ref": "artifacts/81174d119a2f6158688acbdc37feaf7a717ba50ec7b0800dbe643be529bbfa36.json",
+        "previous_job": "sj-81174d119a2f",
+        "source_base": "original faulty contract base retained for matched residual measurement; current parent already has its independent repair"
+      }
+    },
+    "sj-fb0d146b1ce4": {
+      "contract_ref": "artifacts/fb0d146b1ce4b6381a5da37acd44764d73ba1e4d838de99b933c7d1e723bb49d.json",
+      "source_group": "hive-maintenance-history",
+      "state": "DELIVERED",
+      "repository": {
+        "path": "C:/hive-work/cmp",
+        "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b"
+      },
+      "runtime_retest": {
+        "campaign": "P09",
+        "captured_context_length": 32768,
+        "checker_pins": {
+          "C:/hive-work/cmp/build/engine-20261204/autonomous/check_maintenance_history_source.py": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0"
+        },
+        "classification": "same-source residual-after-procedure-fix measurement; task evidence class remains unqualified",
+        "executor_head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+        "executor_source_sha256": {
+          "src\\hive\\m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+          "src\\hive\\source_workflow.py": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14"
+        },
+        "hypothesis": "Use the reviewed syntax/anchor guards and actual resident output allowance before considering a weight change.",
+        "input_allowance": 4096,
+        "new_independent_group": false,
+        "output_allowance_derivation": "captured contextLength minus retained input allowance",
+        "previous_contract_ref": "artifacts/8229c79e97092b80014dafa8f177e8055964de3cc853b8bdd35f77f182ee7f6f.json",
+        "previous_job": "sj-8229c79e9709",
+        "source_base": "original faulty contract base retained for matched residual measurement; current parent already has its independent repair"
+      }
+    },
+    "sj-1d99fba7bbc6": {
+      "contract_ref": "artifacts/1d99fba7bbc65938cd945f5e970ad1359a4c1c5110cfa0b89c2966ef1f4985a0.json",
+      "source_group": "hive-resource-readiness",
+      "state": "FAILED",
+      "repository": {
+        "path": "C:/hive-work/cmp",
+        "revision": "7ec6064"
+      },
+      "runtime_retest": {
+        "campaign": "P09",
+        "captured_context_length": 32768,
+        "checker_pins": {
+          "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_readiness_source.py": "bf015b057ef7fc5d78f377a10d405927e91d78663142927e070ca648b00165dd"
+        },
+        "classification": "same-source residual-after-procedure-fix measurement; task evidence class remains unqualified",
+        "executor_head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+        "executor_source_sha256": {
+          "src\\hive\\m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+          "src\\hive\\source_workflow.py": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14"
+        },
+        "hypothesis": "Use the reviewed syntax/anchor guards and actual resident output allowance before considering a weight change.",
+        "input_allowance": 4096,
+        "new_independent_group": false,
+        "output_allowance_derivation": "captured contextLength minus retained input allowance",
+        "previous_contract_ref": "artifacts/0088a449f7a98eba1d2ce0a2419c3dc4e2b31f0a8a0ae881305799f99a09305d.json",
+        "previous_job": "sj-0088a449f7a9",
+        "source_base": "original faulty contract base retained for matched residual measurement; current parent already has its independent repair"
+      }
+    }
+  },
+  "independent_review_ancestry": {
+    "sj-bddbc30736d9": {
+      "origin": "sj-81174d119a2f",
+      "group": "hive-gpu-headroom",
+      "verdict": "ACCEPTED_SCOPED_DEVELOPMENT_ONLY",
+      "contract": {
+        "input_file": "src/hive/local_profile.py",
+        "input_sha256": "f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac",
+        "output_sha256": "cd76b6298b3c03ef023214cb9b6ad12f18f760f2e08484e815a15dc85335dea2",
+        "change_patch_sha256": "9276466dec01af4012a78751a8af71ae668eebfdc0e0e71fc5f7a30a597080e0",
+        "rollback_patch_sha256": "cd393196dff178e13899c0fd8ea21bb324409d5ca7081be722c127192a0fe243",
+        "source_revision": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf",
+        "contract_ref": "artifacts/bddbc30736d9797027a668bde2dbae925057541eb409bcc4dbab800a062a42f6.json",
+        "requirement_revision": 1,
+        "evidence_ref": "artifacts/a2a5d2415479deeebffeefd47f6e3390d66db71a542e722dacae3066ae030f22.json",
+        "producer": {
+          "model": "openai/gpt-oss-20b",
+          "variant": "openai/gpt-oss-20b@mxfp4 (GGUF MXFP4)",
+          "server": "LM Studio /api/v0/chat/completions at localhost:1234",
+          "runtime": "llama.cpp-win-x86_64-nvidia-cuda12-avx2 2.83.0",
+          "context_length": 32768,
+          "sampling": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "top_k": 40,
+            "seed_sequence": [
+              2026112901,
+              2026112902,
+              2026112903
+            ],
+            "max_tokens": 28672
+          },
+          "workflow": "source_workflow (executor source_workflow.py 0894096e, m2_model.py b7d0a441)"
+        },
+        "checker_sha256": "2a324aa16704dd9b8330598f9a2d0004667ccff0fe44a8acbe2486aefa61e2c8",
+        "class": "execution_data_kind=real; task_evidence_class=UNKNOWN (unqualified); same-source residual retest; DEVELOPMENT ONLY; not natural-training-certified; not a skill label (sk-94c4509a3d55 retrieved, not invoked)"
+      },
+      "input_sha256": null
+    },
+    "sj-fb0d146b1ce4": {
+      "origin": "sj-8229c79e9709",
+      "group": "hive-maintenance-history",
+      "verdict": "FROZEN_CHECKER_PASS_REJECTED_ON_WHOLE_RESULT_REVIEW",
+      "contract": {
+        "input_file": "src/hive/supervisor.py",
+        "input_sha256": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5",
+        "output_sha256": "3cbc00882bd6f4d0820398099167590f979845987bb8335ce5a0b42c5752ebdb",
+        "change_patch_sha256": "c9ccbc43ae4416e9eb5856960572dd0b6a4af17e1dd803b169bcfbdfb80711cb",
+        "rollback_patch_sha256": "558b20c58c6d004f452a45f8c7083d3a677b5fb6ccfe8c14c29bed91b5ecb9d7",
+        "source_revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+        "contract_ref": "artifacts/fb0d146b1ce4b6381a5da37acd44764d73ba1e4d838de99b933c7d1e723bb49d.json",
+        "requirement_revision": 1,
+        "evidence_ref": "artifacts/ccda824a3463d575e6e86d932e0e582d23d76d3a7ff400faee09b0d54df4f22a.json",
+        "producer": {
+          "model": "openai/gpt-oss-20b",
+          "variant": "openai/gpt-oss-20b@mxfp4 (GGUF MXFP4)",
+          "server": "LM Studio /api/v0/chat/completions at localhost:1234",
+          "runtime": "llama.cpp-win-x86_64-nvidia-cuda12-avx2 2.83.0",
+          "context_length": 32768,
+          "sampling": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "top_k": 40,
+            "seed_sequence": [
+              2026112901,
+              2026112902,
+              2026112903
+            ],
+            "max_tokens": 28672
+          },
+          "workflow": "source_workflow (executor source_workflow.py 0894096e, m2_model.py b7d0a441)"
+        },
+        "checker_sha256": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+        "class": "execution_data_kind=real; task_evidence_class=UNKNOWN; checker-pass but whole-result REJECTED: must not become a positive training label or be applied; retained as a negative-quality development observation"
+      },
+      "input_sha256": null
+    },
+    "sj-1d99fba7bbc6": {
+      "origin": "sj-0088a449f7a9",
+      "group": "hive-resource-readiness",
+      "verdict": "FAILED_PRESERVED",
+      "contract": null,
+      "input_sha256": "49c29469c5f4fc84eab672e52f099a57ab795f78ebf77f2e1d1d9bb388da5ebc"
+    }
+  },
+  "eligibility": "No Qwen natural source-task baseline, selected specialist, training-eligible dataset or fixture-transfer claim. All residual groups exposed development; no new holdout from reruns.",
+  "next_step": "Implement/review bounded same-supervisor CPU lifecycle and gateway seams; freeze independent whole-result checker; at root release run first useful base-only job. Retain failures and independent class/source evidence before selecting any specialist.",
+  "report_admission": {
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_token": "134410452943140077",
+    "coverage": "root 268435456-byte build output demand; observe_growth false"
+  }
+}

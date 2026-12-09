@@ -1,0 +1,29 @@
+{
+  "schema": "hive-work-order-v1",
+  "goal": "Run three deterministic Pantheon operators on frozen inputs.",
+  "input": "configs/pantheon-operator-example/input",
+  "steps": [
+    {
+      "capability": "pantheon.arith",
+      "attempts": 1,
+      "args": {
+        "input": "step-1.input.json"
+      }
+    },
+    {
+      "capability": "pantheon.lexrank",
+      "attempts": 1,
+      "args": {
+        "input": "step-2.input.json"
+      }
+    },
+    {
+      "capability": "pantheon.fields",
+      "attempts": 1,
+      "args": {
+        "input": "step-3.input.json"
+      }
+    }
+  ],
+  "wall_s": 300
+}

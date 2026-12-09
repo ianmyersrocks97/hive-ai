@@ -1,0 +1,840 @@
+{
+  "kind": "p11-upstream-fixes-independent-review",
+  "schema": 1,
+  "date": "2026-12-06",
+  "verdict": "PASS_SCOPED_READY_FOR_ROOT_INTEGRATION",
+  "scope": [
+    "U1",
+    "U2"
+  ],
+  "blockers": [],
+  "findings": [
+    {
+      "id": "U1",
+      "status": "CLOSED",
+      "evidence": "All failure/record persistence paths use the fresh gate before and after reservation; post-reservation cancellation retains resource accounting."
+    },
+    {
+      "id": "U2",
+      "status": "CLOSED",
+      "evidence": "Exact two-hunk hook matches test constants; guards discovery/import/enumeration and dispatch, handles sentinel locally, continues later units."
+    },
+    {
+      "id": "E1",
+      "severity": "informational",
+      "status": "RECONCILED_PREFIX_ONLY",
+      "path": "p11-upstream-fixes-logs/01-hold-proofs.log",
+      "pinned_sha256": "3e89cd7cd5c423165a29b35512671282fc41178fea8cce6252b73c0b836f7c1e",
+      "current_sha256": "5f0b1cc20c0d635d9eec7e779543bf30ff0e7eee5da61c6ed9feabb1060f7727",
+      "prefix_bytes": 807,
+      "file_bytes": 1143,
+      "suffix_bytes": 336
+    },
+    {
+      "id": "E2",
+      "severity": "informational",
+      "detail": "No-accounting-write wording excludes the post-reservation cancellation case; source/tests correctly retain RELEASED/cancelled accounting."
+    }
+  ],
+  "target": {
+    "root": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "first_shell_proved": true
+  },
+  "independently_executed_tests": false,
+  "models_or_network_run": false,
+  "integrated": false,
+  "registered": false,
+  "live_supervisor_run": false,
+  "route": {
+    "advisory": {
+      "tester": 0.95,
+      "sonnet": 0.698,
+      "complexity": 0.521
+    },
+    "authorized_existing_route": "Codex gpt-6.1-sol high",
+    "provider_side_identity_independently_introspected": false,
+    "delegates": 0,
+    "extra_spend_usd": 0,
+    "token_cache_usage": "unavailable"
+  },
+  "hook": {
+    "matches_test_patch": true,
+    "anchor_counts": [
+      1,
+      1
+    ],
+    "in_memory_ast_parse": true,
+    "executed": false,
+    "maintenance_unchanged": true
+  },
+  "gate_call_paths": [
+    {
+      "caller": "run_watch",
+      "callee": "_fail",
+      "line": 325,
+      "last_arg": "gate"
+    },
+    {
+      "caller": "run_watch",
+      "callee": "_record",
+      "line": 335,
+      "last_arg": "gate"
+    },
+    {
+      "caller": "run_watch",
+      "callee": "_fail",
+      "line": 329,
+      "last_arg": "gate"
+    },
+    {
+      "caller": "run_watch",
+      "callee": "_fail",
+      "line": 331,
+      "last_arg": "gate"
+    },
+    {
+      "caller": "run_watch",
+      "callee": "_fail",
+      "line": 339,
+      "last_arg": "gate"
+    },
+    {
+      "caller": "_fail",
+      "callee": "_reserved",
+      "line": 295,
+      "last_arg": "gate"
+    },
+    {
+      "caller": "_record",
+      "callee": "_reserved",
+      "line": 402,
+      "last_arg": "gate"
+    }
+  ],
+  "author_test_results_only": {
+    "focused": "42 passed in 8.74s",
+    "neighbors": "234 passed in 54.73s",
+    "disk_leases": "39 passed in 16.31s",
+    "mutant_failure_counts": {
+      "u1-fail-gate-off": 18,
+      "u1-postreserve-gate-off": 2,
+      "u1-prereserve-gate-off": 16,
+      "dedup-off": 6,
+      "origin-discriminator-off": 1,
+      "isolation-off": 6,
+      "interface-ignored": 1,
+      "due-ordinal-off": 1
+    },
+    "prefix_red": {
+      "failed": 19,
+      "passed": 23
+    }
+  },
+  "log_binding": {
+    "retained_count": 18,
+    "hashes_listed_in_fixes_json": 14,
+    "whole_file_pins_matching": 13,
+    "prefix_only_pin": 1,
+    "additional_logs_independently_hashed": [
+      "40-final-focused.log",
+      "41-neighbors-da-rl.log",
+      "42-final-hashes.log",
+      "43-canonical-readback.log"
+    ],
+    "limitations": [
+      "Retained author logs, not independently rerun or process-attested.",
+      "Two baseline reservations, later baseline log retained at shared filename.",
+      "Several final receipts report observed_growth=null; no measured growth claim."
+    ]
+  },
+  "logs": [
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/00-baseline.log",
+      "sha256": "e72d3c39602b8d9ae39c58a907c74136a13ad59953218a8103785340bba780bc",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": null,
+      "receipt": null
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/01-hold-proofs.log",
+      "sha256": "5f0b1cc20c0d635d9eec7e779543bf30ff0e7eee5da61c6ed9feabb1060f7727",
+      "pinned_in_fixes_json": true,
+      "matches_pin": false,
+      "summary": null,
+      "receipt": null
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/10-focused-a.log",
+      "sha256": "a2cdae90e4a0cf53a4fd3329dff64e98c6dbba8c517e70138391cf038e7de300",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "42 passed in 7.73s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-bf710707fdf0",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 1628517
+        },
+        "exit": 0
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-baseline.log",
+      "sha256": "031767aad331cb04054718d4c52e0fdef65a523ded59e910695cd9cf17a069ee",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "42 passed in 7.88s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-a3ae2c2ef1f9",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 0
+        },
+        "exit": 0
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-dedup-off.log",
+      "sha256": "82bcb3dab3c9d5ec492790107246c13fcfc93235bf24ffafa47942023e78cf36",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "6 failed, 36 passed in 7.45s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-427180f5c561",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 1649945
+        },
+        "exit": 1
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-due-ordinal-off.log",
+      "sha256": "598a8432041914e9a864d8da149514b5088fb39eda28b6cbad9505fc027a9d76",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "1 failed, 41 passed in 8.35s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-c2d0ac20f7bd",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 1640285
+        },
+        "exit": 1
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-interface-ignored.log",
+      "sha256": "e33ab13f30566d9dc1cd7200dd242c51737271b3d8be273fc512fa016605ec5f",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "1 failed, 41 passed in 7.99s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-0ca78c439f84",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 1635792
+        },
+        "exit": 1
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-isolation-off.log",
+      "sha256": "b3c91083d9166df36c15d4462b6ca92f6905cdd1bec5a1d156d91cadde1ed23e",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "6 failed, 36 passed in 8.34s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-6e7774a425bb",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 1635533
+        },
+        "exit": 1
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-origin-discriminator-off.log",
+      "sha256": "dcf64868e9334096e2692fc25b670810334e3e1562f478d4ac5f945803d6a623",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "1 failed, 41 passed in 8.49s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-929d56163923",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 1652108
+        },
+        "exit": 1
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-u1-fail-gate-off.log",
+      "sha256": "6ecbe74d4a5d96a76fc9aab50578fc48a4ccb657212c4367161918bde1ea4edd",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "18 failed, 24 passed in 8.79s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-6b913c7ab4ef",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 1648810
+        },
+        "exit": 1
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-u1-postreserve-gate-off.log",
+      "sha256": "9c595fc3bdae43f84fbf423d8a489453e2795f552b5175eaec28319511b1bd66",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "2 failed, 40 passed in 8.45s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-7987c8528da5",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 1664231
+        },
+        "exit": 1
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-u1-prereserve-gate-off.log",
+      "sha256": "5ea9871bf09049449dd4e5b5689b528b45b9f49f3ed6bdb6dc644569c07bc1e4",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "16 failed, 26 passed in 9.32s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-a6d39a2042e8",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 1659639
+        },
+        "exit": 1
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/21-prefix-module-red.log",
+      "sha256": "9569336094f145cb11e3a9dd9c6e0fa64aafcca60c4048abd55f20fab19ca4f4",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "19 failed, 23 passed in 8.46s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-f21871d3d754",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": 1657032
+        },
+        "exit": 1
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/30-neighbors.log",
+      "sha256": "8eac7667f81c19b9c464a221f3126ebafdd8d33e736c205125d8a47365e5c185",
+      "pinned_in_fixes_json": true,
+      "matches_pin": true,
+      "summary": "234 passed in 54.73s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-4fdfbd712869",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": null
+        },
+        "exit": 0
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/40-final-focused.log",
+      "sha256": "ee2a5e9642556e08b1c98ed405f7e55a87f746461ba62d6ba57c16619949e51e",
+      "pinned_in_fixes_json": false,
+      "matches_pin": null,
+      "summary": "42 passed in 8.74s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-679bd6acb61d",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": null
+        },
+        "exit": 0
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/41-neighbors-da-rl.log",
+      "sha256": "1d194345ff526b4eb52faa7fd33c8efba34083534615edc5d28782a0f77c2e66",
+      "pinned_in_fixes_json": false,
+      "matches_pin": null,
+      "summary": "39 passed in 16.31s",
+      "receipt": {
+        "hold_before": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "hold_before_release": {
+          "pid": 21792,
+          "token": "134410452943140077",
+          "fresh": "134410452943140077"
+        },
+        "rid": "dk-5cf36407c123",
+        "released": "RELEASED",
+        "outcome": "ok",
+        "observed_growth": {
+          "c:\\hive-work\\p11-upstream-fixes-scratch": null
+        },
+        "exit": 0
+      }
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/42-final-hashes.log",
+      "sha256": "26e3e8c4f909b47c8a3ee0f9a3a1212b462fa4f9b8fb32c1cf5257a36f985397",
+      "pinned_in_fixes_json": false,
+      "matches_pin": null,
+      "summary": null,
+      "receipt": null
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/43-canonical-readback.log",
+      "sha256": "dea11e0ae9a4c124a2cee12cca3d9d9e38ff5e79340a41d533878699dbbafd34",
+      "pinned_in_fixes_json": false,
+      "matches_pin": null,
+      "summary": null,
+      "receipt": null
+    }
+  ],
+  "canonical_readback": {
+    "read_only_api": "hive.executable_skills.ReadOnlyStore",
+    "explicitly_closed": true,
+    "root_hold_at_read": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077"
+    },
+    "fresh_token_at_read": "134410452943140077",
+    "author_admissions": [
+      {
+        "rid": "dk-bf710707fdf0",
+        "op_key": "p11-upstream-fixes-a",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 9064,
+        "token": "134410617338554656"
+      },
+      {
+        "rid": "dk-0beb23a1cf78",
+        "op_key": "p11-upstream-fixes-mut-baseline",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 20692,
+        "token": "134410617663345031"
+      },
+      {
+        "rid": "dk-6b913c7ab4ef",
+        "op_key": "p11-upstream-fixes-mut-u1-fail-gate-off",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 35224,
+        "token": "134410617792980277"
+      },
+      {
+        "rid": "dk-7987c8528da5",
+        "op_key": "p11-upstream-fixes-mut-u1-postreserve-gate-off",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 31804,
+        "token": "134410617891715018"
+      },
+      {
+        "rid": "dk-a6d39a2042e8",
+        "op_key": "p11-upstream-fixes-mut-u1-prereserve-gate-off",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 16032,
+        "token": "134410617987142577"
+      },
+      {
+        "rid": "dk-427180f5c561",
+        "op_key": "p11-upstream-fixes-mut-dedup-off",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 17628,
+        "token": "134410618091454574"
+      },
+      {
+        "rid": "dk-929d56163923",
+        "op_key": "p11-upstream-fixes-mut-origin-discriminator-off",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 40408,
+        "token": "134410618178277227"
+      },
+      {
+        "rid": "dk-6e7774a425bb",
+        "op_key": "p11-upstream-fixes-mut-isolation-off",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 26216,
+        "token": "134410618275489658"
+      },
+      {
+        "rid": "dk-0ca78c439f84",
+        "op_key": "p11-upstream-fixes-mut-interface-ignored",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 39232,
+        "token": "134410618371397329"
+      },
+      {
+        "rid": "dk-c2d0ac20f7bd",
+        "op_key": "p11-upstream-fixes-mut-due-ordinal-off",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 38392,
+        "token": "134410618466374492"
+      },
+      {
+        "rid": "dk-a3ae2c2ef1f9",
+        "op_key": "p11-upstream-fixes-mut-baseline",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 8968,
+        "token": "134410618564075046"
+      },
+      {
+        "rid": "dk-f21871d3d754",
+        "op_key": "p11-upstream-fixes-prefix-module",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 38860,
+        "token": "134410618794587349"
+      },
+      {
+        "rid": "dk-4fdfbd712869",
+        "op_key": "p11-upstream-fixes-neighbors",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 31204,
+        "token": "134410618953840364"
+      },
+      {
+        "rid": "dk-679bd6acb61d",
+        "op_key": "p11-upstream-fixes-final-focused",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 21876,
+        "token": "134410619845429884"
+      },
+      {
+        "rid": "dk-5cf36407c123",
+        "op_key": "p11-upstream-fixes-final-neighbors2",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 5472,
+        "token": "134410619944601348"
+      }
+    ],
+    "all_author_reservations_released_ok": true,
+    "legacy_head": {
+      "action_ref": "artifacts/4e26533a925d51d368f69a76a18910391026560f97a48feddcf4cae5e9bf6939.json",
+      "actions": [
+        "artifacts/4e26533a925d51d368f69a76a18910391026560f97a48feddcf4cae5e9bf6939.json"
+      ],
+      "basis_sha256": "10c2493a74ad49b822e542fe84c9ba9b9fe7f10ddf1d4c0dd576cc9b35070908",
+      "claim": {
+        "assertion": "strict_adapter_check (`Literal[\"warn\", \"error\", \"ignore\"]`, *optional*, defaults to `\"warn\"`):",
+        "basis": "extract",
+        "claim_id": "p11-peft-strict-adapter-check",
+        "content_sha256": "c54944c6b78268944d482769c3a21881286a0a6774d40bb6ef636bb007937642",
+        "current_ref": "artifacts/385ec8dddc8a2d3eb7c0979d2561f19ccebc87e5e60f3a59b5fe990d6ffc9b6e.json",
+        "families": [
+          "peft-adapter-serving"
+        ],
+        "outcome_reviews": [],
+        "sources": [
+          {
+            "sha256": "240b95031ebff2e9c212e0c352c75f05cd97dd4c8dc42d41477e596d4b5927c8",
+            "source": "https://raw.githubusercontent.com/huggingface/peft/v0.22.0/src/peft/peft_model.py"
+          }
+        ],
+        "status": "source_supported",
+        "updated_at": 1796582468.473332,
+        "version": 1,
+        "versions": [
+          "artifacts/385ec8dddc8a2d3eb7c0979d2561f19ccebc87e5e60f3a59b5fe990d6ffc9b6e.json"
+        ]
+      },
+      "observations": [
+        "artifacts/ecfbb1534cc54155a79a7b6d214938d59a1d06cd4b0eaa7659f834b24edd6a18.json",
+        "artifacts/420ddc4718f7aa5c6328f203770f2941ce20c6df8aef4fd67d679bf0049797f6.json"
+      ]
+    },
+    "legacy_basis_rederived": "10c2493a74ad49b822e542fe84c9ba9b9fe7f10ddf1d4c0dd576cc9b35070908",
+    "legacy_basis_matches": true,
+    "watch_index": null,
+    "watch_state": null
+  },
+  "launch_conditions": [
+    "Apply exact corrected hook to pinned base; record integrated maintenance hash and preserve real queue/control callable.",
+    "Externally/root-admit explicit registration covering canonical artifacts/index/SQLite; register is not self-admitted.",
+    "Use existing admitted root; status/units instantiate writable Store.",
+    "Honor hold/foreground gates and existing supervisor cadence; retain actual retrieval/identity, dedup, settlement and owner-token-number provenance.",
+    "Prove first real cycle before live integration claim; distinguish operator/idle/step from continuing recurrence."
+  ],
+  "limits": [
+    "Only U1/U2 re-reviewed; no broader re-audit or P10 rerun.",
+    "Strict-loader missing/unexpected/incompatible-key behavior remains OPEN.",
+    "No upgrade, activation, schedule, learning/model/general efficiency benefit qualified."
+  ],
+  "hashes_before": {
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes.json": "3fd802efd2444e566bba8c2c616011644016e2d19e0f99a707596a3714ad8987",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes.md": "4af499e539129d248ac337595d8be8b3b155e62b9b32b3c97a041542a380f991",
+    "C:/hive-work/cmp/src/hive/upstream_learning.py": "db9649e46e3ec9128faafb2f4abad548767b83875d0a37960223f7a493916759",
+    "C:/hive-work/cmp/tests/test_upstream_learning.py": "64abf01d4105a785d4cf14f4e9950a22583dfff6f05c49c64c72d66cd48b5ed0",
+    "C:/hive-work/cmp/src/hive/maintenance.py": "fdc1b75e8606d1968c1f4a41f8ee42361f14c2d5af17ce3945a5b84aee97d34d",
+    "C:/hive-work/cmp/src/hive/supervisor.py": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7",
+    "C:/hive-work/cmp/src/hive/disk_admission.py": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+    "C:/hive-work/cmp/src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "C:/hive-work/cmp/src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-runtime-independent-review.md": "f1d9568ac150fbb8395d8ac2a0ac69728f66d41c87ccbe0e7b3667d513bf4373",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-runtime-independent-review.json": "326e632cb3bca39589b6aa7b2b6874f0ccb1fdecccaa28a27d25230c385eff87",
+    "C:/hive-work/p11-upstream-fixes-scratch/upstream_learning.before-fix.py": "f2a909078f3439facf9b47eefcc0db24267baee89d5828cb7895f9bd7dd8e6e1",
+    "C:/hive-work/p11-upstream-fixes-scratch/test_upstream_learning.before-fix.py": "082612b3893741a422f591a14aec3d6e58bac7a8948c51cf120bfdace9695dd2",
+    "C:/hive-work/p11-upstream-fixes-scratch/mutrun.sh": "5a51e6ff4ebafee5270f561f997781da5cce86c801aac6c28adce8e91719b92d",
+    "C:/hive-work/p11-upstream-fixes-scratch/mutate.py": "635bf730ef4c08edac227a671de507341f55e4e46fdfdd2063ced12eb111ede1",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/00-baseline.log": "e72d3c39602b8d9ae39c58a907c74136a13ad59953218a8103785340bba780bc",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/01-hold-proofs.log": "5f0b1cc20c0d635d9eec7e779543bf30ff0e7eee5da61c6ed9feabb1060f7727",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/10-focused-a.log": "a2cdae90e4a0cf53a4fd3329dff64e98c6dbba8c517e70138391cf038e7de300",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-baseline.log": "031767aad331cb04054718d4c52e0fdef65a523ded59e910695cd9cf17a069ee",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-dedup-off.log": "82bcb3dab3c9d5ec492790107246c13fcfc93235bf24ffafa47942023e78cf36",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-due-ordinal-off.log": "598a8432041914e9a864d8da149514b5088fb39eda28b6cbad9505fc027a9d76",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-interface-ignored.log": "e33ab13f30566d9dc1cd7200dd242c51737271b3d8be273fc512fa016605ec5f",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-isolation-off.log": "b3c91083d9166df36c15d4462b6ca92f6905cdd1bec5a1d156d91cadde1ed23e",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-origin-discriminator-off.log": "dcf64868e9334096e2692fc25b670810334e3e1562f478d4ac5f945803d6a623",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-u1-fail-gate-off.log": "6ecbe74d4a5d96a76fc9aab50578fc48a4ccb657212c4367161918bde1ea4edd",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-u1-postreserve-gate-off.log": "9c595fc3bdae43f84fbf423d8a489453e2795f552b5175eaec28319511b1bd66",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-u1-prereserve-gate-off.log": "5ea9871bf09049449dd4e5b5689b528b45b9f49f3ed6bdb6dc644569c07bc1e4",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/21-prefix-module-red.log": "9569336094f145cb11e3a9dd9c6e0fa64aafcca60c4048abd55f20fab19ca4f4",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/30-neighbors.log": "8eac7667f81c19b9c464a221f3126ebafdd8d33e736c205125d8a47365e5c185",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/40-final-focused.log": "ee2a5e9642556e08b1c98ed405f7e55a87f746461ba62d6ba57c16619949e51e",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/41-neighbors-da-rl.log": "1d194345ff526b4eb52faa7fd33c8efba34083534615edc5d28782a0f77c2e66",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/42-final-hashes.log": "26e3e8c4f909b47c8a3ee0f9a3a1212b462fa4f9b8fb32c1cf5257a36f985397",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/43-canonical-readback.log": "dea11e0ae9a4c124a2cee12cca3d9d9e38ff5e79340a41d533878699dbbafd34"
+  },
+  "pin_checks": {
+    "src/hive/upstream_learning.py": true,
+    "tests/test_upstream_learning.py": true,
+    "src/hive/maintenance.py": true,
+    "src/hive/supervisor.py": true,
+    "src/hive/disk_admission.py": true,
+    "src/hive/adapter_runtime.py": true,
+    "src/hive/adapter_learning.py": true,
+    "fixes_json": true,
+    "prior_review_json": true,
+    "prior_review_md": true,
+    "prefix_module_backup": true,
+    "prefix_tests_backup": true
+  },
+  "markdown_sha256": "daae9b2454fb70808fd26d7b1a04ef12261656714d8d892d07b990d4ebfd55d8",
+  "report_write_guards": {
+    "markdown": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "fresh_start_token": "134410452943140077",
+      "at_epoch": 1796589001.483199,
+      "store_explicitly_closed_before_write": true
+    },
+    "json": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "fresh_start_token": "134410452943140077",
+      "at_epoch": 1796589021.9436524,
+      "store_explicitly_closed_before_write": true
+    }
+  },
+  "hashes_after": {
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes.json": "3fd802efd2444e566bba8c2c616011644016e2d19e0f99a707596a3714ad8987",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes.md": "4af499e539129d248ac337595d8be8b3b155e62b9b32b3c97a041542a380f991",
+    "C:/hive-work/cmp/src/hive/upstream_learning.py": "db9649e46e3ec9128faafb2f4abad548767b83875d0a37960223f7a493916759",
+    "C:/hive-work/cmp/tests/test_upstream_learning.py": "64abf01d4105a785d4cf14f4e9950a22583dfff6f05c49c64c72d66cd48b5ed0",
+    "C:/hive-work/cmp/src/hive/maintenance.py": "fdc1b75e8606d1968c1f4a41f8ee42361f14c2d5af17ce3945a5b84aee97d34d",
+    "C:/hive-work/cmp/src/hive/supervisor.py": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7",
+    "C:/hive-work/cmp/src/hive/disk_admission.py": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+    "C:/hive-work/cmp/src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "C:/hive-work/cmp/src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-runtime-independent-review.md": "f1d9568ac150fbb8395d8ac2a0ac69728f66d41c87ccbe0e7b3667d513bf4373",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-runtime-independent-review.json": "326e632cb3bca39589b6aa7b2b6874f0ccb1fdecccaa28a27d25230c385eff87",
+    "C:/hive-work/p11-upstream-fixes-scratch/upstream_learning.before-fix.py": "f2a909078f3439facf9b47eefcc0db24267baee89d5828cb7895f9bd7dd8e6e1",
+    "C:/hive-work/p11-upstream-fixes-scratch/test_upstream_learning.before-fix.py": "082612b3893741a422f591a14aec3d6e58bac7a8948c51cf120bfdace9695dd2",
+    "C:/hive-work/p11-upstream-fixes-scratch/mutrun.sh": "5a51e6ff4ebafee5270f561f997781da5cce86c801aac6c28adce8e91719b92d",
+    "C:/hive-work/p11-upstream-fixes-scratch/mutate.py": "635bf730ef4c08edac227a671de507341f55e4e46fdfdd2063ced12eb111ede1",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/00-baseline.log": "e72d3c39602b8d9ae39c58a907c74136a13ad59953218a8103785340bba780bc",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/01-hold-proofs.log": "5f0b1cc20c0d635d9eec7e779543bf30ff0e7eee5da61c6ed9feabb1060f7727",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/10-focused-a.log": "a2cdae90e4a0cf53a4fd3329dff64e98c6dbba8c517e70138391cf038e7de300",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-baseline.log": "031767aad331cb04054718d4c52e0fdef65a523ded59e910695cd9cf17a069ee",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-dedup-off.log": "82bcb3dab3c9d5ec492790107246c13fcfc93235bf24ffafa47942023e78cf36",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-due-ordinal-off.log": "598a8432041914e9a864d8da149514b5088fb39eda28b6cbad9505fc027a9d76",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-interface-ignored.log": "e33ab13f30566d9dc1cd7200dd242c51737271b3d8be273fc512fa016605ec5f",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-isolation-off.log": "b3c91083d9166df36c15d4462b6ca92f6905cdd1bec5a1d156d91cadde1ed23e",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-origin-discriminator-off.log": "dcf64868e9334096e2692fc25b670810334e3e1562f478d4ac5f945803d6a623",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-u1-fail-gate-off.log": "6ecbe74d4a5d96a76fc9aab50578fc48a4ccb657212c4367161918bde1ea4edd",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-u1-postreserve-gate-off.log": "9c595fc3bdae43f84fbf423d8a489453e2795f552b5175eaec28319511b1bd66",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/20-mut-u1-prereserve-gate-off.log": "5ea9871bf09049449dd4e5b5689b528b45b9f49f3ed6bdb6dc644569c07bc1e4",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/21-prefix-module-red.log": "9569336094f145cb11e3a9dd9c6e0fa64aafcca60c4048abd55f20fab19ca4f4",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/30-neighbors.log": "8eac7667f81c19b9c464a221f3126ebafdd8d33e736c205125d8a47365e5c185",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/40-final-focused.log": "ee2a5e9642556e08b1c98ed405f7e55a87f746461ba62d6ba57c16619949e51e",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/41-neighbors-da-rl.log": "1d194345ff526b4eb52faa7fd33c8efba34083534615edc5d28782a0f77c2e66",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/42-final-hashes.log": "26e3e8c4f909b47c8a3ee0f9a3a1212b462fa4f9b8fb32c1cf5257a36f985397",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-fixes-logs/43-canonical-readback.log": "dea11e0ae9a4c124a2cee12cca3d9d9e38ff5e79340a41d533878699dbbafd34"
+  },
+  "all_inspected_inputs_byte_unchanged": true
+}

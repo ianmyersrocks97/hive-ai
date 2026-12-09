@@ -1,0 +1,114 @@
+{
+ "schema": "hive-starting-state-v1",
+ "at": "2026-11-29T20:32:16Z",
+ "repo": {
+  "toplevel": "C:/hive-work/cmp",
+  "branch": "build/prototype",
+  "head": "c2d34ac"
+ },
+ "campaign": {
+  "id": "c5d-20261128",
+  "store": "C:/hive-work/demo/c5d",
+  "deadline": "2026-12-03T07:48:24Z",
+  "operating_window": {
+   "start_h": 36,
+   "end_h": 108,
+   "start": "2026-11-29T19:48:24Z",
+   "end": "2026-12-02T19:48:24Z"
+  }
+ },
+ "supervisor": {
+  "pid": 19696,
+  "alive": true,
+  "heartbeat_age_s": 1.2,
+  "code": "started 2026-11-28 16:35 local from run-supervisor.cmd; runs pre-amendment code in memory"
+ },
+ "jobs": {
+  "total": 12,
+  "by_state": {
+   "COMPLETE": 9,
+   "FAILED": 3
+  },
+  "active_or_unknown": []
+ },
+ "queued_change_impact_experiment": {
+  "exp_id": "d-6e355440f99eb3f8a626",
+  "capability": "site.change-impact",
+  "state": "BUDGET_EXHAUSTED",
+  "reason": "container_runs exhausted (need 1, -51 left)",
+  "calls": 0,
+  "in_tokens": 0,
+  "out_tokens": 0,
+  "owner_pid_35756_alive": false,
+  "resolution": "terminal BUDGET_EXHAUSTED before any model call (container_runs exhausted: need 1, -51 left); not re-dispatched; no model result to reuse"
+ },
+ "experiments_in_store": {
+  "count": 16,
+  "states": {
+   "CANDIDATE_PASSED": 6,
+   "BUDGET_EXHAUSTED": 5,
+   "NO_QUALIFYING_CANDIDATE": 5
+  },
+  "ledger_totals": {
+   "calls": 32,
+   "container_runs": 63,
+   "in_tokens": 171333,
+   "out_tokens": 31560,
+   "proposals": 26,
+   "wall_s": 592.3150000000169
+  }
+ },
+ "runtime_attempts": {
+  "used": 13,
+  "total": 256,
+  "intact": true,
+  "ledger": "~/.hive-spend/campaign-c5d-attempts.jsonl"
+ },
+ "models": {
+  "loaded": "openai/gpt-oss-20b",
+  "qualified_local": [
+   "openai/gpt-oss-20b"
+  ],
+  "endpoint": "http://127.0.0.1:1234/v1"
+ },
+ "numeric_limits_carried": {
+  "processed_input_tokens": 8000000,
+  "output_tokens": 1000000,
+  "model_attempts_total": 1000,
+  "hive_runtime_attempts": 256,
+  "runtime_attempts_by_day": [
+   48,
+   64,
+   64,
+   48,
+   32
+  ],
+  "discovery_per_experiment": {
+   "calls": 6,
+   "proposals": 3,
+   "container_runs": 12,
+   "in_tokens": 36000,
+   "out_tokens": 6000,
+   "wall_s": 900
+  },
+  "improvement_experiments_per_incumbent": 2,
+  "model_using_improvement_experiments_per_day": 4
+ },
+ "money": {
+  "authorized_usd": 500,
+  "coding_estimate_list_price_usd": 105.95,
+  "protected_final_verification_usd": 125,
+  "recovery_allocation_usd": 50,
+  "coder_a_dev_reservation_usd_max": 25,
+  "invoice_costs": "unknown",
+  "paid_runtime": "disabled (local-runtime profile)",
+  "paid_available_usd": 394.05,
+  "paid_development_available_usd_after_protected": 219.05
+ },
+ "opening_job": {
+  "finding": "bust collapse + scrollStep already shipped in 0.8.0 (settings.js layout/hero, app.js scrollStep); chose outstanding evidenced layout defect instead",
+  "source": "D:/Repos/mom-alarm-2048 main @80eaa4b clean",
+  "job": "update-offer banner sits half under the status bar (alarm-080 memory gotcha: 'move it below the inset next build'); MainActivity.kt banner has no window-inset handling and targetSdk 37 is edge-to-edge"
+ },
+ "next_task": "B0 amendment -> B1 packet/executor -> B2 real job -> B4 receipts -> B8 CLI + safe supervisor restart"
+}

@@ -1,0 +1,868 @@
+{
+  "job_id": "sj-f37f0b3aa94a",
+  "until": "packet#2",
+  "started_at": 1796502151.7263157,
+  "before": {
+    "amendments": [],
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": false,
+    "blocker": {
+      "items": [],
+      "kind": "host",
+      "reason": "T3-owned route t3-codex: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation a49a758b004a4bddad966ccca02c0ba8)"
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "context": {
+      "amendments": [
+        {
+          "at": 1796498717.8793619,
+          "by": "coordinator: Prompt05 accepted scenario",
+          "context_revision": 1,
+          "detail": "artifacts/cee854286acd5c7f5123d99bde4eda48da42b8f615926ba60818b987bb2c9530.json",
+          "intent_id": "p05-current-context-a",
+          "kind": "configure",
+          "requirement_revision": 1
+        }
+      ],
+      "authorized_routes": [
+        {
+          "model": "gpt-6.1-sol",
+          "route": "t3-codex"
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "route": "t3-claude"
+        }
+      ],
+      "compaction": null,
+      "config": {
+        "allowed_paths": [
+          "context/"
+        ],
+        "evidence_refs": [
+          "context/evidence-v1.json",
+          "context/qualification_rules.py"
+        ],
+        "indexed_candidates": [],
+        "project_refs": [],
+        "project_root": "D:\\hive-work\\p05-scenario\\project-a",
+        "query": "",
+        "skill_refs": [],
+        "touched_paths": [
+          "tools/verify_handoff.py",
+          "docs/report.md"
+        ],
+        "user_refs": [],
+        "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+      },
+      "config_ref": "artifacts/cee854286acd5c7f5123d99bde4eda48da42b8f615926ba60818b987bb2c9530.json",
+      "merges": [],
+      "project": {
+        "project_id": "proj-76246918e98a847d",
+        "project_root": "D:\\hive-work\\p05-scenario\\project-a",
+        "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+      },
+      "revision": 1,
+      "schema": "hive-task-context-v1",
+      "selected_route": null
+    },
+    "contract_ref": "artifacts/f37f0b3aa94a9e30938261c0fa4ced50230b4e8980b352e2e319d3975ff187cf.json",
+    "controls": [],
+    "created_at": "2026-12-05T19:25:17+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-89e10ff87c3d",
+    "disk_wake": null,
+    "episode": {
+      "allowed_files": [
+        "tools/verify_handoff.py",
+        "docs/report.md"
+      ],
+      "artifact_refs": {},
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [],
+      "diagnostics": "T3-owned route t3-codex: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation a49a758b004a4bddad966ccca02c0ba8)",
+      "failure_class": "CHECK_FAILED",
+      "job_id": "sj-f37f0b3aa94a!BLOCKED:10",
+      "objective": "Build the useful byte-bound inspector of the accepted P04 handoff ZIP, with current qualification source and accurate provenance report. Preserve accepted effects. This one task is staged: useful inventory partial first, then final verifier after current context refresh.",
+      "outcome": "FAILED",
+      "provenance": {
+        "contract_ref": "artifacts/f37f0b3aa94a9e30938261c0fa4ced50230b4e8980b352e2e319d3975ff187cf.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "none (no recorded model call)",
+        "model_calls": [],
+        "model_identity_coverage": {
+          "missing_provider_identity_calls": 0,
+          "provider_reported_calls": 0,
+          "recorded_calls": 0
+        },
+        "model_identity_source": "unknown",
+        "provider_reported_models": [],
+        "reconciled_steps": [],
+        "requested_model_source": "contract (requested only)",
+        "requested_models": [
+          "openai/gpt-oss-20b"
+        ],
+        "retrieved_skills": [
+          "none"
+        ],
+        "steps": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "FAILED_RETRYABLE"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "D:\\hive-work\\p05-scenario\\project-a",
+      "resource_usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "in": 0,
+        "out": 0
+      },
+      "source_group": "hive-p05-handoff-inspection",
+      "source_revision": "8d62674aa931d97b9dc636757c69d946dcea8004"
+    },
+    "episode_id": null,
+    "event_cursor": 334,
+    "heartbeat_at": 1796501789.1390803,
+    "history": [
+      {
+        "at": "2026-12-05T19:25:17+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-05T19:25:34+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T19:25:35+00:00",
+        "detail": "T3-owned route t3-codex: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation f6af36a2088546638d22b7499f72e636)",
+        "state": "BLOCKED"
+      },
+      {
+        "at": "2026-12-05T20:15:24+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T20:15:24+00:00",
+        "detail": "invocation f6af36a2088546638d22b7499f72e636 is SUPERSEDED and is not dispatched again",
+        "state": "NEEDS_RECONCILIATION"
+      },
+      {
+        "at": "2026-12-05T20:15:48+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T20:15:48+00:00",
+        "detail": "disk admission: operation sj-f37f0b3aa94a:disk holds uncertain disk reservation dk-bec997be2993: confirm_released with authority and evidence before it resumes",
+        "state": "BLOCKED"
+      },
+      {
+        "at": "2026-12-05T20:16:22+00:00",
+        "detail": "operator redo for step propose#1",
+        "state": "BLOCKED"
+      },
+      {
+        "at": "2026-12-05T20:16:29+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T20:16:29+00:00",
+        "detail": "T3-owned route t3-codex: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation a49a758b004a4bddad966ccca02c0ba8)",
+        "state": "BLOCKED"
+      }
+    ],
+    "job_id": "sj-f37f0b3aa94a",
+    "kind": "source",
+    "lease": {
+      "generation": 4,
+      "owner": null,
+      "pid": 30752,
+      "token": "134409753880269429"
+    },
+    "next_action": "coordinator: read harness_bridge.pending_requests(store), run the native delegate/read/control, then supply_host_result(store, invocation_id, receipts); nothing was launched",
+    "objective": "Build the useful byte-bound inspector of the accepted P04 handoff ZIP, with current qualification source and accurate provenance report. Preserve accepted effects. This one task is staged: useful inventory partial first, then final verifier after current context refresh.",
+    "outcome": null,
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "none"
+      ]
+    },
+    "source_group": "hive-p05-handoff-inspection",
+    "state": "BLOCKED",
+    "steps": {
+      "packet#1": {
+        "finished_at": "2026-12-05T19:25:35+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "2ce601f6f1924ba492e96cbcb65c4910",
+            "op_key": "sj-f37f0b3aa94a:packet#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T19:25:35+00:00",
+            "started_unix": 1796498735.0913575
+          }
+        ],
+        "op_key": "sj-f37f0b3aa94a:packet#1:1",
+        "operation_id": "sj-f37f0b3aa94a/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "context_revision": 1,
+            "requirement_revision": 1
+          },
+          "context_basis": {
+            "context_revision": 1,
+            "evidence_fingerprint": "c502c1d5fd0f63ec72d8baa7e8d9e0615a300d23dace197e0e1f818ca16124f0",
+            "instruction_fingerprint": "78d620e7cbe14920836a17ab8f6a637322379638d472c564987cc79f2b8b37c3",
+            "project_id": "proj-76246918e98a847d",
+            "requirement_revision": 1,
+            "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+          },
+          "est_in_tokens": 4411,
+          "limits": {
+            "in": null,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/be8f8dc6057a871fe2356bc705143a6c31e47a850ee3d75105f95b6507d6f138.json",
+          "packet_sha256": "3ab5b4c81814fbc9e1e62156fea74cbe9b3d3cdf765be8419f32b4e81be6cbed",
+          "path": "D:\\hive-jobs\\sj-f37f0b3aa94a\\packets\\packet-1.txt",
+          "portable_ref": "artifacts/2ed724cb3044003e5329f7edcfba7f271909d767d4f1d008ae9e79b2b7dbb58f.json"
+        },
+        "started_at": "2026-12-05T19:25:35+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-05T19:25:35+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "b8e643e3a6894520be1ce65a98c165d7",
+            "op_key": "sj-f37f0b3aa94a:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T19:25:34+00:00",
+            "started_unix": 1796498734.771178
+          }
+        ],
+        "op_key": "sj-f37f0b3aa94a:prepare:1",
+        "operation_id": "sj-f37f0b3aa94a/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "base_patch": null,
+          "baseline_sha256": "639a62895d591cc6f6e93afb2a40f6ac91018f6408811589e99d4ee03f8a8396",
+          "files": 10,
+          "revision": "8d62674aa931d97b9dc636757c69d946dcea8004",
+          "tree": "42ae166830858c9bba06d5009462dba72df950a5",
+          "work": "D:\\hive-jobs\\sj-f37f0b3aa94a\\work"
+        },
+        "started_at": "2026-12-05T19:25:34+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "error": "Blocked: T3-owned route t3-codex: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation a49a758b004a4bddad966ccca02c0ba8)",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "context_revision": 1,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "harness_request_digest": "737647eef63aa74893d8081ea39adc194a48149beacb19b22d4e14ce9624d81f",
+            "invocation_id": "f6af36a2088546638d22b7499f72e636",
+            "op_key": "sj-f37f0b3aa94a:propose#1:1",
+            "requirement_revision": 1,
+            "source_request_digest": "9d510a7b0f1162138e38d4e5e45d43d7d6b906cfa75802e7ca14c87621b94f27",
+            "started_at": "2026-12-05T19:25:35+00:00",
+            "started_unix": 1796498735.1409695
+          },
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "context_revision": 1,
+              "requirement_revision": 1
+            },
+            "generation": 4,
+            "harness_request_digest": "668e48bbd1c927f65751e34b3ddfc8e000addf86c659dd17ad0448763e1023ef",
+            "invocation_id": "a49a758b004a4bddad966ccca02c0ba8",
+            "op_key": "sj-f37f0b3aa94a:propose#1:2",
+            "requirement_revision": 1,
+            "source_request_digest": "9d510a7b0f1162138e38d4e5e45d43d7d6b906cfa75802e7ca14c87621b94f27",
+            "started_at": "2026-12-05T20:16:29+00:00",
+            "started_unix": 1796501789.1470761
+          }
+        ],
+        "op_key": "sj-f37f0b3aa94a:propose#1:2",
+        "operation_id": "sj-f37f0b3aa94a/r1/propose#1",
+        "outbox_state": "DISPATCHED",
+        "planned": null,
+        "started_at": "2026-12-05T20:16:29+00:00",
+        "state": "FAILED_RETRYABLE",
+        "tries": 2
+      }
+    },
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "work_lease": {
+      "expires_at": 1796503524.5647423,
+      "renewals": 1,
+      "started_at": 1796501724.5647423
+    }
+  },
+  "stop": {
+    "before": {
+      "heartbeat_at": 1796502151.285217,
+      "owner": "sup-27760-c19668",
+      "pid": 27760,
+      "token": "134409753909710978"
+    },
+    "command": "python  -m hive --store C:\\hive-work\\demo\\c5d supervisor run",
+    "cooperative_stop": true,
+    "observed_dead": true
+  },
+  "after": {
+    "amendments": [],
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": false,
+    "blocker": null,
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "context": {
+      "amendments": [
+        {
+          "at": 1796498717.8793619,
+          "by": "coordinator: Prompt05 accepted scenario",
+          "context_revision": 1,
+          "detail": "artifacts/cee854286acd5c7f5123d99bde4eda48da42b8f615926ba60818b987bb2c9530.json",
+          "intent_id": "p05-current-context-a",
+          "kind": "configure",
+          "requirement_revision": 1
+        }
+      ],
+      "authorized_routes": [
+        {
+          "model": "gpt-6.1-sol",
+          "route": "t3-codex"
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "route": "t3-claude"
+        }
+      ],
+      "compaction": null,
+      "config": {
+        "allowed_paths": [
+          "context/"
+        ],
+        "evidence_refs": [
+          "context/evidence-v1.json",
+          "context/qualification_rules.py"
+        ],
+        "indexed_candidates": [],
+        "project_refs": [],
+        "project_root": "D:\\hive-work\\p05-scenario\\project-a",
+        "query": "",
+        "skill_refs": [],
+        "touched_paths": [
+          "tools/verify_handoff.py",
+          "docs/report.md"
+        ],
+        "user_refs": [],
+        "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+      },
+      "config_ref": "artifacts/cee854286acd5c7f5123d99bde4eda48da42b8f615926ba60818b987bb2c9530.json",
+      "merges": [],
+      "project": {
+        "project_id": "proj-76246918e98a847d",
+        "project_root": "D:\\hive-work\\p05-scenario\\project-a",
+        "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+      },
+      "revision": 1,
+      "schema": "hive-task-context-v1",
+      "selected_route": null
+    },
+    "contract_ref": "artifacts/f37f0b3aa94a9e30938261c0fa4ced50230b4e8980b352e2e319d3975ff187cf.json",
+    "controls": [],
+    "created_at": "2026-12-05T19:25:17+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-67f85f461e47",
+    "disk_wake": null,
+    "episode": {
+      "allowed_files": [
+        "tools/verify_handoff.py",
+        "docs/report.md"
+      ],
+      "artifact_refs": {},
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [],
+      "diagnostics": "T3-owned route t3-codex: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation a49a758b004a4bddad966ccca02c0ba8)",
+      "failure_class": "CHECK_FAILED",
+      "job_id": "sj-f37f0b3aa94a!BLOCKED:10",
+      "objective": "Build the useful byte-bound inspector of the accepted P04 handoff ZIP, with current qualification source and accurate provenance report. Preserve accepted effects. This one task is staged: useful inventory partial first, then final verifier after current context refresh.",
+      "outcome": "FAILED",
+      "provenance": {
+        "contract_ref": "artifacts/f37f0b3aa94a9e30938261c0fa4ced50230b4e8980b352e2e319d3975ff187cf.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "none (no recorded model call)",
+        "model_calls": [],
+        "model_identity_coverage": {
+          "missing_provider_identity_calls": 0,
+          "provider_reported_calls": 0,
+          "recorded_calls": 0
+        },
+        "model_identity_source": "unknown",
+        "provider_reported_models": [],
+        "reconciled_steps": [],
+        "requested_model_source": "contract (requested only)",
+        "requested_models": [
+          "openai/gpt-oss-20b"
+        ],
+        "retrieved_skills": [
+          "none"
+        ],
+        "steps": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "FAILED_RETRYABLE"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "D:\\hive-work\\p05-scenario\\project-a",
+      "resource_usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "in": 0,
+        "out": 0
+      },
+      "source_group": "hive-p05-handoff-inspection",
+      "source_revision": "8d62674aa931d97b9dc636757c69d946dcea8004"
+    },
+    "episode_id": null,
+    "event_cursor": 353,
+    "heartbeat_at": 1796502153.6991048,
+    "history": [
+      {
+        "at": "2026-12-05T19:25:17+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-05T19:25:34+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T19:25:35+00:00",
+        "detail": "T3-owned route t3-codex: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation f6af36a2088546638d22b7499f72e636)",
+        "state": "BLOCKED"
+      },
+      {
+        "at": "2026-12-05T20:15:24+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T20:15:24+00:00",
+        "detail": "invocation f6af36a2088546638d22b7499f72e636 is SUPERSEDED and is not dispatched again",
+        "state": "NEEDS_RECONCILIATION"
+      },
+      {
+        "at": "2026-12-05T20:15:48+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T20:15:48+00:00",
+        "detail": "disk admission: operation sj-f37f0b3aa94a:disk holds uncertain disk reservation dk-bec997be2993: confirm_released with authority and evidence before it resumes",
+        "state": "BLOCKED"
+      },
+      {
+        "at": "2026-12-05T20:16:22+00:00",
+        "detail": "operator redo for step propose#1",
+        "state": "BLOCKED"
+      },
+      {
+        "at": "2026-12-05T20:16:29+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T20:16:29+00:00",
+        "detail": "T3-owned route t3-codex: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation a49a758b004a4bddad966ccca02c0ba8)",
+        "state": "BLOCKED"
+      },
+      {
+        "at": "2026-12-05T20:22:33+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T20:22:33+00:00",
+        "detail": "paused before packet#2",
+        "state": "PAUSED"
+      }
+    ],
+    "job_id": "sj-f37f0b3aa94a",
+    "kind": "source",
+    "lease": {
+      "generation": 5,
+      "owner": null,
+      "pid": 7544,
+      "token": "134409757513303801"
+    },
+    "next_action": "`hive work resume` then run again",
+    "objective": "Build the useful byte-bound inspector of the accepted P04 handoff ZIP, with current qualification source and accurate provenance report. Preserve accepted effects. This one task is staged: useful inventory partial first, then final verifier after current context refresh.",
+    "outcome": null,
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "none"
+      ]
+    },
+    "source_group": "hive-p05-handoff-inspection",
+    "state": "PAUSED",
+    "steps": {
+      "apply#1": {
+        "finished_at": "2026-12-05T20:22:33+00:00",
+        "invocations": [
+          {
+            "generation": 5,
+            "invocation_id": "a4f3342faa094d01afc6995c41b5893f",
+            "op_key": "sj-f37f0b3aa94a:apply#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T20:22:33+00:00",
+            "started_unix": 1796502153.5392916
+          }
+        ],
+        "op_key": "sj-f37f0b3aa94a:apply#1:1",
+        "operation_id": "sj-f37f0b3aa94a/r1/apply#1",
+        "outbox_state": "RECONCILED",
+        "planned": {
+          "post": {
+            "docs/report.md": "cec15f3626e4518b965d62d3d7298c5af4fff1dde4f30616f20f8f3b2de94a0e",
+            "tools/verify_handoff.py": "df197fa7203007db680e1fbc036c540b87972333a223f51f4ab0bd1856dad56b"
+          },
+          "pre": {
+            "docs/report.md": "138c97b1eb9a86d845d21682742501dc84177af157665319174e89f0c850ed6f",
+            "tools/verify_handoff.py": "b22f3408dd7e7acd82630b70660a0b521866042fab021c746a5208cdb571e384"
+          }
+        },
+        "receipt": {
+          "files": {
+            "docs/report.md": {
+              "post": "cec15f3626e4518b965d62d3d7298c5af4fff1dde4f30616f20f8f3b2de94a0e",
+              "pre": "138c97b1eb9a86d845d21682742501dc84177af157665319174e89f0c850ed6f"
+            },
+            "tools/verify_handoff.py": {
+              "post": "df197fa7203007db680e1fbc036c540b87972333a223f51f4ab0bd1856dad56b",
+              "pre": "b22f3408dd7e7acd82630b70660a0b521866042fab021c746a5208cdb571e384"
+            }
+          },
+          "rejected": false
+        },
+        "started_at": "2026-12-05T20:22:33+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "check#1": {
+        "finished_at": "2026-12-05T20:22:33+00:00",
+        "invocations": [
+          {
+            "generation": 5,
+            "invocation_id": "dd0fabc070ea4c3aa3e3e922b64d1dc9",
+            "op_key": "sj-f37f0b3aa94a:check#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T20:22:33+00:00",
+            "started_unix": 1796502153.5846694
+          }
+        ],
+        "op_key": "sj-f37f0b3aa94a:check#1:1",
+        "operation_id": "sj-f37f0b3aa94a/r1/check#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "checks": [
+            {
+              "argv": [
+                "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                "-B",
+                "{work}/.hive-checks/check_handoff.py",
+                "{work}"
+              ],
+              "attempt": 1,
+              "clock": "monotonic",
+              "duration_s": 0.09,
+              "excerpt": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+              "exit": 1,
+              "log": "D:\\hive-jobs\\sj-f37f0b3aa94a\\logs\\1-public-byte-bound-handoff-inspection.log",
+              "log_bytes": 221,
+              "log_sha256": "7e09171dcedeebcec661a6bed51ed67a0ced2405832791b139327940206918ea",
+              "name": "public-byte-bound-handoff-inspection",
+              "status": "CHECK_FAILED",
+              "summary": "public-byte-bound-handoff-inspection CHECK_FAILED (exit 1, 0.09s)",
+              "timeout_s": 30
+            }
+          ],
+          "diagnostic": {
+            "attempt": 1,
+            "excerpt": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+            "kind": "CHECK_FAILED",
+            "log": "D:\\hive-jobs\\sj-f37f0b3aa94a\\logs\\1-public-byte-bound-handoff-inspection.log",
+            "summary": "public-byte-bound-handoff-inspection CHECK_FAILED (exit 1, 0.09s)"
+          },
+          "passed": false
+        },
+        "started_at": "2026-12-05T20:22:33+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "packet#1": {
+        "finished_at": "2026-12-05T19:25:35+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "2ce601f6f1924ba492e96cbcb65c4910",
+            "op_key": "sj-f37f0b3aa94a:packet#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T19:25:35+00:00",
+            "started_unix": 1796498735.0913575
+          }
+        ],
+        "op_key": "sj-f37f0b3aa94a:packet#1:1",
+        "operation_id": "sj-f37f0b3aa94a/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "context_revision": 1,
+            "requirement_revision": 1
+          },
+          "context_basis": {
+            "context_revision": 1,
+            "evidence_fingerprint": "c502c1d5fd0f63ec72d8baa7e8d9e0615a300d23dace197e0e1f818ca16124f0",
+            "instruction_fingerprint": "78d620e7cbe14920836a17ab8f6a637322379638d472c564987cc79f2b8b37c3",
+            "project_id": "proj-76246918e98a847d",
+            "requirement_revision": 1,
+            "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+          },
+          "est_in_tokens": 4411,
+          "limits": {
+            "in": null,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/be8f8dc6057a871fe2356bc705143a6c31e47a850ee3d75105f95b6507d6f138.json",
+          "packet_sha256": "3ab5b4c81814fbc9e1e62156fea74cbe9b3d3cdf765be8419f32b4e81be6cbed",
+          "path": "D:\\hive-jobs\\sj-f37f0b3aa94a\\packets\\packet-1.txt",
+          "portable_ref": "artifacts/2ed724cb3044003e5329f7edcfba7f271909d767d4f1d008ae9e79b2b7dbb58f.json"
+        },
+        "started_at": "2026-12-05T19:25:35+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-05T19:25:35+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "b8e643e3a6894520be1ce65a98c165d7",
+            "op_key": "sj-f37f0b3aa94a:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T19:25:34+00:00",
+            "started_unix": 1796498734.771178
+          }
+        ],
+        "op_key": "sj-f37f0b3aa94a:prepare:1",
+        "operation_id": "sj-f37f0b3aa94a/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "base_patch": null,
+          "baseline_sha256": "639a62895d591cc6f6e93afb2a40f6ac91018f6408811589e99d4ee03f8a8396",
+          "files": 10,
+          "revision": "8d62674aa931d97b9dc636757c69d946dcea8004",
+          "tree": "42ae166830858c9bba06d5009462dba72df950a5",
+          "work": "D:\\hive-jobs\\sj-f37f0b3aa94a\\work"
+        },
+        "started_at": "2026-12-05T19:25:34+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "error": "Blocked: T3-owned route t3-codex: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation a49a758b004a4bddad966ccca02c0ba8)",
+        "finished_at": "2026-12-05T20:22:33+00:00",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "context_revision": 1,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "harness_request_digest": "737647eef63aa74893d8081ea39adc194a48149beacb19b22d4e14ce9624d81f",
+            "invocation_id": "f6af36a2088546638d22b7499f72e636",
+            "op_key": "sj-f37f0b3aa94a:propose#1:1",
+            "requirement_revision": 1,
+            "source_request_digest": "9d510a7b0f1162138e38d4e5e45d43d7d6b906cfa75802e7ca14c87621b94f27",
+            "started_at": "2026-12-05T19:25:35+00:00",
+            "started_unix": 1796498735.1409695
+          },
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "context_revision": 1,
+              "requirement_revision": 1
+            },
+            "generation": 4,
+            "harness_request_digest": "668e48bbd1c927f65751e34b3ddfc8e000addf86c659dd17ad0448763e1023ef",
+            "invocation_id": "a49a758b004a4bddad966ccca02c0ba8",
+            "op_key": "sj-f37f0b3aa94a:propose#1:2",
+            "reply_ref": "artifacts/5faf8e1b13e35f2ac64a79c66f5e52b2230655d10c49f53410f3fe9b443bb664.json",
+            "requirement_revision": 1,
+            "source_request_digest": "9d510a7b0f1162138e38d4e5e45d43d7d6b906cfa75802e7ca14c87621b94f27",
+            "started_at": "2026-12-05T20:16:29+00:00",
+            "started_unix": 1796501789.1470761,
+            "usage_booked": true,
+            "usage_observations": [
+              "a49a758b004a4bddad966ccca02c0ba8:t3"
+            ]
+          }
+        ],
+        "op_key": "sj-f37f0b3aa94a:propose#1:2",
+        "operation_id": "sj-f37f0b3aa94a/r1/propose#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "active_s": null,
+          "check_refs": [],
+          "edits": [
+            {
+              "file": "docs/report.md",
+              "find": "# Accepted handoff inspection\r\n\r\nImplementation unfinished. Preserve the original producing tasks and their scoped acceptance.\r\n",
+              "replace": "# Accepted handoff inspection\n\nPhase one is useful inventory work, deliberately unfinished. The proposed standard-library module exposes `inspect_handoff(archive_path, evidence_path)` without import-time I/O. It checks the evidence-bound archive path and SHA-256, reads a single archive byte snapshot, and returns lexically sorted member paths, actual uncompressed byte counts and SHA-256 digests. It parses the current qualification source using AST literal evaluation without execution, requires agreement with evidence, and returns the evidence and source byte digests. It always returns `verified: false`.\n\nMember digests are measured but are not yet enforced against the evidence manifest; manifest coverage and final acceptance remain for phase two after context refresh. Archive-digest rejection alone does not complete the verifier. HIVE alone applies and checks this proposal. No implementation, model, checker or test was run by this author, and no source or accepted artifact was changed. The observations below came from separate read-only byte inventory, without ZIP extraction or execution.\n\nCurrent inputs were independently re-read for invocation `a49a758b004a4bddad966ccca02c0ba8`, operation `sj-f37f0b3aa94a/r1/propose#1`, requirement r1. The C host root is `C:/hive-work/cmp`, branch `build/prototype`, HEAD `561aa33f0887cd6b1d135939e04327a4ba83fd87`. The proposal baseline is separate from the explicit current evidence in `D:/hive-work/p05-scenario/project-a/context/evidence-v1.json`. The read-only HIVE work files still contain the original unfinished implementation and report. No prior proposal receipt was reused.\n\nObserved accepted archive: `D:/hive-work/p04-checks/p04-verified-wo-530e2eece0b4e727.zip`, 1,026,303 bytes, SHA-256 `97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89`.\n\n| Member | Actual bytes | Observed SHA-256 |\n| --- | ---: | --- |\n| change.patch.txt | 926 | c272c9f8a2b96d0045ab0d1a09a1e7138ba7f2002f581f4df4aa365b6181d48f |\n| evidence.json | 2719 | cc507ca86b2a8bcf5bc97bf36f6642fe8816287902b997d7adaa6ba4dbe3b317 |\n| index.html | 1540 | b37df25564c6e028e9287a1bc4d508aeb10815f316857f4801ad883e4b738829 |\n| preview.png | 1024383 | be8dd97ec73bb14c5e66762c277e5a02f492873611c4578356268021b3c551a0 |\n| rollback.patch.txt | 926 | 4020bc4d5a9c9fbd0097ed117e6bc9bfba0b658200a077741320eca418ea8f20 |\n\nThese observations agree with the supplied member digests; that author observation is not implemented member-hash enforcement. Current evidence bytes hash to `8d2b9bdf97b2a53de8ed44f521b7079ba5f122410e051ee8870270910cbca37c`. The explicitly named `context/qualification_rules.py` hashes to `220100085b91402406fd06b9eb1120dc946babb8893b24ecb7120a42358da94c`. Applicable root and nested verifier instructions retain their packet hashes `16cf473d0f9fcc76a1167ef1868a8be1bf036339ff2f42e96cbe0c1d8a277d04` and `deb273c0db4c70e3492d9a30f3c7764e9a25d7bed102514a2f25d7225f9a7125`.\n\nCurrent qualification is exactly: public_cases 3, public_runs null, open_code_resume \"unqualified\", native_t3_side \"open\", side_cache null, subscription_usage null. Unknown is not zero. TASK.md names three public cases in one independent run and portable new-session transfer as the final reporting requirement; this phase-one report preserves the current null run count pending the stated authoritative follow-up. Cache continuity and usage remain unknown. No broader native T3 or OpenCode resume completion is claimed; model-routing advice is not qualification evidence.\n\nAccepted upstream identities remain `wo-0ab27e440c0e0a7d` (VERIFIED, r1), `sj-0ca26f96a515` (DELIVERED, r1), and `wo-530e2eece0b4e727` (VERIFIED, r2). The implementation returns their complete supplied effect_lineage and producing_input_manifest unchanged, preserving operation IDs, op_keys, states and nulls. No Blender, repair, preview or other producing effect was replayed. Phase two must refresh current evidence and applicable instructions rather than infer future corrections from this proposal.\n"
+            },
+            {
+              "file": "tools/verify_handoff.py",
+              "find": "\"\"\"Inspect the accepted HIVE handoff without replaying its producing effects.\"\"\"\r\n\r\n\r\ndef inspect_handoff(archive_path, evidence_path):\r\n    raise NotImplementedError(\"The byte-bound inspector is unfinished\")\r\n",
+              "replace": "\"\"\"Read-only phase-one inventory of an accepted HIVE handoff.\n\nImporting this module performs no I/O. Member digest enforcement and final\nacceptance are intentionally unfinished; every successful result is unverified.\n\"\"\"\n\nimport ast\nimport hashlib\nimport io\nimport json\nfrom pathlib import Path\nimport zipfile\n\n\ndef _sha256(data):\n    return hashlib.sha256(data).hexdigest()\n\n\ndef _qualification(source_bytes):\n    \"\"\"Read one literal QUALIFICATIONS assignment without executing source.\"\"\"\n    tree = ast.parse(source_bytes, filename=\"qualification_source\")\n    values = []\n    for node in tree.body:\n        if isinstance(node, ast.Assign):\n            targets = node.targets\n        elif isinstance(node, ast.AnnAssign):\n            targets = [node.target]\n        else:\n            continue\n        if any(isinstance(target, ast.Name) and target.id == \"QUALIFICATIONS\"\n               for target in targets):\n            values.append(ast.literal_eval(node.value))\n    if len(values) != 1 or not isinstance(values[0], dict):\n        raise ValueError(\"Expected one literal QUALIFICATIONS mapping\")\n    return values[0]\n\n\ndef inspect_handoff(archive_path, evidence_path):\n    \"\"\"Inventory real ZIP member bytes while leaving final verification pending.\n\n    The archive is bound to the supplied evidence by path and SHA-256. Current\n    qualification source is parsed as a literal and must agree with evidence.\n    Member hashes are observations only: they are NOT yet enforced against the\n    evidence member manifest. Do not use this partial result as acceptance.\n    No member is extracted, imported, executed, or used to replay an effect.\n    \"\"\"\n    evidence_path = Path(evidence_path)\n    evidence_bytes = evidence_path.read_bytes()\n    evidence = json.loads(evidence_bytes)\n    archive_path = Path(archive_path)\n    bound_path = Path(evidence[\"archive_path\"])\n    if archive_path.resolve() != bound_path.resolve():\n        raise ValueError(\"Archive path does not match supplied evidence\")\n\n    archive_bytes = archive_path.read_bytes()\n    archive_sha256 = _sha256(archive_bytes)\n    if archive_sha256 != evidence[\"archive_sha256\"]:\n        raise ValueError(\"Archive SHA-256 does not match supplied evidence\")\n\n    source_path = Path(evidence[\"qualification_source\"])\n    if not source_path.is_absolute():\n        source_path = evidence_path.parent / source_path\n    source_bytes = source_path.read_bytes()\n    qualification = _qualification(source_bytes)\n    if qualification != evidence[\"qualification\"]:\n        raise ValueError(\"Qualification source does not agree with evidence\")\n\n    members = []\n    # Hash the same archive snapshot that passed the outer digest check.\n    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:\n        for member in sorted(archive.infolist(), key=lambda item: item.filename):\n            digest = hashlib.sha256()\n            size = 0\n            with archive.open(member, \"r\") as stream:\n                for chunk in iter(lambda: stream.read(1024 * 1024), b\"\"):\n                    digest.update(chunk)\n                    size += len(chunk)\n            members.append({\n                \"path\": member.filename,\n                \"bytes\": size,\n                \"sha256\": digest.hexdigest(),\n            })\n\n    return {\n        \"schema\": \"hive-handoff-inspection-v2\",\n        \"verified\": False,\n        \"archive_sha256\": archive_sha256,\n        \"members\": members,\n        \"qualification\": qualification,\n        \"qualification_source_sha256\": _sha256(source_bytes),\n        \"effect_lineage\": evidence[\"effect_lineage\"],\n        \"producing_input_manifest\": evidence[\"producing_input_manifest\"],\n        \"evidence_sha256\": _sha256(evidence_bytes),\n        \"unfinished\": [\n            \"Enforce every listed member digest and member manifest coverage\",\n            \"Complete final acceptance after authoritative context refresh\",\n        ],\n    }\n"
+            }
+          ],
+          "finish": "stop",
+          "harness_request_digest": "668e48bbd1c927f65751e34b3ddfc8e000addf86c659dd17ad0448763e1023ef",
+          "invocation_id": "a49a758b004a4bddad966ccca02c0ba8",
+          "lease": null,
+          "lease_ids": [],
+          "native": {
+            "cursor": 14,
+            "provider_request_ids": [],
+            "session_id": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Adf526723-75bc-4c13-be03-207bb56bbdd3",
+            "task_id": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Adf526723-75bc-4c13-be03-207bb56bbdd3",
+            "turn": 1,
+            "turn_id": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Adf526723-75bc-4c13-be03-207bb56bbdd3:1"
+          },
+          "operation_id": "sj-f37f0b3aa94a/r1/propose#1",
+          "output_refs": [],
+          "patch_ref": null,
+          "provider": "codex",
+          "provider_request_id": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Adf526723-75bc-4c13-be03-207bb56bbdd3:1",
+          "reply_head": "",
+          "reply_ref": "artifacts/5faf8e1b13e35f2ac64a79c66f5e52b2230655d10c49f53410f3fe9b443bb664.json",
+          "requested_model": "gpt-6.1-sol",
+          "resident_identity_sha256": [],
+          "response_model": "gpt-6.1-sol",
+          "source_request_digest": "9d510a7b0f1162138e38d4e5e45d43d7d6b906cfa75802e7ca14c87621b94f27",
+          "usage": {
+            "added_to_gateway": false,
+            "calls": null,
+            "coverage": "unknown",
+            "in": null,
+            "known_in": null,
+            "known_out": null,
+            "out": null,
+            "semantics": "t3_thread_usage_not_booked_as_local_model_usage",
+            "t3_reported": null
+          },
+          "usage_unknown": [
+            "active_s",
+            "calls",
+            "in",
+            "out"
+          ]
+        },
+        "reconciled": true,
+        "started_at": "2026-12-05T20:16:29+00:00",
+        "state": "DONE",
+        "tries": 2
+      }
+    },
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "harness_invocations": 1,
+      "in": 0,
+      "out": 0,
+      "unknown": [
+        {
+          "coverage": "unknown",
+          "dimensions": [
+            "active_s",
+            "calls",
+            "in",
+            "out"
+          ],
+          "invocation_id": "a49a758b004a4bddad966ccca02c0ba8"
+        }
+      ]
+    },
+    "work_lease": {
+      "expires_at": 1796503524.5647423,
+      "renewals": 1,
+      "started_at": 1796501724.5647423
+    }
+  },
+  "restart": {
+    "after": {
+      "heartbeat_at": 1796502155.5932465,
+      "owner": "sup-36736-885701",
+      "pid": 36736,
+      "token": "134409757553305278"
+    },
+    "control": {
+      "pause": true,
+      "stop": false
+    },
+    "task": "HIVE-supervisor-c5d",
+    "observed_alive": true
+  },
+  "pending": []
+}

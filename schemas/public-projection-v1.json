@@ -1,0 +1,2364 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "as_of",
+    "generated_by",
+    "source_head",
+    "spec",
+    "inventory_ref",
+    "enums",
+    "registry",
+    "status",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "hive-public-projection-v1"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "generated_by": {
+      "const": "hive.pantheon_projection"
+    },
+    "source_head": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "spec": {
+      "const": "HIVE_Pantheon_Unified_Spec_v4_2026-12-08"
+    },
+    "inventory_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^implementation/[A-Za-z0-9_-]+/capability-inventory\\.json$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "enums": {
+      "const": {
+        "markers": [
+          "OBS",
+          "VER",
+          "MEM",
+          "INF",
+          "HYP",
+          "SIM",
+          "DRM",
+          "DIS",
+          "UNK",
+          "REF"
+        ],
+        "readiness": [
+          "UNKNOWN",
+          "NOT_DISCOVERED",
+          "DISCOVERED",
+          "AVAILABLE",
+          "SMOKE_PASSED",
+          "TRIAL_READY",
+          "QUALIFIED_SCOPED",
+          "INCONCLUSIVE",
+          "BLOCKED",
+          "REJECTED",
+          "REVOKED"
+        ]
+      }
+    },
+    "registry": {
+      "const": {
+        "slots_version": 1,
+        "positions": [
+          {
+            "id": "slot:position:S01",
+            "key": "LEAD",
+            "plain_name": "Operator",
+            "job": "Takes requests; decides who does what",
+            "advanced": false,
+            "lock": "open"
+          },
+          {
+            "id": "slot:position:S02",
+            "key": "CONTINUITY",
+            "plain_name": "Overseer",
+            "job": "Keeps every job alive across restarts; nothing lost or repeated",
+            "advanced": false,
+            "lock": "locked"
+          },
+          {
+            "id": "slot:position:S03",
+            "key": "MESSENGER",
+            "plain_name": "Courier",
+            "job": "Carries work between positions; delivers side answers and notices",
+            "advanced": false,
+            "lock": "locked"
+          },
+          {
+            "id": "slot:position:S04",
+            "key": "REMEMBERER",
+            "plain_name": "Memory keeper",
+            "job": "Stores what happened; hands each position what it needs",
+            "advanced": false,
+            "lock": "split"
+          },
+          {
+            "id": "slot:position:S05",
+            "key": "JUDGE",
+            "plain_name": "Checker",
+            "job": "Checks results against the request; sends defects back",
+            "advanced": false,
+            "lock": "split"
+          },
+          {
+            "id": "slot:position:S06",
+            "key": "CLEARER",
+            "plain_name": "Cleanup",
+            "job": "Clears temporary things; moves removed items to P07",
+            "advanced": false,
+            "lock": "locked"
+          },
+          {
+            "id": "slot:position:S07",
+            "key": "BEARER",
+            "plain_name": "Resources",
+            "job": "Decides what fits in memory; protects named apps",
+            "advanced": false,
+            "lock": "locked"
+          },
+          {
+            "id": "slot:position:S08",
+            "key": "GUARD",
+            "plain_name": "Gatekeeper",
+            "job": "Blocks any action outside granted permissions",
+            "advanced": false,
+            "lock": "locked"
+          },
+          {
+            "id": "slot:position:S09",
+            "key": "WATCHER",
+            "plain_name": "Monitor",
+            "job": "Counts cost and time; shows what is running",
+            "advanced": false,
+            "lock": "locked"
+          },
+          {
+            "id": "slot:position:S10",
+            "key": "MAKER",
+            "plain_name": "Builder",
+            "job": "Builds tools, skills and positions; applies look changes",
+            "advanced": false,
+            "lock": "open"
+          },
+          {
+            "id": "slot:position:S11",
+            "key": "DREAMER",
+            "plain_name": "Background learner",
+            "job": "Indexes new material; turns checked work into lessons",
+            "advanced": false,
+            "lock": "open"
+          },
+          {
+            "id": "slot:position:S12",
+            "key": "HERALD",
+            "plain_name": "Reporter",
+            "job": "Reports what was done, learned, removed and what needs the user",
+            "advanced": false,
+            "lock": "split"
+          },
+          {
+            "id": "slot:position:S13",
+            "key": "ROUTER",
+            "plain_name": "Router",
+            "job": "Picks which composition handles each job",
+            "advanced": true,
+            "lock": "split"
+          },
+          {
+            "id": "slot:position:S14",
+            "key": "RULEKEEPER",
+            "plain_name": "Rule keeper",
+            "job": "Holds standing instructions every position follows",
+            "advanced": true,
+            "lock": "locked"
+          },
+          {
+            "id": "slot:position:S15",
+            "key": "TRAINER",
+            "plain_name": "Trainer",
+            "job": "Runs Trials; trains specialists",
+            "advanced": true,
+            "lock": "locked"
+          },
+          {
+            "id": "slot:position:S16",
+            "key": "MENDER",
+            "plain_name": "Repairer",
+            "job": "Runs self-checks; repairs failed work",
+            "advanced": true,
+            "lock": "open"
+          },
+          {
+            "id": "slot:position:S17",
+            "key": "ARCHITECT",
+            "plain_name": "Architect",
+            "job": "Proposes changes to HIVE itself",
+            "advanced": true,
+            "lock": "open"
+          },
+          {
+            "id": "slot:position:S18",
+            "key": "BRINGER",
+            "plain_name": "Updater",
+            "job": "Fetches new models and updates from outside",
+            "advanced": true,
+            "lock": "split"
+          },
+          {
+            "id": "slot:position:S19",
+            "key": "THREADS",
+            "plain_name": "Job lifecycle",
+            "job": "Starts, measures and ends each job",
+            "advanced": true,
+            "lock": "locked"
+          },
+          {
+            "id": "slot:position:S20",
+            "key": "FERRY",
+            "plain_name": "Mover",
+            "job": "Moves unfinished work between brains without loss",
+            "advanced": true,
+            "lock": "locked"
+          },
+          {
+            "id": "slot:position:S21",
+            "key": "CONTEST",
+            "plain_name": "Challenger",
+            "job": "Runs competing approaches; keeps the best",
+            "advanced": true,
+            "lock": "locked"
+          }
+        ],
+        "places": [
+          {
+            "id": "slot:place:P01",
+            "key": "MEETING",
+            "plain_name": "Home",
+            "job": "Every position and its state; current job; the lead",
+            "required": true
+          },
+          {
+            "id": "slot:place:P02",
+            "key": "BOARD",
+            "plain_name": "Jobs",
+            "job": "All jobs on a timeline: running, paused, waiting, done",
+            "required": true
+          },
+          {
+            "id": "slot:place:P03",
+            "key": "ASK",
+            "plain_name": "Questions",
+            "job": "Side questions and research answers with sources",
+            "required": true
+          },
+          {
+            "id": "slot:place:P04",
+            "key": "WORKSHOP",
+            "plain_name": "Workshop",
+            "job": "Positions, tools, skills, looks, pending changes",
+            "required": true
+          },
+          {
+            "id": "slot:place:P05",
+            "key": "ARCHIVE",
+            "plain_name": "Memory",
+            "job": "Facts, past jobs and skills, each with evidence",
+            "required": true
+          },
+          {
+            "id": "slot:place:P06",
+            "key": "GALLERY",
+            "plain_name": "Results",
+            "job": "Finished, checked work and what produced it",
+            "required": true
+          },
+          {
+            "id": "slot:place:P07",
+            "key": "HOLDING",
+            "plain_name": "Recently removed",
+            "job": "Removed items and days left",
+            "required": true
+          },
+          {
+            "id": "slot:place:P08",
+            "key": "OBLIVION",
+            "plain_name": "Erase",
+            "job": "Items queued for permanent removal",
+            "required": false
+          },
+          {
+            "id": "slot:place:P09",
+            "key": "QUARANTINE",
+            "plain_name": "Sandbox",
+            "job": "Failed candidates, blocked actions, untrusted tools",
+            "required": false
+          },
+          {
+            "id": "slot:place:P10",
+            "key": "LEDGER",
+            "plain_name": "Permissions",
+            "job": "Every permission: holder, scope, date",
+            "required": true
+          },
+          {
+            "id": "slot:place:P11",
+            "key": "GATE",
+            "plain_name": "Permission request",
+            "job": "One pending request: who, what, why",
+            "required": false
+          },
+          {
+            "id": "slot:place:P12",
+            "key": "GAUGE",
+            "plain_name": "Resources",
+            "job": "Memory, disk, what is loaded, what is protected, queue",
+            "required": false
+          },
+          {
+            "id": "slot:place:P13",
+            "key": "DEEP",
+            "plain_name": "Background learning",
+            "job": "Tonight's plan, progress, what was learned, past reports",
+            "required": true
+          },
+          {
+            "id": "slot:place:P14",
+            "key": "PROVING",
+            "plain_name": "Trials",
+            "job": "Candidates per position, scores, current winner",
+            "required": false
+          }
+        ],
+        "domains": [
+          {
+            "id": "slot:domain:D01",
+            "key": "MEDIA",
+            "plain_name": "Media",
+            "job": "Video, audio, images"
+          },
+          {
+            "id": "slot:domain:D02",
+            "key": "WRITING",
+            "plain_name": "Writing",
+            "job": "Drafts, scripts, long documents"
+          },
+          {
+            "id": "slot:domain:D03",
+            "key": "FIND",
+            "plain_name": "Search",
+            "job": "Files, drives, finding anything local"
+          },
+          {
+            "id": "slot:domain:D04",
+            "key": "RESEARCH",
+            "plain_name": "Research",
+            "job": "Outside sources, citations"
+          },
+          {
+            "id": "slot:domain:D05",
+            "key": "CODE",
+            "plain_name": "Code",
+            "job": "Building and fixing software"
+          },
+          {
+            "id": "slot:domain:D06",
+            "key": "NUMBERS",
+            "plain_name": "Numbers",
+            "job": "Maths, logic, data"
+          },
+          {
+            "id": "slot:domain:D07",
+            "key": "WATCHES",
+            "plain_name": "Routines",
+            "job": "Schedules, recurring checks, periodic reports"
+          },
+          {
+            "id": "slot:domain:D08",
+            "key": "STYLE",
+            "plain_name": "Design",
+            "job": "Themes, layout, visual design"
+          },
+          {
+            "id": "slot:domain:D09",
+            "key": "LIVE",
+            "plain_name": "Live",
+            "job": "Streaming, voice, camera, screen"
+          }
+        ],
+        "capabilities": [
+          {
+            "id": "hive:cap:C01",
+            "name": "Language generation"
+          },
+          {
+            "id": "hive:cap:C02",
+            "name": "Mathematical reasoning"
+          },
+          {
+            "id": "hive:cap:C03",
+            "name": "Programming"
+          },
+          {
+            "id": "hive:cap:C04",
+            "name": "Prompt routing"
+          },
+          {
+            "id": "hive:cap:C05",
+            "name": "Classification"
+          },
+          {
+            "id": "hive:cap:C06",
+            "name": "Memory embeddings"
+          },
+          {
+            "id": "hive:cap:C07",
+            "name": "Search re-ranking"
+          },
+          {
+            "id": "hive:cap:C08",
+            "name": "Information extraction"
+          },
+          {
+            "id": "hive:cap:C09",
+            "name": "Contradiction detection"
+          },
+          {
+            "id": "hive:cap:C10",
+            "name": "Summarization"
+          },
+          {
+            "id": "hive:cap:C11",
+            "name": "Translation"
+          },
+          {
+            "id": "hive:cap:C12",
+            "name": "Object detection"
+          },
+          {
+            "id": "hive:cap:C13",
+            "name": "Image classification"
+          },
+          {
+            "id": "hive:cap:C14",
+            "name": "Image segmentation"
+          },
+          {
+            "id": "hive:cap:C15",
+            "name": "Visual depth perception"
+          },
+          {
+            "id": "hive:cap:C16",
+            "name": "Facial landmarks"
+          },
+          {
+            "id": "hive:cap:C17",
+            "name": "Gesture recognition"
+          },
+          {
+            "id": "hive:cap:C18",
+            "name": "Body tracking"
+          },
+          {
+            "id": "hive:cap:C19",
+            "name": "Video understanding"
+          },
+          {
+            "id": "hive:cap:C20",
+            "name": "Document recognition"
+          },
+          {
+            "id": "hive:cap:C21",
+            "name": "Speech detection"
+          },
+          {
+            "id": "hive:cap:C22",
+            "name": "Wake-word detection"
+          },
+          {
+            "id": "hive:cap:C23",
+            "name": "Speech recognition"
+          },
+          {
+            "id": "hive:cap:C24",
+            "name": "Speech synthesis"
+          },
+          {
+            "id": "hive:cap:C25",
+            "name": "Environmental audio"
+          },
+          {
+            "id": "hive:cap:C26",
+            "name": "Noise suppression"
+          }
+        ],
+        "system_areas": [
+          {
+            "id": "hive:sys:SYS01",
+            "name": "Planning and decomposition"
+          },
+          {
+            "id": "hive:sys:SYS02",
+            "name": "Tool execution and media generation"
+          },
+          {
+            "id": "hive:sys:SYS03",
+            "name": "Research and evidence synthesis"
+          },
+          {
+            "id": "hive:sys:SYS04",
+            "name": "Learning and retention"
+          },
+          {
+            "id": "hive:sys:SYS05",
+            "name": "Model/component discovery and acquisition"
+          },
+          {
+            "id": "hive:sys:SYS06",
+            "name": "Modular specialization"
+          },
+          {
+            "id": "hive:sys:SYS07",
+            "name": "Scheduling and continuity"
+          },
+          {
+            "id": "hive:sys:SYS08",
+            "name": "Multimodal fusion"
+          },
+          {
+            "id": "hive:sys:SYS09",
+            "name": "Permissions, privacy and recovery"
+          },
+          {
+            "id": "hive:sys:SYS10",
+            "name": "Personalization and portability"
+          },
+          {
+            "id": "hive:sys:SYS11",
+            "name": "Optimization and capability evolution"
+          }
+        ],
+        "recipe_templates": [
+          {
+            "id": "hive:rcp:RCP01",
+            "name": "Zero-model deterministic",
+            "topology_class": "RULES"
+          },
+          {
+            "id": "hive:rcp:RCP02",
+            "name": "Classical retrieval",
+            "topology_class": "RULES"
+          },
+          {
+            "id": "hive:rcp:RCP03",
+            "name": "Hybrid retrieval and non-generative reranker",
+            "topology_class": "RELAY"
+          },
+          {
+            "id": "hive:rcp:RCP04",
+            "name": "Small discriminative task head",
+            "topology_class": "SOLO"
+          },
+          {
+            "id": "hive:rcp:RCP05",
+            "name": "Single-model direct",
+            "topology_class": "SOLO"
+          },
+          {
+            "id": "hive:rcp:RCP06",
+            "name": "One shared base, several roles",
+            "topology_class": "RELAY"
+          },
+          {
+            "id": "hive:rcp:RCP07",
+            "name": "Heterogeneous serial cascade",
+            "topology_class": null
+          },
+          {
+            "id": "hive:rcp:RCP08",
+            "name": "Visual perception stack",
+            "topology_class": "RELAY"
+          },
+          {
+            "id": "hive:rcp:RCP09",
+            "name": "Speech and acoustic stack",
+            "topology_class": "RELAY"
+          },
+          {
+            "id": "hive:rcp:RCP10",
+            "name": "Bounded council, repair and learning",
+            "topology_class": null
+          }
+        ],
+        "editions": [
+          {
+            "id": "edition.butler",
+            "max_level": "simple"
+          },
+          {
+            "id": "edition.genie",
+            "max_level": "guided"
+          },
+          {
+            "id": "edition.pantheon",
+            "max_level": "advanced"
+          }
+        ]
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilities",
+        "system_areas",
+        "recipe_templates",
+        "milestones",
+        "gaps",
+        "profiles",
+        "device_roles"
+      ],
+      "properties": {
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "readiness",
+              "scope",
+              "as_of",
+              "evidence",
+              "verifier",
+              "tested",
+              "held_out"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "hive:cap:C01",
+                  "hive:cap:C02",
+                  "hive:cap:C03",
+                  "hive:cap:C04",
+                  "hive:cap:C05",
+                  "hive:cap:C06",
+                  "hive:cap:C07",
+                  "hive:cap:C08",
+                  "hive:cap:C09",
+                  "hive:cap:C10",
+                  "hive:cap:C11",
+                  "hive:cap:C12",
+                  "hive:cap:C13",
+                  "hive:cap:C14",
+                  "hive:cap:C15",
+                  "hive:cap:C16",
+                  "hive:cap:C17",
+                  "hive:cap:C18",
+                  "hive:cap:C19",
+                  "hive:cap:C20",
+                  "hive:cap:C21",
+                  "hive:cap:C22",
+                  "hive:cap:C23",
+                  "hive:cap:C24",
+                  "hive:cap:C25",
+                  "hive:cap:C26"
+                ]
+              },
+              "readiness": {
+                "type": "string",
+                "enum": [
+                  "UNKNOWN",
+                  "NOT_DISCOVERED",
+                  "DISCOVERED",
+                  "AVAILABLE",
+                  "SMOKE_PASSED",
+                  "TRIAL_READY",
+                  "QUALIFIED_SCOPED",
+                  "INCONCLUSIVE",
+                  "BLOCKED",
+                  "REJECTED",
+                  "REVOKED"
+                ]
+              },
+              "scope": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/scope"
+                  }
+                ]
+              },
+              "as_of": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                },
+                "minItems": 0,
+                "maxItems": 32
+              },
+              "verifier": {
+                "type": "string",
+                "pattern": "^(NONE|hive:verifier:[a-z][a-z0-9_-]{0,63}@v[1-9][0-9]*)$"
+              },
+              "tested": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "held_out": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "readiness": {
+                      "const": "UNKNOWN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "scope": {
+                      "type": "null"
+                    },
+                    "as_of": {
+                      "type": "null"
+                    },
+                    "evidence": {
+                      "maxItems": 0
+                    },
+                    "tested": {
+                      "type": "null"
+                    },
+                    "held_out": {
+                      "type": "null"
+                    },
+                    "verifier": {
+                      "const": "NONE"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "scope": {
+                      "$ref": "#/$defs/scope"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "evidence": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 26,
+          "maxItems": 2048,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C01"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C02"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C03"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C04"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C05"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C06"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C07"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C08"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C09"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C10"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C11"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C12"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C13"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C14"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C15"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C16"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C17"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C18"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C19"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C20"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C21"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C22"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C23"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C24"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C25"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:cap:C26"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "system_areas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "readiness",
+              "scope",
+              "as_of",
+              "evidence",
+              "verifier",
+              "tested",
+              "held_out"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "hive:sys:SYS01",
+                  "hive:sys:SYS02",
+                  "hive:sys:SYS03",
+                  "hive:sys:SYS04",
+                  "hive:sys:SYS05",
+                  "hive:sys:SYS06",
+                  "hive:sys:SYS07",
+                  "hive:sys:SYS08",
+                  "hive:sys:SYS09",
+                  "hive:sys:SYS10",
+                  "hive:sys:SYS11"
+                ]
+              },
+              "readiness": {
+                "type": "string",
+                "enum": [
+                  "UNKNOWN",
+                  "NOT_DISCOVERED",
+                  "DISCOVERED",
+                  "AVAILABLE",
+                  "SMOKE_PASSED",
+                  "TRIAL_READY",
+                  "QUALIFIED_SCOPED",
+                  "INCONCLUSIVE",
+                  "BLOCKED",
+                  "REJECTED",
+                  "REVOKED"
+                ]
+              },
+              "scope": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/scope"
+                  }
+                ]
+              },
+              "as_of": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                },
+                "minItems": 0,
+                "maxItems": 32
+              },
+              "verifier": {
+                "type": "string",
+                "pattern": "^(NONE|hive:verifier:[a-z][a-z0-9_-]{0,63}@v[1-9][0-9]*)$"
+              },
+              "tested": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "held_out": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "readiness": {
+                      "const": "UNKNOWN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "scope": {
+                      "type": "null"
+                    },
+                    "as_of": {
+                      "type": "null"
+                    },
+                    "evidence": {
+                      "maxItems": 0
+                    },
+                    "tested": {
+                      "type": "null"
+                    },
+                    "held_out": {
+                      "type": "null"
+                    },
+                    "verifier": {
+                      "const": "NONE"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "scope": {
+                      "$ref": "#/$defs/scope"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "evidence": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 11,
+          "maxItems": 2048,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS01"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS02"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS03"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS04"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS05"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS06"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS07"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS08"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS09"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS10"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:sys:SYS11"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "recipe_templates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "readiness",
+              "scope",
+              "as_of",
+              "evidence",
+              "verifier",
+              "tested",
+              "held_out"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "hive:rcp:RCP01",
+                  "hive:rcp:RCP02",
+                  "hive:rcp:RCP03",
+                  "hive:rcp:RCP04",
+                  "hive:rcp:RCP05",
+                  "hive:rcp:RCP06",
+                  "hive:rcp:RCP07",
+                  "hive:rcp:RCP08",
+                  "hive:rcp:RCP09",
+                  "hive:rcp:RCP10"
+                ]
+              },
+              "readiness": {
+                "type": "string",
+                "enum": [
+                  "UNKNOWN",
+                  "NOT_DISCOVERED",
+                  "DISCOVERED",
+                  "AVAILABLE",
+                  "SMOKE_PASSED",
+                  "TRIAL_READY",
+                  "QUALIFIED_SCOPED",
+                  "INCONCLUSIVE",
+                  "BLOCKED",
+                  "REJECTED",
+                  "REVOKED"
+                ]
+              },
+              "scope": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/scope"
+                  }
+                ]
+              },
+              "as_of": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                },
+                "minItems": 0,
+                "maxItems": 32
+              },
+              "verifier": {
+                "type": "string",
+                "pattern": "^(NONE|hive:verifier:[a-z][a-z0-9_-]{0,63}@v[1-9][0-9]*)$"
+              },
+              "tested": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "held_out": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "readiness": {
+                      "const": "UNKNOWN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "scope": {
+                      "type": "null"
+                    },
+                    "as_of": {
+                      "type": "null"
+                    },
+                    "evidence": {
+                      "maxItems": 0
+                    },
+                    "tested": {
+                      "type": "null"
+                    },
+                    "held_out": {
+                      "type": "null"
+                    },
+                    "verifier": {
+                      "const": "NONE"
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "scope": {
+                      "$ref": "#/$defs/scope"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "evidence": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 10,
+          "maxItems": 2048,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rcp:RCP01"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rcp:RCP02"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rcp:RCP03"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rcp:RCP04"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rcp:RCP05"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rcp:RCP06"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rcp:RCP07"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rcp:RCP08"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rcp:RCP09"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rcp:RCP10"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "milestones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "state",
+              "scope",
+              "as_of",
+              "evidence"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "hive:ms:MS1",
+                  "hive:ms:MS2",
+                  "hive:ms:MS3",
+                  "hive:ms:MS4"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "UNKNOWN",
+                  "NOT_DISCOVERED",
+                  "DISCOVERED",
+                  "AVAILABLE",
+                  "SMOKE_PASSED",
+                  "TRIAL_READY",
+                  "QUALIFIED_SCOPED",
+                  "INCONCLUSIVE",
+                  "BLOCKED",
+                  "REJECTED",
+                  "REVOKED"
+                ]
+              },
+              "scope": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/scope"
+                  }
+                ]
+              },
+              "as_of": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                },
+                "minItems": 0,
+                "maxItems": 32
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "UNKNOWN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "scope": {
+                      "type": "null"
+                    },
+                    "as_of": {
+                      "type": "null"
+                    },
+                    "evidence": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "scope": {
+                      "$ref": "#/$defs/scope"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "evidence": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 4,
+          "maxItems": 2048,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:ms:MS1"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:ms:MS2"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:ms:MS3"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:ms:MS4"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "disposition",
+              "scope",
+              "as_of",
+              "evidence"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "hive:gap:N01",
+                  "hive:gap:N02",
+                  "hive:gap:N03",
+                  "hive:gap:N04",
+                  "hive:gap:N05",
+                  "hive:gap:N06"
+                ]
+              },
+              "disposition": {
+                "type": "string",
+                "enum": [
+                  "implemented_verified",
+                  "partial",
+                  "planned",
+                  "blocked",
+                  "unknown"
+                ]
+              },
+              "scope": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/scope"
+                  }
+                ]
+              },
+              "as_of": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                },
+                "minItems": 0,
+                "maxItems": 32
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "disposition": {
+                      "const": "unknown"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "scope": {
+                      "type": "null"
+                    },
+                    "as_of": {
+                      "type": "null"
+                    },
+                    "evidence": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "scope": {
+                      "$ref": "#/$defs/scope"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "evidence": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 6,
+          "maxItems": 2048,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:gap:N01"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:gap:N02"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:gap:N03"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:gap:N04"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:gap:N05"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:gap:N06"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "edition_panels"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "profile.client_only",
+                  "profile.cpu",
+                  "profile.gpu_small",
+                  "profile.gpu_large",
+                  "profile.unified",
+                  "profile.federated"
+                ]
+              },
+              "edition_panels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "edition",
+                    "state",
+                    "scope",
+                    "as_of",
+                    "evidence"
+                  ],
+                  "properties": {
+                    "edition": {
+                      "type": "string",
+                      "enum": [
+                        "edition.butler",
+                        "edition.genie",
+                        "edition.pantheon"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "UNKNOWN",
+                        "NOT_DISCOVERED",
+                        "DISCOVERED",
+                        "AVAILABLE",
+                        "SMOKE_PASSED",
+                        "TRIAL_READY",
+                        "QUALIFIED_SCOPED",
+                        "INCONCLUSIVE",
+                        "BLOCKED",
+                        "REJECTED",
+                        "REVOKED"
+                      ]
+                    },
+                    "scope": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "$ref": "#/$defs/scope"
+                        }
+                      ]
+                    },
+                    "as_of": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        }
+                      ]
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/evidence"
+                      },
+                      "minItems": 0,
+                      "maxItems": 32
+                    }
+                  },
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "state": {
+                            "const": "UNKNOWN"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "scope": {
+                            "type": "null"
+                          },
+                          "as_of": {
+                            "type": "null"
+                          },
+                          "evidence": {
+                            "maxItems": 0
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "scope": {
+                            "$ref": "#/$defs/scope"
+                          },
+                          "as_of": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "evidence": {
+                            "minItems": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "minItems": 3,
+                "maxItems": 2048,
+                "allOf": [
+                  {
+                    "contains": {
+                      "properties": {
+                        "edition": {
+                          "const": "edition.butler"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "contains": {
+                      "properties": {
+                        "edition": {
+                          "const": "edition.genie"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "contains": {
+                      "properties": {
+                        "edition": {
+                          "const": "edition.pantheon"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "minItems": 6,
+          "maxItems": 6,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "profile.client_only"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "profile.cpu"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "profile.gpu_small"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "profile.gpu_large"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "profile.unified"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "profile.federated"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "device_roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "state",
+              "scope",
+              "as_of",
+              "evidence"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "device.role.client",
+                  "device.role.worker",
+                  "device.role.coordinator",
+                  "hive:rtx:RT-X01",
+                  "hive:rtx:RT-X02",
+                  "hive:rtx:RT-X03",
+                  "hive:rtx:RT-X04",
+                  "hive:rtx:RT-X05",
+                  "hive:rtx:RT-X06",
+                  "hive:rtx:RT-X07"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "UNKNOWN",
+                  "NOT_DISCOVERED",
+                  "DISCOVERED",
+                  "AVAILABLE",
+                  "SMOKE_PASSED",
+                  "TRIAL_READY",
+                  "QUALIFIED_SCOPED",
+                  "INCONCLUSIVE",
+                  "BLOCKED",
+                  "REJECTED",
+                  "REVOKED"
+                ]
+              },
+              "scope": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/scope"
+                  }
+                ]
+              },
+              "as_of": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                },
+                "minItems": 0,
+                "maxItems": 32
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "UNKNOWN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "scope": {
+                      "type": "null"
+                    },
+                    "as_of": {
+                      "type": "null"
+                    },
+                    "evidence": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "scope": {
+                      "$ref": "#/$defs/scope"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "evidence": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 10,
+          "maxItems": 2048,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "device.role.client"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "device.role.worker"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "device.role.coordinator"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rtx:RT-X01"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rtx:RT-X02"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rtx:RT-X03"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rtx:RT-X04"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rtx:RT-X05"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rtx:RT-X06"
+                  }
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "id": {
+                    "const": "hive:rtx:RT-X07"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "limitations": {
+      "const": [
+        "PUBLISHED_SNAPSHOT_NOT_LIVE_VERIFICATION",
+        "UNMEASURED_VALUES_UNKNOWN",
+        "LEARNING_COMPARISON_NOT_OVERALL_READINESS",
+        "PUBLICATION_HASHES_NOT_ISSUER_SIGNATURES"
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hive-public-projection-v1",
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "note_id",
+        "manifest",
+        "sha256"
+      ],
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "pattern": "^note:[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+        },
+        "manifest": {
+          "type": "string",
+          "pattern": "^implementation/[A-Za-z0-9_-]+-publication\\.json$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "regime"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "engineering",
+            "smoke",
+            "trial",
+            "qualification",
+            "build",
+            "profile",
+            "device"
+          ]
+        },
+        "regime": {
+          "type": "string",
+          "enum": [
+            "synthetic",
+            "public_fixture",
+            "historical_public",
+            "measured_public"
+          ]
+        },
+        "profile": {
+          "enum": [
+            null,
+            "profile.client_only",
+            "profile.cpu",
+            "profile.gpu_small",
+            "profile.gpu_large",
+            "profile.unified",
+            "profile.federated"
+          ]
+        },
+        "edition": {
+          "enum": [
+            null,
+            "edition.butler",
+            "edition.genie",
+            "edition.pantheon"
+          ]
+        }
+      }
+    }
+  },
+  "description": "SPEC v4 section 10. Structural validation must be followed by validate_projection against an explicit trusted published root to resolve evidence and prevent counterfeit classifications."
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "hive-pantheon-fixture-v1",
+  "fixture_id": "pantheon.fields.smoke",
+  "acceptance_version": "v4-smoke-1",
+  "tool_id": "pantheon.fields",
+  "capability": "hive:cap:C08",
+  "synthetic": true,
+  "scope": "Exact field lookup in one JSON document (explicit key/index path) or one CSV table (header name), UTF-8 preserved, with location provenance. Not free-text extraction, normalization of dates/units, fuzzy matching or NER.",
+  "not_qualification": "Development smoke cases with hand-derived exact outputs plus one public synthetic reuse case; not qualification, not the private held-out set.",
+  "compare_default": "exact",
+  "cases": [
+    {"id": "fields-ord-1", "kind": "ordinary", "description": "JSON paths incl. UTF-8 string, integer type check, array index",
+     "input": {"format": "json", "data": "{\"user\":{\"name\":\"Zoë\",\"age\":41,\"tags\":[\"a\",\"b\"]},\"ok\":true}",
+       "fields": [{"name": "name", "path": ["user", "name"]}, {"name": "age", "path": ["user", "age"], "type": "integer"}, {"name": "tag2", "path": ["user", "tags", 1]}]},
+     "expected": {"status": "ok", "result": {"format": "json", "bom_stripped": false, "complete": true, "missing_required": [], "records": [{"row": 0, "fields": [
+       {"name": "name", "found": true, "type": "string", "value": "Zoë", "error": null, "provenance": {"pointer": "/user/name"}},
+       {"name": "age", "found": true, "type": "integer", "value": 41, "error": null, "provenance": {"pointer": "/user/age"}},
+       {"name": "tag2", "found": true, "type": "string", "value": "b", "error": null, "provenance": {"pointer": "/user/tags/1"}}]}]}}},
+    {"id": "fields-ord-2", "kind": "ordinary", "description": "CSV with quoted comma and decimal kept exact as text",
+     "input": {"format": "csv", "data": "id,name,score\n1,Ana,3.50\n2,\"Lee, Jo\",4\n",
+       "fields": [{"name": "name", "column": "name"}, {"name": "score", "column": "score", "type": "number"}]},
+     "expected": {"status": "ok", "result": {"format": "csv", "bom_stripped": false, "complete": true, "missing_required": [], "records": [
+       {"row": 1, "fields": [
+         {"name": "name", "found": true, "type": "string", "value": "Ana", "error": null, "provenance": {"row": 1, "line": 2, "column": "name", "column_index": 1}},
+         {"name": "score", "found": true, "type": "number", "value": {"decimal": "3.50"}, "error": null, "provenance": {"row": 1, "line": 2, "column": "score", "column_index": 2}}]},
+       {"row": 2, "fields": [
+         {"name": "name", "found": true, "type": "string", "value": "Lee, Jo", "error": null, "provenance": {"row": 2, "line": 3, "column": "name", "column_index": 1}},
+         {"name": "score", "found": true, "type": "number", "value": {"decimal": "4"}, "error": null, "provenance": {"row": 2, "line": 3, "column": "score", "column_index": 2}}]}]}}},
+    {"id": "fields-ord-3", "kind": "ordinary", "description": "JSON numbers stay exact: decimal text, 20-digit integer, escaped astral character",
+     "input": {"format": "json", "data": "{\"price\":1.50,\"big\":12345678901234567890,\"s\":\"\\u00e9\\ud83d\\ude00\"}",
+       "fields": [{"name": "price", "path": ["price"]}, {"name": "big", "path": ["big"]}, {"name": "s", "path": ["s"]}]},
+     "expected": {"status": "ok", "result": {"format": "json", "bom_stripped": false, "complete": true, "missing_required": [], "records": [{"row": 0, "fields": [
+       {"name": "price", "found": true, "type": "number", "value": {"decimal": "1.50"}, "error": null, "provenance": {"pointer": "/price"}},
+       {"name": "big", "found": true, "type": "integer", "value": 12345678901234567890, "error": null, "provenance": {"pointer": "/big"}},
+       {"name": "s", "found": true, "type": "string", "value": "é😀", "error": null, "provenance": {"pointer": "/s"}}]}]}}},
+    {"id": "fields-edge-1", "kind": "edge", "description": "type mismatch is reported, null is a found value, missing required is listed",
+     "input": {"format": "json", "data": "{\"a\":\"7\",\"b\":null}",
+       "fields": [{"name": "a", "path": ["a"], "type": "integer", "required": true}, {"name": "b", "path": ["b"]}, {"name": "c", "path": ["c"], "required": true}]},
+     "expected": {"status": "ok", "result": {"format": "json", "bom_stripped": false, "complete": false, "missing_required": ["c"], "records": [{"row": 0, "fields": [
+       {"name": "a", "found": true, "type": "string", "value": "7", "error": "type_mismatch", "provenance": {"pointer": "/a"}},
+       {"name": "b", "found": true, "type": "null", "value": null, "error": null, "provenance": {"pointer": "/b"}},
+       {"name": "c", "found": false, "type": null, "value": null, "error": null, "provenance": {"pointer": "/c"}}]}]}}},
+    {"id": "fields-edge-2", "kind": "edge", "description": "CSV BOM stripped, quoted multi-line cell, empty cell is a found empty string",
+     "input": {"format": "csv", "data": "﻿id,note\n1,\"line1\nline2\"\n2,\n", "fields": [{"name": "note", "column": "note"}]},
+     "expected": {"status": "ok", "result": {"format": "csv", "bom_stripped": true, "complete": true, "missing_required": [], "records": [
+       {"row": 1, "fields": [{"name": "note", "found": true, "type": "string", "value": "line1\nline2", "error": null, "provenance": {"row": 1, "line": 3, "column": "note", "column_index": 1}}]},
+       {"row": 2, "fields": [{"name": "note", "found": true, "type": "string", "value": "", "error": null, "provenance": {"row": 2, "line": 4, "column": "note", "column_index": 1}}]}]}}},
+    {"id": "fields-invalid-1", "kind": "invalid", "description": "duplicate JSON key is refused (ambiguous exact value)",
+     "input": {"format": "json", "data": "{\"a\":1,\"a\":2}", "fields": [{"name": "a", "path": ["a"]}]},
+     "expected": {"status": "refused", "refusal_code": "parse_error"}},
+    {"id": "fields-adversarial-1", "kind": "adversarial", "description": "ragged CSV row is refused instead of guessing alignment",
+     "input": {"format": "csv", "data": "a,b\n1\n", "fields": [{"name": "a", "column": "a"}]},
+     "expected": {"status": "refused", "refusal_code": "parse_error"}},
+    {"id": "fields-adversarial-2", "kind": "adversarial", "description": "non-finite JSON constant refused",
+     "input": {"format": "json", "data": "{\"a\":NaN}", "fields": [{"name": "a", "path": ["a"]}]},
+     "expected": {"status": "refused", "refusal_code": "parse_error"}},
+    {"id": "fields-heldout-reuse-1", "kind": "heldout_reuse", "public_synthetic": true,
+     "description": "unseen semicolon CSV with a missing required column and a bad integer; public synthetic, not the private evaluator set",
+     "input": {"format": "csv", "delimiter": ";", "data": "sku;qty;note\nA-1;12;ok\nB-2;x;bad\n",
+       "fields": [{"name": "sku", "column": "sku"}, {"name": "qty", "column": "qty", "type": "integer"}, {"name": "price", "column": "price", "required": true}]},
+     "expected": {"status": "ok", "result": {"format": "csv", "bom_stripped": false, "complete": false, "missing_required": ["1:price", "2:price"], "records": [
+       {"row": 1, "fields": [
+         {"name": "sku", "found": true, "type": "string", "value": "A-1", "error": null, "provenance": {"row": 1, "line": 2, "column": "sku", "column_index": 0}},
+         {"name": "qty", "found": true, "type": "integer", "value": 12, "error": null, "provenance": {"row": 1, "line": 2, "column": "qty", "column_index": 1}},
+         {"name": "price", "found": false, "type": null, "value": null, "error": null, "provenance": {"row": 1, "line": 2, "column": "price", "column_index": null}}]},
+       {"row": 2, "fields": [
+         {"name": "sku", "found": true, "type": "string", "value": "B-2", "error": null, "provenance": {"row": 2, "line": 3, "column": "sku", "column_index": 0}},
+         {"name": "qty", "found": true, "type": "string", "value": "x", "error": "type_mismatch", "provenance": {"row": 2, "line": 3, "column": "qty", "column_index": 1}},
+         {"name": "price", "found": false, "type": null, "value": null, "error": null, "provenance": {"row": 2, "line": 3, "column": "price", "column_index": null}}]}]}}}
+  ]
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-game="misinformation">
+<head>
+ <script src="/tv/game-loader.js?v=1"></script>
+ <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#101b22"><meta name="description" content="Escape MOM Inc. Rare answers fuel your flying saucer. Separate documented events from unsupported claims. Three hits and your run is over.">
+ <title>MOM’s Misinformation Machine</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="space.css"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="minimap.css"><link rel="stylesheet" href="flight.css"><link rel="stylesheet" href="cockpit.css">
+</head>
+<body>
+ <a class="skip-link" href="#terminal">Skip to flight terminal</a>
+ <header class="masthead"><a class="wordmark" href="/tv/?ch=mominc" aria-label="MOM Inc. Misinformation Machine home">MOM<span>INC.</span><small>YOUR PUBLIC ACCESS ESCAPE CHANNEL</small></a><div class="live-label"><i></i> MOMVISION / CHANNEL 18</div><div class="broadcast-controls"><button id="sound-toggle" class="text-button" aria-pressed="false">Sound off</button><button id="archive-toggle" class="text-button">The archive ↗</button></div></header>
+ <main>
+  <section class="intro"><div class="eyebrow">EMPLOYEE ESCAPE PROGRAM / OPEN DEPARTURES</div><h1>Mom is lying.<br><em>You are leaving.</em></h1><p>The truth is stranger than the briefing.<br>Give rare answers. Read the evidence. Get out.</p><div class="edition">MOM’S MISINFORMATION MACHINE <span>SPACE ESCAPE TRIVIA</span></div></section>
+  <section class="flight-grid" aria-label="Space escape game">
+   <div id="space-scene" class="flight-scene" aria-label="Flying saucer chase and space depth chart">
+    <div class="space-art" aria-hidden="true"></div><div class="starfield" aria-hidden="true"></div>
+    <div class="flight-speedlines" aria-hidden="true"></div><div class="flight-colorwash" aria-hidden="true"></div>
+    <div class="scene-top"><span id="location-stage">01 / GROUNDED</span><span id="band-code">LEVEL 01 / 20</span></div>
+    <div class="location-caption"><small>YOU ARE HERE</small><h2 id="location-title">Office</h2><p>The pyramid on the desk was your first warning.</p></div>
+    <ol class="depth-chart" aria-label="Journey depth chart"></ol>
+    <div id="rocket" class="saucer player-saucer"><i class="ship-trail" aria-hidden="true"></i><img src="assets/player-saucer.png" alt="Orange and gold escape saucer with an obscured pilot"><span>YOU</span></div>
+    <div id="pursuer" class="saucer mom-saucer"><i class="ship-trail" aria-hidden="true"></i><i class="pursuit-lights" aria-hidden="true"></i><img src="assets/mom-pursuer.png" alt="MOM's purple and gold paper saucer chasing you"><span>MOM INC.</span></div>
+    <div class="flight-reaction" aria-live="off"><strong></strong><span></span></div>
+    <div id="journey-minimap" class="journey-minimap"></div>
+    <div id="chase-status" class="chase-status">MOM IS ON YOUR TRAIL</div>
+    <div class="scene-bottom"><span id="band-name">NEXT STOP: Ceiling Vents</span><b id="scene-distance">0 <small>KM</small></b></div>
+   </div>
+   <div class="terminal-wrap">
+    <section id="terminal" class="terminal" tabindex="-1" aria-label="Flight terminal"><div id="screen"></div></section>
+    <div id="mobile-chase" class="mobile-chase" aria-label="Live saucer chase"><div class="mobile-chase-art" aria-hidden="true"></div><div class="flight-speedlines" aria-hidden="true"></div><div class="flight-colorwash" aria-hidden="true"></div><i class="mobile-player-trail ship-trail" aria-hidden="true"></i><i class="mobile-mom-trail ship-trail" aria-hidden="true"></i><i class="mobile-sirens pursuit-lights" aria-hidden="true"></i><img class="mobile-chase-player" src="assets/player-saucer.png" alt=""><img class="mobile-chase-mom" src="assets/mom-pursuer.png" alt=""><div class="flight-reaction" aria-live="off"><strong></strong><span></span></div><span class="mobile-chase-label"></span><div id="mobile-minimap" class="journey-minimap"></div></div>
+    <div id="cockpit-bottom" class="cockpit-bottom">
+     <div class="hud"><div><span>DISTANCE</span><b id="distance">0<small> km</small></b></div><div><span>SIGNAL SCORE</span><b id="score">0</b></div><div><span>HULL</span><b id="hull">● ● ●</b></div></div>
+    <div class="progress-track" role="progressbar" aria-label="Journey to MOM's Mothership Desk" aria-valuemin="0" aria-valuemax="100000" aria-valuenow="0"><div id="progress"></div></div>
+    <div id="cockpit-controls" class="cockpit-controls" aria-label="Flight controls"></div>
+    <div class="terminal-footer"><span id="clearance">20 LEVELS · EVERY CORRECT ANSWER COUNTS</span><button id="restart" class="text-button">Restart flight ↺</button></div>
+    </div>
+   </div>
+  </section>
+  <details class="route-map"><summary>The whole escape route · 20 levels</summary><ol id="route-list"></ol></details>
+  <section class="instructions"><div><span class="eyebrow">MOM'S PUBLIC EDUCATION PROGRAM</span><h2>Easy questions.<br>Real history.</h2></div><ol><li><b>Name something easy.</b><span>A color, an animal, something on a desk. Common answers earn 10 points, rarer ones earn more. There is no timer and no game over.</span></li><li><b>At 100 points, QUIZ TIME.</b><span>A multiple-choice gate about documented history opens. The right answer clears the gate at once and shows a sourced explanation. A wrong pick just lets you try again.</span></li><li><b>Clear all 20 gates.</b><span>After each lesson, MOM'S COMMENTARY plays: fictional character dialogue, kept apart from the facts. Progress is saved on this device and works offline.</span></li></ol></section>
+  <section class="test-note"><b>THE DEEPER YOU GO, THE STRANGER IT GETS.</b><p>Twenty gates, twenty paper worlds. Each quiz is a documented historical fact with a bundled, sourced explanation; opening the external source needs a connection. Unlisted answers to the easy questions get no points and no penalty.</p><p>Includes non-graphic references to historical atrocities and abuses. MOM's commentary is fictional satire aimed at MOM and bureaucracy, never at victims. Earlier five-round flights stay in your records as legacy flights.</p></section>
+  <section id="archive" hidden aria-labelledby="archive-title"><div class="archive-head"><div><span class="eyebrow">EVIDENCE, NOT VIBES</span><h2 id="archive-title">The evidence archive.</h2></div><button id="archive-close" class="text-button">Close archive ×</button></div><label class="search-label">Search the archive<input id="archive-search" type="search" placeholder="Try a subject, program, or case…"></label><div id="archive-list"></div></section>
+ </main>
+ <footer><span>© MOM INC. · COMPLIANCE IS OPTIONAL. GRAVITY IS NOT.</span><span>Original space game inspired by rare-answer trivia. Wikipedia excerpts and redirects: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>; article links credit their contributors.</span></footer>
+ <script type="application/mbs-script" data-mbs-type="module" data-mbs-src="app.js" data-mbs-defer="true"></script>
+ <script type="application/mbs-script" data-mbs-src="cockpit.js" data-mbs-defer="true"></script>
+</body>
+</html>

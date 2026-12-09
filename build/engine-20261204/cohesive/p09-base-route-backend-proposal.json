@@ -1,0 +1,120 @@
+{
+  "schema": "p09-base-only-backend-proposal-v1",
+  "created_at": 1796585497.66179,
+  "applied": false,
+  "old_config_sha256": "899c2da828ee83a78b30a553cfb266ff56736a7f544d2f1d3c654c50151c3492",
+  "new_config_sha256": "acbd1e49f53b6615a645b76ea4e4ea6be95aac932ec94c44b7109ad5ddb99796",
+  "new_config_text": "{\r\n \"schema\": \"hive-model-dispatch-v1\",\r\n \"candidates\": {\r\n  \"thinkingmachines/Inkling-2-Mini\": {\r\n   \"enabled\": false,\r\n   \"measured\": false,\r\n   \"repository_revision\": \"fcd43a4241eb71e9f56f5f4d4bb125438cc613d9\",\r\n   \"source\": \"https://huggingface.co/api/models/thinkingmachines/Inkling-2-Mini\",\r\n   \"checked_at\": \"2026-12-04\",\r\n   \"proposed_request_context\": 8192,\r\n   \"quantization\": null,\r\n   \"model_file\": null,\r\n   \"model_sha256\": null,\r\n   \"vision_projector\": null,\r\n   \"runtime_build\": null,\r\n   \"chat_template\": null,\r\n   \"gpu_layers\": null,\r\n   \"inference_status\": \"BLOCKED\",\r\n   \"training_status\": \"BLOCKED\",\r\n   \"evidence\": \"build/engine-20261204/provider-readiness.json\",\r\n   \"note\": \"Non-dispatching candidate only. No backend or qualification is registered. Exact local runtime, quantization, projector, template, offload and measured headroom remain prerequisites; no download or active-model swap occurred.\"\r\n  }\r\n },\r\n \"classes\": {\r\n  \"c3-proposal\": {\r\n   \"mode\": \"shadow\",\r\n   \"canary_limit\": 1\r\n  }\r\n },\r\n \"qualified\": {\r\n  \"openai/gpt-oss-20b\": {\r\n   \"measured\": true,\r\n   \"context\": 32768,\r\n   \"evidence\": [\r\n    \"M2 report: build/m2 (gpt-oss-20b measured on the M2 evaluator)\",\r\n    \"C3 run receipts: build/c-series/c3-run/summary.json, experiment-record.json\"\r\n   ]\r\n  },\r\n  \"qwen/qwen3.8-27b\": {\r\n   \"measured\": false,\r\n   \"context\": 32768,\r\n   \"evidence\": [\r\n    \"build/m2/model_list.jsonl (qwen/qwen3.8-27b listed by the local LM Studio endpoint)\",\r\n    \"tests/test_p_model.py adapter contract through the stub endpoint (aa1b670); a live smoke receipt is NOT recorded yet: it still needs an ACTIVE approval (build/prototype/approvals/qwen3.8-27b.approval.json, sha256 bound in backends.list below) before it can run\"\r\n   ]\r\n  },\r\n  \"nvidia/nemotron-3.5-super-vl-120b-a12b\": {\r\n   \"measured\": true,\r\n   \"context\": 32768,\r\n   \"evidence\": [\r\n    \"conductor timing 26 Nov 2026 on the real site.ref-extract proposer prompt: thinking on = 4096/4096 tokens reasoning, no code (34-48 s); chat_template_kwargs.enable_thinking=false = 15.3 s, 1642 tokens, complete code block, finish stop\",\r\n    \"needs an ACTIVE approval (build/prototype/approvals/nim-nemotron-3.5-super.approval.json, sha256 bound in backends.list) and a live smoke receipt through the adapter\"\r\n   ]\r\n  },\r\n  \"moonshotai/kimi-k3.1-pro\": {\r\n   \"measured\": true,\r\n   \"context\": 32768,\r\n   \"evidence\": [\r\n    \"GET https://integrate.api.nvidia.com/v1/models (26 Nov 2026) lists moonshotai/kimi-k3.1-pro; one tiny chat call returned HTTP 200 with the same model id\",\r\n    \"hosted NVIDIA NIM backend: not measured on the evaluator; a live smoke receipt is build/prototype/approvals/nim-smoke-receipt.json; it still needs an ACTIVE approval (build/prototype/approvals/nim-moonshotai-kimi-k3.1-pro.approval.json, sha256 bound in backends.list below) before the proposer can use it\"\r\n   ]\r\n  },\r\n  \"ornith-1.0-9b\": {\r\n   \"measured\": false,\r\n   \"context\": 4096,\r\n   \"evidence\": [\r\n    \"build/engine-20261204/autonomous/model-pins.json; pending same-family live evaluation\"\r\n   ]\r\n  },\r\n  \"qwen35-9b-antidoom\": {\r\n   \"measured\": false,\r\n   \"context\": 4096,\r\n   \"evidence\": [\r\n    \"build/engine-20261204/autonomous/model-pins.json; pending same-family live evaluation\"\r\n   ]\r\n  }\r\n },\r\n \"fallback\": \"P0\",\r\n \"backends\": {\r\n  \"default\": \"openai/gpt-oss-20b\",\r\n  \"list\": [\r\n   {\r\n    \"id\": \"openai/gpt-oss-20b\"\r\n   },\r\n   {\r\n    \"id\": \"qwen/qwen3.8-27b\",\r\n    \"endpoint\": \"http://127.0.0.1:1234/v1\",\r\n    \"file\": \"D:/LMStudio/models/lmstudio-community/Qwen3.8-27B-GGUF/Qwen3.8-27B-Q4_K_M.gguf\",\r\n    \"bytes\": 16810714336,\r\n    \"sha256\": \"e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520\",\r\n    \"context\": 32768,\r\n    \"approval_path\": \"build/prototype/approvals/qwen3.8-27b.approval.json\",\r\n    \"approval_sha256\": null\r\n   },\r\n   {\r\n    \"id\": \"nvidia/nemotron-3.5-super-vl-120b-a12b\",\r\n    \"class\": \"hosted\",\r\n    \"provider\": \"nvidia-nim\",\r\n    \"endpoint\": \"https://integrate.api.nvidia.com/v1\",\r\n    \"context\": 32768,\r\n    \"system_prefix\": \"\",\r\n    \"request_extra\": {\r\n     \"chat_template_kwargs\": {\r\n      \"enable_thinking\": false\r\n     }\r\n    },\r\n    \"reply_model_ids\": [\r\n     \"private/nvidia/nemotron-3.5-super-120b-a12b\"\r\n    ],\r\n    \"approval_path\": \"build/prototype/approvals/nim-nemotron-3.5-super.approval.json\",\r\n    \"approval_sha256\": \"de39d9ac3d40c09acbc8117aab00c8ed64a2b98bc03a4c78e816a35d883675eb\",\r\n    \"note\": \"hosted NIM, thinking off (config-only request_extra, allowlisted in m2_model.request_extra). Same key, host allowlist, budget and ledger as the other NIM backend.\"\r\n   },\r\n   {\r\n    \"id\": \"moonshotai/kimi-k3.1-pro\",\r\n    \"class\": \"hosted\",\r\n    \"provider\": \"nvidia-nim\",\r\n    \"endpoint\": \"https://integrate.api.nvidia.com/v1\",\r\n    \"context\": 32768,\r\n    \"system_prefix\": \"\",\r\n    \"approval_path\": \"build/prototype/approvals/nim-moonshotai-kimi-k3.1-pro.approval.json\",\r\n    \"approval_sha256\": \"ebf0c92531ced853bd8259a8e20248069044f1646a5d75975b975d5e5a3beb7b\",\r\n    \"note\": \"hosted, priced, OpenAI-compatible. No weights to hash: provider + host + exact model id are the pins. The key comes only from the NVIDIA_API_KEY environment variable at call time. The host allowlist is in src/hive/m2_model.py (HOSTED_HOSTS), not here.\"\r\n   },\r\n   {\r\n    \"id\": \"ornith-1.0-9b\",\r\n    \"file\": \"D:\\\\LMStudio\\\\models\\\\ornith-ai\\\\Ornith-1.0-9B-GGUF\\\\ornith-1.0-9b-Q4_K_M.gguf\",\r\n    \"bytes\": 5629108704,\r\n    \"sha256\": \"5720d1f671b4996481274fffe01868c3c36e87c135cc8538471cc7bd6087b106\",\r\n    \"endpoint\": \"http://127.0.0.1:1234/v1\",\r\n    \"context\": 4096,\r\n    \"approval_path\": \"build/engine-20261204/autonomous/profiles/ornith-1.0-9b.approval.json\",\r\n    \"approval_sha256\": \"f21c2aaf650f39dc8655139962fd4bf1b7837e491ad33b481fab634537ce62e9\",\r\n    \"note\": \"Explicit local campaign candidate; not automatically qualified or default.\"\r\n   },\r\n   {\r\n    \"id\": \"qwen35-9b-antidoom\",\r\n    \"file\": \"D:\\\\LMStudio\\\\models\\\\jiguack\\\\qwen35-9b-antidoom\\\\qwen35-9b-antidoom-run9-Q4_K_M.gguf\",\r\n    \"bytes\": 5629108544,\r\n    \"sha256\": \"b3832377b93c507ae83f2aa75ec5f16983014bbaf29d0b7914f56e326a39f48d\",\r\n    \"endpoint\": \"http://127.0.0.1:1234/v1\",\r\n    \"context\": 4096,\r\n    \"approval_path\": \"build/engine-20261204/autonomous/profiles/qwen35-9b-antidoom.approval.json\",\r\n    \"approval_sha256\": \"2e6ed75543758e7f4442c688c5dcb6d98474c4db22649bf23f78bd725e76168e\",\r\n    \"note\": \"Explicit local campaign candidate; not automatically qualified or default.\"\r\n   },\r\n   {\r\n    \"id\": \"hive/qwen3-0.6b-peft\",\r\n    \"endpoint\": \"http://127.0.0.1:27120/v1\",\r\n    \"file\": \"D:/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca/model.safetensors\",\r\n    \"bytes\": 1503300328,\r\n    \"sha256\": \"f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b\",\r\n    \"context\": 4096,\r\n    \"approval_path\": \"build/engine-20261204/autonomous/profiles/hive-qwen3-0.6b-peft.approval.json\",\r\n    \"approval_sha256\": \"42114bf37b38ffd52f0a5fc5b1ec26ac46186009786cf7443d7107907d259747\",\r\n    \"adapter_slot\": {\r\n     \"store\": \"C:/hive-work/p09-adapter/run-003/out/selection-store\",\r\n     \"base_ref\": \"artifacts/48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f.json\",\r\n     \"runtime_sha256\": \"992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb\",\r\n     \"requirement\": {\r\n      \"id\": \"p09-adapter-gated-fixture-run003\",\r\n      \"revision\": \"1\"\r\n     }\r\n    },\r\n    \"adapter_scope\": \"plumbing_fixture\",\r\n    \"note\": \"P09 controlled plumbing fixture only: temporary CPU PEFT process (adapter_runtime), fixed loopback port, local $0. Not a specialist, not a default, not a production backend.\"\r\n   },\r\n   {\r\n    \"id\": \"hive/qwen3-0.6b-base-only\",\r\n    \"endpoint\": \"http://127.0.0.1:27121/v1\",\r\n    \"file\": \"D:/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca/model.safetensors\",\r\n    \"bytes\": 1503300328,\r\n    \"sha256\": \"f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b\",\r\n    \"context\": 4096,\r\n    \"approval_path\": \"build/engine-20261204/autonomous/profiles/hive-qwen3-0.6b-base-only.approval.json\",\r\n    \"adapter_slot\": {\r\n     \"store\": \"C:/hive-work/demo/c5d\",\r\n     \"base_ref\": \"artifacts/48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f.json\",\r\n     \"runtime_sha256\": \"992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb\",\r\n     \"requirement\": {\r\n      \"id\": \"p09-qwen-base-only-source-baseline\",\r\n      \"revision\": \"1\"\r\n     }\r\n    },\r\n    \"adapter_scope\": \"base_only_baseline\",\r\n    \"note\": \"Explicit ordinary source-task CPU baseline using existing local Qwen3-0.6B weights. Supervisor owns temporary finite service; adapter None. Does not qualify a specialist or alter the default route.\",\r\n    \"approval_sha256\": \"86e3bd6d10585d46788b7ee559a7c1e473ace205f302089b36c7732fae2383f0\"\r\n   }\r\n  ]\r\n },\r\n \"budget\": {\r\n  \"remaining_usd\": 5.0,\r\n  \"ledger\": \"~/.hive-spend/hosted-ledger.jsonl\",\r\n  \"note\": \"cap in USD against ONE project-level hosted ledger shared by every run, kept OUTSIDE the store under the user profile (~ = %USERPROFILE%; created with scripts/init_hosted_ledger.py; a missing, emptied, truncated or chain-broken ledger refuses every hosted call); a priced backend with no budget block is refused; local $0 backends cost nothing. Hosted NIM price is unknown, so pricing[moonshotai/kimi-k3.1-pro] is a deliberately conservative estimate in USD per 1M tokens (4 in / 20 out); every call reserves its worst case first (about $0.11 at max_tokens 4096)\"\r\n },\r\n \"pricing\": {\r\n  \"openai/gpt-oss-20b\": {\r\n   \"fresh_input\": 0.0,\r\n   \"cached_read\": 0.0,\r\n   \"cache_write\": 0.0,\r\n   \"output\": 0.0\r\n  },\r\n  \"qwen/qwen3.8-27b\": {\r\n   \"fresh_input\": 0.0,\r\n   \"cached_read\": 0.0,\r\n   \"cache_write\": 0.0,\r\n   \"output\": 0.0\r\n  },\r\n  \"moonshotai/kimi-k3.1-pro\": {\r\n   \"fresh_input\": 4.0,\r\n   \"cached_read\": 4.0,\r\n   \"cache_write\": 4.0,\r\n   \"output\": 20.0\r\n  },\r\n  \"nvidia/nemotron-3.5-super-vl-120b-a12b\": {\r\n   \"fresh_input\": 4.0,\r\n   \"cached_read\": 4.0,\r\n   \"cache_write\": 4.0,\r\n   \"output\": 20.0\r\n  },\r\n  \"ornith-1.0-9b\": {\r\n   \"fresh_input\": 0.0,\r\n   \"cached_read\": 0.0,\r\n   \"cache_write\": 0.0,\r\n   \"output\": 0.0\r\n  },\r\n  \"qwen35-9b-antidoom\": {\r\n   \"fresh_input\": 0.0,\r\n   \"cached_read\": 0.0,\r\n   \"cache_write\": 0.0,\r\n   \"output\": 0.0\r\n  },\r\n  \"hive/qwen3-0.6b-peft\": {\r\n   \"fresh_input\": 0.0,\r\n   \"cached_read\": 0.0,\r\n   \"cache_write\": 0.0,\r\n   \"output\": 0.0\r\n  },\r\n  \"hive/qwen3-0.6b-base-only\": {\r\n   \"fresh_input\": 0.0,\r\n   \"cached_read\": 0.0,\r\n   \"cache_write\": 0.0,\r\n   \"output\": 0.0\r\n  }\r\n }\r\n}\r\n",
+  "approval_text": "{\n  \"schema\": \"hive-m2-operator-approval-v1\",\n  \"status\": \"active\",\n  \"approver\": \"p09-root-coordinator under revised Prompt09 standing authorization\",\n  \"approved_at\": \"2026-12-06T19:31:37.613441+00:00\",\n  \"protocol_path\": \"docs/M2_PROTOCOL.md\",\n  \"protocol_blob_sha256\": \"9767b209264d7e871aa46ded4a2413b53d7be3c5c2f3f5aea25fcdf300ea1cf0\",\n  \"protocol_commit\": \"d4b71d2fb070786245d71666365c270bf8b651d7\",\n  \"model_id\": \"hive/qwen3-0.6b-base-only\",\n  \"model_file_sha256\": \"f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b\",\n  \"endpoint\": \"http://127.0.0.1:27121/v1\",\n  \"caps\": {\n    \"proposals_total\": 48,\n    \"model_calls\": 64,\n    \"tokens_total\": 900000,\n    \"wall_hours_per_campaign\": 4,\n    \"wall_hours_m2_2\": 12,\n    \"container_runs\": 160,\n    \"coding_agent_usd\": 20\n  },\n  \"adapter_slot\": {\n    \"store\": \"C:/hive-work/demo/c5d\",\n    \"base_ref\": \"artifacts/48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f.json\",\n    \"runtime_sha256\": \"992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb\",\n    \"requirement\": {\n      \"id\": \"p09-qwen-base-only-source-baseline\",\n      \"revision\": \"1\"\n    }\n  },\n  \"adapter_scope\": \"base_only_baseline\",\n  \"statement\": \"Authorize explicit ordinary queued source tasks on the local Qwen3-0.6B base-only CPU service, through the active canonical gate and per-request joined leases. No weights download, training, adapter activation or default-model replacement. Source bounds remain 2048 input / 512 output with normal repair semantics. Local $0 additional spend.\",\n  \"authority_source\": \"Revised Prompt09 continuous-learning build and root-reviewed serving integration; applied only after final independent review.\"\n}\n",
+  "approval_sha256": "86e3bd6d10585d46788b7ee559a7c1e473ace205f302089b36c7732fae2383f0",
+  "approval_path": "build/engine-20261204/autonomous/profiles/hive-qwen3-0.6b-base-only.approval.json",
+  "backend_entry": {
+    "id": "hive/qwen3-0.6b-base-only",
+    "endpoint": "http://127.0.0.1:27121/v1",
+    "file": "D:/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca/model.safetensors",
+    "bytes": 1503300328,
+    "sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+    "context": 4096,
+    "approval_path": "build/engine-20261204/autonomous/profiles/hive-qwen3-0.6b-base-only.approval.json",
+    "adapter_slot": {
+      "store": "C:/hive-work/demo/c5d",
+      "base_ref": "artifacts/48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f.json",
+      "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+      "requirement": {
+        "id": "p09-qwen-base-only-source-baseline",
+        "revision": "1"
+      }
+    },
+    "adapter_scope": "base_only_baseline",
+    "note": "Explicit ordinary source-task CPU baseline using existing local Qwen3-0.6B weights. Supervisor owns temporary finite service; adapter None. Does not qualify a specialist or alter the default route.",
+    "approval_sha256": "86e3bd6d10585d46788b7ee559a7c1e473ace205f302089b36c7732fae2383f0"
+  },
+  "base_record": {
+    "schema": "hive-model-adapter-registry-v1",
+    "kind": "base",
+    "model_id": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "weights": [
+      {
+        "name": "model.safetensors",
+        "bytes": 1503300328,
+        "sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"
+      }
+    ],
+    "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+    "tokenizer_files": [
+      {
+        "name": "generation_config.json",
+        "bytes": 239,
+        "sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+      },
+      {
+        "name": "merges.txt",
+        "bytes": 1671853,
+        "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+      },
+      {
+        "name": "tokenizer.json",
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      {
+        "name": "tokenizer_config.json",
+        "bytes": 9732,
+        "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+      },
+      {
+        "name": "vocab.json",
+        "bytes": 2776833,
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    ],
+    "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9",
+    "template_kwargs": {
+      "add_generation_prompt": true,
+      "enable_thinking": false
+    },
+    "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+    "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+    "architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2"
+  },
+  "runtime_identity": {
+    "device": "cpu",
+    "dtype": "float32",
+    "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "packages": {
+      "accelerate": "1.15.0",
+      "numpy": "2.5.2",
+      "peft": "0.20.0",
+      "safetensors": "0.8.0",
+      "torch": "2.9.0+cu128",
+      "transformers": "5.17.0"
+    },
+    "python": "3.12.10",
+    "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+    "python_path": "D:/envs/soup-p02-gpu/Scripts/python.exe"
+  },
+  "approval_check": [],
+  "preservation": {
+    "old_config_records_and_default_unchanged": true,
+    "canonical_checkpoint_unchanged": true
+  },
+  "preconditions": [
+    "Final source integration independent review addressed",
+    "No other CPU window or UNKNOWN occupancy",
+    "Fresh live root hold and disk admission",
+    "Service source hashes frozen through the run",
+    "Fresh whole-task contract and overlay checked before submission"
+  ],
+  "slot_note": "Reuse canonical Store, no parallel selection authority. Only one immutable base artifact is added; no active/current checkpoint. Per-job service paths are separately admitted by Operation.",
+  "retained_attempts": [
+    {
+      "outcome": "failed_before_writes",
+      "error": "TypeError: AR.SNAPSHOT was a string, not a Path; corrected path construction only",
+      "activity": "Read-only identity subprocess and physical base hash; no model load"
+    }
+  ]
+}

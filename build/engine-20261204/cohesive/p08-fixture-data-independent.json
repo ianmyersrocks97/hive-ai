@@ -1,0 +1,366 @@
+{
+  "schema": "hive-p08-fixture-data-independent-v1",
+  "status": "PASS_SCOPED_FIXTURE_AND_FINAL_DATA",
+  "created_at": 1796529173.8482227,
+  "target": {
+    "root": "C:\\hive-work\\cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "source_aggregate_sha256": "d05dac2446c2b9cd8e6919d24a3d1f75e139928a8d9aed57a71664bdcb4b9b95"
+  },
+  "blocking_findings": [],
+  "actual_fixture": {
+    "five_processes": {
+      "record": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-fixture-native-processes.json",
+      "sha256": "8dcbe4b4209a6d12329b11f2eda7c61a227070997ecc196efd636ad977dc6db1",
+      "phases": [
+        "fixture-evidence",
+        "fixture-activate",
+        "fixture-read-active",
+        "fixture-revert",
+        "fixture-read-restored"
+      ],
+      "pids": [
+        28032,
+        33072,
+        29308,
+        39532,
+        6372
+      ],
+      "all_exits": 0,
+      "distinct_pids": 5,
+      "receipt_timestamps_inside_process_intervals": true
+    },
+    "own_readonly_store": {
+      "mode": "sqlite mode=ro plus query_only; content-addressed metadata artifacts",
+      "current_checkpoint": "artifacts/484c3624e93f0f24ee80b18489757eed939c80a6ec430ade3b87a65468a31b13.json",
+      "restored_active": "c124a9b94d734460031bdcfaca49c5abadb342a5b8fbea2d0374bbe4a49fbf24",
+      "winner_checkpoint": "artifacts/2c97d17ade8125e48e32cefa0cd71611c725574fa91b0336b3749bcb46eb53e0.json",
+      "decision_ref": "artifacts/96e98cdbf3505ebb9c5f86f9dfc159f71c57dea53f99711c789da9eb44c74625.json",
+      "fixture_marker": {
+        "controlled_fixture": true,
+        "label": "P08 controlled wrong-majority and compatible activation/revert; never natural training"
+      },
+      "reports": 60,
+      "independent_checks": 60,
+      "unsupported_case_scoped_replicas": 150,
+      "unsupported_origin_count": 1
+    },
+    "decision": "SELECTED",
+    "winner": "c6876b7a49876349ecf3aca3593b68d9ec382a9f88b0f29b96c7fa9003c2aab0",
+    "independent_verdicts": {
+      "PASS": 37,
+      "FAIL": 23
+    },
+    "claims": "Five unsupported origin claims are replicated per ignored candidate case:150case-scoped wrappers over30cases, one correlated origin, all ignored. Not150independent claims.",
+    "activation_and_readback": "Fixture-selected winner activated; different recorded Python process read winner checkpoint; stale and incompatible revert both refused; compatible predecessor restored; fifth process read restored incumbent.",
+    "canonical_checkpoint": "All five receipts before/after and own current read are None. No canonical policy switch.",
+    "effort": "60per-case efforts remain unknown, not zero total. Two actual shared internal run records retained once. Outer process/native/export/environment overhead is separately retained; no complete-total claim."
+  },
+  "actual_data": {
+    "saved_export": {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-grounded-outcomes-closeout.json",
+      "sha256": "cf7ec3365db64285008dbb708655b46f0e82b7f805e0f14302aefe348eb427c2",
+      "document_sha256": "80c174e1f2a2b9f3e1a41652c3b3ced0dbb96c43ce2de9508f776cae19da6186"
+    },
+    "own_fresh_readonly": {
+      "annotated_collects": 2,
+      "both_equal_saved_exactly": true,
+      "stable_document_digest_valid": true,
+      "unannotated_collect_equal_cli_output": true,
+      "all38_outcomes_and_labels_equal_between_annotated_and_unannotated": true,
+      "fresh_readiness_equals_saved": true,
+      "mode": "outcome_learning readonly mode=ro/query_only; no Store initialization/artifact writes",
+      "new_tests": false
+    },
+    "coverage": {
+      "requested": 38,
+      "collected": 38,
+      "excluded": 0,
+      "by_outcome_class": {
+        "failed_with_grounded_cause": 8,
+        "verified": 8,
+        "unresolved": 1,
+        "awaiting_check": 2,
+        "infrastructure_failure": 4,
+        "verified_work_order": 12,
+        "blocked": 3
+      },
+      "skill_applicability_labels": {
+        "positive": 1,
+        "negative": 1,
+        "unknown": 36
+      },
+      "evidence_classes": {
+        "controlled": 13,
+        "synthetic": 1,
+        "unknown_task_class": 24
+      },
+      "task_evidence_classes": {
+        "controlled": 13,
+        "synthetic": 1,
+        "unknown": 24
+      },
+      "execution_data_kinds": {
+        "real": 38
+      },
+      "refs_checked": 446,
+      "refs_failed_or_missing": 0,
+      "split_groups": 15,
+      "attempts": 68,
+      "superseded_steps": 0,
+      "composition_gateway_calls_measured": 16,
+      "effort_complete_records": 17,
+      "effort_incomplete_records": 21,
+      "dedup": {
+        "usage_rows": 0,
+        "usage_observations": 0,
+        "invocations": 0
+      }
+    },
+    "annotation_provenance": {
+      "old_restrictions_preserved_exactly": true,
+      "new_tasks": [
+        "wo-17fc07a1d3427de4",
+        "wo-54f60d9a8866303f"
+      ],
+      "all_four_order_readback_evidence_pins_match": true,
+      "both_tasks_canonical_knownP08_VERIFIED_and_exact_order": true,
+      "classes_restrict_only_no_label_certification": true
+    },
+    "readiness": {
+      "schema": "hive-readiness-snapshot-v1",
+      "state": "COLLECTING_DATA",
+      "ready": false,
+      "dataset_version": "4e1046a28dd29345",
+      "counts": {
+        "n": 2,
+        "positives": 1,
+        "negatives": 1,
+        "groups": 1,
+        "real": 2,
+        "bootstrap": 0
+      },
+      "by_kind": {
+        "real": 2
+      },
+      "thresholds": {
+        "min_total": 12,
+        "min_pos": 4,
+        "min_neg": 4,
+        "min_groups": 3,
+        "min_real": 6
+      },
+      "gaps": [
+        "10 more labelled examples",
+        "3 more verified skill executions (label 1): run retained skills on new contracts",
+        "3 more negatives: grounded-mismatch declines (record_decline_outcome) or executed skill faults",
+        "2 more source groups (grouped validation needs 3)",
+        "4 more real (non-fixture, non-stub, non-bootstrap) examples"
+      ],
+      "excluded": {},
+      "desired_work": [
+        {
+          "action": "execute_retained_skill",
+          "need": 3,
+          "how": "retrieve_skills on a new contract, execute_skill, let the source workflow verify (real accepted episodes only)"
+        },
+        {
+          "action": "justify_declines",
+          "need": 3,
+          "how": "declines whose reason is a grounded contract mismatch, or executed skill faults where a project check ran and failed"
+        },
+        {
+          "action": "new_source_groups",
+          "need": 2,
+          "how": "use contracts from repositories/task groups not yet represented"
+        }
+      ],
+      "checkpoint": {
+        "ref": null,
+        "trained_on": null,
+        "stale": false,
+        "evidence_class": null,
+        "campaign_qualified": false
+      },
+      "lineage_check": {
+        "labelled_groups_after_lineage_merge": [
+          "mom-ui-layout"
+        ],
+        "count": 1,
+        "declared_groups": 1,
+        "conflicts": [],
+        "note": "readiness thresholds above are unchanged; this only shows whether shared lineage would merge declared groups"
+      },
+      "read_only": {
+        "store_mode": "sqlite mode=ro, query_only",
+        "store_initialized": false,
+        "artifacts_put": 0,
+        "episode_refs": "computed content addresses (artifact_ref); not persisted",
+        "proof_compatible": true,
+        "note": "no training, no checkpoint, no policy decision; unsupported readiness stays COLLECTING_DATA"
+      }
+    },
+    "cli": {
+      "actual_readiness_and38task_outcomes_processes": 2,
+      "exits": [
+        0,
+        0
+      ],
+      "output_hashes_verify": true,
+      "unannotated_task_classes": {
+        "unknown": 38
+      }
+    },
+    "P09_prerequisites": {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\P08_P09_DATA_PREREQUISITES.md",
+      "sha256": "0bc94740e75ae17d05eed221f0e837b15a7dc1c48fd9ce6a09266378ed7a847d",
+      "old_text_preserved": true,
+      "archive_comparison": "Current doc retains prior text and appends two closeout/P09 authority paragraphs; it is not byte-identical to earlier archive. Minimums remain12/4/4/3/6; no training has started."
+    }
+  },
+  "preservation": {
+    "audit": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\operational-snapshots\\cohesive-p08-audit-1796528878845284300\\snapshot.json",
+    "sha256": "8dd22e0b8be96ada27c2b3bdeb346a8f7485146549f8421a0c64e5d1e7adcae0",
+    "all_preservation_checks": {
+      "p02_equal": true,
+      "p03_equal": true,
+      "p04_zip_equal": true,
+      "p05_record_equal": true,
+      "p05_patch_equal": true,
+      "historical_cohort_equal": true,
+      "incumbents_retained": true,
+      "incumbent_artifacts_content_addressed": true,
+      "p06_equal": true,
+      "p07_equal": true
+    },
+    "all31_original_config_equal": true,
+    "own_readonly_procedure_history": "Exact old versions/applications remain ordered prefixes; all old version bytes content-addressed; new3/4 versions chain and cite the two known VERIFIED exact-order jobs. Head legitimately advanced; old head equality is not claimed.",
+    "own_P07_baseline_records_match": 13,
+    "own_P07_baseline_artifact_hashes_match": 67,
+    "supervisor_pid": 27660,
+    "live_held_confirmed": true
+  },
+  "evidence": [
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-fixture-native-processes.json",
+      "sha256": "8dcbe4b4209a6d12329b11f2eda7c61a227070997ecc196efd636ad977dc6db1"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-fixture-evidence.json",
+      "sha256": "24d048f6bd7793e777745fe94b7b3bd4030c428fc930a1bd0de4edcb1d1cbffd"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-fixture-activate.json",
+      "sha256": "d0b7a3d753bceeb6eb14b813967190bffd7d81218f5e90287ab9258df729b805"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-fixture-read-active.json",
+      "sha256": "61826db290dbb2971d852de0ba0c2eda7085cc5482210921649b9f00868d2a8a"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-fixture-revert.json",
+      "sha256": "82176623f5ac91551aef34cfa58763ee3b4bd08a240d6bfc891fdfeea0f83539"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-fixture-read-restored.json",
+      "sha256": "4bd2b317a742b855604d57e32b7ef394dc5ff4917211441e585f21dd3ff1d4b4"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-grounded-outcomes-closeout.json",
+      "sha256": "cf7ec3365db64285008dbb708655b46f0e82b7f805e0f14302aefe348eb427c2"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-readiness-closeout.json",
+      "sha256": "bc22a062b8d7627b6aa6f307df8e6e577932510ee43937daba97658714e2e812"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-task-class-procedures.json",
+      "sha256": "b5edec89dd3864cd7e18b550dcadeab64595daee148a6d8e0574964516d273e1"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-outcome-annotations.json",
+      "sha256": "bf807540a6afad102815ee8eebf6748fb141b58ecef9dcfbdd456445b5244be1"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-outcome-annotations-closeout.json",
+      "sha256": "15402bfe34b4bce9fb2f9a27a4136538b30b359fbc508086e474757cf2981c9d"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-cli-readonly-commands.json",
+      "sha256": "b83c5c6d880a45573fe0eb1a2c8af7fe4e1abaedf215814c3d02445958e490b7"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-cli-readiness-closeout.json",
+      "sha256": "bc22a062b8d7627b6aa6f307df8e6e577932510ee43937daba97658714e2e812"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-cli-outcomes-closeout.json",
+      "sha256": "a01c4f1a227b0b3e17411f93bea78963008c2d8238f2692d334b05395d615071"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\P08_P09_DATA_PREREQUISITES.md",
+      "sha256": "0bc94740e75ae17d05eed221f0e837b15a7dc1c48fd9ce6a09266378ed7a847d"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-selection-closeout.py",
+      "sha256": "e3e614eb1aaa9368a0a3125e70453564bb1d8e4557f4185993a1a157248bdd5a"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-audit.py",
+      "sha256": "92b29f889a75a8de5c75f6c63c191cd90deb977c978df3868cdf87cd1d05cda3"
+    }
+  ],
+  "pre_write_live_admission": {
+    "at": 1796529173.8482227,
+    "mode": "sqlite mode=ro,query_only; process _start_token",
+    "holds": [
+      {
+        "name": "coordinator",
+        "rid": "dk-62d21e5abd16",
+        "state": "RESERVED",
+        "pid": 38048,
+        "token": "134409963067554557",
+        "actual_start_token": "134409963067554557"
+      },
+      {
+        "name": "apps",
+        "rid": "dk-8a095228a25f",
+        "state": "RESERVED",
+        "pid": 39740,
+        "token": "134409970420700796",
+        "actual_start_token": "134409970420700796"
+      }
+    ],
+    "canonical_checkpoint": null,
+    "supervisor": {
+      "heartbeat_at": 1796529173.7194703,
+      "owner": "sup-27660-80aade",
+      "pid": 27660,
+      "token": "134410023390666883"
+    },
+    "control": {
+      "pause": true,
+      "stop": false
+    }
+  },
+  "routing": {
+    "requested_model": "Existing explicit independent Sol role",
+    "actual_provider_model": "unknown; not independently exposed",
+    "native_token_cache_subscription_usage": "unknown",
+    "hooks": "Both supplied Ruflo hooks completed before assignment; advisory only. No reviewer delegation."
+  },
+  "scope_limits": [
+    "This pass covers actual isolated fixture checkpoint/arbitration journey and final grounded data/CLI/preservation readback only. It does not accept media UI/pixels or claim full Prompt08 completion.",
+    "Media v3 SDK initialization failed before UI per coordinator; immutable v4 evaluation is separate. No private evaluator code/case/result/trace contents or held source/TV were read here.",
+    "Public fixture receipts substantiate bound exported verdicts; private oracle semantics remain with independent evaluator. Thirty parameter cases share one source component, not30independent data groups.",
+    "Fifteen observed lineage groups are not15eligible labelled/natural groups. Readiness stays2labels/1group/no checkpoint/COLLECTING_DATA. No fit/promotion/weight training is justified.",
+    "21task effort totals remain incomplete; native telemetry and per-case attribution remain unknown. Execution data kind real is observed execution, not natural-task suitability; restrictions only reduce task class.",
+    "Review performed only readonly SQLite/artifact/public evidence checks and fresh readonly collections/readiness. No new tests, source edits, canonical/control changes, model/native launches or delegates. Only assigned review reports written.",
+    "All earlier source/admission/config/owner/preservation and owned host shutdown conditions remain. No ready update or additional execution authority is issued."
+  ],
+  "new_tests_run": false,
+  "new_effects_run_by_reviewer": false,
+  "media_acceptance": false,
+  "training_ready": false
+}

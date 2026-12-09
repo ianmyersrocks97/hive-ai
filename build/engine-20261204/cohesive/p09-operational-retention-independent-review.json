@@ -1,0 +1,39 @@
+{
+ "schema": "hive-p09-review-v1",
+ "review": "p09-operational-retention-independent-review",
+ "reviewer": "claude-opus-5-5 independent read-only, no nested worker",
+ "repo": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87", "dirty_tree_preserved": true},
+ "verdict": "PASS",
+ "blockers": [],
+ "write_admission": {"reservation": "resources/disk/dk-bb2e4055a3ec", "read_via": "ReadOnlyStore(C:/hive-work/demo/c5d)", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "fresh_storage_start_token_match": true},
+ "root_test_run": {"log": "C:/hive-work/p09-checks/operational-20261206T111439/pytest.log", "tail": "56 passed in 19.73s", "rerun_by_reviewer": false},
+ "hashes": {
+  "src/hive/operational_learning.py": {"start": "b83fc23ff37c42011d96b070c437a6de62a0dba9502dce02188033798d0759fa", "end": "b83fc23ff37c42011d96b070c437a6de62a0dba9502dce02188033798d0759fa"},
+  "tests/test_operational_learning.py": {"start": "3cde84567da3a8af0d3e75616965b745f7e02fcf5b1460edd41e00535e9495bf", "end": "3cde84567da3a8af0d3e75616965b745f7e02fcf5b1460edd41e00535e9495bf"},
+  "build/engine-20261204/cohesive/p09-operational-before-reviewed-retention.py": {"start": "ed7ebb926ca52d94971c2b65b2ae53576e8bb1c70ea395af69f967040059d37c", "end": "ed7ebb926ca52d94971c2b65b2ae53576e8bb1c70ea395af69f967040059d37c"},
+  "build/engine-20261204/cohesive/p09-operational-tests-before-reviewed-retention.py": {"start": "ef647c6de3bfa69d4255014714f060b582e80bb8e9f5c862ec57f9d883f8501c", "end": "ef647c6de3bfa69d4255014714f060b582e80bb8e9f5c862ec57f9d883f8501c"},
+  "build/engine-20261204/cohesive/p09-operational-reviewed-retention-report.json": {"start": "348227da2e89de1ac54d1f5729dc0ac328307f51e64c8cbedd673cf18856487c", "end": "b89a92f2d944c3ef9b46db74a30a8d2fa5dc9483d9b4ae4b60b650cd69a247ea", "note": "root-owned; updated 11:16:26 with final 56-passed run"},
+  "build/engine-20261204/cohesive/p09-terminal-retention-decision.json": {"start": "3762ddbefd9796f10e9870c0e5c4969de1e6bd21a4edabde88b1c2dac2581dc7"}
+ },
+ "observed_untouched": true,
+ "checks": {"evidence_binding": "pass", "idempotency": "pass", "concurrency": "pass (register race fails closed at submit re-read)", "candidate_review_tamper": "pass", "author_separation": "pass (nominal, see L1)", "preservation": "pass", "supersede_and_submit_reread": "pass", "no_false_label_or_promotion": "pass"},
+ "canonical_readonly": {
+  "retained_v1": {"hid": "ol-6016c644f585de41", "family": "hive-source-terminal-disk-release", "author": "p09-root-coordinator", "state": "NONPROMOTED", "job": "sj-f732ca364858", "job_state": "DELIVERED", "delivered_ok": true, "comparison": "20cd0c2e2c3c08f188504b2f67afe86682a0c1578c7228c29b264b67413ceca0", "candidate": "c5b911d1a5675e92e5e55c0d35ca56b65079c1a06da54ab704ffad66b4e027a6", "retention_ref": "artifacts/32294a27340f2fe3cdbf1aba327e4fe0512b5771243862d6a324b6ac55bc175f.json", "legacy_schema": "p09-coordinator-activation-retention-v1", "legacy_usable_as_successor_evidence_directly": false},
+  "normalization_possible": true,
+  "normalization_call_not_executed": "retain_candidate(c5d, 'ol-6016c644f585de41', reason=..., evidence_refs=['artifacts/32294a27340f2fe3cdbf1aba327e4fe0512b5771243862d6a324b6ac55bc175f.json'], authority=X)",
+  "authority_forbidden": ["p09-root-coordinator", "claude-sonnet-5-5", "t3-claude"],
+  "successor_register_possible_after": true,
+  "successor_requirements": ["supersedes='ol-6016c644f585de41'", "evidence={job_id:'sj-f732ca364858', expect:{state:'DELIVERED'}, retention_ref:<new>}", "contract must differ from v1 (else expected job sj-f732ca364858 exists -> OWNERSHIP_CONFLICT)", "independent content-verified evaluator not in producers"],
+  "other_open": "ol-d67c8ab8f10b5455 SELECTED_AWAITING_ACTIVATION (sj-b5e23e47217a) outside scope"
+ },
+ "limits": [
+  {"id": "L1", "summary": "authority is an audit string, not authentication; same root actor can retain under another label; retain omits episode models from producers (identical on canonical)"},
+  {"id": "L2", "summary": "selection_pipeline decide/activate does not consult the OL refusal"},
+  {"id": "L3", "summary": "successor evidence requires sj-f732ca364858 to stay DELIVERED until successor is SUBMITTED; rollback -> EVIDENCE_REFUSED (fail-closed)"},
+  {"id": "L4", "summary": "re-retaining a still-NONPROMOTED head replaces retention_ref; cross-family successors citing the old ref are refused at submit"},
+  {"id": "L5", "summary": "STATE record not hash-bound; a store writer could forge retention_ref (existing trust model)"},
+  {"id": "N1", "severity": "nit", "summary": "retain during in-flight _do_evaluate: guarded move no-ops but evaluate writes a result artifact and reports a transition"}
+ ],
+ "constraints": {"source_edits": "none", "models_torch_gpu": "none", "supervisor_control": "none", "canonical_mutation": "none", "api_executed_canonically": false, "private_inputs_brain": "none", "scratch_probes": "none", "pyc": "none"},
+ "deviations": []
+}

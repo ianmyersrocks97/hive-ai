@@ -1,0 +1,155 @@
+{
+  "schema": "p11-runtime-scope-control-rereview-v1",
+  "verdict": "CLEARED_FOR_SUPERVISED_REGISTERED_SCOPED_OBSERVATION",
+  "blocking_findings": [],
+  "full_p11_acceptance": false,
+  "target": {
+    "cwd": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "final_helper_sha256": "81b16f80b4869aa1ab2d3bb1476bde106ec7d1a252215def7292741882d15ed6",
+  "final_tests_sha256": "9c62a50b1f9f0eda8951cc4959999a96f3874f2c76423ea6140b78e0c470e289",
+  "superseded_intermediate_helper": "a860c4f73dfe362a21ca772e702ddc4418608a6e31b1cd0acc44adfdf4492bde; not the cleared candidate",
+  "files": {
+    "build/engine-20261204/cohesive/p11-runtime-scope-control.py": "81b16f80b4869aa1ab2d3bb1476bde106ec7d1a252215def7292741882d15ed6",
+    "build/engine-20261204/cohesive/p11-runtime-scope-control-tests.py": "9c62a50b1f9f0eda8951cc4959999a96f3874f2c76423ea6140b78e0c470e289",
+    "build/engine-20261204/cohesive/p11-runtime-scope-control.before-68fa4889.py.txt": "68fa4889129ed23f0db246a8c4eea1568bae6c931ad7b0f34de960279daaced7",
+    "build/engine-20261204/cohesive/p11-runtime-scope-control-fixes.json": "23cdcaa124cd6bb4976c8b018b762112cc1f91137c9205b410d79dccfa18fc52",
+    "build/engine-20261204/cohesive/p11-runtime-scope-control-readonly-fix.json": "857fa370c66eee3e01d2a41d97e7947e716ee29f53d4502e28796c66bd779a32",
+    "build/engine-20261204/cohesive/p11-scope-v2-root-integration.json": "8e50300b841e812e93ddb4c3426a5400a32395424801d640ae531d80883ea9a7",
+    "build/engine-20261204/cohesive/p11-scope-v2-root-tests.json": "673d7c9038c3b15d229b7ed811e235e8c2aa1595663f13ce85d657bf755305c8",
+    "build/engine-20261204/cohesive/p09-runtime-restart-1796593484465600400.json": "d7b9dd3a6dab9d9ccd5649a7cc1cdea29aaa9d786e4e2a09305079b3d4f65aa0",
+    "build/engine-20261204/cohesive/p09-operational-ready.json": "213f0c4010f183eaba487a0cdf4b491484e621553ea9cdee74ba146577aacea5",
+    "src/hive/maintenance.py": "820196718004b3108ac3818fb327c61d1a6b1a8f3b645ab0030065077224bf7d",
+    "src/hive/supervisor.py": "44fac47fdd6ab2a24f63a94bcd8007eee656abd3a56a4d920f9c6aedb1b2c2ee"
+  },
+  "log_sha256": {
+    "C:/hive-work/p09-checks/p11-control-root-20261206T134412/pytest.log": "b9b2e5d5e0f312da1faaa35c05cdc874ff6cc461f3a671064509a1f6a78a4be6",
+    "C:/hive-work/p09-checks/p11-control-root-20261206T134140/pytest.log": "e8cf40bad0678069f59909486e48d4d8372e9393ea1700dd93d6c9aaf438349f",
+    "C:/hive-work/p09-checks/p11-scope-root-20261206T133716/pytest.log": "84f0bcc4e4c2b5a088cf960f08d2aa27f3c12d3bed38eab58f57a3fe0cf5dc4f"
+  },
+  "readiness": {
+    "sha256": "213f0c4010f183eaba487a0cdf4b491484e621553ea9cdee74ba146577aacea5",
+    "review": "PASS_SCOPED",
+    "file_count": 131,
+    "stale_files": [],
+    "latest_file_mtime": 1796592985.8430538,
+    "latest_file": "src/hive/supervisor.py",
+    "retained_restart_owner": {
+      "heartbeat_at": 1796593483.9940786,
+      "owner": "sup-3416-b8004d",
+      "pid": 3416,
+      "token": "134410670836214207"
+    },
+    "retained_owner_created_unix": 1796593483.62142,
+    "retained_owner_created_after_source_files": true,
+    "old_dead_recorded": true,
+    "new_alive_paused_recorded": true,
+    "reviewer_did_not_probe_live_owner": true
+  },
+  "B1": {
+    "status": "CLOSED",
+    "evidence": "prospective_due is read-only and reproduces exact scoped N/S counters while ignoring expired CM. STOP, NOT_DUE and uninitialized MAINT return without release. Main requires explicit finite observer budget; cycle requires >0; monotonic timeout records REFUSED and finally restricts.",
+    "planned_observer_s": 300,
+    "meaning": "Observation budget only; no runtime timer/cadence/deadline or kill authority."
+  },
+  "B2": {
+    "status": "CLOSED",
+    "evidence": "Exact root pid/token guard before opens/writes; normal preflight uses explicitly closed ReadOnlyStore. released=True precedes flags so partial flag failures trigger cleanup. restrict checks same registered identity under transaction, tolerates same dead owner, refuses displaced instance. Original error, cleanup_error and validation_error are independent. Save failure prints complete unpersisted_result and returns2. Success requires qualified runtime unit + held_confirmed and no errors."
+  },
+  "B3": {
+    "status": "CLOSED",
+    "evidence": "Prior slot/history retained; unchanged old terminal slots cannot qualify. Fresh record requires expected n/scope and started_at >= released_at; old slot archival must match history exactly. Current registered identity, liveness, controls and ordinal checked every poll. Fresh YIELDED preserves ordinal and never qualifies completion."
+  },
+  "B4": {
+    "status": "CLOSED",
+    "evidence": "Before and during release quiet checks duck-typed SW, plain supervisor job keys, hooks, actual WO runnable read predicate, side work, OL.actionable and open graphs. No direct unit/supervisor execution. Full work-order/source/composition/checkpoint and lease-record digests checked afterward."
+  },
+  "readonly_fix": {
+    "status": "CLOSED",
+    "evidence": "WO.next_runnable/ctl.no_foreign_work no longer called by quiet; exact read predicate uses existing WO state/disk/live/hold/combine conditions, side IDs excluded. Other predicates accept borrowed ReadOnlyStore. New actual ReadOnlyStore fixture tests quiet success plus queued WO refusal, finally closes view.",
+    "canonical_quiet_prospective_due": "Root reported success due 2 new / ~20h; reviewer did not execute it."
+  },
+  "freshness": {
+    "status": "MATCHES_FROZEN_FINAL_SOURCE_AND_RETAINED_RESTART",
+    "description": "Reused checked hashes readiness files and validates branch/HEAD/accounting/incumbent model; helper compares Windows creation-token timestamp against latest readiness-listed file mtime. All current readiness listed hashes match; current MT/SV exact tested byte identities match. Restart receipt records old11088 dead/new3416 paused; not independently live-probed by reviewer.",
+    "normal_launch_gate": "Helper's existing preflight must still pass against current registered owner when root invokes it."
+  },
+  "qualification": {
+    "upstream": "Exact target watch unit ID, one additional observation, digest-verified origin supervisor_step, matching owner/pid/token/maintenance_n and persisted last_ordinal required.",
+    "operational": "Requested kind required; evaluate requires target hypothesis ID and actual state change. Observe is the existing generic observation unit, not proof of a completed repair.",
+    "boundaries": "Full cadence fields preserved; per-lease-record digest supersedes old index-only check; held state read back. No empty/wrong-kind COMPLETE accepted."
+  },
+  "retained_validation": {
+    "final_controller": {
+      "passed": 30,
+      "seconds": 2.4,
+      "log": "C:/hive-work/p09-checks/p11-control-root-20261206T134412/pytest.log",
+      "mode": "real fixture SQLite and simulated supervision; actual ReadOnlyStore fixture, no live cycle"
+    },
+    "intermediate_controller": {
+      "passed": 29,
+      "seconds": 2.37,
+      "log": "C:/hive-work/p09-checks/p11-control-root-20261206T134140/pytest.log"
+    },
+    "integrated_source": {
+      "passed": 242,
+      "seconds": 65.99,
+      "log": "C:/hive-work/p09-checks/p11-scope-root-20261206T133716/pytest.log",
+      "scope": "9-file focused real-checkout family, not broad suite",
+      "first_attempt": "nonexistent filename; zero tests; retained; both root holds reported released"
+    },
+    "reviewer_tests_run": 0,
+    "reviewer_collection": 0
+  },
+  "limits": [
+    "No live helper registration/cycle has run per root; this clearance does not claim live success, complete P11 acceptance, or broad regression.",
+    "Concurrent new work can arrive after the quiet check; observer fails/re-holds and records it. It is not a queue lock.",
+    "A hard-killed helper cannot run finally. Use root's supervised owner/recovery; no additional runtime features are requested.",
+    "Pause/hold restricts future boundaries and does not prove current in-flight work stopped or kill work on observer expiry.",
+    "Lost admission or displaced owner can prevent re-hold; failure receipts explicitly retain held_confirmed=false/cleanup_error. Return0 cannot hide these cases."
+  ],
+  "ownership": {
+    "writes": "Only new p11-runtime-scope-control-rereview.md/json",
+    "existing_edits": 0,
+    "canonical_writes": 0,
+    "tests": 0,
+    "probes": 0,
+    "runtime": 0,
+    "network": 0,
+    "model_calls": 0,
+    "staging": 0,
+    "private_inputs": false
+  },
+  "routing": {
+    "tester": 0.95,
+    "Sonnet": 0.715,
+    "heuristic": true,
+    "actual": "reused authorized Codex gpt-6.1-sol high",
+    "extra_spend_usd": 0,
+    "native_usage": "unknown",
+    "subagents": 0
+  },
+  "write_authority_checks": [
+    {
+      "label": "markdown",
+      "at": 1796593635.6257746,
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "json",
+      "at": 1796593635.6338022,
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "ReadOnlyStore_closed": true
+    }
+  ],
+  "markdown_sha256": "86e96b265cd0548b96be42c6affe37c935bfcacd95c92ee1611dcb569b137b5a"
+}

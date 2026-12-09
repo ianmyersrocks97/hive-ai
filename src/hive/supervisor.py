@@ -349,6 +349,12 @@ class Supervisor:
             self.close()
 
     def step(self):
+        from . import side_tasks as ST
+        with ST.supervising(self.owner):   # side questions run only inside this registered owner, at its boundaries
+            return self._step()
+
+    def _step(self):
+        from . import side_tasks as ST
         self._hold()
         self.s.set(SUP, {"pid": os.getpid(), "owner": self.owner, "heartbeat_at": self.clock()})
         c = self.s.get(CTL, {})
@@ -358,6 +364,9 @@ class Supervisor:
         if c.get("pause") or (self.root / "STOP").exists():  # a global STOP file also holds new claims; paused or stopped never recovers, re-runs or resumes anything
             return "paused"
         self.recover()
+        from . import workflow_graph as WG   # P07: this registered owner alone consumes native hooks and advances graphs
+        WG.consume_hooks(self.s, self.owner)
+        WG.advance(self.s, self.owner)
         jid = self.next_job()
         if jid:
             try:
@@ -371,6 +380,16 @@ class Supervisor:
         if order:
             _orders().run_job(self.s, order)
             return "ran"
+        if (ST.drain(self.s, boundary="idle") or {}).get("ran"):   # idle selection of one side question
+            return "ran"
+        if self._operational_cycle():
+            return "maintenance"
+        if self.s.get(CTL, {}).get("maintenance_hold"):
+            return "idle"
+        scope, bad = self._maintenance_scope()
+        if bad:   # an invalid restrictive scope is recorded once and idles: nothing is numbered, composed or dispatched
+            self._scope_refused(bad)
+            return "idle"
         if self.maintenance_due():
             try:
                 self.maintenance()
@@ -378,6 +397,34 @@ class Supervisor:
                 return "idle"  # the instance lease moved: another supervisor owns maintenance now
             return "maintenance"
         return "idle"
+
+    def _operational_cycle(self):
+        """Advance registered repairs at idle boundaries without waking unrelated maintenance.
+
+        The readiness seam borrows this Store and performs only key reads. Running the
+        unit happens outside any transaction; the source job retains its own admission.
+        """
+        try:
+            from . import operational_learning as OL
+            if not OL.actionable(self.s):
+                return False
+            result = OL.tick(self.root, {"queue_waiting": self._queue_waiting}, observe=False, kinds=("oplearn_submit", "oplearn_watch"))
+            if result and result.get("did_work"):
+                self._inst_set(("supervisor/operational-last", {"owner": self.owner, "at": self.clock(), "result": result}))
+                return True
+        except Stale:
+            return False
+        except Exception as e:
+            # A malformed unit must not terminate the registered supervisor or
+            # grow an identical error record at every idle poll.
+            error = f"{type(e).__name__}: {str(e)[:300]}"
+            key = "supervisor/operational-errors/" + _sha(error)
+            try:
+                if self.s.get(key) is None:
+                    self._inst_set((key, {"owner": self.owner, "at": self.clock(), "error": error}))
+            except Exception:
+                pass  # stale ownership or unavailable storage must not turn diagnostic logging into another runtime failure
+        return False
 
     # ---- admission and claiming
     def _refuse_reason(self, rec):
@@ -571,14 +618,31 @@ class Supervisor:
         if m is None:
             m = {"n": 0, "last_at": self.clock(), "last_count": 0}; self.s.set(MAINT, m)
         from .composition_maintenance import episodes
-        new = len(self.s.get(EPI, [])) - m["last_count"]
-        new += max(0, len(episodes(self.s)) - m.get("last_composition_count", 0))
-        expired = any(c.get("status") == "EVALUATING" and self.clock() > c.get("deadline", self.clock())
-                      for c in self.s.get("composition/cycles", {}).values())
-        return m, expired or new >= EVERY_N or (new >= 1 and self.clock() - m["last_at"] >= EVERY_S)
+        scope = self._maintenance_scope()[0]   # an invalid scope is refused in _step/_maintenance; here it just reads the full-cycle fields
+        sc = m.get("scoped") or {}
+        base = sc if scope and sc.get("scope") == list(scope) else m   # a valid scope keeps its OWN counters; a different or first scope starts from the full fields
+        new = len(self.s.get(EPI, [])) - base["last_count"]
+        new += max(0, len(episodes(self.s)) - base.get("last_composition_count", 0))
+        expired = not scope and any(c.get("status") == "EVALUATING" and self.clock() > c.get("deadline", self.clock())
+                                    for c in self.s.get("composition/cycles", {}).values())   # a scope cannot resolve composition cycles, so they never trigger it
+        return m, expired or new >= EVERY_N or (new >= 1 and self.clock() - base["last_at"] >= EVERY_S)
 
     def maintenance_due(self):
         return self._due()[1]
+
+    def _maintenance_scope(self):
+        """-> (scope tuple | None, problem | None) from the control key `maintenance_scope`. Absent/null = the unchanged complete cycle (hive.maintenance is not even consulted); a present
+        value is validated by maintenance.maintenance_scope. A scope only restricts maintenance: pause/stop/STOP/maintenance_hold/foreground work and instance ownership still decide first."""
+        raw = (self.s.get(CTL, {}) or {}).get("maintenance_scope")
+        if raw is None: return None, None
+        return importlib.import_module("hive.maintenance").maintenance_scope(raw)
+
+    def _scope_refused(self, bad):
+        key = "supervisor/maintenance-scope-errors/" + _sha(bad)   # one visible record per distinct refusal, never one per poll
+        try:
+            if self.s.get(key) is None: self._inst_set((key, {"owner": self.owner, "at": self.clock(), "error": bad}))
+        except Stale: pass
+        return {"n": (self.s.get(MAINT) or {}).get("n", 0), "state": "REFUSED_SCOPE", "error": bad}
 
     def _queue_waiting(self):
         # Maintenance uses this callback between bounded units. Leave stop
@@ -586,7 +650,11 @@ class Supervisor:
         controls = self.s.get(CTL, {})
         if controls.get("pause") or controls.get("stop") or (self.root / "STOP").exists():
             return True
-        return any(get_job(self.s, j)["state"] in ("QUEUED", "WAITING_RESOURCE") for j in job_ids(self.s)) or _source().next_runnable(self.s) is not None or _orders().next_runnable(self.s) is not None
+        from . import side_tasks as ST
+        from . import workflow_graph as WG
+        if WG.pending_hooks(self.s):
+            return True
+        return any(get_job(self.s, j)["state"] in ("QUEUED", "WAITING_RESOURCE") for j in job_ids(self.s)) or _source().next_runnable(self.s) is not None or _orders().next_runnable(self.s) is not None or ST.runnable(self.s)
 
     def run_source_job(self):
         """One source-editing job (hive.source_workflow): queued, paused, lease-expired, or running under a dead owner (steps resume, completed ones are kept).
@@ -597,7 +665,9 @@ class Supervisor:
         jid = _source().next_runnable(self.s)
         if not jid:
             return False
-        _source().run_job(self.s, jid)
+        from . import source_model_service as SMS
+        with SMS.job_service(self.s, jid):   # a no-op unless the job's backend is a base-only CPU baseline: then THIS process owns one finite service for exactly this run, closed at its boundary
+            _source().run_job(self.s, jid)
         return True
 
     def maintenance(self):
@@ -606,23 +676,28 @@ class Supervisor:
             return self._maintenance()
 
     def _maintenance(self):
+        scope, bad = self._maintenance_scope()   # restrictive optional control scope: an invalid one is refused visibly before numbering, CM or any unit
+        if bad: return self._scope_refused(bad)
         with O._txn(self.s):  # number the record and write it in one txn, fenced to the instance lease
             if (self.s.get(INST) or {}).get("owner") != self.owner:
                 raise Stale("supervisor instance")
-            n = self._due()[0]["n"] + 1
+            prior = self._due()[0]
+            n = prior["n"] + 1
             key = f"supervisor/maintenance/{n}"
             previous = self.s.get(key)
             if previous is not None:
                 # Yield keeps the cadence due, so its ordinal is reused. Archive
                 # the prior snapshot atomically before replacing that slot.
                 self.s.set(key + "/history", self.s.get(key + "/history", []) + [previous])
-            rec = {"n": n, "state": "MAINTENANCE", "started_at": self.clock(), "episodes": len(self.s.get(EPI, []))}
+            rec = {"n": n, "state": "MAINTENANCE", "started_at": self.clock(), "episodes": len(self.s.get(EPI, [])), **({"scope": list(scope)} if scope else {})}
             self.s.set(key, rec)
         ctx = {"clock": self.clock, "queue_waiting": self._queue_waiting, "episodes": self.s.get(EPI, []), "resources": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)
         try:
             from . import composition_maintenance as CM
-            composition = CM.run_cycle(self.s, ctx)
-            if (composition and composition.get("yielded")) or self._queue_waiting():
+            composition = None if scope else CM.run_cycle(self.s, ctx)   # a scoped cycle never runs the composition comparison cycle
+            if scope:
+                out = importlib.import_module("hive.maintenance").run_scoped_cycle(self.root, ctx, scope)
+            elif (composition and composition.get("yielded")) or self._queue_waiting():
                 out = {"yielded": True, "composition": composition}
             elif importlib.util.find_spec("hive.maintenance"):
                 out = importlib.import_module("hive.maintenance").run_cycle(self.root, ctx)
@@ -637,6 +712,8 @@ class Supervisor:
         if rec["state"] != "YIELDED":  # a yielded cycle stays due and runs at the next empty-queue boundary
             pairs.append((MAINT, {"n": n, "last_at": self.clock(), "last_count": len(ctx["episodes"]),
                                   "last_composition_count": len(CM.episodes(self.s))}))
+            if scope:   # a completed scoped cycle shares n but consumes ONLY its own scoped counters; every full-cycle field is preserved
+                pairs[-1] = (MAINT, {**prior, "n": n, "scoped": {"scope": list(scope), "last_at": self.clock(), "last_count": len(ctx["episodes"]), "last_composition_count": len(CM.episodes(self.s))}})
         self._inst_set(*pairs)
         return rec
 

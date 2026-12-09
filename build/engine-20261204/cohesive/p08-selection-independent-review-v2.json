@@ -1,0 +1,119 @@
+{
+  "schema": "hive-p08-selection-independent-review-v2",
+  "status": "BLOCKED_SCOPED_SELECTION_STATIC",
+  "created_at": 1796525519.3663192,
+  "target": {
+    "root": "C:\\hive-work\\cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "scope": "Re-review original four selection blockers; source exact as reviewed, residual null-identity repair now separately assigned",
+  "reviewed_sha256": {
+    "src/hive/selection_pipeline.py": "d869baa20e25786ae7392914fe640503ecd42577e160782a34a83adfafa0aa31",
+    "tests/test_selection_pipeline.py": "dcef2eb5cab0878016ca654610fa28390397abc4d24a12212f04ccff7ff83912",
+    "docs/LEARNING_SELECTION_RUNBOOK.md": "25a8f6c57743c20880df5d7ca8b867c3497df2f95cbfe31877f8cda636576ed1",
+    "src/hive/lineage.py": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3",
+    "src/hive/checkpoint_manager.py": "4d25676ae0a17cd5496ed1e7157c6bd509c73d470ca39f4b26f3a01617d66476",
+    "src/hive/cli.py": "82a07a39424f8c458af799c596e89e7259d990e3738b218dab85fddba1148e22",
+    "tests/test_lineage.py": "dcff4a93fc6dcd6820a490ee59ecc4dcf199cc988a49b8cc3073b1d59d0c0091"
+  },
+  "current_sha256_at_report": {
+    "src/hive/selection_pipeline.py": "d869baa20e25786ae7392914fe640503ecd42577e160782a34a83adfafa0aa31",
+    "tests/test_selection_pipeline.py": "dcef2eb5cab0878016ca654610fa28390397abc4d24a12212f04ccff7ff83912",
+    "docs/LEARNING_SELECTION_RUNBOOK.md": "25a8f6c57743c20880df5d7ca8b867c3497df2f95cbfe31877f8cda636576ed1",
+    "src/hive/lineage.py": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3",
+    "src/hive/checkpoint_manager.py": "4d25676ae0a17cd5496ed1e7157c6bd509c73d470ca39f4b26f3a01617d66476",
+    "src/hive/cli.py": "82a07a39424f8c458af799c596e89e7259d990e3738b218dab85fddba1148e22",
+    "tests/test_lineage.py": "dcff4a93fc6dcd6820a490ee59ecc4dcf199cc988a49b8cc3073b1d59d0c0091"
+  },
+  "current_equals_reviewed": true,
+  "prior_report": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-selection-independent-review.json",
+  "resolutions": [
+    {
+      "prior_id": "S1",
+      "status": "RESOLVED_SCOPED_STATIC",
+      "detail": "exposed_inputs must be intact Store artifact refs in declared case refs and can be used only for controlled_fixture + same_source_mechanism. They stay in transitive case lineage and independent_dataset_holdout remains false. Only exact exposed refs are subtracted from candidate-source overlap. hidden_refs and their non-P0 ancestry cannot be exposed; hidden and undeclared source overlap still refuses. Exposed pin bytes reverify at ingest/evaluate/activate. Honest planned clip/recipe/source-group descriptor refs can be shared by candidates/cases under this controlled scope without claiming independent data."
+    },
+    {
+      "prior_id": "S2",
+      "status": "RESOLVED_SCOPED_STATIC",
+      "detail": "freeze bounds min_groups by evaluation component count. evaluate scores and winner threshold use frozen component, not descriptive group label; component_groups retains declared labels. Related/renamed variants no longer count as extra independent groups."
+    },
+    {
+      "prior_id": "S3",
+      "status": "PARTIALLY_RESOLVED_BLOCKING",
+      "detail": "Arbitrary metadata hash scanning is removed. Natural receipt fields now bind evaluator, candidate, case, optional comparison/verdict, manifest when declared, and exact artifact or top-level stage identity. However absent-stage/null receipt is still accepted; see S3-null below."
+    },
+    {
+      "prior_id": "S4",
+      "status": "RESOLVED_SCOPED_STATIC",
+      "detail": "Declared dependencies require verified main path and path/role/lowercase64hex pins. Freeze resolves paths, hashes all declared files, rejects duplicates/mismatched supplied manifest, and computes content-only dependency manifest. _pin_problems rehashes entrypoint/dependencies and exposed artifacts at ingest/evaluate/activate; changed or moved bytes cause refusal/inconclusive. Actual dependency closure completeness remains caller/evaluator responsibility, as documented."
+    }
+  ],
+  "blocking_findings": [
+    {
+      "id": "S3-null",
+      "severity": "blocking",
+      "file": "src/hive/selection_pipeline.py",
+      "lines": [
+        270,
+        271,
+        272,
+        280,
+        281,
+        282
+      ],
+      "symbol": "_receipt_problem",
+      "title": "A null stage identity matches a missing output identity",
+      "evidence": "ids always contains exact output_sha256, but contains stage_zip_sha256 only if the output has a valid top-level stage hash. named is based only on receipt key presence. If output metadata has no valid stage hash and a natural receipt provides stage_zip_sha256:null (without output_sha256), named is nonempty and rec[k] != ids.get(k) evaluates None != None, which is false. With correct evaluator/candidate/case fields, the function returns None: no output digest is bound. register_candidate permits such output artifacts.",
+      "impact": "Natural qualifying evidence may satisfy the repaired receipt gate while naming no evaluated output identity, so S3 is not fully closed. This is not waived for the intended controlled fixture lane.",
+      "required_change": "Reject every named output-identity key absent from ids; require each supplied identity to be a lowercase64hex string before exact equality. Preserve fail-closed behavior for null/empty/malformed stage fields, whether or not an exact artifact field also appears.",
+      "regression_needed": "Output without stage hash plus receipt stage_zip_sha256:null is refused. Also cover missing/null/invalid output stage field and empty/nonhex receipt identity; exact output artifact digest still passes."
+    }
+  ],
+  "retained_tests": {
+    "receipt": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-selection-repair-42bb83c3.json",
+    "receipt_sha256": "9abd40842387c5b513830c08f9fabe81cc1b3d1a0e785fb066163ef5efd667f1",
+    "junit_sha256": "52d277ae3b2593e57678ef10024e24bc0a3634dbb56f684c7d2a49163bfded29",
+    "result": "80 passed, 1 skipped (81 collected)",
+    "exit": 0,
+    "same_source": true,
+    "selection_source_matches_reviewed": true,
+    "new_tests_run": false,
+    "qualification": "No passed tests repeated. Residual finding is direct static None-equality/data-flow proof; no runtime reproduction claimed. Runbook edited after tests. Tests hash recorded separately because wrapper source manifest covers src/hive only."
+  },
+  "repair_worker_report": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-integration-repair.md",
+    "sha256": "3575e11d001e90f71ab3cac57b12f1d851ed73622b5ba146e81b3deddb94537d"
+  },
+  "pre_write_coordinator_hold": {
+    "at": 1796525519.3663192,
+    "access": "SQLite mode=ro plus PRAGMA query_only, _start_token process-time read",
+    "rid": "dk-62d21e5abd16",
+    "state": "RESERVED",
+    "pid": 38048,
+    "token": "134409963067554557",
+    "actual_start_token": "134409963067554557"
+  },
+  "routing": {
+    "requested_model": "Sol, user independent review (provider-qualified ID not exposed)",
+    "actual_provider_model": "unknown; not independently exposed",
+    "native_token_cache_subscription_usage": "unknown",
+    "keyword_hook": "default 0.3",
+    "heuristic_hook": "Opus 0.498; uncertainty0.742",
+    "provenance": "Both hooks supplied by coordinator as just run; advisory only."
+  },
+  "limitations": [
+    "This v2 report retains the exact reviewed d869baa2 source verdict while the sole integrator repairs S3-null; later bytes require separate review.",
+    "Evaluator dependency closure is declared caller responsibility. No automatic import/file-discovery is claimed, and private evaluator code/cases/config were not read. Coordinator must pin actual code/case/config/exporter and candidate binding/artifact mapping dependencies.",
+    "Exposed artifacts must honestly encode actual clip/recipe hashes and source group, with identical immutable refs declared in both candidates and cases. Do not omit known hidden or shared ancestry to evade leakage guards.",
+    "The exposed mode is one component of controlled mechanism evidence, never independent dataset holdout, route-fit evidence or production promotion authority.",
+    "Receipt writer authenticity and evaluator independence remain external role-assignment trust boundaries. Structured content binding does not authenticate a writer.",
+    "Unchanged lineage/checkpoint/CLI hashes preserve previous non-executable metadata, production promoted:false, canonical fixture refusal, compatible predecessor and stale-revert checks. Actual Executor._decision wrapper is unchanged.",
+    "No source edits, tests repeats, canonical mutations, native/control/model runs, delegates, private evaluator or held-TV reads.",
+    "No full integrated-source acceptance, freeze/runtime authorization, comparison outcome, new route fit or promotion is claimed."
+  ],
+  "authorizes_full_source": false,
+  "authorizes_runtime_execution": false,
+  "comparison_freeze_unblocked": false
+}

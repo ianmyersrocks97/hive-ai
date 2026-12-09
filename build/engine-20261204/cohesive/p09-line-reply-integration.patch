@@ -1,0 +1,111 @@
+diff --git a/src/hive/source_workflow.py b/src/hive/source_workflow.py
+index bb64afb..eea19bc 100644
+--- a/src/hive/source_workflow.py
++++ b/src/hive/source_workflow.py
+@@ -14,6 +14,7 @@ from pathlib import Path
+ 
+ from . import operator_runtime as O
+ from . import resource_leases as RL
++from . import source_reply_formats as SRF
+ from .storage import Fenced, Store, _lease_alive, _start_token
+ 
+ NL = chr(10)
+@@ -125,6 +126,9 @@ def contract_problems(c):
+             m2_model.apply_backend(discovery.pol(), c["backend"])
+         except (ValueError, m2_model.Refused, m2_model.Invalidated) as exc:
+             bad.append(f"backend: {exc}")
++    if c.get("reply_format") is not None:   # opt-in line-addressed reply: typed, and bound to an approved base-only backend
++        from . import m2_model
++        bad += SRF.contract_problems(c, m2_model._base_only_backend(c.get("backend")))
+     r = c.get("repository") or {}
+     if not r.get("path") or not r.get("revision"): bad.append("repository.path and repository.revision are required")
+     af = c.get("allowed_files")
+@@ -466,6 +470,7 @@ def _packet(s, j, c, jd, n, diag):
+     cap_in, cap_out = int(lim.get("in", MAX_IN)), int(lim.get("out", MAX_OUT))
+     if not c.get("resident_context", False): cap_in, cap_out = min(cap_in, MAX_IN), min(cap_out, MAX_OUT)
+     work, secs = jd / "work", {}
++    system = SRF.system_prompt() if SRF.active(c) else SYSTEM
+     from . import side_tasks as ST
+     from . import task_context as TC
+     ctx = None
+@@ -488,9 +493,9 @@ def _packet(s, j, c, jd, n, diag):
+         from . import workflow_graph as WG
+         try: secs["upstream"] = WG.upstream_context(s, c["upstream"])
+         except ValueError as e: raise Blocked(f"bound dependency heads are no longer current: {e}", UPSTREAM_NEXT, "upstream") from None
+-    if diag: secs["diagnostic"] = f"LAST DIAGNOSTIC (attempt {diag['attempt']}, {diag['kind']}): {diag['summary']}\n{diag['excerpt']}\nFull log: {diag.get('log') or '-'}\n"
++    if diag: secs["diagnostic"] = SRF.restatement(diag) if diag["kind"] == SRF.DIAG_KIND else f"LAST DIAGNOSTIC (attempt {diag['attempt']}, {diag['kind']}): {diag['summary']}\n{diag['excerpt']}\nFull log: {diag.get('log') or '-'}\n"
+     user = "".join(secs.values())
+-    msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
++    msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+     est = estimate_tokens(msgs)
+     if cap_in is not None and est > cap_in:
+         sizes = sorted(((k, estimate_tokens([{"role": "user", "content": v}]) - 256) for k, v in secs.items()), key=lambda x: -x[1])
+@@ -503,7 +508,7 @@ def _packet(s, j, c, jd, n, diag):
+     if ctx: body.update(context={k: ctx[k] for k in ("portable_ref", "text_sha256", "basis", "measure", "compaction")}, route=(h or {}).get("route"), endpoint_window=cap_in)
+     ref = s.put_artifact(body)
+     (jd / "packets").mkdir(exist_ok=True)
+-    (jd / "packets" / f"packet-{n}.txt").write_text(f"# sha256 {body['sha256']}  est_in {est}  limits {cap_in}/{cap_out}\n\n--- system ---\n{SYSTEM}\n\n--- user ---\n{user}", encoding="utf-8")
++    (jd / "packets" / f"packet-{n}.txt").write_text(f"# sha256 {body['sha256']}  est_in {est}  limits {cap_in}/{cap_out}\n\n--- system ---\n{system}\n\n--- user ---\n{user}", encoding="utf-8")
+     return {"packet_ref": ref, "packet_sha256": body["sha256"], "est_in_tokens": est, "limits": body["limits"], "path": str(jd / "packets" / f"packet-{n}.txt"), "basis": body["basis"],
+             **({"context_basis": ctx["basis"], "portable_ref": ctx["portable_ref"], "compaction": ctx["compaction"]} if ctx else {})}
+ 
+@@ -855,7 +860,8 @@ def _drive(s, jid, c, jd, stub, until):
+                    reconcile=lambda st: _recon_propose(s, jd, pk, st, stub, c, jid, n),
+                    dispatch_basis=pk.get("basis") or {"requirement_revision": 1, "attached": 0})
+         if not pr.get("edits"):
+-            diag = {"attempt": n, "kind": "MODEL_REPLY", "summary": pr["diagnostic"], "excerpt": (pr.get("reply_head") or "")[:600], "log": None}
++            fmt = pr.get("format_rejection")   # a rejected line-edit reply is restated in the next packet, never echoed; the raw reply stays in the reply artifact
++            diag = {"attempt": n, "kind": SRF.DIAG_KIND if fmt else "MODEL_REPLY", "summary": pr["diagnostic"], "excerpt": "" if fmt else (pr.get("reply_head") or "")[:600], "log": None}
+             _mut(s, jid, lambda x: x["steps"].setdefault(f"apply#{n}", {"op_key": f"{jid}:apply#{n}:0", "state": "DONE", "tries": 0, "receipt": {"rejected": True, "diagnostic": diag}}))
+             continue
+         stop_here(f"apply#{n}")
+@@ -1038,15 +1044,18 @@ def _propose(s, jid, c, jd, n, op, pk, stub):
+         raise Blocked(f"local model call ended {r['outcome']} after {r['active_s']}s (lease {r['lease']} settled at the worst case)",
+                       "check LM Studio is responsive (model loaded, GPU not saturated) and run the job again; the call is retried under a new operation key and a new lease", "model-timeout" if r["outcome"] == "timeout" else "model")
+     rep = s.put_artifact({"kind": "source_reply", "job_id": jid, "attempt": n, "content": r["content"], "finish": r["finish"], "usage": r["usage"], "lease": r["lease"], **identity})
+-    edits = _parse_edits(r["content"])
++    fmt_why = None
++    if SRF.active(c): edits, fmt_why = SRF.decode_reply(r["content"], pkt, lambda rel: (jd / "work" / rel).read_bytes().decode("utf-8"), int((c.get("limits") or {}).get("max_edits", 8)), r["finish"])
++    else: edits = _parse_edits(r["content"])
+     rc = {"reply_ref": rep, "lease": r["lease"], "usage": r["usage"], "finish": r["finish"], "active_s": r["active_s"], "edits": edits, "reply_head": r["content"][:600], **identity, **ident}
+     if edits is None:
+         why = "the reply was cut off at the output limit before the JSON closed" if r["finish"] == "length" else "the reply held no JSON object with an edits list"
+         rc["diagnostic"] = why; rc["edits"] = None
++        if fmt_why: rc["diagnostic"], rc["format_rejection"] = fmt_why["summary"], fmt_why["code"]
+     return rc
+ 
+ 
+-def _recover_reply(s, jd, pk, inv=None, seed=None):
++def _recover_reply(s, jd, pk, inv=None, seed=None, c=None):
+     """Reconcile a propose step whose process died after the model answered but before the receipt: the Model's own call log kept the reply.
+     With the interrupted invocation `inv`, only a call that STARTED after that invocation began (and, when logged, used its seed)
+     is accepted, so an identical earlier call cannot be recovered as the current one. Legacy invocations without a start
+@@ -1061,7 +1070,9 @@ def _recover_reply(s, jd, pk, inv=None, seed=None):
+         if seed is not None and r.get("seed") is not None and r["seed"] != seed: continue
+         if r.get("status") == "ok" and json.loads(r["request_body"]).get("messages") == [dict(m) for m in pkt["messages"]]:
+             data = json.loads(r["response_text"]); content = data["choices"][0]["message"].get("content") or ""
+-            edits = _parse_edits(content)
++            fmt_why = None
++            if SRF.active(c): edits, fmt_why = SRF.decode_reply(content, pkt, lambda rel: (jd / "work" / rel).read_bytes().decode("utf-8"), int(((c or {}).get("limits") or {}).get("max_edits", 8)), data["choices"][0].get("finish_reason"))
++            else: edits = _parse_edits(content)
+             from . import source_model_service as SMS
+             svc = {"service": SMS.recovered(p.parent, r, json.loads(r["request_body"]), data)} if json.loads(r["request_body"]).get("hive_binding") is not None else {}
+             if svc and not (svc["service"]["live_service_proof"] is True and svc["service"]["binding_verified"] is True): return None   # a bound reply without its verified live proof was discarded: never returned or applied; the newest matching row decides
+@@ -1071,7 +1082,7 @@ def _recover_reply(s, jd, pk, inv=None, seed=None):
+                     "recovery_binding": "invocation-start+seed+messages" if since is not None else "legacy-messages-only",
+                     "invocation_id": (inv or {}).get("invocation_id"),
+                     "requested_model": json.loads(r["request_body"]).get("model"), "response_model": data.get("model"), "provider_request_id": data.get("id"),
+-                    **({} if edits else {"diagnostic": "recovered reply held no edits"})}
++                    **({} if edits else {"diagnostic": "recovered reply held no edits", **({"diagnostic": fmt_why["summary"], "format_rejection": fmt_why["code"]} if fmt_why else {})})}
+     return None
+ 
+ 
+@@ -1093,7 +1104,7 @@ def _recon_propose(s, jd, pk, st, stub, c=None, jid=None, n=None):
+         # before any effect). An unresolved intent raises NeedsReconciliation in the bridge.
+         return None
+     n = n or (int(str(st.get("op_key", "")).split("propose#")[-1].split(":")[0] or 0) if "propose#" in str(st.get("op_key", "")) else None)
+-    found = _recover_reply(s, jd, pk, (st.get("invocations") or [None])[-1], 2026112900 + n if n else None)
++    found = _recover_reply(s, jd, pk, (st.get("invocations") or [None])[-1], 2026112900 + n if n else None, c)
+     if found is not None: return found
+     try: l = RL.operation(s if stub else None, st["op_key"], fixture=bool(stub))
+     except RL.Refused: return None   # no accounting: the next reserve is refused too, so nothing can be sent

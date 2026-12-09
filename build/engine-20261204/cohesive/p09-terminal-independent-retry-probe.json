@@ -1,0 +1,73 @@
+{
+ "schema": "p09-terminal-independent-retry-probe-v1",
+ "classification": "exploratory, non-gating, controlled fixture",
+ "admission": "dk-4acff758a7a2",
+ "results": {
+  "incumbent_copy": {
+   "pid": 2856,
+   "start_token": "134410564792391201",
+   "exit": 0,
+   "out": {
+    "first_run": {
+     "state": "FAILED",
+     "blocker_kind": "failed",
+     "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply held no JSON object with an edits list",
+     "hold": [
+      "UNCERTAIN",
+      "unknown"
+     ],
+     "rid": "df-d4b832b3425f",
+     "active_holds": [
+      "df-d4b832b3425f"
+     ]
+    },
+    "after_retry_run": {
+     "state": "BLOCKED",
+     "blocker_kind": "disk",
+     "reason": "disk admission: operation sj-225407b34ddf:disk holds uncertain disk reservation df-d4b832b3425f: confirm_released with authority and evidenc",
+     "hold": [
+      "UNCERTAIN",
+      "unknown"
+     ],
+     "rid": "df-d4b832b3425f",
+     "active_holds": [
+      "df-d4b832b3425f"
+     ]
+    },
+    "model_calls": 3
+   },
+   "stderr_tail": ""
+  },
+  "candidate_copy": {
+   "pid": 5176,
+   "start_token": "134410564817303911",
+   "exit": 0,
+   "out": {
+    "first_run": {
+     "state": "FAILED",
+     "blocker_kind": "failed",
+     "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply held no JSON object with an edits list",
+     "hold": [
+      "RELEASED",
+      "error"
+     ],
+     "rid": "df-cfba37105295",
+     "active_holds": []
+    },
+    "after_retry_run": {
+     "state": "FAILED",
+     "blocker_kind": "failed",
+     "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply held no JSON object with an edits list",
+     "hold": [
+      "RELEASED",
+      "error"
+     ],
+     "rid": "df-245080e2e225",
+     "active_holds": []
+    },
+    "model_calls": 3
+   },
+   "stderr_tail": ""
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+  "index": 6,
+  "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-dw_zrbgj\\venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "hive",
+    "--store",
+    "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-dw_zrbgj\\installed-acceptance\\never-created",
+    "pantheon",
+    "verifier",
+    "describe",
+    "verifier:exact-json-reference@v1"
+  ],
+  "cwd": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-dw_zrbgj\\installed-acceptance\\hostile-cwd",
+  "returncode": 0,
+  "expected": 0,
+  "stdout": "{\n  \"id\": \"verifier:exact-json-reference@v1\",\n  \"status\": \"active\",\n  \"implementation\": \"hive.pantheon_verification\",\n  \"method\": \"exact_scoped\",\n  \"supported_scope\": \"Canonical JSON snapshot equals the one pinned reference; no assertion that the reference is true.\",\n  \"input_schema\": {\n    \"type\": \"object\",\n    \"required\": [\n      \"artifact_ref\",\n      \"input_refs\",\n      \"acceptance_ref\",\n      \"producer_receipt_ref\"\n    ],\n    \"properties\": {\n      \"artifact_ref\": {\n        \"type\": \"string\"\n      },\n      \"input_refs\": {\n        \"type\": \"array\",\n        \"minItems\": 1,\n        \"maxItems\": 1,\n        \"items\": {\n          \"type\": \"string\"\n        }\n      },\n      \"acceptance_ref\": {\n        \"type\": \"string\"\n      },\n      \"producer_receipt_ref\": {\n        \"type\": \"string\"\n      }\n    },\n    \"acceptance\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"kind\",\n        \"reference_ref\",\n        \"reference_kind\"\n      ],\n      \"properties\": {\n        \"kind\": {\n          \"const\": \"exact-json-reference\"\n        },\n        \"reference_ref\": {\n          \"type\": \"string\"\n        },\n        \"reference_kind\": {\n          \"enum\": [\n            \"synthetic_fixture\",\n            \"owner_supplied_reference\"\n          ]\n        }\n      }\n    }\n  },\n  \"output_schema\": {\n    \"type\": \"object\",\n    \"required\": [\n      \"outcome\",\n      \"details\"\n    ],\n    \"properties\": {\n      \"outcome\": {\n        \"enum\": [\n          \"accepted\",\n          \"refuted\"\n        ]\n      },\n      \"details\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"equal_to_reference\",\n          \"reference_kind\"\n        ]\n      }\n    }\n  },\n  \"reference_type\": \"exact canonical JSON comparison to pinned reference\",\n  \"required_data\": [\n    \"one immutable reference\",\n    \"immutable JSON snapshot\",\n    \"acceptance contract\",\n    \"actual work-order observation\",\n    \"live input/output/source pins\"\n  ],\n  \"fixture_author_lineage\": \"hive:fixture:synthetic-development@v1\",\n  \"evaluator_lineage\": \"hive:evaluator:s05@v1\",\n  \"blind_spots\": [\n    \"reference correctness\",\n    \"semantic equivalence\",\n    \"numeric tolerance\",\n    \"real-world capability\",\n    \"hidden tests\"\n  ],\n  \"tolerances\": \"none; JSON booleans and numbers remain distinct\",\n  \"calibration\": null,\n  \"cost\": {\n    \"model_calls\": 0,\n    \"spend\": 0,\n    \"wall_seconds\": null\n  },\n  \"failure_modes\": [\n    \"missing evidence\",\n    \"unsupported contract\",\n    \"reference mismatch\"\n  ],\n  \"invalidation\": [\n    \"verifier revocation\",\n    \"verifier code or dependency drift\",\n    \"registry drift\",\n    \"input or output or producer source drift\"\n  ],\n  \"allowed_promotion_scope\": \"NONE; artifact equality verdict only\",\n  \"implementation_sha256\": \"cd65f589e6d15401f42e888f8780eac4f0e82066a875b2cd680caff0171178fd\"\n}\n",
+  "stderr": ""
+}

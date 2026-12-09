@@ -1,0 +1,136 @@
+{
+  "pending": {
+    "invocation_id": "1f20cbd1ff634e478436bae478e994b7",
+    "operation_id": "sj-6b8e03b50336/r1/propose#1",
+    "task_id": "sj-6b8e03b50336",
+    "route": "t3-claude",
+    "requirement_revision": 1,
+    "native_request_digest": "144f223b5ee4dcf3ba768173b98a532ac48c6ceda65ffaa45b1a5dad70ec1335",
+    "request_ref": "artifacts/088d9dce69dd3abb7b08e92ce5f2ff2fb925676dd1a7b63aa2b03d612d167805.json",
+    "host_request": {
+      "brief": "HIVE invocation 1f20cbd1ff634e478436bae478e994b7 (operation sj-6b8e03b50336/r1/propose#1, requirement r1). Work ONLY on: src/hive/source_workflow.py in your own checkout of the pinned base (base hash 7da0ff3f626730257ac9620e1cc5d68e375c8ed01d7bec4c9a7651804ac968c2). Reply with ONE JSON object: {\"request_digest\": \"144f223b5ee4dcf3ba768173b98a532ac48c6ceda65ffaa45b1a5dad70ec1335\", \"files\": {\"src/hive/source_workflow.py\": \"<complete final text>\"}, \"summary\": \"<text>\"}. Echo request_digest exactly. Do not touch other files, start other sessions, or push anything.\n\nThe task packet below is authoritative and digest-bound (sha256 f04a3565e0cabc7b6e2e5ca69517cf9e800e97cef13d516d5090fae068c33d36); follow its objective, every amendment and its current instructions. Its run/check wording describes HIVE's own checks: you return final file contents only.\n--- HIVE TASK PACKET sha256 f04a3565e0cabc7b6e2e5ca69517cf9e800e97cef13d516d5090fae068c33d36 ---\nHIVE source task: job sj-6b8e03b50336, operation sj-6b8e03b50336/r1/propose#1, requirement revision 1, pinned base 561aa33f0887cd6b1d135939e04327a4ba83fd87.\nWork directly in this workspace with the read, grep, glob and edit tools. Do NOT reply with JSON edits; change the file with the edit tool, keeping it syntactically valid.\nEditable files (only these): src/hive/source_workflow.py.\nRead these API files BEFORE editing (read-only, never edit them): src/hive/disk_admission.py.\nAfter editing, run EXACTLY the declared check command(s), from the workspace root, and use the output as feedback; fix and re-run until it passes:\n    C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -B -X utf8 -c \"import base64,json,os,subprocess,sys;c=json.loads(base64.b64decode(sys.argv[1]));raise SystemExit(subprocess.call(c['argv'],env=dict(os.environ,**c['env'])))\" eyJhcmd2IjpbIkM6L1VzZXJzL2lhbm15L0FwcERhdGEvTG9jYWwvUHJvZ3JhbXMvUHl0aG9uL1B5dGhvbjMxMS9weXRob24uZXhlIiwiLUIiLCItWCIsInV0ZjgiLCIuLy5oaXZlLWNoZWNrcy9jaGVja190ZXJtaW5hbF92Mi5weSIsIi4iLCIuLy4uL3Rlcm1pbmFsLXYyLWNoZWNrcyIsIi0tZXhwZWN0LXNoYTI1NiIsIjAxMDk2MjE4NjkxNjdkZjg1MTkyOWI5YTNjZDQ4NzlhN2M4NWMwNGFmMjdmMWUzYjE2OTc3YTUzYWIzZDJkNGMiXSwiZW52Ijp7IlBZVEhPTkRPTlRXUklURUJZVEVDT0RFIjoiMSJ9fQ==\nDo not modify the checker or any other file. The 'N| ' prefixes in the source excerpt below are display-only line numbers, not file text.\n\n--- SOURCE PACKET ---\nOBJECTIVE: Fix the disk-hold leak in source_workflow.py safely. Today _run_claimed releases 'unknown' (UNCERTAIN) for every failure once started. Release the job hold as error only when no writer can remain: (1) the drive loop gives up after all attempts completed; (2) a git subprocess in preparation completed non-zero (CalledProcessError). Never release while a check descendant may write: run each check inside a Windows Job Object (kill-on-close, created suspended and assigned before it runs, so detached/orphaned descendants are members); release as error only after termination plus proof the job has no active process, else keep the hold UNCERTAIN. Keep UNCERTAIN for unclassified model/native errors, NeedsReconciliation, Fenced, TimeoutExpired. Use typed signals, never message/id matching. Preserve success=ok and PreparationRepairable/Blocked=error.\nCONSTRAINT: Only edit src/hive/source_workflow.py (a small private helper there is fine); never the checkers, tests, config or other modules.\nCONSTRAINT: Do not make every exception release: frozen checker cases must keep UNCERTAIN/unknown. Return the complete updated file via the HIVE host callback.\nALLOWED FILES: src/hive/source_workflow.py\nOmissions are marked; text outside the shown lines exists but is not shown.\n=== src/hive/source_workflow.py (lines 733-782 of 1854; omitted: 1-732, 783-1854)\n  733| def _run_claimed(s, job_id, j, c, stub_endpoint, until):\n  734|     if True:\n  735|         from . import disk_admission as DA\n  736|         dlease, outcome, started = None, \"error\", False\n  737|         try:\n  738|             if stub_endpoint and j.get(\"data_kind\") != \"stub\":\n  739|                 _mut(s, job_id, lambda x: x.update(data_kind=\"stub\"))\n  740|             fx = bool(stub_endpoint)\n  741|             RL.ensure_amendment(s, fixture=fx); RL.reconcile(s, fixture=fx)\n  742|             ok, why = RL.eligible(s, 1, 1, 1, category=\"local_inference\", fixture=fx)\n  743|             wl = j.get(\"work_lease\")\n  744|             now = time.time()\n  745|             if not wl or wl[\"expires_at\"] <= now:\n  746|                 if not ok: return _park(s, job_id, \"BLOCKED\", f\"resource envelope: {why}\", \"wait for resource availability or inspect campaign authority (`hive work grant` when authorized)\", \"resource\")\n  747|                 _mut(s, job_id, lambda x: x.__setitem__(\"work_lease\", {\"started_at\": now, \"expires_at\": now + LEASE_S, \"renewals\": (wl or {}).get(\"renewals\", -1) + 1}))\n  748|             dlease, jd = _admit_disk(s, job_id, c, fx)\n  749|             _mut(s, job_id, lambda x: x.update(disk_wake=None, disk_lease=dlease[\"rid\"], **({\"placement\": dlease[\"placement\"]} if \"placement\" in dlease else {})))\n  750|             jd.mkdir(parents=True, exist_ok=True)\n  751|             outcome, started = \"unknown\", True\n  752|             _drive(s, job_id, c, jd, stub_endpoint, until)\n  753|             finalize(s, job_id)\n  754|             outcome = \"ok\"\n  755|         except DA.DiskRefused as e:\n  756|             outcome = \"error\"   # admission refuses BEFORE any writer starts (also the harness route's first effect, recorded REFUSED by the bridge): the job's own hold is released, not left UNCERTAIN\n  757|             _mut(s, job_id, lambda x: x.update(disk_wake=e.wake))\n  758|             return _park(s, job_id, \"BLOCKED\", f\"disk admission: {e}\", \"automatic: recheck current free space and active reservations; uncertain writers need `hive work disk-release` evidence\", \"disk\")\n  759|         except PreparationRepairable as e:\n  760|             outcome = \"error\"\n  761|             return _park(s, job_id, \"PREPARATION_REPAIRABLE\", str(e), e.next_action, \"preparation\", items=e.items)\n  762|         except Blocked as e:\n  763|             outcome = \"error\"  # resource/model refusals have no native disk writer\n  764|             return _park(s, job_id, \"BLOCKED\", str(e), e.next_action, e.kind)\n  765|         except NeedsReconciliation as e: return _park(s, job_id, \"NEEDS_RECONCILIATION\", str(e), e.next_action, \"reconciliation\")\n  766|         except Paused as e:\n  767|             outcome = \"ok\"\n  768|             return _park(s, job_id, \"PAUSED\", str(e) or \"paused at a step boundary\", \"`hive work resume` then run again\", None)\n  769|         except Refence:\n  770|             outcome = \"ok\"   # clean step boundary: no writer is active\n  771|             raise\n  772|         except Fenced:\n  773|             raise   # stale owner: never park/fail a job another owner now holds\n  774|         except Exception as e:\n  775|             outcome = \"unknown\" if started else \"error\"\n  776|             return _park(s, job_id, \"FAILED\", f\"{type(e).__name__}: {str(e)[:300]}\", \"inspect the job's steps and logs; a new contract is needed for a different approach\", \"failed\", terminal=True)\n  777|         finally:\n  778|             if dlease: DA.release(s, dlease[\"rid\"], outcome)\n  779|         return s.get(JOB + job_id)\n  780| \n  781| \n  782| def _park(s, jid, state, reason, next_action, kind, items=None, terminal=False):\n=== src/hive/source_workflow.py (lines 589-614 of 1854; omitted: 1-588, 615-1854)\n  589| def _run_check(jd, c, spec, n, remaining_s):\n  590|     work, logd = jd / \"work\", jd / \"logs\"; logd.mkdir(exist_ok=True)\n  591|     argv = [a.replace(\"{work}\", str(work)) for a in spec[\"argv\"]]\n  592|     temp = jd / \"tmp\"; temp.mkdir(exist_ok=True)\n  593|     env = dict(os.environ, TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp)); env.update({k: str(v) for k, v in (spec.get(\"env\") or {}).items()})\n  594|     log = logd / f\"{n}-{spec['name']}.log\"\n  595|     t0, to = time.monotonic(), max(1, min(int(spec[\"timeout_s\"]), int(remaining_s)))\n  596|     res = {\"name\": spec[\"name\"], \"argv\": spec[\"argv\"], \"attempt\": n, \"timeout_s\": to}\n  597|     try:\n  598|         p = subprocess.Popen(argv, cwd=work / spec.get(\"cwd\", \".\"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding=\"utf-8\", errors=\"replace\",\n  599|                              creationflags=getattr(subprocess, \"CREATE_NEW_PROCESS_GROUP\", 0))\n  600|     except OSError as e:\n  601|         res.update(status=\"TOOL_MISSING\", exit=None, summary=f\"cannot start {argv[0]}: {e}\", excerpt=\"\")\n  602|         log.write_text(res[\"summary\"], encoding=\"utf-8\"); res.update(log=str(log), log_sha256=_sha(res[\"summary\"])); return res\n  603|     try: out, _ = p.communicate(timeout=to); res[\"exit\"] = p.returncode\n  604|     except subprocess.TimeoutExpired:\n  605|         _kill_tree(p.pid); out, _ = p.communicate(); res.update(exit=None, status=\"TOOL_TIMEOUT\")\n  606|     log.write_text(out or \"\", encoding=\"utf-8\")\n  607|     res.update(duration_s=round(time.monotonic() - t0, 2), clock=\"monotonic\", log=str(log), log_sha256=_sha(out or \"\"), log_bytes=len((out or \"\").encode()))\n  608|     if \"status\" not in res: res[\"status\"] = \"PASS\" if res[\"exit\"] == 0 else \"CHECK_FAILED\"\n  609|     res[\"summary\"] = f\"{spec['name']} {res['status']} (exit {res['exit']}, {res['duration_s']}s)\"\n  610|     res[\"excerpt\"] = \"\" if res[\"status\"] == \"PASS\" else _excerpt(out or \"\")\n  611|     return res\n  612| \n  613| \n  614| # ---------------------------------------------------------------- steps with operation keys and receipts\n=== src/hive/source_workflow.py (lines 829-829 of 1854; omitted: 1-828, 830-1854)\n  829|     prep = _step(s, jid, \"prepare\", lambda op: _prepare(s, s.get(JOB + jid), c, jd, op), reconcile=lambda st: None)\n=== src/hive/source_workflow.py (lines 869-873 of 1854; omitted: 1-868, 874-1854)\n  869|         diag = ck[\"diagnostic\"]\n  870|     else:\n  871|         _mut(s, jid, lambda x: x.update(last_diag=diag))\n  872|         raise RuntimeError(f\"no verified change after {max_att} attempts; last diagnostic: {diag['summary'] if diag else '-'}\")\n  873|     stop_here(\"behavior\")\n\n--- END HIVE TASK PACKET ---",
+      "deadline_ts": 1796587055.3008091,
+      "execution_owner": "t3",
+      "packet_sha256": "f04a3565e0cabc7b6e2e5ca69517cf9e800e97cef13d516d5090fae068c33d36",
+      "provider": "claudeAgent",
+      "request_digest": "144f223b5ee4dcf3ba768173b98a532ac48c6ceda65ffaa45b1a5dad70ec1335",
+      "result_schema": {
+        "files": {
+          "src/hive/source_workflow.py": "<complete final text>"
+        },
+        "request_digest": "144f223b5ee4dcf3ba768173b98a532ac48c6ceda65ffaa45b1a5dad70ec1335",
+        "summary": "<text>"
+      }
+    },
+    "created_at": 1796585304.444131
+  },
+  "artifact": {
+    "base_texts_ref": "artifacts/728f9b3525f2a109059210400935e3f6f80ead7e4c12de59645b9321e7528483.json",
+    "check_commands": [
+      "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -B -X utf8 -c \"import base64,json,os,subprocess,sys;c=json.loads(base64.b64decode(sys.argv[1]));raise SystemExit(subprocess.call(c['argv'],env=dict(os.environ,**c['env'])))\" eyJhcmd2IjpbIkM6L1VzZXJzL2lhbm15L0FwcERhdGEvTG9jYWwvUHJvZ3JhbXMvUHl0aG9uL1B5dGhvbjMxMS9weXRob24uZXhlIiwiLUIiLCItWCIsInV0ZjgiLCIuLy5oaXZlLWNoZWNrcy9jaGVja190ZXJtaW5hbF92Mi5weSIsIi4iLCIuLy4uL3Rlcm1pbmFsLXYyLWNoZWNrcyIsIi0tZXhwZWN0LXNoYTI1NiIsIjAxMDk2MjE4NjkxNjdkZjg1MTkyOWI5YTNjZDQ4NzlhN2M4NWMwNGFmMjdmMWUzYjE2OTc3YTUzYWIzZDJkNGMiXSwiZW52Ijp7IlBZVEhPTkRPTlRXUklURUJZVEVDT0RFIjoiMSJ9fQ=="
+    ],
+    "contract_ref": "artifacts/6b8e03b50336032d7b843c15771a14a837f15358bb1a21e9ed710ae5ea71bb2a.json",
+    "kind": "harness_bridge_request",
+    "native_config": {
+      "call_timeout_s": 180.0,
+      "context_length": 32768,
+      "global_paths": [],
+      "max_out": 4096,
+      "model": "claude-sonnet-5-5",
+      "read_files": [
+        "src/hive/disk_admission.py"
+      ],
+      "route": "t3-claude",
+      "sdk_root": "C:/hive-tools",
+      "state_root": "D:/hive-work/harness",
+      "timeout_s": 1800.0,
+      "upstream": [
+        "127.0.0.1",
+        1234
+      ]
+    },
+    "native_request": {
+      "allowed_files": [
+        "src/hive/source_workflow.py"
+      ],
+      "base_hash": "7da0ff3f626730257ac9620e1cc5d68e375c8ed01d7bec4c9a7651804ac968c2",
+      "deadline_ts": 1796587055.3008091,
+      "execution_owner": "",
+      "generation": 1,
+      "invocation_id": "1f20cbd1ff634e478436bae478e994b7",
+      "model": "claude-sonnet-5-5",
+      "operation_id": "sj-6b8e03b50336/r1/propose#1",
+      "owner": "sw-39292-0a5a1a",
+      "packet_digest": "f04a3565e0cabc7b6e2e5ca69517cf9e800e97cef13d516d5090fae068c33d36",
+      "packet_ref": "artifacts/c0bf571b2bbc2b06465a9200013dc5b2d58c82f3d054b0130cdc24ebb390a13f.json",
+      "requirement_revision": "r1",
+      "route": "t3-claude",
+      "source_tree_hash": "448d6d85d31149e3cc161ec98e574e25bb4237bde44ed5575aa242af89452df3",
+      "task_id": "sj-6b8e03b50336",
+      "workspace": "D:\\hive-jobs\\sj-6b8e03b50336\\work"
+    },
+    "native_request_digest": "144f223b5ee4dcf3ba768173b98a532ac48c6ceda65ffaa45b1a5dad70ec1335",
+    "packet_text_ref": "artifacts/e51487fe0c7379ccade83bfb4e86aa8c692c219d11797929e9665d1a961444d2.json",
+    "packet_text_sha256": "f04a3565e0cabc7b6e2e5ca69517cf9e800e97cef13d516d5090fae068c33d36",
+    "read_only_files": [
+      "src/hive/disk_admission.py"
+    ],
+    "requirement_revision": 1,
+    "requirement_revision_harness": "r1",
+    "schema": "hive-harness-bridge-request-v1",
+    "source_packet_ref": "artifacts/c0bf571b2bbc2b06465a9200013dc5b2d58c82f3d054b0130cdc24ebb390a13f.json",
+    "source_request": {
+      "allowed_files": [
+        "src/hive/source_workflow.py"
+      ],
+      "base": {
+        "commit": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+        "workspace": "D:\\hive-jobs\\sj-6b8e03b50336\\work"
+      },
+      "deadline_unix": 1796587055.3008091,
+      "execution_owner": "t3-claude",
+      "fence": {
+        "generation": 1,
+        "owner": "sw-39292-0a5a1a",
+        "requirement_revision": 1
+      },
+      "harness": {
+        "call_timeout_s": 180,
+        "context_length": 32768,
+        "max_out": 4096,
+        "model": "claude-sonnet-5-5",
+        "read_files": [
+          "src/hive/disk_admission.py"
+        ],
+        "route": "t3-claude",
+        "sdk_root": "C:/hive-tools",
+        "state_root": "D:/hive-work/harness",
+        "timeout_s": 1800
+      },
+      "harness_request_digest": "efd157bf5ed0639542138027ae8ce694ef96d556a2dc58534bcd8540ac0cd418",
+      "invocation_id": "1f20cbd1ff634e478436bae478e994b7",
+      "legacy_op_key": "sj-6b8e03b50336:propose#1:1",
+      "operation_id": "sj-6b8e03b50336/r1/propose#1",
+      "packet_ref": "artifacts/c0bf571b2bbc2b06465a9200013dc5b2d58c82f3d054b0130cdc24ebb390a13f.json",
+      "requirement_revision": 1,
+      "schema": "hive-harness-request-v1",
+      "source_request_digest": "578862047ade2103f5ad80bd9ae26e02d0463619709481f0bae3d0bbeb6e8b28",
+      "task_id": "sj-6b8e03b50336"
+    },
+    "source_tree_hash": "448d6d85d31149e3cc161ec98e574e25bb4237bde44ed5575aa242af89452df3"
+  },
+  "task_text": "HIVE source task: job sj-6b8e03b50336, operation sj-6b8e03b50336/r1/propose#1, requirement revision 1, pinned base 561aa33f0887cd6b1d135939e04327a4ba83fd87.\nWork directly in this workspace with the read, grep, glob and edit tools. Do NOT reply with JSON edits; change the file with the edit tool, keeping it syntactically valid.\nEditable files (only these): src/hive/source_workflow.py.\nRead these API files BEFORE editing (read-only, never edit them): src/hive/disk_admission.py.\nAfter editing, run EXACTLY the declared check command(s), from the workspace root, and use the output as feedback; fix and re-run until it passes:\n    C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -B -X utf8 -c \"import base64,json,os,subprocess,sys;c=json.loads(base64.b64decode(sys.argv[1]));raise SystemExit(subprocess.call(c['argv'],env=dict(os.environ,**c['env'])))\" eyJhcmd2IjpbIkM6L1VzZXJzL2lhbm15L0FwcERhdGEvTG9jYWwvUHJvZ3JhbXMvUHl0aG9uL1B5dGhvbjMxMS9weXRob24uZXhlIiwiLUIiLCItWCIsInV0ZjgiLCIuLy5oaXZlLWNoZWNrcy9jaGVja190ZXJtaW5hbF92Mi5weSIsIi4iLCIuLy4uL3Rlcm1pbmFsLXYyLWNoZWNrcyIsIi0tZXhwZWN0LXNoYTI1NiIsIjAxMDk2MjE4NjkxNjdkZjg1MTkyOWI5YTNjZDQ4NzlhN2M4NWMwNGFmMjdmMWUzYjE2OTc3YTUzYWIzZDJkNGMiXSwiZW52Ijp7IlBZVEhPTkRPTlRXUklURUJZVEVDT0RFIjoiMSJ9fQ==\nDo not modify the checker or any other file. The 'N| ' prefixes in the source excerpt below are display-only line numbers, not file text.\n\n--- SOURCE PACKET ---\nOBJECTIVE: Fix the disk-hold leak in source_workflow.py safely. Today _run_claimed releases 'unknown' (UNCERTAIN) for every failure once started. Release the job hold as error only when no writer can remain: (1) the drive loop gives up after all attempts completed; (2) a git subprocess in preparation completed non-zero (CalledProcessError). Never release while a check descendant may write: run each check inside a Windows Job Object (kill-on-close, created suspended and assigned before it runs, so detached/orphaned descendants are members); release as error only after termination plus proof the job has no active process, else keep the hold UNCERTAIN. Keep UNCERTAIN for unclassified model/native errors, NeedsReconciliation, Fenced, TimeoutExpired. Use typed signals, never message/id matching. Preserve success=ok and PreparationRepairable/Blocked=error.\nCONSTRAINT: Only edit src/hive/source_workflow.py (a small private helper there is fine); never the checkers, tests, config or other modules.\nCONSTRAINT: Do not make every exception release: frozen checker cases must keep UNCERTAIN/unknown. Return the complete updated file via the HIVE host callback.\nALLOWED FILES: src/hive/source_workflow.py\nOmissions are marked; text outside the shown lines exists but is not shown.\n=== src/hive/source_workflow.py (lines 733-782 of 1854; omitted: 1-732, 783-1854)\n  733| def _run_claimed(s, job_id, j, c, stub_endpoint, until):\n  734|     if True:\n  735|         from . import disk_admission as DA\n  736|         dlease, outcome, started = None, \"error\", False\n  737|         try:\n  738|             if stub_endpoint and j.get(\"data_kind\") != \"stub\":\n  739|                 _mut(s, job_id, lambda x: x.update(data_kind=\"stub\"))\n  740|             fx = bool(stub_endpoint)\n  741|             RL.ensure_amendment(s, fixture=fx); RL.reconcile(s, fixture=fx)\n  742|             ok, why = RL.eligible(s, 1, 1, 1, category=\"local_inference\", fixture=fx)\n  743|             wl = j.get(\"work_lease\")\n  744|             now = time.time()\n  745|             if not wl or wl[\"expires_at\"] <= now:\n  746|                 if not ok: return _park(s, job_id, \"BLOCKED\", f\"resource envelope: {why}\", \"wait for resource availability or inspect campaign authority (`hive work grant` when authorized)\", \"resource\")\n  747|                 _mut(s, job_id, lambda x: x.__setitem__(\"work_lease\", {\"started_at\": now, \"expires_at\": now + LEASE_S, \"renewals\": (wl or {}).get(\"renewals\", -1) + 1}))\n  748|             dlease, jd = _admit_disk(s, job_id, c, fx)\n  749|             _mut(s, job_id, lambda x: x.update(disk_wake=None, disk_lease=dlease[\"rid\"], **({\"placement\": dlease[\"placement\"]} if \"placement\" in dlease else {})))\n  750|             jd.mkdir(parents=True, exist_ok=True)\n  751|             outcome, started = \"unknown\", True\n  752|             _drive(s, job_id, c, jd, stub_endpoint, until)\n  753|             finalize(s, job_id)\n  754|             outcome = \"ok\"\n  755|         except DA.DiskRefused as e:\n  756|             outcome = \"error\"   # admission refuses BEFORE any writer starts (also the harness route's first effect, recorded REFUSED by the bridge): the job's own hold is released, not left UNCERTAIN\n  757|             _mut(s, job_id, lambda x: x.update(disk_wake=e.wake))\n  758|             return _park(s, job_id, \"BLOCKED\", f\"disk admission: {e}\", \"automatic: recheck current free space and active reservations; uncertain writers need `hive work disk-release` evidence\", \"disk\")\n  759|         except PreparationRepairable as e:\n  760|             outcome = \"error\"\n  761|             return _park(s, job_id, \"PREPARATION_REPAIRABLE\", str(e), e.next_action, \"preparation\", items=e.items)\n  762|         except Blocked as e:\n  763|             outcome = \"error\"  # resource/model refusals have no native disk writer\n  764|             return _park(s, job_id, \"BLOCKED\", str(e), e.next_action, e.kind)\n  765|         except NeedsReconciliation as e: return _park(s, job_id, \"NEEDS_RECONCILIATION\", str(e), e.next_action, \"reconciliation\")\n  766|         except Paused as e:\n  767|             outcome = \"ok\"\n  768|             return _park(s, job_id, \"PAUSED\", str(e) or \"paused at a step boundary\", \"`hive work resume` then run again\", None)\n  769|         except Refence:\n  770|             outcome = \"ok\"   # clean step boundary: no writer is active\n  771|             raise\n  772|         except Fenced:\n  773|             raise   # stale owner: never park/fail a job another owner now holds\n  774|         except Exception as e:\n  775|             outcome = \"unknown\" if started else \"error\"\n  776|             return _park(s, job_id, \"FAILED\", f\"{type(e).__name__}: {str(e)[:300]}\", \"inspect the job's steps and logs; a new contract is needed for a different approach\", \"failed\", terminal=True)\n  777|         finally:\n  778|             if dlease: DA.release(s, dlease[\"rid\"], outcome)\n  779|         return s.get(JOB + job_id)\n  780| \n  781| \n  782| def _park(s, jid, state, reason, next_action, kind, items=None, terminal=False):\n=== src/hive/source_workflow.py (lines 589-614 of 1854; omitted: 1-588, 615-1854)\n  589| def _run_check(jd, c, spec, n, remaining_s):\n  590|     work, logd = jd / \"work\", jd / \"logs\"; logd.mkdir(exist_ok=True)\n  591|     argv = [a.replace(\"{work}\", str(work)) for a in spec[\"argv\"]]\n  592|     temp = jd / \"tmp\"; temp.mkdir(exist_ok=True)\n  593|     env = dict(os.environ, TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp)); env.update({k: str(v) for k, v in (spec.get(\"env\") or {}).items()})\n  594|     log = logd / f\"{n}-{spec['name']}.log\"\n  595|     t0, to = time.monotonic(), max(1, min(int(spec[\"timeout_s\"]), int(remaining_s)))\n  596|     res = {\"name\": spec[\"name\"], \"argv\": spec[\"argv\"], \"attempt\": n, \"timeout_s\": to}\n  597|     try:\n  598|         p = subprocess.Popen(argv, cwd=work / spec.get(\"cwd\", \".\"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding=\"utf-8\", errors=\"replace\",\n  599|                              creationflags=getattr(subprocess, \"CREATE_NEW_PROCESS_GROUP\", 0))\n  600|     except OSError as e:\n  601|         res.update(status=\"TOOL_MISSING\", exit=None, summary=f\"cannot start {argv[0]}: {e}\", excerpt=\"\")\n  602|         log.write_text(res[\"summary\"], encoding=\"utf-8\"); res.update(log=str(log), log_sha256=_sha(res[\"summary\"])); return res\n  603|     try: out, _ = p.communicate(timeout=to); res[\"exit\"] = p.returncode\n  604|     except subprocess.TimeoutExpired:\n  605|         _kill_tree(p.pid); out, _ = p.communicate(); res.update(exit=None, status=\"TOOL_TIMEOUT\")\n  606|     log.write_text(out or \"\", encoding=\"utf-8\")\n  607|     res.update(duration_s=round(time.monotonic() - t0, 2), clock=\"monotonic\", log=str(log), log_sha256=_sha(out or \"\"), log_bytes=len((out or \"\").encode()))\n  608|     if \"status\" not in res: res[\"status\"] = \"PASS\" if res[\"exit\"] == 0 else \"CHECK_FAILED\"\n  609|     res[\"summary\"] = f\"{spec['name']} {res['status']} (exit {res['exit']}, {res['duration_s']}s)\"\n  610|     res[\"excerpt\"] = \"\" if res[\"status\"] == \"PASS\" else _excerpt(out or \"\")\n  611|     return res\n  612| \n  613| \n  614| # ---------------------------------------------------------------- steps with operation keys and receipts\n=== src/hive/source_workflow.py (lines 829-829 of 1854; omitted: 1-828, 830-1854)\n  829|     prep = _step(s, jid, \"prepare\", lambda op: _prepare(s, s.get(JOB + jid), c, jd, op), reconcile=lambda st: None)\n=== src/hive/source_workflow.py (lines 869-873 of 1854; omitted: 1-868, 874-1854)\n  869|         diag = ck[\"diagnostic\"]\n  870|     else:\n  871|         _mut(s, jid, lambda x: x.update(last_diag=diag))\n  872|         raise RuntimeError(f\"no verified change after {max_att} attempts; last diagnostic: {diag['summary'] if diag else '-'}\")\n  873|     stop_here(\"behavior\")\n",
+  "read_only_source_root": "D:\\hive-jobs\\sj-6b8e03b50336\\work",
+  "result_file": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-native-result.json",
+  "classification": "T3 native host assistance; runtime HIVE alone applies and checks",
+  "routing": {
+    "route_pattern": "devops-task",
+    "confidence": 0.4,
+    "model_recommendation": "opus",
+    "model_confidence": 0.579097,
+    "model_uncertainty": 0.55236,
+    "method": "heuristic-thompson-bandit",
+    "actual": "claude-sonnet-5-5",
+    "basis": "Frozen runtime contract requires qualified t3-claude Sonnet 5.5; use independent checker and repairs, not a silent route substitution. Authorized subscription, $0 extra."
+  }
+}

@@ -1,0 +1,864 @@
+{
+  "identity": {
+    "evaluator": "/root/p08_independent_evaluator",
+    "runtime": "Codex child",
+    "requested_model": "independent Sol fallback per coordinator packet",
+    "actual_model": "not exposed/independently unverified",
+    "provider": "OpenAI tool/runtime context; actual worker provider not independently metered",
+    "routing_advice": "Ruflo tester keyword confidence0.95 and heuristic Sonnet0.9915; advisory, not qualification"
+  },
+  "target": {
+    "root": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "requirements_path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/requirements.json",
+  "requirements_sha256": "ab5690bb3c128698e21e7e0a71d4bf5141a8bea5b2647a01e95ce64316f0ee2a",
+  "assigned_cases": [
+    {
+      "case_id": "P08-RD-01",
+      "source_group": "p08-fresh-cue-clip-v1",
+      "split": "same_source_mechanism_retention",
+      "expected_answers": "private; coordinator and implementers must not read cases/test source"
+    },
+    {
+      "case_id": "P08-RM-01",
+      "source_group": "p08-fresh-cue-clip-v1",
+      "split": "same_source_mechanism_retention",
+      "expected_answers": "private; coordinator and implementers must not read cases/test source"
+    },
+    {
+      "case_id": "P08-CAP-01",
+      "source_group": "p08-fresh-cue-clip-v1",
+      "split": "controlled_precondition_fixture",
+      "applicability": "bounded_blob only",
+      "expected_answers": "private"
+    }
+  ],
+  "source_group_rule": "New evaluator and interaction mechanism; same clip/source family across all parameter variants, one group. No dataset independence or train/retention disjointness claimed.",
+  "artifact_contract": {
+    "binding_fields": [
+      "candidate_id",
+      "method",
+      "requirement_sha256",
+      "stage_root",
+      "archive_path",
+      "files",
+      "source_clip_sha256",
+      "recipe_sha256",
+      "source_group",
+      "base_url"
+    ],
+    "method_names": [
+      "range_mp4",
+      "bounded_blob"
+    ],
+    "required_stage_members": [
+      "index.html",
+      "project.html",
+      "replay.mp4",
+      "recipe.json",
+      "server.py"
+    ],
+    "files_field": "object mapping ALL stage-relative regular file names to SHA256; no empty directory members required; no hidden extra generated files",
+    "zip": "Same complete map of member bytes as stage; no extra or duplicate regular members",
+    "source_clip_sha256": "same for both candidates",
+    "recipe_sha256": "same for both candidates",
+    "requirement_sha256": "must equal requirements_sha256 in this manifest"
+  },
+  "canonical_requirements": {
+    "codec": "h264",
+    "width": 320,
+    "height": 240,
+    "fps": "30/1",
+    "frames": 180,
+    "duration_s": 6,
+    "duration_tolerance_s": 0.02,
+    "silent": true,
+    "max_bytes": 8388608,
+    "recipe_schema": "p08-cue-clip-v1",
+    "scenes_s": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        4,
+        6
+      ]
+    ],
+    "colors": [
+      "#d22b4c",
+      "#1ba78b",
+      "#435bd9"
+    ],
+    "labels": [
+      "ONE",
+      "TWO",
+      "THREE"
+    ]
+  },
+  "target_interface": {
+    "video": "video#replay-video",
+    "play": "#replay-play",
+    "pause": "#replay-pause",
+    "restart": "#replay-restart",
+    "seek": "input[type=range]#replay-seek",
+    "status": "#replay-status",
+    "editable_link": {
+      "role": "link",
+      "name": "Editable replay",
+      "href": "project.html"
+    },
+    "editable": "textarea plus canvas"
+  },
+  "required_checks": [
+    "ready paused at zero on initial load and reload",
+    "play advances by >=0.20s",
+    "pause drift <=0.04s over >=0.4s observed animation frames",
+    "seek End reaches >=5.8s and actual decoded pixels agree",
+    "seek 1s/3s/5s and backward fresh retention samples through public range control; time error <=0.12s and pixels agree",
+    "restart <=0.05s paused",
+    "no horizontal overflow at both widths",
+    "Editable replay opens project.html with visible canvas and editable textarea",
+    "all decode frames and recipe cue background agreement checked",
+    "A HTTP Range 2-17 returns206 exact16 bytes and Content-Range; B basic host returns200 complete identical clip and uses Blob currentSrc",
+    "B explicit8388608-byte cap: controlled oversized response must give size-specific refusal before usable video"
+  ],
+  "viewports": [
+    [
+      960,
+      900
+    ],
+    [
+      360,
+      800
+    ]
+  ],
+  "preconditions": [
+    "local staging only",
+    "known complete clip <=8MiB",
+    "same installed Chromium version and machine for paired runs",
+    "A range-aware loopback host; B basic no-range loopback host",
+    "no general streaming, large-file, mobile-device, memory or throughput inference"
+  ],
+  "comparison_rule": "One method passing all assigned checks and other failing under its own profile can distinguish applicability; both pass => tied/inconclusive, both fail => neither accepted. Timing/network observations do not select a winner from one run. No activation/promotion.",
+  "known_limitations": [
+    "Fresh interaction retention shares one clip source group with development; no dataset independence",
+    "One observed run gives no reliable timing advantage; both pass remain inconclusive",
+    "OS/browser native peak memory and native token/cache/subscription usage remain unknown unless separately measured",
+    "Full browser transport wire/request-header byte counts may not be exposed; resource timing bytes only when available",
+    "No native app, server, model or test was executed; Python source only parsed syntactically during freeze"
+  ],
+  "schema": "p08-independent-evaluator-descriptor-v3",
+  "freeze_revision": "v3-ffmpeg9-passthrough-before-new-comparison-outcomes",
+  "frozen_at_utc": "2026-12-06T03:29:29.833445+00:00",
+  "state": "frozen_no_v3_candidate_media_executed",
+  "classification": "controlled_fixture",
+  "version": "p08-independent-media-v3",
+  "semantic_delta": {
+    "decoder_command_only": {
+      "old": [
+        "-vsync",
+        "0"
+      ],
+      "new": [
+        "-fps_mode",
+        "passthrough"
+      ],
+      "reason": "Installed FFmpeg9 removed -vsync; help and tiny lavfi null-mux probe verify supported replacement. Both mean passthrough frame timing;180frames remain mandatory."
+    },
+    "version_binding_only": [
+      "Separate prepare_v3 entrypoint reads v3 descriptor and writes v3 runtime bundle identity",
+      "Separate finalize_v3 imports prepare_v3",
+      "Byte-identical viewer_v3 copy selected by separate config; separate integrity helper reads v3 descriptor",
+      "Separate exporter reads v3 descriptor/runtime bundle and emits v3 receipt schema suffix. Comparison/output/binding/evidence checks are unchanged."
+    ],
+    "unchanged": [
+      "Private media/activation cases and oracle answers",
+      "All media/browser/pixel/time/framecount/cue assertions",
+      "Canonical requirements and candidate bindings",
+      "Existing v1/v2 bytes, native failures, activation results and60fixture receipts"
+    ],
+    "no_assertion_relaxation": true
+  },
+  "unchanged_case_pins": [
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-cases.json",
+      "sha256": "5cf3bd4809e232c136ba75e294e9cfe71a22ccb368b157ffb87974174e482e7b",
+      "role": "case"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/cases.json",
+      "sha256": "dfe44c7b3ff29ee24e8a1bfa060cb73e06e0be0baac042836e1ef6d1a32c72e4",
+      "role": "case"
+    }
+  ],
+  "original_v1_descriptor": {
+    "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public.json",
+    "sha256": "326f3f20b86f2b9d49edc7feb1de42aff247d4bb002f09039c20c642fa3d4819",
+    "role": "data"
+  },
+  "original_v2_descriptor": {
+    "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-v2.json",
+    "sha256": "b1dddf2819e4c0916a07e256275b4fec3e8edf0cc1baac6c9efb3e670fe65487",
+    "role": "data"
+  },
+  "evaluator_bundle_sha256": "94f63bdb1843a6d4d753beabb5d30244333d39ad88abba5739c50c420b27765e",
+  "frozen_files": [
+    {
+      "path": "C:/Users/ianmy/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0-full_build/bin/ffmpeg.exe",
+      "sha256": "05f4251bce9293c2ab492cb17ca7724a0ffd0d06c881ba2ee83b82a89c2fc740",
+      "bytes": 222248960
+    },
+    {
+      "path": "C:/Users/ianmy/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0-full_build/bin/ffprobe.exe",
+      "sha256": "51e0780cd881f83749b029ed716cbb841c2eac6289f418050f2f2961b158896b",
+      "bytes": 222044160
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-cases.json",
+      "sha256": "5cf3bd4809e232c136ba75e294e9cfe71a22ccb368b157ffb87974174e482e7b",
+      "bytes": 5728
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-evaluate.py",
+      "sha256": "92921c8dce87a225e2fd8684b8c6630e26efe808fbbbcf314a9ad6c09a682cae",
+      "bytes": 3852
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-public.json",
+      "sha256": "7327fe4c146de8a70e99e86c651d06a4b608ad66251ec9bf04eb16363b712789",
+      "bytes": 8001
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-requirements.json",
+      "sha256": "37e0cc020f3db3473260632e57fc628f94b890bfad49fa40527ac74e343e797b",
+      "bytes": 2133
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/cases.json",
+      "sha256": "dfe44c7b3ff29ee24e8a1bfa060cb73e06e0be0baac042836e1ef6d1a32c72e4",
+      "bytes": 942
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/e2e.config.mts",
+      "sha256": "2e4f4d98d9dfdb349d2b46960bc3ec40e29934fab0787a4d5b3e3eb733a262db",
+      "bytes": 543
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/e2e_v3.config.mts",
+      "sha256": "85944965f8c2d9c7130bc5112e7a4b0a8eb6b3d65a090a41ac4fc83690cdf5c6",
+      "bytes": 549
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/export-public.py",
+      "sha256": "2d0f2ee0803f811c748f0064aa17c0164e3f2e491d359522973eab6dd10de6c8",
+      "bytes": 24973
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/export_public_v3.py",
+      "sha256": "b41db962814400326ceadbb147cdbfa1fe5614f5e38d0716459fbedd1caba75d",
+      "bytes": 24973
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-help.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-help.stdout.txt",
+      "sha256": "39737cbfa25af49aba2cd7b27d8f5a141bebe988dfc7f56364763aa733095b98",
+      "bytes": 1346310
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-passthrough-parse.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-passthrough-parse.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility.json",
+      "sha256": "d50c57b42f4c181c5a7ce5fac6289570d3ee332ee7c72607a4f84d4358103f51",
+      "bytes": 3090
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/finalize.py",
+      "sha256": "ad11bfddd070d7125f58b68e7a4007a0fda65176bf345453068fc4fce6ae8c3b",
+      "bytes": 4610
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/finalize_v3.py",
+      "sha256": "120d1ad5d408506d0c5940ffb87b3506d9cc8404d84f5416004a7e1ee9823d06",
+      "bytes": 4613
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/integrity.mjs",
+      "sha256": "342e8c23f390fe2d44ba333d344f102957716c7c4aae783bbc972652b4b21c1a",
+      "bytes": 479
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/integrity_v3.mjs",
+      "sha256": "fed3cf531db7dff8509ef12ce424ed8f7fbee86c7e3a43fb1fb1eb129d64ee0f",
+      "bytes": 482
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/prepare.py",
+      "sha256": "82bc0d10fbcd09b19928ca836b8d19c4e686dc5af2292dff4603136a4dc9e95d",
+      "bytes": 10420
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/prepare_v3.py",
+      "sha256": "8037832e82538a0ba6659c98da9b64a5512b58d3bf25e689dc24df29ef199981",
+      "bytes": 10436
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/requirements.json",
+      "sha256": "ab5690bb3c128698e21e7e0a71d4bf5141a8bea5b2647a01e95ce64316f0ee2a",
+      "bytes": 4685
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/runtime-environment.json",
+      "sha256": "c9970cdc44420c195e5d9291225c74eabcccf73d745e744890c230ac2251c7cd",
+      "bytes": 6451
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/v3-setup-public.md",
+      "sha256": "ad8c4bf9dfd6e787066fa297c8fae709d80062dedd4ccf8e9b308f8bb5e62c03",
+      "bytes": 4617
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/v3-variant-provenance.json",
+      "sha256": "7d97f0970aadc280557f5615586c947106994c804384e8d4f3bcba11edd388c8",
+      "bytes": 3025
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/viewer.e2e.ts",
+      "sha256": "bb26f84b8f096e29f114d814125a7d3a34c07b2fc182807b42b674e8492cef45",
+      "bytes": 9146
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/viewer_v3.e2e.ts",
+      "sha256": "bb26f84b8f096e29f114d814125a7d3a34c07b2fc182807b42b674e8492cef45",
+      "bytes": 9146
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-receipts/old-media-infra-001/export-summary.json",
+      "sha256": "90f6a084b0aaa574355c922d42db55e7b2d25327d2b450b471e84554862c8c99",
+      "bytes": 4418
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-v2.json",
+      "sha256": "b1dddf2819e4c0916a07e256275b4fec3e8edf0cc1baac6c9efb3e670fe65487",
+      "bytes": 15680
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public.json",
+      "sha256": "326f3f20b86f2b9d49edc7feb1de42aff247d4bb002f09039c20c642fa3d4819",
+      "bytes": 11360
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/__init__.py",
+      "sha256": "d03e4251573bc42eb86852ce4557029ebbb552f8d079f554545710ccb1e32e38",
+      "bytes": 109
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/storage.py",
+      "sha256": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+      "bytes": 17550
+    }
+  ],
+  "dependency_pins": [
+    {
+      "path": "C:/Users/ianmy/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0-full_build/bin/ffmpeg.exe",
+      "sha256": "05f4251bce9293c2ab492cb17ca7724a0ffd0d06c881ba2ee83b82a89c2fc740",
+      "role": "data"
+    },
+    {
+      "path": "C:/Users/ianmy/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0-full_build/bin/ffprobe.exe",
+      "sha256": "51e0780cd881f83749b029ed716cbb841c2eac6289f418050f2f2961b158896b",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-cases.json",
+      "sha256": "5cf3bd4809e232c136ba75e294e9cfe71a22ccb368b157ffb87974174e482e7b",
+      "role": "case"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-evaluate.py",
+      "sha256": "92921c8dce87a225e2fd8684b8c6630e26efe808fbbbcf314a9ad6c09a682cae",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-public.json",
+      "sha256": "7327fe4c146de8a70e99e86c651d06a4b608ad66251ec9bf04eb16363b712789",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-requirements.json",
+      "sha256": "37e0cc020f3db3473260632e57fc628f94b890bfad49fa40527ac74e343e797b",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/cases.json",
+      "sha256": "dfe44c7b3ff29ee24e8a1bfa060cb73e06e0be0baac042836e1ef6d1a32c72e4",
+      "role": "case"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/e2e.config.mts",
+      "sha256": "2e4f4d98d9dfdb349d2b46960bc3ec40e29934fab0787a4d5b3e3eb733a262db",
+      "role": "config"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/e2e_v3.config.mts",
+      "sha256": "85944965f8c2d9c7130bc5112e7a4b0a8eb6b3d65a090a41ac4fc83690cdf5c6",
+      "role": "config"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/export-public.py",
+      "sha256": "2d0f2ee0803f811c748f0064aa17c0164e3f2e491d359522973eab6dd10de6c8",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/export_public_v3.py",
+      "sha256": "b41db962814400326ceadbb147cdbfa1fe5614f5e38d0716459fbedd1caba75d",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-help.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-help.stdout.txt",
+      "sha256": "39737cbfa25af49aba2cd7b27d8f5a141bebe988dfc7f56364763aa733095b98",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-passthrough-parse.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-passthrough-parse.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility.json",
+      "sha256": "d50c57b42f4c181c5a7ce5fac6289570d3ee332ee7c72607a4f84d4358103f51",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/finalize.py",
+      "sha256": "ad11bfddd070d7125f58b68e7a4007a0fda65176bf345453068fc4fce6ae8c3b",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/finalize_v3.py",
+      "sha256": "120d1ad5d408506d0c5940ffb87b3506d9cc8404d84f5416004a7e1ee9823d06",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/integrity.mjs",
+      "sha256": "342e8c23f390fe2d44ba333d344f102957716c7c4aae783bbc972652b4b21c1a",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/integrity_v3.mjs",
+      "sha256": "fed3cf531db7dff8509ef12ce424ed8f7fbee86c7e3a43fb1fb1eb129d64ee0f",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/prepare.py",
+      "sha256": "82bc0d10fbcd09b19928ca836b8d19c4e686dc5af2292dff4603136a4dc9e95d",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/prepare_v3.py",
+      "sha256": "8037832e82538a0ba6659c98da9b64a5512b58d3bf25e689dc24df29ef199981",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/requirements.json",
+      "sha256": "ab5690bb3c128698e21e7e0a71d4bf5141a8bea5b2647a01e95ce64316f0ee2a",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/runtime-environment.json",
+      "sha256": "c9970cdc44420c195e5d9291225c74eabcccf73d745e744890c230ac2251c7cd",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/v3-setup-public.md",
+      "sha256": "ad8c4bf9dfd6e787066fa297c8fae709d80062dedd4ccf8e9b308f8bb5e62c03",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/v3-variant-provenance.json",
+      "sha256": "7d97f0970aadc280557f5615586c947106994c804384e8d4f3bcba11edd388c8",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/viewer.e2e.ts",
+      "sha256": "bb26f84b8f096e29f114d814125a7d3a34c07b2fc182807b42b674e8492cef45",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/viewer_v3.e2e.ts",
+      "sha256": "bb26f84b8f096e29f114d814125a7d3a34c07b2fc182807b42b674e8492cef45",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-receipts/old-media-infra-001/export-summary.json",
+      "sha256": "90f6a084b0aaa574355c922d42db55e7b2d25327d2b450b471e84554862c8c99",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-v2.json",
+      "sha256": "b1dddf2819e4c0916a07e256275b4fec3e8edf0cc1baac6c9efb3e670fe65487",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public.json",
+      "sha256": "326f3f20b86f2b9d49edc7feb1de42aff247d4bb002f09039c20c642fa3d4819",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/__init__.py",
+      "sha256": "d03e4251573bc42eb86852ce4557029ebbb552f8d079f554545710ccb1e32e38",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/storage.py",
+      "sha256": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+      "role": "code"
+    }
+  ],
+  "frozen_dependencies": [
+    {
+      "path": "C:/Users/ianmy/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0-full_build/bin/ffmpeg.exe",
+      "sha256": "05f4251bce9293c2ab492cb17ca7724a0ffd0d06c881ba2ee83b82a89c2fc740",
+      "role": "data"
+    },
+    {
+      "path": "C:/Users/ianmy/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0-full_build/bin/ffprobe.exe",
+      "sha256": "51e0780cd881f83749b029ed716cbb841c2eac6289f418050f2f2961b158896b",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-cases.json",
+      "sha256": "5cf3bd4809e232c136ba75e294e9cfe71a22ccb368b157ffb87974174e482e7b",
+      "role": "case"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-evaluate.py",
+      "sha256": "92921c8dce87a225e2fd8684b8c6630e26efe808fbbbcf314a9ad6c09a682cae",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-public.json",
+      "sha256": "7327fe4c146de8a70e99e86c651d06a4b608ad66251ec9bf04eb16363b712789",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/activation-requirements.json",
+      "sha256": "37e0cc020f3db3473260632e57fc628f94b890bfad49fa40527ac74e343e797b",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/cases.json",
+      "sha256": "dfe44c7b3ff29ee24e8a1bfa060cb73e06e0be0baac042836e1ef6d1a32c72e4",
+      "role": "case"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/e2e.config.mts",
+      "sha256": "2e4f4d98d9dfdb349d2b46960bc3ec40e29934fab0787a4d5b3e3eb733a262db",
+      "role": "config"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/e2e_v3.config.mts",
+      "sha256": "85944965f8c2d9c7130bc5112e7a4b0a8eb6b3d65a090a41ac4fc83690cdf5c6",
+      "role": "config"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/export-public.py",
+      "sha256": "2d0f2ee0803f811c748f0064aa17c0164e3f2e491d359522973eab6dd10de6c8",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/export_public_v3.py",
+      "sha256": "b41db962814400326ceadbb147cdbfa1fe5614f5e38d0716459fbedd1caba75d",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-help.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-help.stdout.txt",
+      "sha256": "39737cbfa25af49aba2cd7b27d8f5a141bebe988dfc7f56364763aa733095b98",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-passthrough-parse.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility-passthrough-parse.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility.json",
+      "sha256": "d50c57b42f4c181c5a7ce5fac6289570d3ee332ee7c72607a4f84d4358103f51",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/finalize.py",
+      "sha256": "ad11bfddd070d7125f58b68e7a4007a0fda65176bf345453068fc4fce6ae8c3b",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/finalize_v3.py",
+      "sha256": "120d1ad5d408506d0c5940ffb87b3506d9cc8404d84f5416004a7e1ee9823d06",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/integrity.mjs",
+      "sha256": "342e8c23f390fe2d44ba333d344f102957716c7c4aae783bbc972652b4b21c1a",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/integrity_v3.mjs",
+      "sha256": "fed3cf531db7dff8509ef12ce424ed8f7fbee86c7e3a43fb1fb1eb129d64ee0f",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/prepare.py",
+      "sha256": "82bc0d10fbcd09b19928ca836b8d19c4e686dc5af2292dff4603136a4dc9e95d",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/prepare_v3.py",
+      "sha256": "8037832e82538a0ba6659c98da9b64a5512b58d3bf25e689dc24df29ef199981",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/requirements.json",
+      "sha256": "ab5690bb3c128698e21e7e0a71d4bf5141a8bea5b2647a01e95ce64316f0ee2a",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/runtime-environment.json",
+      "sha256": "c9970cdc44420c195e5d9291225c74eabcccf73d745e744890c230ac2251c7cd",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/v3-setup-public.md",
+      "sha256": "ad8c4bf9dfd6e787066fa297c8fae709d80062dedd4ccf8e9b308f8bb5e62c03",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/v3-variant-provenance.json",
+      "sha256": "7d97f0970aadc280557f5615586c947106994c804384e8d4f3bcba11edd388c8",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/viewer.e2e.ts",
+      "sha256": "bb26f84b8f096e29f114d814125a7d3a34c07b2fc182807b42b674e8492cef45",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/viewer_v3.e2e.ts",
+      "sha256": "bb26f84b8f096e29f114d814125a7d3a34c07b2fc182807b42b674e8492cef45",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-receipts/old-media-infra-001/export-summary.json",
+      "sha256": "90f6a084b0aaa574355c922d42db55e7b2d25327d2b450b471e84554862c8c99",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-v2.json",
+      "sha256": "b1dddf2819e4c0916a07e256275b4fec3e8edf0cc1baac6c9efb3e670fe65487",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public.json",
+      "sha256": "326f3f20b86f2b9d49edc7feb1de42aff247d4bb002f09039c20c642fa3d4819",
+      "role": "data"
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/__init__.py",
+      "sha256": "d03e4251573bc42eb86852ce4557029ebbb552f8d079f554545710ccb1e32e38",
+      "role": "code"
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/storage.py",
+      "sha256": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+      "role": "code"
+    }
+  ],
+  "exporter": {
+    "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/export_public_v3.py",
+    "sha256": "b41db962814400326ceadbb147cdbfa1fe5614f5e38d0716459fbedd1caba75d",
+    "role": "code"
+  },
+  "actual_runtime_entrypoints": {
+    "prepare": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/prepare_v3.py",
+      "sha256": "8037832e82538a0ba6659c98da9b64a5512b58d3bf25e689dc24df29ef199981",
+      "role": "code"
+    },
+    "browser_config": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/e2e_v3.config.mts",
+      "sha256": "85944965f8c2d9c7130bc5112e7a4b0a8eb6b3d65a090a41ac4fc83690cdf5c6",
+      "role": "config"
+    },
+    "browser_test": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/viewer_v3.e2e.ts",
+      "sha256": "bb26f84b8f096e29f114d814125a7d3a34c07b2fc182807b42b674e8492cef45",
+      "role": "code"
+    },
+    "browser_integrity_helper": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/integrity_v3.mjs",
+      "sha256": "fed3cf531db7dff8509ef12ce424ed8f7fbee86c7e3a43fb1fb1eb129d64ee0f",
+      "role": "code"
+    },
+    "finalize": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/finalize_v3.py",
+      "sha256": "120d1ad5d408506d0c5940ffb87b3506d9cc8404d84f5416004a7e1ee9823d06",
+      "role": "code"
+    },
+    "public_export": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/export_public_v3.py",
+      "sha256": "b41db962814400326ceadbb147cdbfa1fe5614f5e38d0716459fbedd1caba75d",
+      "role": "code"
+    }
+  },
+  "native_tool_pins": [
+    {
+      "path": "C:/Users/ianmy/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0-full_build/bin/ffmpeg.exe",
+      "sha256": "05f4251bce9293c2ab492cb17ca7724a0ffd0d06c881ba2ee83b82a89c2fc740",
+      "role": "data"
+    },
+    {
+      "path": "C:/Users/ianmy/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0-full_build/bin/ffprobe.exe",
+      "sha256": "51e0780cd881f83749b029ed716cbb841c2eac6289f418050f2f2961b158896b",
+      "role": "data"
+    }
+  ],
+  "compatibility_confirmation": {
+    "receipt": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/ffmpeg9-compatibility.json",
+      "sha256": "d50c57b42f4c181c5a7ce5fac6289570d3ee332ee7c72607a4f84d4358103f51",
+      "role": "data"
+    },
+    "version": "ffmpeg version 9.0-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "help_match": [
+      "-fps_mode[:<stream_spec>]  set framerate mode for matching video streams"
+    ],
+    "invocations": [
+      {
+        "label": "help",
+        "argv": [
+          "C:\\Users\\ianmy\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.0-full_build\\bin\\ffmpeg.exe",
+          "-hide_banner",
+          "-h",
+          "full"
+        ],
+        "started_at": 1796527540.7997189,
+        "ended_at": 1796527540.8610706,
+        "elapsed_s": 0.061351776123046875,
+        "exit": 0,
+        "stdout_sha256": "39737cbfa25af49aba2cd7b27d8f5a141bebe988dfc7f56364763aa733095b98",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-evaluator-private\\ffmpeg9-compatibility-help.stdout.txt",
+        "stderr_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-evaluator-private\\ffmpeg9-compatibility-help.stderr.txt"
+      },
+      {
+        "label": "passthrough-parse",
+        "argv": [
+          "C:\\Users\\ianmy\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.0-full_build\\bin\\ffmpeg.exe",
+          "-v",
+          "error",
+          "-f",
+          "lavfi",
+          "-i",
+          "color=c=black:s=16x16:r=30:d=0.1",
+          "-frames:v",
+          "3",
+          "-fps_mode",
+          "passthrough",
+          "-f",
+          "null",
+          "-"
+        ],
+        "started_at": 1796527540.8676424,
+        "ended_at": 1796527540.9024646,
+        "elapsed_s": 0.03482222557067871,
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-evaluator-private\\ffmpeg9-compatibility-passthrough-parse.stdout.txt",
+        "stderr_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-evaluator-private\\ffmpeg9-compatibility-passthrough-parse.stderr.txt"
+      }
+    ],
+    "classification": "harness_compatibility_probe_not_candidate_result",
+    "prior_orchestration_attempt": {
+      "status": "Python stdin SyntaxError before any writes/native command",
+      "error": "dictionary brace omitted while recording invocation metadata",
+      "exit": 1,
+      "timestamp": null,
+      "timestamp_reason": "not separately captured; tool transcript retained"
+    },
+    "native_tokens": null,
+    "peak_memory_bytes": null
+  },
+  "old_media_infrastructure_export": {
+    "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-receipts/old-media-infra-001/export-summary.json",
+    "sha256": "90f6a084b0aaa574355c922d42db55e7b2d25327d2b450b471e84554862c8c99",
+    "role": "data"
+  },
+  "old_media_comparison": "57a385363bacbf1e56b97c380b5e5bca947f85ed7ab79ed2df933054f83d0c6d",
+  "preserved_v2_activation_export": {
+    "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-receipts/fixture-001/export-summary.json",
+    "sha256": "7e4f0f073907bd18b2a47476d4e8b041cdbced72b71dcb383f7964eedc31436a",
+    "role": "data"
+  },
+  "pipeline_registration": {
+    "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-v3.json",
+    "sha256": "exact SHA256 of descriptor bytes after freeze",
+    "identity": "/root/p08_independent_evaluator",
+    "version": "p08-independent-media-v3",
+    "dependencies": "dependency_pins directly; actual entrypoint/helper/config/case/exporter/tool pins included",
+    "evidence_class": "controlled_fixture",
+    "retention_mode": "same_source_mechanism",
+    "new_comparison_required": true,
+    "activation_lane": "existing frozen v2 results only; do not rerun/publish as v3 fixture outcomes"
+  },
+  "execution_instructions": {
+    "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/v3-setup-public.md",
+    "sha256": "ad8c4bf9dfd6e787066fa297c8fae709d80062dedd4ccf8e9b308f8bb5e62c03",
+    "role": "data"
+  },
+  "privacy": "Only specifically named public descriptors/setup/structured receipt files may be read by coordinator/implementers. Private code, case inputs, expected answers and run results/traces stay private.",
+  "validation": "Python v3 code parsed with AST only; no v3 candidate preparation/e2e/finalization/export or models executed at freeze.",
+  "native_usage": {
+    "native_tokens": null,
+    "peak_memory_bytes": null,
+    "native_subscription_usage": null
+  },
+  "no_activation_authority": true
+}

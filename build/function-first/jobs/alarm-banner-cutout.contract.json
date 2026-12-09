@@ -1,0 +1,99 @@
+{
+ "schema": "hive-source-contract-v1",
+ "objective": "MOM's 2048 Reminder (Android): RELATED to job sj-10b4b5a5cc5b (status-bar inset on the update-offer banner, applied as the base patch). The same edge-to-edge defect class applies sideways: in landscape the banner's text can sit under a display cutout (notch) at the left or right edge. Extend the existing insets listener on `banner` so left and right padding become 24 + the display-cutout inset (WindowInsetsCompat.Type.displayCutout()) while top stays 20 + the status-bar inset and bottom stays 20. Keep everything else unchanged.",
+ "source_group": "mom-ui-layout",
+ "evidence": "Derived development job (not a separate user report): same defect class and same file as sj-10b4b5a5cc5b; targetSdk 37 enforces edge-to-edge in every orientation. Used to exercise restart + related-job reuse.",
+ "repository": {
+  "path": "D:/Repos/mom-alarm-2048",
+  "revision": "80eaa4b"
+ },
+ "allowed_files": [
+  "app/src/main/java/com/mominc/alarm2048/MainActivity.kt"
+ ],
+ "constraints": [
+  "minSdk is 29: use androidx.core.view.WindowInsetsCompat.Type.displayCutout() and statusBars(); no API 30 platform WindowInsets.Type.",
+  "Do not add imports: write fully qualified names.",
+  "Change only the existing setOnApplyWindowInsetsListener(banner) block (shown): keep returning the insets.",
+  "Left and right padding = 24 + cutout inset in pixels (getInsets(...).left / .right); top = 20 + status-bar inset; bottom stays 20."
+ ],
+ "regions": [
+  {
+   "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt",
+   "anchor": "setOnApplyWindowInsetsListener(banner)",
+   "before": 2,
+   "after": 6
+  }
+ ],
+ "behavior": [
+  {
+   "id": "cutout-inset-read",
+   "kind": "regex",
+   "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt",
+   "pattern": "WindowInsetsCompat\\.Type\\.displayCutout\\(\\)"
+  },
+  {
+   "id": "status-bar-inset-kept",
+   "kind": "regex",
+   "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt",
+   "pattern": "WindowInsetsCompat\\.Type\\.statusBars\\(\\)"
+  },
+  {
+   "id": "no-api30-platform-type",
+   "kind": "absent",
+   "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt",
+   "pattern": "(?<!Compat\\.)Type\\.(statusBars|systemBars|displayCutout)"
+  },
+  {
+   "id": "listener-still-returns-insets",
+   "kind": "regex",
+   "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt",
+   "pattern": "setOnApplyWindowInsetsListener\\(banner\\)[\\s\\S]{0,700}insets\\s*\n\\s*\\}"
+  }
+ ],
+ "checks": [
+  {
+   "name": "gradle-unit-tests-and-debug-build",
+   "argv": [
+    "{work}/gradlew.bat",
+    "--offline",
+    "--no-daemon",
+    "testDebugUnitTest",
+    "assembleDebug"
+   ],
+   "cwd": ".",
+   "timeout_s": 900,
+   "env": {
+    "JAVA_HOME": "C:/Tools/jdk-21",
+    "ANDROID_HOME": "D:/Tools/Android"
+   }
+  }
+ ],
+ "assets": [
+  {
+   "from": "local.properties",
+   "required": true
+  }
+ ],
+ "workdir_root": "D:/hive-source-jobs",
+ "artifacts": {
+  "preview": {
+   "glob": "app/build/outputs/apk/debug/*.apk",
+   "label": "debug APK built from the patched source"
+  },
+  "how_to_run": "Install preview/*.apk on an emulator or phone (adb install -r). Trigger the offer banner (a newer release in the update manifest, or temporarily call showBanner) and check the whole banner sits below the status bar and the tap target is its full height.",
+  "visual": "REQUIRED and NOT done by the job: landscape + cutout emulator capture (parent/overseer).",
+  "limitations": "Stacked on sj-10b4b5a5cc5b's patch (base_patch); apply that patch first. Landscape/notch capture is a separate visual step."
+ },
+ "limits": {
+  "in": 4096,
+  "out": 2048,
+  "max_repairs": 2,
+  "call_timeout_s": 240,
+  "max_edits": 4
+ },
+ "base_patch": {
+  "path": "D:/hive-source-jobs/sj-10b4b5a5cc5b/deliver/change.patch",
+  "sha256": "8ff0c269002d556614edec1153c2a37ff5ff0e5399086d83e8ca43b0daebf380",
+  "from_job": "sj-10b4b5a5cc5b"
+ }
+}

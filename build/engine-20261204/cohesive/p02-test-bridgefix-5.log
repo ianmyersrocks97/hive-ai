@@ -1,0 +1,87 @@
+.............................F......F..F.                                [100%]
+================================== FAILURES ===================================
+_ test_redo_requires_evidence_native_proof_and_resolved_holds_and_a_refused_attempt_releases_nothing _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/bridgefix-5/pytest/test_redo_requires_evidence_na0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020F4AD124D0>
+
+    def test_redo_requires_evidence_native_proof_and_resolved_holds_and_a_refused_attempt_releases_nothing(tmp_path, monkeypatch):
+        J = crashed(tmp_path, monkeypatch); d = J.dead; step = J.job()["steps"]["propose#1"]
+        assert step["state"] == "FAILED"
+        with pytest.raises(ValueError, match="does not prove it stopped") as e: SW.reconcile_step(J.store, J.jid, "propose#1", "redo")
+        assert "--authority" in str(e.value) and "--native-proof" in str(e.value) and J.jid in str(e.value) and "--step propose#1" in str(e.value)
+        assert J.job()["state"] == "NEEDS_RECONCILIATION" and J.job()["steps"]["propose#1"] == step and B.status(J.store, d["iid"])["state"] == "UNKNOWN"      # nothing changed
+        with pytest.raises(ValueError, match="does not prove it stopped"): SW.reconcile_step(J.store, J.jid, "propose#1", "redo", "op", "   ")                  # a blank claim is not evidence
+        with pytest.raises(ValueError, match="not proven stopped") as e: SW.reconcile_step(J.store, J.jid, "propose#1", "redo", "op", "the Mind is dead")       # authority + a bare claim still is not proof
+        assert B.PROOF_SCHEMA in str(e.value)
+        for bad, word in ((proof(J.store, d["iid"], native_active_run_id="run-9"), "active_run_id"), (proof(J.store, d["iid"], native_terminal_state="running"), "terminal_state"),
+                          (proof(J.store, d["iid"], writers={"exited": True, "evidence": " "}), "writers"), (proof(J.store, d["iid"], native_cursor=None), "cursor"),
+                          (proof(J.store, d["iid"], invocation_id="inv-other"), "invocation_id"), (proof(J.store, d["iid"], native_request_digest="0" * 64), "native_request_digest"),
+                          (proof(J.store, d["iid"], observed_at=time.time() + 3600), "observed_at"), ("the tree is gone", "not proven stopped")):
+>           with pytest.raises(ValueError, match=word): SW.reconcile_step(J.store, J.jid, "propose#1", "redo", "op", "native tree gone", bad)
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'native_request_digest'
+E             Actual message: 'model/disk holds are still unresolved, so no new model work starts: rf-c55a7431f3db UNKNOWN -> hive --store <canonical-store> work harness-reconcile rf-c55a7431f3db --authority <who> --evidence <completion proof>; df-c6aca7043415 UNCERTAIN -> after verifying the native writer tree stopped: hive --store <canonical-store> work disk-release df-c6aca7043415 --authority <who> --evidence <proof>; df-7fcfb3fb94b4 UNCERTAIN -> after verifying the native writer tree stopped: hive --store <canonical-store> work disk-release df-7fcfb3fb94b4 --authority <who> --evidence <proof>. Then repeat: hive --store C:\\Users\\ianmy\\AppData\\Local\\Temp\\hp02\\bridgefix-5\\pytest\\test_redo_requires_evidence_na0\\store work reconcile sj-6cecf7e732e9 --step propose#1 --redo --authority <who> --evidence <what proves the native work stopped> --native-proof <proof.json>'
+
+tests\test_harness_controls.py:134: AssertionError
+_ test_host_pending_with_empty_holds_and_bare_evidence_cannot_reenable_a_new_invocation _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/bridgefix-5/pytest/test_host_pending_with_empty_h0')
+
+    def test_host_pending_with_empty_holds_and_bare_evidence_cannot_reenable_a_new_invocation(tmp_path):
+        w, call, ident = t3_world(tmp_path)
+        assert B.open_holds(w.s, ["inv-1"]) == {"model": [], "disk": [], "unreadable": []}                               # T3 owns no local hold: absence of holds proves nothing
+        for kw in ({}, {"native_proof": "the T3 child is dead"}, {"native_proof": {"note": "cancelled"}}):
+            with pytest.raises(ValueError, match="not proven stopped|refused"): B.supersede(w.s, "inv-1", authority="op", evidence="T3 task cancelled, thread idle", **kw)
+        assert rec_of(w)["state"] == "HOST_PENDING" and len(B.pending_requests(w.s)) == 1
+        w.new_invocation("inv-2"); call2, _ = w.source_call()
+        with pytest.raises(SW.NeedsReconciliation, match="unresolved invocation"): B.propose(w.s, call2)                  # the operation guard still refuses a second T3 child
+        assert rec_of(w, "inv-2") is None
+        for bad, word in ((proof(w.s, "inv-1", native_request_digest="0" * 64), "native_request_digest"), (proof(w.s, "inv-1", native_request_digest_echo="1" * 64), "request_digest_echo"),
+                          (proof(w.s, "inv-1", native_active_run_id="run-1"), "active_run_id"), (proof(w.s, "inv-1", native_terminal_state="in_progress"), "terminal_state"),
+                          (proof(w.s, "inv-1", native_provider="claude"), "provider"), (proof(w.s, "inv-1", route="t3-claude"), "route"), (proof(w.s, "inv-1", native_cursor=None), "cursor")):
+>           with pytest.raises(ValueError, match=word): B.supersede(w.s, "inv-1", authority="op", evidence="T3 task cancelled", native_proof=bad)
+E           Failed: DID NOT RAISE ValueError
+
+tests\test_harness_controls.py:265: Failed
+_ test_local_dispatched_that_never_started_is_retired_without_proof_but_a_started_one_is_not _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/bridgefix-5/pytest/test_local_dispatched_that_nev0')
+
+    def test_local_dispatched_that_never_started_is_retired_without_proof_but_a_started_one_is_not(tmp_path):
+        w = World(tmp_path); call, ident = w.source_call()
+        j = w.job(); j["lease"] = dict(j["lease"], owner=None); w.s.set(SW.JOB + w.jid, j)                                 # parked job; the producing caller no longer owns it
+        from test_harness_bridge import Runner, Crash
+>       with pytest.raises(Crash): B.propose(w.s, call, runner=Runner(w, "crash_before_result"))                         # intent committed, route dir created by the fake runner? (it only raises)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_controls.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\harness_bridge.py:213: in propose
+    with _Open(store) as s: return _propose(s, source_request, runner, clock, probe)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\harness_bridge.py:226: in _propose
+    _caller_fence(job); check_fence(job, req["fence"])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rec = {'amendments': [], 'contract_ref': 'artifacts/e195201c2b2a52c06268e39a8dba9a6f88a8e61551bc48fae47e5c676310d305.json', 'desired_state': 'RUNNING', 'heartbeat_at': 1796450745.447468, ...}
+fence = {'owner': 'sw-A', 'generation': 1, 'requirement_revision': 1}
+fence_of = None
+
+    def check_fence(rec, fence, fence_of=None):
+        """None = operator/unfenced mutation (existing authority). Otherwise every supplied fence field must equal the record's current one."""
+        if fence is None: return
+        cur = (fence_of or _default_fence)(rec)
+        for k, v in fence.items():
+>           if cur.get(k) != v: raise Fenced(f'stale {k}: writer has {v!r}, record has {cur.get(k)!r}')
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           hive.storage.Fenced: stale owner: writer has 'sw-A', record has None
+
+src\hive\storage.py:281: Fenced
+=========================== short test summary info ===========================
+FAILED tests/test_harness_controls.py::test_redo_requires_evidence_native_proof_and_resolved_holds_and_a_refused_attempt_releases_nothing
+FAILED tests/test_harness_controls.py::test_host_pending_with_empty_holds_and_bare_evidence_cannot_reenable_a_new_invocation
+FAILED tests/test_harness_controls.py::test_local_dispatched_that_never_started_is_retired_without_proof_but_a_started_one_is_not
+
+--- stderr ---

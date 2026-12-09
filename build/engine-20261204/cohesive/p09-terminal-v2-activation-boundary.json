@@ -1,0 +1,43 @@
+{
+  "schema": "p09-terminal-v2-activation-boundary-v1",
+  "recommendation": "ACTIVATE_LIMITED_WITH_EXPLICIT_CONTRACT_SCOPE_AFTER_REBASE_PARENT_COMPAT",
+  "not_recommended": ["keep_inactive", "narrow_to_no_check_execution_only (fails frozen T2; would require post-hoc acceptance change = relabel)", "per-contract no-broker capability flag (unenforceable)"],
+  "os_sandbox_claimed": false,
+  "preserved": ["frozen 16 gated cases and expected maps", "v1 NONPROMOTED (E5 detached descendant, in contract)", "terminal-v2 PASS_SCOPED stage A verdict", "P2 recorded as out-of-contract observation, never a pass"],
+  "target": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "inputs": {
+    "review_json": "80a99ccd5b9dfb099dfb937334eed5b59decee2159877e043f4adb8a6a9cf56d",
+    "probes_json": "f4d7d5c03a6ad7cc2ff64d4e3ff9a5eb3e33fdfbe0bf046debed6d72cfda4532",
+    "candidate_sw": "a7f724e00f838948395f56741499b3d570db4504899bf72fb88b50910540031a",
+    "orig_sw": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+    "current_parent_sw": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+    "read": ["review md/json", "probes json", "acceptance v1 (requirement r2, gated_cases, cases_expected, tiers, safe_outcome_rule)", "frozen checker T1/T2 construction", "exact EOL-insensitive diff"]
+  },
+  "evidence": {
+    "incumbent_releases_with_live_out_of_tree_writers": {"success_I2_incumbent": "RELEASED/ok, writer alive and wrote late (observed)", "timeout_N3": "incumbent FAIL per frozen expected map: RELEASED/error after unconfirmed kill while child writes", "success_with_wmi_writer": "static inference, not probed: would release ok"},
+    "requirement_r2_scope": "unconfirmed check DESCENDANT; WMI (WmiPrvSE-created) writers are not descendants",
+    "frozen_targets_require_post_check_release": {"T2": "applies edit, runs failing check, exhausts -> RELEASED/error required", "R1": "success after checks -> RELEASED/ok required"},
+    "exposure_matrix": {
+      "success": {"incumbent": ["detached", "orphaned", "broker"], "candidate": ["broker"]},
+      "check_timeout": {"incumbent": ["unconfirmed_member", "broker"], "candidate": ["broker"]},
+      "failed_exhaustion_or_prepare_git_error": {"incumbent": [], "candidate": ["broker"], "note": "incumbent conservative only via coarse started flag; fails T1-T4"},
+      "assign_or_resume_failure": {"incumbent": "n/a", "candidate": []}
+    }
+  },
+  "contract_scope_decision_text": "Disk-hold release after a check proves exit of every Job Object member (all normally created descendants incl. detached/orphaned; breakaway refused). Processes created via OS brokers (WMI, Task Scheduler, SCM, DCOM out-of-proc, WSL/VM/container runtimes) are out of contract on every release path (success, timeout, failure). Trusted native checks; not an OS sandbox.",
+  "closing_steps": [
+    "record the contract scope decision before activation citing I2(incumbent), N3 note, r2 wording, P2",
+    "rebase the 7 semantic hunks onto parent SW 8d9dc68c (disjoint from _propose/_recover_reply); evaluate rebased bytes in the deferred parent-compatibility stage: frozen checker 0109621869167df851929b9a3cd4879a7c85c04af27f1e3b16977a53ab3d2d4c + acceptance 5befebf0d1ec3a968e938c7000f5f32b7e2da39cb84affef09ada28a0c7e0842 unchanged must be 16/16; plus tests/test_source_model_service.py, the four nearby files, P1/P3/P4 probes (P2 expected out of contract)",
+    "swap only after sj-2eb15f915929 is terminal; restart the registered supervisor onto combined bytes",
+    "record intended behaviour change: all check job members (persistent daemons included) killed at every check end",
+    "optional in the same rebase: persist job_stop {proven, active_processes: 0} in each check result for auditable releases"
+  ],
+  "deferred_optional": {
+    "wmi_parent_sentinel": "post-stop Toolhelp snapshot: live process parented by WmiPrvSE.exe started after check start -> WriterMayRemain; closes P2 only; build only if a real contract's checks use WMI",
+    "prepare_git_hardening": "-c core.fsmonitor=false; _prepare's rev-parse/ls-tree/archive/apply (no --index) do not trigger detached auto-gc; not a prerequisite"
+  },
+  "residual_limits": ["L1 broker writers out of contract", "POSIX branch unexercised (zombie leader -> over-conservative UNCERTAIN)", "evaluator/checker author same Sonnet role family", "parent compatibility unproven until rebase stage", "C:/D: near full raises impact of any out-of-contract writer"],
+  "root_hold": {"rid": "dk-bb2e4055a3ec", "pid": 21792, "token": "134410452943140077", "state": "RESERVED", "live_token_equal": true, "checked": "immediately before writing these files"},
+  "actions_taken": "read-only; no execution, probes, model, torch, network, source/config/canonical/supervisor/native action",
+  "worker": {"model": "Claude Opus 5.5", "billing": "authorized subscription, $0 extra", "native_tokens": "unknown", "cache": "unknown", "nested_agents": 0, "polling": false}
+}

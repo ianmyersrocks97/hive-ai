@@ -1,0 +1,2454 @@
+{
+  "schema": "p12-integrated-independent-review/v1",
+  "verdict": "PASS_SCOPED_EVIDENCE_RECONCILED",
+  "blockers": [],
+  "whole_P12_acceptance": false,
+  "target": {
+    "cwd": "C:/hive-work/cmp",
+    "git_root": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "HEAD": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "dirty_overlay_preserved": true
+  },
+  "conclusion": "The named final affected-public-scope integrated regression receipt reconciles to its exact freeze, log, JUnit, current pins, recorded identities and released disk record. It is not all tests, hidden/private/native qualification, useful-specialist qualification, OBS acceptance or full P12 completion.",
+  "evidence": {
+    "result": {
+      "path": "build\\engine-20261204\\cohesive\\p12-integrated-result-integrated-20261206T141941.json",
+      "sha256": "54c9ac7553a6127474b05ee86cfa4086dc56305257a3e0f52e7d7b57a87fe395",
+      "bytes": 2313
+    },
+    "freeze": {
+      "path": "build\\engine-20261204\\cohesive\\p12-final-test-freeze-integrated-20261206T141941.json",
+      "sha256": "d4bbea6124f0157daaf0a14665be10a218e73e4069a72aee88160d852bf509b8",
+      "bytes": 44750
+    },
+    "scope": {
+      "path": "build\\engine-20261204\\cohesive\\p12-integrated-scope.json",
+      "sha256": "5a13e5204f9c1bbdcf3dd936ab5bc986e4cfac49f93f63ec084cb0bbf30bb089",
+      "bytes": 32130
+    },
+    "log": {
+      "path": "C:\\hive-work\\p12-checks\\integrated-20261206T141941\\pytest.log",
+      "sha256": "593fdc28ab7e87df219dd1c57d7db6ccb8e18ddc7e42929f4f1f1c62e738dd47",
+      "bytes": 5038
+    },
+    "junit": {
+      "path": "C:\\hive-work\\p12-checks\\integrated-20261206T141941\\junit.xml",
+      "sha256": "fd28665926ad7c9f02c156613081460cfcd9160987b07c05a232b2fdcf834741",
+      "bytes": 251500
+    },
+    "children": {
+      "path": "C:\\hive-work\\p12-checks\\integrated-20261206T141941\\children.jsonl",
+      "sha256": "6a19c0953ea4a0e5b962b8c500488e23c4822d06f4abc074662567f07807ddce",
+      "bytes": 281
+    },
+    "current_ready": {
+      "path": "build\\engine-20261204\\cohesive\\p09-operational-ready.json",
+      "sha256": "2723027f4d27e1631d9c9d2c47a6dc3541823d33e08847aa073e86430937f1ba",
+      "bytes": 17225
+    }
+  },
+  "summary": {
+    "passed": 1779,
+    "skipped": 6,
+    "deselected": 8,
+    "warnings": 2,
+    "pytest_seconds": 748.15,
+    "junit_cases": 1785,
+    "junit_passed_recomputed": 1779,
+    "junit_failures": 0,
+    "junit_errors": 0,
+    "pre_deselection_cases_inferred": 1793,
+    "arithmetic": "1785 executed = 1779 passed + 6 skipped; 1793 pre-deselection = 1785 executed + 8 deselected.",
+    "exit_code": 0
+  },
+  "timing": {
+    "pytest_summary_seconds": 748.15,
+    "junit_suite_seconds": 747.973,
+    "runner_wall_seconds": 749.6266183853149,
+    "runner_start_unix": 1796595581.7946682,
+    "runner_end_unix": 1796596331.4212866,
+    "runner_elapsed_recomputed": 749.6266183853149,
+    "interpretation": "Different pytest/JUnit/wrapper measurement boundaries; coherent, not additive. No rerun or summed runtime claim."
+  },
+  "scope": {
+    "exact_file_count": 92,
+    "unique_file_count": 92,
+    "freeze_order_equals_scope_inventory": true,
+    "freeze_deselect_equals_scope": true,
+    "scope_sha256_equals_freeze": true,
+    "junit_cases_all_bind_to_frozen_files": true,
+    "junit_represented_file_count": 92,
+    "test_files": [
+      "tests/unit/test_storage.py",
+      "tests/unit/test_memory_store.py",
+      "tests/unit/test_task_packet.py",
+      "tests/unit/test_context_policy.py",
+      "tests/test_bounded.py",
+      "tests/test_disk_admission.py",
+      "tests/test_disk_consumers.py",
+      "tests/test_disk_recovery.py",
+      "tests/test_training_disk.py",
+      "tests/test_work_order_disk.py",
+      "tests/test_resource_leases.py",
+      "tests/test_resource_profile.py",
+      "tests/test_physical_demand.py",
+      "tests/test_side_resources.py",
+      "tests/test_usage_ledger.py",
+      "tests/test_usage_semantics.py",
+      "tests/test_local_profile.py",
+      "tests/test_runtime_profile.py",
+      "tests/test_runtime_gates.py",
+      "tests/test_dispatch_gate.py",
+      "tests/test_campaign_gateway.py",
+      "tests/test_campaign_authorization.py",
+      "tests/test_campaign_recovery.py",
+      "tests/test_campaign_integration_review.py",
+      "tests/test_gateway_timing.py",
+      "tests/test_adapter_lifecycle.py",
+      "tests/test_adapter_binding.py",
+      "tests/test_adapter_gated_fixture.py",
+      "tests/test_adapter_selection.py",
+      "tests/test_selection_pipeline.py",
+      "tests/test_source_model_service.py",
+      "tests/test_source_workflow.py",
+      "tests/test_source_reply_formats.py",
+      "tests/test_source_resident_context.py",
+      "tests/test_source_delivery_paths.py",
+      "tests/test_source_provenance.py",
+      "tests/test_source_python_guard.py",
+      "tests/test_p04_source_dispatch.py",
+      "tests/test_p04_composition_context.py",
+      "tests/test_p05_dispatch.py",
+      "tests/test_p05_projects.py",
+      "tests/test_p05_static_fixes.py",
+      "tests/test_model_dispatch.py",
+      "tests/test_model_choice.py",
+      "tests/test_model_route_default.py",
+      "tests/test_model_route_shadow.py",
+      "tests/test_lmstudio_stats.py",
+      "tests/test_resident_trial.py",
+      "tests/test_model_lifecycle.py",
+      "tests/test_model_lifecycle_sdk.py",
+      "tests/test_outcome_learning.py",
+      "tests/test_executable_skills.py",
+      "tests/test_learning_evidence.py",
+      "tests/test_skill_specialist.py",
+      "tests/test_lineage.py",
+      "tests/test_maintenance.py",
+      "tests/test_maintenance_scope.py",
+      "tests/test_learning_maintenance.py",
+      "tests/test_composition_maintenance.py",
+      "tests/test_operational_learning.py",
+      "tests/test_operational_supervisor.py",
+      "tests/test_upstream_learning.py",
+      "tests/test_learning_demo_safety.py",
+      "tests/test_supervisor.py",
+      "tests/test_supervisor_control_yield.py",
+      "tests/test_work_orders.py",
+      "tests/test_work_order_claim_history.py",
+      "tests/test_compositions.py",
+      "tests/test_composition_citations.py",
+      "tests/test_task_context.py",
+      "tests/test_context_sources.py",
+      "tests/test_task_control.py",
+      "tests/test_task_cli.py",
+      "tests/test_task_surface.py",
+      "tests/test_side_tasks.py",
+      "tests/test_harness_adapter.py",
+      "tests/test_harness_bridge.py",
+      "tests/test_harness_controls.py",
+      "tests/test_harness_proxy.py",
+      "tests/test_harness_resident_capture.py",
+      "tests/test_body_jobs.py",
+      "tests/test_body_recovery_regressions.py",
+      "tests/test_tool_descriptors.py",
+      "tests/test_p06_memory.py",
+      "tests/test_p06_research_integration.py",
+      "tests/test_p06_resident_context.py",
+      "tests/test_research_evidence.py",
+      "tests/test_p07_workflows.py",
+      "tests/test_engine_tools.py",
+      "tests/test_site_tools.py",
+      "tests/test_speech_tools.py",
+      "tests/test_console.py"
+    ],
+    "per_file_JUnit_counts": {
+      "tests/unit/test_storage.py": {
+        "passed": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/unit/test_memory_store.py": {
+        "passed": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/unit/test_task_packet.py": {
+        "passed": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/unit/test_context_policy.py": {
+        "passed": 13,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_bounded.py": {
+        "passed": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_disk_admission.py": {
+        "passed": 17,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_disk_consumers.py": {
+        "passed": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_disk_recovery.py": {
+        "passed": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_training_disk.py": {
+        "passed": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_work_order_disk.py": {
+        "passed": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_resource_leases.py": {
+        "passed": 22,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_resource_profile.py": {
+        "passed": 27,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_physical_demand.py": {
+        "passed": 11,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_side_resources.py": {
+        "passed": 11,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_usage_ledger.py": {
+        "passed": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_usage_semantics.py": {
+        "passed": 34,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_local_profile.py": {
+        "passed": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_runtime_profile.py": {
+        "passed": 15,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_runtime_gates.py": {
+        "passed": 11,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_dispatch_gate.py": {
+        "passed": 33,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_campaign_gateway.py": {
+        "passed": 14,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_campaign_authorization.py": {
+        "passed": 12,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_campaign_recovery.py": {
+        "passed": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_campaign_integration_review.py": {
+        "passed": 15,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_gateway_timing.py": {
+        "passed": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_adapter_lifecycle.py": {
+        "passed": 114,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_adapter_binding.py": {
+        "passed": 14,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_adapter_gated_fixture.py": {
+        "passed": 39,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_adapter_selection.py": {
+        "passed": 14,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_selection_pipeline.py": {
+        "passed": 24,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_source_model_service.py": {
+        "passed": 68,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_source_workflow.py": {
+        "passed": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_source_reply_formats.py": {
+        "passed": 43,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_source_resident_context.py": {
+        "passed": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_source_delivery_paths.py": {
+        "passed": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_source_provenance.py": {
+        "passed": 18,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_source_python_guard.py": {
+        "passed": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_p04_source_dispatch.py": {
+        "passed": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_p04_composition_context.py": {
+        "passed": 3,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_p05_dispatch.py": {
+        "passed": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_p05_projects.py": {
+        "passed": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_p05_static_fixes.py": {
+        "passed": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_model_dispatch.py": {
+        "passed": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_model_choice.py": {
+        "passed": 16,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_model_route_default.py": {
+        "passed": 39,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_model_route_shadow.py": {
+        "passed": 38,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_lmstudio_stats.py": {
+        "passed": 12,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_resident_trial.py": {
+        "passed": 28,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_model_lifecycle.py": {
+        "passed": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_model_lifecycle_sdk.py": {
+        "passed": 35,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_outcome_learning.py": {
+        "passed": 30,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_executable_skills.py": {
+        "passed": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_learning_evidence.py": {
+        "passed": 28,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_skill_specialist.py": {
+        "passed": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_lineage.py": {
+        "passed": 13,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_maintenance.py": {
+        "passed": 33,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_maintenance_scope.py": {
+        "passed": 53,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_learning_maintenance.py": {
+        "passed": 9,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_composition_maintenance.py": {
+        "passed": 4,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_operational_learning.py": {
+        "passed": 49,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_operational_supervisor.py": {
+        "passed": 7,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_upstream_learning.py": {
+        "passed": 42,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_learning_demo_safety.py": {
+        "passed": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_supervisor.py": {
+        "passed": 33,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_supervisor_control_yield.py": {
+        "passed": 11,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_work_orders.py": {
+        "passed": 13,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_work_order_claim_history.py": {
+        "passed": 6,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_compositions.py": {
+        "passed": 16,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_composition_citations.py": {
+        "passed": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_task_context.py": {
+        "passed": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_context_sources.py": {
+        "passed": 26,
+        "skipped": 2,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_task_control.py": {
+        "passed": 15,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_task_cli.py": {
+        "passed": 16,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_task_surface.py": {
+        "passed": 16,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_side_tasks.py": {
+        "passed": 15,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_harness_adapter.py": {
+        "passed": 31,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_harness_bridge.py": {
+        "passed": 28,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_harness_controls.py": {
+        "passed": 14,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_harness_proxy.py": {
+        "passed": 31,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_harness_resident_capture.py": {
+        "passed": 53,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_body_jobs.py": {
+        "passed": 25,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_body_recovery_regressions.py": {
+        "passed": 12,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_tool_descriptors.py": {
+        "passed": 12,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_p06_memory.py": {
+        "passed": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_p06_research_integration.py": {
+        "passed": 20,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_p06_resident_context.py": {
+        "passed": 51,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_research_evidence.py": {
+        "passed": 56,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_p07_workflows.py": {
+        "passed": 30,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_engine_tools.py": {
+        "passed": 17,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_site_tools.py": {
+        "passed": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_speech_tools.py": {
+        "passed": 32,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0
+      },
+      "tests/test_console.py": {
+        "passed": 11,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0
+      }
+    },
+    "static_definitions_are_not_case_count": true,
+    "source_inventory_static_definitions": 1289,
+    "scope_boundary": "Affected public scope only; no recursive all-tests collection or full-P12 acceptance."
+  },
+  "deselection": {
+    "selectors": 6,
+    "cases": 8,
+    "arithmetic": "1 + 1 + 1 + 3 + 1 + 1 = 8; recognizing calibration WAVs is parametrized over three index/phrase pairs.",
+    "expansion_method": "Static AST read of the public test decorators only; no pytest collection, import execution or WAV/private-input inspection.",
+    "details": [
+      {
+        "selector": "tests/test_adapter_lifecycle.py::test_identity_command_runs_in_the_pinned_env_without_torch_cuda_or_a_model",
+        "cases": 1,
+        "reason": "Launches pinned external training environment for metadata identity; no torch inference, but non-hermetic."
+      },
+      {
+        "selector": "tests/test_engine_tools.py::test_registry_pins_script_native_script_and_executable",
+        "cases": 1,
+        "reason": "Reads/hashes installed Blender executable/registry rather than fixture-only."
+      },
+      {
+        "selector": "tests/test_maintenance.py::test_an_old_format_experiment_record_never_aborts_the_cycle",
+        "cases": 1,
+        "reason": "Reads hardcoded historical build/c-series/c3-run/experiment-record.json. Preserve historical receipt; a portability repair would vendor identical public bytes/hash, without fixture requalification."
+      },
+      {
+        "selector": "tests/test_speech_tools.py::test_real_native_recognizes_calibration_wavs_and_observer_reruns",
+        "cases": 3,
+        "parameter_pairs": [
+          [
+            0,
+            "show the purple studio"
+          ],
+          [
+            1,
+            "pause the scene"
+          ],
+          [
+            2,
+            "resume the scene"
+          ]
+        ],
+        "reason": "Host calibration WAV availability auto-enables native Windows recognizer without explicit live opt-in; native recognition/observer reruns excluded."
+      },
+      {
+        "selector": "tests/test_speech_tools.py::test_real_native_rejects_silence_and_a_wav_outside_the_grammar_phrase",
+        "cases": 1,
+        "reason": "Same auto-enabled native Windows recognizer; real silence/out-of-grammar recognition excluded."
+      },
+      {
+        "selector": "tests/test_p07_workflows.py::test_staged_app_probe_sample_identity",
+        "cases": 1,
+        "reason": "Optional build/p07 staged_app_probe.py sample dependency; omitted from donor-free automatic public scope."
+      }
+    ]
+  },
+  "skipped": {
+    "count": 6,
+    "all_skips_are_symlink_privilege_or_availability": true,
+    "details": [
+      {
+        "file": "tests/test_learning_evidence.py",
+        "test": "test_cleanup_never_follows_symlinks_or_leaves_the_store",
+        "reason": "symlinks not permitted here",
+        "location": "C:\\hive-work\\cmp\\tests\\test_learning_evidence.py:454: symlinks not permitted here"
+      },
+      {
+        "file": "tests/test_context_sources.py",
+        "test": "test_instruction_file_linked_to_a_foreign_file_is_refused_as_unsafe",
+        "reason": "file symlink not permitted here",
+        "location": "C:\\hive-work\\cmp\\tests\\test_context_sources.py:229: file symlink not permitted here"
+      },
+      {
+        "file": "tests/test_context_sources.py",
+        "test": "test_file_link_inside_the_root_is_allowed_and_dedupes",
+        "reason": "symlink not permitted here",
+        "location": "C:\\hive-work\\cmp\\tests\\test_context_sources.py:238: symlink not permitted here"
+      },
+      {
+        "file": "tests/test_task_surface.py",
+        "test": "test_manifest_cannot_escape_or_follow_links",
+        "reason": "symlinks unavailable",
+        "location": "C:\\hive-work\\cmp\\tests\\test_task_surface.py:280: symlinks unavailable"
+      },
+      {
+        "file": "tests/test_speech_tools.py",
+        "test": "test_symlinked_input_is_refused",
+        "reason": "symlink creation not permitted",
+        "location": "C:\\hive-work\\cmp\\tests\\test_speech_tools.py:253: symlink creation not permitted"
+      },
+      {
+        "file": "tests/test_console.py",
+        "test": "test_symlink_source_refused",
+        "reason": "symlinks require Windows developer privileges",
+        "location": "C:\\hive-work\\cmp\\tests\\test_console.py:215: symlinks require Windows developer privileges"
+      }
+    ],
+    "no_pass_credit_for_skips": true
+  },
+  "warnings": {
+    "count": 2,
+    "category": "PytestWarning",
+    "message": "record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')",
+    "source": "tests/test_campaign_integration_review.py:254",
+    "cases": [
+      "tests/test_campaign_integration_review.py::test_local_dispatch_total_deadline_is_not_reset_by_response_chunks[body]",
+      "tests/test_campaign_integration_review.py::test_local_dispatch_total_deadline_is_not_reset_by_response_chunks[headers]"
+    ],
+    "interpretation": "JUnit property compatibility warning on two parameter cases; both cases passed. Warnings remain disclosed."
+  },
+  "excluded_outside_92_scope": [
+    {
+      "scope": "tests/test_mom_work_tools.py and tests/test_mom_capture_tools.py",
+      "reason": "Not in 92-file scope: external frozen donor/provider; sprite launches worker and writes under donor tempfile root"
+    },
+    {
+      "scope": "unqualified pytest tests; legacy Docker/M1/M2/G-series/security-native suites",
+      "reason": "Outside proposed integrated public scope; some Docker availability checks run at collection and real Docker tests auto-enable, private generator/evaluator suites are out of bounds"
+    },
+    {
+      "scope": "tests/test_p_model.py::test_live_qwen_smoke_through_the_adapter",
+      "reason": "Outside scope, opt-in HIVE_LIVE_MODEL=1 sends real call; disable inherited live flags"
+    }
+  ],
+  "freeze_reconciliation": {
+    "freeze_sha256": "d4bbea6124f0157daaf0a14665be10a218e73e4069a72aee88160d852bf509b8",
+    "expected_freeze_sha256": "d4bbea6124f0157daaf0a14665be10a218e73e4069a72aee88160d852bf509b8",
+    "result_sha256": "54c9ac7553a6127474b05ee86cfa4086dc56305257a3e0f52e7d7b57a87fe395",
+    "expected_result_sha256": "54c9ac7553a6127474b05ee86cfa4086dc56305257a3e0f52e7d7b57a87fe395",
+    "result_references_matching_freeze": true,
+    "result_log_and_junit_digests_match": true,
+    "pinned_files": 224,
+    "categories": {
+      "source": 123,
+      "tests": 92,
+      "configs": 2,
+      "build_public_dependencies": 6,
+      "pyproject": 1
+    },
+    "current_pin_drift": [],
+    "root_reported_drift": [],
+    "files": [
+      {
+        "path": "build/engine-20261204/autonomous/profiles/hive-qwen3-0.6b-base-only.source-v1.approval.json",
+        "frozen_sha256": "0e9a51711673f59332094b847a13ccdc388bd68971ee309fbddc86be3dd9ade0",
+        "current_sha256": "0e9a51711673f59332094b847a13ccdc388bd68971ee309fbddc86be3dd9ade0",
+        "matches": true
+      },
+      {
+        "path": "build/engine-20261204/cohesive/p09-public-log-acceptance-v2.json",
+        "frozen_sha256": "892a7b7085f190f8c7df622ab4721dd3d0d486706ba702efd15250f31846bae6",
+        "current_sha256": "892a7b7085f190f8c7df622ab4721dd3d0d486706ba702efd15250f31846bae6",
+        "matches": true
+      },
+      {
+        "path": "build/engine-20261204/cohesive/p09-public-log-check-v2.py",
+        "frozen_sha256": "9f51fe871f039c3883acc06085b0688ea6b6e557377396a043e76b67a79a9c7b",
+        "current_sha256": "9f51fe871f039c3883acc06085b0688ea6b6e557377396a043e76b67a79a9c7b",
+        "matches": true
+      },
+      {
+        "path": "build/engine-20261204/cohesive/p09-public-log-line-edit.contract.json",
+        "frozen_sha256": "4e20b0c30a2dea74a5536734e9872e4be0772ea33e60ba1d9e63cb703198c310",
+        "current_sha256": "4e20b0c30a2dea74a5536734e9872e4be0772ea33e60ba1d9e63cb703198c310",
+        "matches": true
+      },
+      {
+        "path": "build/engine-20261204/cohesive/p09-public-log-queued.contract.json",
+        "frozen_sha256": "5a387c8c3a9f039f1109caf395f8e89599eeb3ec406525eabb108226304fcfc6",
+        "current_sha256": "5a387c8c3a9f039f1109caf395f8e89599eeb3ec406525eabb108226304fcfc6",
+        "matches": true
+      },
+      {
+        "path": "build/engine-20261204/cohesive/p09-runtime.py",
+        "frozen_sha256": "fb65f581c04e2b56cbdd9179dd9019d225d5195234f96029ecfdd40d3cf7fc42",
+        "current_sha256": "fb65f581c04e2b56cbdd9179dd9019d225d5195234f96029ecfdd40d3cf7fc42",
+        "matches": true
+      },
+      {
+        "path": "configs/local_profile.json",
+        "frozen_sha256": "e69342aa3d543620617cf0791b417d1a4f12bad1cd954fd08299357043ece228",
+        "current_sha256": "e69342aa3d543620617cf0791b417d1a4f12bad1cd954fd08299357043ece228",
+        "matches": true
+      },
+      {
+        "path": "configs/model_dispatch.json",
+        "frozen_sha256": "83cf4c0a6fb4beead6e7bbd8b904073cc56ee0559be0d996121413148f6a13a9",
+        "current_sha256": "83cf4c0a6fb4beead6e7bbd8b904073cc56ee0559be0d996121413148f6a13a9",
+        "matches": true
+      },
+      {
+        "path": "pyproject.toml",
+        "frozen_sha256": "82255c5451419b8c60d6ecad6e0165d22989e3908e07ffbc542a062529da1f41",
+        "current_sha256": "82255c5451419b8c60d6ecad6e0165d22989e3908e07ffbc542a062529da1f41",
+        "matches": true
+      },
+      {
+        "path": "src/hive/__init__.py",
+        "frozen_sha256": "d03e4251573bc42eb86852ce4557029ebbb552f8d079f554545710ccb1e32e38",
+        "current_sha256": "d03e4251573bc42eb86852ce4557029ebbb552f8d079f554545710ccb1e32e38",
+        "matches": true
+      },
+      {
+        "path": "src/hive/__main__.py",
+        "frozen_sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+        "current_sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+        "matches": true
+      },
+      {
+        "path": "src/hive/acq_card.py",
+        "frozen_sha256": "5140b27e08f77ead1b58668d42e540be3b2f47139e4f8d5b942b1df272e69d55",
+        "current_sha256": "5140b27e08f77ead1b58668d42e540be3b2f47139e4f8d5b942b1df272e69d55",
+        "matches": true
+      },
+      {
+        "path": "src/hive/acq_github.py",
+        "frozen_sha256": "f6b28d33b985b9db64e551c0558fd938bf19737f85e1c9e250681a22f19b6bc3",
+        "current_sha256": "f6b28d33b985b9db64e551c0558fd938bf19737f85e1c9e250681a22f19b6bc3",
+        "matches": true
+      },
+      {
+        "path": "src/hive/acq_propose.py",
+        "frozen_sha256": "16514ed0ac8e83e4cd954191fa4451423e6d68d215b2174cc1f004fda282bc86",
+        "current_sha256": "16514ed0ac8e83e4cd954191fa4451423e6d68d215b2174cc1f004fda282bc86",
+        "matches": true
+      },
+      {
+        "path": "src/hive/acq_stage.py",
+        "frozen_sha256": "8c864fcdc9edd6521a8cb5f3301413226344527457c3097aa2f403cd23dbccb1",
+        "current_sha256": "8c864fcdc9edd6521a8cb5f3301413226344527457c3097aa2f403cd23dbccb1",
+        "matches": true
+      },
+      {
+        "path": "src/hive/acquire.py",
+        "frozen_sha256": "b66c37cebd0441c1d3686a30aff6e3830c8669e9aed456229cc05d17a11e6f96",
+        "current_sha256": "b66c37cebd0441c1d3686a30aff6e3830c8669e9aed456229cc05d17a11e6f96",
+        "matches": true
+      },
+      {
+        "path": "src/hive/adapter_learning.py",
+        "frozen_sha256": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+        "current_sha256": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+        "matches": true
+      },
+      {
+        "path": "src/hive/adapter_runtime.py",
+        "frozen_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+        "current_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+        "matches": true
+      },
+      {
+        "path": "src/hive/adapters/__init__.py",
+        "frozen_sha256": "461a064bef2bb54079c625f9e509dd75101181d368c7ca7cc5795e0541f2953a",
+        "current_sha256": "461a064bef2bb54079c625f9e509dd75101181d368c7ca7cc5795e0541f2953a",
+        "matches": true
+      },
+      {
+        "path": "src/hive/adapters/isolation.py",
+        "frozen_sha256": "76d5253b7c7a53d789e00754b0a2ee6556d49a3bec7c8d4dbd0feb0e9c005023",
+        "current_sha256": "76d5253b7c7a53d789e00754b0a2ee6556d49a3bec7c8d4dbd0feb0e9c005023",
+        "matches": true
+      },
+      {
+        "path": "src/hive/adapters/obscura.py",
+        "frozen_sha256": "ad9bd290d0970d025486acd5b8de594371700a880823e15f56bf9a61ef7dd161",
+        "current_sha256": "ad9bd290d0970d025486acd5b8de594371700a880823e15f56bf9a61ef7dd161",
+        "matches": true
+      },
+      {
+        "path": "src/hive/adapters/ollama.py",
+        "frozen_sha256": "2ae7fd0a72fa20041f9dc1dd70f075220fdf156145c4076da9359ff00a5b8840",
+        "current_sha256": "2ae7fd0a72fa20041f9dc1dd70f075220fdf156145c4076da9359ff00a5b8840",
+        "matches": true
+      },
+      {
+        "path": "src/hive/adapters/runanywhere.py",
+        "frozen_sha256": "ca12062a2e251d2eb09745edf5fad51b68901170adc7a58c194041b460fe9db6",
+        "current_sha256": "ca12062a2e251d2eb09745edf5fad51b68901170adc7a58c194041b460fe9db6",
+        "matches": true
+      },
+      {
+        "path": "src/hive/adaptive.py",
+        "frozen_sha256": "f6d41358f7551d618b94f254a272f237c79f9440976b2ea29bb741f863a6936e",
+        "current_sha256": "f6d41358f7551d618b94f254a272f237c79f9440976b2ea29bb741f863a6936e",
+        "matches": true
+      },
+      {
+        "path": "src/hive/adaptive_metrics.py",
+        "frozen_sha256": "755c0ddfaa362cf873e3b690051213419c4f4fd23f3779056ddaac6ab131a79a",
+        "current_sha256": "755c0ddfaa362cf873e3b690051213419c4f4fd23f3779056ddaac6ab131a79a",
+        "matches": true
+      },
+      {
+        "path": "src/hive/benchmark_registry.py",
+        "frozen_sha256": "8497ac031fb71c8e8cadc6c711d833282d38e7f29a96a31abed64e8f84ae3071",
+        "current_sha256": "8497ac031fb71c8e8cadc6c711d833282d38e7f29a96a31abed64e8f84ae3071",
+        "matches": true
+      },
+      {
+        "path": "src/hive/benchmarks/__init__.py",
+        "frozen_sha256": "e7f4b5fd8cb93d404bc5340c289903a335c477a26e5a41c96f75a077d6834058",
+        "current_sha256": "e7f4b5fd8cb93d404bc5340c289903a335c477a26e5a41c96f75a077d6834058",
+        "matches": true
+      },
+      {
+        "path": "src/hive/blender_scene.py",
+        "frozen_sha256": "fb49c26c61c28ba49e3d0b51a65325defff29802a2b153b857ca344d4b063937",
+        "current_sha256": "fb49c26c61c28ba49e3d0b51a65325defff29802a2b153b857ca344d4b063937",
+        "matches": true
+      },
+      {
+        "path": "src/hive/body_jobs.py",
+        "frozen_sha256": "1127deccce446c9bcb21423fc1b44b6b4bfede2e0a6dfb1234f520bbbc5f9c0d",
+        "current_sha256": "1127deccce446c9bcb21423fc1b44b6b4bfede2e0a6dfb1234f520bbbc5f9c0d",
+        "matches": true
+      },
+      {
+        "path": "src/hive/bounded.py",
+        "frozen_sha256": "73946a2075795b664f38d718bc82ec06692dc1f0948a45bad0da3d7363291aff",
+        "current_sha256": "73946a2075795b664f38d718bc82ec06692dc1f0948a45bad0da3d7363291aff",
+        "matches": true
+      },
+      {
+        "path": "src/hive/candidate_generator.py",
+        "frozen_sha256": "4c3fd0906d4748eee8825c517df3d1ea8771d2ad162df166e7aaac2508f561be",
+        "current_sha256": "4c3fd0906d4748eee8825c517df3d1ea8771d2ad162df166e7aaac2508f561be",
+        "matches": true
+      },
+      {
+        "path": "src/hive/cap_cli.py",
+        "frozen_sha256": "93c637e130d64e9bd83bac86d97084d6f4b5ee726b7e6907b67d572d379b527b",
+        "current_sha256": "93c637e130d64e9bd83bac86d97084d6f4b5ee726b7e6907b67d572d379b527b",
+        "matches": true
+      },
+      {
+        "path": "src/hive/cap_history.py",
+        "frozen_sha256": "358d337f3147c1dc65fd166129761ca046ff7c39079c2042b9c581e70e495be4",
+        "current_sha256": "358d337f3147c1dc65fd166129761ca046ff7c39079c2042b9c581e70e495be4",
+        "matches": true
+      },
+      {
+        "path": "src/hive/capability_registry.py",
+        "frozen_sha256": "4ab487522a7bc6fd6679b23bc8ed99cd0d86334ad7eefdb61389be28f0f16214",
+        "current_sha256": "4ab487522a7bc6fd6679b23bc8ed99cd0d86334ad7eefdb61389be28f0f16214",
+        "matches": true
+      },
+      {
+        "path": "src/hive/capcontract.py",
+        "frozen_sha256": "6e71fa7af3ec852748fdaa8350248fdcf766f7764b24b6d6badc988e9695aa3c",
+        "current_sha256": "6e71fa7af3ec852748fdaa8350248fdcf766f7764b24b6d6badc988e9695aa3c",
+        "matches": true
+      },
+      {
+        "path": "src/hive/checkpoint_manager.py",
+        "frozen_sha256": "c06438131f72b69a41446cf67e09639d70fd65d23d7eac04f8a0e180d780c0b4",
+        "current_sha256": "c06438131f72b69a41446cf67e09639d70fd65d23d7eac04f8a0e180d780c0b4",
+        "matches": true
+      },
+      {
+        "path": "src/hive/cli.py",
+        "frozen_sha256": "82a07a39424f8c458af799c596e89e7259d990e3738b218dab85fddba1148e22",
+        "current_sha256": "82a07a39424f8c458af799c596e89e7259d990e3738b218dab85fddba1148e22",
+        "matches": true
+      },
+      {
+        "path": "src/hive/code_mission.py",
+        "frozen_sha256": "9efadaadddb2601efa0a21a474880b1403916823a095091192a9ce3e738d0137",
+        "current_sha256": "9efadaadddb2601efa0a21a474880b1403916823a095091192a9ce3e738d0137",
+        "matches": true
+      },
+      {
+        "path": "src/hive/code_verifier.py",
+        "frozen_sha256": "9865b125bf1927208f8d22478a9be2e4f2eb63664988240636b47e2f435aeb82",
+        "current_sha256": "9865b125bf1927208f8d22478a9be2e4f2eb63664988240636b47e2f435aeb82",
+        "matches": true
+      },
+      {
+        "path": "src/hive/composition_maintenance.py",
+        "frozen_sha256": "728782c7ea71a87a5d5b0716c9142320cfff20f7fa1822508c56d6321008730e",
+        "current_sha256": "728782c7ea71a87a5d5b0716c9142320cfff20f7fa1822508c56d6321008730e",
+        "matches": true
+      },
+      {
+        "path": "src/hive/compositions.py",
+        "frozen_sha256": "93c362842445dd5d6676fd6842b46709981568c190b1396cccbb0529109b9eef",
+        "current_sha256": "93c362842445dd5d6676fd6842b46709981568c190b1396cccbb0529109b9eef",
+        "matches": true
+      },
+      {
+        "path": "src/hive/console.py",
+        "frozen_sha256": "23b76084435747982d4fa12ad116773fbc3ce79152e6f31035fcb842d02d33b3",
+        "current_sha256": "23b76084435747982d4fa12ad116773fbc3ce79152e6f31035fcb842d02d33b3",
+        "matches": true
+      },
+      {
+        "path": "src/hive/context_policy.py",
+        "frozen_sha256": "ea48429cd5a92a67722d52ec4b1943d4bda6242cf85018e77d21d8c0983af765",
+        "current_sha256": "ea48429cd5a92a67722d52ec4b1943d4bda6242cf85018e77d21d8c0983af765",
+        "matches": true
+      },
+      {
+        "path": "src/hive/context_sources.py",
+        "frozen_sha256": "677b2254286872e521fff7fe60aa0bf2ee6b3119dcb717f2f6036e17110cab11",
+        "current_sha256": "677b2254286872e521fff7fe60aa0bf2ee6b3119dcb717f2f6036e17110cab11",
+        "matches": true
+      },
+      {
+        "path": "src/hive/contracts.py",
+        "frozen_sha256": "00b89313c393d1b7efa2643a463c6f7f17bee6ae69c6592716db608f2e4f8a95",
+        "current_sha256": "00b89313c393d1b7efa2643a463c6f7f17bee6ae69c6592716db608f2e4f8a95",
+        "matches": true
+      },
+      {
+        "path": "src/hive/coop.py",
+        "frozen_sha256": "cebc2e39d53ffbf24d5373b18c49a2501201034d38605b063dc19d33b22d53d2",
+        "current_sha256": "cebc2e39d53ffbf24d5373b18c49a2501201034d38605b063dc19d33b22d53d2",
+        "matches": true
+      },
+      {
+        "path": "src/hive/data_tasks.py",
+        "frozen_sha256": "be78a31b3501ea1cb6cb243f79ccedffebd4d3684270edc7e5c1ef2fdebd0aff",
+        "current_sha256": "be78a31b3501ea1cb6cb243f79ccedffebd4d3684270edc7e5c1ef2fdebd0aff",
+        "matches": true
+      },
+      {
+        "path": "src/hive/decision_gateway.py",
+        "frozen_sha256": "118ee2a09187f488f2949b887d8d13f3e86e862adb9999577eb537bf93de4339",
+        "current_sha256": "118ee2a09187f488f2949b887d8d13f3e86e862adb9999577eb537bf93de4339",
+        "matches": true
+      },
+      {
+        "path": "src/hive/diagnostics.py",
+        "frozen_sha256": "5c5e0c729c305753fad55a68e5b7eedbd65455c106c521bd0f757efabc5df108",
+        "current_sha256": "5c5e0c729c305753fad55a68e5b7eedbd65455c106c521bd0f757efabc5df108",
+        "matches": true
+      },
+      {
+        "path": "src/hive/discovery.py",
+        "frozen_sha256": "1f27ede19e6e75caed6906034adbb4ae7a25bd035f07231a47fda92bca7c7e3a",
+        "current_sha256": "1f27ede19e6e75caed6906034adbb4ae7a25bd035f07231a47fda92bca7c7e3a",
+        "matches": true
+      },
+      {
+        "path": "src/hive/disk_admission.py",
+        "frozen_sha256": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+        "current_sha256": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+        "matches": true
+      },
+      {
+        "path": "src/hive/dispatch_gate.py",
+        "frozen_sha256": "250dff5a3c7c926959a9348382ff475ac4a3bc076dfd8ee11681abab1a2ec392",
+        "current_sha256": "250dff5a3c7c926959a9348382ff475ac4a3bc076dfd8ee11681abab1a2ec392",
+        "matches": true
+      },
+      {
+        "path": "src/hive/engine_tools.py",
+        "frozen_sha256": "212337a99d9e3e83ba5fd6b332992423e661846c2962a4e70285b8c9d58af3ee",
+        "current_sha256": "212337a99d9e3e83ba5fd6b332992423e661846c2962a4e70285b8c9d58af3ee",
+        "matches": true
+      },
+      {
+        "path": "src/hive/executable_skills.py",
+        "frozen_sha256": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381",
+        "current_sha256": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381",
+        "matches": true
+      },
+      {
+        "path": "src/hive/experiment_compare.py",
+        "frozen_sha256": "a32ad823c36ec11f71693b0c759fcadc6c08a86bc96bba32319210c605477d1e",
+        "current_sha256": "a32ad823c36ec11f71693b0c759fcadc6c08a86bc96bba32319210c605477d1e",
+        "matches": true
+      },
+      {
+        "path": "src/hive/experiment_driver.py",
+        "frozen_sha256": "22c3fe3dd4d4d960fe8111eedeedc2cd2976d4b402fc3964633d5fb1c8c252fd",
+        "current_sha256": "22c3fe3dd4d4d960fe8111eedeedc2cd2976d4b402fc3964633d5fb1c8c252fd",
+        "matches": true
+      },
+      {
+        "path": "src/hive/experiment_runner.py",
+        "frozen_sha256": "74bb2497368200c17e817e1301a4f5ffea52b2b3362d8ade635ef3d321335c09",
+        "current_sha256": "74bb2497368200c17e817e1301a4f5ffea52b2b3362d8ade635ef3d321335c09",
+        "matches": true
+      },
+      {
+        "path": "src/hive/experiment_tool.py",
+        "frozen_sha256": "2afe5d8f1e1497d5e1c73c50502c8578d6aedcdeaef9879a7d37ec6cb2a0605b",
+        "current_sha256": "2afe5d8f1e1497d5e1c73c50502c8578d6aedcdeaef9879a7d37ec6cb2a0605b",
+        "matches": true
+      },
+      {
+        "path": "src/hive/experiment_verify.py",
+        "frozen_sha256": "39f4fe3dca9a0b919179f6a931c5da7ed476e6bc8168310f48d261c12673eadb",
+        "current_sha256": "39f4fe3dca9a0b919179f6a931c5da7ed476e6bc8168310f48d261c12673eadb",
+        "matches": true
+      },
+      {
+        "path": "src/hive/failure_triage.py",
+        "frozen_sha256": "681a28f1f1bdd58176302b4246f8a76134d1e219acbd84ef462c08e683204b72",
+        "current_sha256": "681a28f1f1bdd58176302b4246f8a76134d1e219acbd84ef462c08e683204b72",
+        "matches": true
+      },
+      {
+        "path": "src/hive/goal_runner.py",
+        "frozen_sha256": "7506222cbaa739424d22a63a99eba6e0b3f0e31b7d984eecece42cb915d4b872",
+        "current_sha256": "7506222cbaa739424d22a63a99eba6e0b3f0e31b7d984eecece42cb915d4b872",
+        "matches": true
+      },
+      {
+        "path": "src/hive/governor.py",
+        "frozen_sha256": "9a54fc5ff6a208bda90b70eda1c6eb0942178a25a306ebb2feeae7f3a6396996",
+        "current_sha256": "9a54fc5ff6a208bda90b70eda1c6eb0942178a25a306ebb2feeae7f3a6396996",
+        "matches": true
+      },
+      {
+        "path": "src/hive/harness_adapter.py",
+        "frozen_sha256": "088aded737d5acba81b9e4f4dc8f9f92de43bc512780672288947b976387cebd",
+        "current_sha256": "088aded737d5acba81b9e4f4dc8f9f92de43bc512780672288947b976387cebd",
+        "matches": true
+      },
+      {
+        "path": "src/hive/harness_bridge.py",
+        "frozen_sha256": "680fbc068b06a3927e3da29218340897b0b1ebe610084f0b7c105e4d61dffe17",
+        "current_sha256": "680fbc068b06a3927e3da29218340897b0b1ebe610084f0b7c105e4d61dffe17",
+        "matches": true
+      },
+      {
+        "path": "src/hive/harness_proxy.py",
+        "frozen_sha256": "e1cbd6ae7607d3b9e32efad8303ef515d566b9bf2b80c6a32bb37043717b8dea",
+        "current_sha256": "e1cbd6ae7607d3b9e32efad8303ef515d566b9bf2b80c6a32bb37043717b8dea",
+        "matches": true
+      },
+      {
+        "path": "src/hive/integration.py",
+        "frozen_sha256": "dc10fd94bc14370a4c945b5e02682dca4ba3ed948ff2ddf2c4f10eac21a6e961",
+        "current_sha256": "dc10fd94bc14370a4c945b5e02682dca4ba3ed948ff2ddf2c4f10eac21a6e961",
+        "matches": true
+      },
+      {
+        "path": "src/hive/lab.py",
+        "frozen_sha256": "b78ddbf35be3b9ea05f6f56f2e98d12acaed70a1b1b336f2b35a84d095d68c33",
+        "current_sha256": "b78ddbf35be3b9ea05f6f56f2e98d12acaed70a1b1b336f2b35a84d095d68c33",
+        "matches": true
+      },
+      {
+        "path": "src/hive/learning_policy.py",
+        "frozen_sha256": "fecd09b6d8b7a1c63c3ac1c7afe497d10f0802d1c487867989ddd74b0adf6dac",
+        "current_sha256": "fecd09b6d8b7a1c63c3ac1c7afe497d10f0802d1c487867989ddd74b0adf6dac",
+        "matches": true
+      },
+      {
+        "path": "src/hive/lineage.py",
+        "frozen_sha256": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3",
+        "current_sha256": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3",
+        "matches": true
+      },
+      {
+        "path": "src/hive/local_profile.py",
+        "frozen_sha256": "8b464290bbc256672bc31f2d6f9d77b01c82b5238e2b786fe265295bb6d3b972",
+        "current_sha256": "8b464290bbc256672bc31f2d6f9d77b01c82b5238e2b786fe265295bb6d3b972",
+        "matches": true
+      },
+      {
+        "path": "src/hive/m0_oracle.py",
+        "frozen_sha256": "f880bd9941c1b997a58e8ab131c1c1bd8b8eeda13cca445934f0e88f4552a913",
+        "current_sha256": "f880bd9941c1b997a58e8ab131c1c1bd8b8eeda13cca445934f0e88f4552a913",
+        "matches": true
+      },
+      {
+        "path": "src/hive/m1_views.py",
+        "frozen_sha256": "514a2a440fd37302bd9f0e8f3a186414c7a82e86d7ea3d19d9f4d4d3635ac8bf",
+        "current_sha256": "514a2a440fd37302bd9f0e8f3a186414c7a82e86d7ea3d19d9f4d4d3635ac8bf",
+        "matches": true
+      },
+      {
+        "path": "src/hive/m1_workflow.py",
+        "frozen_sha256": "d04f6622d38b0900c77ae161ac2a9c8b83ad95dfc6d12e20f8721a145d20a5e1",
+        "current_sha256": "d04f6622d38b0900c77ae161ac2a9c8b83ad95dfc6d12e20f8721a145d20a5e1",
+        "matches": true
+      },
+      {
+        "path": "src/hive/m2_model.py",
+        "frozen_sha256": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba",
+        "current_sha256": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba",
+        "matches": true
+      },
+      {
+        "path": "src/hive/m2_views.py",
+        "frozen_sha256": "328b68b6667d6570f435bdfacde67c2a7a7546619cb4323773e048f2fbca8266",
+        "current_sha256": "328b68b6667d6570f435bdfacde67c2a7a7546619cb4323773e048f2fbca8266",
+        "matches": true
+      },
+      {
+        "path": "src/hive/m2_workflow.py",
+        "frozen_sha256": "c21b189a3e07960fa0b33c2b5ae77277a327bb44169371229d499276fc968179",
+        "current_sha256": "c21b189a3e07960fa0b33c2b5ae77277a327bb44169371229d499276fc968179",
+        "matches": true
+      },
+      {
+        "path": "src/hive/maintenance.py",
+        "frozen_sha256": "820196718004b3108ac3818fb327c61d1a6b1a8f3b645ab0030065077224bf7d",
+        "current_sha256": "820196718004b3108ac3818fb327c61d1a6b1a8f3b645ab0030065077224bf7d",
+        "matches": true
+      },
+      {
+        "path": "src/hive/memory_store.py",
+        "frozen_sha256": "e609952be4cb2d494f1dedb5ce20c3311526566260301fcc190e5c3201c5b7fe",
+        "current_sha256": "e609952be4cb2d494f1dedb5ce20c3311526566260301fcc190e5c3201c5b7fe",
+        "matches": true
+      },
+      {
+        "path": "src/hive/metric_engine.py",
+        "frozen_sha256": "e7b10f61930d55d39f6f680b3d78eb02a10acdca05bcc47c4b035112cc393816",
+        "current_sha256": "e7b10f61930d55d39f6f680b3d78eb02a10acdca05bcc47c4b035112cc393816",
+        "matches": true
+      },
+      {
+        "path": "src/hive/mission.py",
+        "frozen_sha256": "b8377b5ee24615d71319dbec634b17bb6f437b75c73faf876ba3e34f8dc3b3f2",
+        "current_sha256": "b8377b5ee24615d71319dbec634b17bb6f437b75c73faf876ba3e34f8dc3b3f2",
+        "matches": true
+      },
+      {
+        "path": "src/hive/model_choice.py",
+        "frozen_sha256": "a429675f250d99829c7a3888bb62df9b3e718306a73155987e5c98c8ec58b792",
+        "current_sha256": "a429675f250d99829c7a3888bb62df9b3e718306a73155987e5c98c8ec58b792",
+        "matches": true
+      },
+      {
+        "path": "src/hive/model_dispatch.py",
+        "frozen_sha256": "ff14c2af515b1b05a1d15e387806d5bddd4faa3b23c793510740d81b10af0d44",
+        "current_sha256": "ff14c2af515b1b05a1d15e387806d5bddd4faa3b23c793510740d81b10af0d44",
+        "matches": true
+      },
+      {
+        "path": "src/hive/model_registry.py",
+        "frozen_sha256": "7ef7bb9c27e54c77a489ca98a2d930c16c018c25f080ec72187ce7ca5563171a",
+        "current_sha256": "7ef7bb9c27e54c77a489ca98a2d930c16c018c25f080ec72187ce7ca5563171a",
+        "matches": true
+      },
+      {
+        "path": "src/hive/model_route.py",
+        "frozen_sha256": "f25a36de35be33d7be4ac686cc77fb67b8ef23092a28e43e3dc0ef600436a7f0",
+        "current_sha256": "f25a36de35be33d7be4ac686cc77fb67b8ef23092a28e43e3dc0ef600436a7f0",
+        "matches": true
+      },
+      {
+        "path": "src/hive/mom_capture_tools.py",
+        "frozen_sha256": "432e0eae317b256dab19adb132252526a9fdbd15909542c02a5edd84b4f48834",
+        "current_sha256": "432e0eae317b256dab19adb132252526a9fdbd15909542c02a5edd84b4f48834",
+        "matches": true
+      },
+      {
+        "path": "src/hive/mom_work_tools.py",
+        "frozen_sha256": "a3aa42c77208f5f01776ca237f7893e0ff91b6efbe8a3a19b79ef8f78874ae38",
+        "current_sha256": "a3aa42c77208f5f01776ca237f7893e0ff91b6efbe8a3a19b79ef8f78874ae38",
+        "matches": true
+      },
+      {
+        "path": "src/hive/objective_analysis.py",
+        "frozen_sha256": "05bab860b39e2ddda28802cc61e7253c26acd001b4e91935b6477db96598fed5",
+        "current_sha256": "05bab860b39e2ddda28802cc61e7253c26acd001b4e91935b6477db96598fed5",
+        "matches": true
+      },
+      {
+        "path": "src/hive/ooda.py",
+        "frozen_sha256": "aeca07487ddecfc12b2eeebace357381e3fa465c6344f024872f3fbad4b66903",
+        "current_sha256": "aeca07487ddecfc12b2eeebace357381e3fa465c6344f024872f3fbad4b66903",
+        "matches": true
+      },
+      {
+        "path": "src/hive/operational_learning.py",
+        "frozen_sha256": "b83fc23ff37c42011d96b070c437a6de62a0dba9502dce02188033798d0759fa",
+        "current_sha256": "b83fc23ff37c42011d96b070c437a6de62a0dba9502dce02188033798d0759fa",
+        "matches": true
+      },
+      {
+        "path": "src/hive/operator_runtime.py",
+        "frozen_sha256": "d3a4885f1d35b066f748c6b0cb7bd24243eb6a2c29cc7a08689504ee875da91e",
+        "current_sha256": "d3a4885f1d35b066f748c6b0cb7bd24243eb6a2c29cc7a08689504ee875da91e",
+        "matches": true
+      },
+      {
+        "path": "src/hive/orchestrator.py",
+        "frozen_sha256": "3342a5bffe1821c85f2e6878604ba460e08b3307472af1e48f049d7dfed6e4b9",
+        "current_sha256": "3342a5bffe1821c85f2e6878604ba460e08b3307472af1e48f049d7dfed6e4b9",
+        "matches": true
+      },
+      {
+        "path": "src/hive/outcome_learning.py",
+        "frozen_sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+        "current_sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+        "matches": true
+      },
+      {
+        "path": "src/hive/pressure.py",
+        "frozen_sha256": "eb22ef18544d3c96ef69110cb8a82a82e419a0a6cdb9c7bf1dc2b500be7fc6ab",
+        "current_sha256": "eb22ef18544d3c96ef69110cb8a82a82e419a0a6cdb9c7bf1dc2b500be7fc6ab",
+        "matches": true
+      },
+      {
+        "path": "src/hive/pressure_verifier.py",
+        "frozen_sha256": "0406d15005109e912caf6642955370f611e1ae2d14e7d9a0a718c17ce42c539c",
+        "current_sha256": "0406d15005109e912caf6642955370f611e1ae2d14e7d9a0a718c17ce42c539c",
+        "matches": true
+      },
+      {
+        "path": "src/hive/prototype_approval.py",
+        "frozen_sha256": "cc9e922823ac793bd4241c3699cd8160f2620c40fbf91b1dff1b6830e279b1cc",
+        "current_sha256": "cc9e922823ac793bd4241c3699cd8160f2620c40fbf91b1dff1b6830e279b1cc",
+        "matches": true
+      },
+      {
+        "path": "src/hive/prototype_learning.py",
+        "frozen_sha256": "735c500a14e9e5264ac2e5946a321bf9999cd2b4e6c014b0c2de035c2d67882e",
+        "current_sha256": "735c500a14e9e5264ac2e5946a321bf9999cd2b4e6c014b0c2de035c2d67882e",
+        "matches": true
+      },
+      {
+        "path": "src/hive/repo_intel.py",
+        "frozen_sha256": "1eb27b9796a1d0fcf52881d2831beddd410ff7f805dbb4f439abeb4bf51ac257",
+        "current_sha256": "1eb27b9796a1d0fcf52881d2831beddd410ff7f805dbb4f439abeb4bf51ac257",
+        "matches": true
+      },
+      {
+        "path": "src/hive/research_tools.py",
+        "frozen_sha256": "4a4647078ecf37db2a3099582e189d51a6bb5b6dd1bd2f17e8f3eb20c317b06a",
+        "current_sha256": "4a4647078ecf37db2a3099582e189d51a6bb5b6dd1bd2f17e8f3eb20c317b06a",
+        "matches": true
+      },
+      {
+        "path": "src/hive/resource_leases.py",
+        "frozen_sha256": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638",
+        "current_sha256": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638",
+        "matches": true
+      },
+      {
+        "path": "src/hive/review_gate.py",
+        "frozen_sha256": "fd01764dc006623a35cd5710a7b0df9667ab0dfe28c1b9abae2a48e88444c2fb",
+        "current_sha256": "fd01764dc006623a35cd5710a7b0df9667ab0dfe28c1b9abae2a48e88444c2fb",
+        "matches": true
+      },
+      {
+        "path": "src/hive/roles.py",
+        "frozen_sha256": "9d79f7e2b559d0919b2b8e4d9a1d90944defebcbda03a6c3effe9d40aba45174",
+        "current_sha256": "9d79f7e2b559d0919b2b8e4d9a1d90944defebcbda03a6c3effe9d40aba45174",
+        "matches": true
+      },
+      {
+        "path": "src/hive/run_state.py",
+        "frozen_sha256": "f9c9534f14a7f885fe187e871a9750b40ed2f594b85d937697579f8cf82eda6b",
+        "current_sha256": "f9c9534f14a7f885fe187e871a9750b40ed2f594b85d937697579f8cf82eda6b",
+        "matches": true
+      },
+      {
+        "path": "src/hive/selection_pipeline.py",
+        "frozen_sha256": "b66e5ea23df17851480da225fd64387921f74ff00a2a8d4eb42911c32b6e47f0",
+        "current_sha256": "b66e5ea23df17851480da225fd64387921f74ff00a2a8d4eb42911c32b6e47f0",
+        "matches": true
+      },
+      {
+        "path": "src/hive/sensing/__init__.py",
+        "frozen_sha256": "28188e1c1d845a1786490f2efe6a1b2335e8f639718d42c9cea04067a231dbb1",
+        "current_sha256": "28188e1c1d845a1786490f2efe6a1b2335e8f639718d42c9cea04067a231dbb1",
+        "matches": true
+      },
+      {
+        "path": "src/hive/sensing/adapter.py",
+        "frozen_sha256": "098abbbe19abdd3a2a2ef8cb9e5b632aec2aa1f5c2773230f9792c2fd206c321",
+        "current_sha256": "098abbbe19abdd3a2a2ef8cb9e5b632aec2aa1f5c2773230f9792c2fd206c321",
+        "matches": true
+      },
+      {
+        "path": "src/hive/sensing/episode.py",
+        "frozen_sha256": "550bd2d8d245ae072e5fb2c22728b71877db6d9ba324a5c7edfec89520da633b",
+        "current_sha256": "550bd2d8d245ae072e5fb2c22728b71877db6d9ba324a5c7edfec89520da633b",
+        "matches": true
+      },
+      {
+        "path": "src/hive/sensing/schema.py",
+        "frozen_sha256": "023cc6cb53aa43920836ff4446895fcf6783e62d75e089f089df23ae13b32f28",
+        "current_sha256": "023cc6cb53aa43920836ff4446895fcf6783e62d75e089f089df23ae13b32f28",
+        "matches": true
+      },
+      {
+        "path": "src/hive/side_tasks.py",
+        "frozen_sha256": "42ad971ca1cf51bd205123b5e89253a5c0d63c6759a3d584c94e578d584d0b30",
+        "current_sha256": "42ad971ca1cf51bd205123b5e89253a5c0d63c6759a3d584c94e578d584d0b30",
+        "matches": true
+      },
+      {
+        "path": "src/hive/site_tools.py",
+        "frozen_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+        "current_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+        "matches": true
+      },
+      {
+        "path": "src/hive/skill_specialist.py",
+        "frozen_sha256": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c",
+        "current_sha256": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c",
+        "matches": true
+      },
+      {
+        "path": "src/hive/source_model_service.py",
+        "frozen_sha256": "bc86d8f3dfe95602f7294e923e1ea4921eedabfd278b77dbc12b5170630ad8c9",
+        "current_sha256": "bc86d8f3dfe95602f7294e923e1ea4921eedabfd278b77dbc12b5170630ad8c9",
+        "matches": true
+      },
+      {
+        "path": "src/hive/source_reply_formats.py",
+        "frozen_sha256": "c1b8cc5cc744ac2e31194fd544c515d28c3e97b9efbd5737cb9c5152f3993fb7",
+        "current_sha256": "c1b8cc5cc744ac2e31194fd544c515d28c3e97b9efbd5737cb9c5152f3993fb7",
+        "matches": true
+      },
+      {
+        "path": "src/hive/source_workflow.py",
+        "frozen_sha256": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e",
+        "current_sha256": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e",
+        "matches": true
+      },
+      {
+        "path": "src/hive/speech_tools.py",
+        "frozen_sha256": "7f9f4ff6e406491696c8dc819ad2accc6eb9834c885e7a3639922890dee2bc0e",
+        "current_sha256": "7f9f4ff6e406491696c8dc819ad2accc6eb9834c885e7a3639922890dee2bc0e",
+        "matches": true
+      },
+      {
+        "path": "src/hive/storage.py",
+        "frozen_sha256": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+        "current_sha256": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+        "matches": true
+      },
+      {
+        "path": "src/hive/structured_data.py",
+        "frozen_sha256": "ae0847a141159e76ad23a28d5e6267ce23ce862f9d3eb9afa7432a45fbb6ad20",
+        "current_sha256": "ae0847a141159e76ad23a28d5e6267ce23ce862f9d3eb9afa7432a45fbb6ad20",
+        "matches": true
+      },
+      {
+        "path": "src/hive/structured_verifier.py",
+        "frozen_sha256": "7a6653acda224703b19467b9f393a1cdf7c771ed25fe4e471c94eef86f7ae336",
+        "current_sha256": "7a6653acda224703b19467b9f393a1cdf7c771ed25fe4e471c94eef86f7ae336",
+        "matches": true
+      },
+      {
+        "path": "src/hive/supervisor.py",
+        "frozen_sha256": "44fac47fdd6ab2a24f63a94bcd8007eee656abd3a56a4d920f9c6aedb1b2c2ee",
+        "current_sha256": "44fac47fdd6ab2a24f63a94bcd8007eee656abd3a56a4d920f9c6aedb1b2c2ee",
+        "matches": true
+      },
+      {
+        "path": "src/hive/task_cli.py",
+        "frozen_sha256": "4b99bacde8809c14830e0d58094fcaa7982b09de6394b9fb9329805eef5a2c07",
+        "current_sha256": "4b99bacde8809c14830e0d58094fcaa7982b09de6394b9fb9329805eef5a2c07",
+        "matches": true
+      },
+      {
+        "path": "src/hive/task_context.py",
+        "frozen_sha256": "841c9e393b3737ce4a13bc09a7978515ddfa9d7d7bd995bc28483ec9ebcee67d",
+        "current_sha256": "841c9e393b3737ce4a13bc09a7978515ddfa9d7d7bd995bc28483ec9ebcee67d",
+        "matches": true
+      },
+      {
+        "path": "src/hive/task_control.py",
+        "frozen_sha256": "eb8cb9a174ff7df612a48549a8ea5544d8c885e496e64681f58ba7499bf03688",
+        "current_sha256": "eb8cb9a174ff7df612a48549a8ea5544d8c885e496e64681f58ba7499bf03688",
+        "matches": true
+      },
+      {
+        "path": "src/hive/task_packet.py",
+        "frozen_sha256": "23c9c8ea34f83a1104aa486128532ecdace54a516fc70281d42957e1ef8baafc",
+        "current_sha256": "23c9c8ea34f83a1104aa486128532ecdace54a516fc70281d42957e1ef8baafc",
+        "matches": true
+      },
+      {
+        "path": "src/hive/task_spec.py",
+        "frozen_sha256": "266f2532c826c1c95ac533d2931a1db50d27d097f5991f84c35a0be5fc314eaf",
+        "current_sha256": "266f2532c826c1c95ac533d2931a1db50d27d097f5991f84c35a0be5fc314eaf",
+        "matches": true
+      },
+      {
+        "path": "src/hive/tool_descriptors.py",
+        "frozen_sha256": "7c50c174d3e0d18b178af23df2ab29528454c9d0d9529042d657ba0c1bfc97d0",
+        "current_sha256": "7c50c174d3e0d18b178af23df2ab29528454c9d0d9529042d657ba0c1bfc97d0",
+        "matches": true
+      },
+      {
+        "path": "src/hive/upstream_learning.py",
+        "frozen_sha256": "db9649e46e3ec9128faafb2f4abad548767b83875d0a37960223f7a493916759",
+        "current_sha256": "db9649e46e3ec9128faafb2f4abad548767b83875d0a37960223f7a493916759",
+        "matches": true
+      },
+      {
+        "path": "src/hive/usage_ledger.py",
+        "frozen_sha256": "e701cd8f90fd8639a6cddc6b257b1632a9602b7a639fd0becb84491e2cef1d83",
+        "current_sha256": "e701cd8f90fd8639a6cddc6b257b1632a9602b7a639fd0becb84491e2cef1d83",
+        "matches": true
+      },
+      {
+        "path": "src/hive/verifier.py",
+        "frozen_sha256": "1ee3853546b98d31337be7aeb5d5d0af5bb565ad34ca1ee361a84965f0886bce",
+        "current_sha256": "1ee3853546b98d31337be7aeb5d5d0af5bb565ad34ca1ee361a84965f0886bce",
+        "matches": true
+      },
+      {
+        "path": "src/hive/video_mission.py",
+        "frozen_sha256": "4308712fbed509e3c720d75168aefd6dc710a9d9c13d022a69b71930a0a9967d",
+        "current_sha256": "4308712fbed509e3c720d75168aefd6dc710a9d9c13d022a69b71930a0a9967d",
+        "matches": true
+      },
+      {
+        "path": "src/hive/work_orders.py",
+        "frozen_sha256": "756063676b405441ceeb3499e664da01030492f31e3204991ea74f6e4f7217b5",
+        "current_sha256": "756063676b405441ceeb3499e664da01030492f31e3204991ea74f6e4f7217b5",
+        "matches": true
+      },
+      {
+        "path": "src/hive/work_queue.py",
+        "frozen_sha256": "ae55d8e7fcb5082d7128e758d08d124047a7b4a84c0ed8a2cc4c7c27f67dac6a",
+        "current_sha256": "ae55d8e7fcb5082d7128e758d08d124047a7b4a84c0ed8a2cc4c7c27f67dac6a",
+        "matches": true
+      },
+      {
+        "path": "src/hive/workflow_candidate.py",
+        "frozen_sha256": "1c7ebc8e71dd90c28da44a24b75233bf1118323d756b718e4fdce7e995943df9",
+        "current_sha256": "1c7ebc8e71dd90c28da44a24b75233bf1118323d756b718e4fdce7e995943df9",
+        "matches": true
+      },
+      {
+        "path": "src/hive/workflow_graph.py",
+        "frozen_sha256": "d76cd79bdeacf6a89fdc2ad28766ec6421fa20f49ea4dc89e6a6bad5757bab0d",
+        "current_sha256": "d76cd79bdeacf6a89fdc2ad28766ec6421fa20f49ea4dc89e6a6bad5757bab0d",
+        "matches": true
+      },
+      {
+        "path": "tests/test_adapter_binding.py",
+        "frozen_sha256": "abcfec664cf647502891dcbc9e3deb17b73a113b63ec4ff9b255c2b7289fbc7a",
+        "current_sha256": "abcfec664cf647502891dcbc9e3deb17b73a113b63ec4ff9b255c2b7289fbc7a",
+        "matches": true
+      },
+      {
+        "path": "tests/test_adapter_gated_fixture.py",
+        "frozen_sha256": "27f5806411947d0da08fff5b71cce8394a1c47953ea598f4a363b69cdd2395b3",
+        "current_sha256": "27f5806411947d0da08fff5b71cce8394a1c47953ea598f4a363b69cdd2395b3",
+        "matches": true
+      },
+      {
+        "path": "tests/test_adapter_lifecycle.py",
+        "frozen_sha256": "65f7c1e4088ec1b67004f4218f9e768d84f0a7e21fb8dac93fb561d22b28004f",
+        "current_sha256": "65f7c1e4088ec1b67004f4218f9e768d84f0a7e21fb8dac93fb561d22b28004f",
+        "matches": true
+      },
+      {
+        "path": "tests/test_adapter_selection.py",
+        "frozen_sha256": "1ccd863c3ce5244059ec8192ad0594b04f35d3209cd28c247d28fb921c441968",
+        "current_sha256": "1ccd863c3ce5244059ec8192ad0594b04f35d3209cd28c247d28fb921c441968",
+        "matches": true
+      },
+      {
+        "path": "tests/test_body_jobs.py",
+        "frozen_sha256": "2726bf20b855bc9f8a2949a9e2fdff2ede4606af107ca4bdfea375f204419bfd",
+        "current_sha256": "2726bf20b855bc9f8a2949a9e2fdff2ede4606af107ca4bdfea375f204419bfd",
+        "matches": true
+      },
+      {
+        "path": "tests/test_body_recovery_regressions.py",
+        "frozen_sha256": "a1d5545526f2a21e1eab2632b721a64eb8d2f0f62b925eb19a4e815a8f172bba",
+        "current_sha256": "a1d5545526f2a21e1eab2632b721a64eb8d2f0f62b925eb19a4e815a8f172bba",
+        "matches": true
+      },
+      {
+        "path": "tests/test_bounded.py",
+        "frozen_sha256": "f475b0c1cf34240f718ceab92fe299458ebe2fc97cb98c2058b123741050a8ea",
+        "current_sha256": "f475b0c1cf34240f718ceab92fe299458ebe2fc97cb98c2058b123741050a8ea",
+        "matches": true
+      },
+      {
+        "path": "tests/test_campaign_authorization.py",
+        "frozen_sha256": "c2c23b7c183930bc6cc4c84faeccba7c073dd908344cfd02f527293a43d3f8a5",
+        "current_sha256": "c2c23b7c183930bc6cc4c84faeccba7c073dd908344cfd02f527293a43d3f8a5",
+        "matches": true
+      },
+      {
+        "path": "tests/test_campaign_gateway.py",
+        "frozen_sha256": "697333479102960dffdade99bc81a4e5199259e51a8d2dc849870f97dcfaf7f8",
+        "current_sha256": "697333479102960dffdade99bc81a4e5199259e51a8d2dc849870f97dcfaf7f8",
+        "matches": true
+      },
+      {
+        "path": "tests/test_campaign_integration_review.py",
+        "frozen_sha256": "e8d9f1f3a9cfbfa278003d29221c2973b62936d8e9aa183e99b5d71608722bec",
+        "current_sha256": "e8d9f1f3a9cfbfa278003d29221c2973b62936d8e9aa183e99b5d71608722bec",
+        "matches": true
+      },
+      {
+        "path": "tests/test_campaign_recovery.py",
+        "frozen_sha256": "ce8a113ce2ad7de7748452b330f9e7587a990e836978367ce466b6ae101aefc0",
+        "current_sha256": "ce8a113ce2ad7de7748452b330f9e7587a990e836978367ce466b6ae101aefc0",
+        "matches": true
+      },
+      {
+        "path": "tests/test_composition_citations.py",
+        "frozen_sha256": "74378811ae16852d7d4faf96bbf90e761f2c4cd7708041ec29f7c31d7ad79ecf",
+        "current_sha256": "74378811ae16852d7d4faf96bbf90e761f2c4cd7708041ec29f7c31d7ad79ecf",
+        "matches": true
+      },
+      {
+        "path": "tests/test_composition_maintenance.py",
+        "frozen_sha256": "92ae9eef37b6d9f759587f9fcaa4db29400efabc99c54e98202c8ab1a58ea24a",
+        "current_sha256": "92ae9eef37b6d9f759587f9fcaa4db29400efabc99c54e98202c8ab1a58ea24a",
+        "matches": true
+      },
+      {
+        "path": "tests/test_compositions.py",
+        "frozen_sha256": "0181fd85425d2fab0b8d76872af2c8b8ccdb0091a6582996a38064a69f80de66",
+        "current_sha256": "0181fd85425d2fab0b8d76872af2c8b8ccdb0091a6582996a38064a69f80de66",
+        "matches": true
+      },
+      {
+        "path": "tests/test_console.py",
+        "frozen_sha256": "e90de5c9be85b292bcdda61c596b6d02939240f2472df63487d7ddb07bb20d72",
+        "current_sha256": "e90de5c9be85b292bcdda61c596b6d02939240f2472df63487d7ddb07bb20d72",
+        "matches": true
+      },
+      {
+        "path": "tests/test_context_sources.py",
+        "frozen_sha256": "2b6cd110c0fe33be188f20b3139d9b8104b6042732fd56792ffd4f4aa99f112d",
+        "current_sha256": "2b6cd110c0fe33be188f20b3139d9b8104b6042732fd56792ffd4f4aa99f112d",
+        "matches": true
+      },
+      {
+        "path": "tests/test_disk_admission.py",
+        "frozen_sha256": "de7df0b1b00fd7fd1502d32938b29db1e7ddc66c0dd4134c8d2519a8f677fbc1",
+        "current_sha256": "de7df0b1b00fd7fd1502d32938b29db1e7ddc66c0dd4134c8d2519a8f677fbc1",
+        "matches": true
+      },
+      {
+        "path": "tests/test_disk_consumers.py",
+        "frozen_sha256": "e72cf9216c8be3369e81dda31464385f91c4a28af1e74bc9f8c928d6067bcf89",
+        "current_sha256": "e72cf9216c8be3369e81dda31464385f91c4a28af1e74bc9f8c928d6067bcf89",
+        "matches": true
+      },
+      {
+        "path": "tests/test_disk_recovery.py",
+        "frozen_sha256": "0e390790c1e112d37b35629faf22335fce71917966643e4e98bfddc3641e5269",
+        "current_sha256": "0e390790c1e112d37b35629faf22335fce71917966643e4e98bfddc3641e5269",
+        "matches": true
+      },
+      {
+        "path": "tests/test_dispatch_gate.py",
+        "frozen_sha256": "a7c1fe324fee2975cd51b3b4cd76d95cd49e37710993397c1b8308fbe1ab621e",
+        "current_sha256": "a7c1fe324fee2975cd51b3b4cd76d95cd49e37710993397c1b8308fbe1ab621e",
+        "matches": true
+      },
+      {
+        "path": "tests/test_engine_tools.py",
+        "frozen_sha256": "18e19f81a6a21e666c5a58e16114756a930a1b3798c7e4e17c97ac31cedd5308",
+        "current_sha256": "18e19f81a6a21e666c5a58e16114756a930a1b3798c7e4e17c97ac31cedd5308",
+        "matches": true
+      },
+      {
+        "path": "tests/test_executable_skills.py",
+        "frozen_sha256": "0cd4cadb29e4eba8f6ffd81e02dcc8ad009a633c7b1b50c7c28fcb6cf3a48408",
+        "current_sha256": "0cd4cadb29e4eba8f6ffd81e02dcc8ad009a633c7b1b50c7c28fcb6cf3a48408",
+        "matches": true
+      },
+      {
+        "path": "tests/test_gateway_timing.py",
+        "frozen_sha256": "9052fa946e1b78b116ceacbd19eba6616ca48f38cc48fb13ed8382fb6ddc973d",
+        "current_sha256": "9052fa946e1b78b116ceacbd19eba6616ca48f38cc48fb13ed8382fb6ddc973d",
+        "matches": true
+      },
+      {
+        "path": "tests/test_harness_adapter.py",
+        "frozen_sha256": "b8440573c36743619e5068c0134ab298cfe3786f3859a2e6b888db241da3a007",
+        "current_sha256": "b8440573c36743619e5068c0134ab298cfe3786f3859a2e6b888db241da3a007",
+        "matches": true
+      },
+      {
+        "path": "tests/test_harness_bridge.py",
+        "frozen_sha256": "af82639de0f45103e4869afbb8d7c06096b23201b8f31a69f392f4ecbb348814",
+        "current_sha256": "af82639de0f45103e4869afbb8d7c06096b23201b8f31a69f392f4ecbb348814",
+        "matches": true
+      },
+      {
+        "path": "tests/test_harness_controls.py",
+        "frozen_sha256": "ba45a665c5530c27a2c900b75aa9264c682db40eb37111fcf49be8fe3fbf1dea",
+        "current_sha256": "ba45a665c5530c27a2c900b75aa9264c682db40eb37111fcf49be8fe3fbf1dea",
+        "matches": true
+      },
+      {
+        "path": "tests/test_harness_proxy.py",
+        "frozen_sha256": "9e488da9089d12d294df582ee25b6efed9c18f43a83a79173b9a9ec0b1a90d40",
+        "current_sha256": "9e488da9089d12d294df582ee25b6efed9c18f43a83a79173b9a9ec0b1a90d40",
+        "matches": true
+      },
+      {
+        "path": "tests/test_harness_resident_capture.py",
+        "frozen_sha256": "4d316677fd65ee224371b436968537e1f4999e9add9b700bb329b3fea0acd26c",
+        "current_sha256": "4d316677fd65ee224371b436968537e1f4999e9add9b700bb329b3fea0acd26c",
+        "matches": true
+      },
+      {
+        "path": "tests/test_learning_demo_safety.py",
+        "frozen_sha256": "0630a1b7ae8da357ca27a30adf9712ae69769aac6d3c9faa78949041d250b877",
+        "current_sha256": "0630a1b7ae8da357ca27a30adf9712ae69769aac6d3c9faa78949041d250b877",
+        "matches": true
+      },
+      {
+        "path": "tests/test_learning_evidence.py",
+        "frozen_sha256": "07b488b969842095fd3adca5c463591ff62463dcf7b9f581df7897d7754c8300",
+        "current_sha256": "07b488b969842095fd3adca5c463591ff62463dcf7b9f581df7897d7754c8300",
+        "matches": true
+      },
+      {
+        "path": "tests/test_learning_maintenance.py",
+        "frozen_sha256": "99ee615c9fd2865fe48a49b791ae8f94f6684639970a049e3b0713fbe76f45c2",
+        "current_sha256": "99ee615c9fd2865fe48a49b791ae8f94f6684639970a049e3b0713fbe76f45c2",
+        "matches": true
+      },
+      {
+        "path": "tests/test_lineage.py",
+        "frozen_sha256": "dcff4a93fc6dcd6820a490ee59ecc4dcf199cc988a49b8cc3073b1d59d0c0091",
+        "current_sha256": "dcff4a93fc6dcd6820a490ee59ecc4dcf199cc988a49b8cc3073b1d59d0c0091",
+        "matches": true
+      },
+      {
+        "path": "tests/test_lmstudio_stats.py",
+        "frozen_sha256": "9a1d01a479d1aafecfd7d029637ba4d1fd76aab46d1eaea2fff7df6964052c02",
+        "current_sha256": "9a1d01a479d1aafecfd7d029637ba4d1fd76aab46d1eaea2fff7df6964052c02",
+        "matches": true
+      },
+      {
+        "path": "tests/test_local_profile.py",
+        "frozen_sha256": "8af6064cfef5a0b16522d2d8552f2c397f5e60c562cbdb9ce9a15b7753b4cfb6",
+        "current_sha256": "8af6064cfef5a0b16522d2d8552f2c397f5e60c562cbdb9ce9a15b7753b4cfb6",
+        "matches": true
+      },
+      {
+        "path": "tests/test_maintenance.py",
+        "frozen_sha256": "13f32ccd0fe8adf62763f208061427edd68f853f9ce92fadfdc3012979a937e3",
+        "current_sha256": "13f32ccd0fe8adf62763f208061427edd68f853f9ce92fadfdc3012979a937e3",
+        "matches": true
+      },
+      {
+        "path": "tests/test_maintenance_scope.py",
+        "frozen_sha256": "c6ca30f105c20a6363eb6d3619df369dec43f8cece4b5a3a0c634a1658019cee",
+        "current_sha256": "c6ca30f105c20a6363eb6d3619df369dec43f8cece4b5a3a0c634a1658019cee",
+        "matches": true
+      },
+      {
+        "path": "tests/test_model_choice.py",
+        "frozen_sha256": "0afbefdc2beea1e4f67664835867ebb2da0f5b66d3d411cd33904063cf874487",
+        "current_sha256": "0afbefdc2beea1e4f67664835867ebb2da0f5b66d3d411cd33904063cf874487",
+        "matches": true
+      },
+      {
+        "path": "tests/test_model_dispatch.py",
+        "frozen_sha256": "d4b10a15528dd52d1ec453073f1782617d7a3bc062503a9d62bbbca51d9eee1e",
+        "current_sha256": "d4b10a15528dd52d1ec453073f1782617d7a3bc062503a9d62bbbca51d9eee1e",
+        "matches": true
+      },
+      {
+        "path": "tests/test_model_lifecycle.py",
+        "frozen_sha256": "9ed31e8f1b413dd2f8146b85edf2c793aca1dc62309d6764f5040421c4ff658a",
+        "current_sha256": "9ed31e8f1b413dd2f8146b85edf2c793aca1dc62309d6764f5040421c4ff658a",
+        "matches": true
+      },
+      {
+        "path": "tests/test_model_lifecycle_sdk.py",
+        "frozen_sha256": "c3e18de85ffe6bb0ee7f5971e6d3c53f5bf903c232f13f019157d716e72a4313",
+        "current_sha256": "c3e18de85ffe6bb0ee7f5971e6d3c53f5bf903c232f13f019157d716e72a4313",
+        "matches": true
+      },
+      {
+        "path": "tests/test_model_route_default.py",
+        "frozen_sha256": "025fff3c0591faa81320f0d65437e04f04c99e045f903706b6ad2a2955973ef0",
+        "current_sha256": "025fff3c0591faa81320f0d65437e04f04c99e045f903706b6ad2a2955973ef0",
+        "matches": true
+      },
+      {
+        "path": "tests/test_model_route_shadow.py",
+        "frozen_sha256": "d545798e3ba83b2b677e84ed1f974c1bda2d05ed47160d2583afdafe314720a3",
+        "current_sha256": "d545798e3ba83b2b677e84ed1f974c1bda2d05ed47160d2583afdafe314720a3",
+        "matches": true
+      },
+      {
+        "path": "tests/test_operational_learning.py",
+        "frozen_sha256": "3cde84567da3a8af0d3e75616965b745f7e02fcf5b1460edd41e00535e9495bf",
+        "current_sha256": "3cde84567da3a8af0d3e75616965b745f7e02fcf5b1460edd41e00535e9495bf",
+        "matches": true
+      },
+      {
+        "path": "tests/test_operational_supervisor.py",
+        "frozen_sha256": "28eb371a70730005ced87fbf702e11e195c8cc072fdfc3fe88881377aa7a6570",
+        "current_sha256": "28eb371a70730005ced87fbf702e11e195c8cc072fdfc3fe88881377aa7a6570",
+        "matches": true
+      },
+      {
+        "path": "tests/test_outcome_learning.py",
+        "frozen_sha256": "2dbf8673d8fb9cee3e34503365164c142c0350a05c0702246e1d98be7ca31abd",
+        "current_sha256": "2dbf8673d8fb9cee3e34503365164c142c0350a05c0702246e1d98be7ca31abd",
+        "matches": true
+      },
+      {
+        "path": "tests/test_p04_composition_context.py",
+        "frozen_sha256": "a4d90f611f444d7f4357e51bed818e14b637a9bf18d5f51e7bb6effc596af5a4",
+        "current_sha256": "a4d90f611f444d7f4357e51bed818e14b637a9bf18d5f51e7bb6effc596af5a4",
+        "matches": true
+      },
+      {
+        "path": "tests/test_p04_source_dispatch.py",
+        "frozen_sha256": "fcf3f5d6e16dbc92a622f0d477b20e9bcb426d6fd6378e79648ee30ad5bf8359",
+        "current_sha256": "fcf3f5d6e16dbc92a622f0d477b20e9bcb426d6fd6378e79648ee30ad5bf8359",
+        "matches": true
+      },
+      {
+        "path": "tests/test_p05_dispatch.py",
+        "frozen_sha256": "f40b450c395db93489250e87e6b40e71b9f9c9de9ab812b461d67a5d86203b8c",
+        "current_sha256": "f40b450c395db93489250e87e6b40e71b9f9c9de9ab812b461d67a5d86203b8c",
+        "matches": true
+      },
+      {
+        "path": "tests/test_p05_projects.py",
+        "frozen_sha256": "dd7583c79ad93ff5a7a4a62552a956b3d7f01b82bf7a2b5442bae1ba2332ca2f",
+        "current_sha256": "dd7583c79ad93ff5a7a4a62552a956b3d7f01b82bf7a2b5442bae1ba2332ca2f",
+        "matches": true
+      },
+      {
+        "path": "tests/test_p05_static_fixes.py",
+        "frozen_sha256": "a247800c15256c18e07eb87bb6eee1924673ff6a3148107ad6fad49d08d9e3cc",
+        "current_sha256": "a247800c15256c18e07eb87bb6eee1924673ff6a3148107ad6fad49d08d9e3cc",
+        "matches": true
+      },
+      {
+        "path": "tests/test_p06_memory.py",
+        "frozen_sha256": "0bde7a8d7c26f4376966c5715266e25e8193ee781771fbfaa3aa9c11b422aaa2",
+        "current_sha256": "0bde7a8d7c26f4376966c5715266e25e8193ee781771fbfaa3aa9c11b422aaa2",
+        "matches": true
+      },
+      {
+        "path": "tests/test_p06_research_integration.py",
+        "frozen_sha256": "eac65e6ab3a0c1011573634b42e19e922b5c16a9745e9146b5f52717d77ab952",
+        "current_sha256": "eac65e6ab3a0c1011573634b42e19e922b5c16a9745e9146b5f52717d77ab952",
+        "matches": true
+      },
+      {
+        "path": "tests/test_p06_resident_context.py",
+        "frozen_sha256": "2049ce991d931d22c7f9faedfa772efae4c5d55659817fa92094e54d0835515a",
+        "current_sha256": "2049ce991d931d22c7f9faedfa772efae4c5d55659817fa92094e54d0835515a",
+        "matches": true
+      },
+      {
+        "path": "tests/test_p07_workflows.py",
+        "frozen_sha256": "78e7dff7b62ac689e4ae45eb93853b67051027ab4928f53cc917a22a2e0836d6",
+        "current_sha256": "78e7dff7b62ac689e4ae45eb93853b67051027ab4928f53cc917a22a2e0836d6",
+        "matches": true
+      },
+      {
+        "path": "tests/test_physical_demand.py",
+        "frozen_sha256": "7fe08ee77ec2189d848e52165f5c9b166409c8413158b4329adf87ecf1c07664",
+        "current_sha256": "7fe08ee77ec2189d848e52165f5c9b166409c8413158b4329adf87ecf1c07664",
+        "matches": true
+      },
+      {
+        "path": "tests/test_research_evidence.py",
+        "frozen_sha256": "e5fc7385935f8666599093f5a4d10df44a48accbb14585f2564d594791d3afe4",
+        "current_sha256": "e5fc7385935f8666599093f5a4d10df44a48accbb14585f2564d594791d3afe4",
+        "matches": true
+      },
+      {
+        "path": "tests/test_resident_trial.py",
+        "frozen_sha256": "54825b62a7869a2db7106b5b2f8b297f87a8c3ba2166d254b3d39e5aaddcb1f5",
+        "current_sha256": "54825b62a7869a2db7106b5b2f8b297f87a8c3ba2166d254b3d39e5aaddcb1f5",
+        "matches": true
+      },
+      {
+        "path": "tests/test_resource_leases.py",
+        "frozen_sha256": "4196a81b6e53955e304f7ab53867fda889c141594a35b026a19123a4840885b2",
+        "current_sha256": "4196a81b6e53955e304f7ab53867fda889c141594a35b026a19123a4840885b2",
+        "matches": true
+      },
+      {
+        "path": "tests/test_resource_profile.py",
+        "frozen_sha256": "c83070c3d3f0ce344eafa3e9392a8f264779123559957e1216f110571c50b102",
+        "current_sha256": "c83070c3d3f0ce344eafa3e9392a8f264779123559957e1216f110571c50b102",
+        "matches": true
+      },
+      {
+        "path": "tests/test_runtime_gates.py",
+        "frozen_sha256": "ab125977268e8c117dea9b9e1ddf6778ce2d91bca648c472e0c4ddffc8e7e9da",
+        "current_sha256": "ab125977268e8c117dea9b9e1ddf6778ce2d91bca648c472e0c4ddffc8e7e9da",
+        "matches": true
+      },
+      {
+        "path": "tests/test_runtime_profile.py",
+        "frozen_sha256": "0bd93b7eb1d21455fb26c760d6593b58102f08fee4a32f22ca8134d73c10c9d4",
+        "current_sha256": "0bd93b7eb1d21455fb26c760d6593b58102f08fee4a32f22ca8134d73c10c9d4",
+        "matches": true
+      },
+      {
+        "path": "tests/test_selection_pipeline.py",
+        "frozen_sha256": "465ed113206af0eb189fde8551adca0a3391291408ad49db372fcb8c226ab716",
+        "current_sha256": "465ed113206af0eb189fde8551adca0a3391291408ad49db372fcb8c226ab716",
+        "matches": true
+      },
+      {
+        "path": "tests/test_side_resources.py",
+        "frozen_sha256": "68c2f41520cc9551e691cc584d19b770d0975457c867b8fd6651b67f136c7ca3",
+        "current_sha256": "68c2f41520cc9551e691cc584d19b770d0975457c867b8fd6651b67f136c7ca3",
+        "matches": true
+      },
+      {
+        "path": "tests/test_side_tasks.py",
+        "frozen_sha256": "f1d6991880fb5d96c587e0560414a68a4e42bf1cc53fd1c53130718452d23bb9",
+        "current_sha256": "f1d6991880fb5d96c587e0560414a68a4e42bf1cc53fd1c53130718452d23bb9",
+        "matches": true
+      },
+      {
+        "path": "tests/test_site_tools.py",
+        "frozen_sha256": "2c779353daa16f76ef5b88c9c8564c45915559996e4d13f5ac1ecc96a8f8158f",
+        "current_sha256": "2c779353daa16f76ef5b88c9c8564c45915559996e4d13f5ac1ecc96a8f8158f",
+        "matches": true
+      },
+      {
+        "path": "tests/test_skill_specialist.py",
+        "frozen_sha256": "9840477569f359d7f45642ac532eeaf4c87e613442d0f2965c6853cc5e9db518",
+        "current_sha256": "9840477569f359d7f45642ac532eeaf4c87e613442d0f2965c6853cc5e9db518",
+        "matches": true
+      },
+      {
+        "path": "tests/test_source_delivery_paths.py",
+        "frozen_sha256": "e8f7260fa08c77f69fd506c094040dde8087e5f636f7dd4fef9711cbd6e528c7",
+        "current_sha256": "e8f7260fa08c77f69fd506c094040dde8087e5f636f7dd4fef9711cbd6e528c7",
+        "matches": true
+      },
+      {
+        "path": "tests/test_source_model_service.py",
+        "frozen_sha256": "1f30abfd4cbde2025334350fc133dcd000eb646e60c98da6cc4eb80aef7df4cd",
+        "current_sha256": "1f30abfd4cbde2025334350fc133dcd000eb646e60c98da6cc4eb80aef7df4cd",
+        "matches": true
+      },
+      {
+        "path": "tests/test_source_provenance.py",
+        "frozen_sha256": "ba00e830f32aaec0a30bf332f080e4f8fe83bbb182e4dd80fe0e85268f295875",
+        "current_sha256": "ba00e830f32aaec0a30bf332f080e4f8fe83bbb182e4dd80fe0e85268f295875",
+        "matches": true
+      },
+      {
+        "path": "tests/test_source_python_guard.py",
+        "frozen_sha256": "e91cf0f7bcfa941f30a663893832213e0e1e2d74009edc5bf61c83aec8e19841",
+        "current_sha256": "e91cf0f7bcfa941f30a663893832213e0e1e2d74009edc5bf61c83aec8e19841",
+        "matches": true
+      },
+      {
+        "path": "tests/test_source_reply_formats.py",
+        "frozen_sha256": "f33d51ebde4702f8f07d1d59596d70e46ac8d772bab0af9adfa1d7acfab3f148",
+        "current_sha256": "f33d51ebde4702f8f07d1d59596d70e46ac8d772bab0af9adfa1d7acfab3f148",
+        "matches": true
+      },
+      {
+        "path": "tests/test_source_resident_context.py",
+        "frozen_sha256": "c271303a91c23325bfd877ab6b03cfacab173fe5f1dacfd88d50eee8f9f506b1",
+        "current_sha256": "c271303a91c23325bfd877ab6b03cfacab173fe5f1dacfd88d50eee8f9f506b1",
+        "matches": true
+      },
+      {
+        "path": "tests/test_source_workflow.py",
+        "frozen_sha256": "0dca68024e1301d4a5904295858b7498c2512ffc8988f9222e97b93363b27869",
+        "current_sha256": "0dca68024e1301d4a5904295858b7498c2512ffc8988f9222e97b93363b27869",
+        "matches": true
+      },
+      {
+        "path": "tests/test_speech_tools.py",
+        "frozen_sha256": "39efbedaa98de980ff7ee3ffefda24333fd7557252ce8d21da1f300ea9422370",
+        "current_sha256": "39efbedaa98de980ff7ee3ffefda24333fd7557252ce8d21da1f300ea9422370",
+        "matches": true
+      },
+      {
+        "path": "tests/test_supervisor.py",
+        "frozen_sha256": "f72efc9032f2b4160b770a004e4177954ab545099fae47bd75f6fd170c972791",
+        "current_sha256": "f72efc9032f2b4160b770a004e4177954ab545099fae47bd75f6fd170c972791",
+        "matches": true
+      },
+      {
+        "path": "tests/test_supervisor_control_yield.py",
+        "frozen_sha256": "69064d193c0fc2c8e1ea5c6b07c043f3ba96d2c3e86cd3cea9e8ee30652633b4",
+        "current_sha256": "69064d193c0fc2c8e1ea5c6b07c043f3ba96d2c3e86cd3cea9e8ee30652633b4",
+        "matches": true
+      },
+      {
+        "path": "tests/test_task_cli.py",
+        "frozen_sha256": "0f4f65e38ecd027164466c4e6ad6f2b5fcac9d2fd1676806205a49618d6f10a5",
+        "current_sha256": "0f4f65e38ecd027164466c4e6ad6f2b5fcac9d2fd1676806205a49618d6f10a5",
+        "matches": true
+      },
+      {
+        "path": "tests/test_task_context.py",
+        "frozen_sha256": "746acece0fa2fa106c6b9d608cd126a6c8b0d09c4f7829e8067bcf726f40b8e7",
+        "current_sha256": "746acece0fa2fa106c6b9d608cd126a6c8b0d09c4f7829e8067bcf726f40b8e7",
+        "matches": true
+      },
+      {
+        "path": "tests/test_task_control.py",
+        "frozen_sha256": "b88554479c42d9c07be97570700139ccebfbe46a6ede671919cd6548730b58b8",
+        "current_sha256": "b88554479c42d9c07be97570700139ccebfbe46a6ede671919cd6548730b58b8",
+        "matches": true
+      },
+      {
+        "path": "tests/test_task_surface.py",
+        "frozen_sha256": "3cfbe994d233a1d57ea5e9791927ff678aaf0925492367d41397b3c42d61aa92",
+        "current_sha256": "3cfbe994d233a1d57ea5e9791927ff678aaf0925492367d41397b3c42d61aa92",
+        "matches": true
+      },
+      {
+        "path": "tests/test_tool_descriptors.py",
+        "frozen_sha256": "096889e622d35b857f5038a8caa8f2706b5864cd3bc4aadb3ccf24298234fac3",
+        "current_sha256": "096889e622d35b857f5038a8caa8f2706b5864cd3bc4aadb3ccf24298234fac3",
+        "matches": true
+      },
+      {
+        "path": "tests/test_training_disk.py",
+        "frozen_sha256": "8a5ad22a50786e0686d6f855537665abd111f7e9a22b84fe460647099fbb4988",
+        "current_sha256": "8a5ad22a50786e0686d6f855537665abd111f7e9a22b84fe460647099fbb4988",
+        "matches": true
+      },
+      {
+        "path": "tests/test_upstream_learning.py",
+        "frozen_sha256": "4ec1180f211ebf11150f67e1f6e65f3ca5fa439ec11e7f3f09b249952f7aec4a",
+        "current_sha256": "4ec1180f211ebf11150f67e1f6e65f3ca5fa439ec11e7f3f09b249952f7aec4a",
+        "matches": true
+      },
+      {
+        "path": "tests/test_usage_ledger.py",
+        "frozen_sha256": "e6dc4bf5dc420f37066bb88d8c07ee1be36dd0819f1de4cfec7df4dda539bada",
+        "current_sha256": "e6dc4bf5dc420f37066bb88d8c07ee1be36dd0819f1de4cfec7df4dda539bada",
+        "matches": true
+      },
+      {
+        "path": "tests/test_usage_semantics.py",
+        "frozen_sha256": "7e10477e5ae935589c999ad2d66b12c13d1aebb43291e375537aff8fa3e57797",
+        "current_sha256": "7e10477e5ae935589c999ad2d66b12c13d1aebb43291e375537aff8fa3e57797",
+        "matches": true
+      },
+      {
+        "path": "tests/test_work_order_claim_history.py",
+        "frozen_sha256": "38aafaf702b42ea0545a2c1149cf7915f8f6216ddb9c13e410a91fc4af856a80",
+        "current_sha256": "38aafaf702b42ea0545a2c1149cf7915f8f6216ddb9c13e410a91fc4af856a80",
+        "matches": true
+      },
+      {
+        "path": "tests/test_work_order_disk.py",
+        "frozen_sha256": "f055c3153ce6a1f78dbeefceed4d9e908c8a663ee7447420cbb13ef00466a064",
+        "current_sha256": "f055c3153ce6a1f78dbeefceed4d9e908c8a663ee7447420cbb13ef00466a064",
+        "matches": true
+      },
+      {
+        "path": "tests/test_work_orders.py",
+        "frozen_sha256": "31a5724989e8568552be5af591a701ab92d81d2df1fc554935138f5e6caf9e88",
+        "current_sha256": "31a5724989e8568552be5af591a701ab92d81d2df1fc554935138f5e6caf9e88",
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_context_policy.py",
+        "frozen_sha256": "4a74d2d19ee3e1834c62ebd0fc54111f149a92ca174d103743f516ab2b2ca4f5",
+        "current_sha256": "4a74d2d19ee3e1834c62ebd0fc54111f149a92ca174d103743f516ab2b2ca4f5",
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_memory_store.py",
+        "frozen_sha256": "f6d5c14e8e720c432aae55e73f50feeffe3fa281e596709ce6968dcc26db8730",
+        "current_sha256": "f6d5c14e8e720c432aae55e73f50feeffe3fa281e596709ce6968dcc26db8730",
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_storage.py",
+        "frozen_sha256": "c4057f8e78c0d147b46323d61f2096827c7dda6d472e6ec8667a818d7b86b329",
+        "current_sha256": "c4057f8e78c0d147b46323d61f2096827c7dda6d472e6ec8667a818d7b86b329",
+        "matches": true
+      },
+      {
+        "path": "tests/unit/test_task_packet.py",
+        "frozen_sha256": "7a4b4dbe3db0bfa6c565c3b79476c64e2710164a5a9c619d828d0a7acfde6697",
+        "current_sha256": "7a4b4dbe3db0bfa6c565c3b79476c64e2710164a5a9c619d828d0a7acfde6697",
+        "matches": true
+      }
+    ],
+    "metadata_boundary": "Standalone OBS wrapper/review/readiness metadata is outside this core source/test/config freeze. Authorized later metadata changes do not change the matched 224 pins.",
+    "current_operational_ready": {
+      "sha256": "2723027f4d27e1631d9c9d2c47a6dc3541823d33e08847aa073e86430937f1ba",
+      "pin_count": 131,
+      "stale": [],
+      "scope": "One fresh queued frozen public-log source task on resident gpt-oss under owned OBS capture; maintenance_hold remains true; root watches both processes; capture and useful-output verdicts separate.",
+      "review_ref": "p10-obs-final-independent-review.json"
+    },
+    "current_critical_source": {
+      "src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+      "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "src/hive/maintenance.py": "820196718004b3108ac3818fb327c61d1a6b1a8f3b645ab0030065077224bf7d",
+      "src/hive/source_workflow.py": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e",
+      "src/hive/supervisor.py": "44fac47fdd6ab2a24f63a94bcd8007eee656abd3a56a4d920f9c6aedb1b2c2ee"
+    }
+  },
+  "resource_and_identity_reconciliation": {
+    "read_at_unix": 1796596561.5014157,
+    "canonical_read_keys": [
+      "resources/disk/dk-bb2e4055a3ec",
+      "resources/disk/dk-0893935d57c9",
+      "supervisor/control",
+      "resources/index"
+    ],
+    "root_authority": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "live_start_token_matches": true
+    },
+    "disk_record": {
+      "admission": {
+        "2321877076": {
+          "available": 14583070720,
+          "free": 15518400512,
+          "held": 398458880,
+          "held_by": [
+            "p09-coordinator-source-reports-brain"
+          ],
+          "label": "c:",
+          "need": 553648128,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 16777216,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 536870912,
+          "kind": "temp",
+          "observe_growth": true,
+          "path": "c:\\hive-work\\p12-checks\\integrated-20261206t141941",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\demo\\c5d": null,
+        "c:\\hive-work\\p12-checks\\integrated-20261206t141941": null
+      },
+      "op_key": "p12-integrated-20261206T141941",
+      "outcome": "ok",
+      "pid": 11368,
+      "released_at": 1796596331.4175413,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796595581.797817,
+      "rid": "dk-0893935d57c9",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410691813614109"
+    },
+    "disk_matches_result_exactly": true,
+    "controls_current": {
+      "maintenance_hold": true,
+      "maintenance_scope": null,
+      "pause": true,
+      "stop": false
+    },
+    "controls_current_equal_freeze": true,
+    "controls_retained_after_equal_freeze": true,
+    "lease_index": {
+      "freeze_count": 683,
+      "current_count": 683,
+      "freeze_sha256": "44b51dd276a916b5353c3babb8680267192600e147a4f2b581f8a7665f77d497",
+      "current_sha256": "44b51dd276a916b5353c3babb8680267192600e147a4f2b581f8a7665f77d497",
+      "current_order_equal_freeze": true,
+      "added_since_freeze": [],
+      "removed_since_freeze": [],
+      "historical_result_says_unchanged": true
+    },
+    "recorded_process_identities": [
+      {
+        "pid": 11368,
+        "recorded_start_token": "134410691813614109",
+        "current_start_token": null,
+        "recorded_identity_alive": false,
+        "role": "scratch-run admission owner"
+      },
+      {
+        "pid": 38644,
+        "recorded_start_token": "134410691818271560",
+        "current_start_token": null,
+        "recorded_identity_alive": false,
+        "role": "scratch"
+      }
+    ],
+    "ReadOnlyStore_explicitly_closed": true
+  },
+  "historical_post_suite": {
+    "controls_before": {
+      "maintenance_hold": true,
+      "maintenance_scope": null,
+      "pause": true,
+      "stop": false
+    },
+    "controls_after": {
+      "maintenance_hold": true,
+      "maintenance_scope": null,
+      "pause": true,
+      "stop": false
+    },
+    "controls_unchanged": true,
+    "model_lease_index_unchanged_recorded": true,
+    "freeze_index_count": 683,
+    "freeze_index_sha256": "44b51dd276a916b5353c3babb8680267192600e147a4f2b581f8a7665f77d497",
+    "disk_released_at": 1796596331.4175413,
+    "note": "Historical after-suite state is from the immutable result. Current readback at the recorded timestamp agrees; later authorized foreground OBS work may change controls or append leases and does not retroactively contradict the suite snapshot."
+  },
+  "process_evidence": {
+    "children_record": [
+      {
+        "argv_sha256": "55393a81fe7cc1008973b43a4b12a0c92aff2a9855fb7efb184d2d31812f4b16",
+        "at": 1796595581.8251843,
+        "created_suspended": true,
+        "env_CUDA_VISIBLE_DEVICES": "-1",
+        "event": "assigned",
+        "job_assigned_before_resume": true,
+        "pid": 38644,
+        "role": "scratch",
+        "start_token": "134410691818271560"
+      }
+    ],
+    "recorded_identity_readback": [
+      {
+        "pid": 11368,
+        "recorded_start_token": "134410691813614109",
+        "current_start_token": null,
+        "recorded_identity_alive": false,
+        "role": "scratch-run admission owner"
+      },
+      {
+        "pid": 38644,
+        "recorded_start_token": "134410691818271560",
+        "current_start_token": null,
+        "recorded_identity_alive": false,
+        "role": "scratch"
+      }
+    ],
+    "all_recorded_identities_gone": true,
+    "limit": "children.jsonl has one assigned event, not separate exit events. Independent readback proves the two recorded identities are gone now; the root result records exit_code=0. No global forensic assertion about every unrecorded descendant."
+  },
+  "disk_growth": {
+    "observed_growth": {
+      "c:\\hive-work\\demo\\c5d": null,
+      "c:\\hive-work\\p12-checks\\integrated-20261206t141941": null
+    },
+    "interpretation": "Both nulls remain unknown. Reserved/demanded bytes are admission ceilings, not measured scratch growth, footprint, or reclaimed bytes.",
+    "state": "RELEASED",
+    "outcome": "ok"
+  },
+  "limits": [
+    "No tests, collection, probes, model/native/network/torch/OBS/supervisor action or extra scratch was executed by this reviewer.",
+    "Only mandatory ReadOnlyStore/owner-token imports were used for the explicitly requested canonical reservation/control/index and identity readback; no test, source helper, model or CLI entry point was executed.",
+    "Canonical reads were limited to the four named keys; no queued-job modification or broad canonical scan.",
+    "Lease comparison covers ordered index identity only. Result retains a boolean, not a separate after-index payload; current index equals the freeze. No full lease-record invariance or absence of intermediate changes is inferred.",
+    "No private held checker/reserved TV/P08 oracle/brains or excluded calibration/native inputs were read.",
+    "Six skipped symlink cases and eight deselected cases remain qualification gaps; no pass credit.",
+    "No wait for OBS. sj-106ff9f84c6e outcome is outside this review; root's authorized foreground activity is untouched."
+  ],
+  "reviewer_actions": {
+    "additional_test_runs": 0,
+    "collections": 0,
+    "native_model_network_actions": 0,
+    "canonical_writes": 0,
+    "source_config_draft_edits": 0,
+    "scratch_writes": 0,
+    "owned_new_reports": [
+      "build/engine-20261204/cohesive/p12-integrated-independent-review.md",
+      "build/engine-20261204/cohesive/p12-integrated-independent-review.json"
+    ]
+  },
+  "routing": {
+    "tester": 0.95,
+    "Sonnet": 0.84,
+    "heuristic": true,
+    "actual_reused_model": "Codex gpt-6.1-sol high",
+    "subscription_already_authorized": true,
+    "extra_API_spend_usd": 0,
+    "native_usage_tokens": "unknown",
+    "subagents": 0
+  },
+  "write_authority_checks": [
+    {
+      "target": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p12-integrated-independent-review.md",
+      "at_unix": 1796596746.8797255,
+      "resource_key": "resources/disk/dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "live_start_token_matches": true,
+      "ReadOnlyStore_explicitly_closed": true
+    },
+    {
+      "target": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p12-integrated-independent-review.json",
+      "at_unix": 1796596764.9249997,
+      "resource_key": "resources/disk/dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "live_start_token_matches": true,
+      "ReadOnlyStore_explicitly_closed": true
+    }
+  ],
+  "markdown": {
+    "path": "build\\engine-20261204\\cohesive\\p12-integrated-independent-review.md",
+    "sha256": "97b78b2b14f28eeb1b3d0a146c1c86a639e8f0d948cda5029e8a073b307ef3ed",
+    "bytes": 6971,
+    "all_224_pins_still_match": true
+  }
+}

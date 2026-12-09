@@ -204,7 +204,94 @@ class Store:
         return json.loads(row['value']) if row else default
     def set(self, key, value):
         self.db.execute('INSERT INTO kv(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', (key, _json(value)))
+    # ---- typed, fenced record history (P02). Envelopes live in the existing `events` table; no new table or queue.
+    def commit_record(self, key, *, fence, event_id, event_type, mutate, evidence_ref=None, job_id=None, fence_of=None):
+        """Atomically: validate {owner, generation, requirement_revision}, mutate the existing KV record, append a typed event
+        envelope (before/after state references) and write `event_cursor`. A repeated event_id is a duplicate delivery: it is
+        acknowledged with the original cursor and never mutates again. Raises Fenced for a stale writer."""
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            out = self.commit_in_txn(key, fence=fence, event_id=event_id, event_type=event_type, mutate=mutate,
+                                     evidence_ref=evidence_ref, job_id=job_id, fence_of=fence_of)
+            self.db.execute('COMMIT')
+            return out
+        except BaseException:
+            self.db.execute('ROLLBACK'); raise
+    def commit_in_txn(self, key, *, fence, event_id, event_type, mutate, evidence_ref=None, job_id=None, fence_of=None, create=False):
+        """Transaction-internal equivalent of commit_record: the caller already holds BEGIN IMMEDIATE (never nest)."""
+        if not event_id or not event_type: raise ValueError('typed event needs event_id and event_type')
+        seen = self.get('event/' + event_id)
+        rec = self.get(key)
+        if seen is not None:
+            return {'record': rec, 'seq': seen, 'duplicate': True}
+        if rec is None and not create: raise KeyError(key)
+        check_fence(rec, fence, fence_of)
+        if rec is None: rec, before = {}, None
+        else:
+            rec.pop('event_cursor', None)
+            before = self.put_artifact(rec)
+        mutate(rec)
+        rec.pop('event_cursor', None)
+        after = self.put_artifact(rec)
+        jid = job_id or key.rsplit('/', 1)[-1]
+        env = {'schema': 'hive-event-v1', 'event_id': event_id, 'event_type': event_type, 'key': key, 'fence': fence,
+               'requirement_revision': rec.get('requirement_revision'), 'before_ref': before, 'after_ref': after, 'evidence_ref': evidence_ref}
+        seq = self.db.execute('INSERT INTO events(job_id,state,detail) VALUES (?,?,?)', (jid, event_type, _json(env))).lastrowid
+        rec['event_cursor'] = seq
+        self.set(key, rec); self.set('event/' + event_id, seq)
+        return {'record': rec, 'seq': seq, 'duplicate': False}
+    def record_evidence(self, job_id, event_type, payload, *, event_id=None):
+        """Immutable evidence only (stale/late callbacks, refused controls): no record changes, no cursor movement."""
+        ref = self.put_artifact(payload)
+        env = {'schema': 'hive-event-v1', 'event_id': event_id or uuid.uuid4().hex, 'event_type': event_type, 'evidence_only': True, 'evidence_ref': ref}
+        return self.db.execute('INSERT INTO events(job_id,state,detail) VALUES (?,?,?)', (job_id, event_type, _json(env))).lastrowid
+    def events_after(self, job_id, after_seq=0, limit=1000):
+        rows = self.db.execute('SELECT seq,state,detail FROM events WHERE job_id=? AND seq>? ORDER BY seq LIMIT ?', (job_id, after_seq, limit)).fetchall()
+        return [{'seq': r['seq'], 'event_type': r['state'], 'envelope': json.loads(r['detail']) if r['detail'] else None} for r in rows]
+    def event_head(self, job_id):
+        """Actual last event of a task INCLUDING evidence-only events (which never move a record's event_cursor)."""
+        row = self.db.execute('SELECT MAX(seq) AS m FROM events WHERE job_id=?', (job_id,)).fetchone()
+        return row['m'] or 0
+    def iter_events(self, job_id, after_seq=0, through_seq=None, page=1000):
+        """Every event after `after_seq` (through `through_seq`), paginated so no default page size truncates history."""
+        while True:
+            rows = self.events_after(job_id, after_seq, page)
+            for ev in rows:
+                if through_seq is not None and ev['seq'] > through_seq: return
+                yield ev
+            if len(rows) < page: return
+            after_seq = rows[-1]['seq']
+    def project_job(self, job_id, through_seq=None):
+        """Rebuild a record from its typed history alone (reads artifacts; executes nothing, writes nothing). Gaps where the
+        record changed outside a typed event (legacy or untracked writers) are reported, never hidden."""
+        state, cursor, gaps, prev, typed = None, None, [], None, 0
+        for ev in self.events_after(job_id, 0, 1 << 30):
+            if through_seq is not None and ev['seq'] > through_seq: break
+            env = ev['envelope']
+            if not isinstance(env, dict) or env.get('schema') != 'hive-event-v1' or env.get('evidence_only'): continue
+            typed += 1
+            if env['before_ref'] != prev: gaps.append({'seq': ev['seq'], 'expected_before': prev, 'actual_before': env['before_ref']})
+            state, cursor, prev = self.read_artifact(env['after_ref']), ev['seq'], env['after_ref']
+        if state is not None: state['event_cursor'] = cursor
+        return {'record': state, 'event_cursor': cursor, 'typed_events': typed, 'gaps': gaps}
     def close(self): self.db.close()
+
+
+class Fenced(PermissionError):
+    """A stale owner, generation or requirement revision tried to change an authoritative record."""
+
+
+def _default_fence(rec):
+    lease = (rec or {}).get('lease') or {}
+    return {'owner': lease.get('owner'), 'generation': lease.get('generation'), 'requirement_revision': (rec or {}).get('requirement_revision', 1)}
+
+
+def check_fence(rec, fence, fence_of=None):
+    """None = operator/unfenced mutation (existing authority). Otherwise every supplied fence field must equal the record's current one."""
+    if fence is None: return
+    cur = (fence_of or _default_fence)(rec)
+    for k, v in fence.items():
+        if cur.get(k) != v: raise Fenced(f'stale {k}: writer has {v!r}, record has {cur.get(k)!r}')
 
 
 

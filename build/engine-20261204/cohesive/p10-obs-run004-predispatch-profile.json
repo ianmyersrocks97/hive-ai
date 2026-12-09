@@ -1,0 +1,119 @@
+{
+  "at": 1796597310.0682688,
+  "profile": {
+    "profile": "interactive_obs",
+    "measured": {
+      "at": 1796597310.0682688,
+      "gpu_total_mib": 16303,
+      "gpu_used_mib": 12932,
+      "gpu_free_mib": 3066,
+      "ram_available_mib": 15484,
+      "disk_free_mib": 13529,
+      "obs_running": true
+    },
+    "limits": {
+      "schema": 1,
+      "gpu_reserve_mib": 2048,
+      "incremental_request_mib": 512,
+      "ram_reserve_mib": 2048,
+      "disk_reserve_mib": 512,
+      "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+      "lmstudio_sdk_root": "C:/hive-tools"
+    },
+    "resident_policy": "keep current base; one heavy lease; no automatic model swaps"
+  },
+  "capture": {
+    "reservation": {
+      "admission": {
+        "2321877076": {
+          "available": 13804457984,
+          "free": 14739787776,
+          "held": 398458880,
+          "held_by": [
+            "p09-coordinator-source-reports-brain"
+          ],
+          "label": "c:",
+          "need": 1212247348,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 1225096,
+          "kind": "temp",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\p10-obs\\run-004",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 668725017,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "c:\\hive-work\\p10-obs\\run-004\\out",
+          "volume": 2321877076
+        },
+        {
+          "baseline": null,
+          "bytes": 542297235,
+          "kind": "build",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\p10-obs\\run-004\\portable",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "op_key": "p10-obs-run-004",
+      "pid": 28828,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796597279.1712973,
+      "rid": "dk-f7de58f91ce6",
+      "state": "RESERVED",
+      "supersedes": null,
+      "token": "134410708773874265"
+    },
+    "session": {
+      "pid": 28828,
+      "requirements_sha256": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+      "reservation": "dk-f7de58f91ce6",
+      "run_root": "C:\\hive-work\\p10-obs\\run-004",
+      "started_at": 1796597279.1929572,
+      "token": "134410708773874265"
+    },
+    "ready": {
+      "first_sample_wall": 1796597298.7955403,
+      "pid": 22524,
+      "record_started_wall": 1796597297.2875323,
+      "run_root": "C:\\hive-work\\p10-obs\\run-004",
+      "token": "134410708944251656"
+    },
+    "owner": {
+      "argv": [
+        "C:\\hive-work\\p10-obs\\run-004\\portable\\bin\\64bit\\obs64.exe",
+        "--portable",
+        "--profile",
+        "P10",
+        "--collection",
+        "P10",
+        "--scene",
+        "P10",
+        "--minimize-to-tray",
+        "--disable-updater",
+        "--only-bundled-plugins",
+        "--disable-missing-files-check"
+      ],
+      "exe_sha256": "e79066670cd8e8b95662f4cd417c4fa6f5b0c77e856a7b41c7de0e00059ba6f2",
+      "generation": "fd4a9083dbf048d087f0b6200f7a8a82",
+      "pid": 22524,
+      "started_at": 1796597294.4317067,
+      "token": "134410708944251656"
+    }
+  },
+  "output_files": [
+    {
+      "name": "2026-12-06 14-48-17.mkv",
+      "bytes": 421888
+    }
+  ]
+}

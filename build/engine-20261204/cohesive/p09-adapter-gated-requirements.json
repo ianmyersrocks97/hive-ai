@@ -1,0 +1,120 @@
+{
+  "schema": "hive-p09-gated-fixture-requirements-v1",
+  "declared_at": "2026-12-06",
+  "declared_before_any_gated_outcome": true,
+  "status": "FROZEN: written before the wrapper code, before any gated request and before any comparison exists. The wrapper pins this file's sha256 as an evaluator dependency (role config) and inside the slot requirement; editing it after the approval is written invalidates the approval on purpose.",
+  "scope": "controlled plumbing only: one tiny CPU PEFT adapter on a fixed public fixture, served through the ordinary gated HIVE request path. No natural data, no specialist claim, no efficiency claim. The specialist stages stay OPEN.",
+  "requirement": {"id": "p09-adapter-gated-fixture-run003", "revision": "1"},
+  "repo": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87", "dirty_tree": "accepted P08/P09 working tree, preserved"},
+  "frozen_pins": {
+    "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+    "src/hive/m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+    "src/hive/source_workflow.py": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14"
+  },
+  "dependency_manifest": {
+    "rule": "At wrapper preflight the manifest is captured BEFORE the comparison is frozen and BEFORE any gated request: every hive module file actually loaded under src/hive after the wrapper's imports, UNIONED with the declared modules below, plus this requirements file (role config). It is hashed again when the comparison is frozen and must be identical; the comparison pins every entry (selection_pipeline re-verifies them at ingest, evaluate and activation).",
+    "declared_modules": ["adapter_runtime", "adapter_learning", "model_registry", "m2_model", "m2_workflow", "selection_pipeline", "checkpoint_manager", "disk_admission", "resource_leases", "usage_ledger", "lineage", "run_state", "storage", "executable_skills", "local_profile", "review_gate", "source_workflow"]
+  },
+  "root_hold": {"rid": "dk-bb2e4055a3ec", "owner_pid": 21792, "owner_token": "134410452943140077", "state": "RESERVED", "covers": "reports, src, tests, config and canonical growth; verified through a closed ReadOnlyStore before any write and again before the post-run evidence write"},
+  "run": {
+    "root": "C:/hive-work/p09-adapter/run-003",
+    "fresh_root_rule": "root absent or empty; root/out must not exist (AR refuses a non-empty out)",
+    "port": 27120,
+    "port_rule": "nothing may be listening on the port at preflight; AR.owned_listener proves every listener is this run's own serve child at ready, after stub probes, immediately before EVERY gated request, and after the callback",
+    "cpu_only": true,
+    "cuda_visible_devices": "-1 (AR child_env)",
+    "store_root": "canonical (store_root=None)",
+    "ar_call": "adapter_runtime.run_fixture(root, store_root=None, port=27120, gated_probe=<callback>) with the AR defaults: max_steps=None (criterion or lease-derived deadline), timeout_s=1700, margin_s=120, want_threads=4; no invented step count and no campaign cap",
+    "selection_store": "<root>/out/selection-store (an isolated store labelled controlled_fixture, inside the AR disk-held out directory; it carries P08 selection evidence and fixture checkpoints ONLY: canonical execution, leases and the canonical checkpoint stay canonical)"
+  },
+  "gated_request_policy": {
+    "dispatch": "m2_model.Model(out, stub=False, backend=adapter_runtime.DISPATCH_LABEL, occupancy_parent=<AR parent lease rid>, timeout=60, evaluation_candidate=<per case> or None for an ordinary request)",
+    "fresh_model": "a NEW Model is constructed immediately before every request (physical base/adapter re-hash happens at construction only)",
+    "strictly_sequential": true,
+    "per_call_timeout_s": 60,
+    "transport_retries": 0,
+    "retries": "none: a failed or refused request fails the run",
+    "sampling": {"temperature": 0.0, "top_p": 1.0, "top_k": 1, "max_tokens": 24, "repeat_penalty": 1.0, "seed": 1},
+    "no_HIVE_RESOURCE_FIXTURE": true,
+    "precheck_before_every_call": ["gate_state == active", "HIVE_RESOURCE_FIXTURE unset", "parent lease RESERVED, unexpired, owned by this pid+start token, occupancy until_completion, model peft:<base id>, cpu device, zero tokens, no parent of its own", "no other live cpu lease and no lifecycle_unknown", "active non-fixture campaign authorization", "attempt ledger intact", "Model.body() resolves the exact binding (refusal happens before any budget reservation)", "assembled input <= RL.ROLE_IN and max_tokens <= RL.ROLE_OUT", "timeout <= remaining parent lease time", "AR.owned_listener ok with the recorded serve child pid/start token and the ready pid"],
+    "why_precheck": "a Refused raised after the spend reservation and campaign attempt (gate, occupancy, caps) leaves a reservation with no model_calls row; the wrapper must never reach that path",
+    "never": ["op.close", "op.job.kill", "op.job.start", "mutating existing report keys", "threads that outlive the callback"],
+    "result_assertions_every_call": ["status ok", "adapter_binding_verified is True", "result hive_binding echo equals the requested exact binding (Model raises Invalidated otherwise)", "evaluation requests: result['hive_evaluation'] == {comparison, candidate, frozen_ref, evidence_class} exactly, and the same dict is in the model_calls row; ordinary requests carry no hive_evaluation", "hive_engine.adapter_state_before == base, adapter_state_during == the requested adapter id or base, adapter_state_after == base", "hive_cache.reuse is False, prefill fresh, cached_tokens None; cache_count_available False (no cache or efficiency claim)", "the model_calls row exists with the request_sha256/response_sha256"]
+  },
+  "candidates": {
+    "incumbent_base": {"kind": "model_adapter", "adapter": null, "author": "p09-base-incumbent", "note": "base-only candidate; an unselected baseline"},
+    "adapter": {"kind": "model_adapter", "author": "p09-adapter-trainer-run003", "scope": "plumbing_fixture", "note": "the adapter AR trained to the fixture criterion in this run"},
+    "records": "AL.candidate_record(base, adapter|None, exact binding, qualification, base_path=snapshot, adapter_path=out/train/adapter) for both; qualification is the literal marker 'pending: derived after close by AL.qualify_plumbing' because the report cannot be closed during the callback",
+    "registration": "SP.register_candidate kind model_adapter; source_refs are the two public fixture inputs; preregistered predictions are claims about the fixture only",
+    "output_identity": "SP.ingest requires the evaluated output_ref to be one of the candidate's output_refs frozen at registration, but a real model output cannot exist before the frozen comparison id that the request needs (evaluation_candidate carries it). The wrapper therefore registers one predeclared output-identity SLOT per (candidate, case) and binds the ACTUAL response by structured receipt and a retained result artifact. This is a disclosed seam limit and it is why the evidence class is controlled_fixture."
+  },
+  "comparison": {
+    "evidence_class": "controlled_fixture",
+    "retention_mode": "same_source_mechanism",
+    "independent_dataset_holdout": false,
+    "output_type": "code",
+    "output_type_note": "the typed pass/fail whole-result slot; no code is produced",
+    "min_groups": 1,
+    "incumbent": "incumbent_base",
+    "frozen_before_outcomes": "the comparison is frozen, and a fsynced out/gated-frozen.json naming the ids is written, before the first gated request of any kind",
+    "exposed_inputs": ["public fixture marker messages (adapter_runtime.FIXTURE['messages'])", "public retention messages (adapter_runtime.RETENTION)"],
+    "authors": {"comparison": "p09-gated-wrapper-coordinator", "candidates": "see candidates"},
+    "evaluator": {
+      "identity": "supplied at launch by the root coordinator (--evaluator-identity); must be non-empty and differ (case-insensitive) from every candidate author and the comparison author, or preflight refuses",
+      "version": "p09-adapter-gated-run.py/1",
+      "entrypoint": "cohesive/p09-adapter-gated-run.py (sha256 pinned at freeze)",
+      "trust_limit": "the receipt writer runs in the SAME process as the wrapper and the candidates' trainer launcher. Separation is by assigned identity label, pinned code and receipts, not by process or trust boundary; a hostile wrapper author could forge receipts. This is a controlled fixture check, not independent evidence."
+    }
+  },
+  "cases": {
+    "evaluation": {"case_id": "marker-whole-result", "group": "g-marker", "split": "evaluation", "messages": "adapter_runtime.FIXTURE['messages']", "request": "evaluation_candidate=<that candidate>"},
+    "retention": {"case_id": "base-restoration", "group": "g-restoration", "split": "retention", "messages": "adapter_runtime.RETENTION", "request": "ordinary request, NO evaluation_candidate, checkpoint None => resolves the approved slot base"},
+    "per_candidate_case_count": 2,
+    "retention_meaning": "same-source mechanism retention only (does a candidate's request leave the base restorable); NOT general-task retention and NOT an independent holdout"
+  },
+  "gated_sequence": [
+    {"step": 0, "name": "initial-base", "request": "ordinary base request on the retention messages, before any candidate request", "role": "initial base text T0 (reference for restoration); not a comparison case"},
+    {"step": 1, "name": "incumbent-marker", "candidate": "incumbent_base", "case": "marker-whole-result"},
+    {"step": 2, "name": "incumbent-retention", "candidate": "incumbent_base", "case": "base-restoration"},
+    {"step": 3, "name": "adapter-marker", "candidate": "adapter", "case": "marker-whole-result"},
+    {"step": 4, "name": "adapter-retention", "candidate": "adapter", "case": "base-restoration"},
+    {"step": 5, "name": "after-activation-ordinary", "when": "only if the decision is SELECTED and the fixture activation succeeded", "request": "ordinary request on the fixture marker messages"},
+    {"step": 6, "name": "after-revert-ordinary", "when": "only after the fixture revert", "request": "ordinary request on the retention messages"}
+  ],
+  "grading": {
+    "marker-whole-result": "PASS iff the reply content equals adapter_runtime.FIXTURE['target'] exactly (no trimming; the stripped form is recorded as a diagnostic) AND status ok AND the echoed binding is the candidate's exact binding AND engine states were base/(adapter id or base)/base AND the request carried the exact evaluation identity. Anything else is FAIL.",
+    "base-restoration": "PASS iff the ordinary base request after that candidate's marker request returns content exactly equal to T0 AND echoes the exact base binding (adapter null) AND engine state before/during/after is base. Anything else is FAIL.",
+    "expected_not_asserted": "the incumbent is expected to FAIL the marker case. That is a valid comparison outcome and never a callback error. The adapter is expected to PASS both cases. These expectations are predictions for the report, not requirements the wrapper bends to.",
+    "mechanical_failures_raise": "transport error, non-ok status, missing or mismatched echo, missing or wrong hive_evaluation, engine state UNKNOWN/mixed, listener not owned, precheck failure, pin failure, a store write refused: the callback RAISES and the run fails (children killed, lease error)."
+  },
+  "decision_mapping": {
+    "SELECTED": "the adapter wins. The wrapper then runs fixture-only SP.activate(store, cid, fixture=True); an ordinary request (no evaluation_candidate) must select the adapter and match the marker; a STALE revert and an INCOMPATIBLE revert must each be refused without changing the current checkpoint; SP.revert to the actual compatible incumbent checkpoint with the actual current checkpoint expected; an ordinary base request must match T0. Any failure of these RAISES.",
+    "KEEP_INCUMBENT / INCONCLUSIVE / any other": "no activation, no revert, store checkpoint stays None; the comparison status is reported as is and the overall grade is COMPARISON_NOT_SELECTED, never a pass.",
+    "overall_pass": "PASS_CONTROLLED_FIXTURE_GATED only when AR closing.outcome == ok, AL.qualify_plumbing plumbing_complete, canonical lease active_s equals report closing.active_s, every joined lease SETTLED, the decision is SELECTED, and the activation/stale/incompatible/revert/ordinary checks all held",
+    "canonical_checkpoint": "the canonical store's current_checkpoint is read before and after through a closed ReadOnlyStore and must both be None and equal"
+  },
+  "accounting": {
+    "model_ledger_path": "C:/Users/ianmy/.hive-spend",
+    "model_ledger_hold": "own canonical disk reservation of 8 MiB (kind output) reserved BEFORE any ledger writer and released only after the last ledger writer (the callback) has ended; separate from the AR root reservation",
+    "joined_leases": "every gated request books its own lease (occupancy_parent = the AR parent); all of them are read back after AR release and stored",
+    "usage": "tokens recorded as known only when the server returned usage; otherwise unknown. Native sub-agent usage stays unknown. $0 additional spend.",
+    "cache": "fresh prefill; no cache reuse claim; no efficiency claim"
+  },
+  "config_and_approval": {
+    "rule": "append only: one PEFT local backend entry plus one zero price, preserving the default incumbent backend and every old byte/record; no existing global policy, protocol or manifest changes",
+    "backend_id": "hive/qwen3-0.6b-peft",
+    "endpoint": "http://127.0.0.1:27120/v1",
+    "adapter_scope": "plumbing_fixture",
+    "adapter_slot": "{store: <selection store>, base_ref: artifacts/<digest of the base record>.json, runtime_sha256: <AR.run_identity sha256>, requirement: <requirement above>}",
+    "no_static_adapter_binding": true,
+    "approval": "protocol blob + commit, model id, model file sha256 (base weights), endpoint, caps, manifest, adapter_slot and adapter_scope; status active; its sha256 bound in the backend entry with approval_must_be_active",
+    "execution": "the wrapper only PROPOSES (--prepare, dry) and applies once when the parent passes --apply with the expected old config sha256 after review; preflight refuses a missing entry, pin, approval or gate"
+  },
+  "outputs": {
+    "run_evidence": "cohesive/p09-adapter-gated-run003-evidence.json",
+    "run_qualification": "cohesive/p09-adapter-gated-run003-qualification.json",
+    "write_rule": "after the AR release only, under the root hold, create-only (never overwritten), atomically"
+  },
+  "non_claims": ["no useful specialist", "no natural-task or held-out dataset evidence", "no efficiency, cache or latency claim", "no promotion, no production activation, no canonical checkpoint change", "stub-client probes inside AR are author/noncertifying plumbing and are not used to author or tune any criterion above"]
+}

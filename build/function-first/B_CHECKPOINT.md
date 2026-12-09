@@ -1,0 +1,11 @@
+# Coder B checkpoint — 2026-11-29 (B3/B5/B6/B7 functional; not committed)
+
+**Files:** src/hive/executable_skills.py, skill_specialist.py (new); maintenance.py (amended); tests/test_executable_skills.py, test_skill_specialist.py, test_learning_maintenance.py, test_skills_integration.py (new); test_maintenance/test_gap_acquisition/test_contract_upgrade (retired-cap assertions replaced); scripts/learning_demo.py; B_RUNBOOK.md; contract notes appended to WORKER_CONTRACT.md.
+
+**APIs:** capture_episode, retrieve_skills (list, ≤3) / retrieve_report, execute_skill (source_workflow.submit+run_job, current contract), record_failure, run_improvement, verify_candidate, promote_candidate, open_capability_continuation; SS.train/export_dataset/shadow_decide; MT.run_cycle (one unit/cycle), learning_status, cleanup_dev.
+
+**Evidence:** 150 tests pass (new + all maintenance/supervisor suites). Receipt build/function-first/receipts/B_learning_demo.json (scratch store C:/hive-work/demo/b-learning; real repos/checks/leases/fresh process; repo-editing model = loopback stub): job→skill, fresh-process retrieve+invoke VERIFIED; real gpt-oss deltas, 4 candidates honestly REJECTED by the regression gate (no promotion); ranker trained on 16 labelled executions (8/8, 5 groups, 0 bootstrap): loss 0.693→0.209, leave-group-out acc 0.94 vs prior 0.50 vs majority 0.375, checkpoint saved, fresh-process reload match; cleanup quarantined 2 backdated fixture items with receipt. Fixture data ≠ campaign evidence.
+**c5d (real):** learning_status was READY→ ran cap_continuation on extractor d-ad51df7f: candidate hash-verified, 8 single-hunk-revert variants, remaining = 2 regressions + 8 unfixed, stopped on budget not quality; cost 781 in/82 out tok, 0.8 s; kv skill/imp/cap-d-ad51…, AWAITING_CHECK. c5d cleanup dry run: 0 candidates (nothing claimed). c5d ranker: no skills/data yet (COLLECTING_DATA).
+
+**Limits/dependency:** variants need sandboxed evaluator with a candidate-body base (`discovery.open_improvement` hook, shared file, requested in contract). PAID_RESERVE_PROTECTED only tested via eligible() refusal text. Invoice cost of this lane unknown.
+**Next:** overseer applies hook → evaluate variants; run real source jobs on c5d so skills/ranker data accrue.

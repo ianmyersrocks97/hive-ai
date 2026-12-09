@@ -1,0 +1,322 @@
+{
+  "at": 1796509910.4374454,
+  "classification": "read-only canonical trace; no replay, semantic certification or new model call",
+  "jobs": [
+    {
+      "job_id": "wo-eb232ec799b2c63f",
+      "state": "BLOCKED",
+      "blocker": "RuntimeError: composition model/context allowance exhausted; saved continuation retained",
+      "definition_ref": "artifacts/93a3b7cbbea4c73f458581c841c2e280f96b4f88189da62ca748ec2d36ca2f8d.json",
+      "order": {
+        "composition": {
+          "collect_stats": true,
+          "knowledge_scope": "p06-gala-dependency-research",
+          "mode": "local",
+          "perspective": "dependency_trace",
+          "require_research": true,
+          "required_sources": [
+            {
+              "question": "What exact @font-face font URLs and formats are referenced by this CSS?",
+              "source": "gala.css"
+            },
+            {
+              "question": "What exact @font-face font URLs and formats are referenced by this CSS?",
+              "source": ".research/gala-mirror.css"
+            },
+            {
+              "question": "What does the styles action audit cover for linked CSS url references and which imports, srcset or generated URLs are outside coverage?",
+              "source": ".research/site_tools.py"
+            },
+            {
+              "question": "How are relative URIs in CSS style sheets resolved? Give the specification passage and its limits.",
+              "source": "https://www.w3.org/TR/CSS2/syndata.html"
+            }
+          ],
+          "use_memory": true
+        },
+        "goal": "Research whether this staged Gala review bundle includes the fonts its CSS references, and what the installed audit can actually establish. Retain short exact source extracts for the font URLs and tool coverage as supported claims with passage citations; keep inferred conclusions and unknowns distinct. Treat the CSS mirror as a copy. Choose the authorized action that checks linked CSS dependencies, then produce a byte-faithful public-file review ZIP. Missing shared files should be reported accurately; this bundle is not claimed to be a standalone or visually certified site. Preserve the fetched evidence, checks and useful procedure for a later related request.",
+        "input": "D:\\hive-work\\p06-scenario\\gala-v1",
+        "research_sources": [
+          "gala.css",
+          ".research/gala-mirror.css",
+          ".research/site_tools.py",
+          "https://www.w3.org/TR/CSS2/syndata.html"
+        ],
+        "schema": "hive-work-order-v1",
+        "steps": [
+          {
+            "action": "page",
+            "attempts": 3,
+            "capability": "site.audit"
+          },
+          {
+            "action": "package",
+            "attempts": 3,
+            "capability": "site.preview"
+          }
+        ],
+        "wall_s": 1800
+      },
+      "generation": 1,
+      "history": [
+        {
+          "at": "2026-12-05T22:26:50+00:00",
+          "lease": {
+            "at": 1796509610.8173144,
+            "generation": 1,
+            "owner": "41abeec4da2e4e43a13c91c1f4ce3744",
+            "pid": 31076,
+            "token": "134409831862541164"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-05T22:26:51+00:00",
+          "reason": "RuntimeError: composition model/context allowance exhausted; saved continuation retained",
+          "state": "BLOCKED"
+        }
+      ],
+      "evidence": [
+        {
+          "ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+          "source": "gala.css",
+          "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\gala.css",
+          "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/gala.css",
+          "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+          "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+          "retrieved_at": "2026-12-05T22:26:50+00:00",
+          "source_date": "2026-11-26T07:25:30+00:00",
+          "bytes": 12305,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 2,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:contain}",
+              "passage_id": "ps-70e6d769cbb774ef",
+              "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+              "text_line": 1
+            },
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 3,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:contain}",
+              "passage_id": "ps-2efa0d14f44aac19",
+              "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+              "text_line": 2
+            },
+            {
+              "locator": {
+                "char_end": 537,
+                "char_start": 137,
+                "kind": "rendered_lines_v1",
+                "line_end": 4,
+                "line_start": 2,
+                "truncated": true
+              },
+              "passage": ":root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--c",
+              "passage_id": "ps-8e7a960715d033f6",
+              "passage_sha256": "6546ed73fcd32e1e96eb9b6e0469dc00beee872b3ded6e7bd211edff3bcdf67e",
+              "text_line": 3
+            }
+          ]
+        },
+        {
+          "ref": "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+          "source": ".research/gala-mirror.css",
+          "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\gala-mirror.css",
+          "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/gala-mirror.css",
+          "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+          "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+          "retrieved_at": "2026-12-05T22:26:50+00:00",
+          "source_date": "2026-12-05T21:31:27.968115+00:00",
+          "bytes": 12305,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 2,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:contain}",
+              "passage_id": "ps-70e6d769cbb774ef",
+              "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+              "text_line": 1
+            },
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 3,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:contain}",
+              "passage_id": "ps-2efa0d14f44aac19",
+              "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+              "text_line": 2
+            },
+            {
+              "locator": {
+                "char_end": 537,
+                "char_start": 137,
+                "kind": "rendered_lines_v1",
+                "line_end": 4,
+                "line_start": 2,
+                "truncated": true
+              },
+              "passage": ":root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--c",
+              "passage_id": "ps-8e7a960715d033f6",
+              "passage_sha256": "6546ed73fcd32e1e96eb9b6e0469dc00beee872b3ded6e7bd211edff3bcdf67e",
+              "text_line": 3
+            }
+          ]
+        },
+        {
+          "ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+          "source": ".research/site_tools.py",
+          "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\site_tools.py",
+          "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py",
+          "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+          "rendered_sha256": "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92",
+          "retrieved_at": "2026-12-05T22:26:51+00:00",
+          "source_date": "2026-12-05T21:31:27.960066+00:00",
+          "bytes": 20367,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 214,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 3,
+                "line_start": 1,
+                "truncated": false
+              },
+              "passage": "\"\"\"Bounded, local-only site audit and public-file preview tools.\nThe audit covers index.html references and, for the ``styles`` action, one\nlevel of CSS ``url()`` references. It does not follow CSS imports, srcset,",
+              "passage_id": "ps-1e16ad47ee7f1f88",
+              "passage_sha256": "6706b92e06a250292aa2b71af6bf907f4948da345923ae8fd10124df6c3099f5",
+              "text_line": 2
+            },
+            {
+              "locator": {
+                "char_end": 288,
+                "char_start": 65,
+                "kind": "rendered_lines_v1",
+                "line_end": 4,
+                "line_start": 2,
+                "truncated": false
+              },
+              "passage": "The audit covers index.html references and, for the ``styles`` action, one\nlevel of CSS ``url()`` references. It does not follow CSS imports, srcset,\ngenerated URLs, or other HTML pages. Preview packages only the documented",
+              "passage_id": "ps-040f40c32f80127b",
+              "passage_sha256": "49e537114e26ce93282dd99f01499c5a740190d719751e060be19c6af9ac96d3",
+              "text_line": 3
+            },
+            {
+              "locator": {
+                "char_end": 8785,
+                "char_start": 8541,
+                "kind": "rendered_lines_v1",
+                "line_end": 227,
+                "line_start": 225,
+                "truncated": false
+              },
+              "passage": "\"action\": action,\n\"scope\": \"index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal\",\n\"index_sha256\": __import__(\"hashlib\").sha256(data).hexdigest(),",
+              "passage_id": "ps-cabbb9d756eff4e6",
+              "passage_sha256": "b03d269f16884dc13b3704bb6ed1ba1f69c43d2afe7bffc831ef9b3f57d30c78",
+              "text_line": 226
+            }
+          ]
+        },
+        {
+          "ref": "artifacts/18ebe3e4e5f840d18057370f17d1ef827fa953f50abbec78d064121a60bd8cfc.json",
+          "source": "https://www.w3.org/TR/CSS2/syndata.html",
+          "resolved_source": "https://www.w3.org/TR/CSS2/syndata.html",
+          "canonical_origin": "https://www.w3.org/TR/CSS2/syndata.html",
+          "sha256": "02e71c159e14aae772a52b552b4fd8dbdcd4ea5716a0004bfff5cb8897ac8002",
+          "rendered_sha256": "715b7019d09bfb4bd29d07f4a1055b1251b041de43e66d1c9c0f153904d840de",
+          "retrieved_at": "2026-12-05T22:26:51+00:00",
+          "source_date": "Tue, 12 Apr 2016 14:55:46 GMT",
+          "bytes": 74450,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 877,
+                "char_start": 713,
+                "kind": "rendered_lines_v1",
+                "line_end": 38,
+                "line_start": 36,
+                "truncated": false
+              },
+              "passage": "Several sections of this specification have been updated by other specifications. Please, see\n\"Cascading Style Sheets (CSS) \u2014 The Official Definition\"\nin the latest",
+              "passage_id": "ps-ffc1026afa9499b5",
+              "passage_sha256": "f5d70ca294762fa74f6f9d3197aad7cdc530882e2b8703fc42817b63e6fb29d0",
+              "text_line": 37
+            },
+            {
+              "locator": {
+                "char_end": 1810,
+                "char_start": 1604,
+                "kind": "rendered_lines_v1",
+                "line_end": 62,
+                "line_start": 60,
+                "truncated": false
+              },
+              "passage": "the same core syntax. This allows UAs to parse (though not completely\nunderstand) style sheets written in levels of CSS that did not exist at\nthe time the UAs were created. Designers can use this feature to",
+              "passage_id": "ps-66cfd47f7ba26ad0",
+              "passage_sha256": "5640ccad94d19b17ac5d6e730ba75ad34f2010769407c94b61d5d7c43fae29f6",
+              "text_line": 61
+            },
+            {
+              "locator": {
+                "char_end": 24109,
+                "char_start": 23963,
+                "kind": "rendered_lines_v1",
+                "line_end": 861,
+                "line_start": 859,
+                "truncated": false
+              },
+              "passage": "units specify a length relative\nto another length property. Style sheets that use relative units\ncan more easily scale from one output environment",
+              "passage_id": "ps-849b0bf067373d33",
+              "passage_sha256": "372febc1a37dc08d4d0c6e8f98ccb5d80c23ab3ef87115636170b1818bf33f08",
+              "text_line": 860
+            }
+          ]
+        }
+      ],
+      "requests": [],
+      "actions": [],
+      "procedure": null,
+      "refreshed_claims": [],
+      "refused_claims": [],
+      "declined_reuse": [],
+      "reuse_kind": null,
+      "episode_ref": "artifacts/9f20be054aa0a601c3bf8f3cc4a273b97e192ebdce561a88d0e0a419cc14e038.json"
+    }
+  ],
+  "claims": {},
+  "procedures": {}
+}

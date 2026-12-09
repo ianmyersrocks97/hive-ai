@@ -1,0 +1,132 @@
+{
+  "task_status": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"taskId\":\"node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc\",\"childThreadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc\",\"link\":\"[P07 fixed speech tool](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc)\",\"childRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1\",\"childNodeId\":\"node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc\",\"status\":\"completed\",\"workState\":\"result_available\",\"hasPendingChildRuns\":false,\"latestTerminalRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1\",\"latestTerminalStatus\":\"completed\",\"latestTerminalSummary\":null,\"latestTerminalResultContextTransferId\":null,\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-sonnet-5-5\",\"executedModel\":\"claude-sonnet-5-5\",\"options\":[{\"id\":\"effort\",\"value\":\"high\"}],\"summary\":\"The speech adapter is written and its tests pass: 36 passed, 1 skipped, through the `p07-check.py` wrapper. The skipped test is the file-symlink one, because this user can't create symlinks. The Windows junction test did run and passed.\\n\\nThe first command proved the cwd, git root, branch `build/prototype` and HEAD `561aa33f…`, and the dirty tree was left alone. I confirmed hold `dk-e0c585c87318` was live (pid 27980, token matched) before any write. I wrote only the four owned paths and created no scratch directory.\\n\\n**Files**\\n\\n| File | sha256 |\\n|---|---|\\n| `src/hive/speech_tools.py` | `7f9f4ff6e406491696c8dc819ad2accc6eb9834c885e7a3639922890dee2bc0e` |\\n| `src/hive/windows_speech.ps1` | `122d0a8b1dda59b1e9d3cb717f21505a64602e3e9b77cc0df406da61389e0e38` |\\n| `tests/test_speech_tools.py` | `39efbedaa98de980ff7ee3ffefda24333fd7557252ce8d21da1f300ea9422370` |\\n| `cohesive/p07-speech-worker.md` | the report, not self-hashed |\\n\\nThe final test receipt is `cohesive/p07-speech-d47dda38.json`. The wrapper's disk lease `dk-9e14157e910f` shows RELEASED, and source was unchanged during the run. Two earlier wrapper runs also left receipts, `p07-speech-8eda1e9a` and `p07-speech-885d8038`. The first of those failed on a bug in one of my own test assertions, which I fixed.\\n\\n**Interface**\\n- It has the same shape as `site_tools.py`: `CAPABILITIES[\\\"speech.transcribe\\\"]`, `execute` and `observe`, plus a stdin `main`.\\n- Input is a directory holding exactly `speech.wav` and `grammar.json`.\\n- `args` is `{}` or only `timeout_s` (1–30) and `min_confidence` (0–1).\\n- Output is `speech-receipt.json` plus `native-transcript.json`.\\n- `execute` returns `None` on invalid input or native failure. A genuine no-speech or low-confidence result is written as `outcome: rejected`, and `observe` returns `ok:false` for it.\\n- The only process launched is fixed Windows PowerShell running the bundled helper, with the request on stdin as ASCII JSON.\\n- The native answer must match the fixed recognizer, the grammar and the WAV header. The helper also hashes the WAV before and after recognition, and Python re-reads the inputs afterward.\\n- `observe` ignores any success flag in the receipt. It re-hashes the current bytes, reruns the native recognizer, and rebuilds the receipt. It then requires equality on every field except times and confidence, which may differ by up to 0.02.\\n\\n**Native check:** these tests are not mocked. The real tests copied the read-only calibration WAVs into test temp and recognized all three phrases. The recorded assembly sha256 matched `a5824a64…efdaefe38`, and the observer's rerun passed. A generated silence WAV was rejected as `no-recognition`.\\n\\n**Limits**\\n- This is file ingestion of synthetic calibration audio, not live-microphone qualification and not general ASR.\\n- Only mono 16-bit PCM WAV is accepted.\\n- The assembly identity is the actual one, not a pin, so an OS update that changes it will make old receipts fail the observer's rerun.\\n- Each `observe` call costs one native recognition, about a second.\\n- Token usage for this worker is unknown.\\n\\nThe report also has the registry snippet for the integrator. It covers merging `CAPABILITIES`, an `_BUILTIN_IMPL` entry pinning both files, a `speech.` dispatch prefix in `work_orders.py`, and adding both files to `builtin_tools_sha256` in `compositions.py`. I did not apply any of it. I'm releasing all four files back to the coordinator.\",\"resultContextTransferId\":\"context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:target-thread:07c008c6-d6d5-4566-b450-21a4bbe2268e:06d2ecc1-55df-4f0b-9fdd-9790059c826c\",\"hasPendingQuestion\":false,\"pendingApproval\":null,\"waitTimedOut\":false}"
+        }
+      ],
+      "structuredContent": {
+        "taskId": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc",
+        "childThreadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc",
+        "link": "[P07 fixed speech tool](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc)",
+        "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1",
+        "childNodeId": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc",
+        "status": "completed",
+        "workState": "result_available",
+        "hasPendingChildRuns": false,
+        "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1",
+        "latestTerminalStatus": "completed",
+        "latestTerminalSummary": null,
+        "latestTerminalResultContextTransferId": null,
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-sonnet-5-5",
+        "executedModel": "claude-sonnet-5-5",
+        "options": [
+          {
+            "id": "effort",
+            "value": "high"
+          }
+        ],
+        "summary": "The speech adapter is written and its tests pass: 36 passed, 1 skipped, through the `p07-check.py` wrapper. The skipped test is the file-symlink one, because this user can't create symlinks. The Windows junction test did run and passed.\n\nThe first command proved the cwd, git root, branch `build/prototype` and HEAD `561aa33f…`, and the dirty tree was left alone. I confirmed hold `dk-e0c585c87318` was live (pid 27980, token matched) before any write. I wrote only the four owned paths and created no scratch directory.\n\n**Files**\n\n| File | sha256 |\n|---|---|\n| `src/hive/speech_tools.py` | `7f9f4ff6e406491696c8dc819ad2accc6eb9834c885e7a3639922890dee2bc0e` |\n| `src/hive/windows_speech.ps1` | `122d0a8b1dda59b1e9d3cb717f21505a64602e3e9b77cc0df406da61389e0e38` |\n| `tests/test_speech_tools.py` | `39efbedaa98de980ff7ee3ffefda24333fd7557252ce8d21da1f300ea9422370` |\n| `cohesive/p07-speech-worker.md` | the report, not self-hashed |\n\nThe final test receipt is `cohesive/p07-speech-d47dda38.json`. The wrapper's disk lease `dk-9e14157e910f` shows RELEASED, and source was unchanged during the run. Two earlier wrapper runs also left receipts, `p07-speech-8eda1e9a` and `p07-speech-885d8038`. The first of those failed on a bug in one of my own test assertions, which I fixed.\n\n**Interface**\n- It has the same shape as `site_tools.py`: `CAPABILITIES[\"speech.transcribe\"]`, `execute` and `observe`, plus a stdin `main`.\n- Input is a directory holding exactly `speech.wav` and `grammar.json`.\n- `args` is `{}` or only `timeout_s` (1–30) and `min_confidence` (0–1).\n- Output is `speech-receipt.json` plus `native-transcript.json`.\n- `execute` returns `None` on invalid input or native failure. A genuine no-speech or low-confidence result is written as `outcome: rejected`, and `observe` returns `ok:false` for it.\n- The only process launched is fixed Windows PowerShell running the bundled helper, with the request on stdin as ASCII JSON.\n- The native answer must match the fixed recognizer, the grammar and the WAV header. The helper also hashes the WAV before and after recognition, and Python re-reads the inputs afterward.\n- `observe` ignores any success flag in the receipt. It re-hashes the current bytes, reruns the native recognizer, and rebuilds the receipt. It then requires equality on every field except times and confidence, which may differ by up to 0.02.\n\n**Native check:** these tests are not mocked. The real tests copied the read-only calibration WAVs into test temp and recognized all three phrases. The recorded assembly sha256 matched `a5824a64…efdaefe38`, and the observer's rerun passed. A generated silence WAV was rejected as `no-recognition`.\n\n**Limits**\n- This is file ingestion of synthetic calibration audio, not live-microphone qualification and not general ASR.\n- Only mono 16-bit PCM WAV is accepted.\n- The assembly identity is the actual one, not a pin, so an OS update that changes it will make old receipts fail the observer's rerun.\n- Each `observe` call costs one native recognition, about a second.\n- Token usage for this worker is unknown.\n\nThe report also has the registry snippet for the integrator. It covers merging `CAPABILITIES`, an `_BUILTIN_IMPL` entry pinning both files, a `speech.` dispatch prefix in `work_orders.py`, and adding both files to `builtin_tools_sha256` in `compositions.py`. I did not apply any of it. I'm releasing all four files back to the coordinator.",
+        "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:target-thread:07c008c6-d6d5-4566-b450-21a4bbe2268e:06d2ecc1-55df-4f0b-9fdd-9790059c826c",
+        "hasPendingQuestion": false,
+        "pendingApproval": null,
+        "waitTimedOut": false
+      },
+      "isError": false
+    }
+  },
+  "thread_read": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"thread\":{\"threadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc\",\"projectId\":\"3b11b8d1-435f-4a96-a791-355c84f0a75c\",\"title\":\"P07 fixed speech tool\",\"link\":\"[P07 fixed speech tool](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc)\",\"createdBy\":\"agent\",\"creationSource\":\"mcp\",\"status\":\"completed\",\"latestRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1\",\"activeRunId\":null,\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-sonnet-5-5\",\"runtimeMode\":\"full-access\",\"interactionMode\":\"default\",\"linkedPullRequest\":null,\"pullRequests\":[],\"pullRequestCount\":0,\"openPullRequestCount\":0,\"titleRegeneration\":null,\"lastTitleRegeneration\":null,\"branch\":\"master\",\"worktreePath\":null,\"parentThreadId\":\"07c008c6-d6d5-4566-b450-21a4bbe2268e\",\"relationshipToParent\":\"subagent\",\"runCount\":1,\"itemCount\":39,\"pendingRequestCount\":0,\"archived\":false,\"settled\":false,\"settledAt\":null,\"snoozed\":false,\"snoozedUntil\":null,\"pinned\":false,\"blockedOnThreadWait\":false,\"pendingBackgroundTasks\":[],\"createdAt\":\"2026-12-05T23:52:32.853Z\",\"updatedAt\":\"2026-12-05T23:58:28.271Z\"},\"recentRuns\":[{\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1\",\"ordinal\":1,\"status\":\"completed\",\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-sonnet-5-5\",\"executedModel\":\"claude-sonnet-5-5\",\"requestedAt\":\"2026-12-05T23:52:32.856Z\",\"startedAt\":\"2026-12-05T23:52:32.936Z\",\"completedAt\":\"2026-12-05T23:57:57.415Z\"}],\"items\":[{\"position\":37,\"visibility\":\"local\",\"sourceThreadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc\",\"itemId\":\"turn-item:provider:claudeAgent:native-item:msg_011ChjV6mN7EcUT4rAcGHh2u%3Atext%3A0\",\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1\",\"messageId\":\"message:provider:claudeAgent:native-item:msg_011ChjV6mN7EcUT4rAcGHh2u%3Atext%3A0\",\"createdBy\":\"agent\",\"creationSource\":\"provider\",\"type\":\"assistant_message\",\"status\":\"completed\",\"title\":null,\"text\":\"The speech adapter is written and its tests pass: 36 passed, 1 skipped, through the `p07-check.py` wrapper. The skipped test is the file-symlink one, because this user can't create symlinks. The Windows junction test did run and passed.\\n\\nThe first command proved the cwd, git root, branch `build/prototype` and HEAD `561aa33f…`, and the dirty tree was left alone. I confirmed hold `dk-e0c585c87318` was live (pid 27980, token matched) before any write. I wrote only the four owned paths and created no scratch directory.\\n\\n**Files**\\n\\n| File | sha256 |\\n|---|---|\\n| `src/hive/speech_tools.py` | `7f9f4ff6e406491696c8dc819ad2accc6eb9834c885e7a3639922890dee2bc0e` |\\n| `src/hive/windows_speech.ps1` | `122d0a8b1dda59b1e9d3cb717f21505a64602e3e9b77cc0df406da61389e0e38` |\\n| `tests/test_speech_tools.py` | `39efbedaa98de980ff7ee3ffefda24333fd7557252ce8d21da1f300ea9422370` |\\n| `cohesive/p07-speech-worker.md` | the report, not self-hashed |\\n\\nThe final test receipt is `cohesive/p07-speech-d47dda38.json`. The wrapper's disk lease `dk-9e14157e910f` shows RELEASED, and source was unchanged during the run. Two earlier wrapper runs also left receipts, `p07-speech-8eda1e9a` and `p07-speech-885d8038`. The first of those failed on a bug in one of my own test assertions, which I fixed.\\n\\n**Interface**\\n- It has the same shape as `site_tools.py`: `CAPABILITIES[\\\"speech.transcribe\\\"]`, `execute` and `observe`, plus a stdin `main`.\\n- Input is a directory holding exactly `speech.wav` and `grammar.json`.\\n- `args` is `{}` or only `timeout_s` (1–30) and `min_confidence` (0–1).\\n- Output is `speech-receipt.json` plus `native-transcript.json`.\\n- `execute` returns `None` on invalid input or native failure. A genuine no-speech or low-confidence result is written as `outcome: rejected`, and `observe` returns `ok:false` for it.\\n- The only process launched is fixed Windows PowerShell running the bundled helper, with the request on stdin as ASCII JSON.\\n- The native answer must match the fixed recognizer, the grammar and the WAV header. The helper also hashes the WAV before and after recognition, and Python re-reads the inputs afterward.\\n- `observe` ignores any success flag in the receipt. It re-hashes the current bytes, reruns the native recognizer, and rebuilds the receipt. It then requires equality on every field except times and confidence, which may differ by up to 0.02.\\n\\n**Native check:** these tests are not mocked. The real tests copied the read-only calibration WAVs into test temp and recognized all three phrases. The recorded assembly sha256 matched `a5824a64…efdaefe38`, and the observer's rerun passed. A generated silence WAV was rejected as `no-recognition`.\\n\\n**Limits**\\n- This is file ingestion of synthetic calibration audio, not live-microphone qualification and not general ASR.\\n- Only mono 16-bit PCM WAV is accepted.\\n- The assembly identity is the actual one, not a pin, so an OS update that changes it will make old receipts fail the observer's rerun.\\n- Each `observe` call costs one native recognition, about a second.\\n- Token usage for this worker is unknown.\\n\\nThe report also has the registry snippet for the integrator. It covers merging `CAPABILITIES`, an `_BUILTIN_IMPL` entry pinning both files, a `speech.` dispatch prefix in `work_orders.py`, and adding both files to `builtin_tools_sha256` in `compositions.py`. I did not apply any of it. I'm releasing all four files back to the coordinator.\",\"textTruncated\":false,\"nextTextOffset\":null,\"updatedAt\":\"2026-12-05T23:57:56.912Z\"}],\"nextPosition\":37,\"hasMore\":false,\"earlierPosition\":37}"
+        }
+      ],
+      "structuredContent": {
+        "thread": {
+          "threadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc",
+          "projectId": "3b11b8d1-435f-4a96-a791-355c84f0a75c",
+          "title": "P07 fixed speech tool",
+          "link": "[P07 fixed speech tool](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc)",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "status": "completed",
+          "latestRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1",
+          "activeRunId": null,
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-sonnet-5-5",
+          "runtimeMode": "full-access",
+          "interactionMode": "default",
+          "linkedPullRequest": null,
+          "pullRequests": [],
+          "pullRequestCount": 0,
+          "openPullRequestCount": 0,
+          "titleRegeneration": null,
+          "lastTitleRegeneration": null,
+          "branch": "master",
+          "worktreePath": null,
+          "parentThreadId": "07c008c6-d6d5-4566-b450-21a4bbe2268e",
+          "relationshipToParent": "subagent",
+          "runCount": 1,
+          "itemCount": 39,
+          "pendingRequestCount": 0,
+          "archived": false,
+          "settled": false,
+          "settledAt": null,
+          "snoozed": false,
+          "snoozedUntil": null,
+          "pinned": false,
+          "blockedOnThreadWait": false,
+          "pendingBackgroundTasks": [],
+          "createdAt": "2026-12-05T23:52:32.853Z",
+          "updatedAt": "2026-12-05T23:58:28.271Z"
+        },
+        "recentRuns": [
+          {
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1",
+            "ordinal": 1,
+            "status": "completed",
+            "providerInstanceId": "claudeAgent",
+            "model": "claude-sonnet-5-5",
+            "executedModel": "claude-sonnet-5-5",
+            "requestedAt": "2026-12-05T23:52:32.856Z",
+            "startedAt": "2026-12-05T23:52:32.936Z",
+            "completedAt": "2026-12-05T23:57:57.415Z"
+          }
+        ],
+        "items": [
+          {
+            "position": 37,
+            "visibility": "local",
+            "sourceThreadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc",
+            "itemId": "turn-item:provider:claudeAgent:native-item:msg_011ChjV6mN7EcUT4rAcGHh2u%3Atext%3A0",
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1",
+            "messageId": "message:provider:claudeAgent:native-item:msg_011ChjV6mN7EcUT4rAcGHh2u%3Atext%3A0",
+            "createdBy": "agent",
+            "creationSource": "provider",
+            "type": "assistant_message",
+            "status": "completed",
+            "title": null,
+            "text": "The speech adapter is written and its tests pass: 36 passed, 1 skipped, through the `p07-check.py` wrapper. The skipped test is the file-symlink one, because this user can't create symlinks. The Windows junction test did run and passed.\n\nThe first command proved the cwd, git root, branch `build/prototype` and HEAD `561aa33f…`, and the dirty tree was left alone. I confirmed hold `dk-e0c585c87318` was live (pid 27980, token matched) before any write. I wrote only the four owned paths and created no scratch directory.\n\n**Files**\n\n| File | sha256 |\n|---|---|\n| `src/hive/speech_tools.py` | `7f9f4ff6e406491696c8dc819ad2accc6eb9834c885e7a3639922890dee2bc0e` |\n| `src/hive/windows_speech.ps1` | `122d0a8b1dda59b1e9d3cb717f21505a64602e3e9b77cc0df406da61389e0e38` |\n| `tests/test_speech_tools.py` | `39efbedaa98de980ff7ee3ffefda24333fd7557252ce8d21da1f300ea9422370` |\n| `cohesive/p07-speech-worker.md` | the report, not self-hashed |\n\nThe final test receipt is `cohesive/p07-speech-d47dda38.json`. The wrapper's disk lease `dk-9e14157e910f` shows RELEASED, and source was unchanged during the run. Two earlier wrapper runs also left receipts, `p07-speech-8eda1e9a` and `p07-speech-885d8038`. The first of those failed on a bug in one of my own test assertions, which I fixed.\n\n**Interface**\n- It has the same shape as `site_tools.py`: `CAPABILITIES[\"speech.transcribe\"]`, `execute` and `observe`, plus a stdin `main`.\n- Input is a directory holding exactly `speech.wav` and `grammar.json`.\n- `args` is `{}` or only `timeout_s` (1–30) and `min_confidence` (0–1).\n- Output is `speech-receipt.json` plus `native-transcript.json`.\n- `execute` returns `None` on invalid input or native failure. A genuine no-speech or low-confidence result is written as `outcome: rejected`, and `observe` returns `ok:false` for it.\n- The only process launched is fixed Windows PowerShell running the bundled helper, with the request on stdin as ASCII JSON.\n- The native answer must match the fixed recognizer, the grammar and the WAV header. The helper also hashes the WAV before and after recognition, and Python re-reads the inputs afterward.\n- `observe` ignores any success flag in the receipt. It re-hashes the current bytes, reruns the native recognizer, and rebuilds the receipt. It then requires equality on every field except times and confidence, which may differ by up to 0.02.\n\n**Native check:** these tests are not mocked. The real tests copied the read-only calibration WAVs into test temp and recognized all three phrases. The recorded assembly sha256 matched `a5824a64…efdaefe38`, and the observer's rerun passed. A generated silence WAV was rejected as `no-recognition`.\n\n**Limits**\n- This is file ingestion of synthetic calibration audio, not live-microphone qualification and not general ASR.\n- Only mono 16-bit PCM WAV is accepted.\n- The assembly identity is the actual one, not a pin, so an OS update that changes it will make old receipts fail the observer's rerun.\n- Each `observe` call costs one native recognition, about a second.\n- Token usage for this worker is unknown.\n\nThe report also has the registry snippet for the integrator. It covers merging `CAPABILITIES`, an `_BUILTIN_IMPL` entry pinning both files, a `speech.` dispatch prefix in `work_orders.py`, and adding both files to `builtin_tools_sha256` in `compositions.py`. I did not apply any of it. I'm releasing all four files back to the coordinator.",
+            "textTruncated": false,
+            "nextTextOffset": null,
+            "updatedAt": "2026-12-05T23:57:56.912Z"
+          }
+        ],
+        "nextPosition": 37,
+        "hasMore": false,
+        "earlierPosition": 37
+      },
+      "isError": false
+    }
+  },
+  "tokens": "unknown",
+  "cache": "unknown",
+  "subscription_usage": "unknown"
+}

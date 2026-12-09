@@ -1,0 +1,29 @@
+{
+  "schema": "hive-p08-bytecode-scope-correction-v1",
+  "at": 1796531398.1052532,
+  "evidence": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-bytecode-readback-final.json",
+    "sha256": "d0fb5abddf47f6974c3b001fb7683bba40973dda3a0003022f7671986e773b68"
+  },
+  "retained_prior_receipts": [
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-bytecode-readback-initial.json",
+      "sha256": "18b72370cd824c25a49d4b61a0a4780621b11b3634d21530c71557872a419c4d"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-bytecode-readback-closeout.json",
+      "sha256": "522ceb2d905777af8324fc4a743fa7db7e797ab4ec503cdcccc27d85700964c2"
+    }
+  ],
+  "failed_check": {
+    "kind": "coordinator closeout preparation assertion",
+    "exit": 1,
+    "stage": "before any output/report write",
+    "cause": "Compared full128currentpyc against an11file baseline subset",
+    "dependent_report_writes_executed": false
+  },
+  "finding": "Four additional current cache files total247097logicalbytes have P08mtime. Exact writer/cumulativewrites not captured. All11namedP07files remain byte-and-mtime identical.",
+  "no_bytecode_requirement": "PYTHONDONTWRITEBYTECODE=1 and Python311-B remain required; observed caches are retained deviation, not compliance proof or retroactive admission.",
+  "source_and_tests_changed": false,
+  "cleanup": false
+}

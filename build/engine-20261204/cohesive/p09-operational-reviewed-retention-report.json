@@ -1,0 +1,72 @@
+{
+  "schema": "p09-reviewed-retention-implementation-v1",
+  "at": 1796584586.971248,
+  "status": "FOCUSED_TESTS_PASS_AWAITING_INDEPENDENT_REVIEW",
+  "source_sha256": "b83fc23ff37c42011d96b070c437a6de62a0dba9502dce02188033798d0759fa",
+  "tests_sha256": "3cde84567da3a8af0d3e75616965b745f7e02fcf5b1460edd41e00535e9495bf",
+  "before_source": "p09-operational-before-reviewed-retention.py",
+  "before_tests": "p09-operational-tests-before-reviewed-retention.py",
+  "observed_body_unchanged": true,
+  "behavior": [
+    "Explicit retain_candidate appends an activation refusal with exact job/candidate/comparison/delivery and immutable evidence refs.",
+    "DELIVERED remains DELIVERED. Only its bound canonical retained review permits successor registration.",
+    "Submit re-reads review evidence and delivery; changed/missing/tampered evidence refuses without queueing.",
+    "Author cannot self-retain as activation authority; authority is an audit role, not authentication.",
+    "No selection/checkpoint/source job mutation.",
+    "Delivered review evidence diagnoses layer unknown; never misstates delivery as a source failure."
+  ],
+  "tests": {
+    "passed": 56,
+    "failed": 0,
+    "pytest_s": 19.73,
+    "process_s": 20.3,
+    "log": "C:/hive-work/p09-checks/operational-20261206T111439/pytest.log",
+    "junit": "C:/hive-work/p09-checks/operational-20261206T111439/junit.xml",
+    "source_files": [
+      "tests/test_operational_learning.py",
+      "tests/test_operational_supervisor.py"
+    ]
+  },
+  "prior_attempt": {
+    "passed": 54,
+    "failed": 2,
+    "cause": "New tests incorrectly called Store.put instead of Store.set; runtime source unchanged for rerun. Checkpoint assertion key also corrected.",
+    "log": "C:/hive-work/p09-checks/operational-20261206T111117/pytest.log"
+  },
+  "reservations": [
+    {
+      "rid": "dk-564eaa30a6bf",
+      "state": "RELEASED",
+      "outcome": "error"
+    },
+    {
+      "rid": "dk-79ee9f3dadb1",
+      "state": "RELEASED",
+      "outcome": "ok"
+    },
+    {
+      "rid": "dk-05957b65cd25",
+      "state": "RELEASED",
+      "outcome": "ok"
+    }
+  ],
+  "canonical_api_used": false,
+  "limitations": [
+    "No canonical hypothesis/review was changed with this new API yet.",
+    "Shared source_call/supervisor integration work is concurrent; final affected integration remains required.",
+    "Role separation is declared process authority, not an OS sandbox."
+  ],
+  "prior_pass": {
+    "passed": 56,
+    "failed": 0,
+    "pytest_s": 19.73,
+    "process_s": 20.3,
+    "log": "C:/hive-work/p09-checks/operational-20261206T111439/pytest.log",
+    "junit": "C:/hive-work/p09-checks/operational-20261206T111439/junit.xml",
+    "source_files": [
+      "tests/test_operational_learning.py",
+      "tests/test_operational_supervisor.py"
+    ]
+  },
+  "independent_review_task": "2b69ed2a-326f-4a17-a38a-6d0c21945973 ordinal2"
+}

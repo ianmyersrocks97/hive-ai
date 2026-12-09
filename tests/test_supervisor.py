@@ -31,6 +31,7 @@ def _fake(src, text, checks, timeout=None, max_out=None, *, backend, operator_cl
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     monkeypatch.setattr(EC, "run_isolated", _fake)
+    monkeypatch.setattr(S.shutil, "disk_usage", lambda path: types.SimpleNamespace(total=16 << 30, used=8 << 30, free=8 << 30))
     store = tmp_path / "s"
     s = Store(store); O.import_bundle(s); s.close()
     allowed = tmp_path / "allowed"; allowed.mkdir()
@@ -360,6 +361,8 @@ SITECUSTOMIZE = """
 import os, time
 d = os.environ.get("SUP_TEST_DIR")
 if d:
+    import shutil, types
+    shutil.disk_usage = lambda path: types.SimpleNamespace(total=16 << 30, used=8 << 30, free=8 << 30)
     from hive import experiment_compare as EC, goal_runner as G
     def fake(src, text, checks, timeout=None, max_out=None, *, backend, operator_class):
         ns = {}; exec(compile(src, "<genome>", "exec"), ns); return ns["apply"](text, checks)

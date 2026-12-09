@@ -1,0 +1,95 @@
+{
+  "allowed_files": [
+    "src/hive/local_profile.py"
+  ],
+  "artifacts": {
+    "how_to_run": "Apply change.patch only to the pinned base; run independent checker with staged checkout path. rollback.patch restores original bytes.",
+    "limitations": "Model-generated isolated patch; parent checkout already contains independently authored repair, compare equivalence rather than overwrite."
+  },
+  "backend": "openai/gpt-oss-20b",
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_gpu_profile_source.py",
+        "{work}"
+      ],
+      "name": "independent-reserved-vram-check",
+      "timeout_s": 30,
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1"
+      }
+    },
+    {
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "from pathlib import Path; p=Path('src/hive/local_profile.py'); compile(p.read_bytes(),str(p),\"exec\")"
+      ],
+      "name": "compile-profile",
+      "timeout_s": 30,
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1"
+      }
+    }
+  ],
+  "collect_stats": true,
+  "constraints": [
+    "Only edit src/hive/local_profile.py. The independent checker is immutable. Do not change the reserve policy or fabricate a constant value.",
+    "Use Python standard library and the already installed nvidia-smi. Preserve failure on ambiguous GPU inventory.",
+    "Use small unique substrings for find/replace, avoiding long lines and alignment whitespace. JSON-escape strings only once. All required edits must be supplied together so the new free variable is defined before use."
+  ],
+  "evidence": "Real defect discovered during this campaign; separate executable assertions cover reserved-memory differences and three measured samples. Retry of sj-1ac6d27be306 after measured Windows long-path extraction failure; shorter staging root, same objective and checks. Policy candidate after observed double-escaped/misaligned finds and missing variable from failed job sj-09f945b9e753; unchanged objective acceptance.",
+  "limits": {
+    "call_timeout_s": 180,
+    "in": 4096,
+    "max_edits": 5,
+    "max_repairs": 2,
+    "out": 28672
+  },
+  "objective": "Correct HIVE GPU headroom measurement. nvidia-smi reserves some VRAM outside memory.used, so total minus used overstates allocatable memory. Request memory.free explicitly and return that measured value as gpu_free_mib. Preserve actual total/used, RAM, disk, OBS detection and all safety behavior.",
+  "regions": [
+    {
+      "end": 32,
+      "file": "src/hive/local_profile.py",
+      "start": 16
+    }
+  ],
+  "repository": {
+    "path": "C:/hive-work/cmp",
+    "revision": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf"
+  },
+  "schema": "hive-source-contract-v1",
+  "source_group": "hive-gpu-headroom",
+  "workdir_root": "C:/hive-jobs",
+  "resident_context": true,
+  "runtime_retest": {
+    "campaign": "P09",
+    "previous_job": "sj-81174d119a2f",
+    "previous_contract_ref": "artifacts/81174d119a2f6158688acbdc37feaf7a717ba50ec7b0800dbe643be529bbfa36.json",
+    "classification": "same-source residual-after-procedure-fix measurement; task evidence class remains unqualified",
+    "executor_head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "executor_source_sha256": {
+      "src\\hive\\source_workflow.py": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+      "src\\hive\\m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861"
+    },
+    "hypothesis": "Use the reviewed syntax/anchor guards and actual resident output allowance before considering a weight change.",
+    "input_allowance": 4096,
+    "output_allowance_derivation": "captured contextLength minus retained input allowance",
+    "captured_context_length": 32768,
+    "checker_pins": {
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_gpu_profile_source.py": "2a324aa16704dd9b8330598f9a2d0004667ccff0fe44a8acbe2486aefa61e2c8"
+    },
+    "new_independent_group": false,
+    "source_base": "original faulty contract base retained for matched residual measurement; current parent already has its independent repair",
+    "compile_check_change": "Equivalent in-memory compile; py_compile explicitly writes bytecode despite -B."
+  }
+}

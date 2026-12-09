@@ -1,0 +1,61 @@
+{
+  "schema": "p10-obs-run004-independent-review-v1",
+  "verdicts": {
+    "capture_run004": "ACCEPTED_MECHANICAL_CONFIRMED (receipt, raw samples, canonical records, process state consistent)",
+    "useful_job_sj-106ff9f84c6e": "FAILED_CORRECTLY: no accepted delivery, no useful-output claim; ordinary resident gpt-oss route proven by exact raw join",
+    "not_claimed": ["useful-output/delivery/specialist acceptance", "full P09/P10/P12 acceptance", "quality beyond decodability", "speed/slowdown (no matched baseline)", "C13 string binding as route proof"]
+  },
+  "actions": "reads, hashes, closed ReadOnlyStore reads, pid liveness, one ctypes listener-table read; no tests/reruns/native processes/model/OBS calls/writes beyond these files",
+  "target": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "root_hold": {"key": "resources/disk/dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_token_equal": true, "checked": "immediately before writing these files"},
+  "identities": {
+    "wrapper": "3a42903dd4551baee8d82a3585ea318fc6d2d4b09208611fa326a83615dc6bc2",
+    "checker": "808345e31f20a36d2e8e2da1a1cc96566a7c4c3e04ddbde3ef9a779e7907ce55",
+    "requirements": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+    "controller": "17f8ab02e4b2906717b02ef8679212734de6257ac7fefde3c3fad1141a448104",
+    "contract": "6b6ee5b3965c45dd41ab8222f645faf7ed268460ec457ec6ad0856b1e71a1993",
+    "root_output_path_review": "5e3b63ecf1d1a181bafc4c7773effd255c82c7d53e35ae02e74e954deae7fde7",
+    "mechanical_check": "5600f2a575aa23ead19df2a651c8793e1cf74608bdb388d3d89748d3db1521d0",
+    "receipt": "58f7f77290322abc08b9c03b517396444bc70b202092e4a3b9234263d6a13536",
+    "recording": "c479e670f3a5bcc25bbfd57c9982ce40f2f9a9b2bd496660aca7b7305d52f1cd",
+    "frame_evidence": "008f9e27f80acc706582f7574c3e5694a65162837b517476ccf7f291ae0af252",
+    "controller_receipt": "df4d59560e6c93ac27516c50d147e9e058ee1386ae11947468b28847c599fcc2",
+    "run004_launch": "aff509286c68ae95bdba1f0e719f0648e7d54e5b15ba4118c500b9fd3fc10b07",
+    "run004_controller_launch": "a918bb8baaac6aec699ad89f96f629c22fd6d51eb8d9c8747c36f72893f0e1a0",
+    "run004_preflight": "dbb2fe6298f64305262e182c2779e0cdc868b285070fcd5047708de328bc91bf",
+    "run004_predispatch_profile": "088df0bd37663c38c84cdffe55f2ce7adf5d90677d31ebd1e02dd17168212d73"
+  },
+  "capture": {
+    "receipt": {"status": "CLOSED_CLEAN", "rows": 33, "failures": [], "stop": {"reason": "job_finished", "method": "graceful", "exit_code": 0, "exit_confirmed": true, "job_closed_after_confirmed_exit": true, "record_inactive_observed": true, "listener_after": []}, "recording": {"bytes": 3781234, "decoded_frames": 1912, "dims": [720, 1280], "duration_s": 63.733, "stable": true, "decode_ok": true}},
+    "mechanical": {"verdict": "ACCEPTED_MECHANICAL", "C01_C16": "all pass"},
+    "interval": {"dispatched": 1796597326.5222132, "finished": 1796597360.3340101, "job_interval_s": 33.8118, "record_started": 1796597297.2875323, "record_stopped": 1796597361.0276263, "rows_pre_within_post": [15, 17, 1]},
+    "counters_observational": {"render_frames_delta": 1865, "output_frames_delta": 1865, "render_skipped": [0, 0], "output_skipped": [0, 0], "decoded_vs_last_row_output_frames": [1912, 1909], "threshold": "none"},
+    "protected": {"before": 1317, "after": 1317, "equal": true},
+    "governor": {"first_during": "interactive_obs: local_inference admitted; training and CPU demand refused", "after": "all admitted (OBS gone)"},
+    "holds": {"wrapper_dk-f7de58f91ce6": "RELEASED/ok (out growth 3781234)", "controller_ledger_dk-d348bc45d879": "RELEASED/ok", "job_disk_dk-483b1abc28b3": "RELEASED/error (terminal-v2 completed exhaustion)", "active_disk_records_now": ["dk-bb2e4055a3ec root hold only"]},
+    "processes": {"wrapper_28828": "gone", "obs_22524": "gone", "controller_9616": "gone", "listeners_27110": []},
+    "controller": {"owner": "sup-3416-b8004d pid 3416 token 134410670836214207", "transitions": "QUEUED->RUNNING->FAILED", "observer_stop": "terminal", "restore": "pause set true, maintenance_hold kept true, held_confirmed true", "ctl_now": {"pause": true, "maintenance_hold": true, "stop": false}, "checkpoint_unchanged": true, "unfinished_model_leases": []},
+    "prior_runs_retained": {"run-001": "FAILED (runtime file set extra portable_mode.txt)", "run-002": "FORCED_STOP (GetVersion not ready)", "run-003": "FAILED (no recording bytes)"}
+  },
+  "useful_job": {
+    "route": {"model": "openai/gpt-oss-20b (request and response)", "path": "/api/v0/chat/completions", "max_tokens": 30720, "hive_binding": false, "lease_category": "local_inference", "resident_context": true, "context_length": 32768, "lease_owner_pid": 3416},
+    "calls": [
+      {"attempt": 1, "lease": "rl-4b279873f63f", "started": 1796597347.397, "latency_s": 3.312, "prompt": 1074, "completion": 565, "reasoning": 464, "settled_active_s": 3.609},
+      {"attempt": 2, "lease": "rl-e097db3cd24f", "started": 1796597353.862, "latency_s": 0.922, "prompt": 1383, "completion": 130, "reasoning": 26, "settled_active_s": 1.079},
+      {"attempt": 3, "lease": "rl-a8d4b29e5a56", "started": 1796597357.818, "latency_s": 0.89, "prompt": 1378, "completion": 136, "reasoning": 43, "settled_active_s": 1.031}
+    ],
+    "no_double_count": {"job_usage": {"in": 3835, "out": 831, "active_s": 5.719, "calls": 3}, "sums_match_leases_and_raw": true, "campaign_attempts_used": {"before": 651, "after": 654}},
+    "cache": "not exposed (cache_count_available false; no prompt_tokens_details); ledger cached_read 0 is a default, not a measurement",
+    "checker_whole_results": [
+      {"attempt": 1, "edit": "add 'reserved-vram' to _PROTECTED", "targets": "0/3 not_opened_protected_path", "retention": "17/17"},
+      {"attempt": 2, "edit": "revert attempt 1 (net no-op)", "targets": "0/3", "retention": "17/17"},
+      {"attempt": 3, "edit": "remove 'reserved' from _PROTECTED", "targets": "3/3", "retention": "10/17", "regressed": ["protected-reserved-input", "wrong-placement", "traversal-placement", "spoofed-role", "file-symlink-spy", "resolve-escape-spy", "junction-escape"], "mechanism": "read attempted (no_read false, status unreadable) on synthetic protected fixtures"}
+    ],
+    "failure_reason": "substring-based _PROTECTED tuple: candidate traded protection removal for target access; frozen retention correctly refused; attempt-3 edit must never be taken as a fix"
+  },
+  "observations_evidence_only": [
+    {"id": "R1", "summary": "out-allowance signal lags: OBS record.outputBytes 1715140 (row 16) -> 3664694 (row 32) while dir_bytes(out) stayed 421888 (open-file size not refreshed on Windows); wrapper B2 check uses dir_bytes, so long captures could overrun out before detection; irrelevant at 3.8 MB vs 668 MB; use max(dir_bytes, record.outputBytes) before long captures"},
+    {"id": "R2", "summary": "GPU free derivation differs (both MiB): wrapper rows carry used/total only (12941/16303 -> total-used ~3362); governor nvidia-smi memory.free 3057-3067 (predispatch 3066); ~305 MiB driver-reserved gap, not a unit error; quote governor value; OBS availableDiskSpace is MB vs row free_bytes in bytes"}
+  ],
+  "worker": {"model": "Claude Opus 5.5", "billing": "authorized subscription, $0 extra", "native_tokens": "unknown", "cache": "unknown", "nested_agents": 0, "polling": false}
+}

@@ -1,0 +1,20 @@
+{
+  "index": 5,
+  "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-ix_gs0ci\\venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "hive",
+    "--store",
+    "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-ix_gs0ci\\installed-acceptance\\never-created",
+    "pantheon",
+    "verifier",
+    "describe",
+    "verifier:json-required-fields@v1"
+  ],
+  "cwd": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-ix_gs0ci\\installed-acceptance\\hostile-cwd",
+  "returncode": 0,
+  "expected": 0,
+  "stdout": "{\n  \"id\": \"verifier:json-required-fields@v1\",\n  \"status\": \"active\",\n  \"implementation\": \"hive.pantheon_verification\",\n  \"method\": \"exact_scoped\",\n  \"supported_scope\": \"Canonical JSON snapshot is an object containing the named top-level fields.\",\n  \"input_schema\": {\n    \"type\": \"object\",\n    \"required\": [\n      \"artifact_ref\",\n      \"acceptance_ref\",\n      \"producer_receipt_ref\"\n    ],\n    \"properties\": {\n      \"artifact_ref\": {\n        \"type\": \"string\",\n        \"pattern\": \"^artifacts/[0-9a-f]{64}\\\\.json$\"\n      },\n      \"acceptance_ref\": {\n        \"type\": \"string\"\n      },\n      \"producer_receipt_ref\": {\n        \"type\": \"string\"\n      }\n    },\n    \"acceptance\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"kind\",\n        \"required_fields\"\n      ],\n      \"properties\": {\n        \"kind\": {\n          \"const\": \"json-required-fields\"\n        },\n        \"required_fields\": {\n          \"type\": \"array\",\n          \"minItems\": 1,\n          \"maxItems\": 256,\n          \"uniqueItems\": true,\n          \"items\": {\n            \"type\": \"string\",\n            \"minLength\": 1\n          }\n        }\n      }\n    }\n  },\n  \"output_schema\": {\n    \"type\": \"object\",\n    \"required\": [\n      \"outcome\",\n      \"details\"\n    ],\n    \"properties\": {\n      \"outcome\": {\n        \"enum\": [\n          \"accepted\",\n          \"refuted\"\n        ]\n      },\n      \"details\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"root_is_object\",\n          \"missing\"\n        ]\n      }\n    }\n  },\n  \"reference_type\": \"deterministic structural property\",\n  \"required_data\": [\n    \"immutable JSON snapshot\",\n    \"acceptance contract\",\n    \"actual work-order observation\",\n    \"live input/output/source pins\"\n  ],\n  \"fixture_author_lineage\": \"hive:fixture:synthetic-development@v1\",\n  \"evaluator_lineage\": \"hive:evaluator:s05@v1\",\n  \"blind_spots\": [\n    \"field values and semantics\",\n    \"arbitrary JSON Schema\",\n    \"factual truth\",\n    \"broad C03 or C20 capability\"\n  ],\n  \"tolerances\": \"none; exact field names\",\n  \"calibration\": null,\n  \"cost\": {\n    \"model_calls\": 0,\n    \"spend\": 0,\n    \"wall_seconds\": null\n  },\n  \"failure_modes\": [\n    \"missing evidence\",\n    \"unsupported contract\",\n    \"non-object output\",\n    \"missing field\"\n  ],\n  \"invalidation\": [\n    \"verifier revocation\",\n    \"verifier code or dependency drift\",\n    \"registry drift\",\n    \"input or output or producer source drift\"\n  ],\n  \"allowed_promotion_scope\": \"NONE; artifact property verdict only\",\n  \"implementation_sha256\": \"cd65f589e6d15401f42e888f8780eac4f0e82066a875b2cd680caff0171178fd\"\n}\n",
+  "stderr": ""
+}

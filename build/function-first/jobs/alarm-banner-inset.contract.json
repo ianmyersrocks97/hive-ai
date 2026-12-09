@@ -1,0 +1,37 @@
+{
+ "schema": "hive-source-contract-v1",
+ "objective": "MOM's 2048 Reminder (Android, com.mominc.alarm2048): the in-app 'Update available' offer banner (the `banner` TextView in AlarmActivity.onCreate, gravity TOP over a FrameLayout) sits half under the status bar on this edge-to-edge app (targetSdk 37), so its upper half is hidden and only its lower edge can be tapped. Make the banner's TOP padding include the system status-bar inset so the whole banner and its tap target sit below the status bar. Keep the side and bottom padding (24 / 20), the colours, the text and every other behaviour unchanged.",
+ "source_group": "mom-ui-layout",
+ "evidence": "memory alarm-080 gotchas (27 Nov 2026): 'The 0.7.0 offer banner sits half under the status bar (tap its lower edge); 0.8.0 still uses that banner for the OFFER - move it below the inset next build.' Source MainActivity.kt: banner = TextView(...).apply{ setPadding(24, 20, 24, 20) } added at Gravity.TOP with no WindowInsets handling; app/build.gradle.kts targetSdk = 37.",
+ "repository": {"path": "D:/Repos/mom-alarm-2048", "revision": "80eaa4b"},
+ "allowed_files": ["app/src/main/java/com/mominc/alarm2048/MainActivity.kt"],
+ "constraints": [
+  "minSdk is 29: use androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener and androidx.core.view.WindowInsetsCompat.Type.statusBars(); do not use the API 30 platform WindowInsets.Type.",
+  "The file's import list is not shown: write fully qualified names inside the code, do not add imports.",
+  "The listener must return the insets it was given and must keep padding 24 left/right and 20 bottom; only the top padding becomes 20 + the status-bar inset in pixels.",
+  "Do not edit showBanner or any other function; add the listener right after the `banner = ... .apply { ... }` statement."
+ ],
+ "regions": [
+  {"file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt", "anchor": "private fun showBanner", "before": 1, "after": 5},
+  {"file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt", "anchor": "banner = android.widget.TextView(this).apply", "before": 1, "after": 12}
+ ],
+ "behavior": [
+  {"id": "uses-compat-insets-listener", "kind": "regex", "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt", "pattern": "ViewCompat\\.setOnApplyWindowInsetsListener\\(\\s*banner"},
+  {"id": "status-bar-inset-read", "kind": "regex", "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt", "pattern": "WindowInsetsCompat\\.Type\\.(statusBars|systemBars)\\(\\)"},
+  {"id": "no-api30-platform-type", "kind": "absent", "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt", "pattern": "(?<!Compat\\.)Type\\.(statusBars|systemBars)"},
+  {"id": "side-and-bottom-padding-kept", "kind": "regex", "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt", "pattern": "setPadding\\(24,\\s*20\\s*\\+[^,]+,\\s*24,\\s*20\\)"}
+ ],
+ "checks": [
+  {"name": "gradle-unit-tests-and-debug-build", "argv": ["{work}/gradlew.bat", "--offline", "--no-daemon", "testDebugUnitTest", "assembleDebug"], "cwd": ".", "timeout_s": 900,
+   "env": {"JAVA_HOME": "C:/Tools/jdk-21", "ANDROID_HOME": "D:/Tools/Android"}}
+ ],
+ "assets": [{"from": "local.properties", "required": true}],
+ "workdir_root": "D:/hive-source-jobs",
+ "artifacts": {
+  "preview": {"glob": "app/build/outputs/apk/debug/*.apk", "label": "debug APK built from the patched source"},
+  "how_to_run": "Install preview/*.apk on an emulator or phone (adb install -r). Trigger the offer banner (a newer release in the update manifest, or temporarily call showBanner) and check the whole banner sits below the status bar and the tap target is its full height.",
+  "visual": "REQUIRED and NOT done by the job: capture the banner on an emulator before/after (parent/overseer).",
+  "limitations": "Verified by the project's existing Gradle unit tests + debug build and by source-level behaviour assertions; the on-device visual capture is a separate step."
+ },
+ "limits": {"in": 4096, "out": 2048, "max_repairs": 2, "call_timeout_s": 240, "max_edits": 4}
+}

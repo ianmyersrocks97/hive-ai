@@ -1,0 +1,73 @@
+{
+ "attempts": [
+  "propose#1"
+ ],
+ "behavior": {
+  "assertions": [
+   {
+    "detail": "changed files ['app/src/main/java/com/mominc/alarm2048/MainActivity.kt']",
+    "id": "boundary",
+    "passed": true
+   },
+   {
+    "detail": "regex /ViewCompat\\.setOnApplyWindowInsetsListener\\(\\s*banner/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+    "id": "uses-compat-insets-listener",
+    "passed": true
+   },
+   {
+    "detail": "regex /WindowInsetsCompat\\.Type\\.(statusBars|systemBars)\\(\\)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+    "id": "status-bar-inset-read",
+    "passed": true
+   },
+   {
+    "detail": "absent /(?<!Compat\\.)Type\\.(statusBars|systemBars)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: not found",
+    "id": "no-api30-platform-type",
+    "passed": true
+   },
+   {
+    "detail": "regex /setPadding\\(24,\\s*20\\s*\\+[^,]+,\\s*24,\\s*20\\)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+    "id": "side-and-bottom-padding-kept",
+    "passed": true
+   }
+  ],
+  "changed_files": [
+   "app/src/main/java/com/mominc/alarm2048/MainActivity.kt"
+  ],
+  "passed": true
+ },
+ "changed_files": [
+  "app/src/main/java/com/mominc/alarm2048/MainActivity.kt"
+ ],
+ "checks": [
+  {
+   "duration_s": 47.37,
+   "exit": 0,
+   "log": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b\\logs\\1-gradle-unit-tests-and-debug-build.log",
+   "log_sha256": "793487967b919d81844c127ec0476bc6b8b3c05abcfa3c7ee4b6e443a16f647c",
+   "name": "gradle-unit-tests-and-debug-build",
+   "status": "PASS"
+  }
+ ],
+ "job_id": "sj-10b4b5a5cc5b",
+ "kind": "source_evidence",
+ "patch_applies_to_pristine": true,
+ "patch_sha256": "8ff0c269002d556614edec1153c2a37ff5ff0e5399086d83e8ca43b0daebf380",
+ "preview": [
+  {
+   "bytes": 18182491,
+   "name": "app-debug.apk",
+   "sha256": "08279b06f73d7baff2edd061afe0e1ae4d7c2812b6fcb60468dd2bc525cbc44e"
+  }
+ ],
+ "rollback_restores_original": true,
+ "rollback_sha256": "6889634faf7b64ae1e1ab28559b6cbdda7a3f5a4e148e32973b01ef66cdd8644",
+ "source_revision": "80eaa4bbc7e6e5b63879d9b60452b4d6eaced2a4",
+ "tree": "1faaf2c8c6dd59d9e5d5d6c4f60262753a47d8aa",
+ "usage": {
+  "active_s": 18.805,
+  "calls": 1,
+  "in": 973,
+  "out": 296
+ },
+ "visual_evidence": "REQUIRED and NOT done by the job: capture the banner on an emulator before/after (parent/overseer)."
+}

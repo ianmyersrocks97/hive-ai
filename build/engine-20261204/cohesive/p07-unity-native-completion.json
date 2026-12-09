@@ -1,0 +1,146 @@
+{
+  "status": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"taskId\":\"node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9\",\"childThreadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9\",\"link\":\"[P07 isolated Unity qualification](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9)\",\"childRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1\",\"childNodeId\":\"node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9\",\"status\":\"completed\",\"workState\":\"result_available\",\"hasPendingChildRuns\":false,\"latestTerminalRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1\",\"latestTerminalStatus\":\"completed\",\"latestTerminalSummary\":null,\"latestTerminalResultContextTransferId\":null,\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-sonnet-5-5\",\"executedModel\":\"claude-sonnet-5-5\",\"options\":[{\"id\":\"effort\",\"value\":\"high\"}],\"summary\":\"The native Unity interval is over, with no owned processes left. Android and OBS can launch.\\n\\nRuns B3 and B4, the last two editor launches, exited 0 with `ownedStillAliveAfter=[]`. That covers the editor, package manager, bee, the IL post-processor, shader compilers and the data store. I left Unity Hub (4924) and the Licensing Client (33936) alone. I left both disk holds, `dk-d08a7945009f` and `dk-e0c585c87318`, live for you.\\n\\nA `BestiaryStudio.exe` (pid 10844, from `D:\\\\Bestiary-Studio\\\\build`, started 16:21:19) is running. I didn't start it and haven't stopped it. A normal Director launch starts its worker, so it may be touching private state.\\n\\n**Source and stage**\\n- **Source:** I hashed the 153 source files and `Unity.exe` before and after, and nothing changed.\\n- **Staging:** I staged the project on C: and verified it byte-equal before adding any harness.\\n- **Offline compile:** The real project compiles offline in Unity 6000.6.8f1. I copied the source `Library/PackageCache` (134 MB) so packages resolve, and left the manifest unchanged.\\n\\n**Scene**\\n- **Open and re-save:** `Studio.unity` opens, reopens and re-saves with an identical component list. The re-saved copy has the same sha256 as the original.\\n\\n**Existing checks**\\n- **Passed:** `StudioPart2Checks`, `StudioPhase2CameraChecks` and `StudioWorldSurfaceChecks` pass.\\n- **Failed (original failure kept):** `StudioStageCompositeChecks` fails at its last step. It reads `assets/bestiary/locations/scene_0e2942219daa/B_Foreground_Sides.png`, which isn't in the selected source. Its earlier asserts passed. To clear it, you'd admit copying that one PNG into the stage.\\n\\n**Real behavior**\\n- **Run setup:** In play mode on the real scene, with `--program --session` pointing at an empty owned dir, the real `Studio` component ran for 840 frames. There were five phases: widescreen, ambient listening (all four behaviors seen), full-face, walking along a route (position −1.2 to 1.2), and reduced motion. No worker or network was involved.\\n- **Outputs:** The trace is `trace/B3-rehearsal/trace.csv`. There are 8 render pairs (raw and graded, 518×920) in `trace/B3-rehearsal/render/`.\\n- **Reproducibility:** The live trace isn't bit-reproducible, because Studio uses wall-clock frame time and B3 and B4 hashes differ. A fixed-timestep replay of the same camera and world classes is bit-identical across two separate editor launches (`2f5dce9e…a9cd`). That replay doesn't run through the `Studio` component.\\n\\n**Limits and failures**\\n- **Harness scope:** The harness injects a fixed state and procedural, non-Bestiary art. This is not full Bestiary or MOM streaming.\\n- **Renders:** `OnGUI` never repainted in the batchmode editor, so the PNGs come from the real world-surface and composite classes, not the IMGUI screen path. I viewed only 3 of the PNGs. The widescreen graded frame shows a real perspective world with side rails, floor and backdrop. The zoomed raw frame shows no world behind the body. My procedural body texture also looks vertically flipped. You need to inspect the pixels yourself.\\n- **Harness failures:** Run B1 hung for 600 s and the script killed only my own editor pid. My first compile attempt failed on a harness error I then fixed.\\n- **Unlisted write:** Unity wrote about 365 KB to `C:\\\\Users\\\\ianmy\\\\AppData\\\\LocalLow\\\\Unity\\\\Caches`, which isn't an admitted destination.\\n- **Disk:** Staging grew from 329 MB to 517 MB, against the 3 GiB admitted.\\n- **OpenGame:** Inherited native OpenGame is not covered by this row.\\n\\nFiles are in `C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\`:\\n- `p07-unity-worker.md`\\n- `p07-unity-result.json`\\n\\nEvidence is in `C:\\\\hive-work\\\\p07-apps\\\\unity\\\\`, under `evidence`, `logs` and `trace`.\",\"resultContextTransferId\":\"context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:target-thread:07c008c6-d6d5-4566-b450-21a4bbe2268e:f6fcf06d-4be1-4e86-b3fa-975971c40cfa\",\"hasPendingQuestion\":false,\"pendingApproval\":null,\"waitTimedOut\":false}"
+        }
+      ],
+      "structuredContent": {
+        "taskId": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9",
+        "childThreadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9",
+        "link": "[P07 isolated Unity qualification](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9)",
+        "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1",
+        "childNodeId": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9",
+        "status": "completed",
+        "workState": "result_available",
+        "hasPendingChildRuns": false,
+        "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1",
+        "latestTerminalStatus": "completed",
+        "latestTerminalSummary": null,
+        "latestTerminalResultContextTransferId": null,
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-sonnet-5-5",
+        "executedModel": "claude-sonnet-5-5",
+        "options": [
+          {
+            "id": "effort",
+            "value": "high"
+          }
+        ],
+        "summary": "The native Unity interval is over, with no owned processes left. Android and OBS can launch.\n\nRuns B3 and B4, the last two editor launches, exited 0 with `ownedStillAliveAfter=[]`. That covers the editor, package manager, bee, the IL post-processor, shader compilers and the data store. I left Unity Hub (4924) and the Licensing Client (33936) alone. I left both disk holds, `dk-d08a7945009f` and `dk-e0c585c87318`, live for you.\n\nA `BestiaryStudio.exe` (pid 10844, from `D:\\Bestiary-Studio\\build`, started 16:21:19) is running. I didn't start it and haven't stopped it. A normal Director launch starts its worker, so it may be touching private state.\n\n**Source and stage**\n- **Source:** I hashed the 153 source files and `Unity.exe` before and after, and nothing changed.\n- **Staging:** I staged the project on C: and verified it byte-equal before adding any harness.\n- **Offline compile:** The real project compiles offline in Unity 6000.6.8f1. I copied the source `Library/PackageCache` (134 MB) so packages resolve, and left the manifest unchanged.\n\n**Scene**\n- **Open and re-save:** `Studio.unity` opens, reopens and re-saves with an identical component list. The re-saved copy has the same sha256 as the original.\n\n**Existing checks**\n- **Passed:** `StudioPart2Checks`, `StudioPhase2CameraChecks` and `StudioWorldSurfaceChecks` pass.\n- **Failed (original failure kept):** `StudioStageCompositeChecks` fails at its last step. It reads `assets/bestiary/locations/scene_0e2942219daa/B_Foreground_Sides.png`, which isn't in the selected source. Its earlier asserts passed. To clear it, you'd admit copying that one PNG into the stage.\n\n**Real behavior**\n- **Run setup:** In play mode on the real scene, with `--program --session` pointing at an empty owned dir, the real `Studio` component ran for 840 frames. There were five phases: widescreen, ambient listening (all four behaviors seen), full-face, walking along a route (position −1.2 to 1.2), and reduced motion. No worker or network was involved.\n- **Outputs:** The trace is `trace/B3-rehearsal/trace.csv`. There are 8 render pairs (raw and graded, 518×920) in `trace/B3-rehearsal/render/`.\n- **Reproducibility:** The live trace isn't bit-reproducible, because Studio uses wall-clock frame time and B3 and B4 hashes differ. A fixed-timestep replay of the same camera and world classes is bit-identical across two separate editor launches (`2f5dce9e…a9cd`). That replay doesn't run through the `Studio` component.\n\n**Limits and failures**\n- **Harness scope:** The harness injects a fixed state and procedural, non-Bestiary art. This is not full Bestiary or MOM streaming.\n- **Renders:** `OnGUI` never repainted in the batchmode editor, so the PNGs come from the real world-surface and composite classes, not the IMGUI screen path. I viewed only 3 of the PNGs. The widescreen graded frame shows a real perspective world with side rails, floor and backdrop. The zoomed raw frame shows no world behind the body. My procedural body texture also looks vertically flipped. You need to inspect the pixels yourself.\n- **Harness failures:** Run B1 hung for 600 s and the script killed only my own editor pid. My first compile attempt failed on a harness error I then fixed.\n- **Unlisted write:** Unity wrote about 365 KB to `C:\\Users\\ianmy\\AppData\\LocalLow\\Unity\\Caches`, which isn't an admitted destination.\n- **Disk:** Staging grew from 329 MB to 517 MB, against the 3 GiB admitted.\n- **OpenGame:** Inherited native OpenGame is not covered by this row.\n\nFiles are in `C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\`:\n- `p07-unity-worker.md`\n- `p07-unity-result.json`\n\nEvidence is in `C:\\hive-work\\p07-apps\\unity\\`, under `evidence`, `logs` and `trace`.",
+        "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:target-thread:07c008c6-d6d5-4566-b450-21a4bbe2268e:f6fcf06d-4be1-4e86-b3fa-975971c40cfa",
+        "hasPendingQuestion": false,
+        "pendingApproval": null,
+        "waitTimedOut": false
+      },
+      "isError": false
+    }
+  },
+  "thread": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"thread\":{\"threadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9\",\"projectId\":\"3b11b8d1-435f-4a96-a791-355c84f0a75c\",\"title\":\"P07 isolated Unity qualification\",\"link\":\"[P07 isolated Unity qualification](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9)\",\"createdBy\":\"agent\",\"creationSource\":\"mcp\",\"status\":\"completed\",\"latestRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1\",\"activeRunId\":null,\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-sonnet-5-5\",\"runtimeMode\":\"full-access\",\"interactionMode\":\"default\",\"linkedPullRequest\":null,\"pullRequests\":[],\"pullRequestCount\":0,\"openPullRequestCount\":0,\"titleRegeneration\":null,\"lastTitleRegeneration\":null,\"branch\":\"master\",\"worktreePath\":null,\"parentThreadId\":\"07c008c6-d6d5-4566-b450-21a4bbe2268e\",\"relationshipToParent\":\"subagent\",\"runCount\":1,\"itemCount\":151,\"pendingRequestCount\":0,\"archived\":false,\"settled\":false,\"settledAt\":null,\"snoozed\":false,\"snoozedUntil\":null,\"pinned\":false,\"blockedOnThreadWait\":false,\"pendingBackgroundTasks\":[],\"createdAt\":\"2026-12-05T23:48:40.960Z\",\"updatedAt\":\"2026-12-06T00:23:43.743Z\"},\"recentRuns\":[{\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1\",\"ordinal\":1,\"status\":\"completed\",\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-sonnet-5-5\",\"executedModel\":\"claude-sonnet-5-5\",\"requestedAt\":\"2026-12-05T23:48:40.962Z\",\"startedAt\":\"2026-12-05T23:48:41.024Z\",\"completedAt\":\"2026-12-06T00:23:13.242Z\"}],\"items\":[{\"position\":139,\"visibility\":\"local\",\"sourceThreadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9\",\"itemId\":\"turn-item:provider:claudeAgent:native-item:msg_011ChjWxFM61AYAfxjnZ7KEA%3Athinking%3A1\",\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1\",\"messageId\":\"message:provider:claudeAgent:native-item:msg_011ChjWxFM61AYAfxjnZ7KEA%3Athinking%3A1\",\"createdBy\":\"agent\",\"creationSource\":\"provider\",\"type\":\"assistant_message\",\"status\":\"completed\",\"title\":null,\"text\":\"Native work is done and none of my processes are left running. An unexpected BestiaryStudio.exe (pid 10844, started 16:21, from D:\\\\Bestiary-Studio\\\\build) is still up, and I didn't launch it; I'm now checking the after-hash and viewing renders.\\n\\n\",\"textTruncated\":false,\"nextTextOffset\":null,\"updatedAt\":\"2026-12-06T00:22:13.100Z\"},{\"position\":149,\"visibility\":\"local\",\"sourceThreadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9\",\"itemId\":\"turn-item:provider:claudeAgent:native-item:msg_011ChjX2XRqFrMwr9Wv6misq%3Atext%3A0\",\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1\",\"messageId\":\"message:provider:claudeAgent:native-item:msg_011ChjX2XRqFrMwr9Wv6misq%3Atext%3A0\",\"createdBy\":\"agent\",\"creationSource\":\"provider\",\"type\":\"assistant_message\",\"status\":\"completed\",\"title\":null,\"text\":\"The native Unity interval is over, with no owned processes left. Android and OBS can launch.\\n\\nRuns B3 and B4, the last two editor launches, exited 0 with `ownedStillAliveAfter=[]`. That covers the editor, package manager, bee, the IL post-processor, shader compilers and the data store. I left Unity Hub (4924) and the Licensing Client (33936) alone. I left both disk holds, `dk-d08a7945009f` and `dk-e0c585c87318`, live for you.\\n\\nA `BestiaryStudio.exe` (pid 10844, from `D:\\\\Bestiary-Studio\\\\build`, started 16:21:19) is running. I didn't start it and haven't stopped it. A normal Director launch starts its worker, so it may be touching private state.\\n\\n**Source and stage**\\n- **Source:** I hashed the 153 source files and `Unity.exe` before and after, and nothing changed.\\n- **Staging:** I staged the project on C: and verified it byte-equal before adding any harness.\\n- **Offline compile:** The real project compiles offline in Unity 6000.6.8f1. I copied the source `Library/PackageCache` (134 MB) so packages resolve, and left the manifest unchanged.\\n\\n**Scene**\\n- **Open and re-save:** `Studio.unity` opens, reopens and re-saves with an identical component list. The re-saved copy has the same sha256 as the original.\\n\\n**Existing checks**\\n- **Passed:** `StudioPart2Checks`, `StudioPhase2CameraChecks` and `StudioWorldSurfaceChecks` pass.\\n- **Failed (original failure kept):** `StudioStageCompositeChecks` fails at its last step. It reads `assets/bestiary/locations/scene_0e2942219daa/B_Foreground_Sides.png`, which isn't in the selected source. Its earlier asserts passed. To clear it, you'd admit copying that one PNG into the stage.\\n\\n**Real behavior**\\n- **Run setup:** In play mode on the real scene, with `--program --session` pointing at an empty owned dir, the real `Studio` component ran for 840 frames. There were five phases: widescreen, ambient listening (all four behaviors seen), full-face, walking along a route (position −1.2 to 1.2), and reduced motion. No worker or network was involved.\\n- **Outputs:** The trace is `trace/B3-rehearsal/trace.csv`. There are 8 render pairs (raw and graded, 518×920) in `trace/B3-rehearsal/render/`.\\n- **Reproducibility:** The live trace isn't bit-reproducible, because Studio uses wall-clock frame time and B3 and B4 hashes differ. A fixed-timestep replay of the same camera and world classes is bit-identical across two separate editor launches (`2f5dce9e…a9cd`). That replay doesn't run through the `Studio` component.\\n\\n**Limits and failures**\\n- **Harness scope:** The harness injects a fixed state and procedural, non-Bestiary art. This is not full Bestiary or MOM streaming.\\n- **Renders:** `OnGUI` never repainted in the batchmode editor, so the PNGs come from the real world-surface and composite classes, not the IMGUI screen path. I viewed only 3 of the PNGs. The widescreen graded frame shows a real perspective world with side rails, floor and backdrop. The zoomed raw frame shows no world behind the body. My procedural body texture also looks vertically flipped. You need to inspect the pixels yourself.\\n- **Harness failures:** Run B1 hung for 600 s and the script killed only my own editor pid. My first compile attempt failed on a harness error I then fixed.\\n- **Unlisted write:** Unity wrote about 365 KB to `C:\\\\Users\\\\ianmy\\\\AppData\\\\LocalLow\\\\Unity\\\\Caches`, which isn't an admitted destination.\\n- **Disk:** Staging grew from 329 MB to 517 MB, against the 3 GiB admitted.\\n- **OpenGame:** Inherited native OpenGame is not covered by this row.\\n\\nFiles are in `C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\`:\\n- `p07-unity-worker.md`\\n- `p07-unity-result.json`\\n\\nEvidence is in `C:\\\\hive-work\\\\p07-apps\\\\unity\\\\`, under `evidence`, `logs` and `trace`.\",\"textTruncated\":false,\"nextTextOffset\":null,\"updatedAt\":\"2026-12-06T00:23:12.742Z\"}],\"nextPosition\":149,\"hasMore\":false,\"earlierPosition\":139}"
+        }
+      ],
+      "structuredContent": {
+        "thread": {
+          "threadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9",
+          "projectId": "3b11b8d1-435f-4a96-a791-355c84f0a75c",
+          "title": "P07 isolated Unity qualification",
+          "link": "[P07 isolated Unity qualification](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9)",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "status": "completed",
+          "latestRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1",
+          "activeRunId": null,
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-sonnet-5-5",
+          "runtimeMode": "full-access",
+          "interactionMode": "default",
+          "linkedPullRequest": null,
+          "pullRequests": [],
+          "pullRequestCount": 0,
+          "openPullRequestCount": 0,
+          "titleRegeneration": null,
+          "lastTitleRegeneration": null,
+          "branch": "master",
+          "worktreePath": null,
+          "parentThreadId": "07c008c6-d6d5-4566-b450-21a4bbe2268e",
+          "relationshipToParent": "subagent",
+          "runCount": 1,
+          "itemCount": 151,
+          "pendingRequestCount": 0,
+          "archived": false,
+          "settled": false,
+          "settledAt": null,
+          "snoozed": false,
+          "snoozedUntil": null,
+          "pinned": false,
+          "blockedOnThreadWait": false,
+          "pendingBackgroundTasks": [],
+          "createdAt": "2026-12-05T23:48:40.960Z",
+          "updatedAt": "2026-12-06T00:23:43.743Z"
+        },
+        "recentRuns": [
+          {
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1",
+            "ordinal": 1,
+            "status": "completed",
+            "providerInstanceId": "claudeAgent",
+            "model": "claude-sonnet-5-5",
+            "executedModel": "claude-sonnet-5-5",
+            "requestedAt": "2026-12-05T23:48:40.962Z",
+            "startedAt": "2026-12-05T23:48:41.024Z",
+            "completedAt": "2026-12-06T00:23:13.242Z"
+          }
+        ],
+        "items": [
+          {
+            "position": 139,
+            "visibility": "local",
+            "sourceThreadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9",
+            "itemId": "turn-item:provider:claudeAgent:native-item:msg_011ChjWxFM61AYAfxjnZ7KEA%3Athinking%3A1",
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1",
+            "messageId": "message:provider:claudeAgent:native-item:msg_011ChjWxFM61AYAfxjnZ7KEA%3Athinking%3A1",
+            "createdBy": "agent",
+            "creationSource": "provider",
+            "type": "assistant_message",
+            "status": "completed",
+            "title": null,
+            "text": "Native work is done and none of my processes are left running. An unexpected BestiaryStudio.exe (pid 10844, started 16:21, from D:\\Bestiary-Studio\\build) is still up, and I didn't launch it; I'm now checking the after-hash and viewing renders.\n\n",
+            "textTruncated": false,
+            "nextTextOffset": null,
+            "updatedAt": "2026-12-06T00:22:13.100Z"
+          },
+          {
+            "position": 149,
+            "visibility": "local",
+            "sourceThreadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9",
+            "itemId": "turn-item:provider:claudeAgent:native-item:msg_011ChjX2XRqFrMwr9Wv6misq%3Atext%3A0",
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1",
+            "messageId": "message:provider:claudeAgent:native-item:msg_011ChjX2XRqFrMwr9Wv6misq%3Atext%3A0",
+            "createdBy": "agent",
+            "creationSource": "provider",
+            "type": "assistant_message",
+            "status": "completed",
+            "title": null,
+            "text": "The native Unity interval is over, with no owned processes left. Android and OBS can launch.\n\nRuns B3 and B4, the last two editor launches, exited 0 with `ownedStillAliveAfter=[]`. That covers the editor, package manager, bee, the IL post-processor, shader compilers and the data store. I left Unity Hub (4924) and the Licensing Client (33936) alone. I left both disk holds, `dk-d08a7945009f` and `dk-e0c585c87318`, live for you.\n\nA `BestiaryStudio.exe` (pid 10844, from `D:\\Bestiary-Studio\\build`, started 16:21:19) is running. I didn't start it and haven't stopped it. A normal Director launch starts its worker, so it may be touching private state.\n\n**Source and stage**\n- **Source:** I hashed the 153 source files and `Unity.exe` before and after, and nothing changed.\n- **Staging:** I staged the project on C: and verified it byte-equal before adding any harness.\n- **Offline compile:** The real project compiles offline in Unity 6000.6.8f1. I copied the source `Library/PackageCache` (134 MB) so packages resolve, and left the manifest unchanged.\n\n**Scene**\n- **Open and re-save:** `Studio.unity` opens, reopens and re-saves with an identical component list. The re-saved copy has the same sha256 as the original.\n\n**Existing checks**\n- **Passed:** `StudioPart2Checks`, `StudioPhase2CameraChecks` and `StudioWorldSurfaceChecks` pass.\n- **Failed (original failure kept):** `StudioStageCompositeChecks` fails at its last step. It reads `assets/bestiary/locations/scene_0e2942219daa/B_Foreground_Sides.png`, which isn't in the selected source. Its earlier asserts passed. To clear it, you'd admit copying that one PNG into the stage.\n\n**Real behavior**\n- **Run setup:** In play mode on the real scene, with `--program --session` pointing at an empty owned dir, the real `Studio` component ran for 840 frames. There were five phases: widescreen, ambient listening (all four behaviors seen), full-face, walking along a route (position −1.2 to 1.2), and reduced motion. No worker or network was involved.\n- **Outputs:** The trace is `trace/B3-rehearsal/trace.csv`. There are 8 render pairs (raw and graded, 518×920) in `trace/B3-rehearsal/render/`.\n- **Reproducibility:** The live trace isn't bit-reproducible, because Studio uses wall-clock frame time and B3 and B4 hashes differ. A fixed-timestep replay of the same camera and world classes is bit-identical across two separate editor launches (`2f5dce9e…a9cd`). That replay doesn't run through the `Studio` component.\n\n**Limits and failures**\n- **Harness scope:** The harness injects a fixed state and procedural, non-Bestiary art. This is not full Bestiary or MOM streaming.\n- **Renders:** `OnGUI` never repainted in the batchmode editor, so the PNGs come from the real world-surface and composite classes, not the IMGUI screen path. I viewed only 3 of the PNGs. The widescreen graded frame shows a real perspective world with side rails, floor and backdrop. The zoomed raw frame shows no world behind the body. My procedural body texture also looks vertically flipped. You need to inspect the pixels yourself.\n- **Harness failures:** Run B1 hung for 600 s and the script killed only my own editor pid. My first compile attempt failed on a harness error I then fixed.\n- **Unlisted write:** Unity wrote about 365 KB to `C:\\Users\\ianmy\\AppData\\LocalLow\\Unity\\Caches`, which isn't an admitted destination.\n- **Disk:** Staging grew from 329 MB to 517 MB, against the 3 GiB admitted.\n- **OpenGame:** Inherited native OpenGame is not covered by this row.\n\nFiles are in `C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\`:\n- `p07-unity-worker.md`\n- `p07-unity-result.json`\n\nEvidence is in `C:\\hive-work\\p07-apps\\unity\\`, under `evidence`, `logs` and `trace`.",
+            "textTruncated": false,
+            "nextTextOffset": null,
+            "updatedAt": "2026-12-06T00:23:12.742Z"
+          }
+        ],
+        "nextPosition": 149,
+        "hasMore": false,
+        "earlierPosition": 139
+      },
+      "isError": false
+    }
+  }
+}

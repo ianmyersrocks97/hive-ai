@@ -1,0 +1,104 @@
+{
+  "task": {
+    "valid": true,
+    "task": {
+      "task_id": "hive:task:example-site-audit",
+      "task_rev": 1,
+      "objective": "Audit the local references of the example site and package a byte-faithful preview archive.",
+      "family": "hive:family:retrieval@v1",
+      "capability_ids": [
+        "hive:cap:C08"
+      ],
+      "domain": "slot:domain:D03",
+      "mode": "duty",
+      "activity": "PRACTICE",
+      "constraints": {},
+      "acceptance": {
+        "required_outputs": [
+          "audit.md",
+          "audit.json",
+          "preview.zip"
+        ]
+      },
+      "risk": "R1",
+      "budget": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "context_tokens": 0,
+        "wall_seconds": 600,
+        "spend": 0,
+        "attempts": 3
+      }
+    },
+    "task_sha256": "73ff5c4a29f24ca34c68b15056aa05d4742d1e823e2a57b21c50b442f52befad"
+  },
+  "recipe": {
+    "valid": true,
+    "recipe_id": "bc4b8edd55be64b68b02ad44d9e7a0e514fa2f52bedd9bb2a5e1adf44ccddc2b",
+    "template": "hive:rcp:RCP02",
+    "topology_class": "RULES",
+    "nodes": [
+      "audit",
+      "preview"
+    ],
+    "recipe": {
+      "template": "hive:rcp:RCP02",
+      "nodes": [
+        {
+          "id": "audit",
+          "operator": "hive:tool:site.audit@1",
+          "operator_kind": "parser",
+          "inputs": {
+            "site": "schema:site-dir@v1"
+          },
+          "outputs": {
+            "report": "schema:site-audit-report@v1"
+          },
+          "settings": {
+            "work_order_step": 1
+          },
+          "member_config": {
+            "base": null,
+            "adapter": null,
+            "steering": null
+          }
+        },
+        {
+          "id": "preview",
+          "operator": "hive:tool:site.preview@1",
+          "operator_kind": "rules",
+          "inputs": {
+            "site": "schema:site-dir@v1"
+          },
+          "outputs": {
+            "archive": "schema:site-preview-zip@v1"
+          },
+          "settings": {
+            "work_order_step": 2
+          },
+          "member_config": {
+            "base": null,
+            "adapter": null,
+            "steering": null
+          }
+        }
+      ],
+      "edges": [],
+      "combine": "sequential",
+      "run": "sequential",
+      "verifier": "NONE",
+      "context_policy": {},
+      "topology_class": "RULES",
+      "recipe_id": "bc4b8edd55be64b68b02ad44d9e7a0e514fa2f52bedd9bb2a5e1adf44ccddc2b"
+    }
+  },
+  "support": {
+    "executable": true,
+    "blockers": [],
+    "task_sha256": "73ff5c4a29f24ca34c68b15056aa05d4742d1e823e2a57b21c50b442f52befad",
+    "recipe_id": "bc4b8edd55be64b68b02ad44d9e7a0e514fa2f52bedd9bb2a5e1adf44ccddc2b",
+    "template": "hive:rcp:RCP02",
+    "topology_class": "RULES",
+    "order_checked": true
+  }
+}

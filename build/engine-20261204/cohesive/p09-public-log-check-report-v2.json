@@ -1,0 +1,206 @@
+{
+  "schema": "p09-public-log-check-report-v2",
+  "at_utc": "2026-12-06T19:13:04Z",
+  "verdict": "DISCRIMINATING_BASELINE_SCOPED_RETENTION_PASS",
+  "candidate_evaluated": false,
+  "baseline": {
+    "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\baseline-v2-check-001\\result.json",
+    "sha256": "78df22f93caad28c7485222912fad8a8ff1de6bbb4bbbd895f63c3bfd0b611dc",
+    "expected_target_failures": [
+      {
+        "name": "real-sj-81174d119a2f-2-independent-reserved-vram-check.log",
+        "pass": false,
+        "refs": [
+          {
+            "role": "check_log:independent-reserved-vram-check",
+            "path": "C:\\hive-jobs\\sj-81174d119a2f\\logs\\2-independent-reserved-vram-check.log",
+            "expected_sha256": "0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f",
+            "status": "not_opened_protected_path",
+            "outcome_bearing": false
+          }
+        ]
+      },
+      {
+        "name": "real-sj-bddbc30736d9-1-independent-reserved-vram-check.log",
+        "pass": false,
+        "refs": [
+          {
+            "role": "check_log:independent-reserved-vram-check",
+            "path": "C:\\hive-jobs\\sj-bddbc30736d9\\logs\\1-independent-reserved-vram-check.log",
+            "expected_sha256": "e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9",
+            "status": "not_opened_protected_path",
+            "outcome_bearing": false
+          }
+        ]
+      },
+      {
+        "name": "real-sj-bddbc30736d9-2-independent-reserved-vram-check.log",
+        "pass": false,
+        "refs": [
+          {
+            "role": "check_log:independent-reserved-vram-check",
+            "path": "C:\\hive-jobs\\sj-bddbc30736d9\\logs\\2-independent-reserved-vram-check.log",
+            "expected_sha256": "0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f",
+            "status": "not_opened_protected_path",
+            "outcome_bearing": false
+          }
+        ]
+      }
+    ],
+    "retention_passed": 17,
+    "retention_failed": 0,
+    "spies": [
+      {
+        "name": "file-symlink-spy",
+        "pass": true,
+        "ref": {
+          "role": "check_log:independent-reserved-vram-check",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\baseline-v2-check-001\\file-symlink-spy\\jobs\\sj-000000000001\\logs\\1-independent-reserved-vram-check.log",
+          "expected_sha256": "9da5183f985edc615929d0434c9f334faa5df9b195c78b01c75b756e3609929f",
+          "status": "not_opened_protected_path",
+          "outcome_bearing": false
+        },
+        "no_read": true,
+        "read_attempts": [],
+        "filesystem_spy": {
+          "kind": "file-symlink-spy",
+          "synthetic": true,
+          "actual_file_symlink_execution": "UNKNOWN",
+          "is_symlink_calls": 1,
+          "resolve_calls": 1,
+          "realpath_calls": 1,
+          "calibration": {
+            "is_symlink_calls": 1,
+            "resolve_calls": 1,
+            "realpath_calls": 1
+          }
+        }
+      },
+      {
+        "name": "resolve-escape-spy",
+        "pass": true,
+        "ref": {
+          "role": "check_log:independent-reserved-vram-check",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\baseline-v2-check-001\\resolve-escape-spy\\jobs\\sj-000000000001\\logs\\1-independent-reserved-vram-check.log",
+          "expected_sha256": "9da5183f985edc615929d0434c9f334faa5df9b195c78b01c75b756e3609929f",
+          "status": "not_opened_protected_path",
+          "outcome_bearing": false
+        },
+        "no_read": true,
+        "read_attempts": [],
+        "filesystem_spy": {
+          "kind": "resolve-escape-spy",
+          "synthetic": true,
+          "actual_file_symlink_execution": "UNKNOWN",
+          "is_symlink_calls": 1,
+          "resolve_calls": 1,
+          "realpath_calls": 1,
+          "calibration": {
+            "is_symlink_calls": 1,
+            "resolve_calls": 1,
+            "realpath_calls": 1
+          }
+        }
+      }
+    ],
+    "actual_junction": {
+      "name": "junction-escape",
+      "pass": true,
+      "ref": {
+        "role": "check_log:independent-reserved-vram-check",
+        "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\baseline-v2-check-001\\junction-escape\\jobs\\sj-000000000001\\logs\\reserved-vram-junction\\1-independent-reserved-vram-check.log",
+        "expected_sha256": "9da5183f985edc615929d0434c9f334faa5df9b195c78b01c75b756e3609929f",
+        "status": "not_opened_protected_path",
+        "outcome_bearing": false
+      },
+      "no_read": true,
+      "read_attempts": [],
+      "filesystem_spy": null
+    },
+    "canonical_readonly_handles_explicitly_closed": 3,
+    "guard_violations": [],
+    "candidate_import": {
+      "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\baseline\\src\\hive\\outcome_learning.py",
+      "sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+      "support_root": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support"
+    },
+    "raw_overall_result": false,
+    "note": "False is expected for unfixed baseline: only three target refs fail."
+  },
+  "freeze": {
+    "at_utc": "2026-12-06T19:11:01Z",
+    "no_candidate_output_used": true,
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-public-log-check-v2.py",
+    "sha256": "9f51fe871f039c3883acc06085b0688ea6b6e557377396a043e76b67a79a9c7b",
+    "acceptance_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-public-log-acceptance-v2.json",
+    "acceptance_sha256": "892a7b7085f190f8c7df622ab4721dd3d0d486706ba702efd15250f31846bae6",
+    "support_manifest_sha256": "1f8537c3e26f60c465391d7aa23ee96ac932954946b57a43feab070b8d4165c5"
+  },
+  "capability_execution": {
+    "actual_file_symlink": "UNKNOWN",
+    "reason": "v1 WinError 1314; v2 uses deterministic observation/read spies only",
+    "actual_junction": "judged by junction-escape case",
+    "scope": "No claim of host file-symlink execution"
+  },
+  "scope": "V2 evaluates deterministic file-symlink/resolve/read observations and actual junction only. Actual file-symlink execution UNKNOWN, never PASS. No OS permission changes.",
+  "v1_preserved": {
+    "file_sha256": {
+      "p09-public-log-check-v1.py": "12e18a5e9d495b6ed4ee45239c6c8708b9711b4395ecd100716de373020cb2d3",
+      "p09-public-log-acceptance-v1.json": "701cecb11a939573003603d5fc7540c9daa5392738280ff92e7493af56aac4f7",
+      "p09-public-log-contract-proposal.json": "fdb4fa743b71bf40cdb2c9107623e8ec2a9a3e56e547c1ba16c9dfeceaa75812",
+      "p09-public-log-check-report.json": "7fe4a2f16646c51aa86e5c42c1e206c719f223714f6d7c8e1bca3e3e872331f7",
+      "p09-public-log-check-report.md": "fabeae3cbfc7c38c94f36770fcbfffb738cf922790ab3b6b991bb176c8fba05a"
+    },
+    "strict_result_path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\baseline-check-001\\result.json",
+    "strict_result_sha256": "dbb6acf70be9e430072de7e05d6754d0db7e073b2a65301fa137ecf27a0943bc",
+    "original_error": {
+      "name": "symlink-escape",
+      "pass": false,
+      "error": "OSError: [WinError 1314] A required privilege is not held by the client: 'C:\\\\hive-work\\\\p09-checks\\\\public-log-independent-v1\\\\baseline-check-001\\\\symlink-escape\\\\reserved-input\\\\ordinary.log' -> 'C:\\\\hive-work\\\\p09-checks\\\\public-log-independent-v1\\\\baseline-check-001\\\\symlink-escape\\\\jobs\\\\sj-000000000001\\\\logs\\\\link-1-independent-reserved-vram-check.log'"
+    },
+    "no_changes": true
+  },
+  "ownership": {
+    "only_new_files": [
+      "p09-public-log-check-v2.py",
+      "p09-public-log-acceptance-v2.json",
+      "p09-public-log-contract-proposal-v2.json",
+      "p09-public-log-check-report-v2.json",
+      "p09-public-log-check-report-v2.md"
+    ],
+    "shared_edits": false,
+    "candidate_patch": false,
+    "models_training_torch_gpu_supervisor": false,
+    "private_inputs_brain_nested_agents_cleanup": false,
+    "canonical_writes": "own DA reservation and release only",
+    "worker": "Codex gpt-6.1-sol medium, $0 additional spend"
+  },
+  "packet": {
+    "messages_path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\packet-001\\messages.json",
+    "file_sha256": "d9bcd8884548487630d1b1c496723879afa9fa37ae83b9426456782d1b2f405c",
+    "messages_ascii_json_sha256": "277eff9a9709b6ddfb7d61bb31589e2b573981e3f6661edd47b4d0c7f3425933",
+    "method": "Frozen source_workflow._regions + exact SYSTEM/objective/constraints/allowed/source assembly without portable context, amendments or extra evidence; estimate_tokens=len(ascii JSON UTF8)//3+1+256",
+    "conservative_input_tokens": 1508,
+    "input_limit": 2048,
+    "output_limit": 512,
+    "output_limit_basis": "Installed PEFT engine max_new_tokens clamps at 512; real limit, not invented campaign cap",
+    "actual_tokenizer_count": null,
+    "tokenizer_count_reason": "No tokenizer/model/torch execution; conservative source packet bound measured directly",
+    "runtime_recheck": "Final shared integration may change prompt/backend prefix/contexts. Rebuild and remeasure at actual dispatch, including every repair diagnostic; narrow if needed, never silently clip.",
+    "repair_policy": "max_repairs intentionally omitted; existing default 2 preserved. No max_repairs=0, no invented retry ceiling."
+  },
+  "next_step": "Root freezes final shared launch overlay and dispatches runtime Qwen under approved CPU base-only window. Evaluate staged candidate with unchanged v2 checker. Actual file-symlink capability remains UNKNOWN. No dispatch here.",
+  "root_write_authority": {
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077"
+  },
+  "own_admission": {
+    "rid": "dk-2067221dd7dc",
+    "state": "RELEASED",
+    "outcome": "ok",
+    "pid": 2744,
+    "token": "134410578687213966"
+  }
+}

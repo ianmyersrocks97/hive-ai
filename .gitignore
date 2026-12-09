@@ -34,3 +34,18 @@ node_modules/
 /build/v04x/E_run2/store/
 /build/m0/store/
 /build/m1/store/
+
+# 2026-12-08 v4 overlay commit: keep derived, bulky and private material out of git.
+/build/**/tmpenv/
+/build/**/build-lib/
+/build/**/package/*.zip
+/build/**/package/source-*/
+/build/**/*.tar
+/build/**/*-evaluator-private/
+/build/**/source-jobs/*/work/
+*.db-wal
+*.db-shm
+# pytest basetemps (hold nested scratch git repos)
+/build/**/tmp/pytest/
+/build/engine-20261204/provenance-*/
+/build/engine-20261204/claim-history-*/

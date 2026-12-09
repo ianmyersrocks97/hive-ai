@@ -1,0 +1,13 @@
+{
+  "schema": "hive-p05-coordinator-usage-fix-v1",
+  "finding": "Missing cumulative epoch was incorrectly interpreted as declared reset",
+  "resolution": "Only two known differing epoch labels declare a reset; absent label preserves known epoch and monotonic comparison",
+  "tests": "p05-missing-epoch-10211d05.json",
+  "passed": 34,
+  "same_source": true,
+  "files": {
+    "src/hive/usage_ledger.py": "e701cd8f90fd8639a6cddc6b257b1632a9602b7a639fd0becb84491e2cef1d83",
+    "tests/test_usage_semantics.py": "7e10477e5ae935589c999ad2d66b12c13d1aebb43291e375537aff8fa3e57797"
+  },
+  "ownership_released": true
+}

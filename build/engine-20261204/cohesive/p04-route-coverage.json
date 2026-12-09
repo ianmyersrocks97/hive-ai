@@ -1,0 +1,83 @@
+{
+  "schema": "hive-p04-route-coverage-v1",
+  "source_aggregate_sha256": "f76604adc4c77456296812aec25e6544887893871ef213a2cba16923477a2175",
+  "scope": "Local staging only",
+  "routes": [
+    {
+      "route": "canonical CLI and loopback HTTP",
+      "state": "QUALIFIED_SCOPED",
+      "exercised": [
+        "actual work/source projections",
+        "same canonical task reconnect",
+        "manifest artifact read/export and hash/path refusal",
+        "typed ask/status/pause/resume/cancel/steer/promote",
+        "once-only promotion/retry and stale refusal"
+      ],
+      "controls": "Projection reports native/emulated/unsupported; inflight local HTTP cancel is boundary-emulated discard",
+      "evidence": [
+        "p04-existing-surface-readback.json",
+        "p04-surface-runtime.json",
+        "p04-runtime-events.json",
+        "p04-stale-promotion-check.json"
+      ],
+      "limits": [
+        "enqueue/new_task validation and idempotency covered by focused checks; not another runtime delivery",
+        "No browser visual claim"
+      ]
+    },
+    {
+      "route": "resident local side role",
+      "state": "QUALIFIED_SCOPED",
+      "provider": "local LM Studio",
+      "requested_model": "openai/gpt-oss-20b",
+      "response_model": "openai/gpt-oss-20b",
+      "calls": 4,
+      "route_before_generation": true,
+      "laya": "Unconfigured/unavailable; qualified resident fallback actually used after capability/scope filter",
+      "resource_policy": "Same resident base, gpu_concurrency1; preserve parent lease, queue and interleave at safe boundaries; no load or swap",
+      "evidence": [
+        "p04-runtime-verification.json",
+        "p04-runtime-events.json"
+      ],
+      "quality": "Two interpretive answers rejected; third useful qualification distinction promoted with correction"
+    },
+    {
+      "route": "T3 native surface A01",
+      "state": "OPEN",
+      "observed": "Actual parent thread host binding is provenance only",
+      "native_side_interception": false,
+      "hive_callable_delegate_endpoint": false,
+      "evidence": [
+        "p04-t3-host-observation.json"
+      ],
+      "next": "Supported native hook/bridge required; use host callback and T3-owned sessions, never another execution owner"
+    },
+    {
+      "route": "T3 coding and OpenCode",
+      "state": "P03_SCOPES_PRESERVED",
+      "evidence": [
+        "p03-route-coverage.json"
+      ],
+      "limits": [
+        "OpenCode session resume unqualified",
+        "Generic cross-harness semantic continuation belongs to P05"
+      ]
+    },
+    {
+      "route": "ACP A05",
+      "state": "UNEXERCISED_DEPENDENCY_OR_PROFILE_DISPOSITION",
+      "next": "P05 must establish actual negotiation/stream/control/reconnect or precise justified conditional scope"
+    }
+  ],
+  "limitations": [
+    "Native T3 /side pre-generation HIVE interception and full A01/R1/R2 native-surface qualification remain open; CLI/HTTP substitute establishes only its own exercised scope.",
+    "The original broad question was submitted during actual parent inference but its answer was rejected. The selected third, narrower answer was generated while the parent was held and is accepted only with its explicit correction.",
+    "No simultaneous GPU execution, token-streaming timing, zero slowdown or broad resident-model answer-quality claim.",
+    "OpenCode -s resume, generic two-harness semantic continuation and actual model-weight training remain open.",
+    "Unknown side sends stay held without invocation-bound terminal completion proof. An idle server snapshot cannot release them; general operator recovery for that case remains unqualified.",
+    "Artifact serving is manifest-only, 32MiB maximum, allowed-root and reparse checks; no browser visual or native T3 UI inspection was performed in P04.",
+    "Side cache counters and subscription worker/reviewer usage are unknown. Completion token figures already include reasoning.",
+    "Current context dispatch is bounded to the latest three amendments and four attached evidence entries; portable older context and compaction belong to P05.",
+    "Held source evaluator inputs and reserved TV evaluation were not opened for implementation or repair."
+  ]
+}

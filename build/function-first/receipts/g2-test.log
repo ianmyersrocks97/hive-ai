@@ -1,0 +1,26 @@
+F
+================================== FAILURES ===================================
+_ test_each_attempt_may_make_three_proposals_and_the_run_budget_is_eight_calls _
+
+world = <test_g2_acquire.World object at 0x0000015DE0923050>
+
+    def test_each_attempt_may_make_three_proposals_and_the_run_budget_is_eight_calls(world):
+        assert A.BUDGET["model_calls"] == 16
+        names = ["o0/a", "o1/b", "o2/c"]
+        rid = queued(world, names)
+        world.mode["v"] = "wrong"
+        rec = go(world, rid, hooks(world, names), run_kw=serve(world, [distinct(i) for i in range(1, 12)]))
+>       assert rec["state"] == "CANDIDATES_EXHAUSTED" and len(rec["attempts"]) == 3
+E       AssertionError: assert ('INTERRUPTED' == 'CANDIDATES_EXHAUSTED'
+E         
+E         - CANDIDATES_EXHAUSTED
+E         + INTERRUPTED)
+
+tests\test_g2_proposal_fixes.py:165: AssertionError
+---------------------------- Captured stdout call -----------------------------
+{"verdict": "FAIL", "pass_count": 0, "n": 24, "receipt_sha256": "aae13135d1a493f46fcf0670197394a23cb9faded39248caff7e8ee97cc5569d"}
+{"verdict": "FAIL", "pass_count": 0, "n": 24, "receipt_sha256": "40b56bb045fc0b094bfef5581395416286af763888bad5d62148c3b290381262"}
+=========================== short test summary info ===========================
+FAILED tests/test_g2_proposal_fixes.py::test_each_attempt_may_make_three_proposals_and_the_run_budget_is_eight_calls
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 46.75s

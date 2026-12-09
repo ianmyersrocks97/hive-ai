@@ -1,0 +1,160 @@
+{
+  "blocker": null,
+  "composition": {
+    "brief_sha256": "0002cbf42a73880eac0373a2b74059aa1705571c0966040ea4f9c552c5aa4b14",
+    "calls": {
+      "check:0:1": {
+        "generation": 0,
+        "lease": "rl-43c36eb9ceab",
+        "raw_ref": "artifacts/598ae69455f1bfd2203de362754998f7b19621089a3fca94b8c2241cd320ae7c.json",
+        "reply_ref": "artifacts/196a95f209db60fa5a5f9d4377ef63645558603d4f4b96b2a5ffb6e95cba9440.json",
+        "request_ref": "artifacts/09bdb5b1a1900f3f33b4ecdd321cda2b78d931aed03f1fb6156680bf2760e8cb.json",
+        "reserved_s": 120,
+        "reserved_tokens": 2111,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 75,
+          "completion_tokens_details": {
+            "reasoning_tokens": 46
+          },
+          "prompt_tokens": 730,
+          "total_tokens": 805
+        }
+      },
+      "choose:0:1:0": {
+        "generation": 0,
+        "lease": "rl-f95893e88cfe",
+        "raw_ref": "artifacts/b86b561d99082e660fe7f43d1b1c03448fc4f3b24fcaea5c1f1588b1e01069be.json",
+        "reply_ref": "artifacts/c0581913b7b2985551d4ab44bc8cbf0036269bcc549f76ff0c384f84562c028f.json",
+        "request_ref": "artifacts/059a1ccc4932c4a5b2b41b770fbb78282a27ee88ab280954536b86d16eaaf10b.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1972,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 91,
+          "completion_tokens_details": {
+            "reasoning_tokens": 39
+          },
+          "prompt_tokens": 426,
+          "total_tokens": 517
+        }
+      }
+    },
+    "decisions": [
+      {
+        "action": "studio_softbox",
+        "attempt": 1,
+        "evidence": [],
+        "reason": "The goal specifies using softbox lighting for a broad soft key/fill setup, matching the allowed action studio_softbox.",
+        "step": 0
+      },
+      {
+        "attempt": 1,
+        "checker_ref": "artifacts/2f561a2c9e0d6fba71414f4e966c80123c78eb41b322614f1598b0ad17d972cb.json",
+        "step": 0
+      }
+    ],
+    "episode_ref": "artifacts/6597f6263c9d293dbd23760177346584e6819446554845ff345b06b77f66b95e.json",
+    "evidence": [],
+    "family": "29d575837b81f0cdcb25e78b",
+    "recipe_ref": "artifacts/435f8c49b829b1a8049e99ad68ab191830148833a034888fd650c501a40ffd6a.json",
+    "retrieved": [],
+    "reuse": "untried",
+    "usage": {
+      "model_calls": 2,
+      "source_reads": 0,
+      "tokens": 1322,
+      "tool_actions": 1
+    },
+    "used_evidence": [],
+    "retained_update": "artifacts/437f9eb6f2378777571f9fae259a6055c1c828dae6655d744fc0b1d06da43903.json"
+  },
+  "created_at": "2026-12-04T18:10:12+00:00",
+  "cursor": 1,
+  "definition_ref": "artifacts/3a4d875dff447959448ea23e265a0c9027e6a5f080b359371105baf86b063d14.json",
+  "goal": "Create editable 2.5D Prompt Emperor caller studio template from the existing cutout. Use softbox lighting, a purple accent and tight shoulders-up framing, preserving full crown and face. Save native scene and720x1280 preview.",
+  "history": [
+    {
+      "state": "VERIFIED",
+      "reason": null,
+      "at": "2026-12-04T18:10:48+00:00"
+    }
+  ],
+  "job_id": "wo-a516e51bf652205b",
+  "kind": "work_order",
+  "lease": null,
+  "state": "VERIFIED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-a516e51bf652205b\\step-1\\attempt-1\\engine-receipt.json",
+      "attempts": [
+        {
+          "action": "studio_softbox",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-a516e51bf652205b\\step-1\\attempt-1\\engine-receipt.json",
+          "body_ref": "artifacts/756ba5cedd4e092619c7d4a802a54e9026fa7cc7eb6ee91e16cccaab5d6f3455.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-a516e51bf652205b\\step-1\\attempt-1\\engine-receipt.json",
+            "discrepancy": "",
+            "facts": {
+              "accent": "purple",
+              "blender_version": "4.5.10 LTS",
+              "camera_scale": 2.3499999046325684,
+              "cpu_only": true,
+              "dimensions": [
+                720,
+                1280
+              ],
+              "first_observation_sha256": "417fd4af559d3011f4df9c0b76d61f3330149cea8a89cd4c5177b96d3ceb92a1",
+              "framing": "tight",
+              "fresh_blender_process": true,
+              "image_dependencies": 1,
+              "inference_calls": 0,
+              "lighting_action": "studio_softbox",
+              "lighting_objects": [
+                "Fill softbox",
+                "Key softbox"
+              ],
+              "native_observation_sha256": "b70901e83edeec1e1dd4cf742ede4f025efa6cf97c0503b9488ba0baeaea287b",
+              "native_scene_sha256": "b1e3d78065867c8b3dbc9e4fc6cf3b92de3b1c8609b48b194c49a4f08bfaa9f5",
+              "native_seed": 42,
+              "observer_script_sha256": "fb49c26c61c28ba49e3d0b51a65325defff29802a2b153b857ca344d4b063937",
+              "packed_asset_sha256": "db1e69fb7e51d363995c8bdf732c9597fa794198c95c2f36e4cb205ee6dd33fc",
+              "reopened_native": true,
+              "subject_dimensions": [
+                2.450000047683716,
+                2.9284656047821045,
+                0.0
+              ],
+              "visual_review_pending": true
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/f6c7bbafe533eb3c7a020248a1c6ceb61f75910f9a8b4564d5973e412009218a.json",
+          "packet_ref": "artifacts/4e3cde6d7ca54c73f81523892f591380f2c43e91a2f957017b5b360c9010e08f.json",
+          "reserved_s": 600,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "engine.blender.studio",
+      "output_manifest": {
+        "0c015846.request.json": "52d5507d50b04352816642b307de4d00419c0249187b7214f03c6a073d19842a",
+        "0c015846.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "0c015846.stdout": "68d47d44df8e8479388b8cc4e124aa0ab3ffc5aa56843a209078b87199695645",
+        "c90b3579.request.json": "0e37db2cbcf1b5fe05391a13a44974367ac9769adbc8275a326c2ca244687efb",
+        "c90b3579.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "c90b3579.stdout": "cf89d6bc425456010f000f261233ea9a939994f584004a7bb7f38bfb1de4ec04",
+        "engine-receipt.json": "2eede954e1b4a646d47023fbf2d5d10271199a1fa9251b22f756e673c1be54dc",
+        "preview.png": "9d8349e0c08b25a539b75ff67f27fe77ce2ff8925e8d846ed7084bac93c36f31",
+        "scene.blend": "b1e3d78065867c8b3dbc9e4fc6cf3b92de3b1c8609b48b194c49a4f08bfaa9f5"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 34.76200000000658,
+    "cached_tokens": null,
+    "external_accounting": "see adapter receipts; not measured by the tool runner",
+    "input_tokens": null,
+    "model_calls": null,
+    "output_tokens": null
+  }
+}

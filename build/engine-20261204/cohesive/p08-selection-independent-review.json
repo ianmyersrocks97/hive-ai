@@ -1,0 +1,166 @@
+{
+  "schema": "hive-p08-selection-independent-review-v1",
+  "status": "BLOCKED_SCOPED_SELECTION_STATIC",
+  "scope": "Selection lane only; blocker-focused static review; no full integrated source or runtime verdict",
+  "created_at": 1796524456.2359529,
+  "target": {
+    "root": "C:\\hive-work\\cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "reviewed_sha256": {
+    "src/hive/selection_pipeline.py": "a3a2a30db2c11ee5d1926d7b5d37b46a74f6ad00b81ec7617235c4d0ac2c229c",
+    "src/hive/lineage.py": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3",
+    "src/hive/checkpoint_manager.py": "4d25676ae0a17cd5496ed1e7157c6bd509c73d470ca39f4b26f3a01617d66476",
+    "src/hive/cli.py": "82a07a39424f8c458af799c596e89e7259d990e3738b218dab85fddba1148e22",
+    "tests/test_selection_pipeline.py": "c0612da276d6f872329b7e01296cccc2fa6d8cd1689b396f367ade8b7028758d",
+    "tests/test_lineage.py": "dcff4a93fc6dcd6820a490ee59ecc4dcf199cc988a49b8cc3073b1d59d0c0091",
+    "docs/LEARNING_SELECTION_RUNBOOK.md": "979f025715827c25f48625ebf800a09ae23233c83bbcbdf3779770e89764b035"
+  },
+  "p07_manifest": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-candidate-manifest.json",
+    "sha256": "9cf1205834d940745233ea53aaaa5068d326b1ae170ad0d1801d7c930d9bb519",
+    "baseline_source_hashes": {
+      "src/hive/selection_pipeline.py": null,
+      "src/hive/lineage.py": "e17c9c80c94c15ce274f1a823fafe7259e330188748b81879ef465ab9e17a50e",
+      "src/hive/checkpoint_manager.py": "1551ead31ac499d58e3a204d835648ba9e8666729e99356fa79bd768fa17b952",
+      "src/hive/cli.py": "1574183e538da74b020981893e0bfbecfabf6335e8b975d05601dc9182b0f008",
+      "tests/test_selection_pipeline.py": null,
+      "tests/test_lineage.py": null,
+      "docs/LEARNING_SELECTION_RUNBOOK.md": null
+    }
+  },
+  "contract_sha256": "2673cce0707a93a1a8cb985a8da57d93a09f47a5331a3d394bbdf9578b3ac860",
+  "worker_report": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-integration-worker.md",
+    "sha256": "af3cb25afa75a9cac9b0bd7ba2d81f44e3f0d8ebdffd0d9792877998d8f4a8bd"
+  },
+  "findings": [
+    {
+      "id": "S1",
+      "severity": "blocking",
+      "title": "Honest exposed task-input lineage cannot freeze the planned same-clip mechanism comparison",
+      "file": "src/hive/selection_pipeline.py",
+      "lines": [
+        130,
+        131,
+        132,
+        134,
+        136,
+        139,
+        140
+      ],
+      "evidence": "same_source_mechanism only skips the cross-split conflict refusal. Candidate source_refs and their ancestors are still intersected against every case component ref in both modes. There is no API distinction for exposed task input versus hidden oracle/answer lineage. A candidate declaring sourceclip/recipe/group X and any evaluator interaction case declaring X necessarily raises source-split leakage, even for evidence_class controlled_fixture.",
+      "impact": "The coordinator cannot honestly freeze the assigned comparison on one exposed clip using this API. Dropping known clip/recipe/group ancestry would evade the gate and is unacceptable.",
+      "required_change": "Add an explicit controlled_fixture exposed-task-input scope/partition with immutable pins, keep one source component and independent_dataset_holdout=false, preserve strict natural/hidden-answer candidate leakage checks, or keep this viewer mechanism comparison separate and freeze direct methods only on private independent inputs.",
+      "regression_needed": "Same public clip declared by both candidates and interaction cases is permitted only under explicit controlled fixture exposed-input scope; omitted/overlapping hidden oracle ancestry and natural reuse still refuse."
+    },
+    {
+      "id": "S2",
+      "severity": "blocking",
+      "title": "Related evaluation variants can count as multiple independent groups",
+      "file": "src/hive/selection_pipeline.py",
+      "lines": [
+        131,
+        152,
+        324,
+        328,
+        342,
+        345
+      ],
+      "evidence": "freeze computes transitive component and stores it per case, but evaluate.group_scores aggregates by c[group] and winner min_groups counts those strings. Two evaluation cases with group g1 and g2 but a shared ref/ancestor have one component, no cross-split conflict, and are still two wins for min_groups=2.",
+      "impact": "Renaming related copies/parameter variants can satisfy an independent-group threshold without additional source independence. This violates the shared transitive grouping contract even though evaluation-retention split leakage is correctly rejected in strict mode.",
+      "required_change": "Count independent evaluation evidence by the computed component, or fail closed when one component has conflicting declared group IDs; retain original group labels as descriptive data.",
+      "regression_needed": "Evaluation siblings sharing an input ref or ancestor cannot meet min_groups=2; genuinely disconnected components can."
+    },
+    {
+      "id": "S3",
+      "severity": "blocking",
+      "title": "A common input or requirement hash can substitute for the evaluated output identity",
+      "file": "src/hive/selection_pipeline.py",
+      "lines": [
+        192,
+        199,
+        204,
+        205,
+        242,
+        246
+      ],
+      "evidence": "_receipt_problem builds acceptable bindings from every 64-hex substring anywhere in the evaluated output artifact, then accepts any such substring in receipt JSON. For output metadata {source_clip_sha256:S, output_zip_sha256:A}, a receipt containing frozen evaluator E and shared source S but a foreign output B passes the binding check. Candidate output_ref membership and check wrapper fields do not fix this: the reused receipt itself need not identify output A.",
+      "impact": "Distinct candidates or case outputs sharing a clip, requirement, tool or configuration digest can reuse foreign evidence and qualify a natural PASS/FAIL check for an output never checked.",
+      "required_change": "Bind structured receipt fields to the exact frozen output artifact digest or an explicit frozen candidate output-manifest/ZIP identity, with unambiguous candidate/case scope where applicable. Do not derive eligible output identities by scanning arbitrary metadata hashes. Preserve external writer-role assignment as an explicit separate trust boundary.",
+      "regression_needed": "Receipt containing only shared source/requirement hash plus evaluator hash is refused; exact registered output/stage identity passes; receipt for another candidate/output/case cannot be relabelled through a new check wrapper."
+    },
+    {
+      "id": "S4",
+      "severity": "blocking",
+      "title": "Evaluator dependency pins are neither verified nor rechecked",
+      "file": "src/hive/selection_pipeline.py",
+      "lines": [
+        113,
+        114,
+        115,
+        116,
+        226,
+        227,
+        302,
+        303,
+        304,
+        305
+      ],
+      "evidence": "The evaluator descriptor requires identity/version/sha256 and optionally verifies only evaluator.path. No dependency manifest/pin validation is implemented at freeze, ingest or evaluate. Even if an evaluator descriptor carries dependency pins, they are only copied into the frozen artifact and never enforced. Changing an imported checker module, case/config file or other dependency leaves the main path hash unchanged and is not detected.",
+      "impact": "The planned evaluator with 11 frozen code/case/config dependencies cannot obtain immutable evaluator identity from this API alone. One unchanged entrypoint can run materially changed evaluation logic/assignments. Optional path plus a caller-supplied aggregate sha also has no local verification by itself.",
+      "required_change": "Freeze and verify the declared dependency manifest at freeze/ingest/evaluate, including missing/moved/tampered dependencies, or explicitly bind evidence from a self-verifying runner whose immutable receipt attests the exact frozen manifest. Do not read private answers during repair/review.",
+      "regression_needed": "Mutating an imported dependency or declared case/config pin while preserving entrypoint bytes prevents ingest and yields inconclusive/refusal on evaluate; intact declared dependencies pass."
+    }
+  ],
+  "positive_static_checks": [
+    "Candidate metadata is immutable, typed and non-executable, with requirement hash, output identities, separate method lineage, source refs, applicability/preconditions, predictions and compatible predecessor. Output artifacts must be registered before freeze; this is intentional, not a review defect.",
+    "Frozen comparison binds candidate IDs, requirement, incumbent, evaluator triple, declared cases/splits/components, operating conditions, retention contract and output type. Strict eval-retention transitive source leakage, candidate author/evaluator overlap, candidate output membership and cross-check tuple mismatches are refused.",
+    "Unchosen/missing/UNKNOWN/UNFINISHED/FAILED_INFRA outcomes remain unknown; evaluate requires complete assigned outcomes and does not invent alternative success. Contiguous attempts, exact duplicate contents, retained failures and aggregate reported calls/wall time with unknown-effort coverage are implemented. Omitted real executions still require coordinator capture; an API cannot infer attempts never submitted.",
+    "Wrong-majority fixture ignores author checks; correlated independence keys do not outvote contrary independent checks. Code/media require whole_result/integrated_recheck, research requires source reconciliation, scalar units must match, label rules require calibrated eligible metadata. Authenticated writer identity and true checker independence remain coordinator role-assignment responsibilities.",
+    "same_source_mechanism labels independent_dataset_holdout=false and blocks non-fixture activation. It does not currently solve exposed input partitioning (S1), and it is not dataset holdout or route-fit evidence.",
+    "incumbent_route_decision invokes and times actual executor._decision in the supplied context. It does not replace routing with model_choice, fit a route model or relax existing eligibility.",
+    "Production activate records existing review_gate verdict and promoted=false; no production promote call is added. Fixture promotion requires labelled isolated store, fixture-labelled typed selection policy and refuses canonical c5d. Compatible predecessor and stale-current revert checks are present; unchanged production review_gate source is outside this lane ownership.",
+    "CLI selection status uses SQLite mode=ro through open_readonly without Store initialization; outcomes/readiness delegate with absent-module fallback. SQLite may touch WAL shared-memory metadata, as worker limitation states."
+  ],
+  "tests": {
+    "new_tests_run": false,
+    "reason": "No passed tests were repeated. Findings are direct guard/data-flow gaps established by the reviewed source; proposed regressions are not claimed executed. Reviewer owns no source/test helper files.",
+    "retained_receipt": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-integrator-final-ee5c9782.json",
+    "receipt_sha256": "5abac04b64e905eb533c6083918435c0b234e4974cdde165c40204ea92577be4",
+    "junit_sha256": "0dd1361b025ab9b92179dfa581300a0ec19f656a72124e31e0fced5569ab2579",
+    "retained_result": "76 passed, 1 skipped (77 collected)",
+    "exit": 0,
+    "same_source": true,
+    "selection_source_matches_receipt": true,
+    "qualification": "Historical focused test evidence for exact selection bytes, not proof against the four missing checks; disjoint outcome author remains active."
+  },
+  "routing": {
+    "requested_model": "Sol, explicit independent-review fallback (provider-qualified ID not exposed)",
+    "actual_provider_model": "unknown; not independently exposed",
+    "native_token_cache_subscription_usage": "unknown",
+    "keyword_hook": "default/no-match 0.3",
+    "heuristic_hook": "Sonnet 0.709",
+    "provenance": "Coordinator supplied both hooks as just run before dispatch; no rerun or new delegate by reviewer."
+  },
+  "pre_write_coordinator_hold": {
+    "at": 1796524456.2359529,
+    "mode": "sqlite mode=ro plus PRAGMA query_only; _start_token",
+    "rid": "dk-62d21e5abd16",
+    "state": "RESERVED",
+    "pid": 38048,
+    "token": "134409963067554557",
+    "actual_start_token": "134409963067554557"
+  },
+  "limits": [
+    "No private historical evaluator, reserved-TV or new private cases read. No private answers needed to establish findings.",
+    "No source/test edits, canonical controls/tasks, model/native apps or delegates. Only assigned JSON/Markdown review reports written.",
+    "Optional evaluator path and receipt content binding do not authenticate writer identity; evaluator role assignment remains external. This accepted trust boundary does not remedy exact output/dependency binding gaps.",
+    "No real route learning, comparison outcome, performance gain, checkpoint promotion or runtime execution claimed.",
+    "Review does not authorize full source or runtime. Planned comparison should not freeze through omitted ancestry; S1 must be resolved honestly."
+  ],
+  "authorizes_full_source": false,
+  "authorizes_runtime_execution": false,
+  "comparison_freeze_unblocked": false
+}

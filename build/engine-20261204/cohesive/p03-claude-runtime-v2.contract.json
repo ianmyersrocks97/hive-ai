@@ -1,0 +1,104 @@
+{
+  "schema": "hive-source-contract-v1",
+  "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+  "source_group": "hive-maintenance-history",
+  "repository": {
+    "path": "C:/hive-work/cmp",
+    "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b"
+  },
+  "allowed_files": [
+    "src/hive/supervisor.py"
+  ],
+  "constraints": [
+    "Edit only _maintenance in the shown source region. The independent executable checker is immutable. No model, service, physical-resource, job-claim or unrelated behavior changes.",
+    "Preserve exact previous record fields, original cadence n/last_count semantics and the singleton owner fence. History preservation and replacement must remain in the existing fenced transaction.",
+    "Document the stable history path in source. A history array at supervisor/maintenance/<n>/history is acceptable, but the checker accepts other durable layouts beneath that namespace. Never reset counters or discard earlier snapshots.",
+    "Concrete failing counterexample from earlier checked candidates: before the next cycle starts, the Store already holds an exact old YIELDED or interrupted MAINTENANCE record at the reused key. A fresh local rec constructed for the new cycle is a different object. Saving that new object at completion cannot preserve the earlier stored snapshot, which was overwritten at cycle start. Preserve the prior stored object before any replacement, inside the existing owner-fenced transaction. Keep later completion/cadence behavior intact.",
+    "Use the installed coding harness to read the pinned _maintenance code, Store.get/Store.set in src/hive/storage.py and _txn in src/hive/operator_runtime.py before editing. Run the declared immutable checker on the owned candidate and use its actual diagnostics. Do not read the current parent implementation or any private evaluator."
+  ],
+  "regions": [
+    {
+      "file": "src/hive/supervisor.py",
+      "start": 608,
+      "end": 650
+    }
+  ],
+  "checks": [
+    {
+      "name": "independent-durable-history-cadence-fence",
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "{work}/.hive-checks/check_maintenance_history_source.py",
+        "{work}"
+      ],
+      "timeout_s": 30
+    }
+  ],
+  "workdir_root": "D:/hive-jobs",
+  "limits": {
+    "in": 4096,
+    "out": 2048,
+    "max_repairs": 2,
+    "max_edits": 3,
+    "call_timeout_s": 180
+  },
+  "backend": "openai/gpt-oss-20b",
+  "collect_stats": true,
+  "artifacts": {
+    "how_to_run": "Deliver an isolated patch against the pinned base and run the external executable checker. Do not apply automatically to the parent checkout.",
+    "limitations": "Parent already contains an independently authored fix; compare the model-authored patch for behavior and safety rather than overwriting production."
+  },
+  "evidence": "Observed cycle-13 yield: build/engine-20261204/autonomous/idle-yield-20261204/idle-yield.json. Baseline ce512f7 reuses supervisor/maintenance/13 because a yield intentionally leaves cadence due. The independent checker exercises real temporary Store transactions, repeated yields, interruption, restart reads and displaced-owner fencing, with model/service seams replaced. Prepared only; not submitted.",
+  "runtime_retest": {
+    "requirement": "hive-cohesive-20261204-r1",
+    "classification": "runtime read/edit/check repair on exposed historical defect; sealed evaluation follows frozen candidate",
+    "hypothesis": "Native read/edit/check supplies actual pinned API knowledge and executable feedback; prior short one-shot JSON replacements failed API and snapshot timing.",
+    "original_contract": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\maintenance-ornith-escalation\\original-gpt.contract.json",
+    "original_contract_sha256": "190ca50a7813ac9d95bdc1c554060804ad8c03fed3af6eca63c6abba1dc13cc5",
+    "immutable_checker_sha256": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+    "previous_jobs": [
+      "sj-721dc158e657",
+      "sj-8229c79e9709",
+      "sj-f3b2b87dfb69",
+      "sj-a2f73d47a37b",
+      "sj-7e258885e768"
+    ],
+    "native_context_note": "Legacy source packet limits remain unchanged; each assembled harness request uses the shared coding_harness gate and the captured resident context. No model/config swap.",
+    "check_placement": "Byte-identical immutable public checker and its historical AST baseline are copied as declared assets into the owned workspace. Relative in-workspace command supports the native external-directory deny; original external checker is also run independently after candidate freeze.",
+    "asset_sha256": {
+      "check_maintenance_history_source.py": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+      "maintenance-history-ce512f7-supervisor.py": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5"
+    },
+    "integration_revision": "Authenticated T3-owned Claude host callback substitutes useful repair while local artifact mapping is corrected. Model result must still pass ordinary immutable source checks; no parent source apply."
+  },
+  "harness": {
+    "route": "t3-claude",
+    "model": "claude-sonnet-5-5",
+    "state_root": "D:/hive-work/harness",
+    "context_length": 32768,
+    "max_out": 4096,
+    "call_timeout_s": 180,
+    "timeout_s": 1800,
+    "read_files": [
+      "src/hive/storage.py",
+      "src/hive/operator_runtime.py"
+    ],
+    "global_paths": [
+      "C:/Users/ianmy/.config/opencode/opencode.json",
+      "C:/Users/ianmy/.local/share/opencode/opencode.db"
+    ],
+    "sdk_root": "C:/hive-tools"
+  },
+  "assets": [
+    {
+      "from": "build/engine-20261204/autonomous/check_maintenance_history_source.py",
+      "to": ".hive-checks/check_maintenance_history_source.py",
+      "required": true
+    },
+    {
+      "from": "build/engine-20261204/autonomous/maintenance-history-ce512f7-supervisor.py",
+      "to": ".hive-checks/maintenance-history-ce512f7-supervisor.py",
+      "required": true
+    }
+  ]
+}

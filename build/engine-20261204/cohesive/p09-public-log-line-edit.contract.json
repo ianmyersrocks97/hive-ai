@@ -1,0 +1,81 @@
+{
+  "objective": "Hash-check actual receipt-bound public source check logs named reserved-vram. Keep protected ancestors/inputs denied. Trust only exact stored job receipts at that job placement, resolved containment and regular files; a role or basename cannot grant access. Preserve existing hash/status behavior and read-only labels.",
+  "constraints": [
+    "Only src/hive/outcome_learning.py; no input-class/label upgrades. Keep protection and canonical read-only."
+  ],
+  "allowed_files": [
+    "src/hive/outcome_learning.py"
+  ],
+  "regions": [
+    {
+      "file": "src/hive/outcome_learning.py",
+      "start": 34,
+      "end": 34
+    },
+    {
+      "file": "src/hive/outcome_learning.py",
+      "start": 69,
+      "end": 72
+    },
+    {
+      "file": "src/hive/outcome_learning.py",
+      "start": 98,
+      "end": 115
+    },
+    {
+      "file": "src/hive/outcome_learning.py",
+      "start": 242,
+      "end": 244
+    },
+    {
+      "file": "src/hive/outcome_learning.py",
+      "start": 343,
+      "end": 347
+    }
+  ],
+  "schema": "hive-source-contract-v1",
+  "source_group": "hive-outcome-check-log-protection",
+  "backend": "hive/qwen3-0.6b-base-only",
+  "repository": {
+    "path": "C:/hive-work/cmp",
+    "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "assets": [
+    {
+      "from": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\outcome_learning.py",
+      "to": "src/hive/outcome_learning.py",
+      "required": true
+    }
+  ],
+  "workdir_root": "C:/hive-jobs",
+  "resident_context": false,
+  "collect_stats": false,
+  "limits": {
+    "in": 2048,
+    "out": 512
+  },
+  "checks": [
+    {
+      "name": "independent-public-log-check-v2",
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+        "{work}"
+      ],
+      "timeout_s": 60,
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "PYTHONPATH": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support"
+      }
+    }
+  ],
+  "artifacts": {
+    "limitations": "Single-module task: staged HEAD files are not current dirty parent; only exact outcome_learning.py asset and declared frozen external checker/support closure define this task. Root separately pins current runtime at launch; later integration compatibility checks remain separate. Unknown task class, no specialist/training label."
+  },
+  "reply_format": "line_edit_v1"
+}

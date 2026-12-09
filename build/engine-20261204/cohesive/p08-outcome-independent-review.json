@@ -1,0 +1,90 @@
+{
+  "schema": "hive-p08-outcome-independent-review-v1",
+  "verdict": "REPAIR_REQUIRED_SCOPED_STATIC",
+  "provider": "OpenAI",
+  "model": "GPT-6.1 Sol (Codex)",
+  "usage": {
+    "native_tokens": null,
+    "cache": null,
+    "subscription_usage": null
+  },
+  "root": "C:\\hive-work\\cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "accepted_base": "P07 c27787fb069cf91ea4a83ae112df2a864d48303ef91dccbfd3512e7faae626af preserved; no reset",
+  "hashes": {
+    "src/hive/outcome_learning.py": "1ec61e68b826ad77a1ece37ea0c9af64edc2cf790d57b6d959aeae4fb77623e3",
+    "src/hive/executable_skills.py": "25e49a867442bb4ae473d3e5e56b21dc8780d27fb1c4d4a89acdac88959ec235",
+    "src/hive/skill_specialist.py": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c",
+    "tests/test_outcome_learning.py": "dc08336ca67ed37891f875969a2de9c8c12236c674908c6b53461c391b0a3a0b"
+  },
+  "admission": {
+    "rid": "dk-62d21e5abd16",
+    "state": "RESERVED",
+    "pid": 38048,
+    "token": "134409963067554557",
+    "verified_readonly_before_report_write": true
+  },
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "blocking",
+      "files_functions": [
+        "outcome_learning._input_fingerprints",
+        "outcome_learning._workorder_record",
+        "outcome_learning.assign_groups"
+      ],
+      "finding": "Input fingerprint identity contains repository/path/filename as well as digest. assign_groups unions the complete fingerprint, so identical copied input bytes at another filename/repository do not merge unless separately declared ancestry/group exists. The advertised hash-copy leakage protection is incomplete.",
+      "required": "Maintain byte-content identity separately from path provenance; test relocated/renamed copies and parameter variants with known common source lineage across source/workorder boundaries."
+    },
+    {
+      "id": "B2",
+      "severity": "blocking",
+      "files_functions": [
+        "outcome_learning._Ctx.artifact",
+        "outcome_learning._workorder_record",
+        "outcome_learning._source_outcome"
+      ],
+      "finding": "artifact(None) returns absent but appends no outcome-bearing ref. Workorder definition_ref absence therefore does not enter bad refs and a VERIFIED workorder with binding packet/observation/output can still become verified_work_order with no requirement identity. For source failures an absent contract likewise can fall through NO_CONTRACT to grounded_failure and label 0.",
+      "required": "Represent required absent refs explicitly and force unresolved/evidence_unverified with null label. Add absent-definition and failed-source-with-absent-contract regressions."
+    },
+    {
+      "id": "B3",
+      "severity": "blocking_for_complete_P08_contract",
+      "files_functions": [
+        "outcome_learning._source_record versions.tool/versions.checker"
+      ],
+      "finding": "Source jobs populate versions.tool from argv[0] executable names and versions.checker from check names. These are not actual version identities and are not null with an unknown reason; consumers cannot safely match runtime/checker versions.",
+      "required": "Keep names in a separate names field; report verified code/executable/descriptor/check pins where exposed, otherwise null with reason, as repaired workorders already do."
+    }
+  ],
+  "positive_findings": [
+    "Shared readonly label/readiness path uses same trainer definitions and unchanged thresholds; own canonical observation reproduces 2 labels,1 positive,1 negative,1 group,2 execution-real,no checkpoint,COLLECTING_DATA.",
+    "ReadOnlyStore avoids ordinary Store constructor/schema/artifact writes; pure artifact_ref replaces put_artifact for readonly grounding. Live WAL bookkeeping caveat remains.",
+    "Workorder accepted immutable observation/packet/output binding, missing/tampered-proof null labels, restrictions-only task-class declarations, unknown native usage and retained attempts are useful improvements.",
+    "No canonical natural-task claim: execution_data_kind real is separate from unknown task class."
+  ],
+  "tests": {
+    "retained_receipt": "p08-outcome-proof-repair-a9716857.json",
+    "source_stable": true,
+    "exit": 0,
+    "junit": {
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "repeated": false,
+    "scope": "21 outcome tests only; earlier 66pass/1skip broader receipt had concurrent unrelated selection edits; no new test execution required for these static branch findings."
+  },
+  "observations": {
+    "own": "Read source/test/diffs and retained receipt; called readiness_snapshot through supported readonly paths. Did not repeat full workorder scan.",
+    "author_full_scan": "Author reports 273 orders:253 verified,19 blocked,1 pre-existing evidence_unverified,all task classes unknown. This is author evidence, not independently reproduced; it does not cover absent definition or relocated-copy counterexamples."
+  },
+  "limitations": [
+    "Readiness lineage merge is informational and does not yet change legacy trainer grouping; no training is justified or performed.",
+    "Readonly justified-decline branch not separately covered in retained tests.",
+    "No selection source reviewed; disjoint Opus repair active.",
+    "No full runtime authorization or full Prompt08 acceptance; no canonical writes,model calls,controls,private memories or held evaluator/TV access."
+  ]
+}

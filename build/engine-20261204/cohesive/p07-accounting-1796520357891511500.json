@@ -1,0 +1,2670 @@
+{
+  "schema": "hive-p07-observed-accounting-v1",
+  "at": 1796520357.8915114,
+  "window_start": 1796513793.6866183,
+  "jobs": [
+    {
+      "job_id": "sj-5c315bae62fd",
+      "state": "DELIVERED",
+      "requirement_revision": 2,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "harness_invocations": 1,
+        "in": 0,
+        "out": 0,
+        "unknown": [
+          {
+            "coverage": "unknown",
+            "dimensions": [
+              "active_s",
+              "calls",
+              "in",
+              "out"
+            ],
+            "invocation_id": "17a8fb7c25224deea873099611b8af00"
+          }
+        ]
+      },
+      "kind": "source",
+      "steps": {
+        "apply#1": {
+          "finished_at": "2026-12-06T01:03:26+00:00",
+          "invocations": [
+            {
+              "generation": 5,
+              "invocation_id": "3c34ccc3cf5a4afeaa12a2fcbdbcf6a6",
+              "op_key": "sj-5c315bae62fd:apply#1:1",
+              "requirement_revision": 2,
+              "started_at": "2026-12-06T01:03:26+00:00",
+              "started_unix": 1796519006.7291527
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:apply#1:1",
+          "operation_id": "sj-5c315bae62fd/r2/apply#1",
+          "outbox_state": "RECONCILED",
+          "planned": {
+            "post": {
+              "viewer.css": "21098a782283f7a0d23d29a83b0391ebfeac10a132a1bb6b1c3173fae0326d9a"
+            },
+            "pre": {
+              "viewer.css": "e93abc29f4e7dbae06867c0494e6ea9b921710191ce2f84fbdfb4f8391da6edf"
+            }
+          },
+          "receipt": {
+            "files": {
+              "viewer.css": {
+                "post": "21098a782283f7a0d23d29a83b0391ebfeac10a132a1bb6b1c3173fae0326d9a",
+                "pre": "e93abc29f4e7dbae06867c0494e6ea9b921710191ce2f84fbdfb4f8391da6edf"
+              }
+            },
+            "rejected": false
+          },
+          "started_at": "2026-12-06T01:03:26+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "behavior": {
+          "finished_at": "2026-12-06T01:03:26+00:00",
+          "invocations": [
+            {
+              "generation": 5,
+              "invocation_id": "60d6f180d81c46e99b2fc1c04bd2c41f",
+              "op_key": "sj-5c315bae62fd:behavior:1",
+              "requirement_revision": 2,
+              "started_at": "2026-12-06T01:03:26+00:00",
+              "started_unix": 1796519006.8681254
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:behavior:1",
+          "operation_id": "sj-5c315bae62fd/r2/behavior",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "assertions": [
+              {
+                "detail": "changed files ['viewer.css']",
+                "id": "boundary",
+                "passed": true
+              }
+            ],
+            "changed_files": [
+              "viewer.css"
+            ],
+            "passed": true
+          },
+          "started_at": "2026-12-06T01:03:26+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "check#1": {
+          "finished_at": "2026-12-06T01:03:26+00:00",
+          "invocations": [
+            {
+              "generation": 5,
+              "invocation_id": "ce38b34c43d6481fbd990e04bdd7a99f",
+              "op_key": "sj-5c315bae62fd:check#1:1",
+              "requirement_revision": 2,
+              "started_at": "2026-12-06T01:03:26+00:00",
+              "started_unix": 1796519006.7681987
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:check#1:1",
+          "operation_id": "sj-5c315bae62fd/r2/check#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "checks": [
+              {
+                "argv": [
+                  "C:/Program Files/nodejs/node.exe",
+                  "{work}/.hive-checks/check.cjs",
+                  "css",
+                  "{work}"
+                ],
+                "attempt": 1,
+                "clock": "monotonic",
+                "duration_s": 0.05,
+                "excerpt": "",
+                "exit": 0,
+                "log": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\logs\\1-viewer-css-behavior.log",
+                "log_bytes": 70,
+                "log_sha256": "e1974ae6252be77749543ca0c842a484d6d54caff71e4d90a550cb3f7d141a0d",
+                "name": "viewer-css-behavior",
+                "status": "PASS",
+                "summary": "viewer-css-behavior PASS (exit 0, 0.05s)",
+                "timeout_s": 30
+              }
+            ],
+            "passed": true
+          },
+          "started_at": "2026-12-06T01:03:26+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "deliver": {
+          "finished_at": "2026-12-06T01:03:27+00:00",
+          "invocations": [
+            {
+              "generation": 5,
+              "invocation_id": "47320975314f4255904793aec07debbc",
+              "op_key": "sj-5c315bae62fd:deliver:1",
+              "requirement_revision": 2,
+              "started_at": "2026-12-06T01:03:26+00:00",
+              "started_unix": 1796519006.9096665
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:deliver:1",
+          "operation_id": "sj-5c315bae62fd/r2/deliver",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "attempt": 1,
+            "deliver_dir": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\deliver",
+            "evidence_ref": "artifacts/216354ffaa65d7b06f06a423e45778bb0ad3af30b45bbcc8d0d63988d060f5a8.json",
+            "manifest_ref": "artifacts/c939d310a72c572d61f437bf0cdd5bab478a88feb0d868d2f688e43c95fd5693.json",
+            "patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\deliver\\change.patch",
+            "patch_sha256": "bed5b4fa142a4fe173af0d57351ceb5b67b826181d0ace0e267eba77f1e679ae",
+            "preview": [],
+            "rollback_patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\deliver\\rollback.patch"
+          },
+          "started_at": "2026-12-06T01:03:26+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "packet#1": {
+          "finished_at": "2026-12-06T01:00:52+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "2c066caf61694b2e8020cbc7592ebdd3",
+              "op_key": "sj-5c315bae62fd:packet#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:54:32+00:00",
+              "started_unix": 1796518472.5048854
+            },
+            {
+              "generation": 4,
+              "invocation_id": "cc073513ddf24fe5aaf14228e7316276",
+              "op_key": "sj-5c315bae62fd:packet#1:2",
+              "requirement_revision": 2,
+              "started_at": "2026-12-06T01:00:52+00:00",
+              "started_unix": 1796518852.119726
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:packet#1:2",
+          "operation_id": "sj-5c315bae62fd/r1/packet#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "basis": {
+              "attached": 0,
+              "requirement_revision": 2
+            },
+            "est_in_tokens": 1223,
+            "limits": {
+              "in": 4096,
+              "out": 2048
+            },
+            "packet_ref": "artifacts/cf087ed99286c4e37d66b401f3b9c48b26507bfcbbcead27178ea6ed04af55c6.json",
+            "packet_sha256": "4e82a9dd9d0bf9327013461a42321a38a8eb0ef68740421766f0ce246fcc76ec",
+            "path": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\packets\\packet-1.txt"
+          },
+          "started_at": "2026-12-06T01:00:52+00:00",
+          "state": "DONE",
+          "tries": 2
+        },
+        "prepare": {
+          "finished_at": "2026-12-06T00:54:32+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "32e24a8edcc542539055996db6b632ee",
+              "op_key": "sj-5c315bae62fd:prepare:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:54:32+00:00",
+              "started_unix": 1796518472.213438
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:prepare:1",
+          "operation_id": "sj-5c315bae62fd/r1/prepare",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "base_patch": null,
+            "baseline_sha256": "34ce9b497069005c83ce585698118c207e1b23f72db7b692c4fac32aa6a99ee1",
+            "files": 4,
+            "revision": "2c4a97d8029ce13c81036ba4a63988d7332c94d5",
+            "tree": "319628d0efde104e3ed769ded6b24090ad7026aa",
+            "work": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\work"
+          },
+          "started_at": "2026-12-06T00:54:32+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "propose#1": {
+          "error": "Blocked: T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 17a8fb7c25224deea873099611b8af00)",
+          "finished_at": "2026-12-06T01:03:26+00:00",
+          "invocations": [
+            {
+              "dispatch_basis": {
+                "attached": 0,
+                "requirement_revision": 1
+              },
+              "generation": 1,
+              "harness_request_digest": "c33f84a568fb58a4d524c53b8439e7590f8071548d9b90b55801aaaab95d9e97",
+              "invocation_id": "cdb7da1f43e84f3d806f919092a2e1ee",
+              "op_key": "sj-5c315bae62fd:propose#1:1",
+              "requirement_revision": 1,
+              "source_request_digest": "71cf5cbe90cf628540ea73c39ceb9e9977b9dc5c81f9fb90754e935c1ae49f9c",
+              "started_at": "2026-12-06T00:54:32+00:00",
+              "started_unix": 1796518472.537017
+            },
+            {
+              "dispatch_basis": {
+                "attached": 0,
+                "requirement_revision": 2
+              },
+              "generation": 4,
+              "harness_request_digest": "d70a57d50e4f303f90f3c57d08a743547cf7dce75688d1131604ad99805ea45a",
+              "invocation_id": "17a8fb7c25224deea873099611b8af00",
+              "op_key": "sj-5c315bae62fd:propose#1:2",
+              "reply_ref": "artifacts/419c3f3fc0c47f60d6da73e39bdffeb08425d9e63a9127ff0d3de8e73fd64f9d.json",
+              "requirement_revision": 2,
+              "source_request_digest": "b128bd85e009f3992e209afa04a2fefd2c1084a726b2805e2cc2a926370b6e82",
+              "started_at": "2026-12-06T01:00:52+00:00",
+              "started_unix": 1796518852.1625419,
+              "usage_booked": true,
+              "usage_observations": [
+                "17a8fb7c25224deea873099611b8af00:t3"
+              ]
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:propose#1:2",
+          "operation_id": "sj-5c315bae62fd/r1/propose#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "active_s": null,
+            "check_refs": [],
+            "edits": [
+              {
+                "file": "viewer.css",
+                "find": "/* HIVE P07 viewer style placeholder */\r\n",
+                "replace": "/* Tub Flight replay review: dark, responsive, keyboard-friendly */\n:root {\n  --accent: #b794f4;\n  --surface: #16121f;\n  --bg: #0d0a14;\n  --raised: #241d33;\n  --line: #3b3252;\n  --text: #f3eefc;\n  --muted: #bdb3d1;\n  --focus: #ffffff;\n  color-scheme: dark;\n}\n\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\nhtml {\n  -webkit-text-size-adjust: 100%;\n  text-size-adjust: 100%;\n}\n\nbody {\n  max-width: 680px;\n  min-height: 100vh;\n  margin: 0 auto;\n  padding: 24px 16px 40px;\n  background: var(--bg);\n  color: var(--text);\n  font: 16px/1.5 system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n}\n\nh1,\nh2 {\n  margin: 0 0 16px;\n  padding-left: 12px;\n  border-left: 4px solid var(--accent);\n  font-size: clamp(1.4rem, 5vw, 1.9rem);\n  line-height: 1.2;\n  overflow-wrap: anywhere;\n}\n\n/* natural 320x420 frame: never cropped, hidden or stretched */\nvideo {\n  display: block;\n  width: min(100%, 320px);\n  max-width: 100%;\n  height: auto;\n  aspect-ratio: 320 / 420;\n  margin: 0 auto;\n  background: #000;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  object-fit: contain;\n}\n\n.review-controls {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 12px;\n  margin-top: 16px;\n  padding: 16px;\n  background: var(--surface);\n  border: 1px solid var(--line);\n  border-radius: 12px;\n}\n\n.review-controls label {\n  display: flex;\n  flex: 1 1 100%;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px 12px;\n  min-width: 0;\n  color: var(--muted);\n  font-weight: 600;\n}\n\n.review-controls button {\n  flex: 0 1 auto;\n  min-width: 44px;\n  min-height: 44px;\n  padding: 0 20px;\n  background: var(--raised);\n  color: var(--text);\n  border: 2px solid var(--accent);\n  border-radius: 10px;\n  font: inherit;\n  font-weight: 600;\n  cursor: pointer;\n  touch-action: manipulation;\n  transition: background-color 0.15s ease, color 0.15s ease;\n}\n\n.review-controls button:hover {\n  background: var(--accent);\n  color: var(--surface);\n}\n\n.review-controls button:active {\n  transform: translateY(1px);\n}\n\n#replay-play {\n  background: var(--accent);\n  color: var(--surface);\n}\n\n#replay-play:hover {\n  background: #cdb2ff;\n}\n\n.review-controls button:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n\n.review-controls input[type=\"range\"] {\n  flex: 1 1 220px;\n  min-width: 0;\n  min-height: 44px;\n  margin: 0;\n  accent-color: var(--accent);\n  cursor: pointer;\n  touch-action: manipulation;\n}\n\n#replay-status {\n  flex: 1 1 100%;\n  min-height: 1.5em;\n  margin: 0;\n  color: var(--muted);\n  font-variant-numeric: tabular-nums;\n  overflow-wrap: anywhere;\n}\n\n/* keyboard focus must stay visible on filled and outlined controls alike */\n:focus-visible {\n  outline: 3px solid var(--focus);\n  outline-offset: 3px;\n}\n\nvideo:focus-visible {\n  outline-color: var(--accent);\n}\n\n@media (max-width: 400px) {\n  body {\n    padding: 16px 12px 32px;\n  }\n\n  .review-controls {\n    padding: 12px;\n  }\n\n  .review-controls button {\n    flex: 1 1 100%;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .review-controls button {\n    transition: none;\n  }\n}\n"
+              }
+            ],
+            "finish": "stop",
+            "harness_request_digest": "d70a57d50e4f303f90f3c57d08a743547cf7dce75688d1131604ad99805ea45a",
+            "invocation_id": "17a8fb7c25224deea873099611b8af00",
+            "lease": null,
+            "lease_ids": [],
+            "native": {
+              "cursor": 13,
+              "provider_request_ids": [],
+              "session_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A5e4cba1e-588a-46d0-8d67-af757a00fe0b",
+              "task_id": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A5e4cba1e-588a-46d0-8d67-af757a00fe0b",
+              "turn": 1,
+              "turn_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A5e4cba1e-588a-46d0-8d67-af757a00fe0b:1"
+            },
+            "operation_id": "sj-5c315bae62fd/r1/propose#1",
+            "output_refs": [],
+            "patch_ref": null,
+            "provider": "claudeAgent",
+            "provider_request_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A5e4cba1e-588a-46d0-8d67-af757a00fe0b:1",
+            "reply_head": "",
+            "reply_ref": "artifacts/419c3f3fc0c47f60d6da73e39bdffeb08425d9e63a9127ff0d3de8e73fd64f9d.json",
+            "requested_model": "claude-sonnet-5-5",
+            "resident_identity_sha256": [],
+            "response_model": "claude-sonnet-5-5",
+            "source_request_digest": "b128bd85e009f3992e209afa04a2fefd2c1084a726b2805e2cc2a926370b6e82",
+            "usage": {
+              "added_to_gateway": false,
+              "calls": null,
+              "coverage": "unknown",
+              "in": null,
+              "known_in": null,
+              "known_out": null,
+              "out": null,
+              "semantics": "t3_thread_usage_not_booked_as_local_model_usage",
+              "t3_reported": null
+            },
+            "usage_unknown": [
+              "active_s",
+              "calls",
+              "in",
+              "out"
+            ]
+          },
+          "reconciled": true,
+          "started_at": "2026-12-06T01:00:52+00:00",
+          "state": "DONE",
+          "tries": 2
+        }
+      },
+      "history": [
+        {
+          "at": "2026-12-06T00:53:41+00:00",
+          "detail": null,
+          "state": "QUEUED"
+        },
+        {
+          "at": "2026-12-06T00:54:31+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:54:32+00:00",
+          "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation cdb7da1f43e84f3d806f919092a2e1ee)",
+          "state": "BLOCKED"
+        },
+        {
+          "at": "2026-12-06T00:56:06+00:00",
+          "detail": "requirement amended to revision 2 by operator (intent p07-addressed-purple-correction-v2)",
+          "state": "BLOCKED"
+        },
+        {
+          "at": "2026-12-06T00:59:05+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:59:05+00:00",
+          "detail": "invocation cdb7da1f43e84f3d806f919092a2e1ee awaits a T3 host callback (request 80e9cfec7429) and is not dispatched again",
+          "state": "NEEDS_RECONCILIATION"
+        },
+        {
+          "at": "2026-12-06T01:00:10+00:00",
+          "detail": "operator redo for step propose#1",
+          "state": "NEEDS_RECONCILIATION"
+        },
+        {
+          "at": "2026-12-06T01:00:15+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:00:15+00:00",
+          "detail": "source context changed before retrying a prior proposal",
+          "state": "NEEDS_RECONCILIATION"
+        },
+        {
+          "at": "2026-12-06T01:00:47+00:00",
+          "detail": "operator redo for step packet#1",
+          "state": "NEEDS_RECONCILIATION"
+        },
+        {
+          "at": "2026-12-06T01:00:52+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:00:52+00:00",
+          "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 17a8fb7c25224deea873099611b8af00)",
+          "state": "BLOCKED"
+        },
+        {
+          "at": "2026-12-06T01:03:26+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:03:27+00:00",
+          "detail": "verified by existing checks and behaviour assertions",
+          "state": "DELIVERED"
+        }
+      ],
+      "actual_gateway_log_entries": 0,
+      "gateway_log": null,
+      "gateway_log_sha256": null
+    },
+    {
+      "job_id": "sj-8335d5fdbf8c",
+      "state": "DELIVERED",
+      "requirement_revision": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "harness_invocations": 1,
+        "in": 0,
+        "out": 0,
+        "unknown": [
+          {
+            "coverage": "unknown",
+            "dimensions": [
+              "active_s",
+              "calls",
+              "in",
+              "out"
+            ],
+            "invocation_id": "f444f244388c4129805da298a3f19770"
+          }
+        ]
+      },
+      "kind": "source",
+      "steps": {
+        "apply#1": {
+          "finished_at": "2026-12-06T00:58:50+00:00",
+          "invocations": [
+            {
+              "generation": 3,
+              "invocation_id": "7cb8ed9a7fdd4b208ed7b9441b3a039e",
+              "op_key": "sj-8335d5fdbf8c:apply#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:58:50+00:00",
+              "started_unix": 1796518730.9608283
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:apply#1:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/apply#1",
+          "outbox_state": "RECONCILED",
+          "planned": {
+            "post": {
+              "viewer.js": "4b498468b871dcff491e4420971bdc6a88beb4bb3fe892952aac65834d4b3420"
+            },
+            "pre": {
+              "viewer.js": "a09e810b81b2264245ba7f915e01d5b05842bb4778f7530508b80fe06b9d3eed"
+            }
+          },
+          "receipt": {
+            "files": {
+              "viewer.js": {
+                "post": "4b498468b871dcff491e4420971bdc6a88beb4bb3fe892952aac65834d4b3420",
+                "pre": "a09e810b81b2264245ba7f915e01d5b05842bb4778f7530508b80fe06b9d3eed"
+              }
+            },
+            "rejected": false
+          },
+          "started_at": "2026-12-06T00:58:50+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "behavior": {
+          "finished_at": "2026-12-06T00:58:51+00:00",
+          "invocations": [
+            {
+              "generation": 3,
+              "invocation_id": "84caf2a37238464fa8c11708e7daebf1",
+              "op_key": "sj-8335d5fdbf8c:behavior:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:58:51+00:00",
+              "started_unix": 1796518731.1010404
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:behavior:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/behavior",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "assertions": [
+              {
+                "detail": "changed files ['viewer.js']",
+                "id": "boundary",
+                "passed": true
+              }
+            ],
+            "changed_files": [
+              "viewer.js"
+            ],
+            "passed": true
+          },
+          "started_at": "2026-12-06T00:58:51+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "check#1": {
+          "finished_at": "2026-12-06T00:58:51+00:00",
+          "invocations": [
+            {
+              "generation": 3,
+              "invocation_id": "f5992271d21340148b34297471cb9c09",
+              "op_key": "sj-8335d5fdbf8c:check#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:58:51+00:00",
+              "started_unix": 1796518731.0008326
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:check#1:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/check#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "checks": [
+              {
+                "argv": [
+                  "C:/Program Files/nodejs/node.exe",
+                  "{work}/.hive-checks/check.cjs",
+                  "js",
+                  "{work}"
+                ],
+                "attempt": 1,
+                "clock": "monotonic",
+                "duration_s": 0.06,
+                "excerpt": "",
+                "exit": 0,
+                "log": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\logs\\1-viewer-js-behavior.log",
+                "log_bytes": 85,
+                "log_sha256": "efbd4a81c46535ed84acc7dc0258abeb5b87c2c5146bbb75d1ace9df929cfe18",
+                "name": "viewer-js-behavior",
+                "status": "PASS",
+                "summary": "viewer-js-behavior PASS (exit 0, 0.06s)",
+                "timeout_s": 30
+              }
+            ],
+            "passed": true
+          },
+          "started_at": "2026-12-06T00:58:51+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "deliver": {
+          "finished_at": "2026-12-06T00:58:51+00:00",
+          "invocations": [
+            {
+              "generation": 3,
+              "invocation_id": "da34ae2f1137499cbf94eea6ecc3b411",
+              "op_key": "sj-8335d5fdbf8c:deliver:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:58:51+00:00",
+              "started_unix": 1796518731.1673267
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:deliver:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/deliver",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "attempt": 1,
+            "deliver_dir": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\deliver",
+            "evidence_ref": "artifacts/ad09ebd36efebbd37ca4b5b201300b58747150f0a171958911896cd7853ea48d.json",
+            "manifest_ref": "artifacts/a7630e963787740150dc209861e85e396b112022e27793a79b504fef2926fe68.json",
+            "patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\deliver\\change.patch",
+            "patch_sha256": "d3de32f73ab2e80e7597d9110ce3cdee830329d61649d195d85e3ddf6cb7a4eb",
+            "preview": [],
+            "rollback_patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\deliver\\rollback.patch"
+          },
+          "started_at": "2026-12-06T00:58:51+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "packet#1": {
+          "finished_at": "2026-12-06T00:54:21+00:00",
+          "invocations": [
+            {
+              "generation": 2,
+              "invocation_id": "555c2ce3623f446192237f5804a64be7",
+              "op_key": "sj-8335d5fdbf8c:packet#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:54:21+00:00",
+              "started_unix": 1796518461.794947
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:packet#1:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/packet#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "est_in_tokens": 1087,
+            "limits": {
+              "in": 4096,
+              "out": 2048
+            },
+            "packet_ref": "artifacts/2721e70dfb4b7c73db78ab7cdb8e9ebf5753117ededf580818c6d78bed544cfa.json",
+            "packet_sha256": "e314e6a3daa727fdc7e0ddb41fd3b0672090924a3c736c2dbf1ba2abe463e399",
+            "path": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\packets\\packet-1.txt"
+          },
+          "started_at": "2026-12-06T00:54:21+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "prepare": {
+          "finished_at": "2026-12-06T00:54:21+00:00",
+          "invocations": [
+            {
+              "generation": 2,
+              "invocation_id": "e137de4f4e8b4399b0b911a77ced697c",
+              "op_key": "sj-8335d5fdbf8c:prepare:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:54:21+00:00",
+              "started_unix": 1796518461.5296688
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:prepare:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/prepare",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "base_patch": null,
+            "baseline_sha256": "34ce9b497069005c83ce585698118c207e1b23f72db7b692c4fac32aa6a99ee1",
+            "files": 4,
+            "revision": "2c4a97d8029ce13c81036ba4a63988d7332c94d5",
+            "tree": "319628d0efde104e3ed769ded6b24090ad7026aa",
+            "work": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\work"
+          },
+          "started_at": "2026-12-06T00:54:21+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "propose#1": {
+          "error": "Blocked: T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation f444f244388c4129805da298a3f19770)",
+          "finished_at": "2026-12-06T00:58:50+00:00",
+          "invocations": [
+            {
+              "dispatch_basis": {
+                "attached": 0,
+                "requirement_revision": 1
+              },
+              "generation": 2,
+              "harness_request_digest": "c715ed1cdc6a7203b23035be4410e340cecaef697656ad2e1870cf2a106f723b",
+              "invocation_id": "f444f244388c4129805da298a3f19770",
+              "op_key": "sj-8335d5fdbf8c:propose#1:1",
+              "reply_ref": "artifacts/69f1bd7b3964ad58010544de748840e45104cf13fe87c294f0812c0554a63650.json",
+              "requirement_revision": 1,
+              "source_request_digest": "1914e3810ed1ef4220a1f4c33d72b97c064f67affad42343147dda413be53955",
+              "started_at": "2026-12-06T00:54:21+00:00",
+              "started_unix": 1796518461.829225,
+              "usage_booked": true,
+              "usage_observations": [
+                "f444f244388c4129805da298a3f19770:t3"
+              ]
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:propose#1:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/propose#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "active_s": null,
+            "check_refs": [],
+            "edits": [
+              {
+                "file": "viewer.js",
+                "find": "// HIVE P07 viewer behavior placeholder\r\n",
+                "replace": "// Tub Flight replay transport: accessible play/pause/restart/seek around the existing #clip video.\n(function () {\n  'use strict';\n\n  function init() {\n    var video = document.getElementById('clip');\n    if (!video || document.getElementById('replay-seek')) return;\n    var parent = video.parentNode || document.body;\n\n    // Native controls stay; never autoplay.\n    if (video.getAttribute('controls') === null) video.setAttribute('controls', '');\n\n    function make(tag, props, text) {\n      var e = document.createElement(tag);\n      if (props) for (var k in props) e.setAttribute(k, props[k]);\n      if (text) e.textContent = text;\n      return e;\n    }\n\n    var heading = make('h1', null, 'Tub Flight replay');\n    var section = make('section', { 'class': 'review-controls', 'aria-label': 'Replay controls' });\n    var playBtn = make('button', { id: 'replay-play', type: 'button' }, 'Play');\n    var pauseBtn = make('button', { id: 'replay-pause', type: 'button' }, 'Pause');\n    var restartBtn = make('button', { id: 'replay-restart', type: 'button' }, 'Restart');\n    var field = make('div', { 'class': 'replay-seek-field' });\n    var label = make('label', { 'for': 'replay-seek' }, 'Seek (seconds)');\n    var seek = make('input', { id: 'replay-seek', type: 'range', min: '0', max: '0', step: '0.01', value: '0' });\n    var status = make('p', { id: 'replay-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });\n\n    field.append(label, seek);\n    section.append(playBtn, pauseBtn, restartBtn, field, status);\n    parent.insertBefore(heading, video);\n    parent.insertBefore(section, video.nextSibling);\n\n    function duration() {\n      var d = Number(video.duration);\n      return Number.isFinite(d) && d > 0 ? d : 0;\n    }\n    function now() {\n      var t = Number(video.currentTime);\n      var d = duration();\n      if (!Number.isFinite(t) || t < 0) t = 0;\n      return d && t > d ? d : t;\n    }\n    function fmt(n) { return (Math.round(n * 10) / 10).toFixed(1); }\n\n    var lastText = '';\n    function sync() {\n      var d = duration(), t = now(), text;\n      seek.disabled = !d;\n      seek.setAttribute('max', String(d));\n      seek.max = String(d);\n      seek.value = String(t);\n      if (!d) {\n        text = 'Loading replay\\u2026';\n        seek.setAttribute('aria-valuetext', 'Not loaded yet');\n      } else {\n        var playing = !video.paused && !video.ended;\n        // Whole seconds while playing so the live region is not read out ten times a second.\n        var at = playing ? String(Math.floor(t)) : fmt(t);\n        var state = video.ended ? 'Ended' : playing ? 'Playing' : 'Paused';\n        text = state + ': ' + at + ' of ' + fmt(d) + ' seconds';\n        seek.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(d) + ' seconds');\n      }\n      if (text !== lastText) { lastText = text; status.textContent = text; }\n    }\n    function say(text) { lastText = text; status.textContent = text; }\n\n    playBtn.addEventListener('click', function () {\n      var p;\n      try { p = video.play(); } catch (e) { say('Playback could not start. Use the video controls.'); return; }\n      if (p && typeof p.catch === 'function') {\n        p.catch(function () { say('Playback could not start. Use the video controls.'); });\n      }\n    });\n    pauseBtn.addEventListener('click', function () { video.pause(); sync(); });\n    restartBtn.addEventListener('click', function () {\n      video.pause();\n      video.currentTime = 0;\n      sync();\n    });\n    seek.addEventListener('input', function () {\n      var t = Number(seek.value), d = duration();\n      if (!Number.isFinite(t) || t < 0) t = 0;\n      if (d && t > d) t = d;\n      video.currentTime = t;\n      sync();\n    });\n\n    ['timeupdate', 'durationchange', 'loadedmetadata', 'play', 'playing', 'pause', 'ended', 'seeked', 'emptied']\n      .forEach(function (name) { video.addEventListener(name, sync); });\n    video.addEventListener('error', function () { say('This replay could not be loaded.'); });\n\n    sync();\n  }\n\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);\n  else init();\n})();\n"
+              }
+            ],
+            "finish": "stop",
+            "harness_request_digest": "c715ed1cdc6a7203b23035be4410e340cecaef697656ad2e1870cf2a106f723b",
+            "invocation_id": "f444f244388c4129805da298a3f19770",
+            "lease": null,
+            "lease_ids": [],
+            "native": {
+              "cursor": 19,
+              "provider_request_ids": [],
+              "session_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ab545f374-8f5d-4730-9806-6d2f02171164",
+              "task_id": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ab545f374-8f5d-4730-9806-6d2f02171164",
+              "turn": 1,
+              "turn_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ab545f374-8f5d-4730-9806-6d2f02171164:1"
+            },
+            "operation_id": "sj-8335d5fdbf8c/r1/propose#1",
+            "output_refs": [],
+            "patch_ref": null,
+            "provider": "claudeAgent",
+            "provider_request_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ab545f374-8f5d-4730-9806-6d2f02171164:1",
+            "reply_head": "",
+            "reply_ref": "artifacts/69f1bd7b3964ad58010544de748840e45104cf13fe87c294f0812c0554a63650.json",
+            "requested_model": "claude-sonnet-5-5",
+            "resident_identity_sha256": [],
+            "response_model": "claude-sonnet-5-5",
+            "source_request_digest": "1914e3810ed1ef4220a1f4c33d72b97c064f67affad42343147dda413be53955",
+            "usage": {
+              "added_to_gateway": false,
+              "calls": null,
+              "coverage": "unknown",
+              "in": null,
+              "known_in": null,
+              "known_out": null,
+              "out": null,
+              "semantics": "t3_thread_usage_not_booked_as_local_model_usage",
+              "t3_reported": null
+            },
+            "usage_unknown": [
+              "active_s",
+              "calls",
+              "in",
+              "out"
+            ]
+          },
+          "reconciled": true,
+          "started_at": "2026-12-06T00:54:21+00:00",
+          "state": "DONE",
+          "tries": 1
+        }
+      },
+      "history": [
+        {
+          "at": "2026-12-06T00:53:41+00:00",
+          "detail": null,
+          "state": "QUEUED"
+        },
+        {
+          "at": "2026-12-06T00:53:42+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:53:42+00:00",
+          "detail": "paused before prepare",
+          "state": "PAUSED"
+        },
+        {
+          "at": "2026-12-06T00:54:21+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:54:21+00:00",
+          "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation f444f244388c4129805da298a3f19770)",
+          "state": "BLOCKED"
+        },
+        {
+          "at": "2026-12-06T00:58:50+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:58:51+00:00",
+          "detail": "verified by existing checks and behaviour assertions",
+          "state": "DELIVERED"
+        }
+      ],
+      "actual_gateway_log_entries": 0,
+      "gateway_log": null,
+      "gateway_log_sha256": null
+    },
+    {
+      "job_id": "wo-04ddd7d3a1fdf14e",
+      "state": "VERIFIED",
+      "requirement_revision": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 0.3589999999385327,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      },
+      "kind": "work_order",
+      "steps": [
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-04ddd7d3a1fdf14e\\step-1\\attempt-1\\media-review.zip",
+          "attempts": [
+            {
+              "action": "bundle",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-04ddd7d3a1fdf14e\\step-1\\attempt-1\\media-review.zip",
+              "body": false,
+              "body_ref": "artifacts/d0fcfcdbffb6bf7c6e63b5c66a0997c88d2f5608ec9e46db10aa3e0bf0b049e8.json",
+              "generation": 1,
+              "input_digest": "83553ea4d74f8ac8707832ee1b19a6053956b73dd1de2446d826fc445888e3eb",
+              "invocation_id": "e20fbe8e2f5c4eaa8834fa058b8f5739",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-04ddd7d3a1fdf14e\\step-1\\attempt-1\\media-review.zip",
+                "discrepancy": "",
+                "facts": {
+                  "check": "exact-member reopen and source-byte equality; browser/semantic pixels separate",
+                  "inputs": {
+                    "viewer.css": {
+                      "job_id": "sj-5c315bae62fd",
+                      "node": "viewer_css",
+                      "output_sha256": "15e8c1c8290547b9ba53e6bc191395545fe95734471e03d323bf0473ca51742f"
+                    },
+                    "viewer.js": {
+                      "job_id": "sj-8335d5fdbf8c",
+                      "node": "viewer_js",
+                      "output_sha256": "e8a3bea711cf86dee2d9218a1bc63ed670af666f4ce9fda0aeafa66ca92c3148"
+                    }
+                  },
+                  "members": {
+                    "Tub-Flight.mp4": "9b9f1b082a23b16558b51a7fcc696a151f344c004150307c3820af38dee97d12",
+                    "capture-receipt.json": "28ce29297f00556f0608ce315e798bf03577d9e5748cd644b0232500c554eac8",
+                    "frame-0.png": "554bcc79be879e82a47a7568dcf10d7515f97607e69ceed8326799dead423e97",
+                    "frame-112.png": "8911209a5b8bfb21c984a3a913134ca99fcdcbbdb6c1dede844b9c3d3a7048e0",
+                    "frame-113.png": "1d07b4620568edbcf9d470dc0a0d4ea767f5ddc525d1c32991077fa185ad4dbd",
+                    "frame-149.png": "82112f390d991aadb395b444be1ab5e0208d0ee8b0d0bbbad9c606a19ca68c60",
+                    "index.html": "1f19c68b3c1379e70279fdccd676cabff25b430dcf0e50bae9af051675fc9c81",
+                    "project.html": "e82df91ae65db4eae1b3827884f9e1e7a881079b802f79dad9c47afd611ed27c",
+                    "project.json": "3164d1089ca94073aac374db63cfbe21481e4fcc44371157c608495e41eb77b9",
+                    "recipe.json": "50db617a9daae338b5a2dbc79bfff2d2569fc1f4a5bf17f263024d6e5f9c4e57",
+                    "replay.json": "a261b31062872654fe1d9ba28cde3fa2fb7883ac3f2079e8f49ed61de4897ede",
+                    "report.json": "8585701b221decc2d5561e354b624f2c2d65855e7f9af3b038bffcf650f84f05",
+                    "viewer.css": "21098a782283f7a0d23d29a83b0391ebfeac10a132a1bb6b1c3173fae0326d9a",
+                    "viewer.js": "4b498468b871dcff491e4420971bdc6a88beb4bb3fe892952aac65834d4b3420"
+                  },
+                  "native_editable": true
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/4a0ce376ce10893a775fa6cf52c289ff6270b286c9542feaa1fc5357cdf9f300.json",
+              "operation_id": "wo-04ddd7d3a1fdf14e/r1/step-1",
+              "outbox_state": "DISPATCHED",
+              "packet_ref": "artifacts/1ee4ef4dc2cc311da7e22cf2bde545c3ee775a957fddf2a19db52c130524ac5c.json",
+              "request_ref": "artifacts/1ee4ef4dc2cc311da7e22cf2bde545c3ee775a957fddf2a19db52c130524ac5c.json",
+              "requirement_revision": 1,
+              "reserved_s": 240,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "media_review",
+          "operation_id": "wo-04ddd7d3a1fdf14e/r1/step-1",
+          "output_manifest": {
+            "38bb7749.request.json": "0ffb14e9304ed92d9174de6d3e9c03861bf692810fcf096c2264ba742ae6df3b",
+            "38bb7749.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "38bb7749.stdout": "88eaaf63f82135c45cc817817f1e92489e62dc50004edc829285265f85a4c4a1",
+            "428f2335.request.json": "83553ea4d74f8ac8707832ee1b19a6053956b73dd1de2446d826fc445888e3eb",
+            "428f2335.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "428f2335.stdout": "33bece19bb20b744c60430196dc0fe1b912bf1c0c1692128cf3884e714150c43",
+            "media-review.zip": "0573e175497155fc4461abb6b65a9fc738bdabaec853a89fd823d967719c1e97"
+          }
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T01:04:56+00:00",
+          "lease": {
+            "at": 1796519096.3835046,
+            "generation": 1,
+            "owner": "d0ba4f550fe84e4e9340375f7caa3137",
+            "pid": 20612,
+            "token": "134409926940094798"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:04:56+00:00",
+          "reason": null,
+          "state": "VERIFIED"
+        }
+      ],
+      "actual_gateway_log_entries": 0,
+      "gateway_log": null,
+      "gateway_log_sha256": null
+    },
+    {
+      "job_id": "wo-055879d148b50fb2",
+      "state": "VERIFIED",
+      "requirement_revision": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 1.272092580795288,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      },
+      "kind": "work_order",
+      "steps": [
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-055879d148b50fb2\\step-1\\attempt-1\\app-receipt.json",
+          "attempts": [
+            {
+              "action": "inspect",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-055879d148b50fb2\\step-1\\attempt-1\\app-receipt.json",
+              "body": true,
+              "body_handle": {
+                "adapter": {
+                  "at": 1796520141.7334523,
+                  "pid": 37980,
+                  "token": "134409937417278015"
+                },
+                "cancel": null,
+                "disk_released": {
+                  "at": 1796520141.9707372,
+                  "outcome": "ok"
+                },
+                "exit": {
+                  "at": 1796520141.943946,
+                  "code": 0,
+                  "confirmed": true,
+                  "reason": null
+                },
+                "invocation_id": "c6a4d87825d84648bacff05c1cbb39a5",
+                "launch": {
+                  "at": 1796520141.2785625,
+                  "pid": 39924,
+                  "token": "134409937412738861"
+                },
+                "native": null,
+                "operation_id": "wo-055879d148b50fb2/r1/step-1",
+                "outcome": "ok",
+                "preflight": {
+                  "at": 1796520141.6895466,
+                  "problems": [],
+                  "refused": false,
+                  "runner": "edf597f1f5624634b85d1e6421de40d2"
+                },
+                "readback": null,
+                "result_ref": "artifacts/6fd73d1e43dd874632c2e1b26711890f597bb6f200db3cbba43a3b7fa34b4971.json",
+                "runner": {
+                  "at": 1796520141.5199919,
+                  "nonce": "edf597f1f5624634b85d1e6421de40d2",
+                  "pid": 39924,
+                  "token": "134409937412738861"
+                },
+                "state": "EXITED"
+              },
+              "body_ref": "artifacts/6fd73d1e43dd874632c2e1b26711890f597bb6f200db3cbba43a3b7fa34b4971.json",
+              "generation": 1,
+              "input_digest": "a8fedce4848917c7fd7800bdc7f68a5093e4e136e36a9bf6533453f6423c62e1",
+              "invocation_id": "c6a4d87825d84648bacff05c1cbb39a5",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-055879d148b50fb2\\step-1\\attempt-1\\app-receipt.json",
+                "discrepancy": "",
+                "facts": {
+                  "index_sha256": "1f19c68b3c1379e70279fdccd676cabff25b430dcf0e50bae9af051675fc9c81",
+                  "target_binding": {
+                    "generation": 2,
+                    "identity_sha256": "9688b0c75a8e1f000a45252a47c939d57765d1727f840fcdf2007eb5ab6dd407",
+                    "target_id": "p07-replay-review"
+                  },
+                  "url": "http://127.0.0.1:27107/"
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/5ae3bb4b6381ff11e2ce1cdf693820f87473204a7742a415d521df4382bd1376.json",
+              "operation_id": "wo-055879d148b50fb2/r1/step-1",
+              "outbox_state": "RECONCILED",
+              "packet_ref": "artifacts/babbcf368df2fbadd9e3e5b49e95b9b7547dca41af2b01978b5eb0cb8b19e04b.json",
+              "request_ref": "artifacts/babbcf368df2fbadd9e3e5b49e95b9b7547dca41af2b01978b5eb0cb8b19e04b.json",
+              "requirement_revision": 1,
+              "reserved_s": 60,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "staged_app",
+          "operation_id": "wo-055879d148b50fb2/r1/step-1",
+          "output_manifest": {
+            "88604a17.request.json": "ae4a3679b16a300c6e629a627cf48144354f86b2f55e96c4ca0e83e57fdbfd97",
+            "88604a17.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "88604a17.stdout": "ae261873a73a6338fe34dadad3c9c533215e7c21e713696f17c95e161fd41c68",
+            "app-receipt.json": "99075c28887d675090efa64a7b9b068f74c9d384b62356a47c7c9d48b9449f49"
+          }
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T01:22:20+00:00",
+          "lease": {
+            "at": 1796520140.9552104,
+            "generation": 1,
+            "owner": "8f0a72ef0a4d4ac08c49f8a95ff91c1c",
+            "pid": 38308,
+            "token": "134409937386118773"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:22:22+00:00",
+          "reason": null,
+          "state": "VERIFIED"
+        }
+      ],
+      "actual_gateway_log_entries": 0,
+      "gateway_log": null,
+      "gateway_log_sha256": null
+    },
+    {
+      "job_id": "wo-07ba53d41097be1b",
+      "state": "VERIFIED",
+      "requirement_revision": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 5.858999999938533,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "kind": "work_order",
+      "steps": [
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-07ba53d41097be1b\\step-1\\attempt-1\\speech-receipt.json",
+          "attempts": [
+            {
+              "action": "transcribe",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-07ba53d41097be1b\\step-1\\attempt-1\\speech-receipt.json",
+              "body": false,
+              "body_ref": "artifacts/07a586ecfdfcf8a6655325da9c933f02579171fe97da93a6a8e8971c59258dfe.json",
+              "generation": 1,
+              "input_digest": "3b9a3defd0e1e3004d4abb5538bf3546393a0c9fca44203b32bbb5e01aa29f6e",
+              "invocation_id": "53be3f3e59a34038b863fa06de1a43ba",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-07ba53d41097be1b\\step-1\\attempt-1\\speech-receipt.json",
+                "discrepancy": "",
+                "facts": {
+                  "assembly_sha256": "a5824a64a0e976fe257503c9c603e2bb04db47e42f99c2ea4ad8f44e3daefe38",
+                  "confidence": 0.9492108821868896,
+                  "grammar_sha256": "6cd6676e5a7fffd995bfbd17b81b659c6f5f9801ea47471328d581778c7c35e8",
+                  "outcome": "accepted",
+                  "recognizer": "MS-1033-80-DESK",
+                  "saved_confidence": 0.9492108821868896,
+                  "saved_text": "pause the scene",
+                  "scope": "Grammar-constrained command recognition of one supplied PCM WAV by the fixed local Windows recognizer; timestamped file ingestion, not microphone capture; no free-text ASR or meaning beyond the listed phrases.",
+                  "status": "recognized",
+                  "text": "pause the scene",
+                  "wav_sha256": "00fb72626a4d31b07bb4bb4d793d0cc34d7507ea45d3e85b083b30e843abb896"
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/26ed3c2b87b82933b46d55588685349724f1c8f017705f8a521dc22b35fefa9a.json",
+              "operation_id": "wo-07ba53d41097be1b/r1/step-1",
+              "outbox_state": "DISPATCHED",
+              "packet_ref": "artifacts/21080cd12ea85678c41a29dd9784080bdb14e491ffb8367fff21dd2f97f3f3d5.json",
+              "request_ref": "artifacts/21080cd12ea85678c41a29dd9784080bdb14e491ffb8367fff21dd2f97f3f3d5.json",
+              "requirement_revision": 1,
+              "reserved_s": 120,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "speech.transcribe",
+          "operation_id": "wo-07ba53d41097be1b/r1/step-1",
+          "output_manifest": {
+            "native-transcript.json": "a5cebb8505795130b087732cafc01e3490b4a87f8210b75bb6fd7e5449866e15",
+            "speech-receipt.json": "2e7d3e376a81f00a2c616f3079be51830eeb2b80ca72d039895bef754661ddde"
+          }
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T01:23:38+00:00",
+          "lease": {
+            "at": 1796520218.4549737,
+            "generation": 1,
+            "owner": "e4fede0963244209bac97487a819d883",
+            "pid": 38740,
+            "token": "134409938158295896"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:23:44+00:00",
+          "reason": null,
+          "state": "VERIFIED"
+        }
+      ],
+      "actual_gateway_log_entries": 0,
+      "gateway_log": null,
+      "gateway_log_sha256": null
+    },
+    {
+      "job_id": "wo-1b519618af97a8dc",
+      "state": "BLOCKED",
+      "requirement_revision": 1,
+      "blocker": "IntegrityError: registered tool changed since submission: C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\descriptor-removed\\registry.json",
+      "usage": {
+        "active_s": 0.0,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "kind": "work_order",
+      "steps": [],
+      "history": [
+        {
+          "at": "2026-12-06T01:23:18+00:00",
+          "lease": {
+            "at": 1796520198.2440557,
+            "generation": 1,
+            "owner": "402c1d233045409d938fa77312909022",
+            "pid": 32448,
+            "token": "134409937958892224"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:23:18+00:00",
+          "reason": "IntegrityError: registered tool changed since submission: C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\descriptor-removed\\registry.json",
+          "state": "BLOCKED"
+        }
+      ],
+      "actual_gateway_log_entries": 0,
+      "gateway_log": null,
+      "gateway_log_sha256": null
+    },
+    {
+      "job_id": "wo-810fe9d12c628b0f",
+      "state": "VERIFIED",
+      "requirement_revision": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 14.63739555166103,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      },
+      "kind": "work_order",
+      "steps": [
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-1\\attempt-1\\capture-receipt.json",
+          "attempts": [
+            {
+              "action": "capture",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-1\\attempt-1\\capture-receipt.json",
+              "body": true,
+              "body_handle": {
+                "adapter": {
+                  "at": 1796518906.7065432,
+                  "pid": 13008,
+                  "token": "134409925067016055"
+                },
+                "cancel": null,
+                "disk_released": {
+                  "at": 1796518918.643125,
+                  "outcome": "ok"
+                },
+                "exit": {
+                  "at": 1796518918.6165242,
+                  "code": 0,
+                  "confirmed": true,
+                  "reason": null
+                },
+                "invocation_id": "130ec4fc8cc94d5ba1057ff29d863ca6",
+                "launch": {
+                  "at": 1796518906.3801024,
+                  "pid": 31952,
+                  "token": "134409925063744250"
+                },
+                "native": null,
+                "operation_id": "wo-810fe9d12c628b0f/r1/step-1",
+                "outcome": "ok",
+                "preflight": {
+                  "at": 1796518906.665623,
+                  "problems": [],
+                  "refused": false,
+                  "runner": "2d55d9183689473da4f274f82ad7fbb1"
+                },
+                "readback": null,
+                "result_ref": "artifacts/4ccc02273f86f8b454ac8457e70bf02d52c5001600225164f5d515ed04087790.json",
+                "runner": {
+                  "at": 1796518906.6101813,
+                  "nonce": "2d55d9183689473da4f274f82ad7fbb1",
+                  "pid": 31952,
+                  "token": "134409925063744250"
+                },
+                "state": "EXITED"
+              },
+              "body_ref": "artifacts/4ccc02273f86f8b454ac8457e70bf02d52c5001600225164f5d515ed04087790.json",
+              "generation": 1,
+              "input_digest": "633d392b52fcbbc3e014040e9547ed947a2eb6c57fd32e1b8e1b28e52e9c6552",
+              "invocation_id": "130ec4fc8cc94d5ba1057ff29d863ca6",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-1\\attempt-1\\capture-receipt.json",
+                "discrepancy": "",
+                "facts": {
+                  "editable": {
+                    "editable_reopened": true,
+                    "event": {
+                      "phase": "crashed",
+                      "powder": 0,
+                      "score": 0
+                    },
+                    "final": {
+                      "phase": "crashed",
+                      "powder": 0,
+                      "score": 0
+                    },
+                    "initial": {
+                      "phase": "running",
+                      "powder": 0,
+                      "score": 0
+                    }
+                  },
+                  "opengame": "not connected",
+                  "oracles": [
+                    "untouched original engine",
+                    "independent Live Coach engine copy"
+                  ],
+                  "video": {
+                    "dimensions": [
+                      320,
+                      420
+                    ],
+                    "duration": 5,
+                    "frames": 150,
+                    "full_decode": true,
+                    "sample_mean_rgb_errors": [
+                      1.679888,
+                      1.959258,
+                      1.953812,
+                      1.949062
+                    ]
+                  }
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/c86867d0e86eac78ea34ae09bea9e342c0bbe64627aacf370ed01bc6ae5f412e.json",
+              "operation_id": "wo-810fe9d12c628b0f/r1/step-1",
+              "outbox_state": "RECONCILED",
+              "packet_ref": "artifacts/3a184b2cdd28291524837546b8ef7d0d71052cd11708b3c86e08bce069754c81.json",
+              "request_ref": "artifacts/3a184b2cdd28291524837546b8ef7d0d71052cd11708b3c86e08bce069754c81.json",
+              "requirement_revision": 1,
+              "reserved_s": 360,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "mom.capture",
+          "operation_id": "wo-810fe9d12c628b0f/r1/step-1",
+          "output_manifest": {
+            "6cf0d084.request.json": "38f95e1ea767c8460ed60dd5bc28a8394d344f88a37b34c7900b8c19a0dd0c15",
+            "6cf0d084.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "6cf0d084.stdout": "1aa9142cc6505927ae93dc4df22961414c460998c1390cc2dbe8455e5d4bcdf6",
+            "Tub-Flight.mp4": "c2e49689230d9dcae6b325a679275d217e9f223477a73bca22f45edb34f4c164",
+            "capture-receipt.json": "31feb3fb77e0d88cd91deaa97a5845e07b07c52f5f06dc22e06c30cf41b9b682",
+            "frame-0.png": "554bcc79be879e82a47a7568dcf10d7515f97607e69ceed8326799dead423e97",
+            "frame-112.png": "5e5c59cc581b1c7cf3ed62f5e31810853540363fb971de5daab6d1c07e72cf59",
+            "frame-113.png": "5e5c59cc581b1c7cf3ed62f5e31810853540363fb971de5daab6d1c07e72cf59",
+            "frame-149.png": "5e5c59cc581b1c7cf3ed62f5e31810853540363fb971de5daab6d1c07e72cf59",
+            "project.html": "5db43f6eaf5025745f09206188c0a76395bcdd139de76d49fb3e7067adcb5c55",
+            "project.json": "bdeba7047cf712ab7897120e483ebd437d3b990ebbe3b54ad02d67855895fbd9",
+            "recipe.json": "a073323b4969db266990770e582ae69164de86010f8afa1a0772d8da78f29e32",
+            "replay.json": "6f3528c359599567805ffb8293c2cbb8926217db858db26d4aed0c247bd5dca3",
+            "report.json": "4d3f64015910e594b31ba6699dd4b73737b85511a4b0ec44e66804ea3762cb85"
+          }
+        },
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-2\\attempt-1\\native-replay.zip",
+          "attempts": [
+            {
+              "action": "package",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-2\\attempt-1\\native-replay.zip",
+              "body": false,
+              "body_ref": "artifacts/ed1c8a433d5234705ca0f9bea68678fa429472344c70934086ca6ef545e9143f.json",
+              "generation": 2,
+              "input_digest": "038545c3d9dc682cc572ff9763ed819444ddcba1e6aa681b1e5f9031ae83d9ba",
+              "invocation_id": "c69d369f6ab74300a6604f5fd41fd601",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-2\\attempt-1\\native-replay.zip",
+                "discrepancy": "",
+                "facts": {
+                  "exact_bytes": true,
+                  "members": 12,
+                  "native_editable": [
+                    "project.html",
+                    "project.json",
+                    "recipe.json",
+                    "replay.json"
+                  ]
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/19b7d3f848fc7951c7ee0f3c8972c002c908d552c8b60ac0fc147cb08156aeec.json",
+              "operation_id": "wo-810fe9d12c628b0f/r1/step-2",
+              "outbox_state": "DISPATCHED",
+              "packet_ref": "artifacts/22d1afbe4b056568b87e0a68c02e52fcc5b47357360080009b6ae6168913db50.json",
+              "request_ref": "artifacts/22d1afbe4b056568b87e0a68c02e52fcc5b47357360080009b6ae6168913db50.json",
+              "requirement_revision": 1,
+              "reserved_s": 60,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "capture_package",
+          "operation_id": "wo-810fe9d12c628b0f/r1/step-2",
+          "output_manifest": {
+            "3cff6435.request.json": "80d39c1d8acfe3c55d3091f6377508cbb673617689d7e15a17588db39fd97f2d",
+            "3cff6435.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "3cff6435.stdout": "d3da656611d51b313a4dc45c8756b0886599de17b9475bcb7b146f38d51ccdf2",
+            "44272172.request.json": "038545c3d9dc682cc572ff9763ed819444ddcba1e6aa681b1e5f9031ae83d9ba",
+            "44272172.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "44272172.stdout": "d5f38ccb7806b6b6f63c861a909fb63f2f287256aa9137692626d2f121701ad2",
+            "native-replay.zip": "4e8fc47fac54c1e8dae36ab744abf93517483df702efe6098b056ce4b80d34ca"
+          }
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T01:01:46+00:00",
+          "lease": {
+            "at": 1796518906.286016,
+            "generation": 1,
+            "owner": "30ac3f33b6404e7e851ef49dd9f19a8b",
+            "pid": 27540,
+            "token": "134409925018867209"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:01:46+00:00",
+          "reason": "operator pause intent p07-interrupt-wo-810fe9d12c628b0f: Prompt07 interruption requested after first adapter start; retain accepted effect",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:02:00+00:00",
+          "reason": "held operator pause acknowledged at a committed step boundary",
+          "state": "PAUSED"
+        },
+        {
+          "at": "2026-12-06T01:02:52+00:00",
+          "reason": "operator resume intent p07-matched-resume-after-registered-restart: Continue step 2 with accepted step 1 bytes and exact operation/invocation retained",
+          "state": "PAUSED"
+        },
+        {
+          "at": "2026-12-06T01:02:54+00:00",
+          "lease": {
+            "at": 1796518974.1740072,
+            "generation": 2,
+            "owner": "93fcc9f5c900439895ce4f79f7ed13d4",
+            "pid": 16328,
+            "token": "134409925718187695"
+          },
+          "reason": "execution claimed from PAUSED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:02:54+00:00",
+          "reason": null,
+          "state": "VERIFIED"
+        }
+      ],
+      "actual_gateway_log_entries": 0,
+      "gateway_log": null,
+      "gateway_log_sha256": null
+    },
+    {
+      "job_id": "wo-8e9b77ca2fd00e30",
+      "state": "BLOCKED",
+      "requirement_revision": 1,
+      "blocker": "IntegrityError: target p07-replay-review moved since the action was bound: generation 1 -> 2",
+      "usage": {
+        "active_s": 0.0,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "kind": "work_order",
+      "steps": [
+        {
+          "attempts": [],
+          "capability": "staged_app",
+          "operation_id": "wo-8e9b77ca2fd00e30/r1/step-1"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T01:14:38+00:00",
+          "lease": {
+            "at": 1796519678.3356,
+            "generation": 1,
+            "owner": "5685a459109b45efb89576b49f54808d",
+            "pid": 30652,
+            "token": "134409931254380634"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:14:38+00:00",
+          "reason": "IntegrityError: target p07-replay-review moved since the action was bound: generation 1 -> 2",
+          "state": "BLOCKED"
+        }
+      ],
+      "actual_gateway_log_entries": 0,
+      "gateway_log": null,
+      "gateway_log_sha256": null
+    },
+    {
+      "job_id": "wo-cca2c8227dde2293",
+      "state": "VERIFIED",
+      "requirement_revision": 1,
+      "blocker": null,
+      "usage": {
+        "active_s": 16.11117018701043,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      },
+      "kind": "work_order",
+      "steps": [
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-1\\attempt-1\\capture-receipt.json",
+          "attempts": [
+            {
+              "action": "capture",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-1\\attempt-1\\capture-receipt.json",
+              "body": true,
+              "body_handle": {
+                "adapter": {
+                  "at": 1796518584.4254048,
+                  "pid": 3152,
+                  "token": "134409921844196063"
+                },
+                "cancel": null,
+                "disk_released": {
+                  "at": 1796518597.762251,
+                  "outcome": "ok"
+                },
+                "exit": {
+                  "at": 1796518597.7345023,
+                  "code": 0,
+                  "confirmed": true,
+                  "reason": null
+                },
+                "invocation_id": "b5811455625b47a5937ecdae3c4bff8d",
+                "launch": {
+                  "at": 1796518584.0409749,
+                  "pid": 38968,
+                  "token": "134409921840350010"
+                },
+                "native": null,
+                "operation_id": "wo-cca2c8227dde2293/r1/step-1",
+                "outcome": "ok",
+                "preflight": {
+                  "at": 1796518584.3744695,
+                  "problems": [],
+                  "refused": false,
+                  "runner": "ca8e3b88122741e49ace870f780dbcbe"
+                },
+                "readback": null,
+                "result_ref": "artifacts/711defe926b6484a82f767d22c549547f0c16a7c8a7a212aedaf57812eb0aa8a.json",
+                "runner": {
+                  "at": 1796518584.3042576,
+                  "nonce": "ca8e3b88122741e49ace870f780dbcbe",
+                  "pid": 38968,
+                  "token": "134409921840350010"
+                },
+                "state": "EXITED"
+              },
+              "body_ref": "artifacts/711defe926b6484a82f767d22c549547f0c16a7c8a7a212aedaf57812eb0aa8a.json",
+              "generation": 1,
+              "input_digest": "ac7b2ceef047f45d3af3239cae2c6bef166f4d08e1d072dce6b5529a602d7c5a",
+              "invocation_id": "b5811455625b47a5937ecdae3c4bff8d",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-1\\attempt-1\\capture-receipt.json",
+                "discrepancy": "",
+                "facts": {
+                  "editable": {
+                    "editable_reopened": true,
+                    "event": {
+                      "phase": "running",
+                      "powder": 1,
+                      "score": 1
+                    },
+                    "final": {
+                      "phase": "running",
+                      "powder": 1,
+                      "score": 1
+                    },
+                    "initial": {
+                      "phase": "running",
+                      "powder": 0,
+                      "score": 0
+                    }
+                  },
+                  "opengame": "not connected",
+                  "oracles": [
+                    "untouched original engine",
+                    "independent Live Coach engine copy"
+                  ],
+                  "video": {
+                    "dimensions": [
+                      320,
+                      420
+                    ],
+                    "duration": 5,
+                    "frames": 150,
+                    "full_decode": true,
+                    "sample_mean_rgb_errors": [
+                      1.679888,
+                      2.121694,
+                      2.062728,
+                      2.180342
+                    ]
+                  }
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/98798dad9108bb1e58e63998c9877c8c145c689b0706877d29b47d6e767861c6.json",
+              "operation_id": "wo-cca2c8227dde2293/r1/step-1",
+              "outbox_state": "RECONCILED",
+              "packet_ref": "artifacts/5eb7d3b3810698f0ea913be5fde8061b55959dfa5694c43cf2fef3580fc2fea1.json",
+              "request_ref": "artifacts/5eb7d3b3810698f0ea913be5fde8061b55959dfa5694c43cf2fef3580fc2fea1.json",
+              "requirement_revision": 1,
+              "reserved_s": 360,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "mom.capture",
+          "operation_id": "wo-cca2c8227dde2293/r1/step-1",
+          "output_manifest": {
+            "72b431cc.request.json": "9cb16992f6c4a367a1dc329cdcbce83bb366c3d3df1709ba39b62f4fa5b356a3",
+            "72b431cc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "72b431cc.stdout": "1789b86485d7bccda227b9294724e252119702b2a953f9731bda3caa8bdbb7e4",
+            "Tub-Flight.mp4": "9b9f1b082a23b16558b51a7fcc696a151f344c004150307c3820af38dee97d12",
+            "capture-receipt.json": "28ce29297f00556f0608ce315e798bf03577d9e5748cd644b0232500c554eac8",
+            "frame-0.png": "554bcc79be879e82a47a7568dcf10d7515f97607e69ceed8326799dead423e97",
+            "frame-112.png": "8911209a5b8bfb21c984a3a913134ca99fcdcbbdb6c1dede844b9c3d3a7048e0",
+            "frame-113.png": "1d07b4620568edbcf9d470dc0a0d4ea767f5ddc525d1c32991077fa185ad4dbd",
+            "frame-149.png": "82112f390d991aadb395b444be1ab5e0208d0ee8b0d0bbbad9c606a19ca68c60",
+            "project.html": "e82df91ae65db4eae1b3827884f9e1e7a881079b802f79dad9c47afd611ed27c",
+            "project.json": "3164d1089ca94073aac374db63cfbe21481e4fcc44371157c608495e41eb77b9",
+            "recipe.json": "50db617a9daae338b5a2dbc79bfff2d2569fc1f4a5bf17f263024d6e5f9c4e57",
+            "replay.json": "a261b31062872654fe1d9ba28cde3fa2fb7883ac3f2079e8f49ed61de4897ede",
+            "report.json": "8585701b221decc2d5561e354b624f2c2d65855e7f9af3b038bffcf650f84f05"
+          }
+        },
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-2\\attempt-1\\native-replay.zip",
+          "attempts": [
+            {
+              "action": "package",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-2\\attempt-1\\native-replay.zip",
+              "body": false,
+              "body_ref": "artifacts/ed1c8a433d5234705ca0f9bea68678fa429472344c70934086ca6ef545e9143f.json",
+              "generation": 1,
+              "input_digest": "25d990c37b2e6047ca5b6a0d13d721c7ce51fe3f4369b861b8d27d5ac2662f42",
+              "invocation_id": "e99f87266fea4c88972e9ddcbea164b3",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-2\\attempt-1\\native-replay.zip",
+                "discrepancy": "",
+                "facts": {
+                  "exact_bytes": true,
+                  "members": 12,
+                  "native_editable": [
+                    "project.html",
+                    "project.json",
+                    "recipe.json",
+                    "replay.json"
+                  ]
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/e2fcc4cc3423d2104a1d9d88bf8cd50e61d5effdf00a92cb5612699995a05931.json",
+              "operation_id": "wo-cca2c8227dde2293/r1/step-2",
+              "outbox_state": "DISPATCHED",
+              "packet_ref": "artifacts/95b86d18d9f05b82a3740e521973bff682d1fdf31584a05f5158000a0e5ac575.json",
+              "request_ref": "artifacts/95b86d18d9f05b82a3740e521973bff682d1fdf31584a05f5158000a0e5ac575.json",
+              "requirement_revision": 1,
+              "reserved_s": 60,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "capture_package",
+          "operation_id": "wo-cca2c8227dde2293/r1/step-2",
+          "output_manifest": {
+            "84e3c4d7.request.json": "26b1ea2e6ea34ce5cd783959c3cbd3f597b6e57390b7ad0b4f6fa081092246fa",
+            "84e3c4d7.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "84e3c4d7.stdout": "d3da656611d51b313a4dc45c8756b0886599de17b9475bcb7b146f38d51ccdf2",
+            "a9c648b3.request.json": "25d990c37b2e6047ca5b6a0d13d721c7ce51fe3f4369b861b8d27d5ac2662f42",
+            "a9c648b3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "a9c648b3.stdout": "d5f38ccb7806b6b6f63c861a909fb63f2f287256aa9137692626d2f121701ad2",
+            "native-replay.zip": "40691d6f88690ef4fccd1a9fc5c8429f7f481843a449ba04bf9e0ae03bbb5609"
+          }
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T00:56:23+00:00",
+          "lease": {
+            "at": 1796518583.9149885,
+            "generation": 1,
+            "owner": "1ce553149b674fbdae769a22bc9ee793",
+            "pid": 9580,
+            "token": "134409921795153767"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:56:40+00:00",
+          "reason": null,
+          "state": "VERIFIED"
+        }
+      ],
+      "actual_gateway_log_entries": 0,
+      "gateway_log": null,
+      "gateway_log_sha256": null
+    },
+    {
+      "job_id": "wo-cdab80ee2ae356ab",
+      "state": "BLOCKED",
+      "requirement_revision": 1,
+      "blocker": "IntegrityError: registered tool changed since submission: C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\descriptor-changed\\registry.json",
+      "usage": {
+        "active_s": 0.0,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "kind": "work_order",
+      "steps": [],
+      "history": [
+        {
+          "at": "2026-12-06T01:22:50+00:00",
+          "lease": {
+            "at": 1796520170.445778,
+            "generation": 1,
+            "owner": "ac662c18799c4c98b503675a506d669e",
+            "pid": 416,
+            "token": "134409937680653564"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:22:50+00:00",
+          "reason": "IntegrityError: registered tool changed since submission: C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\descriptor-changed\\registry.json",
+          "state": "BLOCKED"
+        }
+      ],
+      "actual_gateway_log_entries": 0,
+      "gateway_log": null,
+      "gateway_log_sha256": null
+    }
+  ],
+  "canonical_gateway_log_entries": 0,
+  "new_model_resource_leases": [],
+  "initial_global_usage": {
+    "baseline": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 171333,
+      "out": 31560
+    },
+    "imported": {
+      "active_s": 99.012,
+      "calls": 18,
+      "in": 5100,
+      "out": 1111
+    },
+    "reserved": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "settled": {
+      "active_s": 2323.617,
+      "calls": 657,
+      "in": 815793,
+      "out": 142130
+    },
+    "stub": {
+      "active_s": 0.592,
+      "calls": 17,
+      "in": 11900,
+      "out": 1530
+    }
+  },
+  "current_global_usage": {
+    "baseline": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 171333,
+      "out": 31560
+    },
+    "imported": {
+      "active_s": 99.012,
+      "calls": 18,
+      "in": 5100,
+      "out": 1111
+    },
+    "reserved": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "settled": {
+      "active_s": 2323.617,
+      "calls": 657,
+      "in": 815793,
+      "out": 142130
+    },
+    "stub": {
+      "active_s": 0.592,
+      "calls": 17,
+      "in": 11900,
+      "out": 1530
+    }
+  },
+  "global_usage_equal": true,
+  "native_run_receipts": [
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-descriptor-native-completion.json",
+      "sha256": "ff5319ef86f1efb637b9a351c3855e7b77a05d3687098078042adcbfc3117e1d",
+      "run_count": 1
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-speech-native-completion.json",
+      "sha256": "e267945bb97f632e0ea9e6b886e8a8c8ba58e470a6959b9a3917db383cbea5a3",
+      "run_count": 1
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-integration-repair2-native-completion.json",
+      "sha256": "5c48d4f30c73a124476f4681331a57e2ab05d4254de5cf19facb3dc579c6d74b",
+      "run_count": 6
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-unity-c-native-completion.json",
+      "sha256": "acc3e4646886944fc26a04d2f973e0dce5ae0193e5d77b589b372ae31a4199ad",
+      "run_count": 3
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-viewer-js-native-receipts.json",
+      "sha256": "a05d650b86d6ded64f348f325b1c19c2514251ccaa3cc282a9a5a3d8cd2077e7",
+      "run_count": 1
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-viewer-css-v1-native-receipts.json",
+      "sha256": "3d4ca8f03960ed35bfa969458a95245f8decd36d872305ba4afdc13c8cd4b286",
+      "run_count": 1
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-viewer-css-v2-native-receipts.json",
+      "sha256": "ee0eba248f2b257e2f245c577963af8f3d71653bab5edb93b8d656016c464f0b",
+      "run_count": 1
+    }
+  ],
+  "actual_native_runs": [
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1",
+      "ordinal": 1,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-sonnet-5-5",
+      "executedModel": "claude-sonnet-5-5",
+      "requestedAt": "2026-12-05T23:39:48.363Z",
+      "startedAt": "2026-12-05T23:39:48.427Z",
+      "completedAt": "2026-12-05T23:42:22.961Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc:ordinal:1",
+      "ordinal": 1,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-sonnet-5-5",
+      "executedModel": "claude-sonnet-5-5",
+      "requestedAt": "2026-12-05T23:52:32.856Z",
+      "startedAt": "2026-12-05T23:52:32.936Z",
+      "completedAt": "2026-12-05T23:57:57.415Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:6",
+      "ordinal": 6,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-opus-5-5",
+      "executedModel": "claude-opus-5-5",
+      "requestedAt": "2026-12-06T00:39:25.002Z",
+      "startedAt": "2026-12-06T00:39:25.054Z",
+      "completedAt": "2026-12-06T00:40:12.860Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:5",
+      "ordinal": 5,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-opus-5-5",
+      "executedModel": "claude-opus-5-5",
+      "requestedAt": "2026-12-06T00:30:45.649Z",
+      "startedAt": "2026-12-06T00:30:45.841Z",
+      "completedAt": "2026-12-06T00:35:39.829Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:4",
+      "ordinal": 4,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-opus-5-5",
+      "executedModel": "claude-opus-5-5",
+      "requestedAt": "2026-12-06T00:24:36.870Z",
+      "startedAt": "2026-12-06T00:24:36.915Z",
+      "completedAt": "2026-12-06T00:25:30.760Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:3",
+      "ordinal": 3,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-opus-5-5",
+      "executedModel": "claude-opus-5-5",
+      "requestedAt": "2026-12-06T00:13:51.183Z",
+      "startedAt": "2026-12-06T00:13:51.295Z",
+      "completedAt": "2026-12-06T00:21:36.589Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:2",
+      "ordinal": 2,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-opus-5-5",
+      "executedModel": "claude-opus-5-5",
+      "requestedAt": "2026-12-06T00:03:33.750Z",
+      "startedAt": "2026-12-06T00:03:33.814Z",
+      "completedAt": "2026-12-06T00:04:45.385Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:1",
+      "ordinal": 1,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-opus-5-5",
+      "executedModel": "claude-opus-5-5",
+      "requestedAt": "2026-12-05T23:40:24.968Z",
+      "startedAt": "2026-12-05T23:40:25.027Z",
+      "completedAt": "2026-12-06T00:01:29.234Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:3",
+      "ordinal": 3,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-sonnet-5-5",
+      "executedModel": "claude-sonnet-5-5",
+      "requestedAt": "2026-12-06T00:42:03.145Z",
+      "startedAt": "2026-12-06T00:42:03.254Z",
+      "completedAt": "2026-12-06T00:48:04.586Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:2",
+      "ordinal": 2,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-sonnet-5-5",
+      "executedModel": "claude-sonnet-5-5",
+      "requestedAt": "2026-12-06T00:35:04.693Z",
+      "startedAt": "2026-12-06T00:35:04.801Z",
+      "completedAt": "2026-12-06T00:40:21.734Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A16f71901-f7eb-4398-bb17-1e94360be6d9:ordinal:1",
+      "ordinal": 1,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-sonnet-5-5",
+      "executedModel": "claude-sonnet-5-5",
+      "requestedAt": "2026-12-05T23:48:40.962Z",
+      "startedAt": "2026-12-05T23:48:41.024Z",
+      "completedAt": "2026-12-06T00:23:13.242Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ab545f374-8f5d-4730-9806-6d2f02171164:ordinal:1",
+      "ordinal": 1,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-sonnet-5-5",
+      "executedModel": "claude-sonnet-5-5",
+      "requestedAt": "2026-12-06T00:55:05.973Z",
+      "startedAt": "2026-12-06T00:55:06.035Z",
+      "completedAt": "2026-12-06T00:56:43.036Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A951c94a7-34bf-4a47-909f-d08bd82686e0:ordinal:1",
+      "ordinal": 1,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-sonnet-5-5",
+      "executedModel": "claude-sonnet-5-5",
+      "requestedAt": "2026-12-06T00:55:26.798Z",
+      "startedAt": "2026-12-06T00:55:26.854Z",
+      "completedAt": "2026-12-06T00:56:29.556Z"
+    },
+    {
+      "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A5e4cba1e-588a-46d0-8d67-af757a00fe0b:ordinal:1",
+      "ordinal": 1,
+      "status": "completed",
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-sonnet-5-5",
+      "executedModel": "claude-sonnet-5-5",
+      "requestedAt": "2026-12-06T01:01:18.685Z",
+      "startedAt": "2026-12-06T01:01:18.745Z",
+      "completedAt": "2026-12-06T01:02:24.331Z"
+    }
+  ],
+  "actual_native_run_count": 14,
+  "native_tokens": null,
+  "native_cache": null,
+  "native_subscription_usage": null,
+  "external_sol_review_usage": "unknown; distinct reviewer turns are not measured provider calls",
+  "host_packets": [
+    {
+      "label": "js",
+      "packet_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-viewer-js-host-packet.json",
+      "packet_file_bytes": 11672,
+      "packet_sha256": "f161e8f580b84feafc6af41aa99cd73b2b1a845b136cd5639b48b1108b51c134",
+      "actual_task_text_bytes": 2766,
+      "actual_task_text_sha256": "b368b64b1fb7d0fde6a2108bb87895e42965fa70ca4a1147533646c30bec7d12",
+      "result_bytes": 4839,
+      "result_sha256": "bea29d9a24d821381a425b51b79777536c7c34fecdac9dd04890344130a2d845"
+    },
+    {
+      "label": "css-v1",
+      "packet_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-viewer-css-v1-host-packet.json",
+      "packet_file_bytes": 11701,
+      "packet_sha256": "714794e24714c15255236c3a0784d2e39414e5279ebb0cc651d8807f27c3de57",
+      "actual_task_text_bytes": 2774,
+      "actual_task_text_sha256": "60084f4136dcf4acd39b7b620cb566fed343fdc888d59c892d868024e19a5582",
+      "result_bytes": 3523,
+      "result_sha256": "6956e3938528d412249e4ec0be38ba3433a10c4fbc27132262a4d76d2826e139"
+    },
+    {
+      "label": "css-v2",
+      "packet_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-viewer-css-v2-host-packet.json",
+      "packet_file_bytes": 12501,
+      "packet_sha256": "b075dc38c32571fbd588387295ba53d3311e1135178f35051461c4c4aa456627",
+      "actual_task_text_bytes": 3173,
+      "actual_task_text_sha256": "8451e6719919c41efc1aa5390b46b14648fd8be713613a4d03707035059a8635",
+      "result_bytes": 3570,
+      "result_sha256": "5562250fb55e16ca43f3a8be87622e0d84b5eac3b570135a47e315187cf6d432"
+    }
+  ],
+  "actual_native_task_text_bytes": 8713,
+  "read_accounting": "Operator/author/reviewer/source hashing and file retrieval bytes unmetered; not counted as source fetches or savings",
+  "maintenance_deviation": {
+    "episodes": 13,
+    "finished_at": 1796519801.0643172,
+    "n": 31,
+    "result": {
+      "also_considered": [
+        {
+          "detail": {
+            "desired_work": [
+              {
+                "action": "execute_retained_skill",
+                "how": "retrieve_skills on a new contract, execute_skill, let the source workflow verify (real accepted episodes only)",
+                "need": 3
+              },
+              {
+                "action": "justify_declines",
+                "how": "declines whose reason is a grounded contract mismatch, or executed skill faults where a project check ran and failed",
+                "need": 3
+              },
+              {
+                "action": "new_source_groups",
+                "how": "use contracts from repositories/task groups not yet represented",
+                "need": 2
+              }
+            ],
+            "gaps": [
+              "10 more labelled examples",
+              "3 more verified skill executions (label 1): run retained skills on new contracts",
+              "3 more negatives: grounded-mismatch declines (record_decline_outcome) or executed skill faults",
+              "2 more source groups (grouped validation needs 3)",
+              "4 more real (non-fixture, non-stub, non-bootstrap) examples"
+            ]
+          },
+          "did_work": false,
+          "kind": "train_ranker",
+          "next_action": "10 more labelled examples; 3 more verified skill executions (label 1): run retained skills on new contracts",
+          "outcome": "COLLECTING_DATA",
+          "status": "NEEDS_INPUT",
+          "tier": 3
+        }
+      ],
+      "cleanup": {
+        "store_bytes": 348500813,
+        "tmp_files_deleted": 0
+      },
+      "composition": {
+        "consolidated": 0,
+        "expired": [],
+        "processed": 2,
+        "rejected": "two challengers already attempted for this observed episode"
+      },
+      "decision": "no justified change",
+      "learning_status": {
+        "next_action": "interactive/recovery work is queued; maintenance yields",
+        "status": "ACTIVE",
+        "units": []
+      },
+      "ranking": [
+        {
+          "capability": "site.ref-extract",
+          "episode_ids": [
+            "episode:j-41e9c9555733",
+            "episode:j-83b7394f482f"
+          ],
+          "frequency": 2,
+          "impact": 2,
+          "priority": 0.99999999975,
+          "repair_cost": 4,
+          "samples": [
+            "j-41e9c9555733",
+            "j-83b7394f482f"
+          ],
+          "signature": "VERIFICATION_FAILED:site.ref-extract:Independent check FAIL; output withheld"
+        },
+        {
+          "capability": null,
+          "episode_ids": [
+            "episode:j-98213ce7cd55"
+          ],
+          "frequency": 1,
+          "impact": 1,
+          "priority": 0.9999999989999999,
+          "repair_cost": 1,
+          "samples": [
+            "j-98213ce7cd55"
+          ],
+          "signature": "DISCOVERY_QUEUED:-:goal DISCOVERY_QUEUED: no typed plan from the eligible capabilities; discovery experiment d-#: BUDGE"
+        },
+        {
+          "capability": "site.ref-resolve",
+          "episode_ids": [
+            "episode:fb-j-f9db14496143"
+          ],
+          "frequency": 1,
+          "impact": 1,
+          "priority": 0.3333333332222222,
+          "repair_cost": 3,
+          "samples": [
+            "fb-j-f9db14496143"
+          ],
+          "signature": "OPERATOR:site.ref-resolve:wrong"
+        }
+      ],
+      "storage_bytes": 348500813,
+      "unit": {
+        "detail": {
+          "why": "the contract requires visual evidence that no accepted visual check has provided"
+        },
+        "did_work": false,
+        "id": "imp-58c1e4ab74eb0e",
+        "kind": "verify_candidate",
+        "next_action": "run the check when the executor is available",
+        "outcome": "AWAITING_CHECK",
+        "status": "AWAITING_CHECK",
+        "tier": 1
+      },
+      "why": "NO_NEW_EVIDENCE: site.ref-resolve version 1 was already improved from every failure episode that names it (2 earlier experiments)"
+    },
+    "started_at": 1796519730.7359338,
+    "state": "COMPLETE"
+  },
+  "test_receipts_all_attempts": [
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-affected1-3253d83e.json",
+      "sha256": "9e311f58cd29fac5419dad8141309f5a03dec626f1b1c14fb0770f3275310b1e",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-affected1-3253d83e\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-affected1-3253d83e.xml",
+        "tests/test_work_orders.py",
+        "tests/test_work_order_disk.py",
+        "tests/test_work_order_claim_history.py",
+        "tests/test_supervisor.py",
+        "tests/test_supervisor_control_yield.py",
+        "tests/test_harness_bridge.py",
+        "tests/test_body_jobs.py",
+        "tests/test_p06_research_integration.py",
+        "tests/test_p04_composition_context.py",
+        "tests/test_p05_dispatch.py",
+        "tests/test_p04_source_dispatch.py"
+      ],
+      "disk_rid": "dk-f1415ace905f"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller-9faff2cd.json",
+      "sha256": "ceaf15fa9d29749d5bc049971f37cacbd34ecd95670334d25f8fb55dd8bd29ce",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-controller-9faff2cd\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller-9faff2cd.xml",
+        "build/engine-20261204/cohesive/p07-scratch/test_runtime_controls.py"
+      ],
+      "disk_rid": "dk-e1540120f7f3"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller-empty-4b4dda69.json",
+      "sha256": "69e073cb1f7636c7def7356ed664825120b831fa9681205205587fb1278178d4",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-controller-empty-4b4dda69\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller-empty-4b4dda69.xml",
+        "build/engine-20261204/cohesive/p07-scratch/test_runtime_controls.py"
+      ],
+      "disk_rid": "dk-99d7ab8b65e8"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller-hookbinding-7650297a.json",
+      "sha256": "b2d07cd334f6754ce10f3b05a0a36fe6e7d5749a90cae7bc0ea2372722817c45",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-controller-hookbinding-7650297a\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller-hookbinding-7650297a.xml",
+        "build/engine-20261204/cohesive/p07-scratch/test_runtime_controls.py"
+      ],
+      "disk_rid": "dk-371a3434e486"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller-scoped-71fae99c.json",
+      "sha256": "8a6e4db51b64f71108cdb8736de55c6785a291d70aa30a6aa31cff846d6598d2",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-controller-scoped-71fae99c\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller-scoped-71fae99c.xml",
+        "build/engine-20261204/cohesive/p07-scratch/test_runtime_controls.py"
+      ],
+      "disk_rid": "dk-33b4335bf67f"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller2-34e19316.json",
+      "sha256": "aae3523fbfa26637daab4a256df9b81490a830a472a49338993a0629ab61bed8",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-controller2-34e19316\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller2-34e19316.xml",
+        "build/engine-20261204/cohesive/p07-scratch/test_runtime_controls.py"
+      ],
+      "disk_rid": "dk-208e8e24d7ff"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller3-dbb70cfc.json",
+      "sha256": "735c56306cd0345ee437097ba7d64f1be19f0e1c1398cdb2f4cdbfbce4c078bc",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-controller3-dbb70cfc\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-controller3-dbb70cfc.xml",
+        "build/engine-20261204/cohesive/p07-scratch/test_runtime_controls.py"
+      ],
+      "disk_rid": "dk-301da8082eb1"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-descriptors-8ac8cdca.json",
+      "sha256": "909ef43a82b276d1b3a331a1b1af2f4543c819ba6622838ae0041b00a65b8125",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-descriptors-8ac8cdca\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-descriptors-8ac8cdca.xml",
+        "tests/test_tool_descriptors.py"
+      ],
+      "disk_rid": "dk-d35f87cac17e"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-final1-5ddfef0f.json",
+      "sha256": "dcc5b6e006e2ba70ab2fd7de2cec54f69424cf8d96e5fbb05698466ab0c5980b",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-final1-5ddfef0f\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-final1-5ddfef0f.xml",
+        "tests/test_p07_workflows.py",
+        "tests/test_tool_descriptors.py",
+        "tests/test_speech_tools.py",
+        "tests/test_work_orders.py",
+        "tests/test_work_order_disk.py",
+        "tests/test_work_order_claim_history.py",
+        "tests/test_supervisor.py",
+        "tests/test_supervisor_control_yield.py",
+        "tests/test_harness_bridge.py",
+        "tests/test_body_jobs.py",
+        "tests/test_p06_research_integration.py",
+        "tests/test_p06_memory.py",
+        "tests/test_p04_composition_context.py",
+        "tests/test_p05_dispatch.py",
+        "tests/test_p04_source_dispatch.py",
+        "tests/test_source_workflow.py",
+        "tests/test_task_control.py",
+        "tests/test_task_cli.py",
+        "tests/test_side_tasks.py",
+        "tests/test_harness_controls.py",
+        "tests/test_p_cli.py"
+      ],
+      "disk_rid": "dk-95985dcbffb6"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-integ1-de938c1d.json",
+      "sha256": "7d5d08fbb017afd5a101fbe2e8b3cf60f8976832e26f677318b811b55f15e48c",
+      "exit": 1,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-integ1-de938c1d\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-integ1-de938c1d.xml",
+        "tests/test_p07_workflows.py",
+        "tests/test_tool_descriptors.py"
+      ],
+      "disk_rid": "dk-b8e51630137e"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-integ2-fecae84e.json",
+      "sha256": "fe08aa72ef0da8cb270f51722d77188ccef977137d053790d00936091cd897fe",
+      "exit": 1,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-integ2-fecae84e\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-integ2-fecae84e.xml",
+        "tests/test_p07_workflows.py",
+        "tests/test_tool_descriptors.py"
+      ],
+      "disk_rid": "dk-bd3fae3ebee7"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-integ3-154caf43.json",
+      "sha256": "d938f644e07818d51e7708947896817a7213b3721b9bc3961d3245c1b7760a8c",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-integ3-154caf43\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-integ3-154caf43.xml",
+        "tests/test_p07_workflows.py",
+        "tests/test_tool_descriptors.py"
+      ],
+      "disk_rid": "dk-2233e2f89186"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-integ4-fc07aaae.json",
+      "sha256": "2e69c99717c2150bf515ad395f0f901c7e6b68f4c1c32587dd06d3a0c6ba5320",
+      "exit": 0,
+      "same_source": false,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-integ4-fc07aaae\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-integ4-fc07aaae.xml",
+        "tests/test_p07_workflows.py",
+        "tests/test_tool_descriptors.py",
+        "tests/test_source_workflow.py",
+        "tests/test_task_control.py",
+        "tests/test_task_cli.py",
+        "tests/test_side_tasks.py",
+        "tests/test_harness_controls.py",
+        "tests/test_p_cli.py"
+      ],
+      "disk_rid": "dk-06e2e2ca02da"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-repair1-d8aa3229.json",
+      "sha256": "b9bd0bb964334d4d31635bfaaec232383c3890b48b6bda6e75b0c499b96e322e",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-repair1-d8aa3229\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-repair1-d8aa3229.xml",
+        "tests/test_p07_workflows.py"
+      ],
+      "disk_rid": "dk-d9317203f561"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-repair2a-8c58513b.json",
+      "sha256": "14fb00a2f5399a032ed0d9f43b7827498109e97f580479aac8dbf5541224d07f",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-repair2a-8c58513b\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-repair2a-8c58513b.xml",
+        "tests/test_p07_workflows.py"
+      ],
+      "disk_rid": "dk-0b574f1ee67f"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-repair2final-3d6b4a74.json",
+      "sha256": "6035d804ab3095b6b2966580308c60e8d332b05c9170492a69d9ecb281b5d49b",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-repair2final-3d6b4a74\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-repair2final-3d6b4a74.xml",
+        "tests/test_p07_workflows.py",
+        "tests/test_tool_descriptors.py",
+        "tests/test_speech_tools.py",
+        "tests/test_work_orders.py",
+        "tests/test_work_order_disk.py",
+        "tests/test_work_order_claim_history.py",
+        "tests/test_supervisor.py",
+        "tests/test_supervisor_control_yield.py",
+        "tests/test_harness_bridge.py",
+        "tests/test_body_jobs.py",
+        "tests/test_body_recovery_regressions.py",
+        "tests/test_disk_consumers.py",
+        "tests/test_p06_research_integration.py",
+        "tests/test_p06_memory.py",
+        "tests/test_p04_composition_context.py",
+        "tests/test_p05_dispatch.py",
+        "tests/test_p04_source_dispatch.py",
+        "tests/test_source_workflow.py",
+        "tests/test_task_control.py",
+        "tests/test_task_cli.py",
+        "tests/test_side_tasks.py",
+        "tests/test_harness_controls.py",
+        "tests/test_p_cli.py",
+        "tests/test_p05_static_fixes.py",
+        "tests/test_p06_resident_context.py"
+      ],
+      "disk_rid": "dk-7150307845e4"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-repairfinal-a1e3bf97.json",
+      "sha256": "f3509e69bbe1fb6463c82d272c688179f238a5db6a947e316ebd3e2f1bdb50c5",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-repairfinal-a1e3bf97\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-repairfinal-a1e3bf97.xml",
+        "tests/test_p07_workflows.py",
+        "tests/test_tool_descriptors.py",
+        "tests/test_speech_tools.py",
+        "tests/test_work_orders.py",
+        "tests/test_work_order_disk.py",
+        "tests/test_work_order_claim_history.py",
+        "tests/test_supervisor.py",
+        "tests/test_supervisor_control_yield.py",
+        "tests/test_harness_bridge.py",
+        "tests/test_body_jobs.py",
+        "tests/test_body_recovery_regressions.py",
+        "tests/test_disk_consumers.py",
+        "tests/test_p06_research_integration.py",
+        "tests/test_p06_memory.py",
+        "tests/test_p04_composition_context.py",
+        "tests/test_p05_dispatch.py",
+        "tests/test_p04_source_dispatch.py",
+        "tests/test_source_workflow.py",
+        "tests/test_task_control.py",
+        "tests/test_task_cli.py",
+        "tests/test_side_tasks.py",
+        "tests/test_harness_controls.py",
+        "tests/test_p_cli.py"
+      ],
+      "disk_rid": "dk-945c5ad98090"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-speech-885d8038.json",
+      "sha256": "530124108e4b317eb07e698e2adc6a36f22ca22a73dde0fe114ffd112f9a31b9",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-speech-885d8038\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-speech-885d8038.xml",
+        "tests/test_speech_tools.py",
+        "-rs"
+      ],
+      "disk_rid": "dk-c98c542dd482"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-speech-8eda1e9a.json",
+      "sha256": "ec552e2322c17f94a8e8c28b86a93c7288aaf4304a0826386209801651d15b17",
+      "exit": 1,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-speech-8eda1e9a\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-speech-8eda1e9a.xml",
+        "tests/test_speech_tools.py"
+      ],
+      "disk_rid": "dk-ab9eee36ac1e"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-speech-d47dda38.json",
+      "sha256": "9e5897a601b5f4949710994e6dc0599073f0775183ba1ee09df5f34030415a4c",
+      "exit": 0,
+      "same_source": true,
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "C:\\hive-work\\p07-checks\\p07-speech-d47dda38\\pytest",
+        "--junitxml",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-speech-d47dda38.xml",
+        "tests/test_speech_tools.py",
+        "-rs"
+      ],
+      "disk_rid": "dk-9e14157e910f"
+    }
+  ],
+  "browser_runs": [
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-e2e-a\\report.json",
+      "sha256": "0f8bea972dc79787b78c4aeb29ac2f23f65b261085f124cef37ac946906132e9",
+      "status": "failed",
+      "summary": {
+        "discovered": 1,
+        "selected": 1,
+        "executed": 1,
+        "passed": 0,
+        "failed": 1,
+        "flaky": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "discoveredResults": 1,
+        "maxAgentContextBytes": 0,
+        "maxLedgerBytes": 0,
+        "maxObservationBytes": 0,
+        "artifactBytes": 1341494,
+        "downloads": 0,
+        "events": 0,
+        "modelTokens": 0,
+        "maxModelCallsInStep": 0,
+        "maxActionStepsInStep": 0
+      },
+      "started_at": "2026-12-06T01:11:47.014Z",
+      "finished_at": "2026-12-06T01:11:54.112Z"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-e2e-b\\report.json",
+      "sha256": "0252b33597a695cb6960c7d6ff13be337e9bd897275d4893aa8b9f41c96345e1",
+      "status": "failed",
+      "summary": {
+        "discovered": 1,
+        "selected": 1,
+        "executed": 1,
+        "passed": 0,
+        "failed": 1,
+        "flaky": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "discoveredResults": 1,
+        "maxAgentContextBytes": 0,
+        "maxLedgerBytes": 0,
+        "maxObservationBytes": 0,
+        "artifactBytes": 1302917,
+        "downloads": 0,
+        "events": 0,
+        "modelTokens": 0,
+        "maxModelCallsInStep": 0,
+        "maxActionStepsInStep": 0
+      },
+      "started_at": "2026-12-06T01:12:43.691Z",
+      "finished_at": "2026-12-06T01:12:55.092Z"
+    },
+    {
+      "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-e2e-c\\report.json",
+      "sha256": "940df2f3763110ec31e8bbb45cbc098e83db4616f708125875bf48148f6150ba",
+      "status": "passed",
+      "summary": {
+        "discovered": 1,
+        "selected": 1,
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0
+      },
+      "usage": {
+        "discoveredResults": 1,
+        "maxAgentContextBytes": 0,
+        "maxLedgerBytes": 0,
+        "maxObservationBytes": 0,
+        "artifactBytes": 1469113,
+        "downloads": 0,
+        "events": 0,
+        "modelTokens": 0,
+        "maxModelCallsInStep": 0,
+        "maxActionStepsInStep": 0
+      },
+      "started_at": "2026-12-06T01:14:41.163Z",
+      "finished_at": "2026-12-06T01:14:43.472Z"
+    }
+  ],
+  "extra_provider_spend": 0,
+  "scope": "Controlled development qualification only; no general accuracy/efficiency/cache-gain inference. Legacy cached_tokens0 is fallback, not measured cache. Native usage unknown even when job summaries show zero."
+}

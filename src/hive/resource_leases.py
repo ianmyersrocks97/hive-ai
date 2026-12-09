@@ -24,11 +24,14 @@ from .storage import Store, _lease_alive, _start_token
 ROOT = Path(__file__).resolve().parents[2]
 AMEND_FILE = ROOT / "configs" / "resource_amendment.json"
 CFG_SCHEMA = "hive-resource-amendment-v2"
-LOCAL = ("local_inference", "local_training", "maintenance")   # draw on the token/active-second envelope
+LOCAL = ("local_inference", "local_training", "maintenance", "coding_harness")   # coding_harness: reserve_harness only   # draw on the token/active-second envelope
 PAID = ("paid_implementation", "paid_teacher", "hosted_inference")   # blocked: no reconciled paid accounting exists at runtime
 ROLE_IN, ROLE_OUT = 4096, 2048   # runtime role hard caps: one complete packet / one reply (also enforced at the Model dispatch boundary)
 LIFECYCLE_UNKNOWN = "model-lifecycle/unknown"
 RESIDENT_TRIAL = "resources/resident-trial"
+# Every lease field a dispatch ticket copies; validate_ticket requires each to equal the canonical lease exactly (type included).
+TICKET_BINDING = ("resident_trial_id", "model_id", "context_length", "resident_config_sha256", "resident_identity_sha256", "invocation_id",
+                  "resident_context", "resident_capture_ref", "physical_demand", "occupancy_parent", "occupancy_model")
 LMSTUDIO_SETTINGS = Path.home() / ".lmstudio" / "settings.json"
 _BACKGROUND = ContextVar("hive_background", default=False)
 
@@ -267,7 +270,7 @@ def close_campaign_authorization(store_root, authorization_id, reason, fixture=N
         _release(s, owned)
 
 
-def _resident_snapshot(models, sdk_root, require_idle):
+def _resident_snapshot(models, sdk_root, require_idle, *, capture_dir=None):
     """Read exact resident identity/config only; the existing SDK bridge cannot autoload."""
     import shutil, tempfile
     from . import m2_model as M
@@ -317,7 +320,7 @@ def _resident_snapshot(models, sdk_root, require_idle):
                 or require_idle and row["status"] != "idle"):
             raise Refused("resident model is unknown, queued or not idle as required")
         request = {"action": "capture", "model": model, "sdk_root": str(sdk_root), "allow_mutation": False}
-        with tempfile.TemporaryDirectory(prefix="hive-resident-capture-") as folder:
+        with tempfile.TemporaryDirectory(prefix="hive-resident-capture-", dir=capture_dir) as folder:
             path = Path(folder) / "capture.json"
             path.write_text(json.dumps(request, allow_nan=False), encoding="utf-8")
             reply = json.loads(subprocess.run([node, str(ROOT / "scripts/lmstudio_lifecycle.mjs"), "--request", str(path)],
@@ -526,7 +529,15 @@ def ensure_amendment(store_root, campaign_file=None, amend_file=None, fixture=No
 def _fx_cfg():
     """Fixture defaults never depend on the live canonical path (a test config may be absent): the calibration values only."""
     try: return _cfg()
-    except Refused: return json.loads(Path(AMEND_FILE).read_text(encoding="utf-8-sig"))
+    except Refused:
+        if Path(AMEND_FILE).is_file():
+            return json.loads(Path(AMEND_FILE).read_text(encoding="utf-8-sig"))
+        # Explicit fixture mode only: no canonical identity or live-call authority.
+        return {"amendment_id": "isolated-fixture-v1", "campaign_id": "isolated-fixture",
+                "authority": "explicit fixture mode", "supersedes": [],
+                "calibration": {"active_s": 900, "total_tokens": 32768, "renews": False},
+                "lease_s": 1800, "role_limits": {"runtime_in": ROLE_IN, "runtime_out": ROLE_OUT, "handoff": 512},
+                "gpu_concurrency": 1, "money": {"authorized_usd": 0, "paid_runtime": False}}
 
 
 def migrate(imports=(), campaign_file=None, canonical=None):
@@ -757,11 +768,40 @@ def _dead(l, now):
     return l.get("pid") is not None and not _lease_alive(l["pid"], l.get("token"), None, now, 0)
 
 
+def _physical_hold(l, *, include_reserved=False):
+    """A coding-harness request (or an opt-in occupancy='until_completion' local request) whose upstream completion was never
+    observed keeps occupying its GPU slot. Expiry, owner death or a budget settlement never frees it; only reconcile_harness
+    (harness) or its original owner's positive response does. Inventory snapshots never release a local hold."""
+    return ((l.get("category") == "coding_harness" or l.get("occupancy") == "until_completion")
+            and (l["state"] == "UNKNOWN" or include_reserved and l["state"] == "RESERVED")
+            and not l.get("completion_observed"))
+
+
+def _device(lease):
+    return (lease.get("physical_demand") or {}).get("device", "gpu")
+
+
+def _occupancy_parent(s, k, rid, model, now):
+    """A request may use only its own process's already reserved CPU service.
+
+    This joins physical occupancy, not accounting: every request still books and
+    settles its own tokens and time. An unknown or dead parent never admits work.
+    """
+    parent = s.get(k.LEASE + rid) if isinstance(rid, str) else None
+    if (not parent or parent.get("state") != "RESERVED" or parent["expires_at"] <= now
+            or (parent.get("pid"), parent.get("token")) != (os.getpid(), _start_token(os.getpid()))
+            or parent.get("occupancy") != "until_completion" or parent.get("occupancy_parent")
+            or parent.get("occupancy_model") != model or not str(model).startswith("peft:")
+            or _device(parent) != "cpu" or parent.get("in") or parent.get("out")):
+        raise Refused("occupancy parent must be this live owner's pinned CPU service lease")
+    return parent
+
+
 def _live_leases(s, k, now):
     out = []
     for rid in s.get(k.IDX, []):
         l = s.get(k.LEASE + rid)
-        if l and l["state"] == "RESERVED" and l["expires_at"] > now and not _dead(l, now): out.append(l)
+        if l and ((l["state"] == "RESERVED" and l["expires_at"] > now and not _dead(l, now)) or _physical_hold(l, include_reserved=True)): out.append(l)
     return out
 
 
@@ -821,12 +861,14 @@ def status(store_root, now=None, fixture=None):
                                           if s.get(LIFECYCLE_UNKNOWN) else None),
                 "imported_actual": u.get("imported"), "stub_counters": u.get("stub"), "calibration": a.get("calibration"),
                 "window_end": a["window_end"], "validation_window": a.get("validation_window"), "background_tokens_remaining": _background_balance(s, k, a), "desktop_profile": s.get("resources/desktop_profile"), "lease_s": a["lease_s"], "live_leases": [l["rid"] for l in live], "unknown_leases": [l["rid"] for l in leases if l["state"] == "UNKNOWN"],
+                "physical_holds": [l["rid"] for l in leases if _physical_hold(l)],
+                "live_by_device": {device: [l["rid"] for l in _live_leases(s, k, now) if _device(l) == device] for device in ("cpu", "gpu")},
                 "throughput": {"tokens_per_active_s": round(tok / sec, 2) if sec else None, "samples": len(settled)}, "retired_caps_history": a["retired_caps_history"],
                 "money": dict(a["money"], paid_dispatch="blocked: no reconciled paid accounting at runtime; local inference only")}
     finally: _release(s, owned)
 
 
-def eligible(store_root, input_tokens=0, output_tokens=0, timeout_s=0, category="maintenance", now=None, fixture=None):
+def eligible(store_root, input_tokens=0, output_tokens=0, timeout_s=0, category="maintenance", now=None, fixture=None, physical_demand=None):
     """Current envelope/slot readiness for new work -> (ok, why), not a reservation.
 
     reserve still atomically rechecks occupancy and measures desktop headroom.
@@ -835,10 +877,15 @@ def eligible(store_root, input_tokens=0, output_tokens=0, timeout_s=0, category=
     now = time.time() if now is None else now
     try: st = status(store_root, now, fixture)
     except Exception as e: return False, f"resource envelope unavailable: {type(e).__name__}: {str(e)[:160]}"
-    return _check(st, input_tokens, output_tokens, timeout_s, category, now)
+    try:
+        from .local_profile import physical_demand as validate_demand
+        demand = validate_demand(physical_demand)
+    except ValueError as e:
+        return False, str(e)
+    return _check(st, input_tokens, output_tokens, timeout_s, category, now, physical_demand=demand)
 
 
-def _check(st, i, o, t, category, now):
+def _check(st, i, o, t, category, now, physical_demand=None):
     if _BACKGROUND.get() and category == "local_inference": category = "maintenance"
     if category in PAID: return False, "paid dispatch blocked: no reconciled paid accounting (protected verification/recovery reserve preserved); eligible local work may continue"
     if category not in LOCAL: return False, f"unknown resource category {category!r}"
@@ -847,7 +894,8 @@ def _check(st, i, o, t, category, now):
         return False, f"unresolved model lifecycle {st['lifecycle_unknown']!r}: reconcile the recorded operation against verified idle inventory before new work"
     if st.get("resident_uncertain_leases"):
         return False, "uncertain resident inference requires explicit reconciliation; expiry or trial disable cannot free its slot"
-    live = st.get("live_leases", [])
+    device = (physical_demand or {}).get("device", "gpu")
+    live = st.get("live_by_device", {}).get(device, st.get("live_leases", []) + st.get("physical_holds", []))
     if live and len(live) >= st.get("gpu_concurrency", 1):
         return False, f"another lease is live ({live[0]}): local workload slots occupied; wait for settlement before new work"
     if st.get("campaign_authorization"):
@@ -866,10 +914,28 @@ def _check(st, i, o, t, category, now):
     return True, None
 
 
-def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="local_inference", now=None, fixture=None, resident_trial_id=None, model_id=None):
+def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="local_inference", now=None, fixture=None, resident_trial_id=None, model_id=None, _binding=None, hold_model=None, _context=None, physical_demand=None, occupancy_parent=None):
     """Reserve full in+out tokens and the timeout BEFORE a model call (live: in the canonical store whatever `store_root` is; None is accepted for live). One live lease at a time
     (gpu_concurrency 1: maintenance yields to a running source job by this). Idempotent per operation_key: the existing reservation is returned (reused=True), never charged twice;
-    a caller must NOT dispatch on a reused reservation. Role hard caps: one complete packet <=4096 in / reply <=2048 out for local_inference. -> reservation dict."""
+    a caller must NOT dispatch on a reused reservation. Role hard caps: one complete packet <=4096 in / reply <=2048 out for local_inference. -> reservation dict.
+    hold_model (opt-in, additive): occupancy='until_completion' for that model. A sent request without a positive response (settle unknown/timeout),
+    expiry or owner death keeps the lease UNKNOWN and occupying its slot until its owner's positive response or reconcile_occupancy.
+    _context is private to reserve_context: a binding validated inside the transaction, after campaign authorization, that replaces the legacy role caps by the captured resident context."""
+    from .local_profile import physical_demand as validate_demand
+    physical_demand = validate_demand(physical_demand)
+    if physical_demand and physical_demand["device"] == "cpu" and (not isinstance(hold_model, str) or not hold_model.startswith("peft:") or not hold_model[5:]):
+        raise Refused("CPU demand requires a pinned peft: model with completion occupancy")
+    if occupancy_parent is not None and (category != "local_inference" or _BACKGROUND.get()
+            or physical_demand != {"device": "cpu", "ram_mib": 0, "cpu_threads": 0}
+            or not hold_model or resident_trial_id is not None or _binding is not None or _context is not None):
+        raise Refused("joined occupancy requires foreground CPU inference with no incremental physical demand")
+    if physical_demand and physical_demand["device"] == "cpu" and (resident_trial_id is not None or _binding is not None or _context is not None):
+        raise Refused("CPU demand cannot change a resident GPU or coding-harness admission")
+    if _context is not None and (category != "local_inference" or _is_fx(fixture) or _BACKGROUND.get() or resident_trial_id is not None or _binding is not None
+                                 or not isinstance(hold_model, str) or not hold_model):
+        raise Refused("resident context admission needs real foreground plain local inference with completion occupancy")
+    if hold_model is not None and (not isinstance(hold_model, str) or not hold_model or resident_trial_id is not None or _binding is not None):
+        raise Refused("completion occupancy needs a model id and plain local inference (not a resident trial or harness lease)")
     use_current_clock = now is None
     now = time.time() if use_current_clock else now
     if _BACKGROUND.get() and category == "local_inference": category = "maintenance"
@@ -878,7 +944,8 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
     for v in (input_tokens, output_tokens, timeout_s):
         if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0: raise ValueError("input_tokens, output_tokens and timeout_s must be non-negative numbers")
     if category in PAID: raise Refused(_check({}, 0, 0, 0, category, now)[1])
-    if category == "local_inference" and (input_tokens > ROLE_IN or output_tokens > ROLE_OUT): raise Refused(f"runtime role cap: one complete packet is <= {ROLE_IN} in / {ROLE_OUT} out tokens (asked {int(input_tokens)}/{int(output_tokens)}); nothing was sent")
+    if (category == "coding_harness") != (_binding is not None): raise Refused("coding_harness leases are made only by reserve_harness")
+    if category == "local_inference" and _context is None and (input_tokens > ROLE_IN or output_tokens > ROLE_OUT): raise Refused(f"runtime role cap: one complete packet is <= {ROLE_IN} in / {ROLE_OUT} out tokens (asked {int(input_tokens)}/{int(output_tokens)}); nothing was sent")
     s, owned, k = _anchor(store_root, fixture)
     try:
         a0 = (s.get(k.AMEND) or _create(s, k, _fx_cfg())) if k.fx else _validate(s, k)
@@ -886,7 +953,7 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
         profile = None
         if not resident_trial_id and not k.fx and _norm(s.root) == _real_canonical():
             from . import local_profile
-            try: profile = local_profile.check(s.root, category)
+            try: profile = local_profile.check(s.root, category, demand=physical_demand) if physical_demand else local_profile.check(s.root, category)
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 raise Refused("desktop profile unavailable or insufficient: " + str(exc)) from None
         with O._txn(s):
@@ -904,10 +971,16 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
             a, u = s.get(k.AMEND), s.get(k.USAGE)
             st = {"window_end": a["window_end"], "lease_s": a["lease_s"], "remaining": _balance(a, u), "ceilings": a["ceilings"], "ceiling_source": a["ceiling_source"]}
             st["campaign_authorization"] = _campaign(a)
+            if _context is not None and (not st["campaign_authorization"] or st["campaign_authorization"]["fixture"] or a.get("fixture")):
+                raise Refused("resident context admission requires an active non-fixture local campaign authorization; nothing was sent")
             st["background_tokens_remaining"] = _background_balance(s, k, a)
-            ok, why = _check(st, input_tokens, output_tokens, timeout_s, category, now)
+            ok, why = _check(st, input_tokens, output_tokens, timeout_s, category, now, physical_demand=physical_demand)
             if not ok: raise Refused(why)
-            others = _live_leases(s, k, now)
+            device = (physical_demand or {}).get("device", "gpu")
+            others = [l for l in _live_leases(s, k, now) if _device(l) == device]
+            if occupancy_parent is not None:
+                _occupancy_parent(s, k, occupancy_parent, hold_model, now)
+                others = [l for l in others if l["rid"] != occupancy_parent]
             resident = None
             if resident_trial_id:
                 resident = _resident_admission(s, a, resident_trial_id, model_id, input_tokens, output_tokens, timeout_s, now, others)
@@ -918,6 +991,16 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
                  "reserved_at": now, "expires_at": now + a["lease_s"], "pid": os.getpid(), "token": _start_token(os.getpid()), "fixture": k.fx}
             if resident:
                 l.update(resident)
+            if hold_model:
+                l.update(occupancy="until_completion", occupancy_model=hold_model)
+            if physical_demand:
+                l["physical_demand"] = physical_demand
+            if occupancy_parent is not None:
+                l["occupancy_parent"] = occupancy_parent
+            if _binding:
+                l.update(_binding(s, k, i=input_tokens, o=output_tokens))   # validated inside this same transaction
+            if _context:
+                l.update(_context(s, k, i=input_tokens, o=output_tokens))   # likewise: the only way past the legacy role caps
             if st["campaign_authorization"]:
                 l["campaign_authorization_id"] = st["campaign_authorization"]["authorization_id"]
             if profile:
@@ -927,6 +1010,267 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
             s.set(k.LEASE + rid, l); s.set(k.OPS + operation_key, rid); s.set(k.IDX, s.get(k.IDX, []) + [rid]); s.set(k.USAGE, u)
             return l
     finally: _release(s, owned)
+
+
+def reserve_harness(store_root, operation_key, input_tokens, output_tokens, timeout_s, *, model_id, context_length, invocation_id, fixture=None, now=None, sdk_root=None, capture_dir=None):
+    """One coding-harness HTTP request against the CURRENT resident model (P03 proxy). Category coding_harness: the
+    4096/2048 role caps do not apply; instead input+output <= the captured resident context_length, and model_id and
+    context_length must equal the live resident identity/config (no load, no swap, require idle). Campaign balance,
+    exclusive gpu_concurrency, lifecycle-unknown refusal and the desktop profile apply exactly as for local inference.
+    Other callers and their role caps are unchanged. -> lease with model_id, context_length, parallel,
+    resident_config_sha256, invocation_id. Settle it only with settle_harness."""
+    if not isinstance(model_id, str) or not model_id or type(context_length) is not int or context_length < 1 or not isinstance(invocation_id, str) or not invocation_id:
+        raise ValueError("reserve_harness needs model_id, integer context_length and invocation_id")
+    if input_tokens + output_tokens > context_length:
+        raise Refused(f"harness request {int(input_tokens)}+{int(output_tokens)} tokens exceeds the resident context {context_length}; nothing was sent")
+    prior = operation(store_root, operation_key, fixture=fixture)
+    if prior and prior.get("state") in ("RESERVED", "SETTLED", "UNKNOWN"):
+        return dict(prior, reused=True)
+    capture = {key: value for key, value in dict(sdk_root=sdk_root, capture_dir=capture_dir).items() if value is not None}
+    # Native inventory/config reads can take seconds. Never hold the Store's write lock across them.
+    # These failures precede any reservation or dispatch, so they are refusals, not unknown effects.
+    try:
+        snap = _harness_snapshot(model_id, fixture=_is_fx(fixture), **capture)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        raise Refused(f"resident capture unavailable; nothing was reserved or sent: {type(exc).__name__}: {str(exc)[:240]}") from None
+    captured_at = time.monotonic()
+    def binding(s, k, i, o):
+        if time.monotonic() - captured_at > 30:
+            raise Refused("resident capture expired while waiting for resource admission; nothing was sent")
+        if snap.get("modelKey") != model_id or snap.get("context_length") != context_length:
+            raise Refused(f"resident identity differs: requested {model_id}/{context_length}, resident {snap.get('modelKey')}/{snap.get('context_length')}")
+        if i + o > snap["context_length"]:
+            raise Refused("harness request exceeds the captured resident context")
+        return {"model_id": model_id, "context_length": snap["context_length"], "parallel": snap.get("parallel"),
+                "resident_config_sha256": snap.get("config_sha256"), "resident_identity_sha256": snap.get("identity_sha256"),
+                "resident_capture_ref": s.put_artifact({"kind": "coding_harness_resident_capture", "snapshot": snap}),
+                "invocation_id": invocation_id, "harness": True}
+    return reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="coding_harness", now=now, fixture=fixture, _binding=binding)
+
+
+def reserve_context(store_root, operation_key, input_tokens, output_tokens, timeout_s, *, model_id, invocation_id, sdk_root=None, capture_dir=None, deadline=None):
+    """Ordinary foreground local inference whose complete packet may exceed the legacy 4096/2048 role caps, up to the ACTUAL effective context of the one
+    resident model (additive; other callers and roles keep their caps). Category stays local_inference; the lease carries resident_context=True plus the
+    exact model/context/config/identity/capture-ref/invocation binding captured from the live resident (_harness_snapshot: logical LM Studio identity and
+    full load config, never a physical-file or GPU attestation) and occupancy 'until_completion' (an uncertain send keeps its slot across expiry and
+    death). Needs an ACTIVE non-fixture local campaign authorization, checked inside the admission transaction. input+output must fit the captured
+    context; the gateway re-validates the canonical lease before it lets a request past the legacy caps. Settle with settle(); never idle inventory.
+    capture_dir (the caller's admitted directory) is required unless the capture is injected by a test seam."""
+    if not isinstance(model_id, str) or not model_id or not isinstance(invocation_id, str) or not invocation_id:
+        raise ValueError("reserve_context needs model_id and invocation_id")
+    if _is_fx(None) or _BACKGROUND.get():
+        raise Refused("resident context admission is real foreground local inference only (no fixture or background work)")
+    prior = operation(store_root, operation_key)
+    if prior and prior.get("state") in ("RESERVED", "SETTLED", "UNKNOWN"):
+        return dict(prior, reused=True)
+    capture = {key: value for key, value in dict(sdk_root=sdk_root, capture_dir=capture_dir).items() if value is not None}
+    if deadline is not None:
+        _capture_timeout(deadline)
+        capture["deadline"] = deadline
+    # Native inventory/config reads can take seconds: never inside the Store's write lock. Failures precede any reservation or dispatch.
+    try:
+        snap = _harness_snapshot(model_id, fixture=False, **capture)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        raise Refused(f"resident capture unavailable; nothing was reserved or sent: {type(exc).__name__}: {str(exc)[:240]}") from None
+    captured_at = time.monotonic()
+    def context(s, k, i, o):
+        _capture_timeout(deadline)
+        if time.monotonic() - captured_at > 30:
+            raise Refused("resident capture expired while waiting for resource admission; nothing was sent")
+        if (snap.get("modelKey") != model_id or type(snap.get("context_length")) is not int or snap["context_length"] < 1
+                or not snap.get("config_sha256") or not snap.get("identity_sha256")):
+            raise Refused(f"resident identity differs or is incomplete: requested {model_id}, resident {snap.get('modelKey')}")
+        if i + o > snap["context_length"]:
+            raise Refused(f"resident context request {int(i)}+{int(o)} tokens exceeds the captured effective context {snap['context_length']}; nothing was sent")
+        proof = snap.get("identity_proof") or {}
+        return {"resident_context": True, "model_id": model_id, "context_length": snap["context_length"], "parallel": snap.get("parallel"),
+                "resident_config_sha256": snap["config_sha256"], "resident_identity_sha256": snap["identity_sha256"],
+                "resident_capture_ref": s.put_artifact({"kind": "resident_context_capture", "snapshot": snap}), "invocation_id": invocation_id,
+                "resident_proof_scope": proof.get("scope"), "resident_physical_binding": (proof.get("physical_binding") or {}).get("status")}
+    return reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="local_inference", hold_model=model_id, _context=context)
+
+
+HARNESS_PROOF_SCOPE = ("LM Studio API logical identity + full load config of the single resident instance (lms ps + SDK 2.1.0 getModelInfo/getLoadConfig/listLoaded, "
+                       "read twice around the capture); NOT a GPU byte attestation and, for a logical bundle, NOT a physical-file binding (the supported interface exposes no file mapping)")
+
+
+def _capture_timeout(deadline=None):
+    remaining = 15 if deadline is None else min(15, deadline - time.monotonic())
+    if remaining <= 0: raise Refused("resident capture/setup deadline exhausted; nothing was sent")
+    return remaining
+
+
+def _lms_resident_rows(lms, deadline=None):
+    return json.loads(subprocess.run([lms, "ps", "--json"], capture_output=True, text=True, encoding="utf-8", check=True, timeout=_capture_timeout(deadline),
+                                     stdin=subprocess.DEVNULL).stdout)
+
+
+def _harness_snapshot(model_id, fixture=False, *, sdk_root=None, capture_dir=None, deadline=None):
+    """Exact CURRENT single-resident identity + complete load config for coding_harness (read-only; never loads, unloads or calls the model).
+    Unlike _resident_snapshot (raw-GGUF two-model trial, unchanged) this accepts what installed LM Studio really reports: a logical bundle
+    (`path` == modelKey, selectedVariant `<key>@<quant>`, sizeBytes of the bundle) as well as a physical GGUF path. A physical path keeps the strict
+    registered-file/size equality; a logical bundle is NEVER compared to the registered GGUF (their sizes legitimately differ) and is recorded as
+    physical_binding 'unverified'. Fixture stores must inject this seam. capture_dir (REQUIRED) is the caller's admitted directory: the node child's
+    temp lives inside it and the child has exited before this returns."""
+    import shutil, tempfile
+    from . import m2_model as M
+    if fixture:
+        raise Refused("fixture harness admission needs an injected resident snapshot (resource_leases._harness_snapshot)")
+    if model_id not in M.list_backends() or M.is_hosted(model_id):
+        raise Refused("harness admission requires a registered local model")
+    if not capture_dir or not Path(capture_dir).is_dir():
+        raise Refused("harness resident capture needs an existing admitted capture directory")
+    settings = json.loads(LMSTUDIO_SETTINGS.read_text(encoding="utf-8-sig"))
+    configured_root = settings.get("downloadsFolder")
+    if not isinstance(configured_root, str) or not Path(configured_root).is_absolute():
+        raise Refused("configured LM Studio model directory is unavailable")
+    try: model_root = Path(configured_root).resolve(strict=True)
+    except OSError: raise Refused("configured LM Studio model directory is missing") from None
+    lms = shutil.which("lms") or str(Path.home() / ".lmstudio" / "bin" / "lms.exe")
+    node = shutil.which("node")
+    sdk_root = sdk_root or os.environ.get("HIVE_LMSTUDIO_SDK_ROOT")
+    if not node or not sdk_root:
+        raise Refused("harness resident capture requires the pinned SDK capture bridge")
+    registered = M.apply_backend(M.W.load_policy(), model_id)["model"]
+
+    def one(rows):
+        if (not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict)
+                or rows[0].get("identifier") != model_id or rows[0].get("modelKey") != model_id):
+            raise Refused("resident inventory is not exactly the one expected model")
+        row = rows[0]
+        if (row.get("type") != "llm" or row.get("format") != "gguf" or row.get("status") != "idle" or type(row.get("queued")) is not int
+                or row["queued"] != 0 or type(row.get("contextLength")) is not int or row["contextLength"] < 1
+                or type(row.get("parallel")) is not int or row["parallel"] < 1 or type(row.get("sizeBytes")) is not int or row["sizeBytes"] < 1):
+            raise Refused("resident model is not an idle, unqueued gguf llm with integer context/parallel/size")
+        if row.get("engineConfigFileEnabled"): raise Refused("resident engine config file is enabled: unsupported")
+        return row
+    timing = {"deadline": deadline} if deadline is not None else {}
+    row = one(_lms_resident_rows(lms, **timing))
+    reported_path = row.get("path")
+    if (not isinstance(reported_path, str) or not reported_path or ".." in Path(reported_path).parts
+            or (Path(reported_path).drive and not Path(reported_path).is_absolute())):
+        raise Refused("resident path is missing, ambiguous or traverses the configured model root")
+    candidate = model_root / reported_path if not Path(reported_path).is_absolute() else Path(reported_path)
+    try: physical = candidate.is_file()
+    except OSError: physical = False
+    expected = Path(registered["file"])
+    if physical:   # raw GGUF: the strict path + size binding of the resident trial
+        try: candidate, expected = candidate.resolve(strict=True), expected.resolve(strict=True)
+        except OSError: raise Refused("resident GGUF path is missing or cannot be resolved") from None
+        if (not candidate.is_relative_to(model_root) or _norm(candidate) != _norm(expected) or row["sizeBytes"] != registered.get("bytes")
+                or candidate.stat().st_size != registered.get("bytes")):
+            raise Refused("resident GGUF path/size differs from the registered weight file")
+        binding = {"status": "path-and-size-matched", "reported_file": str(candidate), "registered_file": str(expected), "size_bytes": row["sizeBytes"]}
+    else:          # logical bundle: identity by API only; nothing is inferred about the physical file
+        if reported_path != model_id or not str(row.get("selectedVariant") or "").startswith(model_id + "@") or row.get("indexedModelIdentifier") != model_id:
+            raise Refused("resident logical identity (path/selectedVariant/indexedModelIdentifier) does not match the expected model")
+        binding = {"status": "unverified", "reason": "logical bundle: LM Studio exposes no physical-file mapping", "registered_file": str(expected),
+                   "registered_bytes": registered.get("bytes"), "reported_bundle_bytes": row["sizeBytes"], "pinned_sha256": registered.get("sha256")}
+    request = {"action": "capture", "model": model_id, "sdk_root": str(sdk_root), "allow_mutation": False, "include_info": True}
+    with tempfile.TemporaryDirectory(prefix="hive-harness-capture-", dir=capture_dir) as folder:
+        # No request file in the model child's TEMP, and no inherited API keys or NODE_OPTIONS.
+        env = {k: v for k, v in os.environ.items() if k.upper() in ("PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "OS", "SYSTEMDRIVE")}
+        env.update(TEMP=folder, TMP=folder, TMPDIR=folder, HOME=folder, USERPROFILE=folder)
+        reply = json.loads(subprocess.run([node, str(ROOT / "scripts/lmstudio_lifecycle.mjs"), "--request", "-"], capture_output=True, text=True,
+                                          input=json.dumps(request, allow_nan=False), encoding="utf-8", check=True, timeout=_capture_timeout(deadline), env=env, cwd=folder).stdout)
+    row_after = one(_lms_resident_rows(lms, **timing))
+    ident = ("identifier", "modelKey", "contextLength", "parallel", "path", "selectedVariant", "sizeBytes", "indexedModelIdentifier", "engineConfigFileEnabled")
+    config, info, loaded = reply.get("config"), reply.get("info"), reply.get("loaded")
+    if (reply.get("ok") is not True or reply.get("sdk_version") != "2.1.0" or reply.get("action") != "capture" or reply.get("model") != model_id
+            or not isinstance(config, dict) or not isinstance(info, dict) or any(row_after.get(key) != row.get(key) for key in ident)):
+        raise Refused("resident capture is incomplete or the resident changed during capture")
+    if (loaded != [{"identifier": model_id, "path": reported_path}] or info.get("identifier") != model_id or info.get("modelKey") != model_id
+            or info.get("path") != reported_path or info.get("sizeBytes") != row["sizeBytes"] or info.get("contextLength") != row["contextLength"]
+            or info.get("selectedVariant") != row.get("selectedVariant") or not isinstance(info.get("instanceReference"), str) or not info["instanceReference"]):
+        raise Refused("SDK resident identity disagrees with lms ps")
+    if (type(config.get("contextLength")) is not int or type(config.get("maxParallelPredictions")) is not int
+            or config["contextLength"] != row["contextLength"] or config["maxParallelPredictions"] != row["parallel"]
+            or "engineConfigFileContents" in config or "engineCwd" in config or row.get("engineConfigFileEnabled")
+            or (config.get("llamaCppArgumentsOverride") or {}).get("enabled")):
+        raise Refused("resident configuration is incomplete or unsupported")
+    identity = {key: row[key] for key in ident if key in row}
+    identity["instanceReference"] = info["instanceReference"]
+    proof = {"scope": HARNESS_PROOF_SCOPE, "sdk_version": reply["sdk_version"], "physical_binding": binding, "root_source": str(LMSTUDIO_SETTINGS),
+             "configured_root": str(model_root), "loaded": loaded, "identity_sha256": _sha(json.dumps(identity, sort_keys=True, allow_nan=False))}
+    return {"modelKey": model_id, "context_length": row["contextLength"], "parallel": row["parallel"], "status": row["status"], "config": config,
+            "identity": identity, "identity_proof": proof, "identity_sha256": proof["identity_sha256"],
+            "config_sha256": _sha(json.dumps(config, sort_keys=True, allow_nan=False))}
+
+
+def settle_harness(store_root, reservation_id, input_tokens, output_tokens, active_seconds, *, completion_observed, outcome):
+    """Settle one coding-harness request.
+    completion_observed=True  : the upstream request is physically finished (final response received, or the server
+                                reports the model idle with nothing queued). The GPU slot is released. Missing usage
+                                (input/output None) is charged at the full reservation: outcome 'finished_without_usage'.
+    completion_observed=False : the request may still be running upstream (client abort, timeout, broken connection).
+                                The lease becomes UNKNOWN: charged in full AND still occupying its slot until
+                                reconcile_harness records completion evidence. `outcome` is kept as the reported cause."""
+    if type(completion_observed) is not bool: raise ValueError("completion_observed must be True or False")
+    fx = str(reservation_id).startswith("rf-")
+    s, owned, k = _anchor(store_root, fx)
+    try:
+        with O._txn(s):
+            l = s.get(k.LEASE + reservation_id)
+            if not l: raise KeyError(f"no such reservation {reservation_id!r}")
+            if l.get("category") != "coding_harness": raise Refused("settle_harness only settles coding_harness leases")
+            if l["state"] == "SETTLED": return l
+            if not completion_observed:
+                l.update(state="UNKNOWN", unknown_at=time.time(), reported_outcome=outcome, completion_observed=False,
+                         note="upstream completion not observed: full charge and physical slot held until reconcile_harness")
+                s.set(k.LEASE + reservation_id, l)
+                return l
+            return _settle_txn(s, k, l, input_tokens, output_tokens, active_seconds, outcome)
+    finally: _release(s, owned)
+
+
+def reconcile_harness(store_root, reservation_id, *, evidence, input_tokens=None, output_tokens=None, active_seconds=None):
+    """Release an UNKNOWN harness hold once completion is OBSERVED (e.g. `lms ps` shows the exact resident model idle
+    with queued 0, or the native session log shows the final turn). Evidence is retained; usage without measurement is
+    booked at the full reservation, never refunded."""
+    if not evidence: raise ValueError("reconcile_harness needs completion evidence")
+    fx = str(reservation_id).startswith("rf-")
+    s, owned, k = _anchor(store_root, fx)
+    try:
+        with O._txn(s):
+            l = s.get(k.LEASE + reservation_id)
+            if not l or l.get("category") != "coding_harness": raise Refused("reconcile_harness only reconciles coding_harness leases")
+            if l["state"] == "SETTLED": return l
+            l.update(completion_observed=True, completion_evidence=evidence, completion_at=time.time())
+            return _settle_txn(s, k, l, input_tokens, output_tokens, active_seconds if active_seconds is not None else l["timeout_s"],
+                               "finished_without_usage" if input_tokens is None or output_tokens is None else "ok")
+    finally: _release(s, owned)
+
+
+OCCUPANCY_PROOF_SCOPE = "An idle model inventory is not per-request terminal evidence and cannot release an uncertain send."
+
+
+def reconcile_occupancy(store_root, reservation_id, *, authority):
+    """Read back a positively settled held lease. UNKNOWN stays charged: the installed local interface has no
+    invocation-bound terminal probe. An idle/empty inventory, elapsed timeout or dead caller does not prove completion.
+    Its original live owner can still settle a late positive response through settle; no new request is dispatched."""
+    if not isinstance(authority, str) or not authority.strip(): raise ValueError("reconcile_occupancy needs an authority")
+    fx = str(reservation_id).startswith("rf-")
+    s, owned, k = _anchor(store_root, fx)
+    try:
+        _reconcile(s, k, time.time())
+        l = s.get(k.LEASE + reservation_id)
+        if not l or l.get("occupancy") != "until_completion": raise Refused("reconcile_occupancy only reconciles until-completion leases")
+        if l["state"] == "SETTLED": return l
+        if not _physical_hold(l): raise Refused(f"lease is {l['state']} with a live owner: it settles through its owner, not reconciliation")
+        raise Refused("uncertain request remains held: invocation-bound completion evidence is unavailable; an idle server snapshot is insufficient")
+    finally: _release(s, owned)
+
+
+def _settle_txn(s, k, l, input_tokens, output_tokens, active_seconds, outcome):
+    full = input_tokens is None or output_tokens is None
+    u = s.get(k.USAGE)
+    u["reserved"]["in"] -= l["in"]; u["reserved"]["out"] -= l["out"]; u["reserved"]["active_s"] -= l["timeout_s"]
+    used = {"in": l["in"] if full else int(input_tokens), "out": l["out"] if full else int(output_tokens), "active_s": round(float(active_seconds), 3)}
+    st = u["settled"]; st["in"] += used["in"]; st["out"] += used["out"]; st["active_s"] = round(st["active_s"] + used["active_s"], 3); st["calls"] += 1
+    l.update(state="SETTLED", outcome="finished_without_usage" if full and outcome in ("ok", "unknown") else outcome, settled_at=time.time(),
+             settled_usage=used, active_s=used["active_s"], completion_observed=True)
+    s.set(k.LEASE + l["rid"], l); s.set(k.USAGE, u)
+    return l
 
 
 def settle(store_root, reservation_id, input_tokens, output_tokens, active_seconds, outcome):
@@ -939,6 +1283,25 @@ def settle(store_root, reservation_id, input_tokens, output_tokens, active_secon
             l = s.get(k.LEASE + reservation_id)
             if not l: raise KeyError(f"no such reservation {reservation_id!r}")
             if l["state"] == "SETTLED": return l
+            if l.get("category") == "coding_harness" and outcome != "unknown":
+                raise Refused('coding_harness completion requires settle_harness or reconcile_harness evidence')
+            if l.get("category") == "coding_harness" and outcome == "unknown":
+                # Never let an ordinary unknown settlement free a harness slot whose upstream may still be running.
+                l.update(state="UNKNOWN", unknown_at=time.time(), reported_outcome=outcome, completion_observed=False,
+                         note="settle(unknown) on a harness lease: full charge and physical slot held until reconcile_harness")
+                s.set(k.LEASE + reservation_id, l)
+                return l
+            if l.get("occupancy") == "until_completion":
+                if outcome in ("unknown", "timeout"):   # sent, no positive response: the request may still run upstream
+                    l.update(state="UNKNOWN", unknown_at=l.get("unknown_at") or time.time(), reported_outcome=outcome, completion_observed=False,
+                             note="until-completion lease without a positive response: full charge and physical slot held until reconcile_occupancy")
+                    s.set(k.LEASE + reservation_id, l)
+                    return l
+                if any((child := s.get(k.LEASE + rid)) and child.get("occupancy_parent") == reservation_id
+                       and child.get("state") in ("RESERVED", "UNKNOWN") for rid in s.get(k.IDX, [])):
+                    raise Refused("CPU service still has unfinished joined requests; retain its occupancy")
+                if l["state"] == "UNKNOWN" and (l.get("pid"), l.get("token")) != (os.getpid(), _start_token(os.getpid())):
+                    raise Refused("until-completion hold: only its owner's positive response releases it; idle inventory is not completion proof")
             u = s.get(k.USAGE)
             u["reserved"]["in"] -= l["in"]; u["reserved"]["out"] -= l["out"]; u["reserved"]["active_s"] -= l["timeout_s"]
             used = {"in": l["in"], "out": l["out"], "active_s": float(l["timeout_s"])} if outcome == "unknown" else {"in": int(input_tokens), "out": int(output_tokens), "active_s": round(float(active_seconds), 3)}
@@ -949,11 +1312,11 @@ def settle(store_root, reservation_id, input_tokens, output_tokens, active_secon
     finally: _release(s, owned)
 
 
-def operation(store_root, operation_key, fixture=None):
+def operation(store_root, operation_key, fixture=None, *, reconcile=True):
     """The reservation (any state) recorded for an operation key, else None. Lets a caller reconcile an uncertain send instead of dispatching again."""
     s, owned, k = _anchor(store_root, fixture)
     try:
-        _reconcile(s, k, time.time()) if (k.fx or s.get(k.AMEND)) else None
+        _reconcile(s, k, time.time()) if reconcile and (k.fx or s.get(k.AMEND)) else None
         rid = s.get(k.OPS + operation_key)
         return s.get(k.LEASE + rid) if rid else None
     finally: _release(s, owned)
@@ -996,20 +1359,55 @@ def validate_ticket(ticket, now=None):
         fx = str(ticket["rid"]).startswith("rf-")
         s, owned, k = _anchor(ticket.get("store") if fx else None, fx)
         try:
-            l = s.get(k.LEASE + ticket["rid"])
-            trial = s.get(RESIDENT_TRIAL) if l and l.get("resident_trial_id") else None
+            return _validate_ticket(s, k, ticket, now)
         finally: _release(s, owned)
     except Exception as e: return False, f"ticket unverifiable: {type(e).__name__}: {str(e)[:100]}"
+
+
+def claim_ticket(ticket):
+    """Atomically consume the canonical lease's dispatch permission, across recreated ticket objects."""
+    fx = str(ticket["rid"]).startswith("rf-")
+    s, owned, k = _anchor(ticket.get("store") if fx else None, fx)
+    try:
+        with O._txn(s):
+            ok, why = _validate_ticket(s, k, ticket, time.time())
+            if not ok: raise Refused("resource ticket invalid: " + why + "; nothing was sent")
+            lease = s.get(k.LEASE + ticket["rid"])
+            lease["dispatch_claim"] = {"at": time.time(), "pid": os.getpid(), "token": lease["token"],
+                                       "invocation_id": lease.get("invocation_id", lease["op_key"])}
+            s.set(k.LEASE + ticket["rid"], lease)
+    finally: _release(s, owned)
+
+
+def _validate_ticket(s, k, ticket, now):
+    l = s.get(k.LEASE + ticket["rid"])
+    trial = s.get(RESIDENT_TRIAL) if l and l.get("resident_trial_id") else None
+    amendment = s.get(k.AMEND) if l and l.get("resident_context") else None
     if not l or l["state"] != "RESERVED": return False, f"lease is {l['state'] if l else 'missing'}"
     if l["expires_at"] <= now: return False, "lease expired"
     if l.get("pid") != os.getpid() or l.get("token") != _start_token(os.getpid()): return False, "lease belongs to another process"
+    if l.get("dispatch_claim"): return False, "lease dispatch already claimed"
     if l.get("resident_trial_id") and (not trial or trial.get("trial_id") != l["resident_trial_id"]
             or trial.get("disabled_at") or now + l["timeout_s"] > trial["expires_at"]):
         return False, "resident trial expired or disabled before dispatch"
     if (l["in"], l["out"]) != (ticket["in"], ticket["out"]): return False, "ticket figures differ from the lease"
     if isinstance(ticket.get("timeout_s"), bool) or ticket.get("timeout_s") != l["timeout_s"]:
         return False, "ticket timeout differs from the lease"
-    for key in ("resident_trial_id", "model_id", "context_length", "resident_config_sha256"):
+    for key in TICKET_BINDING:
         if type(ticket.get(key)) is not type(l.get(key)) or ticket.get(key) != l.get(key):
             return False, "resident ticket binding differs from the lease"
+    if l.get("occupancy_parent"):
+        try: _occupancy_parent(s, k, l["occupancy_parent"], l.get("occupancy_model"), now)
+        except Refused as e: return False, str(e)
+    if l.get("resident_context"):
+        # Only a complete canonical context lease may exceed the legacy caps, and only while its campaign authorization is still the active one.
+        if (l.get("resident_context") is not True or l.get("category") != "local_inference" or l.get("fixture") or not str(l["rid"]).startswith("rl-")
+                or l.get("occupancy") != "until_completion" or l.get("occupancy_model") != l.get("model_id") or l.get("resident_trial_id")
+                or any(not l.get(key) for key in ("model_id", "resident_config_sha256", "resident_identity_sha256", "resident_capture_ref", "invocation_id"))
+                or type(l.get("context_length")) is not int or l["in"] + l["out"] > l["context_length"]):
+            return False, "resident context lease is incomplete or inconsistent"
+        try: authorization = _campaign(amendment or {"campaign_id": None})
+        except Refused: authorization = None
+        if not authorization or authorization.get("fixture") or authorization["authorization_id"] != l.get("campaign_authorization_id"):
+            return False, "campaign authorization closed or changed before dispatch"
     return True, None

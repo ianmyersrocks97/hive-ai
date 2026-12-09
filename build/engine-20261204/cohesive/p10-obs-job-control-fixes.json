@@ -1,0 +1,32 @@
+{
+  "schema": "p10-obs-job-control-fixes-v1",
+  "status": "IMPLEMENTED_TESTED_WITH_FAKES_NOT_RUN_REAL",
+  "target": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "root_hold": {"rid": "dk-bb2e4055a3ec", "pid": 21792, "token": "134410452943140077", "verified": "closed ReadOnlyStore before every write group (all True); one staging write preceded its check, hold verified True right after"},
+  "files": {
+    "helper": {"path": "build/engine-20261204/cohesive/p10-obs-job-control.py", "sha256": "17f8ab02e4b2906717b02ef8679212734de6257ac7fefde3c3fad1141a448104", "bytes": 23751, "lines": 268},
+    "before_backup": {"path": "build/engine-20261204/cohesive/p10-obs-job-control.before-a57359cc.py.txt", "sha256": "a57359ccc0b79cbfaccf44033af90a85458317cc5b756270cd392e23f05dacb4", "bytes": 5911},
+    "tests": {"path": "build/engine-20261204/cohesive/p10-obs-job-control-fixes-tests.py", "sha256": "b6cdda02b286a94a3c675fa5cd6c12f79ec9050eb5fe6314824c193accfa80ae", "bytes": 29074}
+  },
+  "unchanged": {"p09-runtime.py": "fb65f581c04e2b56cbdd9179dd9019d225d5195234f96029ecfdd40d3cf7fc42", "contract": "6b6ee5b3965c45dd41ab8222f645faf7ed268460ec457ec6ad0856b1e71a1993", "checker": "9f51fe871f039c3883acc06085b0688ea6b6e557377396a043e76b67a79a9c7b", "acceptance": "892a7b7085f190f8c7df622ab4721dd3d0d486706ba702efd15250f31846bae6", "requirements": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025", "support_manifest": "120 files", "wrapper_seen": "58ef99ffec9df5fba2314ab670dbdeab13cb4f90d441b7b7e63eb815c3aeb9bd (not pinned by the helper)"},
+  "fixed": {
+    "B1": "local observe()/phase(): PREPARATION_REPAIRABLE, BLOCKED (not woken), NEEDS_RECONCILIATION, AWAITING_CHECK, PAUSED under hold and any unknown non-terminal state park; PAUSED/BLOCKED the supervisor resumes keep being observed",
+    "I1": "restore_hold: fenced single txn, same recorded owner (alive or dead) -> restrict-only; displaced owner never controlled (unconfirmed); original error preserved, cleanup_error/held_confirmed always recorded; restore, finish marker, ledger release and receipt each guarded",
+    "I2": "foreign_work/runnable_source_ids: every runnable source job, work orders, non-terminal legacy jobs, side tasks, OL actionable, foreign hooks, open graphs; before the ledger, again before the marker, and at every observation",
+    "I3": "verify_pins (contract, asset, checker, acceptance, requirements, exact 120-file support set + shas + 2 configs, contract checker/support path) and capture_proof (session reqsha, run_root, pid/token vs reservation, abort/receipt/marker absence)",
+    "I4": "supervisor_after_sources: supervisor FILETIME start must be later than the newest pinned source mtime (read-only now: 13:44:43 vs 13:36:25 -> would PASS)",
+    "I5": "abort.json written on any pre-start failure (best effort, recorded)",
+    "I6": "ledger directory from M.campaign_limits()['_path'].parent; fresh campaign intact + non-fixture authorization after the ledger and immediately before the job-started marker"
+  },
+  "tests": {"file_run": "97 passed (p10-jc-fixes-20261206T134450)", "mutants": "22/22 killed, unmutated copy 97 passed (p10-jc-mut-20261206T134537)", "full_suite": "not run",
+            "own_da": ["dk-a1f8cf752704 RELEASED", "dk-b02c67ee5320 RELEASED"]},
+  "limits": [
+    "hard kill of the helper cannot run its finally: supervised-only, no daemon, no guarantee",
+    "QUEUED has no existing deadline: observation ends on owner/control/foreign-work change or the wrapper allowance",
+    "fakes only: real process identities, p09 checked()/observed(), real OBS/wrapper, real SW.submit and a real supervisor loop were not exercised",
+    "wrapper hash not pinned by the helper; abort.json assumed truthy-read by the wrapper (line 689)",
+    "readiness proof must be regenerated AND the supervisor restarted after any integration; I4 enforces order only",
+    "wrapper checker C13 remains truthiness + gpt-oss substring: read checker.status/by_status"
+  ],
+  "usage": "native tokens/cache unknown; Claude Sonnet 5.5 (high), authorized subscription, $0 extra; no subagents"
+}

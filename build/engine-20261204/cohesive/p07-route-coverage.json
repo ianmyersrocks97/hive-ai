@@ -1,0 +1,182 @@
+{
+  "schema": "hive-p07-family-coverage-v1",
+  "status": "ACCEPTED_SCOPED",
+  "at": 1796520555.0574365,
+  "source": "c27787fb069cf91ea4a83ae112df2a864d48303ef91dccbfd3512e7faae626af",
+  "families": [
+    {
+      "family": "media/assets",
+      "status": "QUALIFIED_SCOPED",
+      "evidence": [
+        {
+          "path": "p07-media-qualification-1796516121805662000.json",
+          "sha256": "77b94120d01be2344c87e9a6e2bc42c1ed0b44d9082de8ccebde9feb8a7bf133"
+        },
+        {
+          "path": "p07-independent-visual-review-1.json",
+          "sha256": "d73ef72d13d124f5f5e58406546dc92f2a1fe2039847a92653991cb354e99cce"
+        },
+        {
+          "path": "p07-recipe-continuation-result.json",
+          "sha256": "3148aca2b104bc4e440f0e9bf6a4367e7f5ec4d2c16ce6d30ea9cda683afd019"
+        }
+      ],
+      "checks": "Native editable recipe/project/replay;150frames5s320x420; independent original/Coach engine oracle; full decode/editable reopen/RGB; actual pixels. Positive and counterfactual captures retained; one accepted capture survived restart byte-identically.",
+      "limits": "Frozen Tub Flight scope; original/P02 Blender A/B preserved, not replayed."
+    },
+    {
+      "family": "staged Web/MOM",
+      "status": "QUALIFIED_SCOPED",
+      "evidence": [
+        {
+          "path": "p07-integrated-review-stage.json",
+          "sha256": "49c4ff9912cf4b3ad2b1ddb859b17f0d6319b1b9534f13e4be1543ccfdc777b6"
+        },
+        {
+          "path": "p07-e2e-c/report.json",
+          "sha256": "940df2f3763110ec31e8bbb45cbc098e83db4616f708125875bf48148f6150ba"
+        },
+        {
+          "path": "p07-independent-web-visual-review.json",
+          "sha256": "7cad79c9324e0cb494cec48327ae080f5747a392104f94bcdb5a2681e99024e7"
+        },
+        {
+          "path": "p07-browser-route-attempts.json",
+          "sha256": "93635ec00a511531587631d97fd90d4d44175aaa40671f5d6adf37f72647f1f5"
+        }
+      ],
+      "checks": "Two native HIVE children and one integrator; exact15member ZIP0573e175497155fc4461abb6b65a9fc738bdabaec853a89fd823d967719c1e97; real play/pause/seek/restart/reload/360px/editablecanvas; actual3screenshots.",
+      "limits": "Local stage only, not live site/physical phone. T3 preview frame failure retained. Two seek failures fixed by byte-range-aware host only; accepted bundle unchanged."
+    },
+    {
+      "family": "Android/Little Boyfriend build",
+      "status": "QUALIFIED_OFFLINE_DEBUG_BUILD",
+      "evidence": [
+        {
+          "path": "p07-android-qualification-1796517056014371400.json",
+          "sha256": "103ba5549c98ccb6d95e09f66b7deef6fb2de0390a7102cb7320f68474d4cdbf"
+        }
+      ],
+      "checks": "Bound trackedsource c7d77f9a1b473a6401b5c466fb71e66c5e283bc3, stagedSDK/JDK21/AGP9.3.2/command/logs;92unit tests;APK94055962B SHA9d3f3346e4d52a0ecb51b2299218ed811884b6c3f069bb70b1342beda0594767;package/version/signatures.",
+      "limits": "Two failed environment setups retained; deprecated SDK_HOME vs USER_HOME conflict corrected only in staged child environment."
+    },
+    {
+      "family": "Android install/update/runtime/visual",
+      "status": "DEPENDENCY_OPEN",
+      "evidence": [
+        {
+          "path": "p07-android-qualification-1796517056014371400.json",
+          "sha256": "103ba5549c98ccb6d95e09f66b7deef6fb2de0390a7102cb7320f68474d4cdbf"
+        }
+      ],
+      "checks": "Explicit target local emulator-5554 MYR5_Pixel_API35, not physical. No install/update attempted; runtime/visual not checked. Both incumbent Android jobs remainAWAITING_CHECK.",
+      "dependency": "Device hub screenshot failed twice after prescribed refresh. Wake only with current target-bound screenshots and supported session; no alternate UI bypass/status relabel."
+    },
+    {
+      "family": "OBS/capture",
+      "status": "QUALIFIED_SCOPED_V2_BASELINE",
+      "evidence": [
+        {
+          "path": "p07-obs-qualification-1796517592036200600.json",
+          "sha256": "4e232e186b42a95e086bc203e38ac31690d058adeea99fb23aeb856755ddb4f7"
+        },
+        {
+          "path": "p07-independent-obs-visual-review.json",
+          "sha256": "76ac3da0e0c77e9713c687bbd9c82309429edc78016c74b27026e9171a715376"
+        }
+      ],
+      "checks": "Isolated portable OBS native scene/profile;8.166s720x1280 recording/full decode/reopen; original-image vs scene/reopenRGB0,decoded1.688632; stale old-sessionCreateInput refused before transport;freshinputlist unchanged.",
+      "limits": "First attempt copied before muxer closed; retained failure. Original basic.ini changed during first interval by unknown writer; V2 explicit baseline preserved only. No continuous preservation claim across whole campaign; no camera/mic/desktop/stream/coexistence qualification."
+    },
+    {
+      "family": "Unity/simulation",
+      "status": "QUALIFIED_NATIVE_COMPONENT_REHEARSAL",
+      "evidence": [
+        {
+          "path": "p07-unity-c-report.md",
+          "sha256": "ea00ad4ee80e6939bba296085617c994110e91ade4e62edaafd366436553527d"
+        },
+        {
+          "path": "p07-unity-c-result.json",
+          "sha256": "c6491b984f154e09d5751ca4ba275d3a71f691ea1b8ac86cb3753bb9afc018cb"
+        },
+        {
+          "path": "p07-independent-unity-c-visual-review.json",
+          "sha256": "013c39184d6af15498cf59fdc2bee63b3144f2109015897a54c25785347c2356"
+        }
+      ],
+      "checks": "Unity6000.6.8f1 actual isolated project/scene;source153files unchanged;scene reopen/resave byte-identical;4checks pass;2x840frame realStudio behavior traces;9timestamped snapshots each;24images independently viewed/all36hashes bound;fixedcamera/world replay identical across4launches.",
+      "limits": "LiveStudio traces differ with wall time. Proceduralart/component renders;OnGUIrepaints0,notfullUI/Bestiary/MOM. FaceZoom outer eyes meet/clipedges. Old flipped-art renders, compile failures, unverified A/B process claims and~365KBunadmittedLocalLowwrite retained. Cseries token-verified allownedprocesses exited."
+    },
+    {
+      "family": "inherited native OpenGame",
+      "status": "DEPENDENCY_OPEN",
+      "evidence": [
+        {
+          "path": "P07_SHARED_CONTRACT.md",
+          "sha256": "6c4d3f162e88cea91c640beaa4482f9f7fecaeb0b7b7588ecd20b497b3b36108"
+        },
+        {
+          "path": "p07-opengame-dependency.json",
+          "sha256": "0a6899711577c7c46b44105ed903f96bb7985511d328af8ea16bdec882146cb7"
+        }
+      ],
+      "dependency": "Pinned nexu-io/opengame 04d426f094d2a77374c3f3307514343dc63d6c9b: current missing shared/inline-video-result.js/.ts, lockfile and @modelcontextprotocol/server2.4.0 closure. Requires admitted exact source/dependency recovery and native qualification. No new permission gate; no install/download performed. Unity/Tub Flight cannot close this row."
+    },
+    {
+      "family": "speech ingestion",
+      "status": "QUALIFIED_FIXED_FILE_GRAMMAR",
+      "evidence": [
+        {
+          "path": "p07-speech-worker.md",
+          "sha256": "005e92a8c22b8eb083f62d5713e634dfa0d2d9c593722a91f59807cc1d53d5a5"
+        },
+        {
+          "path": "p07-registered-run-1796520224750995400.json",
+          "sha256": "7ccf4bfe57de14342de35b1f76bfdbc57d23ef87805312bb1b4ab6e5119b14d5"
+        },
+        {
+          "path": "C:\\hive-work\\p07-apps\\acquisition\\speech-receipt.json",
+          "sha256": "4d217a9962f8146cfee93d137f62ba8a550a4691677ca05b8ce2022d47a170e9"
+        },
+        {
+          "path": "p07-speech-timestamp-correction.json",
+          "sha256": "8dca92aadcfc9437983b933c79fdca9346d3e1ed124c6197ed193b01dd5add21"
+        }
+      ],
+      "checks": "Ordinary wo-07ba53d41097be1b VERIFIED; supplied PCM84688B SHA00fb72626a4d31b07bb4bb4d793d0cc34d7507ea45d3e85b083b30e843abb896. Original calibration receipt binds synthetic generation/file acquisition at 2026-12-05T23:51:39.0792508Z. Actual ordinary input_read_at2026-12-06T01:23:38.727563Z; native recognition01:23:40.5543092Z to01:23:40.9406019Z. FixedMS-1033-80-DESK/System.Speech; pause the scene confidence0.949210882; native observer rerun. Three calibration phrases and silence/tamper checks retained.",
+      "limits": "Legacy input_acquired_at2026-12-06T00:04:03.586574Z is staged-file mtime from speech_tools.py, not generation or acoustic acquisition time. Synthetic David calibration file, mono16PCM fixed grammar only. Microphone/generalASR/speakeridentity unqualified; installed assembly changes invalidate old rerun receipt."
+    },
+    {
+      "family": "visual interpretation",
+      "status": "QUALIFIED_EXTERNAL_PIXEL_CHECKER_ONLY",
+      "evidence": [
+        {
+          "path": "p07-independent-visual-review-1.json",
+          "sha256": "d73ef72d13d124f5f5e58406546dc92f2a1fe2039847a92653991cb354e99cce"
+        },
+        {
+          "path": "p07-independent-obs-visual-review.json",
+          "sha256": "76ac3da0e0c77e9713c687bbd9c82309429edc78016c74b27026e9171a715376"
+        },
+        {
+          "path": "p07-independent-unity-c-visual-review.json",
+          "sha256": "013c39184d6af15498cf59fdc2bee63b3144f2109015897a54c25785347c2356"
+        },
+        {
+          "path": "p07-independent-web-visual-review.json",
+          "sha256": "7cad79c9324e0cb494cec48327ae080f5747a392104f94bcdb5a2681e99024e7"
+        }
+      ],
+      "checks": "Actual pixels supplied to CodexGPT-6.1Sol with exacthashes; browser/OBS/Unitycapture times/intervals bound. Initial media per-image acquisition UTC unavailable;qualificationintervalandvideorelativetimes only.",
+      "dependency": "Resident gpt-oss reports vision:false; automated localvision path unqualified. ExternalSol review and deterministicstructure/RGBchecks are distinct."
+    }
+  ],
+  "cross_family_rule": "One family does not qualify another. Dependencies remain explicit.",
+  "authority": "ExactPrompt07/common/source-plans.json;12objectives and48/15dispositions preserved.",
+  "accepted_at": 1796521435.6176379,
+  "independent_review": {
+    "path": "p07-independent-final-review.json",
+    "sha256": "247a3750e1d64bdab8c3cc9f787c4f736b29d9b1af9b91c94f56110e056ef85e"
+  }
+}

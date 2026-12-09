@@ -1,0 +1,37 @@
+{
+  "job": "sj-eca60817cde4",
+  "hypothesis": "Previous invocations were refused before send because a logical LM Studio artifact was incorrectly bound as a physical GGUF. Qualified read-only logical identity/full config capture now admits this resident; raw-file trial semantics stay unchanged.",
+  "validation": "p02-test-p03-capture-integration.xml:149 passed; source unchanged during checks",
+  "hooks_route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"task\": \"Resume held HIVE OpenCode local runtime source job after tested SDK logical resident capture fix; real installed native read/edit/check against resident gpt-oss-20b, shared coding_harness GPU and disk admission, no model swaps, no hosted API.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.2994999997317791,\n    \"throughput\": \"3339 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.29\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.28\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.27\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"architect\",\n    \"confidence\": 0.85,\n    \"reason\": \"Task contains keywords matching architect specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.75,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.65,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.85,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"architect\",\n      \"coder\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "hooks_model_route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.49928034882299954,\n  \"uncertainty\": 0.7416923886918192,\n  \"complexity\": 0.3495654377880184,\n  \"reasoning\": \"Complexity: 35% | Confidence: 50% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.5897034838709678\n    },\n    {\n      \"model\": \"opus\",\n      \"score\": 0.5243481566820276\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 83.60000047832727,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "selected": {
+    "harness": "OpenCode 1.18.33",
+    "provider": "lmstudio",
+    "model": "openai/gpt-oss-20b",
+    "endpoint": "http://127.0.0.1:1234/v1 via per-invocation proxy",
+    "model_swap": false
+  },
+  "admission": {
+    "source_existing_estimate_bytes": 380495015,
+    "native_allowance": "64MiB + two source workspace copies on D: + 8MiB canonical Store on C:",
+    "metadata_helper_bytes": 16777216
+  },
+  "snapshot": "autonomous/operational-snapshots/cohesive-p02-audit-1796449316827680400/snapshot.json",
+  "previous_calls_sent": 0
+}

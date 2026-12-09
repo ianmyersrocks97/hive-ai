@@ -1,0 +1,51 @@
+{
+  "kind": "p10-obs-output-path-fix",
+  "schema": 1,
+  "base": {
+    "cwd": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "files": {
+    "p10-obs-capture.py": "3a42903dd4551baee8d82a3585ea318fc6d2d4b09208611fa326a83615dc6bc2",
+    "p10-obs-tests.py": "fa282fde6a1224c274a717b2bf50ba68fb2387922f8144de3505e1365c05939d",
+    "p10-obs-fake.py": "e00907c209634859655d5970386a5afb59d1d4c705ddd72b0501b2f91c4fedbb",
+    "p10-obs-check.py": "808345e31f20a36d2e8e2da1a1cc96566a7c4c3e04ddbde3ef9a779e7907ce55",
+    "p10-obs-requirements.json": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+    "p10-obs-capture.before-d00947ab.py.txt": "d00947abcbe2ce30ec8558b461ef9ccdbd455c55de4af26ce4542d7806e6bf2e",
+    "p10-obs-tests.before-6fd2be88.py.txt": "6fd2be88b69b8a501935eb018b9d0ec4966e30c11cc9b7eca6451afbad6fa52c"
+  },
+  "diffs": {
+    "40-capture.diff": "9eac1cbb4f59f1307bc56e0cb638798b712e9f0bd477b6976a6e04e46ad007d2",
+    "41-tests.diff": "459427b927a6ead26ccf87714bce5f33275f015101763d4cdba60626440709cc"
+  },
+  "observed": [
+    "run-003 basic.ini FilePath=C:\\\\hive-work\\\\p10-obs\\run-003\\\\out",
+    "OBS log 14:34:22.308 Recording stopped because of bad output path",
+    "historical wrapper wrote str(path)",
+    "P07 resaved profile and AppData profile use doubled backslashes"
+  ],
+  "inferred": [
+    "OBS parser reads backslash-r as carriage return (model reproduces the observed resave byte for byte)",
+    "doubled form reads back correctly (OBS writes and rereads it itself; not fed to real OBS by me)"
+  ],
+  "results": {
+    "outpath_tests": "8 passed",
+    "historical_d00947ab": "6 failed of 8",
+    "mutants": "identity 6 failed, tripled 5 failed"
+  },
+  "logs": {
+    "00-init-and-backups.log": "2936a37e023e2b371718822274c80a81692b25deff32869fe260f40afd208365",
+    "01-hold-proofs.log": "ab68977f7be506cdb6bbe07521875e1dfd58882030b89a3719d82010228a9f9d",
+    "10-targeted-a.log": "786c5771ae9e060b4d031eec8d9121365be45a6d4d6c3c4d80a979064d415d24",
+    "20-mut-historical-d00947ab.log": "140b321499aaf40c38ceea2eb8b3469de8c535116bb574014b05128da3c3cfcd",
+    "20-mut-ini-path-identity.log": "5c63e83edfdfbf83d600556d91758d572892c71a05da3051b334e66da0fa8f6a",
+    "20-mut-ini-path-tripled.log": "1dafcde3c26b4bd384f3ef319c681b4f43d556ed0431ebd437af078aed3b9801",
+    "20-summary.log": "0446662c62ec664f7550382baa43a2d18b9868b01dcb6914f551c11fc8b168f4",
+    "30-canonical-readback.log": "8bca3ee7a6e52d3ba4973036566a2cc3a9f1ebb61a1cf13e2bc97f0ca2fe7871",
+    "31-final-hashes.log": "3c7cce72f7858b385a241800215eb6eb67251d1f4c7c30597bdf91c8163dcf96",
+    "40-capture.diff": "9eac1cbb4f59f1307bc56e0cb638798b712e9f0bd477b6976a6e04e46ad007d2",
+    "41-tests.diff": "459427b927a6ead26ccf87714bce5f33275f015101763d4cdba60626440709cc"
+  },
+  "scratch_retained": "C:\\hive-work\\p10-obs-output-path-fix-scratch"
+}

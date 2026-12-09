@@ -1,0 +1,297 @@
+﻿import hashlib, json, os, sqlite3, uuid
+from pathlib import Path
+
+ACTIVE = {'RUNNING', 'VERIFYING', 'REVIEWING'}
+TERMINAL = {'PROMOTED', 'REJECTED', 'RETRY_READY', 'BLOCKED'}
+TRANSITIONS = {'QUEUED': {'RUNNING'}, 'RUNNING': {'VERIFYING', 'RETRY_READY', 'BLOCKED'}, 'VERIFYING': {'REVIEWING', 'RETRY_READY', 'BLOCKED'}, 'REVIEWING': TERMINAL, 'RETRY_READY': {'QUEUED'}}
+
+def _json(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+
+def _alive(pid):
+    if not isinstance(pid, int) or pid <= 0:
+        return True
+    if os.name == 'nt':
+        import ctypes
+        kernel = ctypes.windll.kernel32
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        kernel.GetExitCodeProcess.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+        handle = kernel.OpenProcess(0x1000, False, pid)
+        if not handle:
+            return kernel.GetLastError() != 87  # Unknown or inaccessible means alive.
+        code = ctypes.c_ulong()
+        try:
+            return not kernel.GetExitCodeProcess(handle, ctypes.byref(code)) or code.value == 259
+        finally:
+            kernel.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except (PermissionError, OSError):
+        return True
+
+def _start_token(pid):
+    """Process creation time of `pid` as a string (Windows GetProcessTimes; POSIX /proc/<pid>/stat field 22); None when it cannot be read (e.g. access denied)."""
+    if not isinstance(pid, int) or pid <= 0:
+        return None
+    if os.name == 'nt':
+        import ctypes
+        from ctypes import wintypes as w
+        kernel = ctypes.windll.kernel32
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        kernel.GetProcessTimes.argtypes = [ctypes.c_void_p] + [ctypes.POINTER(w.FILETIME)] * 4
+        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+        handle = kernel.OpenProcess(0x1000, False, pid)
+        if not handle:
+            return None
+        try:
+            created, *rest = (w.FILETIME() for _ in range(4))
+            if not kernel.GetProcessTimes(handle, ctypes.byref(created), *(ctypes.byref(x) for x in rest)):
+                return None
+            return str((created.dwHighDateTime << 32) | created.dwLowDateTime)
+        finally:
+            kernel.CloseHandle(handle)
+    try:
+        with open(f'/proc/{pid}/stat', encoding='utf-8') as f:
+            return f.read().rsplit(')', 1)[1].split()[19]
+    except (OSError, IndexError):
+        return None
+
+def _lease_alive(pid, token, heartbeat_at, now, stale_s):
+    """A lease holder is alive when its pid is alive AND its start time equals the stored token (a reused pid has another start time).
+    When the token cannot be confirmed (none stored, or unreadable: access-denied stays "alive" as in _alive) only the heartbeat decides:
+    dead once heartbeat_at is older than stale_s."""
+    if not _alive(pid):
+        return False
+    cur = _start_token(pid)
+    if token and cur:
+        return token == cur
+    return heartbeat_at is None or now - heartbeat_at <= stale_s
+
+class Store:
+    def __init__(self, root):
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.artifacts = self.root / 'artifacts'
+        self.artifacts.mkdir(exist_ok=True)
+        self.db = sqlite3.connect(self.root / 'hive.sqlite3', timeout=30, isolation_level=None)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute('PRAGMA journal_mode=WAL')
+        self.db.executescript('''CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, spec TEXT NOT NULL, state TEXT NOT NULL, owner TEXT, generation INTEGER NOT NULL DEFAULT 0, pid INTEGER, result TEXT); CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT NOT NULL, state TEXT NOT NULL, detail TEXT); CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);''')
+    def put_artifact(self, value):
+        data = _json(value).encode('utf-8')
+        digest = hashlib.sha256(data).hexdigest()
+        target = self.artifacts / (digest + '.json')
+        if not target.exists():
+            temp = self.artifacts / (uuid.uuid4().hex + '.tmp')
+            try:
+                with temp.open('xb') as f:
+                    f.write(data); f.flush(); os.fsync(f.fileno())
+                os.replace(temp, target)
+            finally:
+                temp.unlink(missing_ok=True)
+        return 'artifacts/' + digest + '.json'
+    def read_artifact(self, ref):
+        import re
+        if not isinstance(ref, str) or not re.fullmatch(r'artifacts/[0-9a-f]{64}\.json', ref):
+            raise ValueError('invalid artifact reference')
+        path = self.root / ref
+        if path.is_symlink() or self.artifacts.is_symlink(): raise ValueError('artifact symlink refused')
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != path.stem:
+            raise ValueError('artifact digest mismatch')
+        return json.loads(data)
+    def enqueue(self, spec):
+        job_id = uuid.uuid4().hex
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            self.db.execute('INSERT INTO jobs(id,spec,state) VALUES (?,?,?)', (job_id, _json(spec), 'QUEUED'))
+            self.db.execute('INSERT INTO events(job_id,state) VALUES (?,?)', (job_id, 'QUEUED'))
+            self.db.execute('COMMIT')
+        except BaseException:
+            self.db.execute('ROLLBACK'); raise
+        return job_id
+    def claim(self, owner, job_id=None):
+        if not owner: raise ValueError('owner required')
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            if job_id is None:
+                # Typed side-jobs (spec.kind, e.g. ooda_experiment) are claimed only by id, never by the shared worker loop.
+                row = self.db.execute("SELECT id FROM jobs WHERE state='QUEUED' AND json_extract(spec,'$.kind') IS NULL ORDER BY rowid LIMIT 1").fetchone()
+            else:
+                row = self.db.execute("SELECT id FROM jobs WHERE state='QUEUED' AND id=?", (job_id,)).fetchone()
+            if row is None:
+                self.db.execute('COMMIT'); return None
+            self.db.execute("UPDATE jobs SET state='RUNNING',owner=?,generation=generation+1,pid=? WHERE id=?", (owner, os.getpid(), row['id']))
+            self.db.execute('INSERT INTO events(job_id,state,detail) VALUES (?,?,?)', (row['id'], 'RUNNING', _json({'owner':owner})))
+            self.db.execute('COMMIT')
+        except BaseException:
+            self.db.execute('ROLLBACK'); raise
+        return self.get_job(row['id'])
+    def transition(self, job_id, state, detail=None, owner=None, generation=None):
+        if state == 'RUNNING': raise ValueError('use claim to atomically assign ownership')
+        self._change(job_id, state, detail, owner, generation, None, False)
+    def enqueue_once(self, key, spec):
+        """Exactly one successor per parent cycle, including crash replay."""
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            existing = self.get('enqueue:' + key)
+            if existing:
+                self.db.execute('COMMIT'); return existing
+            job_id = uuid.uuid4().hex
+            self.db.execute('INSERT INTO jobs(id,spec,state) VALUES (?,?,?)', (job_id, _json(spec), 'QUEUED'))
+            self.db.execute('INSERT INTO events(job_id,state) VALUES (?,?)', (job_id, 'QUEUED'))
+            self.set('enqueue:' + key, job_id)
+            self.db.execute('COMMIT'); return job_id
+        except BaseException:
+            self.db.execute('ROLLBACK'); raise
+    def finish(self, job_id, state, result, owner, generation):
+        if state not in TERMINAL: raise ValueError('finish requires terminal state')
+        self._change(job_id, state, None, owner, generation, result, True)
+    def _change(self, job_id, state, detail, owner, generation, result, finishing):
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            row = self.db.execute('SELECT * FROM jobs WHERE id=?', (job_id,)).fetchone()
+            if row is None: raise KeyError(job_id)
+            if state not in TRANSITIONS.get(row['state'], set()): raise ValueError('invalid transition')
+            if row['state'] in ACTIVE and (not owner or owner != row['owner'] or generation != row['generation']): raise PermissionError('stale or unauthorized worker')
+            self.db.execute('UPDATE jobs SET state=?, result=CASE WHEN ? THEN ? ELSE result END WHERE id=?', (state, finishing, _json(result) if finishing else None, job_id))
+            self.db.execute('INSERT INTO events(job_id,state,detail) VALUES (?,?,?)', (job_id, state, _json(detail) if detail is not None else None))
+            self.db.execute('COMMIT')
+        except BaseException:
+            self.db.execute('ROLLBACK'); raise
+    def recover(self):
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            rows = self.db.execute("SELECT * FROM jobs WHERE state IN ('RUNNING','VERIFYING','REVIEWING')").fetchall()
+            recovered = []
+            for row in rows:
+                if not _alive(row['pid']):
+                    self.db.execute("UPDATE jobs SET state='QUEUED',owner=NULL,pid=NULL,generation=generation+1 WHERE id=?", (row['id'],))
+                    self.db.execute("INSERT INTO events(job_id,state,detail) VALUES (?,'QUEUED',?)", (row['id'], _json({'recovered':True})))
+                    recovered.append(row['id'])
+            # Recovery and its conservative time debit must commit together.
+            # CLI resume also calls this method; requeuing first would otherwise
+            # hide the interrupted reservation from the next executor.
+            inflight = self.get('inflight')
+            interrupted = self.get_job(inflight['job']) if inflight else None
+            # Also settle an orphan left by a pre-fix CLI resume. Conservatively
+            # charge it before any new dispatch can replace that reservation.
+            orphaned = interrupted and interrupted['state'] == 'QUEUED' and interrupted['owner'] is None
+            if inflight and (inflight['job'] in recovered or orphaned):
+                budget = self.get('budget')
+                budget['wall_s'] += inflight['reserved_wall_s']
+                self.set('budget', budget)
+                self.set('inflight', None)
+            self.db.execute('COMMIT'); return recovered
+        except BaseException:
+            self.db.execute('ROLLBACK'); raise
+    def get_job(self, job_id):
+        row = self.db.execute('SELECT * FROM jobs WHERE id=?', (job_id,)).fetchone()
+        if row is None: raise KeyError(job_id)
+        item = dict(row); item['spec'] = json.loads(item['spec']); item['result'] = json.loads(item['result']) if item['result'] is not None else None
+        item['history'] = [dict(r) for r in self.db.execute('SELECT state,detail FROM events WHERE job_id=? ORDER BY seq', (job_id,))]
+        for event in item['history']:
+            if event['detail'] is not None: event['detail'] = json.loads(event['detail'])
+        return item
+    def jobs(self):
+        return [self.get_job(r['id']) for r in self.db.execute('SELECT id FROM jobs ORDER BY rowid').fetchall()]
+    def get(self, key, default=None):
+        row = self.db.execute('SELECT value FROM kv WHERE key=?', (key,)).fetchone()
+        return json.loads(row['value']) if row else default
+    def set(self, key, value):
+        self.db.execute('INSERT INTO kv(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', (key, _json(value)))
+    # ---- typed, fenced record history (P02). Envelopes live in the existing `events` table; no new table or queue.
+    def commit_record(self, key, *, fence, event_id, event_type, mutate, evidence_ref=None, job_id=None, fence_of=None):
+        """Atomically: validate {owner, generation, requirement_revision}, mutate the existing KV record, append a typed event
+        envelope (before/after state references) and write `event_cursor`. A repeated event_id is a duplicate delivery: it is
+        acknowledged with the original cursor and never mutates again. Raises Fenced for a stale writer."""
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            out = self.commit_in_txn(key, fence=fence, event_id=event_id, event_type=event_type, mutate=mutate,
+                                     evidence_ref=evidence_ref, job_id=job_id, fence_of=fence_of)
+            self.db.execute('COMMIT')
+            return out
+        except BaseException:
+            self.db.execute('ROLLBACK'); raise
+    def commit_in_txn(self, key, *, fence, event_id, event_type, mutate, evidence_ref=None, job_id=None, fence_of=None, create=False):
+        """Transaction-internal equivalent of commit_record: the caller already holds BEGIN IMMEDIATE (never nest)."""
+        if not event_id or not event_type: raise ValueError('typed event needs event_id and event_type')
+        seen = self.get('event/' + event_id)
+        rec = self.get(key)
+        if seen is not None:
+            return {'record': rec, 'seq': seen, 'duplicate': True}
+        if rec is None and not create: raise KeyError(key)
+        check_fence(rec, fence, fence_of)
+        if rec is None: rec, before = {}, None
+        else:
+            rec.pop('event_cursor', None)
+            before = self.put_artifact(rec)
+        mutate(rec)
+        rec.pop('event_cursor', None)
+        after = self.put_artifact(rec)
+        jid = job_id or key.rsplit('/', 1)[-1]
+        env = {'schema': 'hive-event-v1', 'event_id': event_id, 'event_type': event_type, 'key': key, 'fence': fence,
+               'requirement_revision': rec.get('requirement_revision'), 'before_ref': before, 'after_ref': after, 'evidence_ref': evidence_ref}
+        seq = self.db.execute('INSERT INTO events(job_id,state,detail) VALUES (?,?,?)', (jid, event_type, _json(env))).lastrowid
+        rec['event_cursor'] = seq
+        self.set(key, rec); self.set('event/' + event_id, seq)
+        return {'record': rec, 'seq': seq, 'duplicate': False}
+    def record_evidence(self, job_id, event_type, payload, *, event_id=None):
+        """Immutable evidence only (stale/late callbacks, refused controls): no record changes, no cursor movement."""
+        ref = self.put_artifact(payload)
+        env = {'schema': 'hive-event-v1', 'event_id': event_id or uuid.uuid4().hex, 'event_type': event_type, 'evidence_only': True, 'evidence_ref': ref}
+        return self.db.execute('INSERT INTO events(job_id,state,detail) VALUES (?,?,?)', (job_id, event_type, _json(env))).lastrowid
+    def events_after(self, job_id, after_seq=0, limit=1000):
+        rows = self.db.execute('SELECT seq,state,detail FROM events WHERE job_id=? AND seq>? ORDER BY seq LIMIT ?', (job_id, after_seq, limit)).fetchall()
+        return [{'seq': r['seq'], 'event_type': r['state'], 'envelope': json.loads(r['detail']) if r['detail'] else None} for r in rows]
+    def event_head(self, job_id):
+        """Actual last event of a task INCLUDING evidence-only events (which never move a record's event_cursor)."""
+        row = self.db.execute('SELECT MAX(seq) AS m FROM events WHERE job_id=?', (job_id,)).fetchone()
+        return row['m'] or 0
+    def iter_events(self, job_id, after_seq=0, through_seq=None, page=1000):
+        """Every event after `after_seq` (through `through_seq`), paginated so no default page size truncates history."""
+        while True:
+            rows = self.events_after(job_id, after_seq, page)
+            for ev in rows:
+                if through_seq is not None and ev['seq'] > through_seq: return
+                yield ev
+            if len(rows) < page: return
+            after_seq = rows[-1]['seq']
+    def project_job(self, job_id, through_seq=None):
+        """Rebuild a record from its typed history alone (reads artifacts; executes nothing, writes nothing). Gaps where the
+        record changed outside a typed event (legacy or untracked writers) are reported, never hidden."""
+        state, cursor, gaps, prev, typed = None, None, [], None, 0
+        for ev in self.events_after(job_id, 0, 1 << 30):
+            if through_seq is not None and ev['seq'] > through_seq: break
+            env = ev['envelope']
+            if not isinstance(env, dict) or env.get('schema') != 'hive-event-v1' or env.get('evidence_only'): continue
+            typed += 1
+            if env['before_ref'] != prev: gaps.append({'seq': ev['seq'], 'expected_before': prev, 'actual_before': env['before_ref']})
+            state, cursor, prev = self.read_artifact(env['after_ref']), ev['seq'], env['after_ref']
+        if state is not None: state['event_cursor'] = cursor
+        return {'record': state, 'event_cursor': cursor, 'typed_events': typed, 'gaps': gaps}
+    def close(self): self.db.close()
+
+
+class Fenced(PermissionError):
+    """A stale owner, generation or requirement revision tried to change an authoritative record."""
+
+
+def _default_fence(rec):
+    lease = (rec or {}).get('lease') or {}
+    return {'owner': lease.get('owner'), 'generation': lease.get('generation'), 'requirement_revision': (rec or {}).get('requirement_revision', 1)}
+
+
+def check_fence(rec, fence, fence_of=None):
+    """None = operator/unfenced mutation (existing authority). Otherwise every supplied fence field must equal the record's current one."""
+    if fence is None: return
+    cur = (fence_of or _default_fence)(rec)
+    for k, v in fence.items():
+        if cur.get(k) != v: raise Fenced(f'stale {k}: writer has {v!r}, record has {cur.get(k)!r}')
+
+
+

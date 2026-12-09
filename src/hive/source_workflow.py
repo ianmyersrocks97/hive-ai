@@ -8,12 +8,14 @@ resource lease). Nothing here writes to the source repository: the delivery is a
 Public (cross-lane contract): get_job(store_root, job_id), list_jobs(store_root), run_job(store_root, job_id), submit(store_root, contract)."""
 from __future__ import annotations
 
-import difflib, fnmatch, hashlib, json, os, re, shutil, subprocess, tarfile, time, uuid
+from contextvars import ContextVar
+import ctypes, difflib, fnmatch, hashlib, json, os, re, shutil, subprocess, tarfile, time, uuid
 from pathlib import Path
 
 from . import operator_runtime as O
 from . import resource_leases as RL
-from .storage import Store, _lease_alive, _start_token
+from . import source_reply_formats as SRF
+from .storage import Fenced, Store, _lease_alive, _start_token
 
 NL = chr(10)
 SCHEMA = "hive-source-contract-v1"
@@ -43,9 +45,13 @@ class NeedsReconciliation(Exception):
 
 
 class Paused(Exception): pass
+class Refence(Exception): """The requirement revision moved (steer/promotion) at a step boundary: yield and re-claim under the new fence."""
 
 
 class Busy(RuntimeError): """Another live process owns this job."""
+
+
+class SubmissionConflict(RuntimeError): """An exclusive intent cannot adopt another submitter's existing job."""
 
 
 def _sha(b): return hashlib.sha256(b if isinstance(b, bytes) else str(b).encode("utf-8")).hexdigest()
@@ -75,10 +81,30 @@ def list_jobs(store_root):
     return _with(store_root, lambda s: [{k: j.get(k) for k in ("job_id", "state", "outcome", "objective", "blocker", "next_action", "episode_id")} for j in (s.get(JOB + i) for i in s.get(IDX, [])) if j])
 
 
+_FENCE = ContextVar("hive_source_fence", default=None)   # set by run_job after a successful claim: {jid, owner, generation, requirement_revision}
+
+
+def _fence_of(r):
+    lz = (r or {}).get("lease") or {}
+    return {"owner": lz.get("owner"), "generation": lz.get("generation"), "requirement_revision": (r or {}).get("requirement_revision", 1)}
+
+
+def _ev(event_type, fn):
+    fn.event_type = event_type   # carried on the function so _mut keeps its 3-argument shape
+    return fn
+
+
 def _mut(s, jid, fn):
+    """Typed commit of one source job. Inside a claimed run every mutation (heartbeats included) is fenced by
+    owner/generation/requirement_revision; a stale writer raises Fenced and changes nothing. Operator paths are unfenced."""
+    f = _FENCE.get()
+    fence = {k: f[k] for k in ("owner", "generation", "requirement_revision")} if f and f["jid"] == jid else None
     with O._txn(s):
-        j = s.get(JOB + jid); fn(j); s.set(JOB + jid, j)
-    return j
+        # A claim always advances the generation, so generation + revision identify staleness; an owner the same run
+        # cleared itself at a terminal/park boundary (finalize, capture, episode) is not a takeover.
+        cur = (lambda r: dict(_fence_of(r), owner=((r or {}).get("lease") or {}).get("owner") or fence["owner"])) if fence else None
+        out = s.commit_in_txn(JOB + jid, fence=fence, event_id=uuid.uuid4().hex, event_type=getattr(fn, "event_type", "source.mutated"), mutate=fn, fence_of=cur)
+    return out["record"]
 
 
 def _hist(j, state, detail=None): j["state"] = state; j["history"].append({"state": state, "at": _now(), "detail": detail})
@@ -100,6 +126,9 @@ def contract_problems(c):
             m2_model.apply_backend(discovery.pol(), c["backend"])
         except (ValueError, m2_model.Refused, m2_model.Invalidated) as exc:
             bad.append(f"backend: {exc}")
+    if c.get("reply_format") is not None:   # opt-in line-addressed reply: typed, and bound to an approved base-only backend
+        from . import m2_model
+        bad += SRF.contract_problems(c, m2_model._base_only_backend(c.get("backend")))
     r = c.get("repository") or {}
     if not r.get("path") or not r.get("revision"): bad.append("repository.path and repository.revision are required")
     af = c.get("allowed_files")
@@ -112,7 +141,15 @@ def contract_problems(c):
     for k in c.get("checks") or []:
         if not (isinstance(k, dict) and k.get("name") and isinstance(k.get("argv"), list) and k["argv"] and isinstance(k.get("timeout_s"), int)): bad.append(f"check {k!r} needs name, argv, timeout_s")
     lim = c.get("limits") or {}
-    if int(lim.get("in", MAX_IN)) > MAX_IN or int(lim.get("out", MAX_OUT)) > MAX_OUT: bad.append(f"limits above the hard runtime maximum {MAX_IN}/{MAX_OUT}")
+    resident = c.get("resident_context", False)
+    if type(resident) is not bool: bad.append("resident_context must be boolean")
+    if resident and c.get("harness"): bad.append("resident_context is for the local model gateway, not a native harness")
+    for name, default in (("in", MAX_IN), ("out", MAX_OUT)):
+        value = lim.get(name, default)
+        if type(value) is not int or value < 1:
+            bad.append(f"limits.{name} must be a positive integer")
+        elif not resident and value > default:
+            bad.append(f"limits above the hard runtime maximum {MAX_IN}/{MAX_OUT}; an explicit resident_context contract uses live context admission")
     if "disk_bytes" in lim and (type(lim["disk_bytes"]) is not int or lim["disk_bytes"] < 0): bad.append("limits.disk_bytes must be a non-negative integer (incremental bytes this job may write)")
     return bad
 
@@ -122,8 +159,10 @@ def _unsafe(rel):
     return p.is_absolute() or ".." in p.parts or ":" in rel or rel.startswith(("/", "\\")) or not rel.strip()
 
 
-def submit(store_root, contract, campaign_id=None):
-    """Queue a contract. The job id is derived from the canonical contract, so re-submitting the same contract returns the existing job (never a duplicate run)."""
+def submit(store_root, contract, campaign_id=None, *, intent_id=None, exclusive_intent=False):
+    """Queue a contract idempotently. An exclusive intent must create the job or resume its own recorded submission; it cannot adopt an identical job submitted by another actor."""
+    if exclusive_intent and not intent_id:
+        raise ValueError("exclusive_intent requires intent_id")
     bad = contract_problems(contract)
     if bad: raise ValueError("invalid source contract: " + "; ".join(bad))
     contract = _hydrate(store_root, contract)
@@ -131,7 +170,17 @@ def submit(store_root, contract, campaign_id=None):
         ref = s.put_artifact(contract)
         jid = "sj-" + _sha(_canon(contract))[:12]
         with O._txn(s):
-            if s.get(JOB + jid): return s.get(JOB + jid)
+            submission_key = "task/submission/" + intent_id if intent_id else None
+            if submission_key and s.get(submission_key):
+                recorded = s.get(submission_key)
+                if exclusive_intent and (recorded != jid or not s.get(JOB + recorded)):
+                    raise SubmissionConflict("intent does not name this existing contract: " + intent_id)
+                return s.get(JOB + recorded)
+            if s.get(JOB + jid):
+                if exclusive_intent:
+                    raise SubmissionConflict("job existed without this intent: " + jid)
+                if submission_key: s.set(submission_key, jid)
+                return s.get(JOB + jid)
             try:
                 from .supervisor import _campaign_id
                 camp = campaign_id or _campaign_id()
@@ -140,9 +189,13 @@ def submit(store_root, contract, campaign_id=None):
                  "background": RL._BACKGROUND.get(),
                  "state": "QUEUED", "outcome": None, "steps": {}, "attempts": 0, "usage": {"in": 0, "out": 0, "active_s": 0.0, "calls": 0}, "skills": {"retrieved": [], "invoked": contract.get("invoked_skill_id")},
                  "artifact_refs": {}, "episode_id": None, "blocker": None, "next_action": None, "work_lease": None, "lease": {"owner": None, "pid": None, "token": None, "generation": 0},
-                 "history": [{"state": "QUEUED", "at": _now(), "detail": None}], "created_at": _now()}
-            s.set(JOB + jid, j); s.set(IDX, s.get(IDX, []) + [jid])
-            return j
+                 "history": [{"state": "QUEUED", "at": _now(), "detail": None}], "created_at": _now(),
+                 "requirement_revision": 1, "amendments": [], "desired_state": "RUNNING", "controls": []}
+            created = s.commit_in_txn(JOB + jid, fence=None, event_id="submit:" + jid,
+                                      event_type="source.submitted", create=True, mutate=lambda r: r.update(j))
+            s.set(IDX, s.get(IDX, []) + [jid])
+            if submission_key: s.set(submission_key, jid)
+            return created["record"]
     return _with(store_root, go)
 
 
@@ -247,6 +300,56 @@ def _manifest(root, ignore):
     return rows
 
 
+WIN_FILE_MAX, WIN_DIR_MAX = 259, 247   # MAX_PATH is 260 counting the NUL; creating a directory also reserves room for an 8.3 file name
+
+
+def _long_paths_ok():
+    """True when this process can use paths beyond MAX_PATH. Windows: ask ntdll (OS long-path setting AND an aware interpreter); a read-only query that never changes registry/platform state. Elsewhere: always."""
+    if os.name != "nt": return True
+    try:
+        import ctypes
+        f = ctypes.WinDLL("ntdll").RtlAreLongPathsEnabled
+        f.restype, f.argtypes = ctypes.c_ubyte, []
+        return bool(f())
+    except (AttributeError, OSError): return False   # capability unknown: assume the classic 260-character limit
+
+
+def _archive_members(repo, full):
+    """[(name, is_dir, is_link)] of `git archive full`, streamed: nothing is written to disk and no work tree is touched."""
+    p = subprocess.Popen(["git", "-C", str(repo), "archive", full], stdout=subprocess.PIPE)
+    try:
+        try:
+            with tarfile.open(fileobj=p.stdout, mode="r|") as t: rows = [(m.name, m.isdir(), m.issym() or m.islnk()) for m in t]
+        except tarfile.TarError: rows = None
+        p.communicate(timeout=300)
+        if p.returncode or rows is None: raise subprocess.CalledProcessError(p.returncode or 1, p.args)
+    finally:
+        if p.poll() is None: p.kill(); p.wait()
+    return rows
+
+
+def _path_preflight(repo, full, work, jd):
+    """Without Windows long-path support no destination may pass MAX_PATH. Before the work tree is changed or any member extracted, inspect every archive member's destination under `work`
+    and refuse (PreparationRepairable) listing every member that cannot be created, with the longest workdir_root that would hold them all."""
+    if _long_paths_ok(): return
+    root, room, bad = os.path.abspath(work), WIN_DIR_MAX, []   # room: longest work-dir path every member tolerates
+    for name, isdir, link in _archive_members(repo, full):
+        if _unsafe(name) or link: raise PreparationRepairable(f"snapshot member {name!r} is unsafe", [name])
+        rel = name.strip("/").replace("/", os.sep)
+        if not rel or rel == ".": continue
+        parent = rel.rpartition(os.sep)[0]
+        need = min((WIN_DIR_MAX if isdir else WIN_FILE_MAX) - 1 - len(rel), WIN_DIR_MAX - 1 - len(parent) if parent else WIN_DIR_MAX)   # longest work-dir path this member tolerates
+        room = min(room, need)
+        if len(root) > need: bad.append((name, len(root) + 1 + len(rel)))
+    if not bad: return
+    names, base_max = [n for n, _ in bad], room - 6 - len(jd.name)   # work path = <workdir_root>/<job id>/work
+    shown = ", ".join(repr(n) for n in names[:50]) + (f" and {len(names) - 50} more" if len(names) > 50 else "")
+    raise PreparationRepairable(
+        f"snapshot paths exceed the Windows MAX_PATH limit ({WIN_FILE_MAX + 1}; long paths are not enabled for this process): {len(names)} member(s) cannot be created under {root} (longest destination {max(n for _, n in bad)} characters): {shown}", names,
+        (f"shorten workdir_root in the contract to at most {base_max} characters (for example C:/hw) and run the job again; nothing was extracted and the existing work tree is unchanged"
+         if base_max >= 3 else "even the shortest workdir_root cannot hold these members: shorten workdir_root as far as possible and enable Windows long paths (LongPathsEnabled) outside HIVE, or shorten the repository paths; nothing was extracted and the existing work tree is unchanged"))
+
+
 def _prepare(s, j, c, jd, ex):
     """Snapshot of the pinned revision (git archive, never the working tree), required assets, validation. Raises PreparationRepairable with every missing item."""
     repo, rev = Path(c["repository"]["path"]), c["repository"]["revision"]
@@ -256,6 +359,7 @@ def _prepare(s, j, c, jd, ex):
     except subprocess.CalledProcessError: raise PreparationRepairable(f"revision {rev} not found in {repo}", [rev], "fix repository.revision (fetch it or name an existing commit)") from None
     work, orig = jd / "work", jd / "orig"
     if not (work.exists() and (jd / "baseline.json").exists()):
+        _path_preflight(repo, full, work, jd)   # refuse overlong destinations before the work tree is touched or any member extracted
         shutil.rmtree(work, ignore_errors=True); work.mkdir(parents=True)
         arc = jd / "snapshot.tar"
         with open(arc, "wb") as f: subprocess.run(["git", "-C", str(repo), "archive", full], stdout=f, check=True, timeout=300)
@@ -346,29 +450,67 @@ def _regions(work, c):
 def estimate_tokens(messages): return len(json.dumps(messages, ensure_ascii=True).encode("utf-8")) // 3 + 1 + 256   # same conservative rule as m2_model.source_call
 
 
+def _eff_harness(j, c):
+    """Contract harness, or the P05 context's revision-bound authorized route selection (the contract is never mutated)."""
+    from . import task_context as TC
+    try: return TC.effective_harness(j, c)
+    except ValueError as e: raise Blocked(f"route selection refused: {e}", "select an authorized route with `hive task context route`; nothing was sent", "model") from None
+
+
+def _endpoint_window(h):
+    """Actual input window for a harness-routed portable packet: the local harness's configured context; T3-owned windows are the provider's (None = not HIVE's to cap)."""
+    if not h: return None
+    return int(h.get("context_length", 32768)) if h.get("route") == "opencode-local" else None
+
+
 def _packet(s, j, c, jd, n, diag):
     lim = c.get("limits") or {}
-    cap_in, cap_out = min(int(lim.get("in", MAX_IN)), MAX_IN), min(int(lim.get("out", MAX_OUT)), MAX_OUT)
+    # Extended local packets use the existing live resident-context gate at dispatch.
+    # No clipping or silent role-cap substitution: the receipt binds the requested limits.
+    cap_in, cap_out = int(lim.get("in", MAX_IN)), int(lim.get("out", MAX_OUT))
+    if not c.get("resident_context", False): cap_in, cap_out = min(cap_in, MAX_IN), min(cap_out, MAX_OUT)
     work, secs = jd / "work", {}
-    secs["objective"] = f"OBJECTIVE: {c['objective']}\n" + "".join(f"CONSTRAINT: {x}\n" for x in c.get("constraints", []))
+    system = SRF.system_prompt() if SRF.active(c) else SYSTEM
+    from . import side_tasks as ST
+    from . import task_context as TC
+    ctx = None
+    if TC.configured(j):
+        nxt = f"attempt {n}: propose edits to the allowed files that satisfy the objective, every amendment and the current instructions" + (f"; address the last diagnostic ({diag['kind']})" if diag else "")
+        try: ctx = TC.dispatch_context(s, j, next_action=nxt)
+        except TC.Stale as e: raise Blocked(str(e), "fix the unreadable/refused instruction or evidence reference (or reconfigure the context), then run the job again", "context") from None
+    h = _eff_harness(j, c) if ctx else None
+    if ctx and h: cap_in = _endpoint_window(h)   # the legacy 4096 local-gateway cap is not a portable-context cap
+    if ctx: secs["portable"] = ctx["text"] + "\n"   # objective, scope, acceptance, ALL amendments, current instructions/evidence, lineage
+    else: secs["objective"] = f"OBJECTIVE: {c['objective']}\n" + "".join(f"CONSTRAINT: {x}\n" for x in c.get("constraints", []))
+    ops = ST.dispatch_inputs(s, j, excerpt=1200)   # accepted amendments + deliberately promoted evidence only; never side text
+    if ops.get("amendments") and not ctx: secs["amendments"] = "OPERATOR AMENDMENTS (current requirement; later revisions win):\n" + "".join(f"[r{a['revision']}] {a['note']}\n" for a in ops["amendments"])
+    if ops.get("attached_evidence"): secs["evidence"] = "ATTACHED EVIDENCE (operator-selected):\n" + "".join(f"=== {e['ref']} sha256 {e['sha256']}\n{e['excerpt']}\n" for e in ops["attached_evidence"])
     secs["allowed"] = "ALLOWED FILES: " + ", ".join(c["allowed_files"]) + "\nOmissions are marked; text outside the shown lines exists but is not shown.\n"
     rg = _regions(work, c)
     secs["source"] = "".join(r[0] for r in rg)
     for x in c.get("context_files", []): secs["context:" + x] = f"=== {x} (read-only)\n" + (work / x).read_text(encoding="utf-8") + "\n"
-    if diag: secs["diagnostic"] = f"LAST DIAGNOSTIC (attempt {diag['attempt']}, {diag['kind']}): {diag['summary']}\n{diag['excerpt']}\nFull log: {diag.get('log') or '-'}\n"
+    if c.get("upstream"):   # P07: the exact dependency heads this child is bound to, in the packet the native/local worker actually receives
+        from . import workflow_graph as WG
+        try: secs["upstream"] = WG.upstream_context(s, c["upstream"])
+        except ValueError as e: raise Blocked(f"bound dependency heads are no longer current: {e}", UPSTREAM_NEXT, "upstream") from None
+    if diag: secs["diagnostic"] = SRF.restatement(diag) if diag["kind"] == SRF.DIAG_KIND else f"LAST DIAGNOSTIC (attempt {diag['attempt']}, {diag['kind']}): {diag['summary']}\n{diag['excerpt']}\nFull log: {diag.get('log') or '-'}\n"
     user = "".join(secs.values())
-    msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+    msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     est = estimate_tokens(msgs)
-    if est > cap_in:
+    if cap_in is not None and est > cap_in:
         sizes = sorted(((k, estimate_tokens([{"role": "user", "content": v}]) - 256) for k, v in secs.items()), key=lambda x: -x[1])
         raise PreparationRepairable(f"assembled packet is ~{est} tokens, over the {cap_in}-token input limit (nothing was clipped or sent)", [f"{k}: ~{t} tokens" for k, t in sizes],
                                     "narrow the contract regions (fewer lines or a smaller anchor window) or drop context_files, then run the job again")
     body = {"kind": "source_packet", "job_id": j["job_id"], "attempt": n, "messages": msgs, "est_in_tokens": est, "limits": {"in": cap_in, "out": cap_out}, "regions": [{"file": r[1], "start": r[2], "end": r[3]} for r in rg]}
     body["sha256"] = _sha(_canon(msgs))
+    body["basis"] = ST.dispatch_basis(j)
+    if c.get("upstream"): body["upstream"] = {k: c["upstream"][k] for k in ("graph_job", "node", "graph_revision")} | {"heads_sha256": _sha(_canon(c["upstream"]["heads"]))}
+    if ctx: body.update(context={k: ctx[k] for k in ("portable_ref", "text_sha256", "basis", "measure", "compaction")}, route=(h or {}).get("route"), endpoint_window=cap_in)
     ref = s.put_artifact(body)
     (jd / "packets").mkdir(exist_ok=True)
-    (jd / "packets" / f"packet-{n}.txt").write_text(f"# sha256 {body['sha256']}  est_in {est}  limits {cap_in}/{cap_out}\n\n--- system ---\n{SYSTEM}\n\n--- user ---\n{user}", encoding="utf-8")
-    return {"packet_ref": ref, "packet_sha256": body["sha256"], "est_in_tokens": est, "limits": body["limits"], "path": str(jd / "packets" / f"packet-{n}.txt")}
+    (jd / "packets" / f"packet-{n}.txt").write_text(f"# sha256 {body['sha256']}  est_in {est}  limits {cap_in}/{cap_out}\n\n--- system ---\n{system}\n\n--- user ---\n{user}", encoding="utf-8")
+    return {"packet_ref": ref, "packet_sha256": body["sha256"], "est_in_tokens": est, "limits": body["limits"], "path": str(jd / "packets" / f"packet-{n}.txt"), "basis": body["basis"],
+            **({"context_basis": ctx["basis"], "portable_ref": ctx["portable_ref"], "compaction": ctx["compaction"]} if ctx else {})}
 
 
 # ---------------------------------------------------------------- model reply -> validated edits -> files
@@ -449,6 +591,103 @@ def _excerpt(text, n=1400):
     return "\n".join(sel)[:n]
 
 
+class WriterMayRemain(RuntimeError):
+    """A check's job could not be proven empty after termination: a descendant may still write, so the disk hold must stay UNCERTAIN."""
+
+
+def _stopped(e):
+    """Typed marker: this failure completed with no writer left (a finished git process, an exhausted drive loop, a never-resumed check). _run_claimed releases the disk hold as
+    `error` only for marked exceptions; every other failure after the first effect stays UNCERTAIN."""
+    e.hive_writers_stopped = True
+    return e
+
+
+def _prepare_stopped(*a):
+    """_prepare, marking a git subprocess that COMPLETED non-zero (CalledProcessError, never a timeout): the process finished, so no writer remains."""
+    try: return _prepare(*a)
+    except subprocess.CalledProcessError as e: _stopped(e); raise
+
+
+class _JBasic(ctypes.Structure):
+    _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64), ("LimitFlags", ctypes.c_uint32), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", ctypes.c_uint32), ("Affinity", ctypes.c_size_t), ("PriorityClass", ctypes.c_uint32),
+                ("SchedulingClass", ctypes.c_uint32)]
+
+
+class _JExtended(ctypes.Structure):
+    _fields_ = [("Basic", _JBasic), ("IoInfo", ctypes.c_uint64 * 6), ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+
+class _JAccounting(ctypes.Structure):
+    _fields_ = [("Times", ctypes.c_int64 * 4), ("TotalPageFaultCount", ctypes.c_uint32), ("TotalProcesses", ctypes.c_uint32), ("ActiveProcesses", ctypes.c_uint32),
+                ("TotalTerminatedProcesses", ctypes.c_uint32)]
+
+
+class _CheckJob:
+    """Process ownership for ONE check. Windows: a kill-on-close Job Object with no breakaway; the child is created SUSPENDED, assigned, then resumed, so every descendant (detached
+    or orphaned included) is a member from its first instruction. stop() terminates the job and returns True only on a positive read-back of ActiveProcesses == 0; the handle is closed
+    either way (kill-on-close is the last resort). POSIX: a new session/process group, signalled until it probes empty.
+    ponytail: processes started through other brokers (services, WMI, scheduled tasks) or POSIX setsid escapees are not members; add cgroups/pidfd if that ever matters."""
+    def __init__(self):
+        self.h = self.k = self.proven = self.pgid = None
+        self.flags, self.kw = (0x4, {}) if os.name == "nt" else (0, {"start_new_session": True})   # 0x4 = CREATE_SUSPENDED
+        if os.name != "nt": return
+        V = ctypes.c_void_p
+        k = self.k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.CreateJobObjectW.restype, k.CreateJobObjectW.argtypes = V, [V, ctypes.c_wchar_p]
+        k.SetInformationJobObject.argtypes = [V, ctypes.c_int, V, ctypes.c_uint32]
+        k.QueryInformationJobObject.argtypes = [V, ctypes.c_int, V, ctypes.c_uint32, V]
+        k.AssignProcessToJobObject.argtypes = [V, V]
+        k.TerminateJobObject.argtypes = [V, ctypes.c_uint32]
+        k.CloseHandle.argtypes = [V]
+        self.h = k.CreateJobObjectW(None, None)
+        if not self.h: raise _stopped(ctypes.WinError(ctypes.get_last_error()))   # no process exists yet
+        lim = _JExtended(); lim.Basic.LimitFlags = 0x2000   # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE; BREAKAWAY_OK stays off so no descendant can leave
+        if not k.SetInformationJobObject(self.h, 9, ctypes.byref(lim), ctypes.sizeof(lim)):   # 9 = JobObjectExtendedLimitInformation
+            err = ctypes.WinError(ctypes.get_last_error()); self.close(); raise _stopped(err)
+
+    def adopt(self, p):
+        """Put the suspended child in the job, then let it run."""
+        if os.name != "nt": self.pgid = p.pid; return
+        hp = int(p._handle)
+        if not self.k.AssignProcessToJobObject(self.h, hp): raise ctypes.WinError(ctypes.get_last_error())
+        nt = ctypes.WinDLL("ntdll"); nt.NtResumeProcess.argtypes = [ctypes.c_void_p]
+        if nt.NtResumeProcess(hp) != 0: raise OSError("cannot resume the check process after job assignment")
+
+    def close(self):
+        h, self.h = self.h, None
+        if h: self.k.CloseHandle(h)
+
+    def stop(self, wait_s=10.0):
+        """Terminate every member and prove the job is empty. Idempotent (the first answer stands)."""
+        if self.proven is not None: return self.proven
+        self.proven = False
+        try: self.proven = self._stop_nt(wait_s) if os.name == "nt" else self._stop_posix(wait_s)
+        finally: self.close()
+        return self.proven
+
+    def _stop_nt(self, wait_s):
+        if not self.h: return False
+        self.k.TerminateJobObject(self.h, 1)
+        info, end = _JAccounting(), time.monotonic() + wait_s
+        while self.k.QueryInformationJobObject(self.h, 1, ctypes.byref(info), ctypes.sizeof(info), None):   # 1 = JobObjectBasicAccountingInformation
+            if info.ActiveProcesses == 0: return True
+            if time.monotonic() > end: return False
+            time.sleep(0.02)
+        return False
+
+    def _stop_posix(self, wait_s):
+        if self.pgid is None: return True   # never started
+        end = time.monotonic() + wait_s
+        while time.monotonic() < end:
+            try: os.killpg(self.pgid, 9)
+            except ProcessLookupError: return True   # the group is empty
+            except OSError: return False
+            time.sleep(0.02)
+        return False
+
+
 def _run_check(jd, c, spec, n, remaining_s):
     work, logd = jd / "work", jd / "logs"; logd.mkdir(exist_ok=True)
     argv = [a.replace("{work}", str(work)) for a in spec["argv"]]
@@ -457,15 +696,27 @@ def _run_check(jd, c, spec, n, remaining_s):
     log = logd / f"{n}-{spec['name']}.log"
     t0, to = time.monotonic(), max(1, min(int(spec["timeout_s"]), int(remaining_s)))
     res = {"name": spec["name"], "argv": spec["argv"], "attempt": n, "timeout_s": to}
+    job = _CheckJob()   # a failure here precedes every process: nothing can be writing
     try:
-        p = subprocess.Popen(argv, cwd=work / spec.get("cwd", "."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding="utf-8", errors="replace",
-                             creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
-    except OSError as e:
-        res.update(status="TOOL_MISSING", exit=None, summary=f"cannot start {argv[0]}: {e}", excerpt="")
-        log.write_text(res["summary"], encoding="utf-8"); res.update(log=str(log), log_sha256=_sha(res["summary"])); return res
-    try: out, _ = p.communicate(timeout=to); res["exit"] = p.returncode
-    except subprocess.TimeoutExpired:
-        _kill_tree(p.pid); out, _ = p.communicate(); res.update(exit=None, status="TOOL_TIMEOUT")
+        try:
+            p = subprocess.Popen(argv, cwd=work / spec.get("cwd", "."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding="utf-8", errors="replace",
+                                 creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | job.flags, **job.kw)
+        except OSError as e:
+            res.update(status="TOOL_MISSING", exit=None, summary=f"cannot start {argv[0]}: {e}", excerpt="")
+            log.write_text(res["summary"], encoding="utf-8"); res.update(log=str(log), log_sha256=_sha(res["summary"])); return res
+        try: job.adopt(p)
+        except BaseException as e:
+            try: p.kill(); p.communicate(timeout=10)
+            except Exception: pass
+            if job.stop() and p.poll() is not None: _stopped(e)   # it was never resumed (or is provably gone with its job): nothing ran, nothing writes
+            raise
+        try: out, _ = p.communicate(timeout=to); res["exit"] = p.returncode
+        except subprocess.TimeoutExpired:
+            if not job.stop(): raise WriterMayRemain(f"check {spec['name']} timed out and its job object was not proven empty after termination; a descendant may still write")
+            out, _ = p.communicate(); res.update(exit=None, status="TOOL_TIMEOUT")
+    finally:
+        proven = job.stop()   # every exit: terminate the job (detached/orphaned descendants included), then read back that no process is active
+    if not proven: raise WriterMayRemain(f"check {spec['name']}: its job object was not proven empty after termination; a descendant may still write")
     log.write_text(out or "", encoding="utf-8")
     res.update(duration_s=round(time.monotonic() - t0, 2), clock="monotonic", log=str(log), log_sha256=_sha(out or ""), log_bytes=len((out or "").encode()))
     if "status" not in res: res["status"] = "PASS" if res["exit"] == 0 else "CHECK_FAILED"
@@ -478,26 +729,45 @@ def _run_check(jd, c, spec, n, remaining_s):
 def _skey(jid, name): return f"{jid}:{name}"
 
 
-def _step(s, jid, name, fn, reconcile=None, safe=True):
+def _step(s, jid, name, fn, reconcile=None, safe=True, dispatch_basis=None):
     """Run one step exactly once. DONE -> the stored receipt (never re-executed). STARTED (a previous process died inside it) -> reconcile() inspects the effect:
     receipt found => DONE; nothing changed and `safe` => run again; otherwise NEEDS_RECONCILIATION with a concrete next action."""
     j = s.get(JOB + jid); st = j["steps"].get(name)
     if st and st["state"] == "DONE": return st["receipt"]
-    tries = (st or {}).get("tries", 0)
+    # A step rebuilt after supersession keeps counting tries and never reuses a superseded operation identity (the bridge
+    # treats an operation with a recorded result as unresolved, and the old op key may own a settled lease).
+    old = [x["step"] for x in j.get("superseded_steps") or [] if x["name"] == name]
+    tries = (st or {}).get("tries", 0) if st else max([o.get("tries", 0) for o in old] or [0])
     if st and st["state"] in ("STARTED", "FAILED_RETRYABLE"):
         found = reconcile(st) if reconcile else None
         if found is not None:
-            _mut(s, jid, lambda x: x["steps"][name].update(state="DONE", receipt=found, reconciled=True, finished_at=_now())); return found
+            _mut(s, jid, _ev("source.step_reconciled", lambda x: x["steps"][name].update(state="DONE", receipt=found, reconciled=True, finished_at=_now(), outbox_state="RECONCILED"))); return found
         if st["state"] == "STARTED" and not safe:
             raise NeedsReconciliation(f"step {name} was interrupted and its effect cannot be determined", f"inspect the task directory for step {name}, then run `hive work reconcile {jid} --step {name} --accept|--redo`")
     op = f"{_skey(jid, name)}:{tries + 1}"
-    _mut(s, jid, lambda x: x["steps"].__setitem__(name, {"op_key": op, "state": "STARTED", "tries": tries + 1, "started_at": _now(), "planned": (st or {}).get("planned")}))
+    rev = j.get("requirement_revision", 1)
+    opid, used, k = (st or {}).get("operation_id") or f"{jid}/r{rev}/{name}", {o.get("operation_id") for o in old}, 1
+    while not st and opid in used: k += 1; opid = f"{jid}/r{rev}.{k}/{name}"   # last segment stays the step name (bridge lookup)
+    inv = {"invocation_id": uuid.uuid4().hex, "op_key": op, "generation": (j.get("lease") or {}).get("generation"), "requirement_revision": rev, "started_at": _now(), "started_unix": time.time()}
+    # Stable semantic operation for task/revision/logical step; each actual call is a separate append-only invocation.
+    def begin(x):
+        if dispatch_basis is not None:
+            from . import side_tasks as ST
+            if ST.dispatch_basis(x) != dispatch_basis:
+                if name in x["steps"]:
+                    raise NeedsReconciliation("source context changed before retrying a prior proposal", "inspect the prior proposal before accepting or rebuilding its packet")
+                raise Refence("source context changed before proposal dispatch; rebuild its packet at a fresh boundary")
+            inv["dispatch_basis"] = dispatch_basis
+        x["steps"][name] = {"op_key": op, "operation_id": opid,
+                            "invocations": (st or {}).get("invocations", []) + [inv], "outbox_state": "DISPATCHED",
+                            "state": "STARTED", "tries": tries + 1, "started_at": _now(), "planned": (st or {}).get("planned")}
+    _mut(s, jid, _ev("source.step_started", begin))
     try: rcpt = fn(op)
     except BaseException as e:
         retryable = isinstance(e, (Blocked, PreparationRepairable, Paused))
         _mut(s, jid, lambda x: x["steps"][name].update(state="FAILED_RETRYABLE" if retryable else "FAILED", error=f"{type(e).__name__}: {str(e)[:300]}"))
         raise
-    _mut(s, jid, lambda x: x["steps"][name].update(state="DONE", receipt=rcpt, finished_at=_now()))
+    _mut(s, jid, _ev("source.step_done", lambda x: x["steps"][name].update(state="DONE", receipt=rcpt, finished_at=_now(), outbox_state="RECONCILED")))
     return rcpt
 
 
@@ -506,6 +776,7 @@ def _plan_mark(s, jid, name, planned):
 
 
 def _claim(s, jid):
+    """Claim with a new fencing generation. Returns {owner, pid, token, generation, requirement_revision}."""
     me = {"owner": f"sw-{os.getpid()}-{uuid.uuid4().hex[:6]}", "pid": os.getpid(), "token": _start_token(os.getpid())}
     def f(j):
         lz = j["lease"]
@@ -515,14 +786,15 @@ def _claim(s, jid):
         if j["state"] != "RUNNING": _hist(j, "RUNNING", "claimed")
         else: j["history"].append({"state": "RUNNING", "at": _now(), "detail": "resumed from dead owner"})
         j["blocker"] = j["next_action"] = None
-    with O._txn(s):
-        j = s.get(JOB + jid); f(j); s.set(JOB + jid, j)
-    return me
+        j.setdefault("requirement_revision", 1)
+    if (s.get(JOB + jid) or {}).get("desired_state", "RUNNING") != "RUNNING":
+        raise Busy(f"job {jid} is held by an operator {s.get(JOB + jid)['desired_state'].lower()} intent")
+    j = _mut(s, jid, _ev("source.claimed", f))
+    return dict(me, generation=j["lease"]["generation"], requirement_revision=j["requirement_revision"])
 
 
 def _beat(s, jid):
-    with O._txn(s):
-        j = s.get(JOB + jid); j["heartbeat_at"] = time.time(); s.set(JOB + jid, j)
+    _mut(s, jid, _ev("source.heartbeat", lambda j: j.__setitem__("heartbeat_at", time.time())))
 
 
 def _control_paused(store_root):
@@ -543,8 +815,37 @@ def run_job(store_root, job_id, stub_endpoint=None, until=None):
         if j is None: raise KeyError(f"no such source job {job_id!r}")
         if j["state"] in TERMINAL or j["state"] in HELD: return j
         c = s.read_artifact(j["contract_ref"])
-        try: _claim(s, job_id)
+        try: me = _claim(s, job_id)
         except Busy: return s.get(JOB + job_id)
+        token = _FENCE.set(dict(me, jid=job_id))
+        try:
+            try:
+                return _run_claimed(s, job_id, j, c, stub_endpoint, until)
+            finally:
+                _FENCE.reset(token)
+        except Refence as e:
+            return _yield(s, job_id, me, str(e))
+        except Fenced as e:   # a newer owner/revision took over: keep this late writer's outcome as evidence only
+            s.record_evidence(job_id, "source.stale_writer", {"job_id": job_id, "owner": me["owner"], "generation": me["generation"], "error": str(e)[:300], "at": _now()})
+            return _yield(s, job_id, me, "requirement revision or ownership changed mid-step; late writer kept as evidence")
+    finally:
+        if s is not store_root: s.close()
+
+
+def _yield(s, jid, me, reason):
+    """Unfenced: release only OUR lease (never another owner's) so the job is re-claimed under the current revision."""
+    def f(x):
+        lz = x.get("lease") or {}
+        if lz.get("owner") != me["owner"]: return
+        x["lease"] = dict(lz, owner=None, pid=None, token=None)
+        if x["state"] == "RUNNING": _hist(x, "PAUSED", reason)
+        x["next_action"] = "automatic: re-claimed under the current requirement revision"
+    s.commit_record(JOB + jid, fence=None, event_id=uuid.uuid4().hex, event_type="source.lease_yielded", mutate=f)
+    return s.get(JOB + jid)
+
+
+def _run_claimed(s, job_id, j, c, stub_endpoint, until):
+    if True:
         from . import disk_admission as DA
         dlease, outcome, started = None, "error", False
         try:
@@ -566,6 +867,7 @@ def run_job(store_root, job_id, stub_endpoint=None, until=None):
             finalize(s, job_id)
             outcome = "ok"
         except DA.DiskRefused as e:
+            outcome = "error"   # admission refuses BEFORE any writer starts (also the harness route's first effect, recorded REFUSED by the bridge): the job's own hold is released, not left UNCERTAIN
             _mut(s, job_id, lambda x: x.update(disk_wake=e.wake))
             return _park(s, job_id, "BLOCKED", f"disk admission: {e}", "automatic: recheck current free space and active reservations; uncertain writers need `hive work disk-release` evidence", "disk")
         except PreparationRepairable as e:
@@ -578,14 +880,17 @@ def run_job(store_root, job_id, stub_endpoint=None, until=None):
         except Paused as e:
             outcome = "ok"
             return _park(s, job_id, "PAUSED", str(e) or "paused at a step boundary", "`hive work resume` then run again", None)
+        except Refence:
+            outcome = "ok"   # clean step boundary: no writer is active
+            raise
+        except Fenced:
+            raise   # stale owner: never park/fail a job another owner now holds
         except Exception as e:
-            outcome = "unknown" if started else "error"
+            outcome = "error" if not started or getattr(e, "hive_writers_stopped", False) is True else "unknown"   # only typed, provably-finished failures release; anything else may leave a writer
             return _park(s, job_id, "FAILED", f"{type(e).__name__}: {str(e)[:300]}", "inspect the job's steps and logs; a new contract is needed for a different approach", "failed", terminal=True)
         finally:
             if dlease: DA.release(s, dlease["rid"], outcome)
         return s.get(JOB + job_id)
-    finally:
-        if s is not store_root: s.close()
 
 
 def _park(s, jid, state, reason, next_action, kind, items=None, terminal=False):
@@ -593,6 +898,10 @@ def _park(s, jid, state, reason, next_action, kind, items=None, terminal=False):
         _hist(j, state, reason); j["blocker"] = {"kind": kind, "reason": reason, "items": items or []} if kind else None; j["next_action"] = next_action
         j["lease"]["owner"] = None
         if state == "FAILED": j["outcome"] = "FAILED"
+        if state == 'PAUSED' and j.get('desired_state') == 'PAUSED':
+            for ctl in j.get('controls', []):
+                if ctl['intent_id'] == j.get('held_pause'):
+                    ctl.update(status='HELD', acknowledged_at=_now())
     j = _mut(s, jid, f)
     if state in ("FAILED", "BLOCKED", "PREPARATION_REPAIRABLE", "NEEDS_RECONCILIATION"): _learn_failure(s, j)
     return s.get(JOB + jid)
@@ -601,12 +910,37 @@ def _park(s, jid, state, reason, next_action, kind, items=None, terminal=False):
 def _left(j): return max(1, int(j["work_lease"]["expires_at"] - time.time()))
 
 
+UPSTREAM_NEXT = "workflow: the dependent graph node is stale; an explicit `hive workflow rebind` submits a new child bound to the current heads (this job's results stay evidence only)"
+
+
+def _upstream_guard(s, jid, c, before):
+    """P07: a dependent child acts and is accepted only while its bound dependency heads (and their ancestry) are the exact
+    current accepted heads. The workflow graph is the sole authority to move it to new heads."""
+    if not c.get("upstream"): return
+    from . import workflow_graph as WG
+    bad = WG.upstream_problems(s, c["upstream"])
+    if bad:
+        s.record_evidence(jid, "source.stale_upstream", {"job_id": jid, "before": before, "problems": bad, "upstream": {k: c["upstream"][k] for k in ("graph_job", "node", "graph_revision")}})
+        raise Blocked(f"bound dependency heads moved before {before}; nothing stale is dispatched, applied or delivered: " + "; ".join(bad)[:500], UPSTREAM_NEXT, "upstream")
+
+
 def _drive(s, jid, c, jd, stub, until):
     def stop_here(name):
+        f = _FENCE.get()
+        def guard():   # side drain must not outlive our ownership
+            cur = _fence_of(s.get(JOB + jid))
+            if f and (cur["owner"], cur["generation"]) != (f["owner"], f["generation"]): raise Fenced("source lease moved during a side drain")
+        from . import side_tasks as ST
+        left = (s.get(JOB + jid) or {}).get("work_lease") or {}
+        ST.drain(s, boundary="source_step", budget_s=(left.get("expires_at") or 0) - time.time() - 60, guard=guard)
         if until == name or _control_paused(s.root): raise Paused(f"paused before {name}")
+        _upstream_guard(s, jid, c, name)   # before dispatch, before applying native edits, before check/behaviour/delivery
+        if (s.get(JOB + jid) or {}).get("desired_state", "RUNNING") == "PAUSED": raise Paused(f"held operator pause acknowledged before {name}")
+        if f and (s.get(JOB + jid) or {}).get("requirement_revision", 1) != f["requirement_revision"]:
+            raise Refence(f"requirement amended to revision {s.get(JOB + jid)['requirement_revision']}; re-fencing before {name}")
         _beat(s, jid)
     stop_here("prepare")
-    prep = _step(s, jid, "prepare", lambda op: _prepare(s, s.get(JOB + jid), c, jd, op), reconcile=lambda st: None)
+    prep = _step(s, jid, "prepare", lambda op: _prepare_stopped(s, s.get(JOB + jid), c, jd, op), reconcile=lambda st: None)
     lim = c.get("limits") or {}
     j = s.get(JOB + jid)
     if not j["skills"]["retrieved"]: _retrieve(s, jid, c)
@@ -620,29 +954,94 @@ def _drive(s, jid, c, jd, stub, until):
         rej = j["steps"].get(f"apply#{n}")
         if rej and rej["state"] == "DONE" and rej["receipt"].get("rejected"):
             diag = rej["receipt"]["diagnostic"]; continue
+        if rej and rej["state"] == "DONE" and rej.get("stale"):   # applied under a basis that moved before check/delivery: the effect stays, the next attempt starts current
+            diag = {"attempt": n, "kind": "STALE_BASIS", "summary": f"attempt {n} was applied, then its basis changed before {rej['stale']['before']}: " + "; ".join(rej["stale"]["problems"])[:500],
+                    "excerpt": "", "log": None}
+            continue
         stop_here(f"packet#{n}")
+        _rebase_packet(s, jid, n)
         pk = _step(s, jid, f"packet#{n}", lambda op: _packet(s, s.get(JOB + jid), c, jd, n, diag), reconcile=lambda st: None)
         stop_here(f"propose#{n}")
-        pr = _step(s, jid, f"propose#{n}", lambda op: _propose(s, jid, c, jd, n, op, pk, stub), reconcile=lambda st: _recon_propose(s, jd, pk, st, stub))
+        # The final boundary may accept a promotion without changing revision.
+        _rebase_packet(s, jid, n)
+        pk = _step(s, jid, f"packet#{n}", lambda op: _packet(s, s.get(JOB + jid), c, jd, n, diag), reconcile=lambda st: None)
+        pr = _step(s, jid, f"propose#{n}", lambda op: _propose(s, jid, c, jd, n, op, pk, stub),
+                   reconcile=lambda st: _recon_propose(s, jd, pk, st, stub, c, jid, n),
+                   dispatch_basis=pk.get("basis") or {"requirement_revision": 1, "attached": 0})
         if not pr.get("edits"):
-            diag = {"attempt": n, "kind": "MODEL_REPLY", "summary": pr["diagnostic"], "excerpt": (pr.get("reply_head") or "")[:600], "log": None}
+            fmt = pr.get("format_rejection")   # a rejected line-edit reply is restated in the next packet, never echoed; the raw reply stays in the reply artifact
+            diag = {"attempt": n, "kind": SRF.DIAG_KIND if fmt else "MODEL_REPLY", "summary": pr["diagnostic"], "excerpt": "" if fmt else (pr.get("reply_head") or "")[:600], "log": None}
             _mut(s, jid, lambda x: x["steps"].setdefault(f"apply#{n}", {"op_key": f"{jid}:apply#{n}:0", "state": "DONE", "tries": 0, "receipt": {"rejected": True, "diagnostic": diag}}))
             continue
         stop_here(f"apply#{n}")
+        _guard_reuse(s, jid, n, f"apply#{n}")
         ap = _step(s, jid, f"apply#{n}", lambda op: _apply(s, jid, c, jd, n, pr), reconcile=lambda st: _recon_apply(jd, st), safe=True)
         if ap.get("rejected"): diag = ap["diagnostic"]; continue
         stop_here(f"check#{n}")
+        _guard_reuse(s, jid, n, f"check#{n}")
         ck = _step(s, jid, f"check#{n}", lambda op: _checks(s, jid, c, jd, n), reconcile=lambda st: _recon_check(jd, n), safe=True)
         if ck["passed"]: break
         diag = ck["diagnostic"]
     else:
         _mut(s, jid, lambda x: x.update(last_diag=diag))
-        raise RuntimeError(f"no verified change after {max_att} attempts; last diagnostic: {diag['summary'] if diag else '-'}")
+        raise _stopped(RuntimeError(f"no verified change after {max_att} attempts; last diagnostic: {diag['summary'] if diag else '-'}"))   # every attempt finished: no writer remains
     stop_here("behavior")
+    _guard_reuse(s, jid, n, "behavior")
     bh = _step(s, jid, "behavior", lambda op: _behavior(c, jd), reconcile=lambda st: None)
     if not bh["passed"]: raise RuntimeError("behaviour evidence failed: " + "; ".join(x["detail"] for x in bh["assertions"] if not x["passed"]))
     stop_here("deliver")
-    _step(s, jid, "deliver", lambda op: _deliver(s, jid, c, jd, prep), reconcile=lambda st: _recon_deliver(jd), safe=True)
+    _guard_reuse(s, jid, n, "deliver")
+    _step(s, jid, "deliver", lambda op: _deliver(s, jid, c, jd, prep, n), reconcile=lambda st: _recon_deliver(jd), safe=True)
+
+
+def _attempt_stale(s, j, n):
+    """Why attempt n's saved packet (and so its proposal) no longer matches the CURRENT requirement/promoted evidence/context
+    revision or the live instructions/evidence (empty = current). Compaction is presentation only and is not compared here."""
+    from . import side_tasks as ST
+    rc = (j["steps"].get(f"packet#{n}") or {}).get("receipt") or {}
+    basis, cur = rc.get("basis") or {"requirement_revision": 1, "attached": 0}, ST.dispatch_basis(j)
+    if basis != cur: return [f"dispatch basis moved {basis} -> {cur}"]
+    if not rc.get("context_basis"): return []
+    from . import task_context as TC
+    return TC.live_problems(s, j, rc["context_basis"])
+
+
+def _guard_reuse(s, jid, n, before):
+    """Before a not-yet-executed effect (apply/check/behavior/deliver) reuses attempt n's saved proposal, refuse a stale one and
+    yield. Not yet applied: packet#n and propose#n move to superseded_steps (operation/invocation identities kept) and are rebuilt
+    at the next boundary. Already applied: that completed effect stays and is never replayed; the attempt is marked stale (with a
+    stale behavior receipt superseded) so the next attempt starts from the current inputs. An interrupted apply is reconciled first."""
+    j = s.get(JOB + jid)
+    if before in ("behavior", "deliver") and j.get("redelivery"): return   # repackaging an attempt that was already delivered is not a new effect of its proposal
+    why = _attempt_stale(s, j, n)
+    if not why: return
+    ap, detail = j["steps"].get(f"apply#{n}"), {"attempt": n, "before": before, "problems": why[:20], "at": _now()}
+    if ap is None:
+        def f(x):
+            for name in (f"packet#{n}", f"propose#{n}"):
+                x.setdefault("superseded_steps", []).append({"name": name, "step": x["steps"].pop(name), "at": _now(), "reason": detail})
+        _mut(s, jid, _ev("source.proposal_superseded", f))
+    elif ap["state"] == "DONE" and not ap["receipt"].get("rejected"):
+        def f(x):
+            x["steps"][f"apply#{n}"]["stale"] = detail
+            if "behavior" in x["steps"]: x.setdefault("superseded_steps", []).append({"name": "behavior", "step": x["steps"].pop("behavior"), "at": _now(), "reason": detail})
+        _mut(s, jid, _ev("source.attempt_stale", f))
+    else: return
+    raise Refence(f"attempt {n}'s saved proposal is stale before {before}; nothing stale is applied or delivered: " + "; ".join(why)[:300])
+
+
+def _rebase_packet(s, jid, n):
+    """A steer/promotion after packet#n was built but before it was proposed rebuilds that packet; the superseded step is kept."""
+    from . import side_tasks as ST
+    j = s.get(JOB + jid); old = j["steps"].get(f"packet#{n}")
+    if not old or old["state"] != "DONE" or f"propose#{n}" in j["steps"]: return
+    if (old["receipt"].get("basis") or {"requirement_revision": 1, "attached": 0}) == ST.dispatch_basis(j):
+        cb = old["receipt"].get("context_basis")
+        if not cb: return
+        from . import task_context as TC
+        # The installed summary identity is part of an unproposed packet's freshness (event growth/audit events are not).
+        if old["receipt"].get("compaction") == TC.compaction_identity(j) and not TC.live_problems(s, j, cb): return   # changed current source/instructions are refreshed before the affected action
+    _mut(s, jid, _ev("source.packet_superseded", lambda x: x.setdefault("superseded_steps", []).append({"name": f"packet#{n}", "step": x["steps"].pop(f"packet#{n}"), "at": _now()})))
 
 
 def _bump(s, jid, **u):
@@ -651,53 +1050,170 @@ def _bump(s, jid, **u):
     _mut(s, jid, f)
 
 
+def _invocation(s, jid, name, pkt, lim):
+    """Identity of the CURRENT invocation (minted by _step; adapters never mint their own at this bridge).
+    source_request_digest covers the source packet (messages + limits); the full harness request digest is separate."""
+    st = s.get(JOB + jid)["steps"].get(name) or {}
+    inv = (st.get("invocations") or [{}])[-1]
+    return {"operation_id": st.get("operation_id"), "invocation_id": inv.get("invocation_id"),
+            "source_request_digest": _sha(_canon({"messages": pkt["messages"], "limits": lim}))}
+
+
+def _harness_request(s, jid, c, jd, n, op, pk, ident):
+    f, j = _FENCE.get() or {}, s.get(JOB + jid)
+    return {"schema": "hive-harness-request-v1", "task_id": jid, "requirement_revision": j.get("requirement_revision", 1),
+            "operation_id": ident["operation_id"], "invocation_id": ident["invocation_id"], "legacy_op_key": op,
+            "source_request_digest": ident["source_request_digest"], "fence": {k: f.get(k) for k in ("owner", "generation", "requirement_revision")},
+            "base": {"commit": (c.get("repository") or {}).get("revision"), "workspace": str(jd / "work")}, "packet_ref": pk["packet_ref"],
+            "allowed_files": list(c.get("allowed_files") or []), "deadline_unix": time.time() + _left(j), "execution_owner": (_eff_harness(j, c) or {}).get("route"),
+            "harness": _eff_harness(j, c)}
+
+
+def _harness_module():
+    try:
+        from importlib import import_module
+        return import_module("hive.harness_adapter")
+    except ImportError:
+        raise Blocked("contract requests a coding-harness route but hive.harness_adapter is not installed", "install the P03 harness adapter or remove contract.harness; nothing was sent", "model") from None
+
+
+def _harness_receipt(s, jid, n, ident, r):
+    """Bind a harness result to its invocation and request digest; apply/check/delivery/rollback stay authoritative here."""
+    if not isinstance(r, dict) or r.get("invocation_id") != ident["invocation_id"] or r.get("source_request_digest") != ident["source_request_digest"]:
+        s.put_artifact({"kind": "harness_result_mismatch", "job_id": jid, "expected": ident, "result": r if isinstance(r, dict) else repr(r)[:2000]})
+        raise Blocked("harness result does not echo this invocation_id and source_request_digest; it is kept as evidence only", "inspect the harness receipt", "model")
+    u = r.get("usage") if isinstance(r.get("usage"), dict) else {}
+    # Book only measured dimensions; an unreported dimension stays explicitly unknown, never a fabricated zero.
+    known = {k: u[k] for k in ("in", "out", "calls") if type(u.get(k)) is int and u[k] >= 0}
+    act = r.get("active_s") if isinstance(r.get("active_s"), (int, float)) and r["active_s"] >= 0 else None
+    unknown = sorted({"in", "out", "calls", "active_s"} - set(known) - ({"active_s"} if act is not None else set()))
+    rep = s.put_artifact({"kind": "source_reply", "route": "harness", "job_id": jid, "attempt": n, "result": r, **ident})   # content-addressed: idempotent
+    name = f"propose#{n}"
+    # Endpoint-semantic observations (gateway proxy / native OpenCode beside it / T3 thread) in the store's existing UsageLedger:
+    # nullable counters, exact redelivery appends nothing, never a spend total. A malformed/conflicting payload stays recorded as evidence.
+    try:
+        from . import task_context as TC
+        obs_ids = TC.append_usage(s.root, r) if r.get("invocation_id") else []
+    except (ValueError, KeyError, TypeError, OSError) as e:
+        obs_ids = []
+        s.record_evidence(jid, "source.usage_observation_refused", {"invocation_id": ident["invocation_id"], "error": f"{type(e).__name__}: {str(e)[:300]}"})
+    def book(x):
+        # ONE fenced commit: usage, unknown dimensions, reply binding and the book-once marker for this invocation.
+        # A repeat after a crash (or a recovered result) finds the marker and books nothing again.
+        inv = next((i for i in reversed(((x["steps"].get(name) or {}).get("invocations")) or []) if i.get("invocation_id") == ident["invocation_id"]), None)
+        if (inv is not None and inv.get("usage_booked")) or (inv is None and ident["invocation_id"] in x.get("harness_booked", [])):
+            return
+        for k, v in dict(known, harness_invocations=1, **({"active_s": act} if act is not None else {})).items():
+            x["usage"][k] = round(x["usage"].get(k, 0) + v, 3)
+        if unknown or u.get("coverage") != "complete":
+            x["usage"].setdefault("unknown", []).append({"invocation_id": ident["invocation_id"], "dimensions": unknown, "coverage": u.get("coverage") or "unknown"})
+        if inv is not None:
+            inv.update(usage_booked=True, reply_ref=rep, **({"usage_observations": obs_ids} if obs_ids else {}))
+        else:   # direct seam call without a step record (tests/tools): keep the marker at job level
+            x.setdefault("harness_booked", []).append(ident["invocation_id"])
+    _mut(s, jid, _ev("source.harness_usage_booked", book))
+    edits = r.get("edits") if isinstance(r.get("edits"), list) else None
+    rc = {"reply_ref": rep, "lease": None, "usage": u, "usage_unknown": unknown, "finish": r.get("finish"), "active_s": act, "edits": edits,
+          "reply_head": str(r.get("diagnostic") or "")[:600], "requested_model": r.get("model"), "response_model": r.get("model"), "provider_request_id": (r.get("native") or {}).get("turn_id"),
+          "provider": r.get("provider"), "native": r.get("native"), "output_refs": r.get("output_refs") or [], "check_refs": r.get("check_refs") or [], "patch_ref": r.get("patch_ref"),
+          "lease_ids": list(r.get("lease_ids") or []), "resident_identity_sha256": list(r.get("resident_identity_sha256") or []), **ident}
+    if edits is None: rc["diagnostic"] = r.get("diagnostic") or "harness returned no edits"
+    return rc
+
+
 def _propose(s, jid, c, jd, n, op, pk, stub):
     from . import m2_model as M
     pkt = s.read_artifact(pk["packet_ref"])
     lim, left = pk["limits"], _left(s.get(JOB + jid))
+    ident = _invocation(s, jid, f"propose#{n}", pkt, lim)
+    if _eff_harness(s.get(JOB + jid), c):
+        H = _harness_module()
+        req = _harness_request(s, jid, c, jd, n, op, pk, ident)
+        ident = dict(ident, harness_request_digest=_sha(_canon(req)))
+        _mut(s, jid, _ev("source.harness_dispatched", lambda x: x["steps"][f"propose#{n}"]["invocations"][-1].update(
+            source_request_digest=ident["source_request_digest"], harness_request_digest=ident["harness_request_digest"])))
+        return _harness_receipt(s, jid, n, ident, H.propose(s, dict(req, harness_request_digest=ident["harness_request_digest"])))
     to = min(int((c.get("limits") or {}).get("call_timeout_s", 240)), left)
-    try: r = M.source_call(s, jd / "model", pkt["messages"], op, 2026112900 + n, lim["in"], lim["out"], to, stub_endpoint=stub,
-                         backend=c.get("backend"), category="maintenance" if s.get(JOB + jid).get("background") else "local_inference",
-                         collect_stats=c.get("collect_stats", False))
+    from . import source_model_service as SMS
+    try:
+        # Only a supervisor-owned base-only CPU context bound to THIS job/backend/owner/generation/revision is ever forwarded; every other path keeps its exact call.
+        svc = SMS.service_for(jid, c.get("backend"), _FENCE.get(), s.get(JOB + jid))
+        r = M.source_call(s, jd / "model", pkt["messages"], op, 2026112900 + n, lim["in"], lim["out"], to, stub_endpoint=stub,
+                          backend=c.get("backend"), category="maintenance" if s.get(JOB + jid).get("background") else "local_inference",
+                          collect_stats=c.get("collect_stats", False), resident_context=c.get("resident_context", False), **({"service": svc} if svc is not None else {}))
     except RL.Refused as e: raise Blocked(f"resource gate: {e}", "wait for the live lease to settle/expire, or ask the overseer for a `hive work grant`; nothing was sent to the model", "resource") from None
+    except (M.ServiceRequired, M.ServiceError) as e:
+        raise Blocked(f"base-only CPU service refused: {e}", "the base-only backend runs only inside its supervisor-owned CPU service (restart the registered supervisor with the service available and clear the blocker); no GPU or gpt-oss fallback is used", "model") from None
     except (M.Refused, M.Invalidated, M.CapReached) as e: raise Blocked(f"model gateway refused: {e}", "load openai/gpt-oss-20b in LM Studio (http://127.0.0.1:1234) and confirm the C3 approval; no hosted fallback is used", "model") from None
-    identity = {"requested_model": r.get("requested_model") or c.get("backend"), "response_model": r.get("response_model"), "provider_request_id": r.get("provider_request_id")}
+    identity = {"requested_model": r.get("requested_model") or c.get("backend"), "response_model": r.get("response_model"), "provider_request_id": r.get("provider_request_id"),
+                **({"service": r["service"]} if r.get("service") else {})}   # base-only: verified request/response base+tokenizer+template+runtime and service/lease identity
     _bump(s, jid, **{"in": r["usage"].get("prompt_tokens", r["est_in"]), "out": r["usage"].get("completion_tokens", 0), "active_s": r["active_s"], "calls": 1})
     if r["status"] != "ok":
         _mut(s, jid, lambda x: x["steps"][f"propose#{n}"].update(model_identity=identity))
         raise Blocked(f"local model call ended {r['outcome']} after {r['active_s']}s (lease {r['lease']} settled at the worst case)",
                       "check LM Studio is responsive (model loaded, GPU not saturated) and run the job again; the call is retried under a new operation key and a new lease", "model-timeout" if r["outcome"] == "timeout" else "model")
     rep = s.put_artifact({"kind": "source_reply", "job_id": jid, "attempt": n, "content": r["content"], "finish": r["finish"], "usage": r["usage"], "lease": r["lease"], **identity})
-    edits = _parse_edits(r["content"])
-    rc = {"reply_ref": rep, "lease": r["lease"], "usage": r["usage"], "finish": r["finish"], "active_s": r["active_s"], "edits": edits, "reply_head": r["content"][:600], **identity}
+    fmt_why = None
+    if SRF.active(c): edits, fmt_why = SRF.decode_reply(r["content"], pkt, lambda rel: (jd / "work" / rel).read_bytes().decode("utf-8"), int((c.get("limits") or {}).get("max_edits", 8)), r["finish"])
+    else: edits = _parse_edits(r["content"])
+    rc = {"reply_ref": rep, "lease": r["lease"], "usage": r["usage"], "finish": r["finish"], "active_s": r["active_s"], "edits": edits, "reply_head": r["content"][:600], **identity, **ident}
     if edits is None:
         why = "the reply was cut off at the output limit before the JSON closed" if r["finish"] == "length" else "the reply held no JSON object with an edits list"
         rc["diagnostic"] = why; rc["edits"] = None
+        if fmt_why: rc["diagnostic"], rc["format_rejection"] = fmt_why["summary"], fmt_why["code"]
     return rc
 
 
-def _recover_reply(s, jd, pk):
-    """Reconcile a propose step whose process died after the model answered but before the receipt: the Model's own call log kept the reply."""
+def _recover_reply(s, jd, pk, inv=None, seed=None, c=None):
+    """Reconcile a propose step whose process died after the model answered but before the receipt: the Model's own call log kept the reply.
+    With the interrupted invocation `inv`, only a call that STARTED after that invocation began (and, when logged, used its seed)
+    is accepted, so an identical earlier call cannot be recovered as the current one. Legacy invocations without a start
+    time fall back to the message match and are labelled so."""
     pkt = s.read_artifact(pk["packet_ref"]); p = jd / "model" / "model_calls.jsonl"
     if not p.exists(): return None
+    since = (inv or {}).get("started_unix")
     for ln in reversed(p.read_text(encoding="utf-8").splitlines()):
         try: r = json.loads(ln)
         except ValueError: continue
+        if since is not None and not (isinstance(r.get("started_at"), (int, float)) and r["started_at"] >= since): continue
+        if seed is not None and r.get("seed") is not None and r["seed"] != seed: continue
         if r.get("status") == "ok" and json.loads(r["request_body"]).get("messages") == [dict(m) for m in pkt["messages"]]:
             data = json.loads(r["response_text"]); content = data["choices"][0]["message"].get("content") or ""
-            edits = _parse_edits(content)
-            ref = s.put_artifact({"kind": "source_reply", "recovered": True, "content": content})
+            fmt_why = None
+            if SRF.active(c): edits, fmt_why = SRF.decode_reply(content, pkt, lambda rel: (jd / "work" / rel).read_bytes().decode("utf-8"), int(((c or {}).get("limits") or {}).get("max_edits", 8)), data["choices"][0].get("finish_reason"))
+            else: edits = _parse_edits(content)
+            from . import source_model_service as SMS
+            svc = {"service": SMS.recovered(p.parent, r, json.loads(r["request_body"]), data)} if json.loads(r["request_body"]).get("hive_binding") is not None else {}
+            if svc and not (svc["service"]["live_service_proof"] is True and svc["service"]["binding_verified"] is True): return None   # a bound reply without its verified live proof was discarded: never returned or applied; the newest matching row decides
+            ref = s.put_artifact({"kind": "source_reply", "recovered": True, "content": content, **svc})
             return {"reply_ref": ref, "lease": None, "usage": r.get("usage") or {}, "finish": data["choices"][0].get("finish_reason"), "active_s": r.get("latency_s", 0), "edits": edits,
-                    "reply_head": content[:600], "recovered_from_call_log": True,
+                    "reply_head": content[:600], "recovered_from_call_log": True, **svc,
+                    "recovery_binding": "invocation-start+seed+messages" if since is not None else "legacy-messages-only",
+                    "invocation_id": (inv or {}).get("invocation_id"),
                     "requested_model": json.loads(r["request_body"]).get("model"), "response_model": data.get("model"), "provider_request_id": data.get("id"),
-                    **({} if edits else {"diagnostic": "recovered reply held no edits"})}
+                    **({} if edits else {"diagnostic": "recovered reply held no edits", **({"diagnostic": fmt_why["summary"], "format_rejection": fmt_why["code"]} if fmt_why else {})})}
     return None
 
 
-def _recon_propose(s, jd, pk, st, stub):
+def _recon_propose(s, jd, pk, st, stub, c=None, jid=None, n=None):
     """Interrupted propose step: a reply the Model call log kept is recovered; otherwise a RESERVED/UNKNOWN lease means the request MAY have been sent, so it is never dispatched again
     here (operator: `work reconcile --redo` books the uncertain lease in full first). A lease already SETTLED (known failure) or none at all is safe to run again."""
-    found = _recover_reply(s, jd, pk)
+    if (c or {}).get("harness") or ((st.get("invocations") or [{}])[-1]).get("harness_request_digest") or (jid and _eff_harness(s.get(JOB + jid), c or {})):
+        # Harness turns are recovered only by exact invocation + request digest; an unmatched turn is never re-sent here.
+        H = _harness_module()
+        pkt = s.read_artifact(pk["packet_ref"])
+        last = (st.get("invocations") or [{}])[-1]
+        ident = {"operation_id": st.get("operation_id"), "invocation_id": last.get("invocation_id"),
+                 "source_request_digest": _sha(_canon({"messages": pkt["messages"], "limits": pk["limits"]})),
+                 "harness_request_digest": last.get("harness_request_digest")}
+        found = H.recover(s, ident)
+        # A recovered raw result goes through the normal receipt path: same echo checks, book-once accounting, current fence.
+        if found is not None: return _harness_receipt(s, jid, n, ident, found)
+        # The bridge returns None only when no durable dispatch intent exists (or it was refused
+        # before any effect). An unresolved intent raises NeedsReconciliation in the bridge.
+        return None
+    n = n or (int(str(st.get("op_key", "")).split("propose#")[-1].split(":")[0] or 0) if "propose#" in str(st.get("op_key", "")) else None)
+    found = _recover_reply(s, jd, pk, (st.get("invocations") or [None])[-1], 2026112900 + n if n else None, c)
     if found is not None: return found
     try: l = RL.operation(s if stub else None, st["op_key"], fixture=bool(stub))
     except RL.Refused: return None   # no accounting: the next reserve is refused too, so nothing can be sent
@@ -772,7 +1288,7 @@ def _diff(orig, final, rel):
     return "".join(difflib.unified_diff(a, b, f"a/{rel}", f"b/{rel}", n=3))
 
 
-def _deliver(s, jid, c, jd, prep):
+def _deliver(s, jid, c, jd, prep, n=None):
     work, orig, dv = jd / "work", jd / "orig", jd / "deliver"
     shutil.rmtree(dv, ignore_errors=True); (dv / "final").mkdir(parents=True); (dv / "preview").mkdir()
     changed = s.get(JOB + jid)["steps"]["behavior"]["receipt"]["changed_files"]
@@ -800,8 +1316,9 @@ def _deliver(s, jid, c, jd, prep):
             if f.is_file(): shutil.copy2(f, dv / "preview" / f.name); prev.append({"name": f.name, "sha256": _sha(f.read_bytes()), "bytes": f.stat().st_size})
         if not prev: raise RuntimeError(f"preview glob {pv['glob']} matched nothing after a passing build")
     j = s.get(JOB + jid)
-    chk = [st["receipt"] for k, st in sorted(j["steps"].items()) if k.startswith("check#") and st["state"] == "DONE"][-1]
-    ev = {"kind": "source_evidence", "job_id": jid, "source_revision": prep["revision"], "tree": prep["tree"], "changed_files": changed, "patch_sha256": _sha(patch), "rollback_sha256": _sha(rb),
+    n = n or producing_attempt(j) or max(int(k.split("#", 1)[1]) for k, st in j["steps"].items() if k.startswith("check#") and st.get("state") == "DONE")
+    chk = j["steps"][f"check#{n}"]["receipt"]
+    ev = {"kind": "source_evidence", "job_id": jid, "producing_attempt": n, "source_revision": prep["revision"], "tree": prep["tree"], "changed_files": changed, "patch_sha256": _sha(patch), "rollback_sha256": _sha(rb),
           "patch_applies_to_pristine": ok_apply, "rollback_restores_original": ok_back, "checks": [{k: x.get(k) for k in ("name", "status", "exit", "duration_s", "log", "log_sha256")} for x in chk["checks"]],
           "behavior": j["steps"]["behavior"]["receipt"], "attempts": [k for k in j["steps"] if k.startswith("propose#")], "preview": prev, "usage": j["usage"],
           "visual_evidence": (c.get("artifacts") or {}).get("visual", "not required by the contract")}
@@ -815,7 +1332,16 @@ def _deliver(s, jid, c, jd, prep):
     man = {f.relative_to(dv).as_posix(): _sha(f.read_bytes()) for f in sorted(dv.rglob("*")) if f.is_file()}
     man_ref = s.put_artifact({"kind": "source_delivery_manifest", "job_id": jid, "files": man, "dir": str(dv)})
     (dv / "manifest.json").write_text(json.dumps({"files": man, "evidence_ref": ev_ref}, indent=1), encoding="utf-8")
-    return {"deliver_dir": str(dv), "patch": str(dv / "change.patch"), "rollback_patch": str(dv / "rollback.patch"), "preview": prev, "evidence_ref": ev_ref, "manifest_ref": man_ref, "patch_sha256": _sha(patch)}
+    return {"deliver_dir": str(dv), "patch": str(dv / "change.patch"), "rollback_patch": str(dv / "rollback.patch"), "preview": prev, "evidence_ref": ev_ref, "manifest_ref": man_ref, "patch_sha256": _sha(patch),
+            "attempt": n}
+
+
+def producing_attempt(j):
+    """The attempt whose passing check a delivery packages: the recorded one, else (older deliveries) the highest passing check#n."""
+    got = ((j.get("steps") or {}).get("deliver") or {}).get("receipt") or {}
+    if got.get("attempt"): return got["attempt"]
+    ok = [int(k.split("#", 1)[1]) for k, st in (j.get("steps") or {}).items() if k.startswith("check#") and st.get("state") == "DONE" and (st.get("receipt") or {}).get("passed")]
+    return max(ok) if ok else None
 
 
 def _recon_deliver(jd):
@@ -954,7 +1480,11 @@ def finalize(store_root, job_id):
                 _hist(x, "AWAITING_CHECK", "delivered; build + behaviour checks passed; the contract's REQUIRED visual check has no passing result receipt: not verified, no episode captured")
             _mut(s, job_id, hold)
             return s.get(JOB + job_id)
+        _upstream_guard(s, job_id, c, "acceptance")
         def f(x):
+            if c.get("upstream"):
+                from . import workflow_graph as WG
+                if WG.upstream_problems(s, c["upstream"]): raise Blocked("bound dependency heads moved inside the acceptance transaction", UPSTREAM_NEXT, "upstream")
             x["outcome"] = "VERIFIED"; x["artifact_refs"] = {k: v for k, v in st["deliver"]["receipt"].items() if k.endswith("_ref")}; x["blocker"] = x["next_action"] = None; x["lease"]["owner"] = None
             _hist(x, "DELIVERED", "verified by existing checks and behaviour assertions")
         _mut(s, job_id, f)
@@ -1013,8 +1543,12 @@ def next_runnable(store_root):
     def go(s):
         for i in s.get(IDX, []):
             j = s.get(JOB + i)
+            if j.get("desired_state", "RUNNING") != "RUNNING": continue   # held operator intent: only its matching resume releases it
             if j["state"] in ("QUEUED", "PAUSED", "LEASE_EXPIRED"): return i
             if j["state"] == "BLOCKED" and (j.get("blocker") or {}).get("kind") == "disk" and _disk_wake(j): return i   # woken only when the refused volume has the headroom now
+            if j["state"] == "BLOCKED" and (j.get("blocker") or {}).get("kind") == "host":   # P07: only a supervisor-consumed, recorded host result wakes it
+                from . import workflow_graph as WG
+                if WG.host_wake(s, j): return i
             if j["state"] == "RUNNING" and not _lease_alive(j["lease"].get("pid"), j["lease"].get("token"), j.get("heartbeat_at"), time.time(), 900): return i
         return None
     return _with(store_root, go)
@@ -1033,14 +1567,26 @@ def rollback(store_root, job_id, reason):
     return _with(store_root, go)
 
 
-def reconcile_step(store_root, job_id, step, decision):
-    """Operator resolution of a NEEDS_RECONCILIATION step: accept (treat as done with the current state) or redo (run it again). Recorded in history."""
+def reconcile_step(store_root, job_id, step, decision, authority=None, evidence=None, native_proof=None):
+    """Operator resolution of a NEEDS_RECONCILIATION step: accept (treat as done with the current state) or redo (run it again). Recorded in history.
+    A harness propose step additionally needs explicit operator `authority` + `evidence` and settled model/disk holds (harness_bridge.redo_gate) before ANY new model work; ordinary steps are unchanged."""
     if decision not in ("accept", "redo"): raise ValueError("decision must be accept or redo")
-    if decision == "redo" and step.startswith("propose#"): _book_uncertain(store_root, (get_job(store_root, job_id)["steps"].get(step) or {}).get("op_key"))   # outside the job txn
+    gate = None
+    if step.startswith("propose#"):
+        j0 = get_job(store_root, job_id)
+        if (_with(store_root, lambda s: s.read_artifact(j0["contract_ref"])) or {}).get("harness"):
+            _harness_module()
+            from . import harness_bridge as HB
+            gate = HB.redo_gate(store_root, j0, step, decision=decision, authority=authority, evidence=evidence, native_proof=native_proof)   # outside the job txn
+        elif decision == "redo": _book_uncertain(store_root, (j0["steps"].get(step) or {}).get("op_key"))   # outside the job txn
     def f(j):
         st = j["steps"][step]
-        if decision == "redo": j["steps"][step] = {"op_key": st.get("op_key"), "state": "REDO", "tries": st.get("tries", 0), "redo_at": _now()}   # keeps the try count: the next attempt gets a NEW operation key (never the old lease's)
-        else: st.update(state="DONE", receipt={"accepted_by_operator": True, "note": "state accepted without a receipt"}, reconciled=True)
+        if decision == "redo": j["steps"][step] = {**{k: st[k] for k in ("operation_id", "invocations") if k in st}, "op_key": st.get("op_key"), "state": "REDO", "tries": st.get("tries", 0), "redo_at": _now(),
+                                                   **({"redo_gate": gate} if gate else {})}   # keeps the try count (the next attempt gets a NEW operation key) and the invocation history
+        else:
+            rcpt = {"accepted_by_operator": True, "note": "state accepted without a receipt"}
+            if step.startswith("propose#"): rcpt.update(edits=None, diagnostic="operator accepted this propose step without a candidate: no source change was taken; the ordinary apply and check path decides the next attempt", **({"redo_gate": gate} if gate else {}))
+            st.update(state="DONE", receipt=rcpt, reconciled=True)
         j["history"].append({"state": j["state"], "at": _now(), "detail": f"operator {decision} for step {step}"})
         if j["state"] == "NEEDS_RECONCILIATION": j["state"] = "QUEUED"; j["blocker"] = j["next_action"] = None
     return _with(store_root, lambda s: _mut(s, job_id, f))
@@ -1059,10 +1605,11 @@ def _book_uncertain(store_root, op_key):
 
 
 def retry(store_root, job_id, why):
-    """Requeue a FAILED job after its cause was repaired (an infrastructure bug, a fixed tool). Completed steps stay completed; the failed step runs again under a new
+    """Requeue a FAILED or BLOCKED job after its cause was repaired (an infrastructure bug, a fixed tool). Completed steps stay completed; the failed step runs again under a new
     operation key. The reason is recorded. A contract that simply cannot succeed needs a new contract, not a retry."""
     def f(j):
-        if j["state"] != "FAILED": raise ValueError(f"job {j['job_id']} is {j['state']}, only FAILED jobs are retried")
+        if j["state"] not in ("FAILED", "BLOCKED"): raise ValueError(f"job {j['job_id']} is {j['state']}, only FAILED or BLOCKED jobs are retried")
+        if j.get("desired_state", "RUNNING") != "RUNNING": raise ValueError("job is held by an operator pause; release that intent before retry")
         _hist(j, "QUEUED", "retry: " + why); j["outcome"] = None; j["blocker"] = j["next_action"] = None; j["work_lease"] = None
     return _with(store_root, lambda s: _mut(s, job_id, f))
 
@@ -1073,7 +1620,7 @@ def redeliver(store_root, job_id, why):
     def go(s):
         def f(j):
             if j["state"] != "DELIVERED": raise ValueError(f"job {j['job_id']} is {j['state']}, only DELIVERED jobs are redelivered")
-            j["steps"].pop("deliver", None); j["episode_id"] = None; j["outcome"] = None; _hist(j, "QUEUED", "redeliver: " + why)
+            j["steps"].pop("deliver", None); j["episode_id"] = None; j["outcome"] = None; j["redelivery"] = why; _hist(j, "QUEUED", "redeliver: " + why)
         _mut(s, job_id, f)
         with O._txn(s): s.db.execute("DELETE FROM kv WHERE key=?", (EPI + job_id,))
     _with(store_root, go)
@@ -1285,13 +1832,19 @@ def run_skill(store_root, contract, skill_id=None):
 
 
 # ---------------------------------------------------------------- CLI
+def _proof_arg(args):
+    p = getattr(args, "native_proof", None)
+    return json.loads(Path(p).read_text(encoding="utf-8-sig")) if p else None
+
+
 def cli(args):
     r, c = args.store, args.work_command
     from . import work_orders as WO
     if c in ("submit", "launch"):
         contract = json.loads(Path(args.contract).read_text(encoding="utf-8-sig"))
         ordered = contract.get("schema") == WO.SCHEMA or "steps" in contract and "goal" in contract
-        job = WO.submit(r, contract, getattr(args, "registry", None)) if ordered else submit(r, contract)
+        binding = json.loads(Path(args.binding).read_text(encoding="utf-8-sig")) if getattr(args, "binding", None) else None
+        job = WO.submit(r, contract, getattr(args, "registry", None), binding=binding) if ordered else submit(r, contract)
         if c == "submit": return job
         from . import supervisor as SV
         try: SV.run(r, max_idle_s=None if args.watch else 0)
@@ -1317,16 +1870,40 @@ def cli(args):
         if args.job: return {k: v for k, v in inspect(r, args.job).items() if k in ("job_id", "state", "outcome", "blocker", "next_action", "steps", "usage")}
         return {"jobs": list_jobs(r), "work_orders": WO.list_jobs(r), "work_orders_metrics": WO.metrics(r), "compositions": WO._with(r, WO.C.status), "resources": _res_brief(r)}
     if c == "inspect": return inspect(r, args.job)
+    if c in ("pause", "resume") and getattr(args, "job", None):
+        kw = {"reason": getattr(args, "reason", None)} if c == "pause" else {"intent_id": args.intent}
+        return WO.control(r, args.job, c, **kw) if args.job.startswith("wo-") else control(r, args.job, c, **kw)
     if c in ("pause", "resume"):
         from . import supervisor as SV
         return SV.control(r, pause=(c == "pause"))
+    if c == "cancel": return WO.control(r, args.job, "cancel", reason=args.reason, invocation_id=args.invocation)
+    if c == "amend": return WO.amend(r, args.job, args.note, args.by)
+    if c == "body": return WO.body(r, args.job)
+    if c == "projection":
+        return WO.projection(r, args.job) if args.job.startswith("wo-") else _with(r, lambda s: (lambda p, cur: {"job_id": args.job, "event_cursor": p["event_cursor"], "typed_events": p["typed_events"], "gaps": p["gaps"], "matches_current": p["record"] == cur})(s.project_job(args.job), s.get(JOB + args.job)))
+    if c == "body-fault":
+        from . import body_jobs
+        return body_jobs.set_fault(r, args.operation, args.kind, args.label)
     if c == "idle":
         from . import supervisor as SV
         return SV.idle(r)
     if c == "rollback": return rollback(r, args.job, args.reason)
     if c == "redeliver": return redeliver(r, args.job, args.reason)
     if c == "retry": return retry(r, args.job, args.reason)
-    if c == "reconcile": return reconcile_step(r, args.job, args.step, "accept" if args.accept else "redo")
+    if c == "reconcile": return reconcile_step(r, args.job, args.step, "accept" if args.accept else "redo", getattr(args, "authority", None), getattr(args, "evidence", None), _proof_arg(args))
+    if c.startswith("harness-"):
+        from . import harness_bridge as HB
+        if c == "harness-pending": return {"pending": HB.pending_requests(r)}
+        if c == "harness-status": return HB.inspect_invocation(r, args.invocation)
+        if c == "harness-supply":
+            out = HB.supply_host_result(r, args.invocation, json.loads(Path(args.receipts).read_text(encoding="utf-8-sig")))
+            return out
+        if c == "harness-supersede":
+            rec = HB.supersede(r, args.invocation, authority=args.authority, evidence=args.evidence, native_proof=_proof_arg(args))
+            return {"invocation_id": rec["invocation_id"], "state": rec["state"], "holds_released": False, "open_holds": HB.open_holds(r, [args.invocation]),
+                    "note": "supersede records evidence only: model/disk holds stay charged until harness-reconcile / disk-release"}
+        if c == "harness-reconcile": return HB.reconcile_hold(r, args.reservation, authority=args.authority, evidence=args.evidence)
+        raise ValueError(c)
     if c == "visual":
         if not args.receipt: return visual_state(r, args.job)
         return submit_visual(r, args.job, json.loads(Path(args.receipt).read_text(encoding="utf-8-sig")))
@@ -1355,6 +1932,51 @@ def cli(args):
         from . import supervisor as SV
         return {"exit": SV.run(r, once=args.once, max_idle_s=args.max_idle_s)}
     raise ValueError(c)
+
+
+def control(store_root, job_id, kind, intent_id=None, reason=None, requirement_revision=None, invocation_id=None, control_id=None):
+    """Held pause / matching resume for a source job (same semantics as work orders). PAUSED from a global pause or a
+    finite checkpoint keeps desired_state RUNNING and resumes normally; a held pause is never auto-selected."""
+    if kind not in ('pause', 'resume'): raise ValueError('source control must be pause or resume')
+    def go(s):
+        j = s.get(JOB + job_id)
+        if j is None: raise KeyError(job_id)
+        if kind == "resume" and (not intent_id or intent_id != j.get("held_pause")):
+            s.record_evidence(job_id, "source.control_stale", {"kind": kind, "intent_id": intent_id, "held_pause": j.get("held_pause")})
+            raise ValueError("resume intent does not match the held pause; recorded as evidence and not applied")
+        new_id = control_id or "ctl-" + uuid.uuid4().hex[:12]
+        revision = j.get('requirement_revision', 1) if requirement_revision is None else requirement_revision
+        def f(x):
+            if (x['state'] in TERMINAL or x['state'] in HELD or x.get('requirement_revision', 1) != revision
+                    or (kind == 'resume' and intent_id != x.get('held_pause'))):
+                raise ValueError('control target moved or source job is terminal/awaiting its independent check')
+            if invocation_id is not None and invocation_id != _current_invocation(x):
+                raise ValueError('control addressed invocation is no longer the current one')
+            if any(y.get("intent_id") == new_id for y in x.get("controls", [])):
+                raise ValueError(f"control intent {new_id} is already committed; not applied twice")
+            ctl = {"intent_id": new_id, "kind": kind, "reason": reason, "requested_at": _now(), "target": {"requirement_revision": x.get("requirement_revision", 1), "invocation_id": invocation_id},
+                   "acknowledged_at": _now() if x["state"] != "RUNNING" or kind == "resume" else None, "status": "REQUESTED"}
+            if kind == "pause":
+                x.update(desired_state="PAUSED", held_pause=new_id)
+                if x["state"] == "QUEUED": _hist(x, "PAUSED", "held operator pause")
+                if ctl["acknowledged_at"]: ctl["status"] = "HELD"
+            else:
+                for y in x.setdefault("controls", []):
+                    if y["intent_id"] == intent_id: y["status"] = "RELEASED"
+                x.update(desired_state="RUNNING", held_pause=None); ctl.update(status="APPLIED", releases=intent_id)
+            x.setdefault("controls", []).append(ctl)
+        try:
+            rec = _mut(s, job_id, _ev("source.control." + kind, f))
+        except ValueError as e:
+            s.record_evidence(job_id, 'source.control_stale', {'kind': kind, 'intent_id': intent_id, 'reason': str(e)})
+            raise
+        return {"intent_id": new_id, "job": {k: rec.get(k) for k in ("job_id", "state", "desired_state", "held_pause")}}
+    return _with(store_root, go)
+
+
+def _current_invocation(j):
+    st = next((v for v in (j.get("steps") or {}).values() if v.get("state") == "STARTED"), None)
+    return ((st or {}).get("invocations") or [{}])[-1].get("invocation_id")
 
 
 def _res_brief(r):

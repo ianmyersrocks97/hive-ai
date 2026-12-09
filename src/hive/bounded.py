@@ -27,7 +27,7 @@ def _kill_tree(p, job):
     p.wait()
 
 
-def run_bounded(argv, *, timeout, cwd=None, input=None, max_out=MAX_OUT):
+def run_bounded(argv, *, timeout, cwd=None, input=None, max_out=MAX_OUT, temp_dir=None):
     """Run argv; returns (returncode, stdout, stderr, timed_out). On timeout, or any exit, the whole tree is killed and joined.
     Fails closed (OSError, tree killed) when the child cannot be put into its job object."""
     win = os.name == "nt"
@@ -40,7 +40,7 @@ def run_bounded(argv, *, timeout, cwd=None, input=None, max_out=MAX_OUT):
             job = None
     p, held = None, False
     try:
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        with tempfile.TemporaryDirectory(dir=temp_dir, ignore_cleanup_errors=True) as tmp:
             t = Path(tmp)
             (t / "in").write_bytes((input or "").encode("utf-8"))
             with open(t / "in", "rb") as fi, open(t / "out", "wb") as fo, open(t / "err", "wb") as fe:

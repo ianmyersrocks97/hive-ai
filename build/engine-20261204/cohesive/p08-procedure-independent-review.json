@@ -1,0 +1,141 @@
+{
+  "schema": "hive-p08-procedure-independent-review-v1",
+  "verdict": "PASS_SCOPED_FRESH_OUTPUT_BLOCKED_PROCEDURE_APPLICABILITY",
+  "provider": "OpenAI",
+  "model": "GPT-6.1 Sol (Codex)",
+  "native_token_cache_subscription_usage": null,
+  "root": "C:\\hive-work\\cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "receipt_hashes": {
+    "p08-procedure-job-readback.json": "149818d58d379df66e0157b1c69d72f94b71ac00be28997f729ef3a157ed50aa",
+    "p08-procedure-fresh.order.json": "4f55f659c9f701a320d08c49526ceae5a05bef976482282cc210cedbc64db836",
+    "p08-registered-run-1796527076897125100.json": "3c9071ff3eabcee478d996f08d9c178c347af45fa2d2d96e5152370e769c5959",
+    "p08-first-registered-restart.json": "4f0898c36faa6ed6da371d72d447cfa879abcfad49ae39f6ba185e20db00149e",
+    "p08-post-procedure-registered-restart.json": "a885aa7bb5ffb3b2114345aebe0d5a7fac28b346de7596c9a1c72981630fac4a"
+  },
+  "source_hashes": {
+    "src/hive/compositions.py": "fd681a0c6224ef98570b9a4a5544fd553e9b5cb3f2a8426ec12b35388a9b03fb",
+    "src/hive/memory_store.py": "e609952be4cb2d494f1dedb5ce20c3311526566260301fcc190e5c3201c5b7fe",
+    "src/hive/site_tools.py": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+  },
+  "artifact_hashes": {
+    "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-17fc07a1d3427de4\\step-1\\attempt-1\\audit.md": "4500c0142cc2315c599f2ac33b9364751e0b8515b9dcdb87bbda949dbc1b5152",
+    "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-17fc07a1d3427de4\\step-1\\attempt-1\\audit.json": "8f2afdd6217cc88e3bc4270e7cf927776fa4b8ea52b8979bf4c3bb77266e05d4",
+    "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-17fc07a1d3427de4\\step-2\\attempt-1\\preview.zip": "925cc7af21bebd6a429da79a3a312d11b790ebdc2042c636503f00386ed4b9b8"
+  },
+  "hold": {
+    "rid": "dk-62d21e5abd16",
+    "state": "RESERVED",
+    "pid": 38048,
+    "token": "134409963067554557",
+    "verified_before_writes": true
+  },
+  "actual_job": {
+    "id": "wo-17fc07a1d3427de4",
+    "state": "VERIFIED",
+    "requirement_revision": 1,
+    "steps": 2,
+    "accepted_attempts": 2,
+    "attempts_per_step": [
+      1,
+      1
+    ],
+    "usage": {
+      "active_s": 1.7209999999031425,
+      "cached_tokens": 0,
+      "input_tokens": 0,
+      "model_calls": 0,
+      "output_tokens": 0
+    },
+    "composition_usage": {
+      "model_calls": 0,
+      "source_reads": 4,
+      "tokens": 0,
+      "tool_actions": 2
+    },
+    "reuse": "candidate_procedure_reuse",
+    "recipe_ref": "artifacts/844d5194809e3b2ecd7697e1465762227bbb7d6f109bbe2df582a0e97a9d10fe.json",
+    "definition_ref": "artifacts/153eb2d708757e46dbc069a7b12f5e35ca8b70c158de7a7a83069556ac96710d.json",
+    "execution_owner": {
+      "pid": 39288,
+      "token": "134410006520480706"
+    },
+    "restart_held_owner": {
+      "pid": 13540,
+      "token": "134410006993706214",
+      "current_start_token_matches": true
+    }
+  },
+  "output_checks": {
+    "audit": "Own whole audit.json facts recomputed from fresh gala-v3 via read-only _audit_facts equal; audit.md equals renderer.",
+    "zip": "Derived33supported public files independently from input; ZIP33members,CRC test clean,exact set and all33member bytes equal fresh input. p08-review-note.txt and index link included.",
+    "missing_dependencies": "Audit18references includes2missingfontURLs plus other absent root-relative files; all statuses independently reproduce. Scope remains index localhref/src/poster/data and1level CSSurl; no imports/srcset/generatedURLs/nestedHTML completeness.",
+    "source_reconciliation": "gala.css and research mirror share d2364189... sourcehash,one fact/correlated copies. Four refreshed evidence artifacts digest-verified; tool excerpt states1level scope; current audit proves revised vt323-2026.ttf and anton.ttf missing. W3C source retained revision02e71c15... is bounded source evidence,not broad site truth. No visual/publication claim."
+  },
+  "blocking": [
+    {
+      "id": "PROCEDURE-APPLICABILITY-1",
+      "function": "compositions._choose replay preferred_actions branch",
+      "finding": "Recipe preferred_actions returns before using memories/stale applicability results or _commit_decision/_basis. This actual job says candidate_procedure_reuse but has no used_procedure,no decisions,no used_evidence. Thus it proves fresh preferred-action recipe execution,not precondition-enforced reuse of P06 versioned procedure.",
+      "canonical_evidence": {
+        "preferred_actions": [
+          "styles",
+          "package"
+        ],
+        "composition_used_procedure": null,
+        "decisions": [],
+        "used_evidence": [],
+        "new_application": {
+          "at": "2026-12-06T03:17:56+00:00",
+          "check_refs": [
+            "artifacts/b244c499fdda032db97f94426249ff6719b84f1ff7b845121b8e35e3946a8cdf.json",
+            "artifacts/c7f681ab9bdf123c62c717ded5a1ea4b713840d28af7cff8c3f0b93d1821c84f.json"
+          ],
+          "claim_versions": {},
+          "episode_ref": "artifacts/fba9c895c99b954ae37ae69e52080b9ef1057a49760eeeca5dbf25febb6e06d7.json",
+          "input_manifest_sha256": "7566cd49a8ac2e04737b7879286ca46d1b8fbda4c9315571930317a063aa146a",
+          "job_id": "wo-17fc07a1d3427de4",
+          "model_checker_refs": [],
+          "reuse_kind": "origin",
+          "source_revisions": {
+            ".research/gala-mirror.css": "d23641894d3e304bcb7f3cd311a02e6de0f771dc9089e8e9233d5ef61714815a",
+            ".research/site_tools.py": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+            "gala.css": "d23641894d3e304bcb7f3cd311a02e6de0f771dc9089e8e9233d5ef61714815a",
+            "https://www.w3.org/TR/CSS2/syndata.html": "02e71c159e14aae772a52b552b4fd8dbdcd4ea5716a0004bfff5cb8897ac8002"
+          },
+          "version": 3
+        }
+      },
+      "required": "Enforce/review procedure applicability before preferred replay,or explicitly use qualified retained procedure path and run a fresh ordinary task. Keep this accepted output and history intact; do not relabel origin application as transfer. Include stale precondition refusal coverage."
+    }
+  ],
+  "history_recovery": {
+    "procedure_id": "pr-34845eb9f75c1e856fc6",
+    "versions": [
+      "artifacts/64552ef10729843dc7c556edfd6ea9a82e1f020d59fc944dafbe4a0f4c4eef2e.json",
+      "artifacts/89d2b7dc06a3e4a23ac5bb99a772237bfd88d5257be6bc83211011a6c9d70071.json",
+      "artifacts/54cfa8fee2163b4f532462e316c256c854326218160dfa894399456316d0f47b.json"
+    ],
+    "current_version": 3,
+    "current_ref": "artifacts/54cfa8fee2163b4f532462e316c256c854326218160dfa894399456316d0f47b.json",
+    "applications_jobs": [
+      "wo-eb232ec799b2c63f",
+      "wo-8bfecdca50f240f3",
+      "wo-17fc07a1d3427de4"
+    ],
+    "assessment": "P06v1/v2 contract/application refs retained. New checkedv3 application is job-local origin,empty claim_versions; parent history retained. Existing compositions.rollback swaps active/previous recipe and records history; no rollback mutation/rehearsal performed in this review."
+  },
+  "preservation": {
+    "snapshot": "../autonomous/operational-snapshots/cohesive-p08-audit-1796527127779982700/snapshot.json",
+    "sha256": "8f8b5853c07a7bad7559ebf23b2e22fb6abd8153cbbad02356ea18a905b69dd7",
+    "assessment": "Snapshot hash verified and retained preservation/full-config owner evidence inspected; current held owner start token independently matches. No model configuration/control changes in review."
+  },
+  "limits": [
+    "Scope output check PASS only;versioned fresh procedure applicability objective remains open.",
+    "Pure existing audit checker recomputation checks complete documented scope,not independently expands parser coverage or visually checks site.",
+    "No source edits,canonical mutations,model/native/browser controls,private P08evaluator cases/results,held source evaluator or reservedTV access.",
+    "Source-familycopies and refreshed repeated sources remain correlated; no route-fit/efficiency/generaltruth claim.",
+    "Root supplied174pass2skip integration is not rerun here. Earlier accepted P06/P07 outputs preserved."
+  ]
+}

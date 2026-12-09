@@ -1,0 +1,41 @@
+{
+  "schema": "p12-final-clean-stage-independent-review-v1",
+  "verdict": "CONFIRMED_PASS_SCOPED_FINAL_CORE_SOURCE_LAYOUT",
+  "not_claimed": ["hive wheel install", "full P12 runtime", "supervisor/model/OBS/console runtime", "integrated 92-file suite (not inspected)"],
+  "actions": "reads, hashes, static ast scan (no import), closed ReadOnlyStore canonical reads, pid liveness checks; no reruns/probes/models/network/writes beyond these files",
+  "evidence_classes": {"V": "independently recomputed now", "R": "retained evidence read"},
+  "target": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "root_hold": {"key": "resources/disk/dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_token_equal": true, "checked": "immediately before writing these files"},
+  "identities": {
+    "root_receipt": "5c87b0eabb3e477f00ff24067e09e0a009108b5121a7b060f1d4f8f579dc52eb",
+    "runner": "4d3a7157f1ee93fbe8dfd75ae4d7c720cd2c6d72cb3451fa3bdd0079745f7023",
+    "stage_result_json": "5aee87e6f5e8088e1088fae6054a6e2ada1b5c9700ed69e3ff5d0592b6462950",
+    "receipt_result_equals_file": true,
+    "core": {"maintenance": "820196718004b3108ac3818fb327c61d1a6b1a8f3b645ab0030065077224bf7d", "supervisor": "44fac47fdd6ab2a24f63a94bcd8007eee656abd3a56a4d920f9c6aedb1b2c2ee", "source_workflow": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e", "m2_model_prefix": "31198845", "source_model_service_prefix": "bc86d8f3", "adapter_runtime_prefix": "643ee816", "adapter_learning_prefix": "374730b4"},
+    "pyyaml_wheel": "9f3bfb4965eb874431221a3ff3fdcddc7e74e3b07799e0e84ca4a0f867d449bf",
+    "installer_pip_24_0_wheel": "ba0d021a166865d2265246961bec0152ff124de910c5cc39f1156ce3fa7c69dc",
+    "smoke_py": "1cc61abb3434266c3364c1006dab09056048ab0e3050f69adb1a8c44eebc503b",
+    "smoke_equals_prior": true,
+    "lock": "0e6145d9aa02ab55f70e0d507afb040f83c42b4276945fe4f14286df7494087a",
+    "superseded_142109_receipt": "481fc81b2d9d6a7ccd683e1e3e88f1c7509e0ed253784ef213e28ab2ebe76add"
+  },
+  "reconciliation": {
+    "manifest_count": 127, "src_hive_files": 125, "extra_payload": ["configs/capability_types.json", "pyproject.toml"],
+    "non_py_payload": ["configs/capability_types.json", "pyproject.toml", "src/hive/console.html", "src/hive/windows_speech.ps1"],
+    "snapshot_set_equals_manifest": true, "current_repo_set_equals_manifest": true, "repo_hash_drift": [], "snapshot_hash_drift": [],
+    "bytecode_files": 0, "pycache_dirs": 0,
+    "bytes": {"stage_total_now": 6449321, "da_observed_growth": 6449321, "reported_logical_before_result": 6431692, "difference_is_result_json": 17629, "payload_bytes": 3106779},
+    "environment": {"include_system_site_packages": false, "created_without_pip": true, "site_packages": ["yaml", "_yaml", "pyyaml-6.0.3.dist-info"], "install_flags": ["--isolated", "--no-index", "--no-deps", "--no-compile", "--require-hashes", "--find-links stage/wheels"], "installed": "PyYAML-6.0.3 only", "pip_importable_in_venv": false, "PYTHONPATH_PYTHONHOME_removed": true},
+    "smoke": {"asserts": ["isolated", "dont_write_bytecode", "venv prefix", "no system site-packages", "no hive-work/cmp path", "cli under snapshot/src", "every imported hive.* under snapshot/src", "shared reader identity", "PyYAML from venv 6.0.3", "no torch/pip", "ReadOnlyStore query_only then closed"], "cli": "--store C:/hive-work/demo/c5d selection status", "cli_exit": 0, "status_store_access": "selection_pipeline.status -> open_readonly (no dirs/WAL/tables)", "output": {"comparisons": 7, "active": null}, "stage_distributions": [["PyYAML", "6.0.3"]], "historical_label": "PASS_PRELIMINARY_SOURCE_LAYOUT_STAGE printed by byte-identical helper; receipt status PASS_SCOPED_FINAL_CORE_SOURCE_LAYOUT stated separately (correct, not relabel)"},
+    "children_and_release": {"stage_da": "dk-8d1da8f4c317", "state": "RELEASED", "outcome": "ok", "owner_pid_26508_alive": false, "child_pid_40112_alive": false, "children_jsonl": "assigned event only (scratch_run writes no exit row); exit evidenced by DA ok (released ok only on rc 0 + confirmed exit) and receipt exit_code 0; runs 01/02/03 exit 0", "canonical_writes": "stage disk record only"},
+    "drift": "none", "hidden_staged_dependency_on_exercised_path": "none (import guard + no hive-work/cmp path strings in staged .py)"
+  },
+  "scope_notes": [
+    {"id": "S1", "summary": "core layout only: just configs/capability_types.json staged; other configs, scripts/ (e.g. resource_profile.py), tests not staged; only selection status exercised"},
+    {"id": "S2", "summary": "third-party: PyYAML only top-level runtime; lazy torch/peft/transformers/safetensors (adapter_runtime worker, own venv), lazy PIL (MOM tools); top-level bpy/mathutils in blender_scene.py (Blender-hosted, not loaded); none declared as optional extras"},
+    {"id": "S3", "summary": "pyproject has packages.find but no package-data/include-package-data/MANIFEST: a built wheel would likely omit console.html/windows_speech.ps1; receipt correctly no_hive_wheel_packaging_claim true; add [tool.setuptools.package-data] hive=[\"*.html\",\"*.ps1\"] before any wheel claim"},
+    {"id": "nit", "summary": "6 staged sources start with UTF-8 BOM (unchanged from repo; CPython accepts)"}
+  ],
+  "not_reviewed": ["integrated 92-file suite C:/hive-work/p12-checks/integrated-20261206T141941 (running)", "OBS run002 / source job state", "superseded 142109 report content beyond its hash"],
+  "worker": {"model": "Claude Opus 5.5", "effort": "high", "billing": "authorized subscription, $0 extra", "native_tokens": "unknown", "cache": "unknown", "nested_agents": 0, "polling": false}
+}

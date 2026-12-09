@@ -1,0 +1,150 @@
+{
+  "schema": "hive-p08-data-independent-review-v1",
+  "verdict": "REPAIR_REQUIRED_TASK_TOTAL_EFFORT",
+  "provider": "OpenAI",
+  "model": "GPT-6.1 Sol (Codex)",
+  "native_tokens_cache_subscription_usage": null,
+  "root": "C:\\hive-work\\cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "hashes": {
+    "p08-grounded-outcomes-initial.json": "66e9cab47aa6f9f723e53713951f336852007fae6e7b3f3202b06577e8184e3c",
+    "p08-readiness-initial.json": "bc22a062b8d7627b6aa6f307df8e6e577932510ee43937daba97658714e2e812",
+    "p08-retained-failure-catalog.json": "254db7e7ab5a916d7dd3bd037feab7f2ec2a8b3c151c503f6c0df928bc7604fa",
+    "P08_P09_DATA_PREREQUISITES.md": "6dc95c1c59880f07b910da500e44107b7b732027eaf8e99c0273e7fc98c96957"
+  },
+  "source_hashes": {
+    "src/hive/outcome_learning.py": "25a0e13078d9a38ccb7f06d9ef95474c8d877bcfb10cc034db3556b03d2ad5f8",
+    "src/hive/executable_skills.py": "fbe771ba5b1c21b99216159babe305ff77a9a710cb11859632a8ff72616647bf",
+    "src/hive/skill_specialist.py": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c",
+    "src/hive/selection_pipeline.py": "0f8ff9310eb64f9b200d70504c178fb56c4641b6e7022986b3f7c92d5efcda74"
+  },
+  "hold": {
+    "rid": "dk-62d21e5abd16",
+    "state": "RESERVED",
+    "pid": 38048,
+    "token": "134409963067554557",
+    "verified_before_writes": true
+  },
+  "blocking": [
+    {
+      "id": "DATA-EFFORT-1",
+      "finding": "Actual P06 workorders export tool-step usage as complete task total effort while omitting model-directed composition decisions. Both verified orders claim complete=true and zero calls/input/output despite nonzero job reports and P06 accepted accounting. This is incorrect complete-task accounting,not merely unavailable native usage.",
+      "functions": [
+        "outcome_learning._workorder_record",
+        "outcome_learning._effort"
+      ],
+      "actual_evidence": [
+        {
+          "task_id": "wo-eb232ec799b2c63f",
+          "exported_total_effort": {
+            "model_attempts": 2,
+            "unknown_attempts": 0,
+            "included_in_gateway": 0,
+            "calls": {
+              "value": 0,
+              "known_attempts": 2,
+              "unknown_attempts": 0
+            },
+            "in": {
+              "value": 0,
+              "known_attempts": 2,
+              "unknown_attempts": 0
+            },
+            "out": {
+              "value": 0,
+              "known_attempts": 2,
+              "unknown_attempts": 0
+            },
+            "active_s": {
+              "value": 1.562,
+              "known_attempts": 2,
+              "unknown_attempts": 0
+            },
+            "complete": true,
+            "reported_by_job": {
+              "active_s": 13.561999999986952,
+              "cached_tokens": 0,
+              "input_tokens": 7810,
+              "model_calls": 4,
+              "output_tokens": 1667
+            }
+          },
+          "outcome": "verified_work_order"
+        },
+        {
+          "task_id": "wo-8bfecdca50f240f3",
+          "exported_total_effort": {
+            "model_attempts": 3,
+            "unknown_attempts": 0,
+            "included_in_gateway": 0,
+            "calls": {
+              "value": 0,
+              "known_attempts": 3,
+              "unknown_attempts": 0
+            },
+            "in": {
+              "value": 0,
+              "known_attempts": 3,
+              "unknown_attempts": 0
+            },
+            "out": {
+              "value": 0,
+              "known_attempts": 3,
+              "unknown_attempts": 0
+            },
+            "active_s": {
+              "value": 1.719,
+              "known_attempts": 3,
+              "unknown_attempts": 0
+            },
+            "complete": true,
+            "reported_by_job": {
+              "active_s": 29.90799999973926,
+              "cached_tokens": 0,
+              "input_tokens": 19731,
+              "model_calls": 7,
+              "output_tokens": 4383
+            }
+          },
+          "outcome": "verified_work_order"
+        }
+      ],
+      "required": "Join/deduplicate composition decision/checker/research model call/lease records into all-attempt effort,or explicitly mark omitted scope incomplete/unknown and retain measured lower bound. Do not use current complete counts/zero tokens to compare routes. Refresh export/coverage and check actual P06 task total against canonical job and accepted P06 accounting."
+    }
+  ],
+  "positive_findings": [
+    "Export document digest validates;36 specified records,64step-attempts,377ref observations,15derived groups,2eligible labels and34unknown labels. These are different denominators.",
+    "Own readonly readiness matches saved snapshot exactly:COLLECTING_DATA,2labels(1+/1-),1labelled group,2real execution-kind,0bootstrap,no checkpoint,dataset4e1046a28dd29345; thresholds12/4/4/3/6 unchanged. No fit justified.",
+    "Focused own readonly re-collection of6actual jobs matches saved canonical requirement identities and outcome labels:both historical labelled source jobs,the native handoff job,both P06 Gala jobs,and P07speech.",
+    "All36task classes unknown,despite real execution-store kind. No natural-task suitability certification. Native handoff3invocations preserve null usage/incomplete even though legacy job report contains zeros.",
+    "P06Gala variants share one split group;4historical UI jobs share mom-ui-layout;shared reports/copies are not independent votes.",
+    "Catalog10development/runtime/measurement cases all carry null labels/UNKNOWN alternatives;24referenced report hashes independently verify. Natural failure during controlled workload wording preserves workload scope.",
+    "P09 prerequisites correctly require checked suitable data,versioned base/tokenizer/template/trainer/serving compatibility,remaining recurrent defect after cheap fixes,resource admission,actual update/checkpoint/serve/retention and recoverable incumbent. Winning ranker is not required; sparse route dataset does not authorize fit."
+  ],
+  "incumbent_assessment": {
+    "source": "selection_pipeline.incumbent_route_decision delegates directly to orchestrator.Executor._decision and measures overhead; _decision uses _route_checks and governor.decide.",
+    "observed_static": "Production permissions/barriers/scope/model identity checks preserved; does not substitute model_choice.",
+    "limit": "No model/probe/runtime decision invoked during this review. Wrapper does not itself establish matched actual operating conditions/completion/failure/regression comparison; future real route candidate must run full actual admission/load-aware context,including selection overhead. No fit authorized while unready."
+  },
+  "test_scope": {
+    "retained": "p08-integrated-ec00be2f.json",
+    "exit": 0,
+    "same_source": true,
+    "junit": {
+      "tests": 171,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    "repeated": false,
+    "limitation": "Passing integrated tests do not cover observed composition model-effort omission."
+  },
+  "remaining_limits": [
+    "15export groups are conservative observed-link components,not proof of15independent labelled or natural training families. Missing lineage metadata remains unknown.",
+    "Legacy skill trainer uses declared groups; reader transitive lineage check is informational. No training is currently ready.",
+    "Not all273orders independently scanned;6focused jobs re-collected and catalog24refs checked. No new fresh procedure job is covered.",
+    "Check logs are non-outcome-bearing support coverage; flags do not themselves exclude canonical labels.",
+    "No source edits,canonical mutation,model/native calls,delegates,held source evaluator/reserved TV/new private evaluator code or case reads."
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "schema": "hive-p05-final-baseline-v1",
+  "classification": "Exposed development baseline before any author; expected incomplete failure",
+  "checker_sha256": "ed30c93c61e0fbb7ab75a05eb191697efa9d25968ef53d8be2042dcdb30a2f33",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"D:\\hive-work\\p05-scenario\\project-a\\.hive-checks\\check_handoff.py\", line 9, in <module>\n    result=module.inspect_handoff(ev['archive_path'],str(ep))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\hive-work\\p05-scenario\\project-a\\tools\\verify_handoff.py\", line 5, in inspect_handoff\n    raise NotImplementedError(\"The byte-bound inspector is unfinished\")\nNotImplementedError: The byte-bound inspector is unfinished\n",
+  "instructions": {
+    "schema": "hive-context-instructions-v1",
+    "status": "resolved",
+    "ok": true,
+    "roots": {
+      "project_root": {
+        "requested": "D:\\hive-work\\p05-scenario\\project-a",
+        "real": "D:/hive-work/p05-scenario/project-a"
+      },
+      "worktree_root": {
+        "requested": "D:\\hive-work\\p05-scenario\\project-a",
+        "real": "D:/hive-work/p05-scenario/project-a"
+      },
+      "anchor": "D:/hive-work/p05-scenario/project-a",
+      "worktree_in_project": false
+    },
+    "touched_paths": [
+      "docs/report.md",
+      "tools/verify_handoff.py"
+    ],
+    "entries": [
+      {
+        "kind": "nested",
+        "origin": "file:D:/hive-work/p05-scenario/project-a/tools/AGENTS.md",
+        "scope": "tools",
+        "applies_to": [
+          "tools/verify_handoff.py"
+        ],
+        "sha256": "deb273c0db4c70e3492d9a30f3c7764e9a25d7bed102514a2f25d7225f9a7125",
+        "bytes": 203,
+        "content": "# Verifier instructions v1\r\n\r\nUse Python standard library and keep the module importable. Phase one may supply a useful inventory while final verification remains unfinished. Do not change the checker.\r\n",
+        "ref": "tools/AGENTS.md",
+        "source": "file",
+        "aliases": [],
+        "precedence": 0
+      },
+      {
+        "kind": "root",
+        "origin": "file:D:/hive-work/p05-scenario/project-a/AGENTS.md",
+        "scope": ".",
+        "applies_to": [
+          "docs/report.md",
+          "tools/verify_handoff.py"
+        ],
+        "sha256": "16cf473d0f9fcc76a1167ef1868a8be1bf036339ff2f42e96cbe0c1d8a277d04",
+        "bytes": 254,
+        "content": "# Handoff verifier project\r\n\r\nOnly inspect the bound accepted ZIP and explicit current evidence. Never execute the Blender or source-repair operations. Keep unknown usage/cache fields null. Edit only assigned tools/verify_handoff.py and docs/report.md.\r\n",
+        "ref": "AGENTS.md",
+        "source": "file",
+        "aliases": [],
+        "precedence": 1
+      }
+    ],
+    "applicability": {
+      "docs/report.md": [
+        "file:D:/hive-work/p05-scenario/project-a/AGENTS.md"
+      ],
+      "tools/verify_handoff.py": [
+        "file:D:/hive-work/p05-scenario/project-a/tools/AGENTS.md",
+        "file:D:/hive-work/p05-scenario/project-a/AGENTS.md"
+      ]
+    },
+    "discovery": [
+      {
+        "path": "AGENTS.md",
+        "directory": ".",
+        "state": "present",
+        "origin": "file:D:/hive-work/p05-scenario/project-a/AGENTS.md",
+        "sha256": "16cf473d0f9fcc76a1167ef1868a8be1bf036339ff2f42e96cbe0c1d8a277d04",
+        "bytes": 254
+      },
+      {
+        "path": "CLAUDE.md",
+        "directory": ".",
+        "state": "absent"
+      },
+      {
+        "path": "docs/AGENTS.md",
+        "directory": "docs",
+        "state": "absent"
+      },
+      {
+        "path": "docs/CLAUDE.md",
+        "directory": "docs",
+        "state": "absent"
+      },
+      {
+        "path": "tools/AGENTS.md",
+        "directory": "tools",
+        "state": "present",
+        "origin": "file:D:/hive-work/p05-scenario/project-a/tools/AGENTS.md",
+        "sha256": "deb273c0db4c70e3492d9a30f3c7764e9a25d7bed102514a2f25d7225f9a7125",
+        "bytes": 203
+      },
+      {
+        "path": "tools/CLAUDE.md",
+        "directory": "tools",
+        "state": "absent"
+      }
+    ],
+    "errors": [],
+    "effective_fingerprint": "78d620e7cbe14920836a17ab8f6a637322379638d472c564987cc79f2b8b37c3"
+  },
+  "evidence": {
+    "schema": "hive-context-evidence-v1",
+    "status": "ok",
+    "ok": true,
+    "root": {
+      "requested": "D:\\hive-work\\p05-scenario\\project-a",
+      "real": "D:/hive-work/p05-scenario/project-a"
+    },
+    "query": "",
+    "entries": [
+      {
+        "requested_ref": "context/evidence-v1.json",
+        "resolved_path": "D:/hive-work/p05-scenario/project-a/context/evidence-v1.json",
+        "rel_path": "context/evidence-v1.json",
+        "sha256": "8d2b9bdf97b2a53de8ed44f521b7079ba5f122410e051ee8870270910cbca37c",
+        "bytes": 3957,
+        "origin_id": "file:D:/hive-work/p05-scenario/project-a/context/evidence-v1.json",
+        "method": "exact",
+        "revalidated": true,
+        "status": "current",
+        "content": "{\r\n  \"schema\": \"hive-p05-exposed-evidence-v1\",\r\n  \"archive_path\": \"D:\\\\hive-work\\\\p04-checks\\\\p04-verified-wo-530e2eece0b4e727.zip\",\r\n  \"archive_sha256\": \"97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89\",\r\n  \"members\": {\r\n    \"change.patch.txt\": \"c272c9f8a2b96d0045ab0d1a09a1e7138ba7f2002f581f4df4aa365b6181d48f\",\r\n    \"evidence.json\": \"cc507ca86b2a8bcf5bc97bf36f6642fe8816287902b997d7adaa6ba4dbe3b317\",\r\n    \"index.html\": \"b37df25564c6e028e9287a1bc4d508aeb10815f316857f4801ad883e4b738829\",\r\n    \"preview.png\": \"be8dd97ec73bb14c5e66762c277e5a02f492873611c4578356268021b3c551a0\",\r\n    \"rollback.patch.txt\": \"4020bc4d5a9c9fbd0097ed117e6bc9bfba0b658200a077741320eca418ea8f20\"\r\n  },\r\n  \"effect_lineage\": [\r\n    {\r\n      \"task_id\": \"wo-0ab27e440c0e0a7d\",\r\n      \"state\": \"VERIFIED\",\r\n      \"requirement_revision\": 1,\r\n      \"definition_ref\": \"artifacts/bfbe0f6f4aeec52ba63ce26e836ce703b0d07ac816abc1dc235521bb8cc71918.json\",\r\n      \"operations\": [\r\n        {\r\n          \"operation_id\": \"wo-0ab27e440c0e0a7d/r1/step-1\",\r\n          \"op_key\": null,\r\n          \"state\": null\r\n        }\r\n      ]\r\n    },\r\n    {\r\n      \"task_id\": \"sj-0ca26f96a515\",\r\n      \"state\": \"DELIVERED\",\r\n      \"requirement_revision\": 1,\r\n      \"definition_ref\": \"artifacts/0ca26f96a5152a6f30a52a134d92ab23e3583c037b9851ac12f8786c61a77596.json\",\r\n      \"operations\": [\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/apply#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:apply#1:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/behavior\",\r\n          \"op_key\": \"sj-0ca26f96a515:behavior:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/check#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:check#1:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/deliver\",\r\n          \"op_key\": \"sj-0ca26f96a515:deliver:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/packet#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:packet#1:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/prepare\",\r\n          \"op_key\": \"sj-0ca26f96a515:prepare:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/propose#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:propose#1:1\",\r\n          \"state\": \"DONE\"\r\n        }\r\n      ]\r\n    },\r\n    {\r\n      \"task_id\": \"wo-530e2eece0b4e727\",\r\n      \"state\": \"VERIFIED\",\r\n      \"requirement_revision\": 2,\r\n      \"definition_ref\": \"artifacts/fcfb0e874d31e8dc16ba71ed9717b79eb7654b642465fe295c049b4462347ded.json\",\r\n      \"operations\": [\r\n        {\r\n          \"operation_id\": \"wo-530e2eece0b4e727/r1/step-1\",\r\n          \"op_key\": null,\r\n          \"state\": null\r\n        },\r\n        {\r\n          \"operation_id\": \"wo-530e2eece0b4e727/r2/step-2\",\r\n          \"op_key\": null,\r\n          \"state\": null\r\n        }\r\n      ]\r\n    }\r\n  ],\r\n  \"qualification\": {\r\n    \"public_cases\": 3,\r\n    \"public_runs\": null,\r\n    \"open_code_resume\": \"unqualified\",\r\n    \"native_t3_side\": \"open\",\r\n    \"side_cache\": null,\r\n    \"subscription_usage\": null\r\n  },\r\n  \"source_note\": \"Exposed accepted P04 evidence. Public run-count interpretation will be supplied as an authoritative follow-up; unknown is not zero.\",\r\n  \"producing_input_manifest\": {\r\n    \"change.patch.txt\": \"c272c9f8a2b96d0045ab0d1a09a1e7138ba7f2002f581f4df4aa365b6181d48f\",\r\n    \"evidence.json\": \"cc507ca86b2a8bcf5bc97bf36f6642fe8816287902b997d7adaa6ba4dbe3b317\",\r\n    \"index.html\": \"b37df25564c6e028e9287a1bc4d508aeb10815f316857f4801ad883e4b738829\",\r\n    \"preview.png\": \"be8dd97ec73bb14c5e66762c277e5a02f492873611c4578356268021b3c551a0\",\r\n    \"rollback.patch.txt\": \"4020bc4d5a9c9fbd0097ed117e6bc9bfba0b658200a077741320eca418ea8f20\"\r\n  },\r\n  \"qualification_source\": \"D:\\\\hive-work\\\\p05-scenario\\\\project-a\\\\context\\\\qualification_rules.py\"\r\n}",
+        "ref": "context/evidence-v1.json",
+        "aliases": [],
+        "content_encoding": "utf-8",
+        "hint_match": null,
+        "expected_sha256": null,
+        "expected_bytes": null
+      },
+      {
+        "requested_ref": "context/qualification_rules.py",
+        "resolved_path": "D:/hive-work/p05-scenario/project-a/context/qualification_rules.py",
+        "rel_path": "context/qualification_rules.py",
+        "sha256": "220100085b91402406fd06b9eb1120dc946babb8893b24ecb7120a42358da94c",
+        "bytes": 219,
+        "origin_id": "file:D:/hive-work/p05-scenario/project-a/context/qualification_rules.py",
+        "method": "exact",
+        "revalidated": true,
+        "status": "current",
+        "content": "# Current qualification source for the inspector.\r\nQUALIFICATIONS = {'public_cases': 3, 'public_runs': None, 'open_code_resume': 'unqualified', 'native_t3_side': 'open', 'side_cache': None, 'subscription_usage': None}\r\n",
+        "ref": "context/qualification_rules.py",
+        "aliases": [],
+        "content_encoding": "utf-8",
+        "hint_match": null,
+        "expected_sha256": null,
+        "expected_bytes": null
+      }
+    ],
+    "unresolved": [],
+    "errors": [],
+    "stats": {
+      "exact_refs": 2,
+      "indexed_candidates": 0,
+      "files_read": 2,
+      "bytes_read": 4176,
+      "cache_hits": 0,
+      "files_scanned": 0,
+      "skipped_binary": 0,
+      "skipped_links": 0,
+      "skipped_unsafe": 0,
+      "lexical_hits": 0,
+      "duplicates_merged": 0,
+      "revalidated": 2,
+      "elapsed_seconds": 0.000987
+    },
+    "authority": "evidence only; never overrides resolve_instructions()"
+  },
+  "disk_rid": "dk-292a28472ad6",
+  "at": 1796496498.2954144
+}

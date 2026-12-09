@@ -1,0 +1,5441 @@
+{
+  "schema": "hive-scoped-id-reconciliation-v1",
+  "as_of_utc": "2026-12-08T13:21:30.908891+00:00",
+  "repo": "C:/hive-work/cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "dirty": true,
+  "scope": "Fixed allowlist: current runtime registry/source, config and public snapshot receipts; static reads and existing pure registry helpers only. No Store accessed.",
+  "limits": {
+    "max_files": 64,
+    "max_bytes_per_file": 2097152,
+    "max_total_bytes": 4194304,
+    "files_read": 36,
+    "bytes_read": 1500917,
+    "historical_builds_scanned": false,
+    "stores_inspected": false,
+    "private_inputs_inspected": false,
+    "whole_code_log_receipt_census": false
+  },
+  "sources": [
+    {
+      "path": "src/hive/__init__.py",
+      "bytes": 109,
+      "sha256": "d03e4251573bc42eb86852ce4557029ebbb552f8d079f554545710ccb1e32e38"
+    },
+    {
+      "path": "src/hive/resources.py",
+      "bytes": 1096,
+      "sha256": "d4bd9ce995433d70a462cbe3d2229cf35721ae4d5c0095a36284eed639a7640a"
+    },
+    {
+      "path": "src/hive/slot_registry.py",
+      "bytes": 31853,
+      "sha256": "b540727bd8c4121f0f478ac4d814957c2fb15e3e9941e312ff2f76db17ec86fe"
+    },
+    {
+      "path": "src/hive/pantheon_contracts.py",
+      "bytes": 37161,
+      "sha256": "602062b4c9e4d0900e88f5a832f04c131a9765f209f2586166e2f6d402035d2a"
+    },
+    {
+      "path": "src/hive/pantheon_runtime.py",
+      "bytes": 63945,
+      "sha256": "8401c851e78fe9c2f0777a074035a4a2d07b47c8a02f10c1d9e9819411b03782"
+    },
+    {
+      "path": "src/hive/pantheon_policy.py",
+      "bytes": 10936,
+      "sha256": "4f061184a6c624db7bc0ed60558af36da90e3e2660193501c577a49b23dd90ba"
+    },
+    {
+      "path": "src/hive/pantheon_verification.py",
+      "bytes": 26425,
+      "sha256": "cd65f589e6d15401f42e888f8780eac4f0e82066a875b2cd680caff0171178fd"
+    },
+    {
+      "path": "src/hive/pantheon_operators.py",
+      "bytes": 48519,
+      "sha256": "ade80c5f04ef597633ce105c6a8bb1adab3b283d20b880dcedceeff287c2c9d1"
+    },
+    {
+      "path": "src/hive/pantheon_operator_adapter.py",
+      "bytes": 12651,
+      "sha256": "3c802a97371d1a625f641f6eb718b9ffa6db3a818cbd9207b7b6a708a431c015"
+    },
+    {
+      "path": "src/hive/pantheon_selection_bridge.py",
+      "bytes": 43691,
+      "sha256": "18fa1c7182851b417cad5c225b8d25b5ae08c0871dba5ef362544e4fb5a0c258"
+    },
+    {
+      "path": "src/hive/selection_pipeline.py",
+      "bytes": 45786,
+      "sha256": "db33926faeb7661a27ae2a33c95c0be52d2753db8140f5617636302e9bb8e802"
+    },
+    {
+      "path": "src/hive/pantheon_projection.py",
+      "bytes": 22411,
+      "sha256": "b906f1c7f3d980e32cf0b01b9838f43aac699dc557403679233b6b385e5405e5"
+    },
+    {
+      "path": "src/hive/pantheon_catalog.py",
+      "bytes": 43167,
+      "sha256": "ecb814fa5ea36f10311e4997db99bf8d3a616e1f8ff800697a7994ea8af9e5fe"
+    },
+    {
+      "path": "src/hive/pantheon_cli.py",
+      "bytes": 13779,
+      "sha256": "9152af16f738b986647c5e47c49574e99f4ec3133fa34c57203d8f4ba4bf579c"
+    },
+    {
+      "path": "src/hive/pantheon_guide.py",
+      "bytes": 11772,
+      "sha256": "db0608c33d16e4445e2701e740f55ed5bdf0b68800f4b2db3734586f42abd136"
+    },
+    {
+      "path": "src/hive/context_policy.py",
+      "bytes": 19011,
+      "sha256": "fe8e7bb038652ada682272e5bbb554fd52658742740d3eb7ea234cf6b801a613"
+    },
+    {
+      "path": "src/hive/cli.py",
+      "bytes": 48252,
+      "sha256": "2ed99268d8cfafe3c26e65cac75c81de3730e9589b34108c10109ec56d9c55e1"
+    },
+    {
+      "path": "src/hive/pantheon_coverage.py",
+      "bytes": 23044,
+      "sha256": "7727dee2f0c5de51726fb505729640a1434f40dfd52ca46d66853a33937b890a"
+    },
+    {
+      "path": "configs/slots.yaml",
+      "bytes": 22245,
+      "sha256": "b77cfc4787360f38c9a6478fef4fe044d8c30faf5ac0fc5b020a759aafdd61c1"
+    },
+    {
+      "path": "configs/pantheon-capabilities.yaml",
+      "bytes": 7530,
+      "sha256": "97757a95443e49ae9a7f4a34ef0c690c91f3b48c6ecd50453fa392a3909ac6b4"
+    },
+    {
+      "path": "configs/pantheon-verifiers.yaml",
+      "bytes": 7470,
+      "sha256": "67c7fbd05c81038f6e7b98110e13d2c6bc1e4f95bc23f0a99265e249bb36b34f"
+    },
+    {
+      "path": "configs/theme-packs/greek.yaml",
+      "bytes": 2657,
+      "sha256": "b72f8c289f332c1d761c600047f64e64ea9cf409797e30fd508b862f927e8bbb"
+    },
+    {
+      "path": "configs/theme-packs/starship.yaml",
+      "bytes": 2632,
+      "sha256": "a455a44d712b61081a186a28f874ee707597087417764e35b793904a9dab85b8"
+    },
+    {
+      "path": "configs/pantheon-model-catalog.json",
+      "bytes": 380404,
+      "sha256": "6c732294e7251de84e8c24b80a3f5879b0a4ccb0578cb72cb204244c3016ec48"
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/source-receipt.json",
+      "bytes": 2442,
+      "sha256": "a661b301af5965a9b12b620c95bc50cad3db4dcb36db182df631cd4046c0afef"
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/CURRENT_STATUS.json",
+      "bytes": 2469,
+      "sha256": "888d61c3e5dfa52b59de3f9be9d23e2412b7fa3caed69ab138ef114b31e3faa8"
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/CURRENT_RELEASE.json",
+      "bytes": 852,
+      "sha256": "ea2657eaf52f36079a869bb749e2ec3550c6d549a4b7ad786a3db1c8aa8809bf"
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/updates/index.json",
+      "bytes": 41067,
+      "sha256": "e44d3eba0d43b0c872520be36b77996d091b461eca51bba894dfd264fbdd39c9"
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206-publication.json",
+      "bytes": 2986,
+      "sha256": "d3fa24c445a0b920525a36567ace0be1816934dab0ba1007d8f690fa97142d2b"
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json",
+      "bytes": 99144,
+      "sha256": "3924cfff1f078aa4dac00575f54b21cce9ccfc89338d72f7e3dba28ce992c56b"
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md",
+      "bytes": 14074,
+      "sha256": "d7c51e686e0fa4584051f9c6589690db7927aaedb81d9787e8f7e1244896637d"
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md",
+      "bytes": 7216,
+      "sha256": "d8b823cf60f13b77b1f6d8a795404509c2cd2e44d8becaa82dd318bd90fad6a7"
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md",
+      "bytes": 32887,
+      "sha256": "f805fb6adb233a7a8b9ec617ab8561482dd8fc9ddc4277f250ca64d3a7b2dc96"
+    },
+    {
+      "path": "build/unified-v4-20261208/coverage-reconciliation.json",
+      "bytes": 369672,
+      "sha256": "958e300aee949aaa382f0fb462962790b35ccb930ce7a4601007e3604638b0cb"
+    },
+    {
+      "path": "build/unified-v4-20261208/selection-repair-regression-pytest.txt",
+      "bytes": 1338,
+      "sha256": "4cb6ed79b7d456d864e1d44c07d214a644f64a95d99e82c76c3146c7de5ec1dc"
+    },
+    {
+      "path": "build/unified-v4-20261208/selection-repair-targeted-pytest.txt",
+      "bytes": 224,
+      "sha256": "f20b8953eff45d0d959ad0e7295ac6f21e742e6dac7ec2b52fdde1286ca70ef6"
+    }
+  ],
+  "declaration_sections": [
+    {
+      "path": "configs/slots.yaml",
+      "section": "slots",
+      "count": 44,
+      "duplicate_ids": []
+    },
+    {
+      "path": "configs/pantheon-capabilities.yaml",
+      "section": "capabilities",
+      "count": 26,
+      "duplicate_ids": []
+    },
+    {
+      "path": "configs/pantheon-capabilities.yaml",
+      "section": "system_areas",
+      "count": 11,
+      "duplicate_ids": []
+    },
+    {
+      "path": "configs/pantheon-capabilities.yaml",
+      "section": "templates",
+      "count": 10,
+      "duplicate_ids": []
+    },
+    {
+      "path": "configs/pantheon-capabilities.yaml",
+      "section": "families",
+      "count": 10,
+      "duplicate_ids": []
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json",
+      "section": "capability_rows",
+      "count": 48,
+      "duplicate_ids": []
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json",
+      "section": "principle_rows",
+      "count": 15,
+      "duplicate_ids": []
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json",
+      "section": "objective_rows",
+      "count": 12,
+      "duplicate_ids": []
+    },
+    {
+      "path": "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json",
+      "section": "conditional_extensions",
+      "count": 3,
+      "duplicate_ids": []
+    }
+  ],
+  "declaration_collisions": [],
+  "invalid_qualified_declarations": [],
+  "alias_tables": {
+    "plain": {
+      "count": 21,
+      "targets": 21,
+      "aliases": {
+        "LEAD": "slot:position:S01",
+        "CONTINUITY": "slot:position:S02",
+        "MESSENGER": "slot:position:S03",
+        "REMEMBERER": "slot:position:S04",
+        "JUDGE": "slot:position:S05",
+        "CLEARER": "slot:position:S06",
+        "BEARER": "slot:position:S07",
+        "GUARD": "slot:position:S08",
+        "WATCHER": "slot:position:S09",
+        "MAKER": "slot:position:S10",
+        "DREAMER": "slot:position:S11",
+        "HERALD": "slot:position:S12",
+        "ROUTER": "slot:position:S13",
+        "RULEKEEPER": "slot:position:S14",
+        "TRAINER": "slot:position:S15",
+        "MENDER": "slot:position:S16",
+        "ARCHITECT": "slot:position:S17",
+        "BRINGER": "slot:position:S18",
+        "THREADS": "slot:position:S19",
+        "FERRY": "slot:position:S20",
+        "CONTEST": "slot:position:S21"
+      },
+      "inverse": {
+        "slot:position:S01": [
+          "LEAD"
+        ],
+        "slot:position:S02": [
+          "CONTINUITY"
+        ],
+        "slot:position:S03": [
+          "MESSENGER"
+        ],
+        "slot:position:S04": [
+          "REMEMBERER"
+        ],
+        "slot:position:S05": [
+          "JUDGE"
+        ],
+        "slot:position:S06": [
+          "CLEARER"
+        ],
+        "slot:position:S07": [
+          "BEARER"
+        ],
+        "slot:position:S08": [
+          "GUARD"
+        ],
+        "slot:position:S09": [
+          "WATCHER"
+        ],
+        "slot:position:S10": [
+          "MAKER"
+        ],
+        "slot:position:S11": [
+          "DREAMER"
+        ],
+        "slot:position:S12": [
+          "HERALD"
+        ],
+        "slot:position:S13": [
+          "ROUTER"
+        ],
+        "slot:position:S14": [
+          "RULEKEEPER"
+        ],
+        "slot:position:S15": [
+          "TRAINER"
+        ],
+        "slot:position:S16": [
+          "MENDER"
+        ],
+        "slot:position:S17": [
+          "ARCHITECT"
+        ],
+        "slot:position:S18": [
+          "BRINGER"
+        ],
+        "slot:position:S19": [
+          "THREADS"
+        ],
+        "slot:position:S20": [
+          "FERRY"
+        ],
+        "slot:position:S21": [
+          "CONTEST"
+        ]
+      },
+      "roundtrip_failures": [],
+      "casefold_alias_collisions": []
+    },
+    "greek": {
+      "count": 42,
+      "targets": 21,
+      "aliases": {
+        "LEAD": "slot:position:S01",
+        "CONTINUITY": "slot:position:S02",
+        "MESSENGER": "slot:position:S03",
+        "REMEMBERER": "slot:position:S04",
+        "JUDGE": "slot:position:S05",
+        "CLEARER": "slot:position:S06",
+        "BEARER": "slot:position:S07",
+        "GUARD": "slot:position:S08",
+        "WATCHER": "slot:position:S09",
+        "MAKER": "slot:position:S10",
+        "DREAMER": "slot:position:S11",
+        "HERALD": "slot:position:S12",
+        "ROUTER": "slot:position:S13",
+        "RULEKEEPER": "slot:position:S14",
+        "TRAINER": "slot:position:S15",
+        "MENDER": "slot:position:S16",
+        "ARCHITECT": "slot:position:S17",
+        "BRINGER": "slot:position:S18",
+        "THREADS": "slot:position:S19",
+        "FERRY": "slot:position:S20",
+        "CONTEST": "slot:position:S21",
+        "zeus": "slot:position:S01",
+        "kronos": "slot:position:S02",
+        "hermes": "slot:position:S03",
+        "mnemosyne": "slot:position:S04",
+        "athena": "slot:position:S05",
+        "hades": "slot:position:S06",
+        "atlas": "slot:position:S07",
+        "cerberus": "slot:position:S08",
+        "argus": "slot:position:S09",
+        "hephaestus": "slot:position:S10",
+        "morpheus": "slot:position:S11",
+        "eos": "slot:position:S12",
+        "hecate": "slot:position:S13",
+        "hera": "slot:position:S14",
+        "chiron": "slot:position:S15",
+        "asclepius": "slot:position:S16",
+        "daedalus": "slot:position:S17",
+        "prometheus": "slot:position:S18",
+        "the fates": "slot:position:S19",
+        "charon": "slot:position:S20",
+        "eris": "slot:position:S21"
+      },
+      "inverse": {
+        "slot:position:S01": [
+          "LEAD",
+          "zeus"
+        ],
+        "slot:position:S02": [
+          "CONTINUITY",
+          "kronos"
+        ],
+        "slot:position:S03": [
+          "MESSENGER",
+          "hermes"
+        ],
+        "slot:position:S04": [
+          "REMEMBERER",
+          "mnemosyne"
+        ],
+        "slot:position:S05": [
+          "JUDGE",
+          "athena"
+        ],
+        "slot:position:S06": [
+          "CLEARER",
+          "hades"
+        ],
+        "slot:position:S07": [
+          "BEARER",
+          "atlas"
+        ],
+        "slot:position:S08": [
+          "GUARD",
+          "cerberus"
+        ],
+        "slot:position:S09": [
+          "WATCHER",
+          "argus"
+        ],
+        "slot:position:S10": [
+          "MAKER",
+          "hephaestus"
+        ],
+        "slot:position:S11": [
+          "DREAMER",
+          "morpheus"
+        ],
+        "slot:position:S12": [
+          "HERALD",
+          "eos"
+        ],
+        "slot:position:S13": [
+          "ROUTER",
+          "hecate"
+        ],
+        "slot:position:S14": [
+          "RULEKEEPER",
+          "hera"
+        ],
+        "slot:position:S15": [
+          "TRAINER",
+          "chiron"
+        ],
+        "slot:position:S16": [
+          "MENDER",
+          "asclepius"
+        ],
+        "slot:position:S17": [
+          "ARCHITECT",
+          "daedalus"
+        ],
+        "slot:position:S18": [
+          "BRINGER",
+          "prometheus"
+        ],
+        "slot:position:S19": [
+          "THREADS",
+          "the fates"
+        ],
+        "slot:position:S20": [
+          "FERRY",
+          "charon"
+        ],
+        "slot:position:S21": [
+          "CONTEST",
+          "eris"
+        ]
+      },
+      "roundtrip_failures": [],
+      "casefold_alias_collisions": []
+    },
+    "starship": {
+      "count": 42,
+      "targets": 21,
+      "aliases": {
+        "LEAD": "slot:position:S01",
+        "CONTINUITY": "slot:position:S02",
+        "MESSENGER": "slot:position:S03",
+        "REMEMBERER": "slot:position:S04",
+        "JUDGE": "slot:position:S05",
+        "CLEARER": "slot:position:S06",
+        "BEARER": "slot:position:S07",
+        "GUARD": "slot:position:S08",
+        "WATCHER": "slot:position:S09",
+        "MAKER": "slot:position:S10",
+        "DREAMER": "slot:position:S11",
+        "HERALD": "slot:position:S12",
+        "ROUTER": "slot:position:S13",
+        "RULEKEEPER": "slot:position:S14",
+        "TRAINER": "slot:position:S15",
+        "MENDER": "slot:position:S16",
+        "ARCHITECT": "slot:position:S17",
+        "BRINGER": "slot:position:S18",
+        "THREADS": "slot:position:S19",
+        "FERRY": "slot:position:S20",
+        "CONTEST": "slot:position:S21",
+        "captain": "slot:position:S01",
+        "chronometer chief": "slot:position:S02",
+        "comms officer": "slot:position:S03",
+        "archivist": "slot:position:S04",
+        "inspector": "slot:position:S05",
+        "deck chief": "slot:position:S06",
+        "quartermaster": "slot:position:S07",
+        "security chief": "slot:position:S08",
+        "sensor operator": "slot:position:S09",
+        "chief engineer": "slot:position:S10",
+        "night analyst": "slot:position:S11",
+        "dispatch officer": "slot:position:S12",
+        "navigator": "slot:position:S13",
+        "regulations officer": "slot:position:S14",
+        "flight instructor": "slot:position:S15",
+        "damage control": "slot:position:S16",
+        "naval architect": "slot:position:S17",
+        "supply liaison": "slot:position:S18",
+        "duty roster officer": "slot:position:S19",
+        "shuttle pilot": "slot:position:S20",
+        "drill marshal": "slot:position:S21"
+      },
+      "inverse": {
+        "slot:position:S01": [
+          "LEAD",
+          "captain"
+        ],
+        "slot:position:S02": [
+          "CONTINUITY",
+          "chronometer chief"
+        ],
+        "slot:position:S03": [
+          "MESSENGER",
+          "comms officer"
+        ],
+        "slot:position:S04": [
+          "REMEMBERER",
+          "archivist"
+        ],
+        "slot:position:S05": [
+          "JUDGE",
+          "inspector"
+        ],
+        "slot:position:S06": [
+          "CLEARER",
+          "deck chief"
+        ],
+        "slot:position:S07": [
+          "BEARER",
+          "quartermaster"
+        ],
+        "slot:position:S08": [
+          "GUARD",
+          "security chief"
+        ],
+        "slot:position:S09": [
+          "WATCHER",
+          "sensor operator"
+        ],
+        "slot:position:S10": [
+          "MAKER",
+          "chief engineer"
+        ],
+        "slot:position:S11": [
+          "DREAMER",
+          "night analyst"
+        ],
+        "slot:position:S12": [
+          "HERALD",
+          "dispatch officer"
+        ],
+        "slot:position:S13": [
+          "ROUTER",
+          "navigator"
+        ],
+        "slot:position:S14": [
+          "RULEKEEPER",
+          "regulations officer"
+        ],
+        "slot:position:S15": [
+          "TRAINER",
+          "flight instructor"
+        ],
+        "slot:position:S16": [
+          "MENDER",
+          "damage control"
+        ],
+        "slot:position:S17": [
+          "ARCHITECT",
+          "naval architect"
+        ],
+        "slot:position:S18": [
+          "BRINGER",
+          "supply liaison"
+        ],
+        "slot:position:S19": [
+          "THREADS",
+          "duty roster officer"
+        ],
+        "slot:position:S20": [
+          "FERRY",
+          "shuttle pilot"
+        ],
+        "slot:position:S21": [
+          "CONTEST",
+          "drill marshal"
+        ]
+      },
+      "roundtrip_failures": [],
+      "casefold_alias_collisions": []
+    }
+  },
+  "alias_roundtrip_failures": [],
+  "qualified_reference_counts": {
+    "edition.butler": 9,
+    "edition.genie": 4,
+    "edition.pantheon": 4,
+    "hive:cap:C01": 93,
+    "hive:cap:C02": 5,
+    "hive:cap:C03": 18,
+    "hive:cap:C04": 4,
+    "hive:cap:C05": 21,
+    "hive:cap:C06": 31,
+    "hive:cap:C07": 13,
+    "hive:cap:C08": 15,
+    "hive:cap:C09": 5,
+    "hive:cap:C10": 6,
+    "hive:cap:C11": 16,
+    "hive:cap:C12": 13,
+    "hive:cap:C13": 18,
+    "hive:cap:C14": 7,
+    "hive:cap:C15": 5,
+    "hive:cap:C16": 2,
+    "hive:cap:C17": 2,
+    "hive:cap:C18": 2,
+    "hive:cap:C19": 2,
+    "hive:cap:C20": 19,
+    "hive:cap:C21": 2,
+    "hive:cap:C22": 2,
+    "hive:cap:C23": 16,
+    "hive:cap:C24": 9,
+    "hive:cap:C25": 2,
+    "hive:cap:C26": 2,
+    "hive:family:language@v1": 1,
+    "hive:family:media@v1": 1,
+    "hive:family:multimodal@v1": 1,
+    "hive:family:numeric@v1": 1,
+    "hive:family:orchestration@v1": 1,
+    "hive:family:retrieval@v1": 1,
+    "hive:family:software@v1": 1,
+    "hive:family:speech@v1": 1,
+    "hive:family:structured_data@v1": 1,
+    "hive:family:visual@v1": 1,
+    "hive:rcp:RCP01": 4,
+    "hive:rcp:RCP02": 5,
+    "hive:rcp:RCP03": 2,
+    "hive:rcp:RCP04": 2,
+    "hive:rcp:RCP05": 2,
+    "hive:rcp:RCP06": 2,
+    "hive:rcp:RCP07": 2,
+    "hive:rcp:RCP08": 2,
+    "hive:rcp:RCP09": 2,
+    "hive:rcp:RCP10": 2,
+    "hive:sys:SYS01": 3,
+    "hive:sys:SYS02": 2,
+    "hive:sys:SYS03": 2,
+    "hive:sys:SYS04": 2,
+    "hive:sys:SYS05": 2,
+    "hive:sys:SYS06": 2,
+    "hive:sys:SYS07": 2,
+    "hive:sys:SYS08": 2,
+    "hive:sys:SYS09": 2,
+    "hive:sys:SYS10": 2,
+    "hive:sys:SYS11": 2,
+    "inv:cap:A01": 1,
+    "inv:cap:A02": 1,
+    "inv:cap:A03": 1,
+    "inv:cap:A04": 1,
+    "inv:cap:A05": 1,
+    "inv:cap:A06": 1,
+    "inv:cap:A07": 1,
+    "inv:cap:A08": 1,
+    "inv:cap:B09": 1,
+    "inv:cap:B10": 1,
+    "inv:cap:B11": 1,
+    "inv:cap:B12": 1,
+    "inv:cap:B13": 1,
+    "inv:cap:B14": 1,
+    "inv:cap:B15": 1,
+    "inv:cap:B16": 1,
+    "inv:cap:C17": 1,
+    "inv:cap:C18": 1,
+    "inv:cap:C19": 1,
+    "inv:cap:C20": 1,
+    "inv:cap:C21": 1,
+    "inv:cap:C22": 1,
+    "inv:cap:C23": 1,
+    "inv:cap:C24": 1,
+    "inv:cap:D25": 1,
+    "inv:cap:D26": 1,
+    "inv:cap:D27": 1,
+    "inv:cap:D28": 1,
+    "inv:cap:D29": 1,
+    "inv:cap:D30": 1,
+    "inv:cap:D31": 1,
+    "inv:cap:D32": 1,
+    "inv:cap:E33": 1,
+    "inv:cap:E34": 1,
+    "inv:cap:E35": 1,
+    "inv:cap:E36": 1,
+    "inv:cap:E37": 1,
+    "inv:cap:E38": 1,
+    "inv:cap:E39": 1,
+    "inv:cap:E40": 1,
+    "inv:cap:F41": 1,
+    "inv:cap:F42": 1,
+    "inv:cap:F43": 1,
+    "inv:cap:F44": 1,
+    "inv:cap:F45": 1,
+    "inv:cap:F46": 1,
+    "inv:cap:F47": 1,
+    "inv:cap:F48": 1,
+    "inv:ext:X12": 2,
+    "inv:ext:X14": 2,
+    "inv:ext:X15": 2,
+    "inv:objective:01": 1,
+    "inv:objective:02": 1,
+    "inv:objective:03": 1,
+    "inv:objective:04": 1,
+    "inv:objective:05": 1,
+    "inv:objective:06": 1,
+    "inv:objective:07": 1,
+    "inv:objective:08": 1,
+    "inv:objective:09": 1,
+    "inv:objective:10": 1,
+    "inv:objective:11": 1,
+    "inv:objective:12": 1,
+    "inv:principle:P01": 1,
+    "inv:principle:P02": 1,
+    "inv:principle:P03": 1,
+    "inv:principle:P04": 1,
+    "inv:principle:P05": 1,
+    "inv:principle:P06": 1,
+    "inv:principle:P07": 1,
+    "inv:principle:P08": 1,
+    "inv:principle:P09": 1,
+    "inv:principle:P10": 1,
+    "inv:principle:P11": 1,
+    "inv:principle:P12": 1,
+    "inv:principle:P13": 1,
+    "inv:principle:P14": 1,
+    "inv:principle:P15": 1,
+    "note:CAPDELTA": 1,
+    "note:COHESIVE": 1,
+    "note:PANTHEON": 1,
+    "profile.cpu": 2,
+    "slot:place:P01": 1,
+    "slot:place:P02": 1,
+    "slot:place:P03": 1,
+    "slot:place:P05": 1,
+    "slot:place:P06": 1,
+    "slot:place:P07": 1,
+    "slot:place:P10": 1,
+    "slot:place:P11": 1,
+    "slot:place:P12": 1,
+    "slot:place:P13": 2,
+    "slot:position:S01": 4,
+    "slot:position:S04": 1,
+    "slot:position:S05": 3,
+    "slot:position:S06": 1,
+    "slot:position:S07": 1,
+    "slot:position:S08": 2,
+    "slot:position:S12": 1
+  },
+  "ambiguous_suffixes": [
+    {
+      "short_id": "A01",
+      "qualified_meanings": [
+        "inv:cap:A01",
+        "v2:A01"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          14
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          28
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10363
+        ]
+      }
+    },
+    {
+      "short_id": "A02",
+      "qualified_meanings": [
+        "inv:cap:A02",
+        "v2:A02"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          48
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          29
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10368
+        ]
+      }
+    },
+    {
+      "short_id": "A03",
+      "qualified_meanings": [
+        "inv:cap:A03",
+        "v2:A03"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          82
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          30
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10373
+        ]
+      }
+    },
+    {
+      "short_id": "A04",
+      "qualified_meanings": [
+        "inv:cap:A04",
+        "v2:A04"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          108
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          31
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10378
+        ]
+      }
+    },
+    {
+      "short_id": "A05",
+      "qualified_meanings": [
+        "inv:cap:A05",
+        "v2:A05"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          134,
+          2193
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          16,
+          32
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10383
+        ]
+      }
+    },
+    {
+      "short_id": "A06",
+      "qualified_meanings": [
+        "inv:cap:A06",
+        "v2:A06"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          160
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          33
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10388
+        ]
+      }
+    },
+    {
+      "short_id": "A07",
+      "qualified_meanings": [
+        "inv:cap:A07",
+        "v2:A07"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          194
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          34
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10393
+        ]
+      }
+    },
+    {
+      "short_id": "A08",
+      "qualified_meanings": [
+        "inv:cap:A08",
+        "v2:A08"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          224
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          35
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10398
+        ]
+      }
+    },
+    {
+      "short_id": "C17",
+      "qualified_meanings": [
+        "hive:cap:C17",
+        "inv:cap:C17"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "configs/pantheon-capabilities.yaml": [
+          101
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          494
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          44
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          977,
+          10443
+        ]
+      }
+    },
+    {
+      "short_id": "C18",
+      "qualified_meanings": [
+        "hive:cap:C18",
+        "inv:cap:C18"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "configs/pantheon-capabilities.yaml": [
+          107
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          520
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          45
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          997,
+          10448
+        ]
+      }
+    },
+    {
+      "short_id": "C19",
+      "qualified_meanings": [
+        "hive:cap:C19",
+        "inv:cap:C19"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "configs/pantheon-capabilities.yaml": [
+          113
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          550
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          46
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          1017,
+          10453
+        ]
+      }
+    },
+    {
+      "short_id": "C20",
+      "qualified_meanings": [
+        "hive:cap:C20",
+        "inv:cap:C20"
+      ],
+      "observed_occurrences": 24,
+      "source_lines": {
+        "src/hive/pantheon_runtime.py": [
+          71
+        ],
+        "src/hive/pantheon_operators.py": [
+          698,
+          930
+        ],
+        "src/hive/pantheon_coverage.py": [
+          43
+        ],
+        "configs/pantheon-capabilities.yaml": [
+          119
+        ],
+        "configs/pantheon-verifiers.yaml": [
+          34
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          580
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          47
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          1037,
+          1048,
+          1122,
+          3629,
+          3655,
+          3681,
+          3707,
+          3733,
+          3759,
+          5657,
+          7582,
+          7608,
+          9272,
+          9298,
+          9324,
+          10458
+        ]
+      }
+    },
+    {
+      "short_id": "C21",
+      "qualified_meanings": [
+        "hive:cap:C21",
+        "inv:cap:C21"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "configs/pantheon-capabilities.yaml": [
+          125
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          622
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          48
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          1154,
+          10463
+        ]
+      }
+    },
+    {
+      "short_id": "C22",
+      "qualified_meanings": [
+        "hive:cap:C22",
+        "inv:cap:C22"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "configs/pantheon-capabilities.yaml": [
+          131
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          652
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          49
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          1174,
+          10468
+        ]
+      }
+    },
+    {
+      "short_id": "C23",
+      "qualified_meanings": [
+        "hive:cap:C23",
+        "inv:cap:C23"
+      ],
+      "observed_occurrences": 19,
+      "source_lines": {
+        "src/hive/pantheon_coverage.py": [
+          44
+        ],
+        "configs/pantheon-capabilities.yaml": [
+          137
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          682
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          50
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          1194,
+          4071,
+          4097,
+          4721,
+          4747,
+          4773,
+          4799,
+          6281,
+          7764,
+          7868,
+          7894,
+          7920,
+          7946,
+          7972,
+          10473
+        ]
+      }
+    },
+    {
+      "short_id": "C24",
+      "qualified_meanings": [
+        "hive:cap:C24",
+        "inv:cap:C24"
+      ],
+      "observed_occurrences": 12,
+      "source_lines": {
+        "src/hive/pantheon_coverage.py": [
+          44
+        ],
+        "configs/pantheon-capabilities.yaml": [
+          143
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          708
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          51
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          1228,
+          6801,
+          7556,
+          7712,
+          8206,
+          8232,
+          8258,
+          10478
+        ]
+      }
+    },
+    {
+      "short_id": "D01",
+      "qualified_meanings": [
+        "slot:domain:D01",
+        "web:demo:D01"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "configs/slots.yaml": [
+          658
+        ],
+        "configs/theme-packs/greek.yaml": [
+          44
+        ],
+        "configs/theme-packs/starship.yaml": [
+          43
+        ]
+      }
+    },
+    {
+      "short_id": "D02",
+      "qualified_meanings": [
+        "slot:domain:D02",
+        "web:demo:D02"
+      ],
+      "observed_occurrences": 6,
+      "source_lines": {
+        "configs/slots.yaml": [
+          672
+        ],
+        "configs/theme-packs/greek.yaml": [
+          45
+        ],
+        "configs/theme-packs/starship.yaml": [
+          44
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          852,
+          1407,
+          1477
+        ]
+      }
+    },
+    {
+      "short_id": "D03",
+      "qualified_meanings": [
+        "slot:domain:D03",
+        "web:demo:D03"
+      ],
+      "observed_occurrences": 4,
+      "source_lines": {
+        "configs/slots.yaml": [
+          686
+        ],
+        "configs/theme-packs/greek.yaml": [
+          46
+        ],
+        "configs/theme-packs/starship.yaml": [
+          45
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          1412
+        ]
+      }
+    },
+    {
+      "short_id": "D04",
+      "qualified_meanings": [
+        "slot:domain:D04",
+        "web:demo:D04"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "configs/slots.yaml": [
+          700
+        ],
+        "configs/theme-packs/greek.yaml": [
+          47
+        ],
+        "configs/theme-packs/starship.yaml": [
+          46
+        ]
+      }
+    },
+    {
+      "short_id": "D05",
+      "qualified_meanings": [
+        "slot:domain:D05",
+        "web:demo:D05"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "configs/slots.yaml": [
+          714
+        ],
+        "configs/theme-packs/greek.yaml": [
+          48
+        ],
+        "configs/theme-packs/starship.yaml": [
+          47
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          857,
+          1502
+        ]
+      }
+    },
+    {
+      "short_id": "D06",
+      "qualified_meanings": [
+        "slot:domain:D06",
+        "web:demo:D06"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "configs/slots.yaml": [
+          728
+        ],
+        "configs/theme-packs/greek.yaml": [
+          2,
+          49
+        ],
+        "configs/theme-packs/starship.yaml": [
+          48
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          862
+        ]
+      }
+    },
+    {
+      "short_id": "D07",
+      "qualified_meanings": [
+        "slot:domain:D07",
+        "web:demo:D07"
+      ],
+      "observed_occurrences": 4,
+      "source_lines": {
+        "configs/slots.yaml": [
+          742
+        ],
+        "configs/theme-packs/greek.yaml": [
+          50
+        ],
+        "configs/theme-packs/starship.yaml": [
+          49
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          867
+        ]
+      }
+    },
+    {
+      "short_id": "D08",
+      "qualified_meanings": [
+        "slot:domain:D08",
+        "web:demo:D08"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "configs/slots.yaml": [
+          756
+        ],
+        "configs/theme-packs/greek.yaml": [
+          51
+        ],
+        "configs/theme-packs/starship.yaml": [
+          50
+        ]
+      }
+    },
+    {
+      "short_id": "D09",
+      "qualified_meanings": [
+        "slot:domain:D09",
+        "web:demo:D09"
+      ],
+      "observed_occurrences": 8,
+      "source_lines": {
+        "configs/slots.yaml": [
+          770
+        ],
+        "configs/theme-packs/greek.yaml": [
+          52
+        ],
+        "configs/theme-packs/starship.yaml": [
+          51
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          872,
+          1362,
+          1417,
+          1482,
+          1512
+        ]
+      }
+    },
+    {
+      "short_id": "D10",
+      "qualified_meanings": [
+        "v2:D10",
+        "web:demo:D10"
+      ],
+      "observed_occurrences": 0,
+      "source_lines": {}
+    },
+    {
+      "short_id": "D11",
+      "qualified_meanings": [
+        "v2:D11",
+        "web:demo:D11"
+      ],
+      "observed_occurrences": 1,
+      "source_lines": {
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          1422
+        ]
+      }
+    },
+    {
+      "short_id": "D12",
+      "qualified_meanings": [
+        "v2:D12",
+        "web:demo:D12"
+      ],
+      "observed_occurrences": 1,
+      "source_lines": {
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          877
+        ]
+      }
+    },
+    {
+      "short_id": "D13",
+      "qualified_meanings": [
+        "v2:D13",
+        "web:demo:D13"
+      ],
+      "observed_occurrences": 0,
+      "source_lines": {}
+    },
+    {
+      "short_id": "D14",
+      "qualified_meanings": [
+        "v2:D14",
+        "web:demo:D14"
+      ],
+      "observed_occurrences": 0,
+      "source_lines": {}
+    },
+    {
+      "short_id": "D15",
+      "qualified_meanings": [
+        "v2:D15",
+        "web:demo:D15"
+      ],
+      "observed_occurrences": 0,
+      "source_lines": {}
+    },
+    {
+      "short_id": "D16",
+      "qualified_meanings": [
+        "v2:D16",
+        "web:demo:D16"
+      ],
+      "observed_occurrences": 0,
+      "source_lines": {}
+    },
+    {
+      "short_id": "D17",
+      "qualified_meanings": [
+        "v2:D17",
+        "web:demo:D17"
+      ],
+      "observed_occurrences": 0,
+      "source_lines": {}
+    },
+    {
+      "short_id": "L1",
+      "qualified_meanings": [
+        "hive:lane:L1",
+        "web:surface:L1"
+      ],
+      "observed_occurrences": 0,
+      "source_lines": {}
+    },
+    {
+      "short_id": "L2",
+      "qualified_meanings": [
+        "hive:lane:L2",
+        "web:surface:L2"
+      ],
+      "observed_occurrences": 12,
+      "source_lines": {
+        "configs/pantheon-model-catalog.json": [
+          5164,
+          5167,
+          5180,
+          5254,
+          5269,
+          5272,
+          5285
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+          20
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          553,
+          556,
+          5317,
+          5395
+        ]
+      }
+    },
+    {
+      "short_id": "L3",
+      "qualified_meanings": [
+        "hive:lane:L3",
+        "web:surface:L3"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "configs/pantheon-model-catalog.json": [
+          9819,
+          9822,
+          9835
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          435,
+          8776
+        ]
+      }
+    },
+    {
+      "short_id": "L4",
+      "qualified_meanings": [
+        "hive:lane:L4",
+        "web:surface:L4"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "configs/pantheon-model-catalog.json": [
+          5199,
+          5202,
+          5215
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          554,
+          5343
+        ]
+      }
+    },
+    {
+      "short_id": "L5",
+      "qualified_meanings": [
+        "hive:lane:L5",
+        "web:surface:L5"
+      ],
+      "observed_occurrences": 0,
+      "source_lines": {}
+    },
+    {
+      "short_id": "L6",
+      "qualified_meanings": [
+        "hive:lane:L6",
+        "web:surface:L6"
+      ],
+      "observed_occurrences": 25,
+      "source_lines": {
+        "configs/pantheon-model-catalog.json": [
+          5234,
+          5237,
+          5250,
+          5304,
+          5307,
+          5320,
+          9699,
+          9714,
+          9717,
+          9730,
+          9784,
+          9787,
+          9800,
+          9854,
+          9857,
+          9870
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          432,
+          434,
+          436,
+          555,
+          5369,
+          5421,
+          8698,
+          8750,
+          8802
+        ]
+      }
+    },
+    {
+      "short_id": "L7",
+      "qualified_meanings": [
+        "hive:lane:L7",
+        "web:surface:L7"
+      ],
+      "observed_occurrences": 0,
+      "source_lines": {}
+    },
+    {
+      "short_id": "P01",
+      "qualified_meanings": [
+        "inv:principle:P01",
+        "slot:place:P01"
+      ],
+      "observed_occurrences": 16,
+      "source_lines": {
+        "src/hive/slot_registry.py": [
+          354,
+          355,
+          552,
+          579,
+          580
+        ],
+        "src/hive/pantheon_guide.py": [
+          15
+        ],
+        "configs/slots.yaml": [
+          110,
+          316
+        ],
+        "configs/theme-packs/greek.yaml": [
+          7
+        ],
+        "configs/theme-packs/starship.yaml": [
+          6
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          864,
+          1548
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          56,
+          80
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10326
+        ]
+      }
+    },
+    {
+      "short_id": "P02",
+      "qualified_meanings": [
+        "inv:principle:P02",
+        "slot:place:P02"
+      ],
+      "observed_occurrences": 14,
+      "source_lines": {
+        "src/hive/pantheon_guide.py": [
+          19
+        ],
+        "configs/slots.yaml": [
+          102,
+          104,
+          127
+        ],
+        "configs/theme-packs/greek.yaml": [
+          8
+        ],
+        "configs/theme-packs/starship.yaml": [
+          7
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          522,
+          1288,
+          1597
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+          20
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          45,
+          68,
+          81
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10327
+        ]
+      }
+    },
+    {
+      "short_id": "P03",
+      "qualified_meanings": [
+        "inv:principle:P03",
+        "slot:place:P03"
+      ],
+      "observed_occurrences": 15,
+      "source_lines": {
+        "src/hive/pantheon_guide.py": [
+          20
+        ],
+        "configs/slots.yaml": [
+          144
+        ],
+        "configs/theme-packs/greek.yaml": [
+          9
+        ],
+        "configs/theme-packs/starship.yaml": [
+          8
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          50,
+          84,
+          1288,
+          1638,
+          2284
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          19,
+          29,
+          30,
+          68,
+          82
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10328
+        ]
+      }
+    },
+    {
+      "short_id": "P04",
+      "qualified_meanings": [
+        "inv:principle:P04",
+        "slot:place:P04"
+      ],
+      "observed_occurrences": 21,
+      "source_lines": {
+        "configs/slots.yaml": [
+          161,
+          264
+        ],
+        "configs/theme-packs/greek.yaml": [
+          10
+        ],
+        "configs/theme-packs/starship.yaml": [
+          9
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          196,
+          294,
+          320,
+          864,
+          1089,
+          1288,
+          1599,
+          1663
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          34,
+          37,
+          38,
+          56,
+          62,
+          68,
+          81,
+          83
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10329
+        ]
+      }
+    },
+    {
+      "short_id": "P05",
+      "qualified_meanings": [
+        "inv:principle:P05",
+        "slot:place:P05"
+      ],
+      "observed_occurrences": 34,
+      "source_lines": {
+        "src/hive/pantheon_guide.py": [
+          21
+        ],
+        "configs/slots.yaml": [
+          105,
+          178
+        ],
+        "configs/theme-packs/greek.yaml": [
+          11
+        ],
+        "configs/theme-packs/starship.yaml": [
+          10
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          17,
+          50,
+          84,
+          111,
+          197,
+          253,
+          294,
+          320,
+          522,
+          582,
+          941,
+          1288,
+          1696,
+          1698
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          28,
+          29,
+          30,
+          31,
+          34,
+          36,
+          37,
+          38,
+          45,
+          47,
+          58,
+          68,
+          84
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10330
+        ]
+      }
+    },
+    {
+      "short_id": "P06",
+      "qualified_meanings": [
+        "inv:principle:P06",
+        "slot:place:P06"
+      ],
+      "observed_occurrences": 33,
+      "source_lines": {
+        "src/hive/pantheon_guide.py": [
+          24
+        ],
+        "configs/slots.yaml": [
+          106,
+          108,
+          195
+        ],
+        "configs/theme-packs/greek.yaml": [
+          12
+        ],
+        "configs/theme-packs/starship.yaml": [
+          11
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          471,
+          625,
+          654,
+          864,
+          970,
+          1050,
+          1051,
+          1394,
+          1698,
+          1749,
+          1854,
+          2284
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          19,
+          43,
+          48,
+          49,
+          56,
+          59,
+          61,
+          71,
+          84,
+          85,
+          88
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10331
+        ]
+      }
+    },
+    {
+      "short_id": "P07",
+      "qualified_meanings": [
+        "inv:principle:P07",
+        "slot:place:P07"
+      ],
+      "observed_occurrences": 44,
+      "source_lines": {
+        "src/hive/pantheon_guide.py": [
+          22
+        ],
+        "configs/slots.yaml": [
+          212,
+          246,
+          431
+        ],
+        "configs/theme-packs/greek.yaml": [
+          13
+        ],
+        "configs/theme-packs/starship.yaml": [
+          12
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          197,
+          347,
+          376,
+          1020,
+          1050,
+          1089,
+          1115,
+          1148,
+          1179,
+          1213,
+          1242,
+          1289,
+          1550,
+          1640,
+          1665,
+          1794,
+          1796,
+          2284
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+          20
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          19,
+          34,
+          39,
+          40,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          80,
+          82,
+          83,
+          86
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10332
+        ]
+      }
+    },
+    {
+      "short_id": "P08",
+      "qualified_meanings": [
+        "inv:principle:P08",
+        "slot:place:P08"
+      ],
+      "observed_occurrences": 35,
+      "source_lines": {
+        "src/hive/selection_pipeline.py": [
+          1,
+          684
+        ],
+        "configs/slots.yaml": [
+          229
+        ],
+        "configs/theme-packs/greek.yaml": [
+          14
+        ],
+        "configs/theme-packs/starship.yaml": [
+          13
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          111,
+          471,
+          625,
+          655,
+          749,
+          1051,
+          1323,
+          1394,
+          1424,
+          1823,
+          1825,
+          1854,
+          2287,
+          2289
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          19,
+          31,
+          43,
+          48,
+          49,
+          52,
+          61,
+          69,
+          71,
+          72,
+          87,
+          88,
+          97
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10333
+        ]
+      }
+    },
+    {
+      "short_id": "P09",
+      "qualified_meanings": [
+        "inv:principle:P09",
+        "slot:place:P09"
+      ],
+      "observed_occurrences": 27,
+      "source_lines": {
+        "configs/slots.yaml": [
+          247
+        ],
+        "configs/theme-packs/greek.yaml": [
+          2,
+          15
+        ],
+        "configs/theme-packs/starship.yaml": [
+          14
+        ],
+        "build/unified-v4-20261208/public-evidence/CURRENT_STATUS.json": [
+          22
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          802,
+          882
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          5,
+          115,
+          835,
+          1425,
+          1455,
+          1852,
+          1854,
+          1974
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+          20,
+          86,
+          90
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          31,
+          55,
+          72,
+          73,
+          88,
+          92,
+          97
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10334
+        ]
+      }
+    },
+    {
+      "short_id": "P10",
+      "qualified_meanings": [
+        "inv:principle:P10",
+        "slot:place:P10"
+      ],
+      "observed_occurrences": 23,
+      "source_lines": {
+        "src/hive/pantheon_guide.py": [
+          25
+        ],
+        "configs/slots.yaml": [
+          103,
+          265,
+          299
+        ],
+        "configs/theme-packs/greek.yaml": [
+          16
+        ],
+        "configs/theme-packs/starship.yaml": [
+          15
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          253,
+          775,
+          809,
+          865,
+          911,
+          941,
+          1599,
+          1881
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          36,
+          53,
+          54,
+          56,
+          57,
+          58,
+          81,
+          89
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10335
+        ]
+      }
+    },
+    {
+      "short_id": "P11",
+      "qualified_meanings": [
+        "inv:principle:P11",
+        "slot:place:P11"
+      ],
+      "observed_occurrences": 22,
+      "source_lines": {
+        "src/hive/pantheon_guide.py": [
+          17
+        ],
+        "configs/slots.yaml": [
+          282
+        ],
+        "configs/theme-packs/greek.yaml": [
+          17
+        ],
+        "configs/theme-packs/starship.yaml": [
+          16
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          887
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          629,
+          1155,
+          1179,
+          1485,
+          1519,
+          1854,
+          1914,
+          2404
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          22,
+          48,
+          64,
+          65,
+          74,
+          75,
+          88,
+          90
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10336
+        ]
+      }
+    },
+    {
+      "short_id": "P12",
+      "qualified_meanings": [
+        "inv:principle:P12",
+        "slot:place:P12"
+      ],
+      "observed_occurrences": 24,
+      "source_lines": {
+        "src/hive/pantheon_guide.py": [
+          18
+        ],
+        "configs/slots.yaml": [
+          107,
+          300
+        ],
+        "configs/theme-packs/greek.yaml": [
+          18
+        ],
+        "configs/theme-packs/starship.yaml": [
+          17
+        ],
+        "build/unified-v4-20261208/public-evidence/CURRENT_STATUS.json": [
+          22
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          807
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          5,
+          17,
+          1289,
+          1947,
+          2476,
+          2480
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+          20,
+          74,
+          86,
+          90
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+          35
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          28,
+          68,
+          91,
+          97
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10337
+        ]
+      }
+    },
+    {
+      "short_id": "P13",
+      "qualified_meanings": [
+        "inv:principle:P13",
+        "slot:place:P13"
+      ],
+      "observed_occurrences": 13,
+      "source_lines": {
+        "src/hive/slot_registry.py": [
+          35,
+          391
+        ],
+        "src/hive/pantheon_guide.py": [
+          23,
+          26
+        ],
+        "configs/slots.yaml": [
+          317,
+          351
+        ],
+        "configs/theme-packs/greek.yaml": [
+          2,
+          19
+        ],
+        "configs/theme-packs/starship.yaml": [
+          18
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/index.json": [
+          812
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          1972
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          92
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10338
+        ]
+      }
+    },
+    {
+      "short_id": "P14",
+      "qualified_meanings": [
+        "inv:principle:P14",
+        "slot:place:P14"
+      ],
+      "observed_occurrences": 8,
+      "source_lines": {
+        "configs/slots.yaml": [
+          334
+        ],
+        "configs/theme-packs/greek.yaml": [
+          20
+        ],
+        "configs/theme-packs/starship.yaml": [
+          19
+        ],
+        "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+          2009,
+          2500,
+          2504
+        ],
+        "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+          93
+        ],
+        "build/unified-v4-20261208/coverage-reconciliation.json": [
+          10339
+        ]
+      }
+    },
+    {
+      "short_id": "S01",
+      "qualified_meanings": [
+        "slot:position:S01",
+        "web:chapter:S01"
+      ],
+      "observed_occurrences": 14,
+      "source_lines": {
+        "src/hive/slot_registry.py": [
+          5,
+          35,
+          354,
+          355,
+          391,
+          392,
+          403
+        ],
+        "src/hive/pantheon_guide.py": [
+          16,
+          24
+        ],
+        "configs/slots.yaml": [
+          352,
+          426,
+          471
+        ],
+        "configs/theme-packs/greek.yaml": [
+          22
+        ],
+        "configs/theme-packs/starship.yaml": [
+          21
+        ]
+      }
+    },
+    {
+      "short_id": "S02",
+      "qualified_meanings": [
+        "slot:position:S02",
+        "web:chapter:S02"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "src/hive/slot_registry.py": [
+          621
+        ],
+        "configs/slots.yaml": [
+          367,
+          622
+        ],
+        "configs/theme-packs/greek.yaml": [
+          23
+        ],
+        "configs/theme-packs/starship.yaml": [
+          22
+        ]
+      }
+    },
+    {
+      "short_id": "S03",
+      "qualified_meanings": [
+        "slot:position:S03",
+        "web:chapter:S03"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "configs/slots.yaml": [
+          382
+        ],
+        "configs/theme-packs/greek.yaml": [
+          24
+        ],
+        "configs/theme-packs/starship.yaml": [
+          23
+        ]
+      }
+    },
+    {
+      "short_id": "S04",
+      "qualified_meanings": [
+        "slot:position:S04",
+        "web:chapter:S04"
+      ],
+      "observed_occurrences": 4,
+      "source_lines": {
+        "src/hive/pantheon_contracts.py": [
+          459
+        ],
+        "configs/slots.yaml": [
+          397
+        ],
+        "configs/theme-packs/greek.yaml": [
+          25
+        ],
+        "configs/theme-packs/starship.yaml": [
+          24
+        ]
+      }
+    },
+    {
+      "short_id": "S05",
+      "qualified_meanings": [
+        "slot:position:S05",
+        "web:chapter:S05"
+      ],
+      "observed_occurrences": 31,
+      "source_lines": {
+        "src/hive/slot_registry.py": [
+          621
+        ],
+        "src/hive/pantheon_contracts.py": [
+          470
+        ],
+        "src/hive/pantheon_runtime.py": [
+          9,
+          19,
+          20,
+          75,
+          85,
+          165,
+          174,
+          195,
+          197,
+          277,
+          420,
+          660,
+          697,
+          698,
+          810,
+          845,
+          871
+        ],
+        "src/hive/pantheon_verification.py": [
+          1,
+          27
+        ],
+        "src/hive/pantheon_selection_bridge.py": [
+          5,
+          294,
+          313,
+          444
+        ],
+        "src/hive/pantheon_guide.py": [
+          24
+        ],
+        "configs/slots.yaml": [
+          366,
+          412
+        ],
+        "configs/theme-packs/greek.yaml": [
+          2,
+          26
+        ],
+        "configs/theme-packs/starship.yaml": [
+          25
+        ]
+      }
+    },
+    {
+      "short_id": "S06",
+      "qualified_meanings": [
+        "slot:position:S06",
+        "web:chapter:S06"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "src/hive/pantheon_contracts.py": [
+          555
+        ],
+        "configs/slots.yaml": [
+          427
+        ],
+        "configs/theme-packs/greek.yaml": [
+          27
+        ],
+        "configs/theme-packs/starship.yaml": [
+          26
+        ]
+      }
+    },
+    {
+      "short_id": "S07",
+      "qualified_meanings": [
+        "slot:position:S07",
+        "web:chapter:S07"
+      ],
+      "observed_occurrences": 5,
+      "source_lines": {
+        "src/hive/pantheon_runtime.py": [
+          273
+        ],
+        "src/hive/pantheon_guide.py": [
+          18
+        ],
+        "configs/slots.yaml": [
+          442
+        ],
+        "configs/theme-packs/greek.yaml": [
+          28
+        ],
+        "configs/theme-packs/starship.yaml": [
+          27
+        ]
+      }
+    },
+    {
+      "short_id": "S08",
+      "qualified_meanings": [
+        "slot:position:S08",
+        "web:chapter:S08"
+      ],
+      "observed_occurrences": 13,
+      "source_lines": {
+        "src/hive/pantheon_contracts.py": [
+          554,
+          557
+        ],
+        "src/hive/pantheon_runtime.py": [
+          8,
+          352,
+          361
+        ],
+        "src/hive/pantheon_policy.py": [
+          1,
+          32,
+          136,
+          158,
+          188
+        ],
+        "configs/slots.yaml": [
+          457
+        ],
+        "configs/theme-packs/greek.yaml": [
+          29
+        ],
+        "configs/theme-packs/starship.yaml": [
+          28
+        ]
+      }
+    },
+    {
+      "short_id": "S09",
+      "qualified_meanings": [
+        "slot:position:S09",
+        "web:chapter:S09"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "configs/slots.yaml": [
+          472
+        ],
+        "configs/theme-packs/greek.yaml": [
+          30
+        ],
+        "configs/theme-packs/starship.yaml": [
+          29
+        ]
+      }
+    },
+    {
+      "short_id": "S10",
+      "qualified_meanings": [
+        "slot:position:S10",
+        "web:chapter:S10"
+      ],
+      "observed_occurrences": 3,
+      "source_lines": {
+        "configs/slots.yaml": [
+          487
+        ],
+        "configs/theme-packs/greek.yaml": [
+          31
+        ],
+        "configs/theme-packs/starship.yaml": [
+          30
+        ]
+      }
+    },
+    {
+      "short_id": "S11",
+      "qualified_meanings": [
+        "slot:position:S11",
+        "web:chapter:S11"
+      ],
+      "observed_occurrences": 4,
+      "source_lines": {
+        "src/hive/slot_registry.py": [
+          392
+        ],
+        "configs/slots.yaml": [
+          502
+        ],
+        "configs/theme-packs/greek.yaml": [
+          32
+        ],
+        "configs/theme-packs/starship.yaml": [
+          31
+        ]
+      }
+    }
+  ],
+  "short_token_occurrences": {
+    "A0": {
+      "configs/slots.yaml": [
+        54
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        15
+      ]
+    },
+    "A01": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        14
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        28
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10363
+      ]
+    },
+    "A02": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        48
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        29
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10368
+      ]
+    },
+    "A03": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        82
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        30
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10373
+      ]
+    },
+    "A04": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        108
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        31
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10378
+      ]
+    },
+    "A05": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        134,
+        2193
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        16,
+        32
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10383
+      ]
+    },
+    "A06": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        160
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        33
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10388
+      ]
+    },
+    "A07": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        194
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        34
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10393
+      ]
+    },
+    "A08": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        224
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        35
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10398
+      ]
+    },
+    "A1": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        16
+      ]
+    },
+    "A2": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        17
+      ]
+    },
+    "A3": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        18
+      ]
+    },
+    "A4": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        19
+      ]
+    },
+    "A5": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        20
+      ]
+    },
+    "A6": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        21
+      ]
+    },
+    "C01": {
+      "src/hive/pantheon_coverage.py": [
+        36
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        5
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+        37
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        7,
+        1653,
+        1679,
+        1757,
+        1783,
+        1809,
+        1835,
+        1861,
+        1887,
+        2199,
+        2251,
+        2277,
+        2303,
+        2329,
+        2355,
+        2381,
+        2407,
+        2589,
+        2615,
+        2875,
+        2927,
+        2953,
+        3031,
+        3109,
+        3161,
+        3187,
+        3213,
+        3239,
+        3473,
+        3499,
+        3785,
+        3811,
+        3863,
+        3889,
+        4695,
+        5007,
+        5033,
+        5059,
+        5085,
+        5189,
+        5215,
+        5241,
+        5631,
+        5865,
+        5891,
+        5917,
+        6307,
+        6333,
+        6359,
+        6411,
+        6437,
+        6463,
+        6489,
+        6515,
+        6541,
+        6567,
+        6827,
+        6853,
+        7165,
+        7191,
+        7217,
+        7348,
+        7374,
+        7504,
+        7530,
+        7634,
+        7790,
+        7816,
+        8284,
+        8310,
+        8336,
+        8362,
+        8388,
+        8414,
+        8440,
+        8466,
+        8492,
+        8518,
+        8544,
+        8570,
+        8596,
+        9038,
+        9090,
+        9116,
+        9142,
+        9168,
+        9428,
+        9454,
+        9480,
+        9506
+      ]
+    },
+    "C02": {
+      "src/hive/pantheon_operators.py": [
+        150,
+        900
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        11
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        117,
+        128,
+        202
+      ]
+    },
+    "C03": {
+      "src/hive/pantheon_operators.py": [
+        301,
+        906
+      ],
+      "src/hive/pantheon_coverage.py": [
+        37
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        17
+      ],
+      "configs/pantheon-verifiers.yaml": [
+        34
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        221,
+        232,
+        308,
+        3915,
+        3941,
+        3967,
+        4357,
+        4383,
+        4409,
+        4435,
+        4461,
+        4487,
+        5137,
+        5163,
+        5501
+      ]
+    },
+    "C04": {
+      "src/hive/pantheon_coverage.py": [
+        38
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        23
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        340,
+        3395
+      ]
+    },
+    "C05": {
+      "src/hive/pantheon_coverage.py": [
+        38
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        29
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        362,
+        2563,
+        2641,
+        2667,
+        2693,
+        2719,
+        2745,
+        5267,
+        5605,
+        6177,
+        6385,
+        6723,
+        7087,
+        8050,
+        8076,
+        8102,
+        8128,
+        8154,
+        10078
+      ]
+    },
+    "C06": {
+      "src/hive/pantheon_coverage.py": [
+        39
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        35
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        401,
+        1523,
+        1549,
+        1601,
+        1627,
+        3317,
+        3343,
+        4123,
+        4617,
+        4643,
+        6983,
+        7009,
+        7035,
+        7061,
+        7113,
+        7139,
+        7660,
+        7738,
+        8648,
+        8674,
+        8700,
+        8726,
+        8752,
+        8778,
+        8804,
+        8830,
+        8856,
+        9350,
+        9376
+      ]
+    },
+    "C07": {
+      "src/hive/pantheon_operators.py": [
+        374,
+        912
+      ],
+      "src/hive/pantheon_coverage.py": [
+        39
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        41
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        450,
+        461,
+        538,
+        1575,
+        4149,
+        5293,
+        5319,
+        5345,
+        5371,
+        5397
+      ]
+    },
+    "C08": {
+      "src/hive/pantheon_runtime.py": [
+        71
+      ],
+      "src/hive/pantheon_operators.py": [
+        443,
+        918
+      ],
+      "src/hive/pantheon_coverage.py": [
+        40
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        47
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        565,
+        576,
+        653,
+        1731,
+        2901,
+        2979,
+        3369,
+        5527,
+        5579,
+        5839,
+        10104
+      ]
+    },
+    "C09": {
+      "src/hive/pantheon_operators.py": [
+        587,
+        924
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        53
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        681,
+        692,
+        765
+      ]
+    },
+    "C10": {
+      "src/hive/pantheon_coverage.py": [
+        40
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        59
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        784,
+        6021,
+        8960,
+        8986
+      ]
+    },
+    "C11": {
+      "src/hive/pantheon_coverage.py": [
+        41
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        65
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        808,
+        1913,
+        1939,
+        1965,
+        1991,
+        2017,
+        2043,
+        2069,
+        2095,
+        2121,
+        2147,
+        2173,
+        6203,
+        6255
+      ]
+    },
+    "C12": {
+      "src/hive/pantheon_coverage.py": [
+        41
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        71
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        842,
+        4279,
+        7998,
+        8024,
+        9896,
+        9922,
+        9948,
+        9974,
+        10000,
+        10026,
+        10052
+      ]
+    },
+    "C13": {
+      "src/hive/pantheon_coverage.py": [
+        42
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        77
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        873,
+        6775,
+        9532,
+        9558,
+        9584,
+        9610,
+        9636,
+        9662,
+        9688,
+        9714,
+        9740,
+        9766,
+        9792,
+        9818,
+        9844,
+        9870
+      ]
+    },
+    "C14": {
+      "src/hive/pantheon_coverage.py": [
+        42
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        83
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        909,
+        1705,
+        3603,
+        6697,
+        10260
+      ]
+    },
+    "C15": {
+      "src/hive/pantheon_coverage.py": [
+        43
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        89
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        934,
+        2849,
+        5553
+      ]
+    },
+    "C16": {
+      "configs/pantheon-capabilities.yaml": [
+        95
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+        37
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        957
+      ]
+    },
+    "C17": {
+      "configs/pantheon-capabilities.yaml": [
+        101
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        494
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        44
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        977,
+        10443
+      ]
+    },
+    "C18": {
+      "configs/pantheon-capabilities.yaml": [
+        107
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        520
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        45
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        997,
+        10448
+      ]
+    },
+    "C19": {
+      "configs/pantheon-capabilities.yaml": [
+        113
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        550
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        46
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1017,
+        10453
+      ]
+    },
+    "C20": {
+      "src/hive/pantheon_runtime.py": [
+        71
+      ],
+      "src/hive/pantheon_operators.py": [
+        698,
+        930
+      ],
+      "src/hive/pantheon_coverage.py": [
+        43
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        119
+      ],
+      "configs/pantheon-verifiers.yaml": [
+        34
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        580
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        47
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1037,
+        1048,
+        1122,
+        3629,
+        3655,
+        3681,
+        3707,
+        3733,
+        3759,
+        5657,
+        7582,
+        7608,
+        9272,
+        9298,
+        9324,
+        10458
+      ]
+    },
+    "C21": {
+      "configs/pantheon-capabilities.yaml": [
+        125
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        622
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        48
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1154,
+        10463
+      ]
+    },
+    "C22": {
+      "configs/pantheon-capabilities.yaml": [
+        131
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        652
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        49
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1174,
+        10468
+      ]
+    },
+    "C23": {
+      "src/hive/pantheon_coverage.py": [
+        44
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        137
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        682
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        50
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1194,
+        4071,
+        4097,
+        4721,
+        4747,
+        4773,
+        4799,
+        6281,
+        7764,
+        7868,
+        7894,
+        7920,
+        7946,
+        7972,
+        10473
+      ]
+    },
+    "C24": {
+      "src/hive/pantheon_coverage.py": [
+        44
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        143
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        708
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        51
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1228,
+        6801,
+        7556,
+        7712,
+        8206,
+        8232,
+        8258,
+        10478
+      ]
+    },
+    "C25": {
+      "configs/pantheon-capabilities.yaml": [
+        149
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1255
+      ]
+    },
+    "C26": {
+      "configs/pantheon-capabilities.yaml": [
+        155
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1275
+      ]
+    },
+    "C3": {
+      "src/hive/cli.py": [
+        66,
+        74
+      ]
+    },
+    "C4": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        617
+      ]
+    },
+    "D01": {
+      "configs/slots.yaml": [
+        658
+      ],
+      "configs/theme-packs/greek.yaml": [
+        44
+      ],
+      "configs/theme-packs/starship.yaml": [
+        43
+      ]
+    },
+    "D02": {
+      "configs/slots.yaml": [
+        672
+      ],
+      "configs/theme-packs/greek.yaml": [
+        45
+      ],
+      "configs/theme-packs/starship.yaml": [
+        44
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        852,
+        1407,
+        1477
+      ]
+    },
+    "D03": {
+      "configs/slots.yaml": [
+        686
+      ],
+      "configs/theme-packs/greek.yaml": [
+        46
+      ],
+      "configs/theme-packs/starship.yaml": [
+        45
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        1412
+      ]
+    },
+    "D04": {
+      "configs/slots.yaml": [
+        700
+      ],
+      "configs/theme-packs/greek.yaml": [
+        47
+      ],
+      "configs/theme-packs/starship.yaml": [
+        46
+      ]
+    },
+    "D05": {
+      "configs/slots.yaml": [
+        714
+      ],
+      "configs/theme-packs/greek.yaml": [
+        48
+      ],
+      "configs/theme-packs/starship.yaml": [
+        47
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        857,
+        1502
+      ]
+    },
+    "D06": {
+      "configs/slots.yaml": [
+        728
+      ],
+      "configs/theme-packs/greek.yaml": [
+        2,
+        49
+      ],
+      "configs/theme-packs/starship.yaml": [
+        48
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        862
+      ]
+    },
+    "D07": {
+      "configs/slots.yaml": [
+        742
+      ],
+      "configs/theme-packs/greek.yaml": [
+        50
+      ],
+      "configs/theme-packs/starship.yaml": [
+        49
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        867
+      ]
+    },
+    "D08": {
+      "configs/slots.yaml": [
+        756
+      ],
+      "configs/theme-packs/greek.yaml": [
+        51
+      ],
+      "configs/theme-packs/starship.yaml": [
+        50
+      ]
+    },
+    "D09": {
+      "configs/slots.yaml": [
+        770
+      ],
+      "configs/theme-packs/greek.yaml": [
+        52
+      ],
+      "configs/theme-packs/starship.yaml": [
+        51
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        872,
+        1362,
+        1417,
+        1482,
+        1512
+      ]
+    },
+    "D11": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        1422
+      ]
+    },
+    "D12": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        877
+      ]
+    },
+    "D25": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        746
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        52
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10483
+      ]
+    },
+    "D26": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        772
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        53
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10488
+      ]
+    },
+    "D27": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        806
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        54
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10493
+      ]
+    },
+    "D28": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        832
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        55
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10498
+      ]
+    },
+    "D29": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        862
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        56
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10503
+      ]
+    },
+    "D30": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        908
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        57
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10508
+      ]
+    },
+    "D31": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        938
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        58
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10513
+      ]
+    },
+    "D32": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        968
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        59
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10518
+      ]
+    },
+    "D6": {
+      "src/hive/slot_registry.py": [
+        35,
+        391
+      ]
+    },
+    "E03": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        917
+      ]
+    },
+    "E06": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        922
+      ]
+    },
+    "E08": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        927
+      ]
+    },
+    "E33": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1018
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        60
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10523
+      ]
+    },
+    "E34": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1048
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        61
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10528
+      ]
+    },
+    "E35": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1086
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        62
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10533
+      ]
+    },
+    "E36": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1112
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        63
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10538
+      ]
+    },
+    "E37": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1146
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        64
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10543
+      ]
+    },
+    "E38": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1176
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        65
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10548
+      ]
+    },
+    "E39": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1210
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        66
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10553
+      ]
+    },
+    "E40": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1240
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        67
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10558
+      ]
+    },
+    "F01": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        27
+      ]
+    },
+    "F15": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        27
+      ]
+    },
+    "F4": {
+      "configs/slots.yaml": [
+        54
+      ]
+    },
+    "F41": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1286
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        68
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10563
+      ]
+    },
+    "F42": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1320
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        69
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10568
+      ]
+    },
+    "F43": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1358
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        70
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10573
+      ]
+    },
+    "F44": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1392
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        71
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10578
+      ]
+    },
+    "F45": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1422
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        72
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10583
+      ]
+    },
+    "F46": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1452
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        73
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10588
+      ]
+    },
+    "F47": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1482
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        74
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10593
+      ]
+    },
+    "F48": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1516
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        75
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10598
+      ]
+    },
+    "G3": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        617,
+        619,
+        625
+      ]
+    },
+    "G7": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        18
+      ]
+    },
+    "L12": {
+      "configs/pantheon-model-catalog.json": [
+        5129,
+        5132,
+        5145,
+        9679,
+        9682,
+        9695,
+        9924,
+        9927,
+        9940
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        431,
+        438,
+        552,
+        5291,
+        8672,
+        8854
+      ]
+    },
+    "L2": {
+      "configs/pantheon-model-catalog.json": [
+        5164,
+        5167,
+        5180,
+        5254,
+        5269,
+        5272,
+        5285
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        20
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        553,
+        556,
+        5317,
+        5395
+      ]
+    },
+    "L3": {
+      "configs/pantheon-model-catalog.json": [
+        9819,
+        9822,
+        9835
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        435,
+        8776
+      ]
+    },
+    "L4": {
+      "configs/pantheon-model-catalog.json": [
+        5199,
+        5202,
+        5215
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        554,
+        5343
+      ]
+    },
+    "L6": {
+      "configs/pantheon-model-catalog.json": [
+        5234,
+        5237,
+        5250,
+        5304,
+        5307,
+        5320,
+        9699,
+        9714,
+        9717,
+        9730,
+        9784,
+        9787,
+        9800,
+        9854,
+        9857,
+        9870
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        432,
+        434,
+        436,
+        555,
+        5369,
+        5421,
+        8698,
+        8750,
+        8802
+      ]
+    },
+    "M1": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        526,
+        527,
+        529,
+        535,
+        1586,
+        1592,
+        1597
+      ]
+    },
+    "M2": {
+      "src/hive/pantheon_runtime.py": [
+        82
+      ],
+      "src/hive/cli.py": [
+        55
+      ],
+      "build/unified-v4-20261208/public-evidence/CURRENT_STATUS.json": [
+        6,
+        7
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        544,
+        545,
+        547,
+        553,
+        1596,
+        1602,
+        1607
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        841
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        55
+      ]
+    },
+    "M3": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        599,
+        601,
+        607
+      ]
+    },
+    "M5": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        599,
+        601,
+        607
+      ]
+    },
+    "P0": {
+      "src/hive/selection_pipeline.py": [
+        3,
+        41,
+        65,
+        107
+      ],
+      "src/hive/cli.py": [
+        269
+      ]
+    },
+    "P01": {
+      "src/hive/slot_registry.py": [
+        354,
+        355,
+        552,
+        579,
+        580
+      ],
+      "src/hive/pantheon_guide.py": [
+        15
+      ],
+      "configs/slots.yaml": [
+        110,
+        316
+      ],
+      "configs/theme-packs/greek.yaml": [
+        7
+      ],
+      "configs/theme-packs/starship.yaml": [
+        6
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        864,
+        1548
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        56,
+        80
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10326
+      ]
+    },
+    "P02": {
+      "src/hive/pantheon_guide.py": [
+        19
+      ],
+      "configs/slots.yaml": [
+        102,
+        104,
+        127
+      ],
+      "configs/theme-packs/greek.yaml": [
+        8
+      ],
+      "configs/theme-packs/starship.yaml": [
+        7
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        522,
+        1288,
+        1597
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+        20
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        45,
+        68,
+        81
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10327
+      ]
+    },
+    "P03": {
+      "src/hive/pantheon_guide.py": [
+        20
+      ],
+      "configs/slots.yaml": [
+        144
+      ],
+      "configs/theme-packs/greek.yaml": [
+        9
+      ],
+      "configs/theme-packs/starship.yaml": [
+        8
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        50,
+        84,
+        1288,
+        1638,
+        2284
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        19,
+        29,
+        30,
+        68,
+        82
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10328
+      ]
+    },
+    "P04": {
+      "configs/slots.yaml": [
+        161,
+        264
+      ],
+      "configs/theme-packs/greek.yaml": [
+        10
+      ],
+      "configs/theme-packs/starship.yaml": [
+        9
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        196,
+        294,
+        320,
+        864,
+        1089,
+        1288,
+        1599,
+        1663
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        34,
+        37,
+        38,
+        56,
+        62,
+        68,
+        81,
+        83
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10329
+      ]
+    },
+    "P05": {
+      "src/hive/pantheon_guide.py": [
+        21
+      ],
+      "configs/slots.yaml": [
+        105,
+        178
+      ],
+      "configs/theme-packs/greek.yaml": [
+        11
+      ],
+      "configs/theme-packs/starship.yaml": [
+        10
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        17,
+        50,
+        84,
+        111,
+        197,
+        253,
+        294,
+        320,
+        522,
+        582,
+        941,
+        1288,
+        1696,
+        1698
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        28,
+        29,
+        30,
+        31,
+        34,
+        36,
+        37,
+        38,
+        45,
+        47,
+        58,
+        68,
+        84
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10330
+      ]
+    },
+    "P06": {
+      "src/hive/pantheon_guide.py": [
+        24
+      ],
+      "configs/slots.yaml": [
+        106,
+        108,
+        195
+      ],
+      "configs/theme-packs/greek.yaml": [
+        12
+      ],
+      "configs/theme-packs/starship.yaml": [
+        11
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        471,
+        625,
+        654,
+        864,
+        970,
+        1050,
+        1051,
+        1394,
+        1698,
+        1749,
+        1854,
+        2284
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        19,
+        43,
+        48,
+        49,
+        56,
+        59,
+        61,
+        71,
+        84,
+        85,
+        88
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10331
+      ]
+    },
+    "P07": {
+      "src/hive/pantheon_guide.py": [
+        22
+      ],
+      "configs/slots.yaml": [
+        212,
+        246,
+        431
+      ],
+      "configs/theme-packs/greek.yaml": [
+        13
+      ],
+      "configs/theme-packs/starship.yaml": [
+        12
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        197,
+        347,
+        376,
+        1020,
+        1050,
+        1089,
+        1115,
+        1148,
+        1179,
+        1213,
+        1242,
+        1289,
+        1550,
+        1640,
+        1665,
+        1794,
+        1796,
+        2284
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+        20
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        19,
+        34,
+        39,
+        40,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        80,
+        82,
+        83,
+        86
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10332
+      ]
+    },
+    "P08": {
+      "src/hive/selection_pipeline.py": [
+        1,
+        684
+      ],
+      "configs/slots.yaml": [
+        229
+      ],
+      "configs/theme-packs/greek.yaml": [
+        14
+      ],
+      "configs/theme-packs/starship.yaml": [
+        13
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        111,
+        471,
+        625,
+        655,
+        749,
+        1051,
+        1323,
+        1394,
+        1424,
+        1823,
+        1825,
+        1854,
+        2287,
+        2289
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        19,
+        31,
+        43,
+        48,
+        49,
+        52,
+        61,
+        69,
+        71,
+        72,
+        87,
+        88,
+        97
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10333
+      ]
+    },
+    "P09": {
+      "configs/slots.yaml": [
+        247
+      ],
+      "configs/theme-packs/greek.yaml": [
+        2,
+        15
+      ],
+      "configs/theme-packs/starship.yaml": [
+        14
+      ],
+      "build/unified-v4-20261208/public-evidence/CURRENT_STATUS.json": [
+        22
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        802,
+        882
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        5,
+        115,
+        835,
+        1425,
+        1455,
+        1852,
+        1854,
+        1974
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+        20,
+        86,
+        90
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        31,
+        55,
+        72,
+        73,
+        88,
+        92,
+        97
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10334
+      ]
+    },
+    "P10": {
+      "src/hive/pantheon_guide.py": [
+        25
+      ],
+      "configs/slots.yaml": [
+        103,
+        265,
+        299
+      ],
+      "configs/theme-packs/greek.yaml": [
+        16
+      ],
+      "configs/theme-packs/starship.yaml": [
+        15
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        253,
+        775,
+        809,
+        865,
+        911,
+        941,
+        1599,
+        1881
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        36,
+        53,
+        54,
+        56,
+        57,
+        58,
+        81,
+        89
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10335
+      ]
+    },
+    "P11": {
+      "src/hive/pantheon_guide.py": [
+        17
+      ],
+      "configs/slots.yaml": [
+        282
+      ],
+      "configs/theme-packs/greek.yaml": [
+        17
+      ],
+      "configs/theme-packs/starship.yaml": [
+        16
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        887
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        629,
+        1155,
+        1179,
+        1485,
+        1519,
+        1854,
+        1914,
+        2404
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        22,
+        48,
+        64,
+        65,
+        74,
+        75,
+        88,
+        90
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10336
+      ]
+    },
+    "P12": {
+      "src/hive/pantheon_guide.py": [
+        18
+      ],
+      "configs/slots.yaml": [
+        107,
+        300
+      ],
+      "configs/theme-packs/greek.yaml": [
+        18
+      ],
+      "configs/theme-packs/starship.yaml": [
+        17
+      ],
+      "build/unified-v4-20261208/public-evidence/CURRENT_STATUS.json": [
+        22
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        807
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        5,
+        17,
+        1289,
+        1947,
+        2476,
+        2480
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+        20,
+        74,
+        86,
+        90
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        35
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        28,
+        68,
+        91,
+        97
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10337
+      ]
+    },
+    "P13": {
+      "src/hive/slot_registry.py": [
+        35,
+        391
+      ],
+      "src/hive/pantheon_guide.py": [
+        23,
+        26
+      ],
+      "configs/slots.yaml": [
+        317,
+        351
+      ],
+      "configs/theme-packs/greek.yaml": [
+        2,
+        19
+      ],
+      "configs/theme-packs/starship.yaml": [
+        18
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        812
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1972
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        92
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10338
+      ]
+    },
+    "P14": {
+      "configs/slots.yaml": [
+        334
+      ],
+      "configs/theme-packs/greek.yaml": [
+        20
+      ],
+      "configs/theme-packs/starship.yaml": [
+        19
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        2009,
+        2500,
+        2504
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        93
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10339
+      ]
+    },
+    "P15": {
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        2042,
+        2524,
+        2528
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        94
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10340
+      ]
+    },
+    "P16": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        817,
+        892
+      ]
+    },
+    "P17": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        897
+      ]
+    },
+    "P19": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        822,
+        902
+      ]
+    },
+    "P2": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        308,
+        326,
+        332
+      ]
+    },
+    "P21": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        907
+      ]
+    },
+    "P24": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        912
+      ]
+    },
+    "P26": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        1372
+      ]
+    },
+    "P34": {
+      "build/unified-v4-20261208/public-evidence/updates/index.json": [
+        1367,
+        1527
+      ]
+    },
+    "R0": {
+      "src/hive/pantheon_contracts.py": [
+        184,
+        513
+      ],
+      "src/hive/pantheon_runtime.py": [
+        8,
+        83,
+        159
+      ],
+      "src/hive/pantheon_policy.py": [
+        1,
+        33,
+        69
+      ],
+      "src/hive/pantheon_guide.py": [
+        38,
+        76
+      ]
+    },
+    "R1": {
+      "src/hive/pantheon_contracts.py": [
+        184,
+        514,
+        515,
+        516
+      ],
+      "src/hive/pantheon_runtime.py": [
+        8,
+        17,
+        147,
+        232,
+        233,
+        357
+      ],
+      "src/hive/pantheon_policy.py": [
+        1,
+        10,
+        12,
+        33,
+        69
+      ],
+      "src/hive/pantheon_selection_bridge.py": [
+        234,
+        464
+      ],
+      "src/hive/pantheon_guide.py": [
+        38,
+        76
+      ],
+      "configs/pantheon-model-catalog.json": [
+        5339,
+        5342,
+        5355,
+        5374,
+        5377,
+        5390,
+        5899,
+        5902,
+        5915,
+        5934,
+        5937,
+        5950,
+        5969,
+        5972,
+        5985,
+        6004,
+        6007,
+        6020,
+        6039,
+        6042,
+        6055
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1289
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        68
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        61,
+        62,
+        63,
+        5447,
+        5473,
+        5863,
+        5889,
+        5915,
+        5941,
+        5967
+      ]
+    },
+    "R2": {
+      "src/hive/pantheon_contracts.py": [
+        184,
+        515,
+        517,
+        518,
+        529,
+        541,
+        566
+      ],
+      "src/hive/pantheon_runtime.py": [
+        159,
+        230,
+        231,
+        362
+      ],
+      "src/hive/pantheon_policy.py": [
+        13,
+        35
+      ],
+      "src/hive/pantheon_selection_bridge.py": [
+        432
+      ],
+      "configs/pantheon-model-catalog.json": [
+        6074,
+        6077,
+        6090
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1289
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        68
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        5993
+      ]
+    },
+    "R3": {
+      "src/hive/pantheon_contracts.py": [
+        184,
+        515,
+        516,
+        518,
+        519,
+        531,
+        542
+      ],
+      "src/hive/pantheon_runtime.py": [
+        159,
+        230,
+        362
+      ],
+      "src/hive/pantheon_policy.py": [
+        13,
+        36
+      ],
+      "src/hive/pantheon_selection_bridge.py": [
+        432
+      ]
+    },
+    "RCP01": {
+      "src/hive/pantheon_contracts.py": [
+        38
+      ],
+      "src/hive/pantheon_runtime.py": [
+        15,
+        45,
+        153
+      ],
+      "src/hive/pantheon_operators.py": [
+        1
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        207
+      ]
+    },
+    "RCP02": {
+      "src/hive/pantheon_contracts.py": [
+        38
+      ],
+      "src/hive/pantheon_runtime.py": [
+        15,
+        45,
+        154,
+        757
+      ],
+      "src/hive/pantheon_operators.py": [
+        1
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        212
+      ]
+    },
+    "RCP03": {
+      "src/hive/pantheon_contracts.py": [
+        39
+      ],
+      "src/hive/pantheon_runtime.py": [
+        158
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        217
+      ]
+    },
+    "RCP04": {
+      "src/hive/pantheon_contracts.py": [
+        39
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        222
+      ]
+    },
+    "RCP05": {
+      "src/hive/pantheon_contracts.py": [
+        40
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        227
+      ]
+    },
+    "RCP06": {
+      "src/hive/pantheon_contracts.py": [
+        40
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        232
+      ]
+    },
+    "RCP07": {
+      "src/hive/pantheon_contracts.py": [
+        41
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        237
+      ]
+    },
+    "RCP08": {
+      "src/hive/pantheon_contracts.py": [
+        41
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        243
+      ]
+    },
+    "RCP09": {
+      "src/hive/pantheon_contracts.py": [
+        42
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        248
+      ]
+    },
+    "RCP10": {
+      "src/hive/pantheon_contracts.py": [
+        42
+      ],
+      "src/hive/pantheon_runtime.py": [
+        158
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        253
+      ]
+    },
+    "S01": {
+      "src/hive/slot_registry.py": [
+        5,
+        35,
+        354,
+        355,
+        391,
+        392,
+        403
+      ],
+      "src/hive/pantheon_guide.py": [
+        16,
+        24
+      ],
+      "configs/slots.yaml": [
+        352,
+        426,
+        471
+      ],
+      "configs/theme-packs/greek.yaml": [
+        22
+      ],
+      "configs/theme-packs/starship.yaml": [
+        21
+      ]
+    },
+    "S02": {
+      "src/hive/slot_registry.py": [
+        621
+      ],
+      "configs/slots.yaml": [
+        367,
+        622
+      ],
+      "configs/theme-packs/greek.yaml": [
+        23
+      ],
+      "configs/theme-packs/starship.yaml": [
+        22
+      ]
+    },
+    "S03": {
+      "configs/slots.yaml": [
+        382
+      ],
+      "configs/theme-packs/greek.yaml": [
+        24
+      ],
+      "configs/theme-packs/starship.yaml": [
+        23
+      ]
+    },
+    "S04": {
+      "src/hive/pantheon_contracts.py": [
+        459
+      ],
+      "configs/slots.yaml": [
+        397
+      ],
+      "configs/theme-packs/greek.yaml": [
+        25
+      ],
+      "configs/theme-packs/starship.yaml": [
+        24
+      ]
+    },
+    "S05": {
+      "src/hive/slot_registry.py": [
+        621
+      ],
+      "src/hive/pantheon_contracts.py": [
+        470
+      ],
+      "src/hive/pantheon_runtime.py": [
+        9,
+        19,
+        20,
+        75,
+        85,
+        165,
+        174,
+        195,
+        197,
+        277,
+        420,
+        660,
+        697,
+        698,
+        810,
+        845,
+        871
+      ],
+      "src/hive/pantheon_verification.py": [
+        1,
+        27
+      ],
+      "src/hive/pantheon_selection_bridge.py": [
+        5,
+        294,
+        313,
+        444
+      ],
+      "src/hive/pantheon_guide.py": [
+        24
+      ],
+      "configs/slots.yaml": [
+        366,
+        412
+      ],
+      "configs/theme-packs/greek.yaml": [
+        2,
+        26
+      ],
+      "configs/theme-packs/starship.yaml": [
+        25
+      ]
+    },
+    "S06": {
+      "src/hive/pantheon_contracts.py": [
+        555
+      ],
+      "configs/slots.yaml": [
+        427
+      ],
+      "configs/theme-packs/greek.yaml": [
+        27
+      ],
+      "configs/theme-packs/starship.yaml": [
+        26
+      ]
+    },
+    "S07": {
+      "src/hive/pantheon_runtime.py": [
+        273
+      ],
+      "src/hive/pantheon_guide.py": [
+        18
+      ],
+      "configs/slots.yaml": [
+        442
+      ],
+      "configs/theme-packs/greek.yaml": [
+        28
+      ],
+      "configs/theme-packs/starship.yaml": [
+        27
+      ]
+    },
+    "S08": {
+      "src/hive/pantheon_contracts.py": [
+        554,
+        557
+      ],
+      "src/hive/pantheon_runtime.py": [
+        8,
+        352,
+        361
+      ],
+      "src/hive/pantheon_policy.py": [
+        1,
+        32,
+        136,
+        158,
+        188
+      ],
+      "configs/slots.yaml": [
+        457
+      ],
+      "configs/theme-packs/greek.yaml": [
+        29
+      ],
+      "configs/theme-packs/starship.yaml": [
+        28
+      ]
+    },
+    "S09": {
+      "configs/slots.yaml": [
+        472
+      ],
+      "configs/theme-packs/greek.yaml": [
+        30
+      ],
+      "configs/theme-packs/starship.yaml": [
+        29
+      ]
+    },
+    "S10": {
+      "configs/slots.yaml": [
+        487
+      ],
+      "configs/theme-packs/greek.yaml": [
+        31
+      ],
+      "configs/theme-packs/starship.yaml": [
+        30
+      ]
+    },
+    "S11": {
+      "src/hive/slot_registry.py": [
+        392
+      ],
+      "configs/slots.yaml": [
+        502
+      ],
+      "configs/theme-packs/greek.yaml": [
+        32
+      ],
+      "configs/theme-packs/starship.yaml": [
+        31
+      ]
+    },
+    "S12": {
+      "src/hive/pantheon_guide.py": [
+        26
+      ],
+      "configs/slots.yaml": [
+        517
+      ],
+      "configs/theme-packs/greek.yaml": [
+        33
+      ],
+      "configs/theme-packs/starship.yaml": [
+        32
+      ]
+    },
+    "S13": {
+      "configs/slots.yaml": [
+        532
+      ],
+      "configs/theme-packs/greek.yaml": [
+        34
+      ],
+      "configs/theme-packs/starship.yaml": [
+        33
+      ]
+    },
+    "S14": {
+      "configs/slots.yaml": [
+        546
+      ],
+      "configs/theme-packs/greek.yaml": [
+        35
+      ],
+      "configs/theme-packs/starship.yaml": [
+        34
+      ]
+    },
+    "S15": {
+      "src/hive/pantheon_runtime.py": [
+        229
+      ],
+      "configs/slots.yaml": [
+        560
+      ],
+      "configs/theme-packs/greek.yaml": [
+        36
+      ],
+      "configs/theme-packs/starship.yaml": [
+        35
+      ]
+    },
+    "S16": {
+      "configs/slots.yaml": [
+        574
+      ],
+      "configs/theme-packs/greek.yaml": [
+        37
+      ],
+      "configs/theme-packs/starship.yaml": [
+        36
+      ]
+    },
+    "S17": {
+      "configs/slots.yaml": [
+        588
+      ],
+      "configs/theme-packs/greek.yaml": [
+        38
+      ],
+      "configs/theme-packs/starship.yaml": [
+        37
+      ]
+    },
+    "S18": {
+      "configs/slots.yaml": [
+        602
+      ],
+      "configs/theme-packs/greek.yaml": [
+        39
+      ],
+      "configs/theme-packs/starship.yaml": [
+        38
+      ]
+    },
+    "S19": {
+      "configs/slots.yaml": [
+        616
+      ],
+      "configs/theme-packs/greek.yaml": [
+        40
+      ],
+      "configs/theme-packs/starship.yaml": [
+        39
+      ]
+    },
+    "S20": {
+      "configs/slots.yaml": [
+        630
+      ],
+      "configs/theme-packs/greek.yaml": [
+        41
+      ],
+      "configs/theme-packs/starship.yaml": [
+        40
+      ]
+    },
+    "S21": {
+      "configs/slots.yaml": [
+        644
+      ],
+      "configs/theme-packs/greek.yaml": [
+        42
+      ],
+      "configs/theme-packs/starship.yaml": [
+        41
+      ]
+    },
+    "SYS01": {
+      "src/hive/slot_registry.py": [
+        392,
+        403
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        162
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1295
+      ]
+    },
+    "SYS02": {
+      "configs/pantheon-capabilities.yaml": [
+        166
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1315
+      ]
+    },
+    "SYS03": {
+      "configs/pantheon-capabilities.yaml": [
+        170
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1335
+      ]
+    },
+    "SYS04": {
+      "configs/pantheon-capabilities.yaml": [
+        174
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1355
+      ]
+    },
+    "SYS05": {
+      "configs/pantheon-capabilities.yaml": [
+        178
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1375
+      ]
+    },
+    "SYS06": {
+      "configs/pantheon-capabilities.yaml": [
+        182
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1395
+      ]
+    },
+    "SYS07": {
+      "configs/pantheon-capabilities.yaml": [
+        186
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1415
+      ]
+    },
+    "SYS08": {
+      "configs/pantheon-capabilities.yaml": [
+        190
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1435
+      ]
+    },
+    "SYS09": {
+      "configs/pantheon-capabilities.yaml": [
+        194
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1455
+      ]
+    },
+    "SYS10": {
+      "configs/pantheon-capabilities.yaml": [
+        198
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1475
+      ]
+    },
+    "SYS11": {
+      "src/hive/slot_registry.py": [
+        392
+      ],
+      "configs/pantheon-capabilities.yaml": [
+        202
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        1495
+      ]
+    },
+    "T3": {
+      "src/hive/cli.py": [
+        167,
+        169
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        17,
+        23,
+        50,
+        84,
+        136,
+        226,
+        253,
+        295,
+        301,
+        376,
+        631,
+        1149,
+        1289,
+        1295,
+        1550,
+        1556,
+        2127,
+        2168,
+        2173
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Cohesive_Results_2026-12-06.md": [
+        25
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        14,
+        15,
+        28,
+        29,
+        30,
+        32,
+        35,
+        36,
+        37,
+        40,
+        48,
+        64,
+        68,
+        80
+      ]
+    },
+    "T5": {
+      "configs/pantheon-model-catalog.json": [
+        2679,
+        2682,
+        2695,
+        2714,
+        2717,
+        2730
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        46,
+        47,
+        3471,
+        3497
+      ]
+    },
+    "T51": {
+      "src/hive/slot_registry.py": [
+        2,
+        391,
+        449
+      ]
+    },
+    "T52": {
+      "src/hive/slot_registry.py": [
+        2,
+        599
+      ]
+    },
+    "T55": {
+      "src/hive/slot_registry.py": [
+        2
+      ]
+    },
+    "X0": {
+      "configs/slots.yaml": [
+        53
+      ]
+    },
+    "X12": {
+      "src/hive/slot_registry.py": [
+        391
+      ],
+      "src/hive/pantheon_coverage.py": [
+        153,
+        164
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        1949,
+        1955,
+        2475,
+        2480,
+        2481,
+        2505,
+        2529
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        3
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        91,
+        100
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10357
+      ]
+    },
+    "X14": {
+      "src/hive/pantheon_coverage.py": [
+        153,
+        164
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        2011,
+        2017,
+        2481,
+        2499,
+        2504,
+        2505,
+        2529
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        3
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        93,
+        100
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10358
+      ]
+    },
+    "X15": {
+      "src/hive/pantheon_coverage.py": [
+        153,
+        164
+      ],
+      "build/unified-v4-20261208/public-evidence/implementation/cohesive-20261206/capability-inventory.json": [
+        2044,
+        2050,
+        2481,
+        2505,
+        2523,
+        2528,
+        2529
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        3
+      ],
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Capability_Inventory_2026-12-06.md": [
+        94,
+        100
+      ],
+      "build/unified-v4-20261208/coverage-reconciliation.json": [
+        10359
+      ]
+    },
+    "X3": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        39
+      ]
+    },
+    "X4": {
+      "build/unified-v4-20261208/public-evidence/updates/HIVE_Pantheon_Integration_2026-12-06.md": [
+        47
+      ]
+    }
+  },
+  "interpretation": [
+    "Repeated references to a qualified ID are not declaration collisions. Duplicate IDs are checked separately within authoritative source sections.",
+    "Shared suffixes across namespaces are ambiguity hazards; never joined. Local IDs in a declared YAML/JSON section are qualified only by that explicit section.",
+    "Explicit existing alias mapping only; no fuzzy or bare-short-ID joins. Roundtrip does not prove persisted record migration.",
+    "Namespace ranges include planned IDs; public text may reference older short IDs. Token occurrence is not proof that runtime joined it."
+  ],
+  "first_work_order_gaps": {
+    "item3": "partial: explicit engine-key/seat aliases and roundtrip generated; Store-wide legacy record-ID to slot migration and unmapped list NOT INSPECTED; canonical c5d forbidden.",
+    "item4": "partial: generated bounded source/config/public-receipt collision/reference report; no whole-tree/historical code/log/receipt census.",
+    "legacy_store_migration": "NOT_INSPECTED"
+  },
+  "subsequent_package_evidence_not_part_of_id_scan": {
+    "status": "HISTORICAL_AS_OF_ACCEPTANCE_MISSING_F1",
+    "report": "build/unified-v4-20261208/PACKAGE_ACCEPTED.md",
+    "wheel": "build/unified-v4-20261208/final-package-20261208-045717-accepted/wheel/hive_local-0.4.0.dev1-py3-none-any.whl",
+    "wheel_sha256": "5843ccacb403cc08d48de750ab9b87b34c8910f654c712b2188d92069da28cad",
+    "source_manifest_entries": 214,
+    "source_before_after_equal": true,
+    "installed_cli_processes": 46,
+    "meaning": "Prior5843wheel passed46processes for its as-of source and lacks F1. It is retained historical evidence; current corrected57a2wheel is separately accepted. None of this audits Store legacy IDs."
+  },
+  "source_snapshot_update": {
+    "scope": "All36allowlisted source hashes re-read; only coverage file changed. Prior-wheel exact one-line deepcopy replacement verified; no line or ID-reference change, so declaration/alias/token results retained.",
+    "changes": [
+      {
+        "path": "src/hive/pantheon_coverage.py",
+        "prior_sha256": "5deb99d44e1c8ac38d30b420ab71a6bb6895f3f32e4a1857eafea9ade6b2d0a5",
+        "current_sha256": "7727dee2f0c5de51726fb505729640a1434f40dfd52ca46d66853a33937b890a",
+        "prior_bytes": 23029,
+        "current_bytes": 23044
+      }
+    ],
+    "tests_run": false,
+    "stores_inspected": false
+  },
+  "current_handoff_state": {
+    "status": "ACCEPTED_SCOPED_ENGINEERING_DELIVERED",
+    "coverage_review": "Initial189pass1fail preserved;root218pass repair;independent unchangedF1source1pass and installedtrue/true with oldfalse/falsenegativecontrol accepted",
+    "coverage_sha256": "7727dee2f0c5de51726fb505729640a1434f40dfd52ca46d66853a33937b890a",
+    "package": "Current57a2wheel accepted48installedprocesses(46workflow+2identity/F1),8blocks,firstattemptpass;PACKAGE_CURRENT.md",
+    "pending_build_gates": []
+  },
+  "current_package_evidence_not_part_of_id_scan": {
+    "report": "build/unified-v4-20261208/PACKAGE_CURRENT.md",
+    "wheel": "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/wheel/hive_local-0.4.0.dev1-py3-none-any.whl",
+    "wheel_sha256": "57a2eab03f77f337292a2d8d3204285ac997db450f52bf74b8febc745f0aa36c",
+    "source_manifest": "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/source-before.json",
+    "source_manifest_sha256": "2201c2c62a1018f945d3b475ccd117b7e60ba661146b08bb75e5f34365f37d15",
+    "source_manifest_entries": 214,
+    "qualification": "UNKNOWN",
+    "scope": "Separate installed public synthetic engineering evidence; IDscan remains36files1500917bytes with no Store migration audit."
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "pending": {
+    "invocation_id": "17a8fb7c25224deea873099611b8af00",
+    "operation_id": "sj-5c315bae62fd/r1/propose#1",
+    "task_id": "sj-5c315bae62fd",
+    "route": "t3-claude",
+    "requirement_revision": 2,
+    "native_request_digest": "4f4ba1e17d0ab7322a328c07db56340ad50b2a5159f1fd2a452b4c49d1af07a0",
+    "request_ref": "artifacts/f41fe34a12e1305144ec616561ca6417c43bb0c8bd6c7c9668b051f005bc044e.json",
+    "host_request": {
+      "brief": "HIVE invocation 17a8fb7c25224deea873099611b8af00 (operation sj-5c315bae62fd/r1/propose#1, requirement r2). Work ONLY on: viewer.css in your own checkout of the pinned base (base hash 9020008aa2403d4c78b077d6729e5dafc0a5f1f035183fd133e54a4099066594). Reply with ONE JSON object: {\"request_digest\": \"4f4ba1e17d0ab7322a328c07db56340ad50b2a5159f1fd2a452b4c49d1af07a0\", \"files\": {\"viewer.css\": \"<complete final text>\"}, \"summary\": \"<text>\"}. Echo request_digest exactly. Do not touch other files, start other sessions, or push anything.\n\nThe task packet below is authoritative and digest-bound (sha256 8451e6719919c41efc1aa5390b46b14648fd8be713613a4d03707035059a8635); follow its objective, every amendment and its current instructions. Its run/check wording describes HIVE's own checks: you return final file contents only.\n--- HIVE TASK PACKET sha256 8451e6719919c41efc1aa5390b46b14648fd8be713613a4d03707035059a8635 ---\nHIVE source task: job sj-5c315bae62fd, operation sj-5c315bae62fd/r1/propose#1, requirement revision 2, pinned base 2c4a97d8029ce13c81036ba4a63988d7332c94d5.\nWork directly in this workspace with the read, grep, glob and edit tools. Do NOT reply with JSON edits; change the file with the edit tool, keeping it syntactically valid.\nEditable files (only these): viewer.css.\nRead these API files BEFORE editing (read-only, never edit them): TASK.md, .hive-checks/check.cjs.\nAfter editing, run EXACTLY the declared check command(s), from the workspace root, and use the output as feedback; fix and re-run until it passes:\n    \"C:/Program Files/nodejs/node.exe\" ./.hive-checks/check.cjs css .\nDo not modify the checker or any other file. The 'N| ' prefixes in the source excerpt below are display-only line numbers, not file text.\n\n--- SOURCE PACKET ---\nOBJECTIVE: Implement the responsive amber replay review styling in viewer.css as specified by TASK.md and current authoritative amendments.\nCONSTRAINT: Own only viewer.css; return JSON edits, do not modify the native HIVE workspace.\nCONSTRAINT: No dependencies, network, publication, accepted-artifact edits or checker changes.\nOPERATOR AMENDMENTS (current requirement; later revisions win):\n[r2] Authoritative correction for the replay review: replace the initial amber accent with purple #b794f4, and set --surface to #16121f. Preserve responsive layout, visible focus, readable controls and natural video proportions. The current requirement supersedes the amber wording in TASK.md and objective. No other files may change.\nALLOWED FILES: viewer.css\nOmissions are marked; text outside the shown lines exists but is not shown.\n=== viewer.css (lines 1-1 of 1; omitted: none)\n    1| /* HIVE P07 viewer style placeholder */\n=== TASK.md (read-only)\n# Tub Flight replay review\nBuild a useful, accessible review interface around an existing five-second video with id clip.\nThe independent behavior worker owns viewer.js; the style worker owns viewer.css. HIVE alone applies returned edits.\nBehavior: add heading Tub Flight replay and a .review-controls section; real buttons with ids replay-play,\nreplay-pause, replay-restart, a labeled range replay-seek, and an aria-live replay-status text.\nPlay starts the existing video, Pause pauses it, Restart pauses and sets currentTime=0, seek uses seconds and\nclamps to duration. Sync slider/status to timeupdate, durationchange/loadedmetadata and play/pause/ended.\nUse safe textContent, no network, dependencies or autoplay. Keep native video controls too.\nBrowser script must execute with this DOM at load. The provided functional check simulates real video events;\nfinal acceptance also uses an actual browser and pixels. Expose no implementation-only product language.\nStyle: readable dark review page, responsive 320px video at its natural 320x420 aspect, wrapping controls,\nvisible keyboard focus, no hidden video or clipping. Initial accent is amber #f59e0b. If an addressed\nauthoritative amendment changes the accent, the current amendment wins. Use :root --accent and --surface variables.\nNo modification to checker, task, source evidence, unrelated files or accepted outputs.\n\n\n--- END HIVE TASK PACKET ---",
+      "deadline_ts": 1796520271.1876898,
+      "execution_owner": "t3",
+      "packet_sha256": "8451e6719919c41efc1aa5390b46b14648fd8be713613a4d03707035059a8635",
+      "provider": "claudeAgent",
+      "request_digest": "4f4ba1e17d0ab7322a328c07db56340ad50b2a5159f1fd2a452b4c49d1af07a0",
+      "result_schema": {
+        "files": {
+          "viewer.css": "<complete final text>"
+        },
+        "request_digest": "4f4ba1e17d0ab7322a328c07db56340ad50b2a5159f1fd2a452b4c49d1af07a0",
+        "summary": "<text>"
+      }
+    },
+    "created_at": 1796518852.2057672
+  },
+  "artifact": {
+    "base_texts_ref": "artifacts/10a9241e25894c11272ff63e752a4ef1149f090b6cb2846878b4226321c67ef6.json",
+    "check_commands": [
+      "\"C:/Program Files/nodejs/node.exe\" ./.hive-checks/check.cjs css ."
+    ],
+    "contract_ref": "artifacts/5c315bae62fd441caa6c4618ec6c0c84d53ada35ab33e15f8dbbe93af3653b0b.json",
+    "kind": "harness_bridge_request",
+    "native_config": {
+      "call_timeout_s": 180.0,
+      "context_length": 32768,
+      "global_paths": [],
+      "max_out": 4096,
+      "model": "claude-sonnet-5-5",
+      "read_files": [
+        "TASK.md",
+        ".hive-checks/check.cjs"
+      ],
+      "route": "t3-claude",
+      "sdk_root": null,
+      "state_root": null,
+      "timeout_s": 1800.0,
+      "upstream": [
+        "127.0.0.1",
+        1234
+      ]
+    },
+    "native_request": {
+      "allowed_files": [
+        "viewer.css"
+      ],
+      "base_hash": "9020008aa2403d4c78b077d6729e5dafc0a5f1f035183fd133e54a4099066594",
+      "deadline_ts": 1796520271.1876898,
+      "execution_owner": "",
+      "generation": 4,
+      "invocation_id": "17a8fb7c25224deea873099611b8af00",
+      "model": "claude-sonnet-5-5",
+      "operation_id": "sj-5c315bae62fd/r1/propose#1",
+      "owner": "sw-2448-5930e9",
+      "packet_digest": "8451e6719919c41efc1aa5390b46b14648fd8be713613a4d03707035059a8635",
+      "packet_ref": "artifacts/cf087ed99286c4e37d66b401f3b9c48b26507bfcbbcead27178ea6ed04af55c6.json",
+      "requirement_revision": "r2",
+      "route": "t3-claude",
+      "source_tree_hash": "34ce9b497069005c83ce585698118c207e1b23f72db7b692c4fac32aa6a99ee1",
+      "task_id": "sj-5c315bae62fd",
+      "workspace": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\work"
+    },
+    "native_request_digest": "4f4ba1e17d0ab7322a328c07db56340ad50b2a5159f1fd2a452b4c49d1af07a0",
+    "packet_text_ref": "artifacts/a5a0968359dc7a5cdce87aef2056fb1e63d7f06c51ce8c7e4521ef48cd79f57b.json",
+    "packet_text_sha256": "8451e6719919c41efc1aa5390b46b14648fd8be713613a4d03707035059a8635",
+    "read_only_files": [
+      "TASK.md",
+      ".hive-checks/check.cjs"
+    ],
+    "requirement_revision": 2,
+    "requirement_revision_harness": "r2",
+    "schema": "hive-harness-bridge-request-v1",
+    "source_packet_ref": "artifacts/cf087ed99286c4e37d66b401f3b9c48b26507bfcbbcead27178ea6ed04af55c6.json",
+    "source_request": {
+      "allowed_files": [
+        "viewer.css"
+      ],
+      "base": {
+        "commit": "2c4a97d8029ce13c81036ba4a63988d7332c94d5",
+        "workspace": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\work"
+      },
+      "deadline_unix": 1796520271.1876898,
+      "execution_owner": "t3-claude",
+      "fence": {
+        "generation": 4,
+        "owner": "sw-2448-5930e9",
+        "requirement_revision": 2
+      },
+      "harness": {
+        "model": "claude-sonnet-5-5",
+        "read_files": [
+          "TASK.md",
+          ".hive-checks/check.cjs"
+        ],
+        "route": "t3-claude",
+        "timeout_s": 1800
+      },
+      "harness_request_digest": "d70a57d50e4f303f90f3c57d08a743547cf7dce75688d1131604ad99805ea45a",
+      "invocation_id": "17a8fb7c25224deea873099611b8af00",
+      "legacy_op_key": "sj-5c315bae62fd:propose#1:2",
+      "operation_id": "sj-5c315bae62fd/r1/propose#1",
+      "packet_ref": "artifacts/cf087ed99286c4e37d66b401f3b9c48b26507bfcbbcead27178ea6ed04af55c6.json",
+      "requirement_revision": 2,
+      "schema": "hive-harness-request-v1",
+      "source_request_digest": "b128bd85e009f3992e209afa04a2fefd2c1084a726b2805e2cc2a926370b6e82",
+      "task_id": "sj-5c315bae62fd"
+    },
+    "source_tree_hash": "34ce9b497069005c83ce585698118c207e1b23f72db7b692c4fac32aa6a99ee1"
+  },
+  "task_text": "HIVE source task: job sj-5c315bae62fd, operation sj-5c315bae62fd/r1/propose#1, requirement revision 2, pinned base 2c4a97d8029ce13c81036ba4a63988d7332c94d5.\nWork directly in this workspace with the read, grep, glob and edit tools. Do NOT reply with JSON edits; change the file with the edit tool, keeping it syntactically valid.\nEditable files (only these): viewer.css.\nRead these API files BEFORE editing (read-only, never edit them): TASK.md, .hive-checks/check.cjs.\nAfter editing, run EXACTLY the declared check command(s), from the workspace root, and use the output as feedback; fix and re-run until it passes:\n    \"C:/Program Files/nodejs/node.exe\" ./.hive-checks/check.cjs css .\nDo not modify the checker or any other file. The 'N| ' prefixes in the source excerpt below are display-only line numbers, not file text.\n\n--- SOURCE PACKET ---\nOBJECTIVE: Implement the responsive amber replay review styling in viewer.css as specified by TASK.md and current authoritative amendments.\nCONSTRAINT: Own only viewer.css; return JSON edits, do not modify the native HIVE workspace.\nCONSTRAINT: No dependencies, network, publication, accepted-artifact edits or checker changes.\nOPERATOR AMENDMENTS (current requirement; later revisions win):\n[r2] Authoritative correction for the replay review: replace the initial amber accent with purple #b794f4, and set --surface to #16121f. Preserve responsive layout, visible focus, readable controls and natural video proportions. The current requirement supersedes the amber wording in TASK.md and objective. No other files may change.\nALLOWED FILES: viewer.css\nOmissions are marked; text outside the shown lines exists but is not shown.\n=== viewer.css (lines 1-1 of 1; omitted: none)\n    1| /* HIVE P07 viewer style placeholder */\n=== TASK.md (read-only)\n# Tub Flight replay review\nBuild a useful, accessible review interface around an existing five-second video with id clip.\nThe independent behavior worker owns viewer.js; the style worker owns viewer.css. HIVE alone applies returned edits.\nBehavior: add heading Tub Flight replay and a .review-controls section; real buttons with ids replay-play,\nreplay-pause, replay-restart, a labeled range replay-seek, and an aria-live replay-status text.\nPlay starts the existing video, Pause pauses it, Restart pauses and sets currentTime=0, seek uses seconds and\nclamps to duration. Sync slider/status to timeupdate, durationchange/loadedmetadata and play/pause/ended.\nUse safe textContent, no network, dependencies or autoplay. Keep native video controls too.\nBrowser script must execute with this DOM at load. The provided functional check simulates real video events;\nfinal acceptance also uses an actual browser and pixels. Expose no implementation-only product language.\nStyle: readable dark review page, responsive 320px video at its natural 320x420 aspect, wrapping controls,\nvisible keyboard focus, no hidden video or clipping. Initial accent is amber #f59e0b. If an addressed\nauthoritative amendment changes the accent, the current amendment wins. Use :root --accent and --surface variables.\nNo modification to checker, task, source evidence, unrelated files or accepted outputs.\n\n",
+  "read_only_source_root": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\work",
+  "result_file": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-viewer-css-v2-native-result.json",
+  "classification": "T3 native session; HIVE alone applies/checks"
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "p08-coordinator-preparation-failure-v1",
+  "at": 1796526979.4618773,
+  "first_command": "candidate-ready stdin constructor",
+  "error": "sha helper accepted Path only but received str; AttributeError read_bytes",
+  "dependent_command": "p08-freeze.py was mistakenly invoked by orchestrator despite first exec exit1",
+  "refusal": "candidate-ready absent, checked() refused before SP registration or native execution",
+  "scope": "Store was opened by guard; no claim of zero storage initialization writes; no comparison record, native host or work-order execution",
+  "retained_freeze_failure_files": [
+    "build\\engine-20261204\\cohesive\\p08-freeze-failure-1796526954461145300.json"
+  ],
+  "prospective_fix": "Path conversion corrected and dependent tool calls now explicitly check exit_code before continuing"
+}

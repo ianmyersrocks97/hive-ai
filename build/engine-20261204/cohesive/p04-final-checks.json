@@ -1,0 +1,77 @@
+{
+  "schema": "hive-p04-final-checks-v1",
+  "source_aggregate_sha256": "f76604adc4c77456296812aec25e6544887893871ef213a2cba16923477a2175",
+  "runs": [
+    {
+      "receipt": "p04-stable-60748f7a.json",
+      "xml": "p04-stable-60748f7a.xml",
+      "counts": {
+        "passed": 176,
+        "skipped": 2,
+        "failed": 0
+      },
+      "source": "v3",
+      "admitted_bytes": 67108864,
+      "observed_logical_bytes": 16720817,
+      "reservation": "dk-65b20e277ca4",
+      "unchanged_during_run": true
+    },
+    {
+      "receipt": "p04-resources-7e46f8ce.json",
+      "xml": "p04-resources-7e46f8ce.xml",
+      "counts": {
+        "passed": 89,
+        "skipped": 0,
+        "failed": 0
+      },
+      "source": "v3",
+      "admitted_bytes": 16777216,
+      "observed_logical_bytes": 1914599,
+      "reservation": "dk-bb1551e17164",
+      "unchanged_during_run": true
+    },
+    {
+      "receipt": "p04-final-composition-077909b4.json",
+      "xml": "p04-final-composition-077909b4.xml",
+      "counts": {
+        "passed": 19,
+        "skipped": 0,
+        "failed": 0
+      },
+      "source": "v4",
+      "admitted_bytes": 16777216,
+      "observed_logical_bytes": 2838222,
+      "reservation": "dk-5f44a95cfa2d",
+      "unchanged_during_run": true
+    }
+  ],
+  "distinct_latest_test_cases": {
+    "passed": 266,
+    "skipped": 2,
+    "failed": 0
+  },
+  "final_delta": {
+    "from_source": "94188ae96ce5aac851047a37fbddc7e25973d0708939601d442f8927109abfe2",
+    "changed_source": [
+      "src/hive/compositions.py"
+    ],
+    "verification": "Entire changed composition and context/deadline modules rerun: 19 passes at v4. Other tested source bytes identical to v3."
+  },
+  "e2e": {
+    "receipt": "p04-e2e-9bea028b.json",
+    "report": "p04-e2e-9bea028b/report.json",
+    "cases": 2,
+    "passed": 2,
+    "model_calls": 0,
+    "source": "v4",
+    "scope": "Existing separate-process CLI journeys; tools-only trace unsupported by installed Tester Army0.21.1"
+  },
+  "skips": "Two Windows link-permission skips; never claimed exercised",
+  "prior_failures_preserved": [
+    "p04-integrated-a8bee9eb.json",
+    "p04-fixes-9b4e4e54.json",
+    "p04-revisions-intents-f8c339c1.json",
+    "p04-e2e-3df211ba.json"
+  ],
+  "no_final_broad_suite_claim": true
+}

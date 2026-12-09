@@ -1,0 +1,341 @@
+{
+ "schema": "p09-qwen-base-first-independent-v1",
+ "at": 1796588217.364958,
+ "reviewer": {
+  "role": "independent read-only reconciliation (not the service author)",
+  "actual_model": "claude-opus-5-5 via Claude Code",
+  "own_output_independently_reviewed": false
+ },
+ "repo": {
+  "cwd": "C:/hive-work/cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "edits": 0
+ },
+ "verdict": {
+  "serving": "REAL_GATED_CPU_SERVING_SUCCEEDED (3/3 HTTP 200, bound, base-only, cleanup complete)",
+  "source_task": "FAILED: 0/3 replies parseable, 0 edits applied, 0 checks run",
+  "failure_locus": "reply format/protocol (model output), not transport, admission or service",
+  "task_success_inference": "none: no edit was ever applied or checked",
+  "task_class": "UNKNOWN",
+  "specialist_eligibility": "not assessed as eligible; no label produced"
+ },
+ "identities": {
+  "job": "sj-2eb15f915929",
+  "contract": {
+   "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-public-log-queued.contract.json",
+   "sha256": "5a387c8c3a9f039f1109caf395f8e89599eeb3ec406525eabb108226304fcfc6",
+   "ref": "artifacts/2eb15f91592958ff26a55f54c91ee525459c20e7489a966feed08132690d83e5.json",
+   "requirement_revision": 1
+  },
+  "source_group": "hive-outcome-check-log-protection",
+  "model": "Qwen/Qwen3-0.6B @ c1899de289a04d12100db370d81485cdf75e47ca (post-trained hybrid checkpoint; 'base-only' = no adapter)",
+  "dispatch_label": "hive/qwen3-0.6b-base-only",
+  "binding": {
+   "adapter_id": null,
+   "adapter_sha256": null,
+   "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+   "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+   "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+   "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+   "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+  },
+  "ready_identity_sha256": "4fd857e80fe475946b673253deb70558cbdbb41a2a877853f6432001a9ee7eb3",
+  "runtime": {
+   "python": "3.12.10",
+   "torch": "2.9.0+cu128",
+   "transformers": "5.17.0",
+   "peft": "0.20.0",
+   "device": "cpu",
+   "dtype": "float32",
+   "threads": 4,
+   "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+   "template_kwargs": {
+    "add_generation_prompt": true,
+    "enable_thinking": false
+   }
+  },
+  "server": {
+   "pid": 7536,
+   "ready_pid": 32536,
+   "port": 27121,
+   "token": "134410610628368632",
+   "alive_now": false
+  },
+  "owner": {
+   "pid": 26040,
+   "token": "134410610508866080",
+   "fence_generation": 1
+  },
+  "weight_check": {
+   "label": "source-workflow",
+   "sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+   "ok": true
+  },
+  "input_file": {
+   "path": "src/hive/outcome_learning.py",
+   "asset_sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+   "orig_equal": true,
+   "work_equal": true,
+   "baseline_equal": true
+  }
+ },
+ "raw_files_sha256": {
+  "model_calls.jsonl": "2e0df27f3e1f37af9033a233cf3a46b2173b8435b32eccddb163593e5167989e",
+  "service_calls.jsonl": "f1c5a75352916ff8109b35f93c1b46cf2527b67da6fd8ca40d44ed377aab1af7",
+  "usage-ledger.jsonl": "be889a37d6d37c032ea31a73f7c6705204b10bc3adb433f9b4a109c803882e4d",
+  "model_list.jsonl": "6379dc1ff75fdb4c593271871529acf347de0455d6ff91f48c6f716a3f0deb76",
+  "weight_checks.jsonl": "bc3bb3c325349f1f78a8ad5c1ec8f5429c9e523e4057acfe88c902cf1a775763",
+  "report.json": "0d7c1974e4773d4d6cdf42e492d24371a4dbbc7d2ceccd7368e88faa9e9ff684",
+  "ready.json": "699672d5a2f4787a8414b3b821df2158fab8b578a953ef6339749b321b6628ba",
+  "children.jsonl": "ff4390b65a19a8e5d6436fb8136cab22a0f01e97ce03bd91079f8b5e1971a8dd",
+  "serve_spec.json": "a423a6e1a6ad5cf46fd5a06e62c38d9d3384112d1533776d16535d42850becf8",
+  "serve.log": "b2e4013f4f20bf3e6fe755cccb9af3d90d64e873d6e5cf94c53b258a77c4a01d",
+  "packet-1.txt": "9c164e47e2d7e913809d50be7bb48f7430db38a5eda5ddd64126a4bc78b653c3",
+  "packet-2.txt": "01474d11da4cefed9b2c314d2d6477bd38b3920c8391dc7587462b99c539dc92",
+  "packet-3.txt": "22a203eef0dd0785ad2cc800c882dd1ea85f575bc3f3ca4a2697456f150ce087"
+ },
+ "reconciliation": {
+  "request_hashes_model_calls_vs_service_report": "3/3 equal and equal to sha256(request_body)",
+  "response_hashes": "3/3 equal and equal to sha256(response_text)",
+  "packet_artifacts_messages_equal_requests": "3/3",
+  "packet_sha256_basis": "content address in the packet header line (fa4679d6, d85911e7, 8a769733), not the .txt file bytes",
+  "reply_artifacts": [
+   "artifacts/031a69344cfeebff7986ba95f3392d63fc9b13a2d48a3a0a0ad3c2c56c42bda6.json",
+   "artifacts/d20f04a9ac07315392315174912e330952ce12dc4926754610d32946f0ac4349.json",
+   "artifacts/3cd2f20eccf5b8529ea137a056469aeae0c75001d4d9ebfb19c957a76113a085.json"
+  ],
+  "reply_artifact_content_sha256_match_raw": "3/3",
+  "listener_checks": "7/7 ok (ready + before/after x3), listener 32536 owned via chain [32536, 7536]",
+  "binding_verified": "3/3 request and response",
+  "adapter_state": "base before/during/after x3",
+  "child": "serve pid 7536 created suspended, assigned to job object before resume, CUDA_VISIBLE_DEVICES=-1, exit_code 0",
+  "closing": {
+   "exited": true,
+   "outcome": "ok",
+   "active_s": 126.97,
+   "finalized_before_release": true
+  },
+  "yield_control": {
+   "samples": 25,
+   "triggered": null,
+   "ram_floor_mib": 2048,
+   "last_ram_available_mib": 12166
+  },
+  "leases": {
+   "rl-220984473320": {
+    "state": "SETTLED",
+    "category": "local_training",
+    "op_key": "p09-base-service-sj-2eb15f915929-3fb64b13",
+    "settled_usage": {
+     "active_s": 126.97,
+     "in": 0,
+     "out": 0
+    },
+    "physical_demand": {
+     "cpu_threads": 4,
+     "device": "cpu",
+     "ram_mib": 5017
+    }
+   },
+   "rl-2a0dc02b85ea": {
+    "state": "SETTLED",
+    "category": "local_inference",
+    "op_key": "sj-2eb15f915929:propose#1:1",
+    "settled_usage": {
+     "active_s": 27.937,
+     "in": 1121,
+     "out": 96
+    },
+    "physical_demand": {
+     "cpu_threads": 0,
+     "device": "cpu",
+     "ram_mib": 0
+    }
+   },
+   "rl-1fe721a9eb67": {
+    "state": "SETTLED",
+    "category": "local_inference",
+    "op_key": "sj-2eb15f915929:propose#2:1",
+    "settled_usage": {
+     "active_s": 29.14,
+     "in": 1245,
+     "out": 95
+    },
+    "physical_demand": {
+     "cpu_threads": 0,
+     "device": "cpu",
+     "ram_mib": 0
+    }
+   },
+   "rl-2fdfac66c597": {
+    "state": "SETTLED",
+    "category": "local_inference",
+    "op_key": "sj-2eb15f915929:propose#3:1",
+    "settled_usage": {
+     "active_s": 39.579,
+     "in": 1243,
+     "out": 95
+    },
+    "physical_demand": {
+     "cpu_threads": 0,
+     "device": "cpu",
+     "ram_mib": 0
+    }
+   }
+  },
+  "lease_nesting": "child-to-parent link (parent_lease rl-220984473320) is recorded only in job-local service_calls.jsonl and report.json; canonical child lease records carry no parent field",
+  "disk_holds": {
+   "dk-cfecf7bba019": {
+    "op_key": "p09-base-service-sj-2eb15f915929-3fb64b13:disk",
+    "state": "RELEASED",
+    "outcome": "ok",
+    "demand_bytes": 272629760,
+    "observed_growth": {
+     "c:\\hive-work\\demo\\service-c7c5ebde05\\out": 17168,
+     "c:\\hive-work\\demo\\service-c7c5ebde05\\registry": 0,
+     "c:\\hive-work\\demo\\service-c7c5ebde05\\tmp": 0
+    }
+   },
+   "dk-5b97cc8534d7": {
+    "op_key": "sj-2eb15f915929:disk",
+    "state": "UNCERTAIN",
+    "outcome": "unknown",
+    "demand_bytes": 533940292,
+    "observed_growth": {
+     "c:\\hive-jobs\\sj-2eb15f915929": 78085365,
+     "c:\\hive-work\\demo\\c5d": null
+    }
+   }
+  },
+  "run_states": "0 run_events rows reference this job or service; source jobs are tracked by outbox steps (prepare/packet/propose/apply all RECONCILED or DONE)"
+ },
+ "usage": {
+  "calls": 3,
+  "prompt_tokens": 3609,
+  "completion_tokens": 286,
+  "provider_latency_sum_s": 94.375,
+  "engine_wall_sum_s": 94.327,
+  "gateway_lease_active_sum_s": 96.656,
+  "service_parent_active_s": 126.97,
+  "nesting": "96.656 s of child leases sit inside the 126.97 s parent CPU lease (model load about 12.5 s from child start to ready listener, plus gaps); not additive",
+  "usage_ledger": "3 reservations + 3 measured rows, chain consistent with model_calls",
+  "cache": "none: runtime exposes no native prefix cache (fresh prefill each call)",
+  "cost_usd": 0.0,
+  "unknown": [
+   "per-call RSS/CPU (only ready-time peak_rss_mib 3649.3 recorded)",
+   "native token cache",
+   "reasoning tokens (not reported by runtime)"
+  ]
+ },
+ "attempts": [
+  {
+   "n": 1,
+   "lease": "rl-2a0dc02b85ea",
+   "provider_request_id": "p09-81af758e19b536c5",
+   "seed": 2026112901,
+   "request_sha256": "f6b0e1bc048670db11add95efd3d618ca10c516f59a2972368461509fe262def",
+   "response_sha256": "23b9299b74430955cca1a032a8d7174003cfcea3f261e756c4094bed9f8a885a",
+   "content_sha256": "48f59a015e1c0401969664118c2874e333f5c1dde6d537cec686bfdf17ae5f3b",
+   "prompt_tokens": 1121,
+   "completion_tokens": 96,
+   "finish": "stop",
+   "latency_s": 26.281,
+   "engine_wall_s": 26.265,
+   "lease_active_s": 27.937,
+   "parse_edits": null,
+   "strict_json_after_fence_strip": "invalid: Expecting ',' delimiter line 5 col 36 (unescaped double quotes inside find)",
+   "top_level": "array (not an object with edits)",
+   "line_number_prefix_copied": true,
+   "apply": "rejected before apply (MODEL_REPLY: the reply held no JSON object with an edits list)"
+  },
+  {
+   "n": 2,
+   "lease": "rl-1fe721a9eb67",
+   "provider_request_id": "p09-2a049cfdcc3742af",
+   "seed": 2026112902,
+   "request_sha256": "c9fd408b452b5466116007fbda1d2d9caf959c59b61496d07e47b8f4a519deb7",
+   "response_sha256": "78a548dfb8b33b5d23a675b9d0dcb8a6823a1c3999e3bbe5f9d9f8d9a430b0f1",
+   "content_sha256": "c4ae1aa1f6951a3de4a314a9501b62144d88b3af7a0c0941ca5faeaf3345343a",
+   "prompt_tokens": 1245,
+   "completion_tokens": 95,
+   "finish": "stop",
+   "latency_s": 28.875,
+   "engine_wall_s": 28.843,
+   "lease_active_s": 29.14,
+   "parse_edits": null,
+   "strict_json_after_fence_strip": "invalid: Expecting ',' delimiter line 5 col 36 (unescaped double quotes inside find)",
+   "top_level": "array (not an object with edits)",
+   "line_number_prefix_copied": true,
+   "apply": "rejected before apply (MODEL_REPLY: the reply held no JSON object with an edits list)"
+  },
+  {
+   "n": 3,
+   "lease": "rl-2fdfac66c597",
+   "provider_request_id": "p09-5d1cb9b75fffdb6e",
+   "seed": 2026112903,
+   "request_sha256": "e13afedfe893b919bab3c9d9dcf6e1c5714c1c1c589ad783d299e2307049d8c2",
+   "response_sha256": "8a8b5c9d9d9d7e843d4e31fac7c883c14834027cb4b6048d55f8081f7ac5f8fc",
+   "content_sha256": "c4ae1aa1f6951a3de4a314a9501b62144d88b3af7a0c0941ca5faeaf3345343a",
+   "prompt_tokens": 1243,
+   "completion_tokens": 95,
+   "finish": "stop",
+   "latency_s": 39.219,
+   "engine_wall_s": 39.219,
+   "lease_active_s": 39.579,
+   "parse_edits": null,
+   "strict_json_after_fence_strip": "invalid: Expecting ',' delimiter line 5 col 36 (unescaped double quotes inside find)",
+   "top_level": "array (not an object with edits)",
+   "line_number_prefix_copied": true,
+   "apply": "rejected before apply (MODEL_REPLY: the reply held no JSON object with an edits list)"
+  }
+ ],
+ "diagnosis": {
+  "observed_3_of_3": [
+   "top-level JSON array instead of the required object {edits:[...]}",
+   "unescaped double quotes inside the find/replace strings: invalid JSON even if the wrapper were accepted (target line holds 8 double quotes)",
+   "the '   34| ' line-number prefix copied into find and replace despite the instruction",
+   "replacement does not address the objective: 'reserved' stays in _PROTECTED (only quote style changes and the comment is dropped)"
+  ],
+  "repair_loop": "packets 2 and 3 echo the rejected reply under LAST DIAGNOSTIC; replies 2 and 3 are byte-identical to each other and to reply 1 minus its closing fence. The two repairs cost 68.7 s of 96.7 s gateway time with no new information.",
+  "prompt_template": "the gpt-oss line 'Reasoning: low' reached Qwen: configs/model_dispatch.json has no system_prefix for hive/qwen3-0.6b-base-only (the existing m2_model hook swaps it only when the key is present). No response_format was sent (policy has no response_schema), and adapter_runtime.chat forwards only temperature/top_p/top_k/max_tokens/seed, so response_format, repeat_penalty, frequency/presence penalties and n would be ignored anyway; there is no constrained decoding.",
+  "not_causes": [
+   "output limit: all 3 finished stop at 95-96 of 512 tokens",
+   "input limit: prompts 1121-1245 of 2048",
+   "transport/admission/service: all succeeded",
+   "thinking: enable_thinking false, no think block in output"
+  ]
+ },
+ "recommendation": {
+  "one_next_change": "For the base-only backend only, accept a line-addressed edit reply that needs no JSON string escaping and no anchor copying, e.g. a header naming the allowed file and the shown line range, followed by the raw replacement lines. Strip a copied 'NN| ' prefix with the existing _unnumber. Keep the current JSON protocol byte-identical for every other backend. Apply still goes through the existing allowed-file/region/syntax guards, and the frozen checker v2 stays the acceptance.",
+  "why_this_one": "it removes the two 3/3 parse blockers (escaping, wrapper) and the prefix-copy blocker in one place; a lenient JSON parser cannot recover unescaped quotes, and the runtime has no constrained decoding to enforce response_format",
+  "in_the_same_change_if_cheap": "for MODEL_REPLY format rejections, the repair packet should restate the required format with a one-line example instead of echoing the rejected reply (the echo was copied verbatim twice)",
+  "root_owned": "system_prefix '' for hive/qwen3-0.6b-base-only (existing config hook) is LM-settings territory for root",
+  "next_order": [
+   "1. implement the backend-scoped reply protocol + repair-packet change with unit tests on the parser (the 3 recorded replies must still be rejected; they stay preserved as failed attempts, not converted)",
+   "2. root applies system_prefix for this backend",
+   "3. one matched rerun of this same contract and group to measure parse/apply rate separately from checker v2 outcome",
+   "4. only if edits apply but checks fail, consider a narrower objective for this model; no weight claim before applied+checked evidence"
+  ],
+  "not_recommended": [
+   "bigger token budget (unused: 95/512)",
+   "more samples or blind rerun",
+   "hand-corrected replies as labels"
+  ]
+ },
+ "related_existing_defect": "dk-5b97cc8534d7 (sj-2eb15f915929:disk, 533,940,292 B demand) is UNCERTAIN/unknown through the same _run_claimed exception path reported in p09-residual-independent-review.json; not cleared here",
+ "own_hold": {
+  "rid": "dk-64a8b47bbc52",
+  "op_key": "p09-qwen-base-first-independent-20261206",
+  "pid": 23260,
+  "token": "134410618171073870",
+  "state_at_write": "RESERVED, released by this process right after writing"
+ },
+ "root_hold": {
+  "rid": "dk-bb2e4055a3ec",
+  "state": "RESERVED",
+  "pid": 21792,
+  "token": "134410452943140077",
+  "start_token_matches": true
+ }
+}

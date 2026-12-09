@@ -1,0 +1,649 @@
+{
+ "label": "FIXTURE store: repos/checks are real, EVERY model call is a loopback stub; fixture accounting; not campaign evidence",
+ "store": "C:\\hive-work\\demo\\b-learning-fixture-20261129T212748-ad467c",
+ "steps": [
+  {
+   "step": "captured",
+   "job": "sj-32eac4320855",
+   "outcome": "VERIFIED",
+   "skill": "sk-8b0d07ed29a7",
+   "capture": "CAPTURED"
+  },
+  {
+   "step": "fresh_process_invocation",
+   "pid_note": "fresh interpreter",
+   "retrieved": [
+    "sk-8b0d07ed29a7"
+   ],
+   "state": "VERIFIED",
+   "job": "sj-5ebf953f2ad9",
+   "skill": "sk-8b0d07ed29a7",
+   "shadow": {
+    "authoritative": "deterministic_prior",
+    "prior_decision": true,
+    "prereq_ok": true,
+    "status": "COLLECTING_DATA",
+    "ranker_p": null,
+    "confidence": null,
+    "final": true
+   },
+   "job_outcome": "VERIFIED",
+   "job_skills": {
+    "invoked": "sk-8b0d07ed29a7",
+    "retrieval": {
+     "ids": [
+      "sk-8b0d07ed29a7"
+     ],
+     "route": null,
+     "state": "ok"
+    },
+    "retrieved": [
+     "sk-8b0d07ed29a7"
+    ]
+   }
+  },
+  {
+   "step": "executions",
+   "verified_by_skill": 7,
+   "failed_by_skill": 4,
+   "justified_declines": 4
+  },
+  {
+   "step": "maintenance_cycles",
+   "cycles": [
+    {
+     "cycle": 0,
+     "unit": {
+      "tier": 1,
+      "kind": "run_improvement",
+      "id": "imp-2611762726a5c1",
+      "did_work": true,
+      "outcome": "CANDIDATE",
+      "status": "AWAITING_CHECK",
+      "next_action": "verify_candidate (re-run the failed contract and prior verified contracts through the source workflow)",
+      "detail": {
+       "resource_delta": {
+        "in_tokens": 150,
+        "out_tokens": 30,
+        "lease": "rf-08abd202fa7b",
+        "call_state": "DONE",
+        "data_kind": "stub",
+        "messages_ref": "artifacts/56b72fe02e365172130831526174f9a214be6eed7eaeda34c6d02d9a8ce536ca.json",
+        "est_in": 933,
+        "accounting": "fixture (stub endpoint, this store)"
+       },
+       "delta": {
+        "ops": [
+         {
+          "op": "decline.add",
+          "id": "learned_0c302ea2",
+          "keywords": [
+           "b11"
+          ],
+          "extensions": []
+         }
+        ],
+        "generator": "deterministic_diagnostic"
+       },
+       "note": null
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "verify_candidate imp-2611762726a5c1"
+    },
+    {
+     "cycle": 1,
+     "unit": {
+      "tier": 1,
+      "kind": "verify_candidate",
+      "id": "imp-2611762726a5c1",
+      "did_work": true,
+      "outcome": "REJECTED",
+      "status": null,
+      "next_action": "narrow again from remaining_failures",
+      "detail": {
+       "why": "motivating=DECLINED_AS_INTENDED, regressions=3"
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "run_improvement imp-46c02f8d03c2d4"
+    },
+    {
+     "cycle": 2,
+     "unit": {
+      "tier": 1,
+      "kind": "run_improvement",
+      "id": "imp-46c02f8d03c2d4",
+      "did_work": true,
+      "outcome": "CANDIDATE",
+      "status": "AWAITING_CHECK",
+      "next_action": "verify_candidate (re-run the failed contract and prior verified contracts through the source workflow)",
+      "detail": {
+       "resource_delta": {
+        "in_tokens": 150,
+        "out_tokens": 30,
+        "lease": "rf-c5aee0998f7e",
+        "call_state": "DONE",
+        "data_kind": "stub",
+        "messages_ref": "artifacts/19a91e74aa563aa8d0c2df59822aab1f71bb3c353b90bf6a5c715a4ae244d052.json",
+        "est_in": 933,
+        "accounting": "fixture (stub endpoint, this store)"
+       },
+       "delta": {
+        "ops": [
+         {
+          "op": "decline.add",
+          "id": "learned_fc2cc68b",
+          "keywords": [
+           "b12"
+          ],
+          "extensions": []
+         }
+        ],
+        "generator": "deterministic_diagnostic"
+       },
+       "note": null
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "verify_candidate imp-46c02f8d03c2d4"
+    },
+    {
+     "cycle": 3,
+     "unit": {
+      "tier": 1,
+      "kind": "verify_candidate",
+      "id": "imp-46c02f8d03c2d4",
+      "did_work": true,
+      "outcome": "REJECTED",
+      "status": null,
+      "next_action": "narrow again from remaining_failures",
+      "detail": {
+       "why": "motivating=DECLINED_AS_INTENDED, regressions=3"
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "run_improvement imp-5834cc106342da"
+    },
+    {
+     "cycle": 4,
+     "unit": {
+      "tier": 1,
+      "kind": "run_improvement",
+      "id": "imp-5834cc106342da",
+      "did_work": true,
+      "outcome": "CANDIDATE",
+      "status": "AWAITING_CHECK",
+      "next_action": "verify_candidate (re-run the failed contract and prior verified contracts through the source workflow)",
+      "detail": {
+       "resource_delta": {
+        "in_tokens": 150,
+        "out_tokens": 30,
+        "lease": "rf-d6dd1b26b380",
+        "call_state": "DONE",
+        "data_kind": "stub",
+        "messages_ref": "artifacts/6d4b8096ea11a7309c2ee2bcf4f0d557d4f78d38b2f6b877fd41979dd922f813.json",
+        "est_in": 933,
+        "accounting": "fixture (stub endpoint, this store)"
+       },
+       "delta": {
+        "ops": [
+         {
+          "op": "decline.add",
+          "id": "learned_2a96f0ef",
+          "keywords": [
+           "b10"
+          ],
+          "extensions": []
+         }
+        ],
+        "generator": "deterministic_diagnostic"
+       },
+       "note": null
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "verify_candidate imp-5834cc106342da"
+    },
+    {
+     "cycle": 5,
+     "unit": {
+      "tier": 1,
+      "kind": "verify_candidate",
+      "id": "imp-5834cc106342da",
+      "did_work": true,
+      "outcome": "REJECTED",
+      "status": null,
+      "next_action": "narrow again from remaining_failures",
+      "detail": {
+       "why": "motivating=DECLINED_AS_INTENDED, regressions=3"
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "run_improvement imp-60982c94b700da"
+    },
+    {
+     "cycle": 6,
+     "unit": {
+      "tier": 1,
+      "kind": "run_improvement",
+      "id": "imp-60982c94b700da",
+      "did_work": true,
+      "outcome": "CANDIDATE",
+      "status": "AWAITING_CHECK",
+      "next_action": "verify_candidate (re-run the failed contract and prior verified contracts through the source workflow)",
+      "detail": {
+       "resource_delta": {
+        "in_tokens": 150,
+        "out_tokens": 30,
+        "lease": "rf-b66588355af7",
+        "call_state": "DONE",
+        "data_kind": "stub",
+        "messages_ref": "artifacts/b495aed0eb82f21617ef34d8f3805ba5f8ca297484fd5517fcbc91b24b405acf.json",
+        "est_in": 930,
+        "accounting": "fixture (stub endpoint, this store)"
+       },
+       "delta": {
+        "ops": [
+         {
+          "op": "decline.add",
+          "id": "learned_1eb91f05",
+          "keywords": [],
+          "extensions": [
+           ".txt"
+          ]
+         }
+        ],
+        "generator": "deterministic_diagnostic"
+       },
+       "note": null
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "verify_candidate imp-60982c94b700da"
+    },
+    {
+     "cycle": 7,
+     "unit": {
+      "tier": 1,
+      "kind": "verify_candidate",
+      "id": "imp-60982c94b700da",
+      "did_work": true,
+      "outcome": "REJECTED",
+      "status": null,
+      "next_action": "narrow again from remaining_failures",
+      "detail": {
+       "why": "motivating=DECLINED_AS_INTENDED, regressions=3"
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "train_ranker"
+    },
+    {
+     "cycle": 8,
+     "unit": {
+      "tier": 3,
+      "kind": "train_ranker",
+      "did_work": true,
+      "outcome": "TRAINED",
+      "next_action": "shadow decisions now accumulate beside the deterministic prior",
+      "detail": {
+       "checkpoint_ref": "artifacts/e42c51a83c0ae8520e1e52d6dcf1a8e6a3cfbc8d474672237196bac96a9e8fcf.json",
+       "dataset_version": "6fe150b1b273b926",
+       "loss_before": 0.693147,
+       "loss_after": 0.20858,
+       "weight_delta_l2": 2.468728,
+       "reload": {
+        "match": true,
+        "n": 16,
+        "fresh_process": true,
+        "max_abs_diff": 0.0
+       },
+       "validation": {
+        "folds": 5,
+        "n": 16,
+        "ranker": 0.9375,
+        "prior_baseline": 0.5,
+        "majority": 0.375,
+        "evidence_class": "demonstration_only",
+        "heldout_gain_reportable": false,
+        "note": "leave-one-source-group-out on the training data; includes fixture/stub/synthetic/bootstrap examples: a mechanism demonstration, NOT campaign work and not an untouched held-out gain"
+       }
+      }
+     },
+     "learning_status": "NO_NEW_EVIDENCE",
+     "next_action": "wait for a new episode, a failure, or a lease/grant change"
+    },
+    {
+     "cycle": 9,
+     "unit": {},
+     "learning_status": "NO_NEW_EVIDENCE",
+     "next_action": "wait for a new episode, a failure, or a lease/grant change"
+    }
+   ]
+  },
+  {
+   "step": "cleanup_cycle",
+   "unit": {
+    "tier": 4,
+    "kind": "cleanup",
+    "did_work": true,
+    "outcome": "quarantined 2 items, 43 bytes",
+    "detail": {
+     "receipt_ref": "artifacts/10cf1804dd7c07903aabcf372a303fd4d35e51c720048e5d269537d7d322ef09.json",
+     "protected_artifacts": 147,
+     "quarantine_dir": "quarantine/20261129T132808",
+     "restored_after_race": 0
+    },
+    "next_action": "quarantine is purged after 7 days; restore by moving files back"
+   },
+   "learning_status": "NO_NEW_EVIDENCE"
+  }
+ ],
+ "ranker": {
+  "state": "TRAINED",
+  "checkpoint": "artifacts/e42c51a83c0ae8520e1e52d6dcf1a8e6a3cfbc8d474672237196bac96a9e8fcf.json",
+  "dataset_version": "6fe150b1b273b926",
+  "readiness": {
+   "ready": true,
+   "n": 16,
+   "positives": 8,
+   "negatives": 8,
+   "groups": 5,
+   "real": 0,
+   "bootstrap": 0,
+   "by_kind": {
+    "stub": 16
+   },
+   "excluded_non_real": 0,
+   "fixture_store": true,
+   "demonstration_only": true,
+   "gaps": []
+  },
+  "excluded": {},
+  "trained_on": "6fe150b1b273b926",
+  "stale": false,
+  "bootstrap_only": false,
+  "evidence_class": "demonstration_only",
+  "campaign_qualified": false
+ },
+ "post_training_invocations": [
+  {
+   "inv": "post-17",
+   "state": "VERIFIED",
+   "data_kind": "stub",
+   "shadow": {
+    "status": "SHADOW",
+    "ranker_p": 0.0308,
+    "prior_decision": true,
+    "final": true,
+    "checkpoint": "artifacts/e42c51a83c0ae8520e1e52d6dcf1a8e6a3cfbc8d474672237196bac96a9e8fcf.json"
+   }
+  },
+  {
+   "inv": "post-18",
+   "state": "VERIFIED",
+   "data_kind": "stub",
+   "shadow": {
+    "status": "SHADOW",
+    "ranker_p": 0.0219,
+    "prior_decision": true,
+    "final": true,
+    "checkpoint": "artifacts/e42c51a83c0ae8520e1e52d6dcf1a8e6a3cfbc8d474672237196bac96a9e8fcf.json"
+   }
+  },
+  {
+   "inv": "post-19",
+   "state": "VERIFIED",
+   "data_kind": "stub",
+   "shadow": {
+    "status": "SHADOW",
+    "ranker_p": 0.0161,
+    "prior_decision": true,
+    "final": true,
+    "checkpoint": "artifacts/e42c51a83c0ae8520e1e52d6dcf1a8e6a3cfbc8d474672237196bac96a9e8fcf.json"
+   }
+  },
+  {
+   "inv": "post-20",
+   "state": "VERIFIED",
+   "data_kind": "stub",
+   "shadow": {
+    "status": "SHADOW",
+    "ranker_p": 0.012,
+    "prior_decision": true,
+    "final": true,
+    "checkpoint": "artifacts/e42c51a83c0ae8520e1e52d6dcf1a8e6a3cfbc8d474672237196bac96a9e8fcf.json"
+   }
+  },
+  {
+   "inv": "post-decline",
+   "state": "DECLINED",
+   "data_kind": "stub",
+   "shadow": {
+    "status": "SHADOW",
+    "ranker_p": 0.0026,
+    "prior_decision": false,
+    "final": false,
+    "checkpoint": "artifacts/e42c51a83c0ae8520e1e52d6dcf1a8e6a3cfbc8d474672237196bac96a9e8fcf.json"
+   }
+  }
+ ],
+ "ranker_receipt": {
+  "bootstrap_only": false,
+  "checkpoint_ref": "artifacts/e42c51a83c0ae8520e1e52d6dcf1a8e6a3cfbc8d474672237196bac96a9e8fcf.json",
+  "dataset_version": "6fe150b1b273b926",
+  "evidence_class": "demonstration_only",
+  "loss_after": 0.20858,
+  "loss_before": 0.693147,
+  "previous_checkpoint": null,
+  "readiness": {
+   "bootstrap": 0,
+   "by_kind": {
+    "stub": 16
+   },
+   "demonstration_only": true,
+   "excluded_non_real": 0,
+   "fixture_store": true,
+   "gaps": [],
+   "groups": 5,
+   "n": 16,
+   "negatives": 8,
+   "positives": 8,
+   "ready": true,
+   "real": 0
+  },
+  "reload": {
+   "fresh_process": true,
+   "match": true,
+   "max_abs_diff": 0.0,
+   "n": 16
+  },
+  "status": "TRAINED",
+  "validation": {
+   "evidence_class": "demonstration_only",
+   "folds": 5,
+   "heldout_gain_reportable": false,
+   "majority": 0.375,
+   "n": 16,
+   "note": "leave-one-source-group-out on the training data; includes fixture/stub/synthetic/bootstrap examples: a mechanism demonstration, NOT campaign work and not an untouched held-out gain",
+   "prior_baseline": 0.5,
+   "ranker": 0.9375
+  },
+  "weight_delta_l2": 2.468728
+ },
+ "shadow_report": {
+  "receipts": 5,
+  "n": 4,
+  "ranker_correct": 0,
+  "prior_correct": 4,
+  "unlabelled": 1,
+  "by_data_kind": {
+   "stub": {
+    "n": 4,
+    "ranker_correct": 0,
+    "prior_correct": 4
+   }
+  },
+  "campaign_evidence": false
+ },
+ "leases": {
+  "mode": "fixture",
+  "accounting_store": "C:\\hive-work\\demo\\b-learning-fixture-20261129T212748-ad467c",
+  "ceilings": {
+   "active_s": 900,
+   "in": 16384,
+   "out": 16384
+  },
+  "settled": {
+   "active_s": 1.408,
+   "calls": 35,
+   "in": 5100,
+   "out": 1020
+  },
+  "remaining": {
+   "in": 11284,
+   "out": 15364,
+   "active_s": 898.592,
+   "tokens_calibration": 26648
+  },
+  "throughput": {
+   "tokens_per_active_s": 4346.59,
+   "samples": 35
+  },
+  "stub_counters": {
+   "active_s": 0.0,
+   "calls": 0,
+   "in": 0,
+   "out": 0
+  }
+ },
+ "provenance": {
+  "data_kinds": {
+   "stub": 20
+  },
+  "evidence_class": "demonstration_only",
+  "campaign_qualified": false,
+  "note": "fixture/stub data demonstrates the mechanism only; it is not campaign work and not an untouched held-out gain"
+ },
+ "improvements": [
+  {
+   "imp_id": "imp-2611762726a5c1",
+   "status": "REJECTED",
+   "failure_class": "CHECK_FAILED",
+   "parent_version": 1,
+   "delta": {
+    "generator": "deterministic_diagnostic",
+    "ops": [
+     {
+      "extensions": [],
+      "id": "learned_0c302ea2",
+      "keywords": [
+       "b11"
+      ],
+      "op": "decline.add"
+     }
+    ]
+   },
+   "resource_delta": {
+    "accounting": "fixture (stub endpoint, this store)",
+    "call_state": "DONE",
+    "data_kind": "stub",
+    "est_in": 933,
+    "in_tokens": 150,
+    "lease": "rf-08abd202fa7b",
+    "messages_ref": "artifacts/56b72fe02e365172130831526174f9a214be6eed7eaeda34c6d02d9a8ce536ca.json",
+    "out_tokens": 30
+   },
+   "candidate": {
+    "ref": "artifacts/cb21b8440daa4bf1709c09070a0b1656ce52219ec77120eb4b86ddf6dc9b8d42.json",
+    "version": 2
+   },
+   "continuation": {
+    "next_action": "narrow again from this candidate's remaining_failures"
+   }
+  },
+  {
+   "imp_id": "imp-46c02f8d03c2d4",
+   "status": "REJECTED",
+   "failure_class": "CHECK_FAILED",
+   "parent_version": 1,
+   "delta": {
+    "generator": "deterministic_diagnostic",
+    "ops": [
+     {
+      "extensions": [],
+      "id": "learned_fc2cc68b",
+      "keywords": [
+       "b12"
+      ],
+      "op": "decline.add"
+     }
+    ]
+   },
+   "resource_delta": {
+    "accounting": "fixture (stub endpoint, this store)",
+    "call_state": "DONE",
+    "data_kind": "stub",
+    "est_in": 933,
+    "in_tokens": 150,
+    "lease": "rf-c5aee0998f7e",
+    "messages_ref": "artifacts/19a91e74aa563aa8d0c2df59822aab1f71bb3c353b90bf6a5c715a4ae244d052.json",
+    "out_tokens": 30
+   },
+   "candidate": {
+    "ref": "artifacts/3f1d33b0ee1a59af0ab3b1661095bc8acae62c296cf9940043dedbf5be9c718d.json",
+    "version": 3
+   },
+   "continuation": {
+    "next_action": "narrow again from this candidate's remaining_failures"
+   }
+  },
+  {
+   "imp_id": "imp-5834cc106342da",
+   "status": "REJECTED",
+   "failure_class": "CHECK_FAILED",
+   "parent_version": 1,
+   "delta": {
+    "generator": "deterministic_diagnostic",
+    "ops": [
+     {
+      "extensions": [],
+      "id": "learned_2a96f0ef",
+      "keywords": [
+       "b10"
+      ],
+      "op": "decline.add"
+     }
+    ]
+   },
+   "resource_delta": {
+    "accounting": "fixture (stub endpoint, this store)",
+    "call_state": "DONE",
+    "data_kind": "stub",
+    "est_in": 933,
+    "in_tokens": 150,
+    "lease": "rf-d6dd1b26b380",
+    "messages_ref": "artifacts/6d4b8096ea11a7309c2ee2bcf4f0d557d4f78d38b2f6b877fd41979dd922f813.json",
+    "out_tokens": 30
+   },
+   "candidate": {
+    "ref": "artifacts/0989233c0306af4a874d20d7673d4f742077b82cf8fc970de616ade38f054516.json",
+    "version": 4
+   },
+   "continuation": {
+    "next_action": "narrow again from this candidate's remaining_failures"
+   }
+  }
+ ],
+ "skill": {
+  "id": "sk-8b0d07ed29a7",
+  "stats": {
+   "declined": 5,
+   "failed": 4,
+   "verified": 13
+  },
+  "active_version": 1
+ },
+ "seconds": 25.2
+}

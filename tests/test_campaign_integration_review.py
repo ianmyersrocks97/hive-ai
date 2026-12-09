@@ -196,6 +196,7 @@ def test_postdispatch_model_id_error_retains_unknown_charge_and_blocks_replay(is
         def call(self, *args, **kwargs):
             sends.append(True)
             M._TICKET.get()["used"] = True
+            self._source_dispatch_started = True  # actual transport marks a send before reading the response
             raise M.Invalidated("unexpected model id in response")
     monkeypatch.setattr(M, "Model", Mismatched)
     monkeypatch.setattr(D, "loaded", lambda *args: True)
@@ -207,8 +208,11 @@ def test_postdispatch_model_id_error_retains_unknown_charge_and_blocks_replay(is
         with pytest.raises(RuntimeError, match="reconciliation"):
             C._call(store, jid, "wrong-id", "checker", {})
     assert sends == [True]
-    usage = RL.status(isolated_campaign)["settled"]
-    assert usage["in"] > 0 and usage["out"] == 1024 and usage["calls"] == 1
+    status = RL.status(isolated_campaign)
+    assert len(status["unknown_leases"]) == 1
+    assert status["physical_holds"] == status["unknown_leases"]
+    assert status["reserved"]["in"] > 0 and status["reserved"]["out"] == 1024
+    assert status["settled"]["calls"] == 0  # no positive completion: keep the full charge reserved
 
 
 def test_verified_terminal_failure_rolls_back_route_and_procedure(isolated_campaign, tmp_path, monkeypatch):

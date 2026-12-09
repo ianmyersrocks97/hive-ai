@@ -1,0 +1,53 @@
+{
+  "schema": "p09-reviewed-retention-implementation-v1",
+  "at": 1796584403.2122412,
+  "status": "FOCUSED_TESTS_PASS_AWAITING_INDEPENDENT_REVIEW",
+  "source_sha256": "f31f6a63f7e8e639160079054370acb9d76d0206ed6954383bb74ccc3ae838fa",
+  "tests_sha256": "e016547e9c14d96d5e36fad471a05fc0f9525446d54c0456ef7b5da4a7be0720",
+  "before_source": "p09-operational-before-reviewed-retention.py",
+  "before_tests": "p09-operational-tests-before-reviewed-retention.py",
+  "observed_body_unchanged": true,
+  "behavior": [
+    "Explicit retain_candidate appends an activation refusal with exact job/candidate/comparison/delivery and immutable evidence refs.",
+    "DELIVERED remains DELIVERED. Only its bound canonical retained review permits successor registration.",
+    "Submit re-reads review evidence and delivery; changed/missing/tampered evidence refuses without queueing.",
+    "Author cannot self-retain as activation authority; authority is an audit role, not authentication.",
+    "No selection/checkpoint/source job mutation."
+  ],
+  "tests": {
+    "passed": 56,
+    "failed": 0,
+    "pytest_s": 22.19,
+    "process_s": 22.8,
+    "log": "C:/hive-work/p09-checks/operational-20261206T111207/pytest.log",
+    "junit": "C:/hive-work/p09-checks/operational-20261206T111207/junit.xml",
+    "source_files": [
+      "tests/test_operational_learning.py",
+      "tests/test_operational_supervisor.py"
+    ]
+  },
+  "prior_attempt": {
+    "passed": 54,
+    "failed": 2,
+    "cause": "New tests incorrectly called Store.put instead of Store.set; runtime source unchanged for rerun. Checkpoint assertion key also corrected.",
+    "log": "C:/hive-work/p09-checks/operational-20261206T111117/pytest.log"
+  },
+  "reservations": [
+    {
+      "rid": "dk-564eaa30a6bf",
+      "state": "RELEASED",
+      "outcome": "error"
+    },
+    {
+      "rid": "dk-79ee9f3dadb1",
+      "state": "RELEASED",
+      "outcome": "ok"
+    }
+  ],
+  "canonical_api_used": false,
+  "limitations": [
+    "No canonical hypothesis/review was changed with this new API yet.",
+    "Shared source_call/supervisor integration work is concurrent; final affected integration remains required.",
+    "Role separation is declared process authority, not an OS sandbox."
+  ]
+}

@@ -1,0 +1,73 @@
+{
+ "attempts": [
+  "propose#1"
+ ],
+ "behavior": {
+  "assertions": [
+   {
+    "detail": "changed files ['app/src/main/java/com/mominc/alarm2048/MainActivity.kt']",
+    "id": "boundary",
+    "passed": true
+   },
+   {
+    "detail": "regex /WindowInsetsCompat\\.Type\\.displayCutout\\(\\)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+    "id": "cutout-inset-read",
+    "passed": true
+   },
+   {
+    "detail": "regex /WindowInsetsCompat\\.Type\\.statusBars\\(\\)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+    "id": "status-bar-inset-kept",
+    "passed": true
+   },
+   {
+    "detail": "absent /(?<!Compat\\.)Type\\.(statusBars|systemBars|displayCutout)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: not found",
+    "id": "no-api30-platform-type",
+    "passed": true
+   },
+   {
+    "detail": "regex /setOnApplyWindowInsetsListener\\(banner\\)[\\s\\S]{0,700}insets\\s*\n\\s*\\}/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+    "id": "listener-still-returns-insets",
+    "passed": true
+   }
+  ],
+  "changed_files": [
+   "app/src/main/java/com/mominc/alarm2048/MainActivity.kt"
+  ],
+  "passed": true
+ },
+ "changed_files": [
+  "app/src/main/java/com/mominc/alarm2048/MainActivity.kt"
+ ],
+ "checks": [
+  {
+   "duration_s": 46.55,
+   "exit": 0,
+   "log": "D:\\hive-source-jobs\\sj-206f16fc3b21\\logs\\1-gradle-unit-tests-and-debug-build.log",
+   "log_sha256": "8d5e749423bd58c8585f91c4a3f4bc7ebf9429ea383ace6afb5cef4676de4fd0",
+   "name": "gradle-unit-tests-and-debug-build",
+   "status": "PASS"
+  }
+ ],
+ "job_id": "sj-206f16fc3b21",
+ "kind": "source_evidence",
+ "patch_applies_to_pristine": true,
+ "patch_sha256": "f933bc093b6c92ac4ba558c5b0539da92fc5d8589afba01cd31cf220f364c2bf",
+ "preview": [
+  {
+   "bytes": 18182491,
+   "name": "app-debug.apk",
+   "sha256": "6f956b93a76998147fc374f456571efbf1b816314cb2290e7cf1e1f512b574b9"
+  }
+ ],
+ "rollback_restores_original": true,
+ "rollback_sha256": "65a68a988cbb1d730f8d6827cb88eb82b50336b9a9325125f13e244f4236ee6a",
+ "source_revision": "80eaa4bbc7e6e5b63879d9b60452b4d6eaced2a4",
+ "tree": "1faaf2c8c6dd59d9e5d5d6c4f60262753a47d8aa",
+ "usage": {
+  "active_s": 8.039,
+  "calls": 1,
+  "in": 670,
+  "out": 272
+ },
+ "visual_evidence": "REQUIRED and NOT done by the job: landscape + cutout emulator capture (parent/overseer)."
+}

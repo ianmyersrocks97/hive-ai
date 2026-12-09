@@ -1,0 +1,68 @@
+{
+ "claim": "none",
+ "comparison_excerpt": {
+  "arm_wall_s": {
+   "A_resident": 17.3959,
+   "B_full_reload": 63.5966
+  },
+  "difference_s_B_minus_A": 46.2007,
+  "order": [
+   "A_resident",
+   "B_full_reload"
+  ],
+  "outcome_equivalent": true,
+  "predictions": {
+   "expected": [
+    "REFERENCE",
+    "FAIL",
+    "PASS",
+    "PASS",
+    "PASS"
+   ],
+   "held": true
+  },
+  "ratio_B_over_A": 3.6558,
+  "status": "complete"
+ },
+ "failures": {},
+ "gpu_sensor_inconclusive": false,
+ "limits": [
+  "file cache and arm order are confounded and unobserved; one pass cannot identify an order-independent benefit, a reverse pass is also descriptive",
+  "RSS peaks are sums of per-process lifetime peaks at sample points, not a simultaneous or concurrent tree peak; shared pages may count twice",
+  "the two arms are different serving SHAPES (resident keeps disabled LoRA wrappers on base requests; base-only processes have none), not a pure switch-only experiment",
+  "no first-token time and no isolated adapter switch/reset time: server wall bundles selection, generation and reset; spawn-to-ready bundles interpreter start, identity hashing, model and adapter load",
+  "peak working set >= weights bytes is a plausibility floor only, not attestation of a storage read, an uncached load or allocation ownership",
+  "'full reload' means reloading this same base in a fresh process, not swapping a different specialist checkpoint",
+  "no GPU, native cache, general efficiency, latency, throughput, ordinary m2 gating or specialist claim; qualification is same-process derivation, not independent review"
+ ],
+ "non_independence": "qualify() runs in the same process family as the wrapper and the children's launcher. It is mechanical derivation, not independent review.",
+ "overall": "PASS_MATCHED_MEASUREMENT",
+ "qualified_complete": true,
+ "schema": "hive-p10-residency-qualification-v1",
+ "scope": "residency_measurement",
+ "speed_graded": false,
+ "stages": {
+  "arm_A_single_load_five_requests": true,
+  "arm_B_five_fresh_loads_five_requests": true,
+  "canonical_checkpoint_unchanged_none": true,
+  "canonical_disk_released_ok": true,
+  "canonical_lease_settled_ok_and_active_s_equals_report": true,
+  "children_bound_to_process_rows": true,
+  "children_gone_and_distinct": true,
+  "engine_and_runtime_pins_match": true,
+  "every_request_mechanical_ok": true,
+  "inputs_run003_identity_matches": true,
+  "listener_owned_before_every_request": true,
+  "monitor_active_untriggered": true,
+  "no_concurrent_double_allocation": true,
+  "no_gpu_used": true,
+  "operation_closed_ok_report_finalized_before_release": true,
+  "outcome_equivalence": true,
+  "predictions_reported": true,
+  "requests_match_frozen_sequence_and_pins": true,
+  "requirements_and_wrapper_pinned": true,
+  "served_identity_matches_pins_every_process": true,
+  "walls_and_rss_recorded": true
+ },
+ "useful_specialist_claim": false
+}

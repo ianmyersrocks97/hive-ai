@@ -1,0 +1,24 @@
+{
+  "index": 15,
+  "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-dw_zrbgj\\venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "hive",
+    "--store",
+    "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-dw_zrbgj\\installed-acceptance\\six-store",
+    "pantheon",
+    "halt",
+    "wo-fa9d40afd3f63ffa",
+    "--reason",
+    "restart acceptance",
+    "--intent-id",
+    "hold-installed",
+    "--stop"
+  ],
+  "cwd": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-dw_zrbgj\\installed-acceptance\\hostile-cwd",
+  "returncode": 0,
+  "expected": 0,
+  "stdout": "{\n  \"job_id\": \"wo-fa9d40afd3f63ffa\",\n  \"held_pause\": \"hold-installed\",\n  \"stop_file\": true,\n  \"job\": {\n    \"job_id\": \"wo-fa9d40afd3f63ffa\",\n    \"state\": \"PAUSED\",\n    \"desired_state\": \"PAUSED\",\n    \"held_pause\": \"hold-installed\",\n    \"requirement_revision\": 1\n  },\n  \"status\": {\n    \"job_id\": \"wo-fa9d40afd3f63ffa\",\n    \"bound\": true,\n    \"state\": \"PAUSED\",\n    \"blocker\": null,\n    \"cursor\": 0,\n    \"stale\": false,\n    \"controls\": {\n      \"stop_file\": true,\n      \"supervisor_pause\": false,\n      \"held_pause\": \"hold-installed\",\n      \"desired_state\": \"PAUSED\",\n      \"lease_live\": false\n    },\n    \"steps\": [\n      {\n        \"step\": 1,\n        \"capability\": \"pantheon.arith\",\n        \"state\": \"PENDING\"\n      },\n      {\n        \"step\": 2,\n        \"capability\": \"pantheon.pyast\",\n        \"state\": \"PENDING\"\n      },\n      {\n        \"step\": 3,\n        \"capability\": \"pantheon.lexrank\",\n        \"state\": \"PENDING\"\n      },\n      {\n        \"step\": 4,\n        \"capability\": \"pantheon.fields\",\n        \"state\": \"PENDING\"\n      },\n      {\n        \"step\": 5,\n        \"capability\": \"pantheon.contradict\",\n        \"state\": \"PENDING\"\n      },\n      {\n        \"step\": 6,\n        \"capability\": \"pantheon.docparse\",\n        \"state\": \"PENDING\"\n      }\n    ],\n    \"next\": \"resume --pause-intent hold-installed\"\n  }\n}\n",
+  "stderr": ""
+}

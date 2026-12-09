@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "build\\engine-20261204\\cohesive\\p09-path-preflight-check-v2.py",
+    "C:/hive-work/cmp",
+    "C:\\hive-work\\p09-pf"
+  ],
+  "exit": 1,
+  "elapsed_s": 1.3290000000270084,
+  "stdout": "{\n  \"schema\": \"p09-independent-path-preflight-check-v1\",\n  \"candidate_workspace\": \"C:\\\\hive-work\\\\cmp\",\n  \"candidate_source_sha256\": \"89a9395f36175f532a5836a68b39190a9547122baf28753c8be1b3e2071bc746\",\n  \"checker_sha256\": \"500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece\",\n  \"scratch\": \"C:\\\\hive-work\\\\p09-pf\\\\check-f979bebf\",\n  \"platform\": \"win32\",\n  \"long_paths_enabled\": 0,\n  \"classification\": \"controlled_fixture_from_real_operational_defect\",\n  \"independent_dataset_holdout\": false,\n  \"cases\": [\n    {\n      \"case\": \"short-root-and-prepared-resume\",\n      \"passed\": true,\n      \"members\": {\n        \"00-safe.txt\": \"ef1a4eaf98b30972ffb668d6b113a02f18aeecde7af723a6e8fd498ae0e3386e\",\n        \"zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt\": \"ff393c8d2b32bbf752112717a2e40401173b3ee0ab13a80ced9a006e0c359b94\",\n        \"zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt\": \"428c7905a7da16213baec2d658807c925d217f3cdfdf02c0d4f064d7384f6fdc\"\n      }\n    },\n    {\n      \"case\": \"long-root-preflight\",\n      \"passed\": false,\n      \"caught\": {\n        \"type\": \"FileNotFoundError\",\n        \"reason\": \"[WinError 3] The system cannot find the path specified: 'C:\\\\\\\\hive-work\\\\\\\\p09-pf\\\\\\\\check-f979bebf\\\\\\\\long\\\\\\\\rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\\\\\\\\job\\\\\\\\work\\\\\\\\zz\\\\\\\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\\\\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'\",\n        \"items\": [],\n        \"next_action\": null\n      },\n      \"offending_members\": [\n        \"zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt\",\n        \"zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt\"\n      ],\n      \"work_unchanged\": false,\n      \"unexpected_written_members\": [\n        \"00-safe.txt\"\n      ],\n      \"baseline_absent\": true\n    }\n  ],\n  \"passed\": false\n}\n",
+  "stderr": "",
+  "reservation": "dk-da54727d4117",
+  "expected_incumbent_failure": true
+}

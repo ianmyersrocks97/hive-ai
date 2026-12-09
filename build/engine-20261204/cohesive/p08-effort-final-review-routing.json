@@ -1,0 +1,30 @@
+{
+  "task": "Independent re-review of repaired P08 total effort actual P06 composition lease accounting and final integrated source readiness. Verify all failures, missing scope and no-double-count; 11 observed gateway calls, unknown residual time, immutable label thresholds.",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Independent re-review of repaired P08 total effort actual P06 composition lease accounting and final integrated source readiness. Verify all failures, missing scope and no-double-count; 11 observed gateway calls, unknown residual time, immutable label thresholds.\",\n  \"routing\": {\n    \"method\": \"semantic-native\",\n    \"backend\": \"native VectorDb (HNSW)\",\n    \"latencyMs\": 0.3137000002898276,\n    \"throughput\": \"3188 routes/s\"\n  },\n  \"matchedPattern\": \"performance-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.45\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.45\n    },\n    {\n      \"pattern\": \"bugfix-task\",\n      \"score\": 0.42\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"performance-engineer\",\n    \"confidence\": 0.45,\n    \"reason\": \"Semantic similarity to \\\"performance-task\\\" pattern (45%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.35,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.25,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.45,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"performance-engineer\",\n      \"coder\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.743332183034227,\n  \"uncertainty\": 0.17278834172677127,\n  \"complexity\": 0.39143781512605036,\n  \"reasoning\": \"Complexity: 39% | Confidence: 74% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.4091761344537814\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.4255637647058826\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 177.90000000968575,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": "Existing authorized independent Sol reviewer; routing heuristic is advisory"
+}

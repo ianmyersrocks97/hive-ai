@@ -1,0 +1,530 @@
+{
+  "schema": "hive-actual-worker-ownership-v1",
+  "as_of": "2026-12-08",
+  "workspace": "C:/hive-work/cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "dirty": true,
+  "isolation": "Shared dirty checkout with bounded file ownership and sequential handoffs; no new worktrees are claimed.",
+  "meaning": "Receipt-reported historical ownership, not exclusive current locks or a complete forensic authorship history. Repeated paths reflect subsequent authorized handoffs.",
+  "sources": {
+    "build/unified-v4-20261208/CATALOG.md": "d9531e1ad9680ef24f066d3c7629ef589733fce31286563271892f16a0fc1fcc",
+    "build/unified-v4-20261208/CATALOG_CLI_REVIEW.md": "86173eb5a237e24dcd6923f04ef3c66557c9eacf9999f471700027721a2acac3",
+    "build/unified-v4-20261208/CATALOG_FIXES.md": "2ac496ca51bd3db2ebfa31d624287a6ddb7702d43f319ccb12834fb78dad1a9d",
+    "build/unified-v4-20261208/CATALOG_GUIDE_RECHECK.md": "6efd5e8c3d7d8dd543265e9cfb034552c2422316b5289180aa0103a6ccbbc132",
+    "build/unified-v4-20261208/CATALOG_POLISH.md": "0c9ced9d3a52551183a2ac246589040788e991a98b63675a90abac974769b5b3",
+    "build/unified-v4-20261208/CLI_SURFACE.md": "fda8aedba735f0e3022639e5b8457fb9cde592bdee60200fdeaaec3f8d1cde4a",
+    "build/unified-v4-20261208/CORE_FINAL_RECHECK.md": "2a6c224e8c550eb1f242b8d7f9c75e57f1f6d35cde393e13007484cca378f72b",
+    "build/unified-v4-20261208/COVERAGE_RECONCILIATION.md": "1fde8ed8d45efba426da942f55b54b25c9601c87569c08af4cdc1c81557e47a4",
+    "build/unified-v4-20261208/EXECUTION_FIXES.md": "fa525b3ca899d575aa165214cebddb50ac25f2fdad4c63f4e0fec51071d431df",
+    "build/unified-v4-20261208/EXECUTION_REVIEW.md": "bb532c8ce8832e369d03fd71907a538d7de895ba1389db2920729a480dc19b66",
+    "build/unified-v4-20261208/FINAL_SCOPE_RECONCILIATION.md": "b2cdbeb518f0a124a460c658df826e63ced427bda7f1dc3147640f63bd6dc5a3",
+    "build/unified-v4-20261208/INTAKE.md": "df74b1cce871ecb489c53d4663c1843d275b869c23e67cf4ec3a2a22a775b907",
+    "build/unified-v4-20261208/INTEGRATION_RECHECK.md": "77552c5c6c93e6e8eb00a76090c76d9485956a38dd7adfc8ec374aeaa01f0b7c",
+    "build/unified-v4-20261208/NEXT_RUNTIME_WAVE.md": "152cbfc6fa25e530be6dbffef246d82fb77d39154853515ed05222e1bb296a33",
+    "build/unified-v4-20261208/OPERATORS.md": "55788589a3679c1ca1ea2192b13742f6504d46519e4a3a8aa66e2308c244e8db",
+    "build/unified-v4-20261208/OPERATOR_INTEGRATION.md": "9aaeaa8066609dd3f663e3edccbf83152460acc1766638006ef790f216b27368",
+    "build/unified-v4-20261208/PACKAGE_FINAL.md": "21d78d32b5c83d4f920d54b32f550603939cd32dd8b07b74ecbff840567c2c7d",
+    "build/unified-v4-20261208/PACKAGING.md": "db46e13380d8702a26d3172d50f9701b955a357518b4cad9fc7ae440eed90529",
+    "build/unified-v4-20261208/PROJECTION.md": "847c798e59059010ff19fd47e65c5fd187652646aef335a0e665360e8c4412f0",
+    "build/unified-v4-20261208/SELECTION_BRIDGE.md": "23b927e5bdd34f3089fc7bb49f4b9b214255ea76d8a65482bcf6c29ccae0fe4e",
+    "build/unified-v4-20261208/SELECTION_RECHECK.md": "c608d401ec6bac3651e49549423b643ce1ea822b1579009b059b8671dd333912",
+    "build/unified-v4-20261208/SELECTION_REPAIR.md": "d3fd551d84f7c09ce5cf2e43afadad6f5e72b141813cdbeea9038dba9dcb6bb0",
+    "build/unified-v4-20261208/SELECTION_REPAIR_RECHECK.md": "8360149679535f4080cfb7a68d914e675fbd6601319a8f9bacdf34c3519e18ec",
+    "build/unified-v4-20261208/TUTORIAL_ACTS.md": "d84b6c52154ea382800c7bfa14cf00cbc5ab034e5e792a12f35bc0b9457d66ea",
+    "build/unified-v4-20261208/VERIFICATION.md": "255d3dba5d3579e355f250c2398aa232990d09b5047dce8f08d67481a7dcff7f",
+    "build/unified-v4-20261208/PACKAGE_ACCEPTED.md": "3d88def774b0768fb04588ae078d1d319daefa77cbd1908bf6dde1042cf46f14",
+    "docs/PANTHEON_RUNTIME.md": "4395fbf20e70af7690214d7db6e6973f59644f99f7690fb72d5a3dcbaeea9f9a",
+    "build/unified-v4-20261208/COVERAGE_RECHECK.md": "27b84ffccefdfb19b70a23b155d85331973884782007227dd122b37ca3257875",
+    "build/unified-v4-20261208/COVERAGE_REPAIR.md": "a6ef113cd73cc8ad0eb5ba1d3e4c42aea519c8e48f2e234cc216e9ff08cb361a",
+    "build/unified-v4-20261208/coverage-detachment-repair-pytest.txt": "47484d6f7040b47af796518ee95a54f4d27e8e08b77ec296c600295b43ec2648",
+    "tests/test_pantheon_coverage_recheck.py": "7083c109bbffbc6d265741f018a652cb10d249787e5ae373d815ff27a668e3dd",
+    "src/hive/pantheon_coverage.py": "7727dee2f0c5de51726fb505729640a1434f40dfd52ca46d66853a33937b890a",
+    "build/unified-v4-20261208/COVERAGE_FINAL_RECHECK.md": "fa6551761959d45c11e93d74d23b2a4a3abb15d6608d76fc90ed693b49c232fc",
+    "build/unified-v4-20261208/PACKAGE_CURRENT.md": "60d270a89c237aa67efcafb7a517cac48444de3f79b8e9e08b3681b36aa26e58",
+    "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/build-result.json": "800aae8d5abd2c33daf843cd3dc9b8e3c3b221c2cf6efbcb60f5dc3723588946",
+    "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/acceptance-result.json": "0aa1ae710971869ff2be1c7c303caf293fe308add456f86843acd1477bc165e3",
+    "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/commands.json": "c13614c137f4d33c9d41eea59df91f85b74b523b673ff0f5fac33b321a93db0c",
+    "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/source-before.json": "2201c2c62a1018f945d3b475ccd117b7e60ba661146b08bb75e5f34365f37d15",
+    "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/source-after.json": "2201c2c62a1018f945d3b475ccd117b7e60ba661146b08bb75e5f34365f37d15",
+    "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/negative-control-old-accepted-wheel.json": "2f7e440a07d491ca1ffdb88916ea6412b2e0aa8f0ae8e39230d4cbcb4285d4bb",
+    "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/wheel/hive_local-0.4.0.dev1-py3-none-any.whl": "57a2eab03f77f337292a2d8d3204285ac997db450f52bf74b8febc745f0aa36c"
+  },
+  "workers": [
+    {
+      "lane": "Original slots",
+      "task_id": "87ce291c-0e65-4654-a8da-abdeedbd05eb",
+      "provider": "Claude",
+      "selected_model": "claude-sonnet-5-5",
+      "attribution": "Parent-supplied user-delivered completion receipt; not independently attested by this documentation worker.",
+      "owned_files": [
+        "configs/slots.yaml",
+        "configs/theme-packs/greek.yaml",
+        "configs/theme-packs/starship.yaml",
+        "src/hive/slot_registry.py",
+        "tests/test_slot_registry.py"
+      ],
+      "reported_check": "74 tests"
+    },
+    {
+      "lane": "Original runtime",
+      "task_id": "f9c9eab0-d271-41b5-a5b7-734b554e6f52",
+      "provider": "Claude",
+      "selected_model": "claude-sonnet-5-5",
+      "attribution": "Parent-supplied user-delivered completion receipt. Additive 3-line CLI hook reported; CRLF preserved.",
+      "owned_files": [
+        "src/hive/pantheon_runtime.py",
+        "src/hive/pantheon_cli.py",
+        "tests/test_pantheon_runtime.py",
+        "configs/pantheon-example/order.json",
+        "configs/pantheon-example/recipe.json",
+        "configs/pantheon-example/task.json",
+        "configs/pantheon-example/site/index.html",
+        "configs/pantheon-example/site/pic.svg",
+        "configs/pantheon-example/site/style.css",
+        "docs/PANTHEON_RUNTIME.md",
+        "src/hive/cli.py"
+      ],
+      "reported_check": "27 tests plus reported 223 regression tests; historical overlapping counts, not final acceptance"
+    },
+    {
+      "lane": "Original contracts",
+      "provider": "native Codex",
+      "selected_model": null,
+      "owned_files": [],
+      "attribution": "Original v4_contracts lane identified in parent context, but exact ownership receipt unavailable. No files inferred from names.",
+      "status": "ownership_unknown"
+    },
+    {
+      "lane": "Operators",
+      "provider": "native Codex",
+      "selected_model": null,
+      "evidence": "build/unified-v4-20261208/OPERATORS.md",
+      "owned_files": [
+        "src/hive/pantheon_operators.py",
+        "tests/test_pantheon_operators.py",
+        "configs/pantheon-fixtures/pantheon.arith.json",
+        "configs/pantheon-fixtures/pantheon.contradict.json",
+        "configs/pantheon-fixtures/pantheon.docparse.json",
+        "configs/pantheon-fixtures/pantheon.fields.json",
+        "configs/pantheon-fixtures/pantheon.lexrank.json",
+        "configs/pantheon-fixtures/pantheon.pyast.json",
+        "build/unified-v4-20261208/OPERATORS.md"
+      ],
+      "attribution": "Report's explicit implementation/test/fixture list; provider supplied by coordinator"
+    },
+    {
+      "lane": "S05 verification",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "evidence": "build/unified-v4-20261208/VERIFICATION.md",
+      "owned_files": [
+        "src/hive/pantheon_verification.py",
+        "configs/pantheon-verifiers.yaml",
+        "tests/test_pantheon_verification.py",
+        "build/unified-v4-20261208/VERIFICATION.md"
+      ],
+      "attribution": "Report delivered-files list; dispatch selection is not provider-performance attestation"
+    },
+    {
+      "lane": "Projection",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "evidence": "build/unified-v4-20261208/PROJECTION.md",
+      "owned_files": [
+        "src/hive/pantheon_projection.py",
+        "tests/test_pantheon_projection.py",
+        "build/unified-v4-20261208/PROJECTION.md"
+      ],
+      "additional_reported_scope": "Copied exact public snapshot evidence into build/unified-v4-20261208/public-evidence; file list and hashes in source-receipt.json"
+    },
+    {
+      "lane": "Operator integration",
+      "provider": "Claude",
+      "selected_model": "claude-sonnet-5-5",
+      "evidence": "build/unified-v4-20261208/OPERATOR_INTEGRATION.md",
+      "owned_files": [
+        "src/hive/pantheon_operator_adapter.py",
+        "src/hive/pantheon_policy.py",
+        "tests/test_pantheon_operator_runtime.py",
+        "src/hive/work_orders.py",
+        "src/hive/pantheon_runtime.py",
+        "src/hive/pantheon_verification.py",
+        "configs/pantheon-verifiers.yaml",
+        "docs/PANTHEON_RUNTIME.md",
+        "configs/pantheon-operator-example/order.json",
+        "configs/pantheon-operator-example/recipe.json",
+        "configs/pantheon-operator-example/task.json",
+        "configs/pantheon-operator-example/input/step-1.input.json",
+        "configs/pantheon-operator-example/input/step-2.input.json",
+        "configs/pantheon-operator-example/input/step-3.input.json",
+        "build/unified-v4-20261208/OPERATOR_INTEGRATION.md"
+      ]
+    },
+    {
+      "lane": "Execution review",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "evidence": "build/unified-v4-20261208/EXECUTION_REVIEW.md",
+      "owned_files": [
+        "tests/test_pantheon_execution_review.py",
+        "build/unified-v4-20261208/EXECUTION_REVIEW.md"
+      ],
+      "status": "historical_failed_finalization",
+      "note": "Prior task c16b... cyberfilter failure before final report; saved findings are evidence, not accepted execution review"
+    },
+    {
+      "lane": "Execution repair",
+      "provider": "native Codex",
+      "selected_model": null,
+      "evidence": "build/unified-v4-20261208/EXECUTION_FIXES.md",
+      "owned_files": [
+        "src/hive/work_orders.py",
+        "src/hive/pantheon_runtime.py",
+        "src/hive/site_tools.py",
+        "src/hive/selection_pipeline.py",
+        "tests/test_pantheon_execution_fixes.py",
+        "build/unified-v4-20261208/EXECUTION_FIXES.md"
+      ]
+    },
+    {
+      "lane": "Core integration review",
+      "provider": "Claude",
+      "selected_model": "claude-sonnet-5-5",
+      "evidence": "build/unified-v4-20261208/INTEGRATION_RECHECK.md",
+      "owned_files": [
+        "tests/test_pantheon_integration_recheck.py",
+        "build/unified-v4-20261208/INTEGRATION_RECHECK.md"
+      ],
+      "exception": "185-pass batch used prohibited loopback stubs and fixture Git commits; exception preserved, not final compliant evidence"
+    },
+    {
+      "lane": "Core final review",
+      "provider": "Claude",
+      "selected_model": "claude-sonnet-5-5",
+      "evidence": "build/unified-v4-20261208/CORE_FINAL_RECHECK.md",
+      "owned_files": [
+        "tests/e2e/pantheon-runtime.e2e.ts",
+        "build/unified-v4-20261208/CORE_FINAL_RECHECK.md",
+        "build/unified-v4-20261208/e2e-core-final-20261208-041149-225519/report.json",
+        "build/unified-v4-20261208/e2e-core-final-20261208-041149-225519/source-hashes-before.txt",
+        "build/unified-v4-20261208/e2e-core-final-pytest-logs/pytest.txt"
+      ],
+      "note": "182 audited tests; initial E2E defect historical, later parent repair accepted via separate 4-pass receipt"
+    },
+    {
+      "lane": "CLI guide",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "evidence": "build/unified-v4-20261208/CLI_SURFACE.md",
+      "owned_files": [
+        "src/hive/pantheon_cli.py",
+        "src/hive/pantheon_guide.py",
+        "tests/test_pantheon_cli_surface.py",
+        "docs/PANTHEON_RUNTIME.md",
+        "build/unified-v4-20261208/CLI_SURFACE.md"
+      ]
+    },
+    {
+      "lane": "Tutorial acts",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "evidence": "build/unified-v4-20261208/TUTORIAL_ACTS.md",
+      "owned_files": [
+        "src/hive/pantheon_guide.py",
+        "tests/test_pantheon_tutorial_acts.py",
+        "build/unified-v4-20261208/TUTORIAL_ACTS.md"
+      ]
+    },
+    {
+      "lane": "Catalog original/repair/polish",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "evidence": [
+        "build/unified-v4-20261208/CATALOG.md",
+        "build/unified-v4-20261208/CATALOG_FIXES.md",
+        "build/unified-v4-20261208/CATALOG_POLISH.md"
+      ],
+      "owned_files": [
+        "src/hive/pantheon_catalog.py",
+        "configs/pantheon-model-catalog.json",
+        "src/hive/pantheon_cli.py",
+        "tests/test_pantheon_catalog.py",
+        "tests/test_pantheon_catalog_fixes.py",
+        "tests/test_pantheon_catalog_polish.py",
+        "build/unified-v4-20261208/CATALOG.md",
+        "build/unified-v4-20261208/CATALOG_FIXES.md",
+        "build/unified-v4-20261208/CATALOG_POLISH.md"
+      ],
+      "scope_note": "Sequential catalog-only CLI branch ownership; resources.py and early CATALOG.md correction belonged to parent"
+    },
+    {
+      "lane": "Catalog/CLI independent review",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "evidence": "build/unified-v4-20261208/CATALOG_CLI_REVIEW.md",
+      "owned_files": [
+        "tests/test_pantheon_catalog_cli_review.py",
+        "build/unified-v4-20261208/CATALOG_CLI_REVIEW.md"
+      ]
+    },
+    {
+      "lane": "Catalog/guide independent review",
+      "provider": "Claude",
+      "selected_model": "claude-sonnet-5-5",
+      "evidence": "build/unified-v4-20261208/CATALOG_GUIDE_RECHECK.md",
+      "owned_files": [
+        "tests/test_pantheon_catalog_guide_recheck.py",
+        "build/unified-v4-20261208/CATALOG_GUIDE_RECHECK.md"
+      ]
+    },
+    {
+      "lane": "Selection bridge",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "evidence": "build/unified-v4-20261208/SELECTION_BRIDGE.md",
+      "owned_files": [
+        "src/hive/pantheon_selection_bridge.py",
+        "src/hive/pantheon_trials.py",
+        "src/hive/pantheon_cli.py",
+        "src/hive/selection_pipeline.py",
+        "tests/test_pantheon_selection_bridge.py",
+        "configs/pantheon-trial-example/later-public.json",
+        "configs/pantheon-trial-example/plan.json",
+        "configs/pantheon-trial-example/README.md",
+        "setup.py",
+        "build/unified-v4-20261208/SELECTION_BRIDGE.md"
+      ]
+    },
+    {
+      "lane": "Selection independent reproducer",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "evidence": "build/unified-v4-20261208/SELECTION_RECHECK.md",
+      "owned_files": [
+        "tests/test_pantheon_selection_recheck.py",
+        "build/unified-v4-20261208/SELECTION_RECHECK.md"
+      ]
+    },
+    {
+      "lane": "Parent repairs and integration",
+      "provider": "native Codex",
+      "selected_model": null,
+      "attribution": "Coordinator supplied repair record and retained source evidence, not a complete file-by-file authorship history",
+      "owned_files": [
+        "src/hive/pantheon_selection_bridge.py",
+        "src/hive/selection_pipeline.py",
+        "tests/test_pantheon_selection_history.py",
+        "tests/test_pantheon_selection_bridge.py",
+        "src/hive/pantheon_verification.py",
+        "configs/pantheon-verifiers.yaml",
+        "src/hive/resources.py",
+        "build/unified-v4-20261208/SELECTION_REPAIR.md",
+        "src/hive/pantheon_coverage.py",
+        "build/unified-v4-20261208/COVERAGE_REPAIR.md",
+        "build/unified-v4-20261208/coverage-detachment-repair-pytest.txt"
+      ],
+      "note": "SELECTION_REPAIR.md subsequently updated only by final-handoff documentation owner"
+    },
+    {
+      "lane": "Selection history independent recheck",
+      "task_id": "11269136-fe5c-481c-882c-db164c509e28",
+      "provider": "Claude",
+      "selected_model": "claude-sonnet-5-5",
+      "executed_model": "claude-sonnet-5-5",
+      "execution_attestation": "Parent reports executedModel attested; reviewer report identifies Claude Sonnet 5.5",
+      "evidence": "build/unified-v4-20261208/SELECTION_REPAIR_RECHECK.md",
+      "owned_files": [
+        "tests/test_pantheon_selection_history_recheck.py",
+        "build/unified-v4-20261208/SELECTION_REPAIR_RECHECK.md"
+      ]
+    },
+    {
+      "lane": "Intake and scope reconciliation",
+      "provider": "OpenCode",
+      "selected_model": "opencode/deepseek-v4.1-flash-free",
+      "executed_model": null,
+      "evidence": [
+        "build/unified-v4-20261208/INTAKE.md",
+        "build/unified-v4-20261208/NEXT_RUNTIME_WAVE.md",
+        "build/unified-v4-20261208/FINAL_SCOPE_RECONCILIATION.md",
+        "build/unified-v4-20261208/final-scope.json"
+      ],
+      "owned_files": [
+        "build/unified-v4-20261208/INTAKE.md",
+        "build/unified-v4-20261208/intake.json",
+        "build/unified-v4-20261208/NEXT_RUNTIME_WAVE.md",
+        "build/unified-v4-20261208/FINAL_SCOPE_RECONCILIATION.md",
+        "build/unified-v4-20261208/final-scope.json"
+      ],
+      "note": "Productive artifacts exist; selected model is not an executed-model attestation"
+    },
+    {
+      "lane": "Coverage reconciliation",
+      "worker": "/root/v4_coverage_reconciliation",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "status": "released_F1_repaired_and_finally_accepted_scoped",
+      "owned_files": [
+        "src/hive/pantheon_coverage.py",
+        "tests/test_pantheon_coverage.py",
+        "src/hive/pantheon_cli.py",
+        "build/unified-v4-20261208/COVERAGE_RECONCILIATION.md",
+        "build/unified-v4-20261208/coverage-reconciliation.json"
+      ],
+      "note": "Original author5deb source passed28authorchecks but independent189/1found nested returned-metadata aliasing;parentone-line deep-copy repair7727 passed218combinedcases;author files not reattributed. Fresh independent originalF1source and installedprobe now pass;see finalreview.",
+      "evidence": "build/unified-v4-20261208/COVERAGE_RECONCILIATION.md"
+    },
+    {
+      "lane": "Replacement package",
+      "task_id": "07f024a0-a1ee-444e-8166-9f26d1231799",
+      "provider": "claudeAgent",
+      "selected_model": "claude-sonnet-5-5",
+      "executed_model": "claude-sonnet-5-5",
+      "status": "accepted_as_of_scope_now_historical_missing_coverage_F1",
+      "owned_files": [
+        "docs/PANTHEON_RUNTIME.md",
+        "build/unified-v4-20261208/PACKAGE_ACCEPTED.md",
+        "build/unified-v4-20261208/final-package-20261208-045717-accepted/build_and_install.py",
+        "build/unified-v4-20261208/final-package-20261208-045717-accepted/installed_acceptance.py",
+        "build/unified-v4-20261208/final-package-20261208-045717-accepted/build-result.json",
+        "build/unified-v4-20261208/final-package-20261208-045717-accepted/acceptance-result.json",
+        "build/unified-v4-20261208/final-package-20261208-045717-accepted/commands.json",
+        "build/unified-v4-20261208/final-package-20261208-045717-accepted/acceptance-progress.json",
+        "build/unified-v4-20261208/final-package-20261208-045717-accepted/source-before.json",
+        "build/unified-v4-20261208/final-package-20261208-045717-accepted/source-after.json"
+      ],
+      "additional_reported_scope": "Fresh owned build tree, new wheel and receipts under build/unified-v4-20261208/final-package-20261208-045717-accepted/;46installed subprocess receipts under acceptance-commands; preserved harness failure logs/directories. Generated setuptools SOURCES.txt change recorded in build report; no production/config/test/setup edit.",
+      "note": "Native fresh Sol launch hit thread limit; Claude fallback selected after Ruflo no-match coder30%, Sonnet85% confidence36% complexity. Fresh wheel is independently root-hashed; no clean-release/qualification claim. Prior5843wheel remains accepted for prior source only; not equivalent to current repaired coverage7727.",
+      "execution_attestation": "Root verified task07f024a0 final result ordinal3",
+      "evidence": "build/unified-v4-20261208/PACKAGE_ACCEPTED.md"
+    },
+    {
+      "lane": "Final handoff",
+      "worker": "/root/v4_final_handoff",
+      "provider": "native Codex",
+      "selected_model": "gpt-6.1-sol",
+      "status": "delivered_scoped_engineering_accepted",
+      "owned_files": [
+        "build/unified-v4-20261208/SELECTION_REPAIR.md",
+        "build/unified-v4-20261208/FINAL_RUNTIME_HANDOFF.md",
+        "build/unified-v4-20261208/final-runtime-handoff.json",
+        "build/unified-v4-20261208/scoped-id-reconciliation.json",
+        "build/unified-v4-20261208/actual-worker-ownership.json"
+      ],
+      "route": "Ruflo no-match coder30%; heuristic Sonnet92% confidence complexity38%; native Sol/high selected as cheaper capable fresh subscribed worker; Laya down/advisory"
+    },
+    {
+      "lane": "Coverage independent initial review",
+      "task_id": "c4cabc8e-3d48-460f-8d42-4a8f0eaf1191",
+      "provider": "Claude",
+      "selected_model": "claude-sonnet-5-5",
+      "executed_model": "claude-sonnet-5-5",
+      "execution_attestation": "COVERAGE_RECHECK.md harness-reported model; root supplied completion",
+      "status": "completed_one_F1",
+      "evidence": "build/unified-v4-20261208/COVERAGE_RECHECK.md",
+      "owned_files": [
+        "tests/test_pantheon_coverage_recheck.py",
+        "build/unified-v4-20261208/COVERAGE_RECHECK.md"
+      ],
+      "result": "189pass1fail;author28pass;original regressionunchanged"
+    },
+    {
+      "lane": "Refreshed package and final coverage F1 recheck",
+      "task_id": "4e6a00ba-8794-41c4-9e43-b06f63ea26f1",
+      "provider": "Claude",
+      "selected_model": "claude-sonnet-5-5",
+      "executed_model": "claude-sonnet-5-5",
+      "status": "accepted_scoped_released",
+      "owned_files": [
+        "build/unified-v4-20261208/COVERAGE_FINAL_RECHECK.md",
+        "build/unified-v4-20261208/PACKAGE_CURRENT.md",
+        "docs/PANTHEON_RUNTIME.md",
+        "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/build_and_install.py",
+        "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/installed_acceptance.py",
+        "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/build-result.json",
+        "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/acceptance-result.json",
+        "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/commands.json",
+        "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/acceptance-progress.json",
+        "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/source-before.json",
+        "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/source-after.json",
+        "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/negative-control-old-accepted-wheel.json"
+      ],
+      "additional_reported_scope": "Unique current package underbuild/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/;48command receipts;independent originalF1testfile untouched;runbook current-wheelpath update,then root PowerShelldoc-only clarification.",
+      "execution_attestation": "Root verified fresh thread4e6a00ba executedModel;reportharnessagrees",
+      "evidence": [
+        "build/unified-v4-20261208/COVERAGE_FINAL_RECHECK.md",
+        "build/unified-v4-20261208/PACKAGE_CURRENT.md"
+      ]
+    }
+  ],
+  "unsuccessful_lanes": [
+    {
+      "provider": "Grok",
+      "selected_model": "grok-4.7-build-fast",
+      "attempts": [
+        {
+          "scope": "initial shell",
+          "duration": "approximately 86 minutes",
+          "result": "pending shell; canceled"
+        },
+        {
+          "scope": "second text-only",
+          "duration": "approximately 15 minutes",
+          "result": "no output; canceled"
+        }
+      ],
+      "accepted_review": false
+    },
+    {
+      "provider": "native Codex",
+      "scope": "fresh replacement-package spawn",
+      "result": "thread limit; no worker started",
+      "accepted_review": false
+    }
+  ],
+  "first_work_order_item8": "Actual shared-checkout ownership is recorded here. No first-worktree assignment artifact or isolated worktree execution is invented. Original contract attribution remains unknown.",
+  "measured_provider_spend": null,
+  "caveats": [
+    "Runtime deterministic tests reporting zero model calls do not measure the cost of coding providers.",
+    "This documentation worker made no model/API/network/Store call and no Git mutation; it read the exact bounded public sources identified in the reports."
+  ],
+  "package_proof": {
+    "wheel": "build/unified-v4-20261208/final-package-20261208-045717-accepted/wheel/hive_local-0.4.0.dev1-py3-none-any.whl",
+    "sha256": "5843ccacb403cc08d48de750ab9b87b34c8910f654c712b2188d92069da28cad",
+    "report": "build/unified-v4-20261208/PACKAGE_ACCEPTED.md",
+    "accepted_scope": "Prior5843as-ofsourceonly,omitsF1;current57a2acceptedpackageisrecordedseparately",
+    "failed_harness_attempts_preserved": true,
+    "status": "historical_as_of_acceptance_missing_F1",
+    "current_source_equivalence": false
+  },
+  "coverage_review_history": {
+    "initial_task_id": "c4cabc8e-3d48-460f-8d42-4a8f0eaf1191",
+    "initial_status": "completed_with_F1",
+    "initial_report": "build/unified-v4-20261208/COVERAGE_RECHECK.md",
+    "initial_result": "189passed1failed;author28passed",
+    "final_task_id": "4e6a00ba-8794-41c4-9e43-b06f63ea26f1",
+    "provider": "Claude",
+    "scope": "OriginalF1source recheck,installedwheelF1probe and46process harness on refreshedwheel",
+    "status": "completed",
+    "final_status": "accepted_scoped_F1_and_corrected_package",
+    "final_report": "build/unified-v4-20261208/COVERAGE_FINAL_RECHECK.md",
+    "final_package_report": "build/unified-v4-20261208/PACKAGE_CURRENT.md",
+    "final_result": "OriginalsourceF1case1pass;installedtrue/true;oldnegativefalse/false;48installedprocesses8blocksallpassed"
+  },
+  "current_package_proof": {
+    "status": "accepted_scoped_engineering_current",
+    "report": "build/unified-v4-20261208/PACKAGE_CURRENT.md",
+    "wheel": "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/wheel/hive_local-0.4.0.dev1-py3-none-any.whl",
+    "sha256": "57a2eab03f77f337292a2d8d3204285ac997db450f52bf74b8febc745f0aa36c",
+    "source_manifest": "build/unified-v4-20261208/final-package-20261208-051816-coverage-fixed/source-before.json",
+    "source_manifest_sha256": "2201c2c62a1018f945d3b475ccd117b7e60ba661146b08bb75e5f34365f37d15",
+    "source_manifest_entries": 214,
+    "installed_processes": 48,
+    "workflow_processes": 46,
+    "extra_identity_F1_processes": 2,
+    "first_attempt_passed": true
+  },
+  "all_bounded_workers_released": true,
+  "pending_build_gates": []
+}

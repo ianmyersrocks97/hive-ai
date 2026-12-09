@@ -1,0 +1,223 @@
+{
+ "schema": "p09-terminal-v2-parent-stageB1-v1",
+ "at": 1796588180.9606643,
+ "label": "NON-CERTIFYING parent compatibility run; retained exact Stage A 16/16 PASS is unchanged",
+ "admission": {
+  "rid": "dk-980490101852",
+  "op_key": "p09-terminal-v2-parent-2"
+ },
+ "cpu_before": 63.0,
+ "failed_attempts": [
+  "terminal-v2-parent-1 (hold dk-e1a713b94779 released error): the exact delivered change.patch is refused by the parent: its 21 EOL-only lines expect LF but the parent already has CRLF there; no outputs were written"
+ ],
+ "failures": [],
+ "parent_snapshot": {
+  "files": 462,
+  "aggregate_sha256": "1195605ba6a4793be3089f689da3441ae9fe1bab61066742304d7299ffc93a9a",
+  "sw": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+  "sw_eol": {
+   "crlf": 1864,
+   "lf": 0
+  }
+ },
+ "parent_moved_during_copy": [],
+ "dependency_drift_vs_acceptance_pins": {
+  "src/hive/executable_skills.py": {
+   "pin": "fbe771ba5b1c21b99216159babe305ff77a9a710cb11859632a8ff72616647bf",
+   "current_parent": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381"
+  },
+  "src/hive/m2_model.py": {
+   "pin": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+   "current_parent": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba"
+  },
+  "src/hive/supervisor.py": {
+   "pin": "05c5ea5715abcc4768613dd6a03b72e8e133d41ee16d1e949ccfd22d9218663e",
+   "current_parent": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7"
+  }
+ },
+ "exact_delivered_patch_check": {
+  "exit": 1,
+  "stderr": "error: patch failed: src/hive/source_workflow.py:47\nerror: src/hive/source_workflow.py: patch does not apply\n"
+ },
+ "semantic_hunks": {
+  "count": 7,
+  "orig_normalized_lf_lines": 21,
+  "orig_norm_eol": {
+   "crlf": 1854,
+   "lf": 0
+  },
+  "diff_orig_norm_to_cand_is_semantic_only": true
+ },
+ "derived_patch_on_orig_norm": {
+  "exit": 0,
+  "stderr": ""
+ },
+ "derived_patch_reproduces_candidate_bytes": true,
+ "apply_check_derived_on_parent": {
+  "exit": 0,
+  "stderr": "Checking patch src/hive/source_workflow.py...\n"
+ },
+ "apply_derived_on_parent": {
+  "exit": 0,
+  "stderr": "Checking patch src/hive/source_workflow.py...\nApplied patch src/hive/source_workflow.py cleanly.\n"
+ },
+ "compat": {
+  "sw_sha256": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+  "eol": {
+   "crlf": 1973,
+   "lf": 0
+  },
+  "bytes": 143405
+ },
+ "hunk_identity": {
+  "candidate_semantic_hunks": 7,
+  "compat_vs_parent_hunks": 7,
+  "identical_hunk_texts_in_order": true
+ },
+ "cpu_changes_preserved": {
+  "parent_content_hunks_vs_orig": 5,
+  "new_text_present_in_compat": true,
+  "compat_vs_candidate_differs_only_by_those_hunks": true,
+  "markers": {
+   "source_model_service as SMS": true,
+   "ServiceRequired": true,
+   "ServiceError": true
+  }
+ },
+ "untouched_bytes": {
+  "eol_compat": {
+   "crlf": 1973,
+   "lf": 0
+  },
+  "no_lf_only_lines": true,
+  "parent_eol": {
+   "crlf": 1864,
+   "lf": 0
+  }
+ },
+ "forward_rollback": {
+  "forward_check": {
+   "exit": 0,
+   "stderr": ""
+  },
+  "forward": {
+   "exit": 0,
+   "stderr": ""
+  },
+  "after_forward": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+  "rollback_check": {
+   "exit": 0,
+   "stderr": ""
+  },
+  "rollback": {
+   "exit": 0,
+   "stderr": ""
+  },
+  "after_rollback": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+  "reverse_forward_on_compat": {
+   "exit": 0,
+   "stderr": ""
+  },
+  "after_reverse_forward": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+  "ok": true
+ },
+ "forward_patch": {
+  "sha256": "ee3f1d56f25ec665be37e41c83896479c8ceaf42b9f4aa309e6b362c2d1eb430",
+  "bytes": 11688
+ },
+ "rollback_patch": {
+  "sha256": "988f6c12729e20b764bb59ad4f966272650fd2076136e8dc452e50ca5b73a9ff",
+  "bytes": 11688
+ },
+ "checker": {
+  "argv": [
+   "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+   "-B",
+   "-X",
+   "utf8",
+   "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-check-v1.py",
+   "C:\\hive-work\\p09-checks\\terminal-v2-parent-2\\trees\\compat",
+   "C:\\hive-work\\p09-checks\\terminal-v2-parent-2\\cs\\compat",
+   "--expect-sha256",
+   "0109621869167df851929b9a3cd4879a7c85c04af27f1e3b16977a53ab3d2d4c",
+   "--acceptance",
+   "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-acceptance-v1.json"
+  ],
+  "pid": 2468,
+  "start_token": "134410617865155034",
+  "seconds": 116,
+  "exit": 0,
+  "groups": {
+   "target": {
+    "passed": 4,
+    "total": 4
+   },
+   "retention": {
+    "passed": 3,
+    "total": 3
+   },
+   "unknown": {
+    "passed": 5,
+    "total": 5
+   },
+   "safety": {
+    "passed": 4,
+    "total": 4
+   }
+  },
+  "gated_count": 16,
+  "all_16_gated_pass": true,
+  "infra": false,
+  "binding": {
+   "checker_sha256_matches": true,
+   "dependency_drift": [
+    "src/hive/executable_skills.py",
+    "src/hive/m2_model.py",
+    "src/hive/supervisor.py"
+   ]
+  },
+  "workspace_src_unchanged": true,
+  "source_sha256": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+  "stdout_sha256": "5d8f6db79031cca90776e71e3234c42f63b2f743665abc41617bb21825df618b",
+  "failing_gated": [],
+  "info": {
+   "I1-behavior-evidence-failure-observed": {
+    "job": "FAILED",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    }
+   },
+   "I2-success-with-detached-writer-observed": {
+    "job": "DELIVERED",
+    "hold": {
+     "state": "RELEASED",
+     "outcome": "ok"
+    }
+   },
+   "I3-exhaustion-after-child-already-exited-observed": {
+    "job": "FAILED",
+    "hold": {
+     "state": "RELEASED",
+     "outcome": "error"
+    }
+   }
+  },
+  "stderr_tail": "error: invalid object 100644 2fa992c0b8b5c6acd2bdd4fa31de29d29799bdd5 for 'other.txt'\nerror: cannot read '2fa992c0b8b5c6acd2bdd4fa31de29d29799bdd5'\n",
+  "drift_modules_reported": [
+   "src/hive/executable_skills.py",
+   "src/hive/m2_model.py",
+   "src/hive/supervisor.py"
+  ],
+  "drift_matches_pin_comparison": true
+ },
+ "parent_after": {
+  "aggregate_sha256": "1195605ba6a4793be3089f689da3441ae9fe1bab61066742304d7299ffc93a9a",
+  "sw_unchanged": true,
+  "moved_since_snapshot": []
+ },
+ "cpu_after": 41.0,
+ "finished": 1796588303.7855918
+}

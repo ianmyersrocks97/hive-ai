@@ -1,0 +1,105 @@
+{
+  "at": 1796596541.5585606,
+  "run_root": "C:\\hive-work\\p10-obs\\run-003",
+  "receipt_sha256": "0910801f9ccf194391fa035909faec2549a97b9cebb602d556e06659a40aa002",
+  "receipt_status": "FAILED",
+  "failures": [
+    "start: Refusal: recording did not produce bytes while the owned OBS was alive",
+    "run: Refusal: recording did not produce bytes while the owned OBS was alive"
+  ],
+  "recording": null,
+  "rows": {},
+  "stop": {
+    "exit_code": 0,
+    "exit_confirmed": true,
+    "job_closed": true,
+    "job_closed_after_confirmed_exit": true,
+    "listener_after": [],
+    "method": "graceful",
+    "reason": "error:Refusal",
+    "stop_called_wall": 1796596497.460157,
+    "stop_request_error": "RuntimeError: StopRecord: None",
+    "stop_to_close_started_wall": 1796596497.460693,
+    "stop_to_exit_ms": 206.5
+  },
+  "identities": {
+    "wrapper": "dead",
+    "OBS": "dead"
+  },
+  "port_free": true,
+  "disk_record": {
+    "admission": {
+      "2321877076": {
+        "available": 14332661760,
+        "free": 15267991552,
+        "held": 398458880,
+        "held_by": [
+          "p09-coordinator-source-reports-brain"
+        ],
+        "label": "c:",
+        "need": 1212247348,
+        "reserve": 536870912
+      }
+    },
+    "demands": [
+      {
+        "baseline": null,
+        "bytes": 1225096,
+        "kind": "temp",
+        "observe_growth": false,
+        "path": "c:\\hive-work\\p10-obs\\run-003",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 668725017,
+        "kind": "output",
+        "observe_growth": true,
+        "path": "c:\\hive-work\\p10-obs\\run-003\\out",
+        "volume": 2321877076
+      },
+      {
+        "baseline": null,
+        "bytes": 542297235,
+        "kind": "build",
+        "observe_growth": false,
+        "path": "c:\\hive-work\\p10-obs\\run-003\\portable",
+        "volume": 2321877076
+      }
+    ],
+    "fixture": false,
+    "observed_growth": {
+      "c:\\hive-work\\p10-obs\\run-003": null,
+      "c:\\hive-work\\p10-obs\\run-003\\out": 0,
+      "c:\\hive-work\\p10-obs\\run-003\\portable": null
+    },
+    "op_key": "p10-obs-run-003",
+    "outcome": "error",
+    "pid": 4312,
+    "released_at": 1796596499.5380836,
+    "reserve_bytes": 536870912,
+    "reserved_at": 1796596439.1468768,
+    "rid": "dk-6aa45e4501f4",
+    "state": "RELEASED",
+    "supersedes": null,
+    "token": "134410700373813612"
+  },
+  "control": {
+    "maintenance_hold": true,
+    "maintenance_scope": null,
+    "pause": true,
+    "stop": false
+  },
+  "job_id": "sj-106ff9f84c6e",
+  "job_state": "QUEUED",
+  "job_dispatched": false,
+  "readiness_attempts": [
+    {
+      "n": 1,
+      "outcome": "ready",
+      "phase": "ready",
+      "wall": 1796596461.1813464
+    }
+  ],
+  "diagnosis": "OBS log: Recording stopped because of bad output path. Inspect INI backslash escaping before next fresh root. No task/model call occurred."
+}

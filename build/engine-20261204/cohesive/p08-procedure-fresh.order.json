@@ -1,0 +1,50 @@
+{
+  "schema": "hive-work-order-v1",
+  "goal": "Audit current linked CSS dependencies and package the fresh local review revision including p08-review-note.txt. Reuse the versioned checked procedure only after every original evidence/tool precondition is revalidated. Missing shared files remain explicit; no visual completeness or publication claim.",
+  "input": "C:\\hive-work\\p08-apps\\procedure\\gala-v3",
+  "steps": [
+    {
+      "capability": "site.audit",
+      "action": "page",
+      "attempts": 3
+    },
+    {
+      "capability": "site.preview",
+      "action": "package",
+      "attempts": 3
+    }
+  ],
+  "wall_s": 1800,
+  "research_sources": [
+    "gala.css",
+    ".research/gala-mirror.css",
+    ".research/site_tools.py",
+    "https://www.w3.org/TR/CSS2/syndata.html"
+  ],
+  "composition": {
+    "mode": "replay",
+    "perspective": "dependency_trace",
+    "require_research": false,
+    "use_memory": true,
+    "collect_stats": true,
+    "required_sources": [
+      {
+        "source": "gala.css",
+        "question": "What exact @font-face font URLs and formats are referenced by this CSS?"
+      },
+      {
+        "source": ".research/gala-mirror.css",
+        "question": "What exact @font-face font URLs and formats are referenced by this CSS?"
+      },
+      {
+        "source": ".research/site_tools.py",
+        "question": "What does the styles action audit cover for linked CSS url references and which imports, srcset or generated URLs are outside coverage?"
+      },
+      {
+        "source": "https://www.w3.org/TR/CSS2/syndata.html",
+        "question": "How are relative URIs in CSS style sheets resolved? Give the specification passage and its limits."
+      }
+    ],
+    "knowledge_scope": "p06-gala-dependency-research"
+  }
+}

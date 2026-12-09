@@ -1,0 +1,67 @@
+{
+  "kind": "p11-upstream-runtime-implementation",
+  "schema": 1,
+  "date": "2026-12-06",
+  "base": {
+    "cwd": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "dirty_p08_p09_p12_bytes": "preserved; no existing src/tests/config/script/requirements file edited"
+  },
+  "route": "Claude Sonnet 5.5 subscription, $0 extra; no children; no model/network/torch/GPU/install/serve in any run",
+  "new_files": {
+    "src/hive/upstream_learning.py": "f2a909078f3439facf9b47eefcc0db24267baee89d5828cb7895f9bd7dd8e6e1",
+    "tests/test_upstream_learning.py": "082612b3893741a422f591a14aec3d6e58bac7a8948c51cf120bfdace9695dd2"
+  },
+  "frozen_unchanged": {
+    "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841"
+  },
+  "api": {
+    "register(store_root, spec, authority)": "operator, explicit; immutable spec artifact + upstream/watch/<id> + upstream/watches index; idempotent; changed spec needs new watch_id; one state key per watch",
+    "peft_watch()": "the existing PEFT watch spec (key maintenance/upstream/peft-adapter-key-compatibility, claim p11-peft-strict-adapter-check, same assertion/source/release/installed inputs)",
+    "units(store_root)": "pending tier-2 maintenance units {kind: upstream_watch, id: watch_id, need: (0,0,0)}; a watch is due once per supervisor-numbered maintenance cycle (supervisor/maint n+1); never raises",
+    "run_unit(store_root, unit, ctx)": "maintenance entry; never raises; yields while foreground/pause/stop/STOP/maintenance_hold",
+    "run_watch(store_root, watch_id, ctx=None)": "one observation; did_work True only for a NEW actionable status",
+    "status(store_root)": "read-only: observations vs actions by origin, last attempt, failure",
+    "check_observation(store, obs_ref) / read_blob(store, ref)": "reviewer recomputation of retained source/release bytes and basis",
+    "main(argv)": "operator CLI: register-peft AUTHORITY | status | run WATCH_ID",
+    "RETRIEVE": "injectable Retrieval(source, bytes, identity, clock); defaults = research_tools.read_source, guarded exact-bytes GET (public https, same-host redirects, 256 KiB), adapter_runtime.run_identity"
+  },
+  "outcomes": {
+    "unchanged basis": "one small observation, no action/claim/rediagnosis, did_work False, status NO_NEW_EVIDENCE",
+    "changed source/release/installed file/environment/engine": "new action QUALIFICATION_REQUIRED + claim version, supersedes_action, changed_basis_fields; old actions kept",
+    "installed loader now names strict_adapter_check": "action kind upstream_requalification, status REQUALIFICATION_REQUIRED (the stale gap is not repeated)",
+    "unavailable / source refused / identity error / invalid registration / disk refused": "explicit per-watch failure state upstream/state/<id>.failure, deduplicated by signature (repeat only counts); no action/claim change; did_work False so no unit is starved"
+  },
+  "retention": "full bounded source and release bytes as content-addressed upstream_raw_bytes artifacts (base64, own sha256+length); observation and action cite source_bytes_ref/release_bytes_ref; the reader envelope raw_sha256 is cross-checked against the captured bytes; rendered_reproduced records whether the text/plain rendering rule reproduces rendered_sha256",
+  "origin_evidence": {
+    "supervisor_step": "ctx.queue_waiting is a bound Supervisor method whose owner equals supervisor/instance owner, instance pid/token are this process, and supervisor/state (written only by Supervisor._step) names the same owner; maintenance_n = supervisor/maint n+1 when that maintenance record is MAINTENANCE",
+    "supervisor_idle_command": "same live instance holder but supervisor/state does not name it (Supervisor.idle / hive supervisor idle: operator-triggered single cycle through the same seam)",
+    "operator_or_unattested": "run_watch/CLI/any caller without a live supervisor owner ctx",
+    "limit": "supervisor run vs supervisor step/once are both Supervisor._step and are not distinguished; root can distinguish by process command line"
+  },
+  "disk_admission": "each canonical write (observation, claim, record, state, failure) takes DA.reserve(store_root, upstream-watch/<watch_id>, one demand on <store>/artifacts, observe_growth False) sized from the actual payload bytes + whole kv pages x2 (db+WAL), released ok/error in finally; refusal affects that watch only (RECORD_REFUSED -> LOCAL_RESOURCE_LIMIT)",
+  "hook": {
+    "file": "src/hive/maintenance.py (NOT edited)",
+    "hunks": 2,
+    "patch": [
+      [
+        "    return sorted(units, key=lambda u: (u[\"tier\"], u[\"id\"]))\n",
+        "    if importlib.util.find_spec(\"hive.upstream_learning\"):  # P11: registered installed-component upstream watches are ordinary tier-2 units (one per supervisor-numbered cycle)\n        try:\n            from . import upstream_learning as UL\n            units += UL.units(store_root)\n        except Exception as e:  # visible, never silent and never fatal to the other learning units\n            units.append({\"tier\": 2, \"kind\": \"upstream_inspect\", \"id\": \"!error\", \"need\": (0, 0, 0), \"category\": \"maintenance\", \"error\": f\"{type(e).__name__}: {str(e)[:160]}\"})\n    return sorted(units, key=lambda u: (u[\"tier\"], u[\"id\"]))\n"
+      ],
+      [
+        "        if u[\"kind\"] == \"cap_continuation\":\n",
+        "        if u[\"kind\"].startswith(\"upstream_\"):  # P11: a failing or unchanged watch reports and never starves the units behind it\n            from . import upstream_learning as UL\n            r = dict(base, **UL.run_unit(store_root, u, ctx))\n            if r[\"did_work\"]:\n                return r\n            if r.get(\"yielded\"):\n                return None\n            blocked = blocked or r\n            continue\n        if u[\"kind\"] == \"cap_continuation\":\n"
+      ]
+    ],
+    "meaning": "hunk 1 appends UL.units() to _skill_units right before its final sort (after the operational_learning block); hunk 2 dispatches upstream_* kinds in learning_unit before cap_continuation exactly as oplearn_* are dispatched. The test applies these exact (old,new) pairs to a copy of the CURRENT maintenance.py (anchors asserted unique) and runs the real run_cycle and a real Supervisor on it."
+  },
+  "root_integration": [
+    "re-check current maintenance.py: both old anchors must still occur exactly once; apply the two hunks; CPU review",
+    "hold proof, then register once: python -B -X utf8 -m hive.upstream_learning --store C:/hive-work/demo/c5d register-peft <authority>  (PYTHONPATH=C:/hive-work/cmp/src)",
+    "let the existing supervisor loop run a due maintenance cycle (no new process/daemon); then: python -m hive.upstream_learning --store C:/hive-work/demo/c5d status",
+    "expected if upstream/installed bytes are unchanged: duplicate_action True, actions stays 1 (4e26533a...), observations 2 -> 3 with origin_counts {operator_script_legacy: 2, supervisor_step: 1}; a changed basis instead yields one new action",
+    "consequence to decide: maintenance.learning_status returns READY for the first pending unit, so between cycles (after supervisor/maint n increments) a registered watch shows READY next_action upstream_watch <id> until the next cycle runs it; inside the cycle it is not pending at the end-of-cycle status"
+  ]
+}

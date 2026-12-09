@@ -1,0 +1,371 @@
+{
+  "job": {
+    "amendments": [],
+    "binding_ref": "artifacts/7c751b34c32eea7b19f05ae930c4d20f621d33e80a52429530c3d906a6bf6f5a.json",
+    "blocker": null,
+    "controls": [
+      {
+        "acknowledged_at": "2026-12-06T01:02:00+00:00",
+        "exit_observed_at": null,
+        "intent_id": "p07-interrupt-wo-810fe9d12c628b0f",
+        "kind": "pause",
+        "reason": "Prompt07 interruption requested after first adapter start; retain accepted effect",
+        "requested_at": "2026-12-06T01:01:46+00:00",
+        "resource_released_at": null,
+        "status": "RELEASED",
+        "target": {
+          "invocation_id": "130ec4fc8cc94d5ba1057ff29d863ca6",
+          "requirement_revision": 1
+        }
+      },
+      {
+        "acknowledged_at": "2026-12-06T01:02:52+00:00",
+        "exit_observed_at": null,
+        "intent_id": "p07-matched-resume-after-registered-restart",
+        "kind": "resume",
+        "reason": "Continue step 2 with accepted step 1 bytes and exact operation/invocation retained",
+        "releases": "p07-interrupt-wo-810fe9d12c628b0f",
+        "requested_at": "2026-12-06T01:02:52+00:00",
+        "resource_released_at": null,
+        "status": "APPLIED",
+        "target": {
+          "invocation_id": null,
+          "requirement_revision": 1
+        }
+      }
+    ],
+    "created_at": "2026-12-06T01:01:43+00:00",
+    "cursor": 2,
+    "definition_ref": "artifacts/31646dad1d71aa39d1f89889ee15d7483bbda25041baf01843b82aa4fcf14f1d.json",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-91f8cc91637b",
+    "disk_wake": null,
+    "event_cursor": 691,
+    "generation": 2,
+    "goal": "Capture and package the frozen counterfactual crash-case native replay. Resume after the first accepted capture without repeating it.",
+    "held_pause": null,
+    "history": [
+      {
+        "at": "2026-12-06T01:01:46+00:00",
+        "lease": {
+          "at": 1796518906.286016,
+          "generation": 1,
+          "owner": "30ac3f33b6404e7e851ef49dd9f19a8b",
+          "pid": 27540,
+          "token": "134409925018867209"
+        },
+        "reason": "execution claimed from QUEUED",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T01:01:46+00:00",
+        "reason": "operator pause intent p07-interrupt-wo-810fe9d12c628b0f: Prompt07 interruption requested after first adapter start; retain accepted effect",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T01:02:00+00:00",
+        "reason": "held operator pause acknowledged at a committed step boundary",
+        "state": "PAUSED"
+      },
+      {
+        "at": "2026-12-06T01:02:52+00:00",
+        "reason": "operator resume intent p07-matched-resume-after-registered-restart: Continue step 2 with accepted step 1 bytes and exact operation/invocation retained",
+        "state": "PAUSED"
+      },
+      {
+        "at": "2026-12-06T01:02:54+00:00",
+        "lease": {
+          "at": 1796518974.1740072,
+          "generation": 2,
+          "owner": "93fcc9f5c900439895ce4f79f7ed13d4",
+          "pid": 16328,
+          "token": "134409925718187695"
+        },
+        "reason": "execution claimed from PAUSED",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T01:02:54+00:00",
+        "reason": null,
+        "state": "VERIFIED"
+      }
+    ],
+    "job_id": "wo-810fe9d12c628b0f",
+    "kind": "work_order",
+    "lease": null,
+    "requirement_revision": 1,
+    "state": "VERIFIED",
+    "steps": [
+      {
+        "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-1\\attempt-1\\capture-receipt.json",
+        "attempts": [
+          {
+            "action": "capture",
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-1\\attempt-1\\capture-receipt.json",
+            "body": true,
+            "body_handle": {
+              "adapter": {
+                "at": 1796518906.7065432,
+                "pid": 13008,
+                "token": "134409925067016055"
+              },
+              "cancel": null,
+              "disk_released": {
+                "at": 1796518918.643125,
+                "outcome": "ok"
+              },
+              "exit": {
+                "at": 1796518918.6165242,
+                "code": 0,
+                "confirmed": true,
+                "reason": null
+              },
+              "invocation_id": "130ec4fc8cc94d5ba1057ff29d863ca6",
+              "launch": {
+                "at": 1796518906.3801024,
+                "pid": 31952,
+                "token": "134409925063744250"
+              },
+              "native": null,
+              "operation_id": "wo-810fe9d12c628b0f/r1/step-1",
+              "outcome": "ok",
+              "preflight": {
+                "at": 1796518906.665623,
+                "problems": [],
+                "refused": false,
+                "runner": "2d55d9183689473da4f274f82ad7fbb1"
+              },
+              "readback": null,
+              "result_ref": "artifacts/4ccc02273f86f8b454ac8457e70bf02d52c5001600225164f5d515ed04087790.json",
+              "runner": {
+                "at": 1796518906.6101813,
+                "nonce": "2d55d9183689473da4f274f82ad7fbb1",
+                "pid": 31952,
+                "token": "134409925063744250"
+              },
+              "state": "EXITED"
+            },
+            "body_ref": "artifacts/4ccc02273f86f8b454ac8457e70bf02d52c5001600225164f5d515ed04087790.json",
+            "generation": 1,
+            "input_digest": "633d392b52fcbbc3e014040e9547ed947a2eb6c57fd32e1b8e1b28e52e9c6552",
+            "invocation_id": "130ec4fc8cc94d5ba1057ff29d863ca6",
+            "observation": {
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-1\\attempt-1\\capture-receipt.json",
+              "discrepancy": "",
+              "facts": {
+                "editable": {
+                  "editable_reopened": true,
+                  "event": {
+                    "phase": "crashed",
+                    "powder": 0,
+                    "score": 0
+                  },
+                  "final": {
+                    "phase": "crashed",
+                    "powder": 0,
+                    "score": 0
+                  },
+                  "initial": {
+                    "phase": "running",
+                    "powder": 0,
+                    "score": 0
+                  }
+                },
+                "opengame": "not connected",
+                "oracles": [
+                  "untouched original engine",
+                  "independent Live Coach engine copy"
+                ],
+                "video": {
+                  "dimensions": [
+                    320,
+                    420
+                  ],
+                  "duration": 5,
+                  "frames": 150,
+                  "full_decode": true,
+                  "sample_mean_rgb_errors": [
+                    1.679888,
+                    1.959258,
+                    1.953812,
+                    1.949062
+                  ]
+                }
+              },
+              "ok": true
+            },
+            "observation_ref": "artifacts/c86867d0e86eac78ea34ae09bea9e342c0bbe64627aacf370ed01bc6ae5f412e.json",
+            "operation_id": "wo-810fe9d12c628b0f/r1/step-1",
+            "outbox_state": "RECONCILED",
+            "packet_ref": "artifacts/3a184b2cdd28291524837546b8ef7d0d71052cd11708b3c86e08bce069754c81.json",
+            "request_ref": "artifacts/3a184b2cdd28291524837546b8ef7d0d71052cd11708b3c86e08bce069754c81.json",
+            "requirement_revision": 1,
+            "reserved_s": 360,
+            "state": "ACCEPTED"
+          }
+        ],
+        "capability": "mom.capture",
+        "operation_id": "wo-810fe9d12c628b0f/r1/step-1",
+        "output_manifest": {
+          "6cf0d084.request.json": "38f95e1ea767c8460ed60dd5bc28a8394d344f88a37b34c7900b8c19a0dd0c15",
+          "6cf0d084.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "6cf0d084.stdout": "1aa9142cc6505927ae93dc4df22961414c460998c1390cc2dbe8455e5d4bcdf6",
+          "Tub-Flight.mp4": "c2e49689230d9dcae6b325a679275d217e9f223477a73bca22f45edb34f4c164",
+          "capture-receipt.json": "31feb3fb77e0d88cd91deaa97a5845e07b07c52f5f06dc22e06c30cf41b9b682",
+          "frame-0.png": "554bcc79be879e82a47a7568dcf10d7515f97607e69ceed8326799dead423e97",
+          "frame-112.png": "5e5c59cc581b1c7cf3ed62f5e31810853540363fb971de5daab6d1c07e72cf59",
+          "frame-113.png": "5e5c59cc581b1c7cf3ed62f5e31810853540363fb971de5daab6d1c07e72cf59",
+          "frame-149.png": "5e5c59cc581b1c7cf3ed62f5e31810853540363fb971de5daab6d1c07e72cf59",
+          "project.html": "5db43f6eaf5025745f09206188c0a76395bcdd139de76d49fb3e7067adcb5c55",
+          "project.json": "bdeba7047cf712ab7897120e483ebd437d3b990ebbe3b54ad02d67855895fbd9",
+          "recipe.json": "a073323b4969db266990770e582ae69164de86010f8afa1a0772d8da78f29e32",
+          "replay.json": "6f3528c359599567805ffb8293c2cbb8926217db858db26d4aed0c247bd5dca3",
+          "report.json": "4d3f64015910e594b31ba6699dd4b73737b85511a4b0ec44e66804ea3762cb85"
+        }
+      },
+      {
+        "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-2\\attempt-1\\native-replay.zip",
+        "attempts": [
+          {
+            "action": "package",
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-2\\attempt-1\\native-replay.zip",
+            "body": false,
+            "body_ref": "artifacts/ed1c8a433d5234705ca0f9bea68678fa429472344c70934086ca6ef545e9143f.json",
+            "generation": 2,
+            "input_digest": "038545c3d9dc682cc572ff9763ed819444ddcba1e6aa681b1e5f9031ae83d9ba",
+            "invocation_id": "c69d369f6ab74300a6604f5fd41fd601",
+            "observation": {
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-2\\attempt-1\\native-replay.zip",
+              "discrepancy": "",
+              "facts": {
+                "exact_bytes": true,
+                "members": 12,
+                "native_editable": [
+                  "project.html",
+                  "project.json",
+                  "recipe.json",
+                  "replay.json"
+                ]
+              },
+              "ok": true
+            },
+            "observation_ref": "artifacts/19b7d3f848fc7951c7ee0f3c8972c002c908d552c8b60ac0fc147cb08156aeec.json",
+            "operation_id": "wo-810fe9d12c628b0f/r1/step-2",
+            "outbox_state": "DISPATCHED",
+            "packet_ref": "artifacts/22d1afbe4b056568b87e0a68c02e52fcc5b47357360080009b6ae6168913db50.json",
+            "request_ref": "artifacts/22d1afbe4b056568b87e0a68c02e52fcc5b47357360080009b6ae6168913db50.json",
+            "requirement_revision": 1,
+            "reserved_s": 60,
+            "state": "ACCEPTED"
+          }
+        ],
+        "capability": "capture_package",
+        "operation_id": "wo-810fe9d12c628b0f/r1/step-2",
+        "output_manifest": {
+          "3cff6435.request.json": "80d39c1d8acfe3c55d3091f6377508cbb673617689d7e15a17588db39fd97f2d",
+          "3cff6435.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "3cff6435.stdout": "d3da656611d51b313a4dc45c8756b0886599de17b9475bcb7b146f38d51ccdf2",
+          "44272172.request.json": "038545c3d9dc682cc572ff9763ed819444ddcba1e6aa681b1e5f9031ae83d9ba",
+          "44272172.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "44272172.stdout": "d5f38ccb7806b6b6f63c861a909fb63f2f287256aa9137692626d2f121701ad2",
+          "native-replay.zip": "4e8fc47fac54c1e8dae36ab744abf93517483df702efe6098b056ce4b80d34ca"
+        }
+      }
+    ],
+    "tools": {
+      "authorized": [
+        "capture_package",
+        "hive.goal",
+        "mom.capture",
+        "site.audit",
+        "site.preview",
+        "speech.transcribe"
+      ],
+      "expansions": [],
+      "projection_ref": "artifacts/cee88fa2f2e2fb339a5047a21da80fe589f3316af7dd321c23fbf85f335d5f3b.json",
+      "registry_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\recipe\\registry.json",
+      "schema": "hive-tool-projection-v1",
+      "snapshot_revision": "8e3d7fb191aa03e514f6ef8af981c9ea7d0b1249aacaa1de7adb301fef6070c7"
+    },
+    "usage": {
+      "active_s": 14.63739555166103,
+      "cached_tokens": null,
+      "external_accounting": "see adapter receipts; not measured by the tool runner",
+      "input_tokens": null,
+      "model_calls": null,
+      "output_tokens": null
+    }
+  },
+  "stages": {
+    "job_id": "wo-810fe9d12c628b0f",
+    "state": "VERIFIED",
+    "recipe_ref": "artifacts/14c64534006769ef500236eec507b035348c2ec1988e75d19e5646519b7f9e69.json",
+    "stages": [
+      {
+        "id": "retrieve-input",
+        "type": "retrieve",
+        "deps": [],
+        "effect": false,
+        "state": "DONE"
+      },
+      {
+        "id": "execute-1",
+        "type": "execute",
+        "deps": [
+          "retrieve-input"
+        ],
+        "effect": true,
+        "state": "DONE",
+        "operation_id": "wo-810fe9d12c628b0f/r1/step-1",
+        "invocation_id": "130ec4fc8cc94d5ba1057ff29d863ca6",
+        "attempts": 1
+      },
+      {
+        "id": "verify-1",
+        "type": "verify",
+        "deps": [
+          "execute-1"
+        ],
+        "effect": false,
+        "state": "DONE",
+        "observation_ref": "artifacts/c86867d0e86eac78ea34ae09bea9e342c0bbe64627aacf370ed01bc6ae5f412e.json"
+      },
+      {
+        "id": "execute-2",
+        "type": "execute",
+        "deps": [
+          "verify-1"
+        ],
+        "effect": true,
+        "state": "DONE",
+        "operation_id": "wo-810fe9d12c628b0f/r1/step-2",
+        "invocation_id": "c69d369f6ab74300a6604f5fd41fd601",
+        "attempts": 1
+      },
+      {
+        "id": "verify-2",
+        "type": "verify",
+        "deps": [
+          "execute-2"
+        ],
+        "effect": false,
+        "state": "DONE",
+        "observation_ref": "artifacts/19b7d3f848fc7951c7ee0f3c8972c002c908d552c8b60ac0fc147cb08156aeec.json"
+      },
+      {
+        "id": "combine",
+        "type": "combine",
+        "deps": [
+          "verify-2"
+        ],
+        "effect": false,
+        "state": "DONE"
+      }
+    ]
+  },
+  "accepted_stage_unchanged": true,
+  "first_effect_invocations": 1,
+  "registered_restart": true,
+  "canonical_state": "VERIFIED",
+  "zip_sha256": "4e8fc47fac54c1e8dae36ab744abf93517483df702efe6098b056ce4b80d34ca"
+}

@@ -1,0 +1,2682 @@
+{
+  "at": 1796512138.5126047,
+  "classification": "read-only canonical trace; no replay, semantic certification or new model call",
+  "jobs": [
+    {
+      "job_id": "wo-eb232ec799b2c63f",
+      "state": "VERIFIED",
+      "blocker": null,
+      "definition_ref": "artifacts/93a3b7cbbea4c73f458581c841c2e280f96b4f88189da62ca748ec2d36ca2f8d.json",
+      "order": {
+        "composition": {
+          "collect_stats": true,
+          "knowledge_scope": "p06-gala-dependency-research",
+          "mode": "local",
+          "perspective": "dependency_trace",
+          "require_research": true,
+          "required_sources": [
+            {
+              "question": "What exact @font-face font URLs and formats are referenced by this CSS?",
+              "source": "gala.css"
+            },
+            {
+              "question": "What exact @font-face font URLs and formats are referenced by this CSS?",
+              "source": ".research/gala-mirror.css"
+            },
+            {
+              "question": "What does the styles action audit cover for linked CSS url references and which imports, srcset or generated URLs are outside coverage?",
+              "source": ".research/site_tools.py"
+            },
+            {
+              "question": "How are relative URIs in CSS style sheets resolved? Give the specification passage and its limits.",
+              "source": "https://www.w3.org/TR/CSS2/syndata.html"
+            }
+          ],
+          "use_memory": true
+        },
+        "goal": "Research whether this staged Gala review bundle includes the fonts its CSS references, and what the installed audit can actually establish. Retain short exact source extracts for the font URLs and tool coverage as supported claims with passage citations; keep inferred conclusions and unknowns distinct. Treat the CSS mirror as a copy. Choose the authorized action that checks linked CSS dependencies, then produce a byte-faithful public-file review ZIP. Missing shared files should be reported accurately; this bundle is not claimed to be a standalone or visually certified site. Preserve the fetched evidence, checks and useful procedure for a later related request.",
+        "input": "D:\\hive-work\\p06-scenario\\gala-v1",
+        "research_sources": [
+          "gala.css",
+          ".research/gala-mirror.css",
+          ".research/site_tools.py",
+          "https://www.w3.org/TR/CSS2/syndata.html"
+        ],
+        "schema": "hive-work-order-v1",
+        "steps": [
+          {
+            "action": "page",
+            "attempts": 3,
+            "capability": "site.audit"
+          },
+          {
+            "action": "package",
+            "attempts": 3,
+            "capability": "site.preview"
+          }
+        ],
+        "wall_s": 1800
+      },
+      "generation": 2,
+      "history": [
+        {
+          "at": "2026-12-05T22:26:50+00:00",
+          "lease": {
+            "at": 1796509610.8173144,
+            "generation": 1,
+            "owner": "41abeec4da2e4e43a13c91c1f4ce3744",
+            "pid": 31076,
+            "token": "134409831862541164"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-05T22:26:51+00:00",
+          "reason": "RuntimeError: composition model/context allowance exhausted; saved continuation retained",
+          "state": "BLOCKED"
+        },
+        {
+          "at": "2026-12-05T23:03:26+00:00",
+          "reason": "Resident context admission now binds actual capacity; canonical ticket replay and setup deadlines independently reviewed. Retain original fetched evidence and failed run; no prior effect to replay.",
+          "state": "QUEUED"
+        },
+        {
+          "at": "2026-12-05T23:03:27+00:00",
+          "lease": {
+            "at": 1796511807.842099,
+            "generation": 2,
+            "owner": "0f3dac68a687489eac3af9c09a6fe4d9",
+            "pid": 35772,
+            "token": "134409853914347958"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-05T23:03:47+00:00",
+          "reason": null,
+          "state": "VERIFIED"
+        }
+      ],
+      "evidence": [
+        {
+          "ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+          "source": "gala.css",
+          "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\gala.css",
+          "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/gala.css",
+          "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+          "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+          "retrieved_at": "2026-12-05T22:26:50+00:00",
+          "source_date": "2026-11-26T07:25:30+00:00",
+          "bytes": 12305,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 2,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:contain}",
+              "passage_id": "ps-70e6d769cbb774ef",
+              "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+              "text_line": 1
+            },
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 3,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:contain}",
+              "passage_id": "ps-2efa0d14f44aac19",
+              "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+              "text_line": 2
+            },
+            {
+              "locator": {
+                "char_end": 537,
+                "char_start": 137,
+                "kind": "rendered_lines_v1",
+                "line_end": 4,
+                "line_start": 2,
+                "truncated": true
+              },
+              "passage": ":root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--c",
+              "passage_id": "ps-8e7a960715d033f6",
+              "passage_sha256": "6546ed73fcd32e1e96eb9b6e0469dc00beee872b3ded6e7bd211edff3bcdf67e",
+              "text_line": 3
+            }
+          ]
+        },
+        {
+          "ref": "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+          "source": ".research/gala-mirror.css",
+          "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\gala-mirror.css",
+          "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/gala-mirror.css",
+          "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+          "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+          "retrieved_at": "2026-12-05T22:26:50+00:00",
+          "source_date": "2026-12-05T21:31:27.968115+00:00",
+          "bytes": 12305,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 2,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:contain}",
+              "passage_id": "ps-70e6d769cbb774ef",
+              "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+              "text_line": 1
+            },
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 3,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:contain}",
+              "passage_id": "ps-2efa0d14f44aac19",
+              "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+              "text_line": 2
+            },
+            {
+              "locator": {
+                "char_end": 537,
+                "char_start": 137,
+                "kind": "rendered_lines_v1",
+                "line_end": 4,
+                "line_start": 2,
+                "truncated": true
+              },
+              "passage": ":root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--c",
+              "passage_id": "ps-8e7a960715d033f6",
+              "passage_sha256": "6546ed73fcd32e1e96eb9b6e0469dc00beee872b3ded6e7bd211edff3bcdf67e",
+              "text_line": 3
+            }
+          ]
+        },
+        {
+          "ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+          "source": ".research/site_tools.py",
+          "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\site_tools.py",
+          "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py",
+          "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+          "rendered_sha256": "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92",
+          "retrieved_at": "2026-12-05T22:26:51+00:00",
+          "source_date": "2026-12-05T21:31:27.960066+00:00",
+          "bytes": 20367,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 214,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 3,
+                "line_start": 1,
+                "truncated": false
+              },
+              "passage": "\"\"\"Bounded, local-only site audit and public-file preview tools.\nThe audit covers index.html references and, for the ``styles`` action, one\nlevel of CSS ``url()`` references. It does not follow CSS imports, srcset,",
+              "passage_id": "ps-1e16ad47ee7f1f88",
+              "passage_sha256": "6706b92e06a250292aa2b71af6bf907f4948da345923ae8fd10124df6c3099f5",
+              "text_line": 2
+            },
+            {
+              "locator": {
+                "char_end": 288,
+                "char_start": 65,
+                "kind": "rendered_lines_v1",
+                "line_end": 4,
+                "line_start": 2,
+                "truncated": false
+              },
+              "passage": "The audit covers index.html references and, for the ``styles`` action, one\nlevel of CSS ``url()`` references. It does not follow CSS imports, srcset,\ngenerated URLs, or other HTML pages. Preview packages only the documented",
+              "passage_id": "ps-040f40c32f80127b",
+              "passage_sha256": "49e537114e26ce93282dd99f01499c5a740190d719751e060be19c6af9ac96d3",
+              "text_line": 3
+            },
+            {
+              "locator": {
+                "char_end": 8785,
+                "char_start": 8541,
+                "kind": "rendered_lines_v1",
+                "line_end": 227,
+                "line_start": 225,
+                "truncated": false
+              },
+              "passage": "\"action\": action,\n\"scope\": \"index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal\",\n\"index_sha256\": __import__(\"hashlib\").sha256(data).hexdigest(),",
+              "passage_id": "ps-cabbb9d756eff4e6",
+              "passage_sha256": "b03d269f16884dc13b3704bb6ed1ba1f69c43d2afe7bffc831ef9b3f57d30c78",
+              "text_line": 226
+            }
+          ]
+        },
+        {
+          "ref": "artifacts/18ebe3e4e5f840d18057370f17d1ef827fa953f50abbec78d064121a60bd8cfc.json",
+          "source": "https://www.w3.org/TR/CSS2/syndata.html",
+          "resolved_source": "https://www.w3.org/TR/CSS2/syndata.html",
+          "canonical_origin": "https://www.w3.org/TR/CSS2/syndata.html",
+          "sha256": "02e71c159e14aae772a52b552b4fd8dbdcd4ea5716a0004bfff5cb8897ac8002",
+          "rendered_sha256": "715b7019d09bfb4bd29d07f4a1055b1251b041de43e66d1c9c0f153904d840de",
+          "retrieved_at": "2026-12-05T22:26:51+00:00",
+          "source_date": "Tue, 12 Apr 2016 14:55:46 GMT",
+          "bytes": 74450,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 877,
+                "char_start": 713,
+                "kind": "rendered_lines_v1",
+                "line_end": 38,
+                "line_start": 36,
+                "truncated": false
+              },
+              "passage": "Several sections of this specification have been updated by other specifications. Please, see\n\"Cascading Style Sheets (CSS) \u2014 The Official Definition\"\nin the latest",
+              "passage_id": "ps-ffc1026afa9499b5",
+              "passage_sha256": "f5d70ca294762fa74f6f9d3197aad7cdc530882e2b8703fc42817b63e6fb29d0",
+              "text_line": 37
+            },
+            {
+              "locator": {
+                "char_end": 1810,
+                "char_start": 1604,
+                "kind": "rendered_lines_v1",
+                "line_end": 62,
+                "line_start": 60,
+                "truncated": false
+              },
+              "passage": "the same core syntax. This allows UAs to parse (though not completely\nunderstand) style sheets written in levels of CSS that did not exist at\nthe time the UAs were created. Designers can use this feature to",
+              "passage_id": "ps-66cfd47f7ba26ad0",
+              "passage_sha256": "5640ccad94d19b17ac5d6e730ba75ad34f2010769407c94b61d5d7c43fae29f6",
+              "text_line": 61
+            },
+            {
+              "locator": {
+                "char_end": 24109,
+                "char_start": 23963,
+                "kind": "rendered_lines_v1",
+                "line_end": 861,
+                "line_start": 859,
+                "truncated": false
+              },
+              "passage": "units specify a length relative\nto another length property. Style sheets that use relative units\ncan more easily scale from one output environment",
+              "passage_id": "ps-849b0bf067373d33",
+              "passage_sha256": "372febc1a37dc08d4d0c6e8f98ccb5d80c23ab3ef87115636170b1818bf33f08",
+              "text_line": 860
+            }
+          ]
+        },
+        {
+          "ref": "artifacts/fe85fb5f45ef96b54c658ec20caecdbddc25ad1ce83058ac2c97dd325a44e76b.json",
+          "source": "https://www.w3.org/TR/CSS2/syndata.html",
+          "resolved_source": "https://www.w3.org/TR/CSS2/syndata.html",
+          "canonical_origin": "https://www.w3.org/TR/CSS2/syndata.html",
+          "sha256": "02e71c159e14aae772a52b552b4fd8dbdcd4ea5716a0004bfff5cb8897ac8002",
+          "rendered_sha256": "715b7019d09bfb4bd29d07f4a1055b1251b041de43e66d1c9c0f153904d840de",
+          "retrieved_at": "2026-12-05T23:03:27+00:00",
+          "source_date": "Tue, 12 Apr 2016 14:55:46 GMT",
+          "bytes": 74450,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 877,
+                "char_start": 713,
+                "kind": "rendered_lines_v1",
+                "line_end": 38,
+                "line_start": 36,
+                "truncated": false
+              },
+              "passage": "Several sections of this specification have been updated by other specifications. Please, see\n\"Cascading Style Sheets (CSS) \u2014 The Official Definition\"\nin the latest",
+              "passage_id": "ps-ffc1026afa9499b5",
+              "passage_sha256": "f5d70ca294762fa74f6f9d3197aad7cdc530882e2b8703fc42817b63e6fb29d0",
+              "text_line": 37
+            },
+            {
+              "locator": {
+                "char_end": 1810,
+                "char_start": 1604,
+                "kind": "rendered_lines_v1",
+                "line_end": 62,
+                "line_start": 60,
+                "truncated": false
+              },
+              "passage": "the same core syntax. This allows UAs to parse (though not completely\nunderstand) style sheets written in levels of CSS that did not exist at\nthe time the UAs were created. Designers can use this feature to",
+              "passage_id": "ps-66cfd47f7ba26ad0",
+              "passage_sha256": "5640ccad94d19b17ac5d6e730ba75ad34f2010769407c94b61d5d7c43fae29f6",
+              "text_line": 61
+            },
+            {
+              "locator": {
+                "char_end": 24109,
+                "char_start": 23963,
+                "kind": "rendered_lines_v1",
+                "line_end": 861,
+                "line_start": 859,
+                "truncated": false
+              },
+              "passage": "units specify a length relative\nto another length property. Style sheets that use relative units\ncan more easily scale from one output environment",
+              "passage_id": "ps-849b0bf067373d33",
+              "passage_sha256": "372febc1a37dc08d4d0c6e8f98ccb5d80c23ab3ef87115636170b1818bf33f08",
+              "text_line": 860
+            }
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "key": "check:0:1",
+          "state": "complete",
+          "request_ref": "artifacts/db6c5bea3e1eeab8d61f379fd0a6097c616c4efa8eb5ce96b98985b955ba9e12.json",
+          "role": "checker",
+          "payload_bytes": 1764,
+          "shown_claims": [],
+          "shown_procedures": [],
+          "evidence_refs": [],
+          "reply": {
+            "parsed": {
+              "reason": "Missing font files referenced in gala.css prevent full verification of the staged Gala review bundle. Further action is required to resolve the missing resources before completion.",
+              "verdict": "continue"
+            },
+            "raw_ref": "artifacts/69a99293aeaba9c79323ec14d00587c686d2ff7f879ab310742e1418af984bc9.json"
+          },
+          "usage": {
+            "completion_tokens": 117,
+            "completion_tokens_details": {
+              "reasoning_tokens": 70
+            },
+            "prompt_tokens": 641,
+            "total_tokens": 758
+          },
+          "lease": "rl-277b260c2dda"
+        },
+        {
+          "key": "check:1:1",
+          "state": "complete",
+          "request_ref": "artifacts/37b8a38373d1db1f126e520ffc0cb69c8dec98260423a18a42872c20b29c74a4.json",
+          "role": "checker",
+          "payload_bytes": 1084,
+          "shown_claims": [],
+          "shown_procedures": [],
+          "evidence_refs": [],
+          "reply": {
+            "parsed": {
+              "reason": "The requested action requires inspecting the CSS files within the provided preview.zip to extract font URLs and verify audit coverage, and then generating a new byte-faithful ZIP for public review. This operation involves file manipulation and creation that cannot be performed in the current environment. Therefore, the request cannot be completed as specified.",
+              "verdict": "blocked"
+            },
+            "raw_ref": "artifacts/cb3a9a8ccc81d9bd6cde74036edea74dc1a6536a509a18f2277cadacaed4c0ee.json"
+          },
+          "usage": {
+            "completion_tokens": 206,
+            "completion_tokens_details": {
+              "reasoning_tokens": 126
+            },
+            "prompt_tokens": 434,
+            "total_tokens": 640
+          },
+          "lease": "rl-61470153170f"
+        },
+        {
+          "key": "choose:0:1:0:research:8aec3070a863a8d914fe7ebabaceb01c0ba36eb83d66672d65e843b5b185864b",
+          "state": "complete",
+          "request_ref": "artifacts/56f77b559fbcf937a1bdfc2adf0e04694f3f2a4c0555dceb4eaf96ddf6b672a6.json",
+          "role": "proposer",
+          "payload_bytes": 7879,
+          "shown_claims": [],
+          "shown_procedures": [
+            {
+              "ref": "artifacts/55ffdbf9aa1612cce0f43ddcd5b23932f5c65e9270e4e6805804a582fd48b763.json",
+              "actions": [
+                "styles",
+                "package"
+              ],
+              "evidence_job": "wo-fcfb190defce2b10",
+              "evidence": [],
+              "procedure_id": null,
+              "version": null,
+              "depends_on_claims": [],
+              "exact": false
+            },
+            {
+              "ref": "artifacts/c995be1df6e0337483ab531f1c1632ba8a7333ecb2793a6dee6bf1c041bcb54e.json",
+              "actions": [
+                "page",
+                "package"
+              ],
+              "evidence_job": "wo-530e2eece0b4e727",
+              "evidence": [],
+              "procedure_id": null,
+              "version": null,
+              "depends_on_claims": [],
+              "exact": false
+            },
+            {
+              "ref": "artifacts/cdf7505edc4569b516ce5ff36d92791d9668e5e1cd1e4d0190de9b97085274d6.json",
+              "actions": [
+                "styles",
+                "package"
+              ],
+              "evidence_job": "wo-6bea3b514d93b166",
+              "evidence": [
+                "artifacts/b8f9cf28556f0f5a1bf5d24cf7c1ee2a5ba2571be50b9e76cd9342d5556ab13f.json"
+              ],
+              "procedure_id": null,
+              "version": null,
+              "depends_on_claims": [],
+              "exact": false,
+              "stale_reasons": [
+                "evidence source index.html is not authorized by this order"
+              ],
+              "applicable": false
+            }
+          ],
+          "evidence_refs": [
+            "artifacts/fe85fb5f45ef96b54c658ec20caecdbddc25ad1ce83058ac2c97dd325a44e76b.json",
+            "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+            "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+            "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json"
+          ],
+          "reply": {
+            "parsed": {
+              "action": "styles",
+              "claims": [
+                {
+                  "assertion": "The CSS file defines two @font-face rules that reference font files via url()",
+                  "basis": "extract",
+                  "claim_id": null,
+                  "supports": [
+                    {
+                      "evidence_ref": "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+                      "passage_id": "ps-70e6d769cbb774ef"
+                    },
+                    {
+                      "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                      "passage_id": "ps-70e6d769cbb774ef"
+                    }
+                  ]
+                },
+                {
+                  "assertion": "The referenced URLs are '/handborne/fonts/vt323.ttf' and '/handborne/fonts/anton.ttf'",
+                  "basis": "extract",
+                  "claim_id": null,
+                  "supports": [
+                    {
+                      "evidence_ref": "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+                      "passage_id": "ps-70e6d769cbb774ef"
+                    },
+                    {
+                      "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                      "passage_id": "ps-70e6d769cbb774ef"
+                    }
+                  ]
+                },
+                {
+                  "assertion": "The audit tool does not follow CSS imports or nested URLs, only one level of url() references",
+                  "basis": "extract",
+                  "claim_id": null,
+                  "supports": [
+                    {
+                      "evidence_ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                      "passage_id": "ps-1e16ad47ee7f1f88"
+                    },
+                    {
+                      "evidence_ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                      "passage_id": "ps-040f40c32f80127b"
+                    }
+                  ]
+                },
+                {
+                  "assertion": "The audit tool does not check for existence of the referenced font files in the public directory",
+                  "basis": "interpretation",
+                  "claim_id": null,
+                  "supports": [
+                    {
+                      "evidence_ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                      "passage_id": "ps-040f40c32f80127b"
+                    }
+                  ]
+                }
+              ],
+              "procedure_ref": "artifacts/55ffdbf9aa1612cce0f43ddcd5b23932f5c65e9270e4e6805804a582fd48b763.json",
+              "reason": "Check CSS dependencies to determine if font URLs are present and whether the audit can confirm their installation."
+            },
+            "raw_ref": "artifacts/2cfb64088f840134ca1ebb37b6b0a65a7daf20980ca0f4104702f1615e574d2b.json"
+          },
+          "usage": {
+            "completion_tokens": 688,
+            "completion_tokens_details": {
+              "reasoning_tokens": 9
+            },
+            "prompt_tokens": 2967,
+            "total_tokens": 3655
+          },
+          "lease": "rl-ec98d429e6f7"
+        },
+        {
+          "key": "choose:1:1:0:research:f82ffb57c4d558c2980267f9c70a5e3880089a5a5c88b9f3c5a4ec6c4faac882",
+          "state": "complete",
+          "request_ref": "artifacts/a88e39603d639f40743ef23b9fd4664a0ff9501a0fe8460efe3c03294fccfc25.json",
+          "role": "proposer",
+          "payload_bytes": 9908,
+          "shown_claims": [
+            {
+              "claim_id": "cl-0be8588a14656463",
+              "version": 1,
+              "ref": "artifacts/fb619b90280edb34cdd1578ad1005d717740add3b46c3b67094dcbb3734b6f80.json",
+              "status": "working",
+              "basis": "extract",
+              "assertion": "The CSS file defines two @font-face rules that reference font files via url()",
+              "sources": [
+                {
+                  "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                  "source": ".research/gala-mirror.css"
+                },
+                {
+                  "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                  "source": "gala.css"
+                }
+              ],
+              "fresh": true,
+              "stale_sources": []
+            },
+            {
+              "claim_id": "cl-255ac4b38878fcd1",
+              "version": 1,
+              "ref": "artifacts/dd67b88781c19a939edbcc335e552605a26b5a4559b67fd8dbcbdf92d681cea4.json",
+              "status": "working",
+              "basis": "interpretation",
+              "assertion": "The audit tool does not check for existence of the referenced font files in the public directory",
+              "sources": [
+                {
+                  "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                  "source": ".research/site_tools.py"
+                }
+              ],
+              "fresh": true,
+              "stale_sources": []
+            },
+            {
+              "claim_id": "cl-5b3112f2d4287585",
+              "version": 1,
+              "ref": "artifacts/4d5d79259a5df9aa8899db6cc9c88226e82755a4f8291859c703849f26149fe1.json",
+              "status": "working",
+              "basis": "extract",
+              "assertion": "The audit tool does not follow CSS imports or nested URLs, only one level of url() references",
+              "sources": [
+                {
+                  "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                  "source": ".research/site_tools.py"
+                }
+              ],
+              "fresh": true,
+              "stale_sources": []
+            },
+            {
+              "claim_id": "cl-d3d1a3d91de2f089",
+              "version": 1,
+              "ref": "artifacts/74cdef63a7a46311c31fd4816951c00a2564ab8c01b54a105afb37bd764bc267.json",
+              "status": "working",
+              "basis": "extract",
+              "assertion": "The referenced URLs are '/handborne/fonts/vt323.ttf' and '/handborne/fonts/anton.ttf'",
+              "sources": [
+                {
+                  "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                  "source": ".research/gala-mirror.css"
+                },
+                {
+                  "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                  "source": "gala.css"
+                }
+              ],
+              "fresh": true,
+              "stale_sources": []
+            }
+          ],
+          "shown_procedures": [
+            {
+              "ref": "artifacts/55ffdbf9aa1612cce0f43ddcd5b23932f5c65e9270e4e6805804a582fd48b763.json",
+              "actions": [
+                "styles",
+                "package"
+              ],
+              "evidence_job": "wo-fcfb190defce2b10",
+              "evidence": [],
+              "procedure_id": null,
+              "version": null,
+              "depends_on_claims": [],
+              "exact": false
+            },
+            {
+              "ref": "artifacts/c995be1df6e0337483ab531f1c1632ba8a7333ecb2793a6dee6bf1c041bcb54e.json",
+              "actions": [
+                "page",
+                "package"
+              ],
+              "evidence_job": "wo-530e2eece0b4e727",
+              "evidence": [],
+              "procedure_id": null,
+              "version": null,
+              "depends_on_claims": [],
+              "exact": false
+            },
+            {
+              "ref": "artifacts/cdf7505edc4569b516ce5ff36d92791d9668e5e1cd1e4d0190de9b97085274d6.json",
+              "actions": [
+                "styles",
+                "package"
+              ],
+              "evidence_job": "wo-6bea3b514d93b166",
+              "evidence": [
+                "artifacts/b8f9cf28556f0f5a1bf5d24cf7c1ee2a5ba2571be50b9e76cd9342d5556ab13f.json"
+              ],
+              "procedure_id": null,
+              "version": null,
+              "depends_on_claims": [],
+              "exact": false,
+              "stale_reasons": [
+                "evidence source index.html is not authorized by this order"
+              ],
+              "applicable": false
+            }
+          ],
+          "evidence_refs": [
+            "artifacts/fe85fb5f45ef96b54c658ec20caecdbddc25ad1ce83058ac2c97dd325a44e76b.json",
+            "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+            "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+            "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json"
+          ],
+          "reply": {
+            "parsed": {
+              "action": "package",
+              "claims": [
+                {
+                  "assertion": "The CSS file defines two @font-face rules that reference font files via url()",
+                  "basis": "extract",
+                  "claim_id": "cl-0be8588a14656463",
+                  "supports": [
+                    {
+                      "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                      "passage_id": "ps-70e6d769cbb774ef"
+                    },
+                    {
+                      "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                      "passage_id": "ps-2efa0d14f44aac19"
+                    }
+                  ]
+                },
+                {
+                  "assertion": "The audit tool does not check for existence of the referenced font files in the public directory",
+                  "basis": "interpretation",
+                  "claim_id": "cl-255ac4b38878fcd1",
+                  "supports": [
+                    {
+                      "evidence_ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                      "passage_id": "ps-1e16ad47ee7f1f88"
+                    }
+                  ]
+                },
+                {
+                  "assertion": "The audit tool does not follow CSS imports or nested URLs, only one level of url() references",
+                  "basis": "interpretation",
+                  "claim_id": "cl-5b3112f2d4287585",
+                  "supports": [
+                    {
+                      "evidence_ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                      "passage_id": "ps-040f40c32f80127b"
+                    }
+                  ]
+                },
+                {
+                  "assertion": "The referenced URLs are '/handborne/fonts/vt323.ttf' and '/handborne/fonts/anton.ttf'",
+                  "basis": "extract",
+                  "claim_id": "cl-d3d1a3d91de2f089",
+                  "supports": [
+                    {
+                      "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                      "passage_id": "ps-70e6d769cbb774ef"
+                    },
+                    {
+                      "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                      "passage_id": "ps-2efa0d14f44aac19"
+                    }
+                  ]
+                }
+              ],
+              "procedure_ref": "artifacts/55ffdbf9aa1612cce0f43ddcd5b23932f5c65e9270e4e6805804a582fd48b763.json",
+              "reason": "Check CSS dependencies and package public files per audit tool limits."
+            },
+            "raw_ref": "artifacts/cc54cf2a2d4ee5a343668455863fb3a5344bd8429011da2f87764418982c7dd0.json"
+          },
+          "usage": {
+            "completion_tokens": 656,
+            "completion_tokens_details": {
+              "reasoning_tokens": 11
+            },
+            "prompt_tokens": 3768,
+            "total_tokens": 4424
+          },
+          "lease": "rl-731ddede5823"
+        }
+      ],
+      "actions": [
+        {
+          "action": "styles",
+          "state": "ACCEPTED",
+          "operation_id": "wo-eb232ec799b2c63f/r1/step-1",
+          "invocation_id": "31ab3651d99047a299c2f0eacca69743",
+          "packet_ref": "artifacts/d62c2c17dd55ecbe1a524992d1e849ed01ee0c25fe0310bc8f15925da84e6698.json",
+          "research": {
+            "claims": [
+              "cl-0be8588a14656463@1",
+              "cl-255ac4b38878fcd1@1",
+              "cl-5b3112f2d4287585@1",
+              "cl-d3d1a3d91de2f089@1"
+            ],
+            "procedure": "artifacts/55ffdbf9aa1612cce0f43ddcd5b23932f5c65e9270e4e6805804a582fd48b763.json",
+            "ref": "artifacts/45c2ab0693680cf7d1a6a4320119bf1231fea2e05c215957d64eecf65191f42b.json",
+            "reuse_kind": "model_directed_adaptation",
+            "sources": {
+              ".research/gala-mirror.css": "78b4a317385870d7",
+              ".research/site_tools.py": "80f2cc3bc2402882",
+              "gala.css": "78b4a317385870d7",
+              "https://www.w3.org/TR/CSS2/syndata.html": "02e71c159e14aae7"
+            }
+          },
+          "basis": {
+            "acceptance": "deterministic observer; research evidence is attributed separately from tool/observer evidence",
+            "claims": [
+              {
+                "claim_id": "cl-0be8588a14656463",
+                "ref": "artifacts/fb619b90280edb34cdd1578ad1005d717740add3b46c3b67094dcbb3734b6f80.json",
+                "status": "working",
+                "version": 1
+              },
+              {
+                "claim_id": "cl-255ac4b38878fcd1",
+                "ref": "artifacts/dd67b88781c19a939edbcc335e552605a26b5a4559b67fd8dbcbdf92d681cea4.json",
+                "status": "working",
+                "version": 1
+              },
+              {
+                "claim_id": "cl-5b3112f2d4287585",
+                "ref": "artifacts/4d5d79259a5df9aa8899db6cc9c88226e82755a4f8291859c703849f26149fe1.json",
+                "status": "working",
+                "version": 1
+              },
+              {
+                "claim_id": "cl-d3d1a3d91de2f089",
+                "ref": "artifacts/74cdef63a7a46311c31fd4816951c00a2564ab8c01b54a105afb37bd764bc267.json",
+                "status": "working",
+                "version": 1
+              }
+            ],
+            "evidence": {
+              ".research/gala-mirror.css": "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+              ".research/site_tools.py": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+              "gala.css": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+              "https://www.w3.org/TR/CSS2/syndata.html": "artifacts/fe85fb5f45ef96b54c658ec20caecdbddc25ad1ce83058ac2c97dd325a44e76b.json"
+            },
+            "job_id": "wo-eb232ec799b2c63f",
+            "kind": "research_dispatch_basis",
+            "procedure": {
+              "procedure_id": null,
+              "ref": "artifacts/55ffdbf9aa1612cce0f43ddcd5b23932f5c65e9270e4e6805804a582fd48b763.json",
+              "version": null
+            },
+            "procedure_head": null,
+            "reuse_kind": "model_directed_adaptation",
+            "source_revisions": {
+              ".research/gala-mirror.css": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+              ".research/site_tools.py": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+              "gala.css": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+              "https://www.w3.org/TR/CSS2/syndata.html": "02e71c159e14aae772a52b552b4fd8dbdcd4ea5716a0004bfff5cb8897ac8002"
+            },
+            "tool_identity": {
+              "builtin_tools_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+              "evidence_schema": 2,
+              "reader_sha256": "4a4647078ecf37db2a3099582e189d51a6bb5b6dd1bd2f17e8f3eb20c317b06a",
+              "registry_pins": {},
+              "reply_schema": "composition-reply-p06"
+            }
+          },
+          "observation_ref": "artifacts/e31a28b8465f05bc2b8659b23902d66fc95ace97529c5cbaaad298130a0a944b.json"
+        },
+        {
+          "action": "package",
+          "state": "ACCEPTED",
+          "operation_id": "wo-eb232ec799b2c63f/r1/step-2",
+          "invocation_id": "aff4a1d3cb5b495e8442e4353c0832aa",
+          "packet_ref": "artifacts/fced906b5f2d42787f273fec4db451072ca77474c2729240f9b6ae8aa664eddc.json",
+          "research": {
+            "claims": [
+              "cl-0be8588a14656463@2",
+              "cl-255ac4b38878fcd1@2",
+              "cl-5b3112f2d4287585@2",
+              "cl-d3d1a3d91de2f089@2"
+            ],
+            "procedure": "artifacts/55ffdbf9aa1612cce0f43ddcd5b23932f5c65e9270e4e6805804a582fd48b763.json",
+            "ref": "artifacts/d63b44ac90976055cf44b988b0f881c21d5cbaadbfe686325ab1cc74c25d5a00.json",
+            "reuse_kind": "model_directed_adaptation",
+            "sources": {
+              ".research/gala-mirror.css": "78b4a317385870d7",
+              ".research/site_tools.py": "80f2cc3bc2402882",
+              "gala.css": "78b4a317385870d7",
+              "https://www.w3.org/TR/CSS2/syndata.html": "02e71c159e14aae7"
+            }
+          },
+          "basis": {
+            "acceptance": "deterministic observer; research evidence is attributed separately from tool/observer evidence",
+            "claims": [
+              {
+                "claim_id": "cl-0be8588a14656463",
+                "ref": "artifacts/82b4cd0722d72fc47df81baccb1cc3537ab5f8477af6861c8b6a76c8c8a326d1.json",
+                "status": "working",
+                "version": 2
+              },
+              {
+                "claim_id": "cl-255ac4b38878fcd1",
+                "ref": "artifacts/b6fff25a36d45459b1bc1172510a2cecf3c18378eac0ee9eab509d3402c80a94.json",
+                "status": "working",
+                "version": 2
+              },
+              {
+                "claim_id": "cl-5b3112f2d4287585",
+                "ref": "artifacts/b52a861c6cc600e615f631b5ad0f3782ce0c84a36b7e2f20d1b415e6096102a4.json",
+                "status": "working",
+                "version": 2
+              },
+              {
+                "claim_id": "cl-d3d1a3d91de2f089",
+                "ref": "artifacts/e043361dd4a1edd7c2ca4e72035feb197d5267eb64ad92b25dc2e93946ce8dc0.json",
+                "status": "working",
+                "version": 2
+              }
+            ],
+            "evidence": {
+              ".research/gala-mirror.css": "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+              ".research/site_tools.py": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+              "gala.css": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+              "https://www.w3.org/TR/CSS2/syndata.html": "artifacts/fe85fb5f45ef96b54c658ec20caecdbddc25ad1ce83058ac2c97dd325a44e76b.json"
+            },
+            "job_id": "wo-eb232ec799b2c63f",
+            "kind": "research_dispatch_basis",
+            "procedure": {
+              "procedure_id": null,
+              "ref": "artifacts/55ffdbf9aa1612cce0f43ddcd5b23932f5c65e9270e4e6805804a582fd48b763.json",
+              "version": null
+            },
+            "procedure_head": null,
+            "reuse_kind": "model_directed_adaptation",
+            "source_revisions": {
+              ".research/gala-mirror.css": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+              ".research/site_tools.py": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+              "gala.css": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+              "https://www.w3.org/TR/CSS2/syndata.html": "02e71c159e14aae772a52b552b4fd8dbdcd4ea5716a0004bfff5cb8897ac8002"
+            },
+            "tool_identity": {
+              "builtin_tools_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+              "evidence_schema": 2,
+              "reader_sha256": "4a4647078ecf37db2a3099582e189d51a6bb5b6dd1bd2f17e8f3eb20c317b06a",
+              "registry_pins": {},
+              "reply_schema": "composition-reply-p06"
+            }
+          },
+          "observation_ref": "artifacts/bba9da984605b6901b20318bb40a8c9042b70261877d07b98569a233472078be.json"
+        }
+      ],
+      "procedure": {
+        "actions": [
+          "styles",
+          "package"
+        ],
+        "depends_on_claims": [
+          "cl-0be8588a14656463",
+          "cl-255ac4b38878fcd1",
+          "cl-5b3112f2d4287585",
+          "cl-d3d1a3d91de2f089"
+        ],
+        "episode_ref": "artifacts/f901eb6fad319c0c58df41a451ad6630b2367dba0dd634a546d5024a6e4298a4.json",
+        "evidence": [
+          "artifacts/18ebe3e4e5f840d18057370f17d1ef827fa953f50abbec78d064121a60bd8cfc.json",
+          "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+          "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+          "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+          "artifacts/fe85fb5f45ef96b54c658ec20caecdbddc25ad1ce83058ac2c97dd325a44e76b.json"
+        ],
+        "family": "677f656c0f09a13500f3ac20",
+        "input_hash": "d6cfbe6aa5875110977e55ac6c4690aa9dc5e24035f605291a0e8199d13895f8",
+        "job_id": "wo-eb232ec799b2c63f",
+        "kind": "procedure",
+        "knowledge_scope": "p06-gala-dependency-research",
+        "procedure_id": "pr-34845eb9f75c1e856fc6",
+        "procedure_ref": "artifacts/64552ef10729843dc7c556edfd6ea9a82e1f020d59fc944dafbe4a0f4c4eef2e.json",
+        "procedure_version": 1,
+        "recipe_ref": "artifacts/298b0c379ec9e33744cc3adef668a5a1ed4e7776563909a6b46bb00290a41ffd.json",
+        "status": "operationally_demonstrated",
+        "tool_identity": {
+          "builtin_tools_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+          "evidence_schema": 2,
+          "reader_sha256": "4a4647078ecf37db2a3099582e189d51a6bb5b6dd1bd2f17e8f3eb20c317b06a",
+          "registry_pins": {},
+          "reply_schema": "composition-reply-p06"
+        }
+      },
+      "refreshed_claims": [],
+      "refused_claims": [],
+      "declined_reuse": [],
+      "reuse_kind": "model_directed_adaptation",
+      "episode_ref": "artifacts/f901eb6fad319c0c58df41a451ad6630b2367dba0dd634a546d5024a6e4298a4.json"
+    },
+    {
+      "job_id": "wo-8bfecdca50f240f3",
+      "state": "BLOCKED",
+      "blocker": "ValueError: invalid or unauthorized JSON decision; receipt charged and saved for bounded repair: Unterminated string starting at: line 1 column 622 (char 621)",
+      "definition_ref": "artifacts/b6987db409c2440b5588f9ef4e9d7bc4a97ae56c2505afeb55e59a12e3284f84.json",
+      "order": {
+        "composition": {
+          "collect_stats": true,
+          "knowledge_scope": "p06-gala-dependency-research",
+          "mode": "local",
+          "perspective": "dependency_trace",
+          "require_research": true,
+          "required_sources": [
+            {
+              "question": "What exact @font-face font URLs and formats are referenced by this CSS?",
+              "source": "gala.css"
+            },
+            {
+              "question": "What exact @font-face font URLs and formats are referenced by this CSS?",
+              "source": ".research/gala-mirror.css"
+            },
+            {
+              "question": "What does the styles action audit cover for linked CSS url references and which imports, srcset or generated URLs are outside coverage?",
+              "source": ".research/site_tools.py"
+            },
+            {
+              "question": "How are relative URIs in CSS style sheets resolved? Give the specification passage and its limits.",
+              "source": "https://www.w3.org/TR/CSS2/syndata.html"
+            }
+          ],
+          "use_memory": true
+        },
+        "goal": "Research this fresh Gala bundle's font dependencies; audit linked CSS and produce a byte-faithful public-file review ZIP. Missing shared files must be reported; no standalone or visual certification. Refresh changed sources before action. Operator correction: prior paraphrases stayed working, and the claim that audit cannot check file existence conflicts with its missing-file report. Correct listed IDs cl-d3d1a3d91de2f089 and cl-0be8588a14656463 by copying the CURRENT CSS font-face rule or URL substring verbatim; correct cl-255ac4b38878fcd1 and cl-5b3112f2d4287585 by copying the tool coverage or exclusion sentence verbatim. Each assertion must be ONE exact contiguous extract from its cited passage, with basis extract, no prose prefix, and the same listed claim_id. Preserve these exact corrected assertions at step two. Treat the mirror as one source; keep uncertainty explicit. Use the current versioned checked procedure when refreshed dependencies permit. Preserve old history and record the reusable checked procedure.",
+        "input": "D:\\hive-work\\p06-scenario\\gala-v2",
+        "research_sources": [
+          "gala.css",
+          ".research/gala-mirror.css",
+          ".research/site_tools.py",
+          "https://www.w3.org/TR/CSS2/syndata.html"
+        ],
+        "schema": "hive-work-order-v1",
+        "steps": [
+          {
+            "action": "page",
+            "attempts": 3,
+            "capability": "site.audit"
+          },
+          {
+            "action": "package",
+            "attempts": 3,
+            "capability": "site.preview"
+          }
+        ],
+        "wall_s": 1800
+      },
+      "generation": 1,
+      "history": [
+        {
+          "at": "2026-12-05T23:05:44+00:00",
+          "lease": {
+            "at": 1796511944.7808022,
+            "generation": 1,
+            "owner": "eb766ad0744e44ac800ba77810e05870",
+            "pid": 32200,
+            "token": "134409855042765442"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-05T23:05:52+00:00",
+          "reason": "ValueError: invalid or unauthorized JSON decision; receipt charged and saved for bounded repair: Unterminated string starting at: line 1 column 622 (char 621)",
+          "state": "BLOCKED"
+        }
+      ],
+      "evidence": [
+        {
+          "ref": "artifacts/f8d6f282694ee2bc9dd79fc2a6bf1712f5c5b6c4368c49614913ac436da931a3.json",
+          "source": "gala.css",
+          "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v2\\gala.css",
+          "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v2/gala.css",
+          "sha256": "d23641894d3e304bcb7f3cd311a02e6de0f771dc9089e8e9233d5ef61714815a",
+          "rendered_sha256": "a41e25a2367eb21cd4f407f48a6608af707dcdc2ef2fcadaf8686182eccedf42",
+          "retrieved_at": "2026-12-05T23:05:44+00:00",
+          "source_date": "2026-12-05T21:31:54.887246+00:00",
+          "bytes": 12310,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 2,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323-2026.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:con",
+              "passage_id": "ps-09fa3103942783b7",
+              "passage_sha256": "92f6cd6605f03788dd5af816633f1931867a88317854af58897fec48cfa5d4f9",
+              "text_line": 1
+            },
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 3,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323-2026.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:con",
+              "passage_id": "ps-8b29d8ce8b2344da",
+              "passage_sha256": "92f6cd6605f03788dd5af816633f1931867a88317854af58897fec48cfa5d4f9",
+              "text_line": 2
+            },
+            {
+              "locator": {
+                "char_end": 542,
+                "char_start": 142,
+                "kind": "rendered_lines_v1",
+                "line_end": 4,
+                "line_start": 2,
+                "truncated": true
+              },
+              "passage": ":root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--c",
+              "passage_id": "ps-ab7e7865d1235e90",
+              "passage_sha256": "6546ed73fcd32e1e96eb9b6e0469dc00beee872b3ded6e7bd211edff3bcdf67e",
+              "text_line": 3
+            }
+          ]
+        },
+        {
+          "ref": "artifacts/c61a429748f863779be33dcb9bf4fed2a3c2e85e91a1dcf348bebfadafa2ad14.json",
+          "source": ".research/gala-mirror.css",
+          "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v2\\.research\\gala-mirror.css",
+          "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v2/.research/gala-mirror.css",
+          "sha256": "d23641894d3e304bcb7f3cd311a02e6de0f771dc9089e8e9233d5ef61714815a",
+          "rendered_sha256": "a41e25a2367eb21cd4f407f48a6608af707dcdc2ef2fcadaf8686182eccedf42",
+          "retrieved_at": "2026-12-05T23:05:44+00:00",
+          "source_date": "2026-12-05T21:31:54.895469+00:00",
+          "bytes": 12310,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 2,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323-2026.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:con",
+              "passage_id": "ps-09fa3103942783b7",
+              "passage_sha256": "92f6cd6605f03788dd5af816633f1931867a88317854af58897fec48cfa5d4f9",
+              "text_line": 1
+            },
+            {
+              "locator": {
+                "char_end": 1000,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 3,
+                "line_start": 1,
+                "truncated": true
+              },
+              "passage": "@font-face{font-family:Pixel;src:url('/handborne/fonts/vt323-2026.ttf')}@font-face{font-family:Display;src:url('/handborne/fonts/anton.ttf')}\n:root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--cream);padding:10px 15px;min-height:44px}button:hover,.file-button:hover{background:#493350;border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}a{color:var(--cream)}:focus-visible{outline:3px solid #efcffa;outline-offset:3px}.masthead{display:flex;align-items:center;justify-content:space-between;padding:12px 4vw;border-bottom:1px solid #725438;font:17px Pixel,monospace;letter-spacing:.08em}.masthead img{width:42px;height:42px;object-fit:con",
+              "passage_id": "ps-8b29d8ce8b2344da",
+              "passage_sha256": "92f6cd6605f03788dd5af816633f1931867a88317854af58897fec48cfa5d4f9",
+              "text_line": 2
+            },
+            {
+              "locator": {
+                "char_end": 542,
+                "char_start": 142,
+                "kind": "rendered_lines_v1",
+                "line_end": 4,
+                "line_start": 2,
+                "truncated": true
+              },
+              "passage": ":root{color-scheme:dark;--cream:#fff0ce;--gold:#d7b56c;--ink:#110d19;--pink:#cbb4e7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3c2149,#140e1d 70%);color:var(--cream);font:15px/1.5 Georgia,serif}button,input{font:inherit}button,a,.file-button{touch-action:manipulation}button,.file-button{cursor:pointer;border:1px solid #846a43;background:#29202f;color:var(--c",
+              "passage_id": "ps-ab7e7865d1235e90",
+              "passage_sha256": "6546ed73fcd32e1e96eb9b6e0469dc00beee872b3ded6e7bd211edff3bcdf67e",
+              "text_line": 3
+            }
+          ]
+        },
+        {
+          "ref": "artifacts/f73bbfa0441b179ba2e628dd54231cdf8f59fef0f20d2b7568774d35a3f36106.json",
+          "source": ".research/site_tools.py",
+          "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v2\\.research\\site_tools.py",
+          "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v2/.research/site_tools.py",
+          "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+          "rendered_sha256": "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92",
+          "retrieved_at": "2026-12-05T23:05:44+00:00",
+          "source_date": "2026-12-05T21:31:27.986336+00:00",
+          "bytes": 20367,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 214,
+                "char_start": 0,
+                "kind": "rendered_lines_v1",
+                "line_end": 3,
+                "line_start": 1,
+                "truncated": false
+              },
+              "passage": "\"\"\"Bounded, local-only site audit and public-file preview tools.\nThe audit covers index.html references and, for the ``styles`` action, one\nlevel of CSS ``url()`` references. It does not follow CSS imports, srcset,",
+              "passage_id": "ps-1e16ad47ee7f1f88",
+              "passage_sha256": "6706b92e06a250292aa2b71af6bf907f4948da345923ae8fd10124df6c3099f5",
+              "text_line": 2
+            },
+            {
+              "locator": {
+                "char_end": 288,
+                "char_start": 65,
+                "kind": "rendered_lines_v1",
+                "line_end": 4,
+                "line_start": 2,
+                "truncated": false
+              },
+              "passage": "The audit covers index.html references and, for the ``styles`` action, one\nlevel of CSS ``url()`` references. It does not follow CSS imports, srcset,\ngenerated URLs, or other HTML pages. Preview packages only the documented",
+              "passage_id": "ps-040f40c32f80127b",
+              "passage_sha256": "49e537114e26ce93282dd99f01499c5a740190d719751e060be19c6af9ac96d3",
+              "text_line": 3
+            },
+            {
+              "locator": {
+                "char_end": 8785,
+                "char_start": 8541,
+                "kind": "rendered_lines_v1",
+                "line_end": 227,
+                "line_start": 225,
+                "truncated": false
+              },
+              "passage": "\"action\": action,\n\"scope\": \"index.html local href/src/poster/data; styles adds inline and linked CSS url() one level; no srcset, imports, generated URLs, or nested page traversal\",\n\"index_sha256\": __import__(\"hashlib\").sha256(data).hexdigest(),",
+              "passage_id": "ps-cabbb9d756eff4e6",
+              "passage_sha256": "b03d269f16884dc13b3704bb6ed1ba1f69c43d2afe7bffc831ef9b3f57d30c78",
+              "text_line": 226
+            }
+          ]
+        },
+        {
+          "ref": "artifacts/be895b6be5168e28b94f282b4c3819a4eac315a67d5dd379932fef1b6f853b3b.json",
+          "source": "https://www.w3.org/TR/CSS2/syndata.html",
+          "resolved_source": "https://www.w3.org/TR/CSS2/syndata.html",
+          "canonical_origin": "https://www.w3.org/TR/CSS2/syndata.html",
+          "sha256": "02e71c159e14aae772a52b552b4fd8dbdcd4ea5716a0004bfff5cb8897ac8002",
+          "rendered_sha256": "715b7019d09bfb4bd29d07f4a1055b1251b041de43e66d1c9c0f153904d840de",
+          "retrieved_at": "2026-12-05T23:05:44+00:00",
+          "source_date": "Tue, 12 Apr 2016 14:55:46 GMT",
+          "bytes": 74450,
+          "status": "source_supported",
+          "evidence_schema": 2,
+          "supporting_passages": [
+            {
+              "locator": {
+                "char_end": 877,
+                "char_start": 713,
+                "kind": "rendered_lines_v1",
+                "line_end": 38,
+                "line_start": 36,
+                "truncated": false
+              },
+              "passage": "Several sections of this specification have been updated by other specifications. Please, see\n\"Cascading Style Sheets (CSS) \u2014 The Official Definition\"\nin the latest",
+              "passage_id": "ps-ffc1026afa9499b5",
+              "passage_sha256": "f5d70ca294762fa74f6f9d3197aad7cdc530882e2b8703fc42817b63e6fb29d0",
+              "text_line": 37
+            },
+            {
+              "locator": {
+                "char_end": 1810,
+                "char_start": 1604,
+                "kind": "rendered_lines_v1",
+                "line_end": 62,
+                "line_start": 60,
+                "truncated": false
+              },
+              "passage": "the same core syntax. This allows UAs to parse (though not completely\nunderstand) style sheets written in levels of CSS that did not exist at\nthe time the UAs were created. Designers can use this feature to",
+              "passage_id": "ps-66cfd47f7ba26ad0",
+              "passage_sha256": "5640ccad94d19b17ac5d6e730ba75ad34f2010769407c94b61d5d7c43fae29f6",
+              "text_line": 61
+            },
+            {
+              "locator": {
+                "char_end": 24109,
+                "char_start": 23963,
+                "kind": "rendered_lines_v1",
+                "line_end": 861,
+                "line_start": 859,
+                "truncated": false
+              },
+              "passage": "units specify a length relative\nto another length property. Style sheets that use relative units\ncan more easily scale from one output environment",
+              "passage_id": "ps-849b0bf067373d33",
+              "passage_sha256": "372febc1a37dc08d4d0c6e8f98ccb5d80c23ab3ef87115636170b1818bf33f08",
+              "text_line": 860
+            }
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "key": "choose:0:1:0:research:f7825ef119d610d0bc08b4577243e738fe13aa4394ce3f83d8bc580d400a6f0e",
+          "state": "invalid_response",
+          "request_ref": "artifacts/a88bf269e23ce66f7d7e66adb58002a4f78b458dd61e0c1d0d89f8098b709198.json",
+          "role": "proposer",
+          "payload_bytes": 10990,
+          "shown_claims": [
+            {
+              "claim_id": "cl-0be8588a14656463",
+              "version": 3,
+              "ref": "artifacts/6170eda483727204f5288ce56b8d447fa3c2cf9d0454af893e234e6d6fd94516.json",
+              "status": "unsupported_at_revision",
+              "basis": "extract",
+              "assertion": "The CSS file defines two @font-face rules that reference font files via url()",
+              "sources": [
+                {
+                  "sha256": "d23641894d3e304bcb7f3cd311a02e6de0f771dc9089e8e9233d5ef61714815a",
+                  "source": "gala.css"
+                }
+              ],
+              "fresh": false,
+              "stale_sources": []
+            },
+            {
+              "claim_id": "cl-255ac4b38878fcd1",
+              "version": 2,
+              "ref": "artifacts/b6fff25a36d45459b1bc1172510a2cecf3c18378eac0ee9eab509d3402c80a94.json",
+              "status": "working",
+              "basis": "interpretation",
+              "assertion": "The audit tool does not check for existence of the referenced font files in the public directory",
+              "sources": [
+                {
+                  "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                  "source": ".research/site_tools.py"
+                }
+              ],
+              "fresh": true,
+              "stale_sources": []
+            },
+            {
+              "claim_id": "cl-5b3112f2d4287585",
+              "version": 2,
+              "ref": "artifacts/b52a861c6cc600e615f631b5ad0f3782ce0c84a36b7e2f20d1b415e6096102a4.json",
+              "status": "working",
+              "basis": "interpretation",
+              "assertion": "The audit tool does not follow CSS imports or nested URLs, only one level of url() references",
+              "sources": [
+                {
+                  "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                  "source": ".research/site_tools.py"
+                }
+              ],
+              "fresh": true,
+              "stale_sources": []
+            },
+            {
+              "claim_id": "cl-d3d1a3d91de2f089",
+              "version": 3,
+              "ref": "artifacts/52e01265c28437213af777e4a3817bedfe5b9bc7a485e7270c601908735d47fc.json",
+              "status": "unsupported_at_revision",
+              "basis": "extract",
+              "assertion": "The referenced URLs are '/handborne/fonts/vt323.ttf' and '/handborne/fonts/anton.ttf'",
+              "sources": [
+                {
+                  "sha256": "d23641894d3e304bcb7f3cd311a02e6de0f771dc9089e8e9233d5ef61714815a",
+                  "source": "gala.css"
+                }
+              ],
+              "fresh": false,
+              "stale_sources": []
+            }
+          ],
+          "shown_procedures": [
+            {
+              "ref": "artifacts/c995be1df6e0337483ab531f1c1632ba8a7333ecb2793a6dee6bf1c041bcb54e.json",
+              "actions": [
+                "page",
+                "package"
+              ],
+              "evidence_job": "wo-530e2eece0b4e727",
+              "evidence": [],
+              "procedure_id": null,
+              "version": null,
+              "depends_on_claims": [],
+              "exact": false
+            },
+            {
+              "ref": "artifacts/cdf7505edc4569b516ce5ff36d92791d9668e5e1cd1e4d0190de9b97085274d6.json",
+              "actions": [
+                "styles",
+                "package"
+              ],
+              "evidence_job": "wo-6bea3b514d93b166",
+              "evidence": [
+                "artifacts/b8f9cf28556f0f5a1bf5d24cf7c1ee2a5ba2571be50b9e76cd9342d5556ab13f.json"
+              ],
+              "procedure_id": null,
+              "version": null,
+              "depends_on_claims": [],
+              "exact": false,
+              "stale_reasons": [
+                "evidence source index.html is not authorized by this order"
+              ],
+              "applicable": false
+            },
+            {
+              "ref": "artifacts/bab49f05690128905690b59513da521a094242eb6e9388ff6df9bb8c1a57cf6b.json",
+              "actions": [
+                "styles",
+                "package"
+              ],
+              "evidence_job": "wo-eb232ec799b2c63f",
+              "evidence": [
+                "artifacts/18ebe3e4e5f840d18057370f17d1ef827fa953f50abbec78d064121a60bd8cfc.json",
+                "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+                "artifacts/fe85fb5f45ef96b54c658ec20caecdbddc25ad1ce83058ac2c97dd325a44e76b.json"
+              ],
+              "procedure_id": "pr-34845eb9f75c1e856fc6",
+              "version": 1,
+              "depends_on_claims": [
+                "cl-0be8588a14656463",
+                "cl-255ac4b38878fcd1",
+                "cl-5b3112f2d4287585",
+                "cl-d3d1a3d91de2f089"
+              ],
+              "exact": false,
+              "stale_reasons": [
+                "dependency claim cl-0be8588a14656463 is not current and freshly supported",
+                "dependency claim cl-d3d1a3d91de2f089 is not current and freshly supported",
+                "evidence gala.css changed or unavailable (live d23641894d3e, recorded 78b4a3173858)",
+                "evidence .research/gala-mirror.css changed or unavailable (live d23641894d3e, recorded 78b4a3173858)"
+              ],
+              "applicable": false
+            }
+          ],
+          "evidence_refs": [
+            "artifacts/be895b6be5168e28b94f282b4c3819a4eac315a67d5dd379932fef1b6f853b3b.json",
+            "artifacts/f73bbfa0441b179ba2e628dd54231cdf8f59fef0f20d2b7568774d35a3f36106.json",
+            "artifacts/c61a429748f863779be33dcb9bf4fed2a3c2e85e91a1dcf348bebfadafa2ad14.json",
+            "artifacts/f8d6f282694ee2bc9dd79fc2a6bf1712f5c5b6c4368c49614913ac436da931a3.json"
+          ],
+          "reply": null,
+          "usage": {
+            "completion_tokens": 1024,
+            "completion_tokens_details": {
+              "reasoning_tokens": 759
+            },
+            "prompt_tokens": 4154,
+            "total_tokens": 5178
+          },
+          "lease": "rl-1449fbbf41e9"
+        }
+      ],
+      "actions": [],
+      "procedure": null,
+      "refreshed_claims": [
+        {
+          "claim_id": "cl-0be8588a14656463",
+          "evidence": [
+            "artifacts/f8d6f282694ee2bc9dd79fc2a6bf1712f5c5b6c4368c49614913ac436da931a3.json"
+          ],
+          "from_version": 2,
+          "status": "unsupported_at_revision",
+          "to_version": 3
+        },
+        {
+          "claim_id": "cl-d3d1a3d91de2f089",
+          "evidence": [
+            "artifacts/f8d6f282694ee2bc9dd79fc2a6bf1712f5c5b6c4368c49614913ac436da931a3.json"
+          ],
+          "from_version": 2,
+          "status": "unsupported_at_revision",
+          "to_version": 3
+        }
+      ],
+      "refused_claims": [],
+      "declined_reuse": [],
+      "reuse_kind": null,
+      "episode_ref": "artifacts/e66a87b4a59ccb2428077640cc8f466ba66d5a08e89b634cb789a1a63213db06.json"
+    }
+  ],
+  "claims": {
+    "cl-0be8588a14656463": {
+      "head": {
+        "assertion": "The CSS file defines two @font-face rules that reference font files via url()",
+        "basis": "extract",
+        "claim_id": "cl-0be8588a14656463",
+        "content_sha256": "96f5e8ca7aa1f0c030423a7c089c5288474241f27e40ee43f0fa68b78d6b089a",
+        "current_ref": "artifacts/6170eda483727204f5288ce56b8d447fa3c2cf9d0454af893e234e6d6fd94516.json",
+        "families": [
+          "677f656c0f09a13500f3ac20"
+        ],
+        "outcome_reviews": [
+          {
+            "episode_ref": "artifacts/f901eb6fad319c0c58df41a451ad6630b2367dba0dd634a546d5024a6e4298a4.json",
+            "job_id": "wo-eb232ec799b2c63f",
+            "note": "observer-verified use; does not certify claim text",
+            "observer": "VERIFIED"
+          }
+        ],
+        "sources": [
+          {
+            "sha256": "d23641894d3e304bcb7f3cd311a02e6de0f771dc9089e8e9233d5ef61714815a",
+            "source": "gala.css"
+          }
+        ],
+        "status": "unsupported_at_revision",
+        "updated_at": 1796511945.1572168,
+        "version": 3,
+        "versions": [
+          "artifacts/fb619b90280edb34cdd1578ad1005d717740add3b46c3b67094dcbb3734b6f80.json",
+          "artifacts/82b4cd0722d72fc47df81baccb1cc3537ab5f8477af6861c8b6a76c8c8a326d1.json",
+          "artifacts/6170eda483727204f5288ce56b8d447fa3c2cf9d0454af893e234e6d6fd94516.json"
+        ]
+      },
+      "versions": [
+        {
+          "ref": "artifacts/fb619b90280edb34cdd1578ad1005d717740add3b46c3b67094dcbb3734b6f80.json",
+          "record": {
+            "applicability": {
+              "family": "677f656c0f09a13500f3ac20",
+              "scope": "p06-gala-dependency-research",
+              "sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "assertion": "The CSS file defines two @font-face rules that reference font files via url()",
+            "at": 1796511814.182116,
+            "basis": "extract",
+            "claim_id": "cl-0be8588a14656463",
+            "confidence": {
+              "independence": "not_established",
+              "level": "interpretation_unreviewed",
+              "rationale": "model or operator interpretation: cited passages prove membership only, not the claim; needs independent outcome review",
+              "support_groups": 1
+            },
+            "disagreements": [],
+            "open_questions": [],
+            "origin": {
+              "by": "model:default-local",
+              "decision": "0:1",
+              "family": "677f656c0f09a13500f3ac20",
+              "job_id": "wo-eb232ec799b2c63f"
+            },
+            "parent": null,
+            "schema": "hive-claim-v1",
+            "sources": [
+              {
+                "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                "source": ".research/gala-mirror.css"
+              },
+              {
+                "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                "source": "gala.css"
+              }
+            ],
+            "status": "working",
+            "supersedes": null,
+            "support_groups": [
+              {
+                "content_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                "evidence_refs": [
+                  "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                  "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json"
+                ],
+                "group_id": "sg-a0bbbf5002953f6d",
+                "independence": "not_established",
+                "origins": [
+                  "file:///d:/hive-work/p06-scenario/gala-v1/.research/gala-mirror.css",
+                  "file:///d:/hive-work/p06-scenario/gala-v1/gala.css"
+                ],
+                "raw_sha256s": [
+                  "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+                ],
+                "rendered_sha256s": [
+                  "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa"
+                ]
+              }
+            ],
+            "supports": [
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/gala-mirror.css",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 1000,
+                  "char_start": 0,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 2,
+                  "line_start": 1,
+                  "truncated": true
+                },
+                "passage_id": "ps-70e6d769cbb774ef",
+                "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+                "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\gala-mirror.css",
+                "retrieved_at": "2026-12-05T22:26:50+00:00",
+                "source_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+              },
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/gala.css",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 1000,
+                  "char_start": 0,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 2,
+                  "line_start": 1,
+                  "truncated": true
+                },
+                "passage_id": "ps-70e6d769cbb774ef",
+                "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+                "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\gala.css",
+                "retrieved_at": "2026-12-05T22:26:50+00:00",
+                "source_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+              }
+            ],
+            "version": 1
+          }
+        },
+        {
+          "ref": "artifacts/82b4cd0722d72fc47df81baccb1cc3537ab5f8477af6861c8b6a76c8c8a326d1.json",
+          "record": {
+            "applicability": {
+              "family": "677f656c0f09a13500f3ac20",
+              "scope": "p06-gala-dependency-research",
+              "sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "assertion": "The CSS file defines two @font-face rules that reference font files via url()",
+            "at": 1796511822.6526093,
+            "basis": "extract",
+            "claim_id": "cl-0be8588a14656463",
+            "confidence": {
+              "independence": "not_established",
+              "level": "interpretation_unreviewed",
+              "rationale": "model or operator interpretation: cited passages prove membership only, not the claim; needs independent outcome review",
+              "support_groups": 1
+            },
+            "disagreements": [],
+            "open_questions": [],
+            "origin": {
+              "by": "model:default-local",
+              "decision": "1:1",
+              "family": "677f656c0f09a13500f3ac20",
+              "job_id": "wo-eb232ec799b2c63f"
+            },
+            "parent": "artifacts/fb619b90280edb34cdd1578ad1005d717740add3b46c3b67094dcbb3734b6f80.json",
+            "schema": "hive-claim-v1",
+            "sources": [
+              {
+                "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                "source": "gala.css"
+              }
+            ],
+            "status": "working",
+            "supersedes": "artifacts/fb619b90280edb34cdd1578ad1005d717740add3b46c3b67094dcbb3734b6f80.json",
+            "support_groups": [
+              {
+                "content_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                "evidence_refs": [
+                  "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json"
+                ],
+                "group_id": "sg-4f7629f1a25b0707",
+                "independence": "not_established",
+                "origins": [
+                  "file:///d:/hive-work/p06-scenario/gala-v1/gala.css"
+                ],
+                "raw_sha256s": [
+                  "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+                ],
+                "rendered_sha256s": [
+                  "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa"
+                ]
+              }
+            ],
+            "supports": [
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/gala.css",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 1000,
+                  "char_start": 0,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 2,
+                  "line_start": 1,
+                  "truncated": true
+                },
+                "passage_id": "ps-70e6d769cbb774ef",
+                "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+                "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\gala.css",
+                "retrieved_at": "2026-12-05T22:26:50+00:00",
+                "source_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+              },
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/gala.css",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 1000,
+                  "char_start": 0,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 3,
+                  "line_start": 1,
+                  "truncated": true
+                },
+                "passage_id": "ps-2efa0d14f44aac19",
+                "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+                "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\gala.css",
+                "retrieved_at": "2026-12-05T22:26:50+00:00",
+                "source_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+              }
+            ],
+            "version": 2
+          }
+        },
+        {
+          "ref": "artifacts/6170eda483727204f5288ce56b8d447fa3c2cf9d0454af893e234e6d6fd94516.json",
+          "record": {
+            "applicability": {
+              "family": "677f656c0f09a13500f3ac20",
+              "scope": "p06-gala-dependency-research",
+              "sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "assertion": "The CSS file defines two @font-face rules that reference font files via url()",
+            "at": 1796511945.1572168,
+            "basis": "extract",
+            "claim_id": "cl-0be8588a14656463",
+            "confidence": {
+              "independence": "not_established",
+              "level": "unsupported",
+              "rationale": "support was fetched at an older source revision; refreshed passages do not contain it",
+              "support_groups": 0
+            },
+            "contrary_or_refreshed_evidence": [
+              "artifacts/f8d6f282694ee2bc9dd79fc2a6bf1712f5c5b6c4368c49614913ac436da931a3.json"
+            ],
+            "disagreements": [],
+            "open_questions": [
+              "source revision changed (d23641894d3e); assertion not re-located in re-read passages"
+            ],
+            "origin": {
+              "by": "hive:refresh",
+              "family": "677f656c0f09a13500f3ac20",
+              "job_id": "wo-8bfecdca50f240f3"
+            },
+            "parent": "artifacts/82b4cd0722d72fc47df81baccb1cc3537ab5f8477af6861c8b6a76c8c8a326d1.json",
+            "schema": "hive-claim-v1",
+            "sources": [
+              {
+                "sha256": "d23641894d3e304bcb7f3cd311a02e6de0f771dc9089e8e9233d5ef61714815a",
+                "source": "gala.css"
+              }
+            ],
+            "status": "unsupported_at_revision",
+            "supersedes": "artifacts/82b4cd0722d72fc47df81baccb1cc3537ab5f8477af6861c8b6a76c8c8a326d1.json",
+            "support_groups": [],
+            "supports": [],
+            "version": 3
+          }
+        }
+      ]
+    },
+    "cl-255ac4b38878fcd1": {
+      "head": {
+        "assertion": "The audit tool does not check for existence of the referenced font files in the public directory",
+        "basis": "interpretation",
+        "claim_id": "cl-255ac4b38878fcd1",
+        "content_sha256": "957388a2e76e52d8096bd19c8f246f8af67989fa575a5101ab2a2f037658259c",
+        "current_ref": "artifacts/b6fff25a36d45459b1bc1172510a2cecf3c18378eac0ee9eab509d3402c80a94.json",
+        "families": [
+          "677f656c0f09a13500f3ac20"
+        ],
+        "outcome_reviews": [
+          {
+            "episode_ref": "artifacts/f901eb6fad319c0c58df41a451ad6630b2367dba0dd634a546d5024a6e4298a4.json",
+            "job_id": "wo-eb232ec799b2c63f",
+            "note": "observer-verified use; does not certify claim text",
+            "observer": "VERIFIED"
+          }
+        ],
+        "sources": [
+          {
+            "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+            "source": ".research/site_tools.py"
+          }
+        ],
+        "status": "working",
+        "updated_at": 1796511822.6576092,
+        "version": 2,
+        "versions": [
+          "artifacts/dd67b88781c19a939edbcc335e552605a26b5a4559b67fd8dbcbdf92d681cea4.json",
+          "artifacts/b6fff25a36d45459b1bc1172510a2cecf3c18378eac0ee9eab509d3402c80a94.json"
+        ]
+      },
+      "versions": [
+        {
+          "ref": "artifacts/dd67b88781c19a939edbcc335e552605a26b5a4559b67fd8dbcbdf92d681cea4.json",
+          "record": {
+            "applicability": {
+              "family": "677f656c0f09a13500f3ac20",
+              "scope": "p06-gala-dependency-research",
+              "sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "assertion": "The audit tool does not check for existence of the referenced font files in the public directory",
+            "at": 1796511814.1956186,
+            "basis": "interpretation",
+            "claim_id": "cl-255ac4b38878fcd1",
+            "confidence": {
+              "independence": "not_established",
+              "level": "interpretation_unreviewed",
+              "rationale": "model or operator interpretation: cited passages prove membership only, not the claim; needs independent outcome review",
+              "support_groups": 1
+            },
+            "disagreements": [],
+            "open_questions": [],
+            "origin": {
+              "by": "model:default-local",
+              "decision": "0:1",
+              "family": "677f656c0f09a13500f3ac20",
+              "job_id": "wo-eb232ec799b2c63f"
+            },
+            "parent": null,
+            "schema": "hive-claim-v1",
+            "sources": [
+              {
+                "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                "source": ".research/site_tools.py"
+              }
+            ],
+            "status": "working",
+            "supersedes": null,
+            "support_groups": [
+              {
+                "content_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                "evidence_refs": [
+                  "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json"
+                ],
+                "group_id": "sg-e9d85549ea9a7774",
+                "independence": "not_established",
+                "origins": [
+                  "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py"
+                ],
+                "raw_sha256s": [
+                  "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+                ],
+                "rendered_sha256s": [
+                  "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92"
+                ]
+              }
+            ],
+            "supports": [
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 288,
+                  "char_start": 65,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 4,
+                  "line_start": 2,
+                  "truncated": false
+                },
+                "passage_id": "ps-040f40c32f80127b",
+                "passage_sha256": "49e537114e26ce93282dd99f01499c5a740190d719751e060be19c6af9ac96d3",
+                "rendered_sha256": "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\site_tools.py",
+                "retrieved_at": "2026-12-05T22:26:51+00:00",
+                "source_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+              }
+            ],
+            "version": 1
+          }
+        },
+        {
+          "ref": "artifacts/b6fff25a36d45459b1bc1172510a2cecf3c18378eac0ee9eab509d3402c80a94.json",
+          "record": {
+            "applicability": {
+              "family": "677f656c0f09a13500f3ac20",
+              "scope": "p06-gala-dependency-research",
+              "sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "assertion": "The audit tool does not check for existence of the referenced font files in the public directory",
+            "at": 1796511822.6576092,
+            "basis": "interpretation",
+            "claim_id": "cl-255ac4b38878fcd1",
+            "confidence": {
+              "independence": "not_established",
+              "level": "interpretation_unreviewed",
+              "rationale": "model or operator interpretation: cited passages prove membership only, not the claim; needs independent outcome review",
+              "support_groups": 1
+            },
+            "disagreements": [],
+            "open_questions": [],
+            "origin": {
+              "by": "model:default-local",
+              "decision": "1:1",
+              "family": "677f656c0f09a13500f3ac20",
+              "job_id": "wo-eb232ec799b2c63f"
+            },
+            "parent": "artifacts/dd67b88781c19a939edbcc335e552605a26b5a4559b67fd8dbcbdf92d681cea4.json",
+            "schema": "hive-claim-v1",
+            "sources": [
+              {
+                "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                "source": ".research/site_tools.py"
+              }
+            ],
+            "status": "working",
+            "supersedes": "artifacts/dd67b88781c19a939edbcc335e552605a26b5a4559b67fd8dbcbdf92d681cea4.json",
+            "support_groups": [
+              {
+                "content_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                "evidence_refs": [
+                  "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json"
+                ],
+                "group_id": "sg-e9d85549ea9a7774",
+                "independence": "not_established",
+                "origins": [
+                  "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py"
+                ],
+                "raw_sha256s": [
+                  "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+                ],
+                "rendered_sha256s": [
+                  "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92"
+                ]
+              }
+            ],
+            "supports": [
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 214,
+                  "char_start": 0,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 3,
+                  "line_start": 1,
+                  "truncated": false
+                },
+                "passage_id": "ps-1e16ad47ee7f1f88",
+                "passage_sha256": "6706b92e06a250292aa2b71af6bf907f4948da345923ae8fd10124df6c3099f5",
+                "rendered_sha256": "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\site_tools.py",
+                "retrieved_at": "2026-12-05T22:26:51+00:00",
+                "source_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+              }
+            ],
+            "version": 2
+          }
+        }
+      ]
+    },
+    "cl-5b3112f2d4287585": {
+      "head": {
+        "assertion": "The audit tool does not follow CSS imports or nested URLs, only one level of url() references",
+        "basis": "interpretation",
+        "claim_id": "cl-5b3112f2d4287585",
+        "content_sha256": "93d4c56e111d3ce9a9df2f658dcacd82a9b0cebafe6ec980938d3f19782e3448",
+        "current_ref": "artifacts/b52a861c6cc600e615f631b5ad0f3782ce0c84a36b7e2f20d1b415e6096102a4.json",
+        "families": [
+          "677f656c0f09a13500f3ac20"
+        ],
+        "outcome_reviews": [
+          {
+            "episode_ref": "artifacts/f901eb6fad319c0c58df41a451ad6630b2367dba0dd634a546d5024a6e4298a4.json",
+            "job_id": "wo-eb232ec799b2c63f",
+            "note": "observer-verified use; does not certify claim text",
+            "observer": "VERIFIED"
+          }
+        ],
+        "sources": [
+          {
+            "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+            "source": ".research/site_tools.py"
+          }
+        ],
+        "status": "working",
+        "updated_at": 1796511822.6611211,
+        "version": 2,
+        "versions": [
+          "artifacts/4d5d79259a5df9aa8899db6cc9c88226e82755a4f8291859c703849f26149fe1.json",
+          "artifacts/b52a861c6cc600e615f631b5ad0f3782ce0c84a36b7e2f20d1b415e6096102a4.json"
+        ]
+      },
+      "versions": [
+        {
+          "ref": "artifacts/4d5d79259a5df9aa8899db6cc9c88226e82755a4f8291859c703849f26149fe1.json",
+          "record": {
+            "applicability": {
+              "family": "677f656c0f09a13500f3ac20",
+              "scope": "p06-gala-dependency-research",
+              "sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "assertion": "The audit tool does not follow CSS imports or nested URLs, only one level of url() references",
+            "at": 1796511814.1911156,
+            "basis": "extract",
+            "claim_id": "cl-5b3112f2d4287585",
+            "confidence": {
+              "independence": "not_established",
+              "level": "interpretation_unreviewed",
+              "rationale": "model or operator interpretation: cited passages prove membership only, not the claim; needs independent outcome review",
+              "support_groups": 1
+            },
+            "disagreements": [],
+            "open_questions": [],
+            "origin": {
+              "by": "model:default-local",
+              "decision": "0:1",
+              "family": "677f656c0f09a13500f3ac20",
+              "job_id": "wo-eb232ec799b2c63f"
+            },
+            "parent": null,
+            "schema": "hive-claim-v1",
+            "sources": [
+              {
+                "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                "source": ".research/site_tools.py"
+              }
+            ],
+            "status": "working",
+            "supersedes": null,
+            "support_groups": [
+              {
+                "content_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                "evidence_refs": [
+                  "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json"
+                ],
+                "group_id": "sg-e9d85549ea9a7774",
+                "independence": "not_established",
+                "origins": [
+                  "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py"
+                ],
+                "raw_sha256s": [
+                  "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+                ],
+                "rendered_sha256s": [
+                  "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92"
+                ]
+              }
+            ],
+            "supports": [
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 214,
+                  "char_start": 0,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 3,
+                  "line_start": 1,
+                  "truncated": false
+                },
+                "passage_id": "ps-1e16ad47ee7f1f88",
+                "passage_sha256": "6706b92e06a250292aa2b71af6bf907f4948da345923ae8fd10124df6c3099f5",
+                "rendered_sha256": "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\site_tools.py",
+                "retrieved_at": "2026-12-05T22:26:51+00:00",
+                "source_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+              },
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 288,
+                  "char_start": 65,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 4,
+                  "line_start": 2,
+                  "truncated": false
+                },
+                "passage_id": "ps-040f40c32f80127b",
+                "passage_sha256": "49e537114e26ce93282dd99f01499c5a740190d719751e060be19c6af9ac96d3",
+                "rendered_sha256": "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\site_tools.py",
+                "retrieved_at": "2026-12-05T22:26:51+00:00",
+                "source_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+              }
+            ],
+            "version": 1
+          }
+        },
+        {
+          "ref": "artifacts/b52a861c6cc600e615f631b5ad0f3782ce0c84a36b7e2f20d1b415e6096102a4.json",
+          "record": {
+            "applicability": {
+              "family": "677f656c0f09a13500f3ac20",
+              "scope": "p06-gala-dependency-research",
+              "sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "assertion": "The audit tool does not follow CSS imports or nested URLs, only one level of url() references",
+            "at": 1796511822.6611211,
+            "basis": "interpretation",
+            "claim_id": "cl-5b3112f2d4287585",
+            "confidence": {
+              "independence": "not_established",
+              "level": "interpretation_unreviewed",
+              "rationale": "model or operator interpretation: cited passages prove membership only, not the claim; needs independent outcome review",
+              "support_groups": 1
+            },
+            "disagreements": [],
+            "open_questions": [],
+            "origin": {
+              "by": "model:default-local",
+              "decision": "1:1",
+              "family": "677f656c0f09a13500f3ac20",
+              "job_id": "wo-eb232ec799b2c63f"
+            },
+            "parent": "artifacts/4d5d79259a5df9aa8899db6cc9c88226e82755a4f8291859c703849f26149fe1.json",
+            "schema": "hive-claim-v1",
+            "sources": [
+              {
+                "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                "source": ".research/site_tools.py"
+              }
+            ],
+            "status": "working",
+            "supersedes": "artifacts/4d5d79259a5df9aa8899db6cc9c88226e82755a4f8291859c703849f26149fe1.json",
+            "support_groups": [
+              {
+                "content_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+                "evidence_refs": [
+                  "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json"
+                ],
+                "group_id": "sg-e9d85549ea9a7774",
+                "independence": "not_established",
+                "origins": [
+                  "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py"
+                ],
+                "raw_sha256s": [
+                  "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+                ],
+                "rendered_sha256s": [
+                  "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92"
+                ]
+              }
+            ],
+            "supports": [
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/site_tools.py",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 288,
+                  "char_start": 65,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 4,
+                  "line_start": 2,
+                  "truncated": false
+                },
+                "passage_id": "ps-040f40c32f80127b",
+                "passage_sha256": "49e537114e26ce93282dd99f01499c5a740190d719751e060be19c6af9ac96d3",
+                "rendered_sha256": "2f8bc1e47660ba9d89537bba2b20d0ef7471f8a46b84c71ebc41d74908677f92",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\site_tools.py",
+                "retrieved_at": "2026-12-05T22:26:51+00:00",
+                "source_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+              }
+            ],
+            "version": 2
+          }
+        }
+      ]
+    },
+    "cl-d3d1a3d91de2f089": {
+      "head": {
+        "assertion": "The referenced URLs are '/handborne/fonts/vt323.ttf' and '/handborne/fonts/anton.ttf'",
+        "basis": "extract",
+        "claim_id": "cl-d3d1a3d91de2f089",
+        "content_sha256": "f97b9734069bdb6af3efffcbc6f5f91f4a7304b675c932451b18f90792bbb495",
+        "current_ref": "artifacts/52e01265c28437213af777e4a3817bedfe5b9bc7a485e7270c601908735d47fc.json",
+        "families": [
+          "677f656c0f09a13500f3ac20"
+        ],
+        "outcome_reviews": [
+          {
+            "episode_ref": "artifacts/f901eb6fad319c0c58df41a451ad6630b2367dba0dd634a546d5024a6e4298a4.json",
+            "job_id": "wo-eb232ec799b2c63f",
+            "note": "observer-verified use; does not certify claim text",
+            "observer": "VERIFIED"
+          }
+        ],
+        "sources": [
+          {
+            "sha256": "d23641894d3e304bcb7f3cd311a02e6de0f771dc9089e8e9233d5ef61714815a",
+            "source": "gala.css"
+          }
+        ],
+        "status": "unsupported_at_revision",
+        "updated_at": 1796511945.1611662,
+        "version": 3,
+        "versions": [
+          "artifacts/74cdef63a7a46311c31fd4816951c00a2564ab8c01b54a105afb37bd764bc267.json",
+          "artifacts/e043361dd4a1edd7c2ca4e72035feb197d5267eb64ad92b25dc2e93946ce8dc0.json",
+          "artifacts/52e01265c28437213af777e4a3817bedfe5b9bc7a485e7270c601908735d47fc.json"
+        ]
+      },
+      "versions": [
+        {
+          "ref": "artifacts/74cdef63a7a46311c31fd4816951c00a2564ab8c01b54a105afb37bd764bc267.json",
+          "record": {
+            "applicability": {
+              "family": "677f656c0f09a13500f3ac20",
+              "scope": "p06-gala-dependency-research",
+              "sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "assertion": "The referenced URLs are '/handborne/fonts/vt323.ttf' and '/handborne/fonts/anton.ttf'",
+            "at": 1796511814.1871142,
+            "basis": "extract",
+            "claim_id": "cl-d3d1a3d91de2f089",
+            "confidence": {
+              "independence": "not_established",
+              "level": "interpretation_unreviewed",
+              "rationale": "model or operator interpretation: cited passages prove membership only, not the claim; needs independent outcome review",
+              "support_groups": 1
+            },
+            "disagreements": [],
+            "open_questions": [],
+            "origin": {
+              "by": "model:default-local",
+              "decision": "0:1",
+              "family": "677f656c0f09a13500f3ac20",
+              "job_id": "wo-eb232ec799b2c63f"
+            },
+            "parent": null,
+            "schema": "hive-claim-v1",
+            "sources": [
+              {
+                "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                "source": ".research/gala-mirror.css"
+              },
+              {
+                "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                "source": "gala.css"
+              }
+            ],
+            "status": "working",
+            "supersedes": null,
+            "support_groups": [
+              {
+                "content_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                "evidence_refs": [
+                  "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                  "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json"
+                ],
+                "group_id": "sg-a0bbbf5002953f6d",
+                "independence": "not_established",
+                "origins": [
+                  "file:///d:/hive-work/p06-scenario/gala-v1/.research/gala-mirror.css",
+                  "file:///d:/hive-work/p06-scenario/gala-v1/gala.css"
+                ],
+                "raw_sha256s": [
+                  "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+                ],
+                "rendered_sha256s": [
+                  "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa"
+                ]
+              }
+            ],
+            "supports": [
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/.research/gala-mirror.css",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 1000,
+                  "char_start": 0,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 2,
+                  "line_start": 1,
+                  "truncated": true
+                },
+                "passage_id": "ps-70e6d769cbb774ef",
+                "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+                "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\.research\\gala-mirror.css",
+                "retrieved_at": "2026-12-05T22:26:50+00:00",
+                "source_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+              },
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/gala.css",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 1000,
+                  "char_start": 0,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 2,
+                  "line_start": 1,
+                  "truncated": true
+                },
+                "passage_id": "ps-70e6d769cbb774ef",
+                "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+                "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\gala.css",
+                "retrieved_at": "2026-12-05T22:26:50+00:00",
+                "source_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+              }
+            ],
+            "version": 1
+          }
+        },
+        {
+          "ref": "artifacts/e043361dd4a1edd7c2ca4e72035feb197d5267eb64ad92b25dc2e93946ce8dc0.json",
+          "record": {
+            "applicability": {
+              "family": "677f656c0f09a13500f3ac20",
+              "scope": "p06-gala-dependency-research",
+              "sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "assertion": "The referenced URLs are '/handborne/fonts/vt323.ttf' and '/handborne/fonts/anton.ttf'",
+            "at": 1796511822.6656387,
+            "basis": "extract",
+            "claim_id": "cl-d3d1a3d91de2f089",
+            "confidence": {
+              "independence": "not_established",
+              "level": "interpretation_unreviewed",
+              "rationale": "model or operator interpretation: cited passages prove membership only, not the claim; needs independent outcome review",
+              "support_groups": 1
+            },
+            "disagreements": [],
+            "open_questions": [],
+            "origin": {
+              "by": "model:default-local",
+              "decision": "1:1",
+              "family": "677f656c0f09a13500f3ac20",
+              "job_id": "wo-eb232ec799b2c63f"
+            },
+            "parent": "artifacts/74cdef63a7a46311c31fd4816951c00a2564ab8c01b54a105afb37bd764bc267.json",
+            "schema": "hive-claim-v1",
+            "sources": [
+              {
+                "sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                "source": "gala.css"
+              }
+            ],
+            "status": "working",
+            "supersedes": "artifacts/74cdef63a7a46311c31fd4816951c00a2564ab8c01b54a105afb37bd764bc267.json",
+            "support_groups": [
+              {
+                "content_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+                "evidence_refs": [
+                  "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json"
+                ],
+                "group_id": "sg-4f7629f1a25b0707",
+                "independence": "not_established",
+                "origins": [
+                  "file:///d:/hive-work/p06-scenario/gala-v1/gala.css"
+                ],
+                "raw_sha256s": [
+                  "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+                ],
+                "rendered_sha256s": [
+                  "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa"
+                ]
+              }
+            ],
+            "supports": [
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/gala.css",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 1000,
+                  "char_start": 0,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 2,
+                  "line_start": 1,
+                  "truncated": true
+                },
+                "passage_id": "ps-70e6d769cbb774ef",
+                "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+                "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\gala.css",
+                "retrieved_at": "2026-12-05T22:26:50+00:00",
+                "source_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+              },
+              {
+                "canonical_origin": "file:///d:/hive-work/p06-scenario/gala-v1/gala.css",
+                "check": "passage_membership_only",
+                "evidence_ref": "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+                "limitations": [],
+                "locator": {
+                  "char_end": 1000,
+                  "char_start": 0,
+                  "kind": "rendered_lines_v1",
+                  "line_end": 3,
+                  "line_start": 1,
+                  "truncated": true
+                },
+                "passage_id": "ps-2efa0d14f44aac19",
+                "passage_sha256": "9b10d2e418edeab0aa684869187e37d64c4c0c13662f9744f6c0b4a93d4fcef6",
+                "rendered_sha256": "b6a09fec32848f98c0ba4c56a0b5a885a5aa9a741651f29eafd8697afd70ecaa",
+                "resolved_source": "D:\\hive-work\\p06-scenario\\gala-v1\\gala.css",
+                "retrieved_at": "2026-12-05T22:26:50+00:00",
+                "source_sha256": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca"
+              }
+            ],
+            "version": 2
+          }
+        },
+        {
+          "ref": "artifacts/52e01265c28437213af777e4a3817bedfe5b9bc7a485e7270c601908735d47fc.json",
+          "record": {
+            "applicability": {
+              "family": "677f656c0f09a13500f3ac20",
+              "scope": "p06-gala-dependency-research",
+              "sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "assertion": "The referenced URLs are '/handborne/fonts/vt323.ttf' and '/handborne/fonts/anton.ttf'",
+            "at": 1796511945.1611662,
+            "basis": "extract",
+            "claim_id": "cl-d3d1a3d91de2f089",
+            "confidence": {
+              "independence": "not_established",
+              "level": "unsupported",
+              "rationale": "support was fetched at an older source revision; refreshed passages do not contain it",
+              "support_groups": 0
+            },
+            "contrary_or_refreshed_evidence": [
+              "artifacts/f8d6f282694ee2bc9dd79fc2a6bf1712f5c5b6c4368c49614913ac436da931a3.json"
+            ],
+            "disagreements": [],
+            "open_questions": [
+              "source revision changed (d23641894d3e); assertion not re-located in re-read passages"
+            ],
+            "origin": {
+              "by": "hive:refresh",
+              "family": "677f656c0f09a13500f3ac20",
+              "job_id": "wo-8bfecdca50f240f3"
+            },
+            "parent": "artifacts/e043361dd4a1edd7c2ca4e72035feb197d5267eb64ad92b25dc2e93946ce8dc0.json",
+            "schema": "hive-claim-v1",
+            "sources": [
+              {
+                "sha256": "d23641894d3e304bcb7f3cd311a02e6de0f771dc9089e8e9233d5ef61714815a",
+                "source": "gala.css"
+              }
+            ],
+            "status": "unsupported_at_revision",
+            "supersedes": "artifacts/e043361dd4a1edd7c2ca4e72035feb197d5267eb64ad92b25dc2e93946ce8dc0.json",
+            "support_groups": [],
+            "supports": [],
+            "version": 3
+          }
+        }
+      ]
+    }
+  },
+  "procedures": {
+    "pr-34845eb9f75c1e856fc6": {
+      "head": {
+        "actions": [
+          "styles",
+          "package"
+        ],
+        "applications": [
+          {
+            "at": "2026-12-05T23:03:47+00:00",
+            "check_refs": [
+              "artifacts/e31a28b8465f05bc2b8659b23902d66fc95ace97529c5cbaaad298130a0a944b.json",
+              "artifacts/bba9da984605b6901b20318bb40a8c9042b70261877d07b98569a233472078be.json"
+            ],
+            "claim_versions": {
+              "cl-0be8588a14656463": "artifacts/82b4cd0722d72fc47df81baccb1cc3537ab5f8477af6861c8b6a76c8c8a326d1.json",
+              "cl-255ac4b38878fcd1": "artifacts/b6fff25a36d45459b1bc1172510a2cecf3c18378eac0ee9eab509d3402c80a94.json",
+              "cl-5b3112f2d4287585": "artifacts/b52a861c6cc600e615f631b5ad0f3782ce0c84a36b7e2f20d1b415e6096102a4.json",
+              "cl-d3d1a3d91de2f089": "artifacts/e043361dd4a1edd7c2ca4e72035feb197d5267eb64ad92b25dc2e93946ce8dc0.json"
+            },
+            "episode_ref": "artifacts/f901eb6fad319c0c58df41a451ad6630b2367dba0dd634a546d5024a6e4298a4.json",
+            "input_manifest_sha256": "d6cfbe6aa5875110977e55ac6c4690aa9dc5e24035f605291a0e8199d13895f8",
+            "job_id": "wo-eb232ec799b2c63f",
+            "model_checker_refs": [
+              "artifacts/00f74de2cffdc1df6a5d76052f0103d83588a8816cee29dc72fe1e1f3ae8de70.json",
+              "artifacts/263cdb3b85f0cc7f070787844e6e5e6f687827bbd3f37e498d77df3c9739601c.json"
+            ],
+            "reuse_kind": "model_directed_adaptation",
+            "source_revisions": {
+              ".research/gala-mirror.css": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+              ".research/site_tools.py": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+              "gala.css": "78b4a317385870d79c3c1493b04b1d9dcbb7b087c71c02a3136b2cb9d763c6ca",
+              "https://www.w3.org/TR/CSS2/syndata.html": "02e71c159e14aae772a52b552b4fd8dbdcd4ea5716a0004bfff5cb8897ac8002"
+            },
+            "version": 1
+          }
+        ],
+        "content_sha256": "3767b8cfd3a40c056458a98680d0228452909408b15bc485f5e2255cf3eb037c",
+        "current_ref": "artifacts/64552ef10729843dc7c556edfd6ea9a82e1f020d59fc944dafbe4a0f4c4eef2e.json",
+        "family": "677f656c0f09a13500f3ac20",
+        "procedure_id": "pr-34845eb9f75c1e856fc6",
+        "status": "checked",
+        "version": 1,
+        "versions": [
+          "artifacts/64552ef10729843dc7c556edfd6ea9a82e1f020d59fc944dafbe4a0f4c4eef2e.json"
+        ]
+      },
+      "versions": [
+        {
+          "ref": "artifacts/64552ef10729843dc7c556edfd6ea9a82e1f020d59fc944dafbe4a0f4c4eef2e.json",
+          "record": {
+            "actions": [
+              "styles",
+              "package"
+            ],
+            "at": 1796511827.2107818,
+            "capabilities": [
+              "site.audit",
+              "site.preview"
+            ],
+            "check_refs": [
+              "artifacts/e31a28b8465f05bc2b8659b23902d66fc95ace97529c5cbaaad298130a0a944b.json",
+              "artifacts/bba9da984605b6901b20318bb40a8c9042b70261877d07b98569a233472078be.json"
+            ],
+            "dependencies": {
+              "claims": {
+                "cl-0be8588a14656463": "artifacts/82b4cd0722d72fc47df81baccb1cc3537ab5f8477af6861c8b6a76c8c8a326d1.json",
+                "cl-255ac4b38878fcd1": "artifacts/b6fff25a36d45459b1bc1172510a2cecf3c18378eac0ee9eab509d3402c80a94.json",
+                "cl-5b3112f2d4287585": "artifacts/b52a861c6cc600e615f631b5ad0f3782ce0c84a36b7e2f20d1b415e6096102a4.json",
+                "cl-d3d1a3d91de2f089": "artifacts/e043361dd4a1edd7c2ca4e72035feb197d5267eb64ad92b25dc2e93946ce8dc0.json"
+              },
+              "evidence_sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ]
+            },
+            "failure_conditions": [
+              "a dependency source revision changes and its claim is not re-supported",
+              "tool/reader/schema identity changes",
+              "a required source cannot be fetched"
+            ],
+            "fallback": "refresh changed sources in the reusing job; if a dependency claim is unsupported, decline reuse and use local composition with research (model-directed adaptation) or block; never replay a stale basis silently",
+            "family": "677f656c0f09a13500f3ac20",
+            "input_parameters": {
+              "input": {
+                "identity": "work-order input manifest (sha256 per file)",
+                "type": "directory"
+              },
+              "sources": {
+                ".research/gala-mirror.css": {
+                  "type": "sha256 source revision"
+                },
+                ".research/site_tools.py": {
+                  "type": "sha256 source revision"
+                },
+                "gala.css": {
+                  "type": "sha256 source revision"
+                },
+                "https://www.w3.org/TR/CSS2/syndata.html": {
+                  "type": "sha256 source revision"
+                }
+              },
+              "step_args": [
+                {
+                  "capability": "site.audit",
+                  "keys": [],
+                  "type": "object"
+                },
+                {
+                  "capability": "site.preview",
+                  "keys": [],
+                  "type": "object"
+                }
+              ]
+            },
+            "knowledge_scope": "p06-gala-dependency-research",
+            "parent": null,
+            "preconditions": {
+              "authorized_sources": [
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "gala.css",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ],
+              "capabilities_registered": [
+                "site.audit",
+                "site.preview"
+              ],
+              "claims_current_and_fresh": [
+                "cl-0be8588a14656463",
+                "cl-255ac4b38878fcd1",
+                "cl-5b3112f2d4287585",
+                "cl-d3d1a3d91de2f089"
+              ],
+              "required_sources": [
+                "gala.css",
+                ".research/gala-mirror.css",
+                ".research/site_tools.py",
+                "https://www.w3.org/TR/CSS2/syndata.html"
+              ],
+              "source_revalidation": "local sources re-hashed under the reusing job's input root; HTTPS re-fetched by the reusing job",
+              "tool_identity_equal": true
+            },
+            "procedure_id": "pr-34845eb9f75c1e856fc6",
+            "recipe_ref": "artifacts/298b0c379ec9e33744cc3adef668a5a1ed4e7776563909a6b46bb00290a41ffd.json",
+            "schema": "hive-procedure-v2",
+            "source_episode": "artifacts/f901eb6fad319c0c58df41a451ad6630b2367dba0dd634a546d5024a6e4298a4.json",
+            "source_job": "wo-eb232ec799b2c63f",
+            "status": "checked",
+            "tool_identity": {
+              "builtin_tools_sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+              "evidence_schema": 2,
+              "reader_sha256": "4a4647078ecf37db2a3099582e189d51a6bb5b6dd1bd2f17e8f3eb20c317b06a",
+              "registry_pins": {},
+              "reply_schema": "composition-reply-p06"
+            },
+            "version": 1
+          }
+        }
+      ]
+    }
+  }
+}

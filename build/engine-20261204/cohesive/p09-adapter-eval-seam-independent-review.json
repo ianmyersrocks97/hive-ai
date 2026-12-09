@@ -1,0 +1,51 @@
+{
+  "review": "p09-adapter-eval-seam-independent-review",
+  "verdict": "PASS_WITH_LIMITATIONS",
+  "blockers": [],
+  "scope": "Model(evaluation_candidate={comparison,candidate}) seam only; read-only; no tests, model calls, native probes or canonical/config writes",
+  "repo": {
+    "cwd": "C:/hive-work/cmp",
+    "git_root": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "hashes_frozen_before_and_after": {
+    "src/hive/m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+    "tests/test_adapter_selection.py": "1ccd863c3ce5244059ec8192ad0594b04f35d3209cd28c247d28fb921c441968",
+    "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15"
+  },
+  "previous_m2_model_sha256": "c720d7b22877f605093bd8c6d9b9b86e2173e8b1baa48ef5247cd8237abfd42d",
+  "previous_copy_available": false,
+  "diff_method": "enumerated every evaluation token in the final file (lines 413-418, 443-446, 475, 515, 528-536, 556, 580-619, 794, 808, 834); previous is the after-hash of p09-root-bridge-and-presend-fixes.json (G2 pre-send cleanup)",
+  "root_hold": {
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_start_token_match": true,
+    "op_key": "p09-coordinator-source-reports-brain",
+    "read_via": "closed ReadOnlyStore on C:/hive-work/demo/c5d, before report writes"
+  },
+  "confirmed": [
+    "gate active, per-request canonical lease, occupancy_parent and CPU peft:<base_id> hold unchanged and apply to every evaluation send",
+    "candidate binding must equal approved slot base/tokenizer/template/runtime; physical base + all candidate adapters re-hashed once at construction",
+    "non-stub approval still pins adapter_slot + adapter_scope; evaluation additionally requires scope plumbing_fixture or candidate_evaluation; raw binding and hosted refused",
+    "all resolution happens in body()/constructor before _cap, _reserve, reserve_attempt or any log write; ReadOnlyStore closed in finally; RunStates.__init__ bypassed (no CREATE TABLE)",
+    "active checkpoint never read or changed on the evaluation path",
+    "no production caller passes evaluation_candidate; no config carries candidate_evaluation; default behavior unchanged",
+    "hive_evaluation is in request bytes/request_sha256, model_calls rows and call() result; echo check on hive_binding unchanged",
+    "frozen adapter_runtime ignores unknown request keys, so hive_evaluation will not be rejected"
+  ],
+  "limitations": [
+    "physical weight re-hash at construction only; build a fresh Model just before gated calls",
+    "approval pins slot+scope, not comparison/candidate ids; wrapper must pin and assert them",
+    "pre-existing: Refused from _fetch/_gated_fetch after _reserve+reserve_attempt leaves spend reservation outstanding and attempt counted, no model_calls row; G2 cleanup covers only reserve_attempt failure; wrapper should pre-validate",
+    "transport retries reuse same bytes without re-resolving comparison state; small window between resolution and send",
+    "hive_evaluation is client-side identity only, not server echoed",
+    "Refused text may name evaluator dependency paths (never contents); candidate lineage state not checked; stub skips approval by design",
+    "constructor physical check covers all comparison candidates (conservative)"
+  ],
+  "tests": "not run by reviewer; author reported 274 passed, 2 skipped",
+  "spend_usd_additional": 0,
+  "routing": {"router_match": "none 0.3", "router_model": "Sonnet 0.833", "actual_model": "Sonnet", "laya": "unavailable", "native_usage": "not exposed, unknown"}
+}

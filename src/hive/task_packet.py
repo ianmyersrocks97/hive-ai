@@ -273,3 +273,74 @@ class TaskPacketCompiler:
             scored.append((overlap, item))
         scored.sort(key=lambda x: x[0], reverse=True)
         return [item for _, item in scored[:top_k]]
+
+
+# ---------------------------------------------------------------- P05 portable task context (versioned dictionary)
+# Built by task_context from the canonical task record + typed events/artifacts. Unlike TaskPacketCompiler this path
+# applies NO token cap of its own (no legacy 6000-token default) and never whitespace-flattens required text: the
+# actual endpoint window and per-operation deadline are enforced by the dispatching caller.
+PORTABLE_SCHEMA = "hive-portable-context-v1"
+PORTABLE_REQUIRED = ("schema", "task_id", "branch", "project", "requirement_revision", "context_revision", "objective", "scope",
+                     "acceptance", "committed_cursor", "event_head", "amendments", "instructions", "evidence", "partial_results",
+                     "effects", "next_action", "retrieval", "route", "native_lineage", "cache")
+
+
+def portable_problems(d: dict) -> list[str]:
+    if not isinstance(d, dict): return ["portable context must be a dictionary"]
+    bad = [f"missing {k}" for k in PORTABLE_REQUIRED if k not in d]
+    if d.get("schema") != PORTABLE_SCHEMA: bad.append(f"schema must be {PORTABLE_SCHEMA}")
+    return bad
+
+
+def _block(title: str, body: str) -> str:
+    return f"## {title}\n{body.rstrip()}\n" if body and body.strip() else ""
+
+
+def render_portable_text(d: dict) -> str:
+    """Deterministic text of a portable context. Instruction and amendment text is copied verbatim (whitespace kept)."""
+    bad = portable_problems(d)
+    if bad: raise ValueError("invalid portable context: " + "; ".join(bad))
+    p, sc, ac, rt = d["project"], d["scope"], d["acceptance"], d["route"]
+    out = [f"# HIVE portable task context ({d['schema']})",
+           f"task {d['task_id']} branch {d['branch']} | requirement r{d['requirement_revision']} | context c{d['context_revision']} | "
+           f"committed cursor {d['committed_cursor']} | event head {d['event_head']}",
+           f"project {p.get('project_id')} root {p.get('project_root')} | current worktree {p.get('worktree_root')}",
+           f"pinned edit/check baseline {sc.get('pinned_base')} (current worktree evidence below is NOT a baseline replacement)", ""]
+    out.append(_block("Objective", d["objective"]))
+    out.append(_block("Scope", "".join(f"- editable: {f}\n" for f in sc.get("allowed_files") or []) + "".join(f"- constraint: {c}\n" for c in sc.get("constraints") or [])))
+    out.append(_block("Acceptance", "".join(f"- check {c.get('name')}: {' '.join(map(str, c.get('argv') or []))}\n" for c in ac.get("checks") or [])
+                      + "".join(f"- behavior: {b}\n" for b in ac.get("behavior") or [])))
+    am = d["amendments"]
+    out.append(_block("Authoritative amendments (current; later revisions win; never summarized)",
+                      "".join(f"[r{a['revision']}] by {a.get('by')}:\n{a['note']}\n" for a in am.get("requirement") or [])
+                      + "".join(f"[c{a['context_revision']}] {a['kind']} by {a.get('by')}: {a.get('detail')}\n" for a in am.get("context") or [])))
+    ins = d["instructions"]
+    out.append(_block(f"Current instructions (fingerprint {ins.get('effective_fingerprint')})",
+                      "Order is authority, highest first (precedence 0): user, nested (deepest first), root, project, skill. Each rule applies ONLY to the touched paths it lists; "
+                      "the same text can apply at different scopes and is listed under each.\n"
+                      + "".join(f"- {t}: {' > '.join(o)}\n" for t, o in sorted((ins.get("applicability") or {}).items()))
+                      + "".join(f"=== [{e.get('precedence')}] {e.get('kind')} {e.get('origin')} scope {e.get('scope')} applies to {', '.join(e.get('applies_to') or []) or '-'} sha256 {e.get('sha256')}\n"
+                                f"{e.get('content') if e.get('content') is not None else '(by reference: ' + str(e.get('ref')) + ')'}\n"
+                                for e in ins.get("entries") or [])
+                      + "".join(f"!! {x}\n" for x in ins.get("problems") or [])))
+    out.append(_block("Current evidence (revalidated against current bytes)",
+                      "".join(f"=== {e.get('requested_ref')} -> {e.get('resolved_path')} [{e.get('status')}, {e.get('method')}] sha256 {e.get('sha256')}\n"
+                              + (f"{e['content']}\n" if isinstance(e.get("content"), str) else "") for e in d["evidence"])))
+    cp = d.get("compaction")
+    if cp:
+        out.append(_block(f"Summary of immutable prefix through event {cp['through_seq']} (lossy; amendments and instructions above are authoritative)", cp.get("summary_text") or ""))
+        out.append(_block("Events after the summary (each exactly once; payloads by digest-bound ref via `hive task context payload TASK --seq N [REF]`)",
+                          "".join(f"{e['seq']} {e['event_type']} {e.get('event_id') or ''}{' evidence-only' if e.get('evidence_only') else ''}"
+                                  + "".join(f" {k[:-4]} {(e.get('refs') or {})[k]}" for k in ("evidence_ref", "after_ref") if (e.get("refs") or {}).get(k)) + "\n" for e in cp.get("suffix") or [])))
+    out.append(_block("Verified partial results", "".join(f"- {r['step']}: {r['summary']}\n" for r in d["partial_results"])))
+    out.append(_block("Effects and lineage (original identities)", "".join(
+        f"- {e['step']} [{e['state']}] operation {e['operation_id']} invocations {', '.join(e.get('invocations') or []) or '-'}\n" for e in d["effects"].get("steps") or [])
+        + "".join(f"- UNRESOLVED {u}\n" for u in d["effects"].get("unresolved") or [])
+        + "".join(f"- Body {b.get('invocation_id')} state {b.get('state')} outcome {b.get('outcome')} health {b.get('health')}\n" for b in d["effects"].get("body_handles") or [])
+        + "".join(f"- native session {x.get('session_id')} turn {x.get('turn')} ({x.get('provider')}, health {x.get('health')}; not a HIVE Body)\n" for x in d["effects"].get("native_sessions") or [])))
+    out.append(_block("Merged branch results", "".join(f"- {m['branch_id']} {m['kind']} {m['result_ref']}{' supersedes ' + m['supersedes'] if m.get('supersedes') else ''}\n" for m in d.get("merges") or [])))
+    out.append(_block("Route", f"requested {rt.get('requested')} | selected {rt.get('selected')} | observed {rt.get('observed')}\n"))
+    out.append(_block("Native lineage (not portable; continuation does not depend on it)", "".join(f"- {n}\n" for n in d["native_lineage"]) + f"cache: {d['cache']}\n"))
+    out.append(_block("Next action", d["next_action"]))
+    out.append(_block("Further retrieval", "".join(f"- {x}\n" for x in d["retrieval"])))
+    return "\n".join(x for x in out if x is not None)

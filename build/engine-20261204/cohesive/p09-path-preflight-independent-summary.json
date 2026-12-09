@@ -1,0 +1,901 @@
+{
+ "scratch": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+ "runner_pid": 9112,
+ "runner_start_token": "134410511082852240",
+ "started": 1796577508.4142802,
+ "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+ "executable": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+ "freeze_sha256": "b1f2d47b7c0b04450c17b3eea214bbfad9ec0fa11371f3ba598e27f5b1fa8f8f",
+ "pin_mismatch": {},
+ "unpinned_py_in_candidate_src_hive": [],
+ "identity": {
+  "checker_sha256": "500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece",
+  "acceptance_v2_sha256": "6b9c90a4d3cc4a5bad4e1c22fdab5b01779a5a04359078d3903ff6543d38a2cd",
+  "orig_sha256": "89a9395f36175f532a5836a68b39190a9547122baf28753c8be1b3e2071bc746",
+  "candidate_source_sha256": "5d8756c2f7022933c726b65362b74bc2423c9cffec376218b1e0ddc1f107e2b3",
+  "deliver": {
+   "change.patch": "903cb96983aeda787dd659e847ea69877659106a017359d970e4ff664e73cdf7",
+   "rollback.patch": "bd50ebb32321167904264c9cb742183b4427ccc15142d12ecbe52d7858fd8176",
+   "manifest.json": "fdb59ca81aac961fd0883c19e937a9f3c0148adc0cd86d634659f144c43567ed",
+   "README.md": "baa9a347e8d84844a55bfdd3cb90887ad360f60201b334e991c6d1e6a3c33519",
+   "final/src/hive/source_workflow.py": "5d8756c2f7022933c726b65362b74bc2423c9cffec376218b1e0ddc1f107e2b3"
+  },
+  "parent_source_sha256": "784223ebc64a97e27085e0b0e68c12d967a16787d1ea298937cd0587b45e9ebf",
+  "evaluator_manifest_sha256_frozen": "31f22c547a26d020b5d41db280da54e35ccf9d6136b204ba7bb19f14f6977e41"
+ },
+ "evaluator_dependencies_ok": "all match",
+ "incumbent_ws": {
+  "path": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\inc",
+  "source_sha256": "89a9395f36175f532a5836a68b39190a9547122baf28753c8be1b3e2071bc746",
+  "pin_mismatch_excl_source_workflow": {}
+ },
+ "LongPathsEnabled": 0,
+ "RtlAreLongPathsEnabled": 0,
+ "git": "git version 2.55.0.windows.3",
+ "os_capability": {
+  "dir246": {
+   "py_len": 246,
+   "utf16_len": 246,
+   "kind": "dir",
+   "created": true
+  },
+  "dir247": {
+   "py_len": 247,
+   "utf16_len": 247,
+   "kind": "dir",
+   "created": true
+  },
+  "dir248": {
+   "py_len": 248,
+   "utf16_len": 248,
+   "kind": "dir",
+   "created": false,
+   "error": "FileNotFoundError: 206"
+  },
+  "dir249": {
+   "py_len": 249,
+   "utf16_len": 249,
+   "kind": "dir",
+   "created": false,
+   "error": "FileNotFoundError: 206"
+  },
+  "file258": {
+   "py_len": 258,
+   "utf16_len": 258,
+   "kind": "file",
+   "created": true
+  },
+  "file259": {
+   "py_len": 259,
+   "utf16_len": 259,
+   "kind": "file",
+   "created": true
+  },
+  "file260": {
+   "py_len": 260,
+   "utf16_len": 260,
+   "kind": "file",
+   "created": false,
+   "error": "FileNotFoundError: None"
+  },
+  "file259-astral": {
+   "py_len": 259,
+   "utf16_len": 260,
+   "kind": "file",
+   "created": false,
+   "error": "FileNotFoundError: None"
+  },
+  "file258-astral": {
+   "py_len": 258,
+   "utf16_len": 259,
+   "kind": "file",
+   "created": true
+  }
+ },
+ "delivery": {
+  "apply_check": 0,
+  "apply": 0,
+  "after_apply_sha256": "5d8756c2f7022933c726b65362b74bc2423c9cffec376218b1e0ddc1f107e2b3",
+  "rollback": 0,
+  "after_rollback_sha256": "89a9395f36175f532a5836a68b39190a9547122baf28753c8be1b3e2071bc746",
+  "rollback_is_reverse_of_change": null
+ },
+ "parent_compat": {
+  "parent_sha256": "784223ebc64a97e27085e0b0e68c12d967a16787d1ea298937cd0587b45e9ebf",
+  "apply_check": 0,
+  "apply": 0,
+  "patched_sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+  "compiles": true,
+  "rollback_check": 0,
+  "rollback": 0,
+  "after_rollback_sha256": "784223ebc64a97e27085e0b0e68c12d967a16787d1ea298937cd0587b45e9ebf",
+  "rollback_restores_parent": true,
+  "reapply": 0,
+  "reapplied_sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+  "patched_minus_parent_lines": {
+   "added": 51,
+   "removed": 0
+  }
+ },
+ "pytest_candidate": {
+  "name": "pytest-candidate",
+  "argv": [
+   "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+   "-B",
+   "-X",
+   "utf8",
+   "-m",
+   "pytest",
+   "D:\\hive-jobs\\sj-b5e23e47217a\\work\\tests\\test_source_workflow.py",
+   "-q",
+   "-rA",
+   "-p",
+   "no:cacheprovider",
+   "--basetemp",
+   "C:\\hive-work\\p09-checks\\ppi-20261206-a\\pt-cand",
+   "--junitxml",
+   "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\pytest-candidate.xml"
+  ],
+  "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+  "pid": 23812,
+  "start_token": "134410511144847407",
+  "exit": 0,
+  "started": 1796577514.4826345,
+  "ended": 1796577532.0405009,
+  "wall_s": 17.558,
+  "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\pytest-candidate.stdout",
+  "stdout_sha256": "5c5754288e72c79d65c26cc477901f12389ca5274afd7ed272c0fbbe6373d48f",
+  "stdout_bytes": 1479,
+  "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\pytest-candidate.stderr",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 0,
+  "junit_sha256": "eb7af0ead3913e322f5b4582e4624ec14581afa975276a87fc34963d9a6ce9ab"
+ },
+ "probe_cand": {
+  "name": "probe-candidate",
+  "argv": [
+   "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+   "-B",
+   "-X",
+   "utf8",
+   "C:\\hive-work\\p09-checks\\ppi-20261206-a\\probe.py",
+   "D:\\hive-jobs\\sj-b5e23e47217a\\work",
+   "C:\\hive-work\\p09-checks\\ppi-20261206-a\\pr-cand"
+  ],
+  "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+  "pid": 4752,
+  "start_token": "134410511321537289",
+  "exit": 0,
+  "started": 1796577532.0550408,
+  "ended": 1796577537.4438636,
+  "wall_s": 5.389,
+  "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\probe-candidate.stdout",
+  "stdout_sha256": "79f3625c85f08eed0df2394c4c077893ba8392b200af6ad7b3125a6c2ecde261",
+  "stdout_bytes": 5097,
+  "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\probe-candidate.stderr",
+  "stderr_sha256": "595a95dff6c73fe63f325757d6059a47439807417c858e03a5ff227cd3e22cb8",
+  "stderr_bytes": 67
+ },
+ "probe_inc": {
+  "name": "probe-incumbent",
+  "argv": [
+   "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+   "-B",
+   "-X",
+   "utf8",
+   "C:\\hive-work\\p09-checks\\ppi-20261206-a\\probe.py",
+   "C:\\hive-work\\p09-checks\\ppi-20261206-a\\inc",
+   "C:\\hive-work\\p09-checks\\ppi-20261206-a\\pr-inc"
+  ],
+  "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+  "pid": 29772,
+  "start_token": "134410511374603745",
+  "exit": 0,
+  "started": 1796577537.4563756,
+  "ended": 1796577540.1187844,
+  "wall_s": 2.662,
+  "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\probe-incumbent.stdout",
+  "stdout_sha256": "49a66d6208fa9cd8274c75ddc4302edf6c8a1b380ca3bbb38d95ac467f6a8b47",
+  "stdout_bytes": 3595,
+  "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\probe-incumbent.stderr",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 0
+ },
+ "checker_runs": {
+  "candidate": {
+   "name": "checker-candidate",
+   "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-path-preflight-check-v2.py",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\work",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-cand"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+   "pid": 10632,
+   "start_token": "134410511101808760",
+   "exit": 0,
+   "started": 1796577510.1775458,
+   "ended": 1796577511.169771,
+   "wall_s": 0.992,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-candidate.stdout",
+   "stdout_sha256": "fc459b15a823000745200b26e89e8ee012d174933ffb700aaad483c7119da1d5",
+   "stdout_bytes": 3140,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-candidate.stderr",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stderr_bytes": 0,
+   "report": {
+    "schema": "p09-independent-path-preflight-check-v1",
+    "candidate_workspace": "D:\\hive-jobs\\sj-b5e23e47217a\\work",
+    "candidate_source_sha256": "5d8756c2f7022933c726b65362b74bc2423c9cffec376218b1e0ddc1f107e2b3",
+    "checker_sha256": "500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece",
+    "scratch": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-cand\\check-4582ce3e",
+    "platform": "win32",
+    "long_paths_enabled": 0,
+    "classification": "controlled_fixture_from_real_operational_defect",
+    "independent_dataset_holdout": false,
+    "cases": [
+     {
+      "case": "short-root-and-prepared-resume",
+      "passed": true,
+      "members": {
+       "00-safe.txt": "ef1a4eaf98b30972ffb668d6b113a02f18aeecde7af723a6e8fd498ae0e3386e",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt": "ff393c8d2b32bbf752112717a2e40401173b3ee0ab13a80ced9a006e0c359b94",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt": "428c7905a7da16213baec2d658807c925d217f3cdfdf02c0d4f064d7384f6fdc"
+      }
+     },
+     {
+      "case": "long-root-preflight",
+      "passed": true,
+      "caught": {
+       "type": "PreparationRepairable",
+       "reason": "snapshot paths exceed the Windows MAX_PATH limit (260; long paths are not enabled for this process): 3 member(s) cannot be created under C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-cand\\check-4582ce3e\\long\\rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\\job\\work (longest destination 273 characters): 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt', 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt'",
+       "items": [
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+       ],
+       "next_action": "shorten workdir_root in the contract to at most 123 characters (for example C:/hw) and run the job again; nothing was extracted and the existing work tree is unchanged"
+      },
+      "offending_members": [
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+      ],
+      "work_unchanged": true,
+      "unexpected_written_members": [],
+      "baseline_absent": true
+     }
+    ],
+    "passed": true
+   }
+  },
+  "incumbent": {
+   "name": "checker-incumbent",
+   "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-path-preflight-check-v2.py",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\inc",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-inc"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+   "pid": 3588,
+   "start_token": "134410511111803477",
+   "exit": 1,
+   "started": 1796577511.1778011,
+   "ended": 1796577512.3520634,
+   "wall_s": 1.174,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-incumbent.stdout",
+   "stdout_sha256": "12fa448bb1225286174d37f1fc841e48a9f8b5d3337fe899248ced5b257b0b36",
+   "stdout_bytes": 2250,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-incumbent.stderr",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stderr_bytes": 0,
+   "report": {
+    "schema": "p09-independent-path-preflight-check-v1",
+    "candidate_workspace": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\inc",
+    "candidate_source_sha256": "89a9395f36175f532a5836a68b39190a9547122baf28753c8be1b3e2071bc746",
+    "checker_sha256": "500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece",
+    "scratch": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-inc\\check-e164c1a9",
+    "platform": "win32",
+    "long_paths_enabled": 0,
+    "classification": "controlled_fixture_from_real_operational_defect",
+    "independent_dataset_holdout": false,
+    "cases": [
+     {
+      "case": "short-root-and-prepared-resume",
+      "passed": true,
+      "members": {
+       "00-safe.txt": "ef1a4eaf98b30972ffb668d6b113a02f18aeecde7af723a6e8fd498ae0e3386e",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt": "ff393c8d2b32bbf752112717a2e40401173b3ee0ab13a80ced9a006e0c359b94",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt": "428c7905a7da16213baec2d658807c925d217f3cdfdf02c0d4f064d7384f6fdc"
+      }
+     },
+     {
+      "case": "long-root-preflight",
+      "passed": false,
+      "caught": {
+       "type": "FileNotFoundError",
+       "reason": "[WinError 3] The system cannot find the path specified: 'C:\\\\hive-work\\\\p09-checks\\\\ppi-20261206-a\\\\ck-inc\\\\check-e164c1a9\\\\long\\\\rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\\\\job\\\\work\\\\zz\\\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'",
+       "items": [],
+       "next_action": null
+      },
+      "offending_members": [
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+      ],
+      "work_unchanged": false,
+      "unexpected_written_members": [
+       "00-safe.txt"
+      ],
+      "baseline_absent": true
+     }
+    ],
+    "passed": false
+   }
+  },
+  "parent_patched": {
+   "name": "checker-parent-patched",
+   "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-path-preflight-check-v2.py",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\par",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-par"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+   "pid": 10964,
+   "start_token": "134410511129074084",
+   "exit": 0,
+   "started": 1796577512.9044948,
+   "ended": 1796577514.475589,
+   "wall_s": 1.571,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-parent-patched.stdout",
+   "stdout_sha256": "57b52e05c6ab850b47b5659f682c9c6f04746720917081338e48cbe261afa728",
+   "stdout_bytes": 3149,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-parent-patched.stderr",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stderr_bytes": 0,
+   "report": {
+    "schema": "p09-independent-path-preflight-check-v1",
+    "candidate_workspace": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\par",
+    "candidate_source_sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+    "checker_sha256": "500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece",
+    "scratch": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-par\\check-4a119ecb",
+    "platform": "win32",
+    "long_paths_enabled": 0,
+    "classification": "controlled_fixture_from_real_operational_defect",
+    "independent_dataset_holdout": false,
+    "cases": [
+     {
+      "case": "short-root-and-prepared-resume",
+      "passed": true,
+      "members": {
+       "00-safe.txt": "ef1a4eaf98b30972ffb668d6b113a02f18aeecde7af723a6e8fd498ae0e3386e",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt": "ff393c8d2b32bbf752112717a2e40401173b3ee0ab13a80ced9a006e0c359b94",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt": "428c7905a7da16213baec2d658807c925d217f3cdfdf02c0d4f064d7384f6fdc"
+      }
+     },
+     {
+      "case": "long-root-preflight",
+      "passed": true,
+      "caught": {
+       "type": "PreparationRepairable",
+       "reason": "snapshot paths exceed the Windows MAX_PATH limit (260; long paths are not enabled for this process): 3 member(s) cannot be created under C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-par\\check-4a119ecb\\long\\rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\\job\\work (longest destination 273 characters): 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt', 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt'",
+       "items": [
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+       ],
+       "next_action": "shorten workdir_root in the contract to at most 123 characters (for example C:/hw) and run the job again; nothing was extracted and the existing work tree is unchanged"
+      },
+      "offending_members": [
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+      ],
+      "work_unchanged": true,
+      "unexpected_written_members": [],
+      "baseline_absent": true
+     }
+    ],
+    "passed": true
+   }
+  }
+ },
+ "candidate_tree_unchanged": true,
+ "candidate_tree_files": 3473,
+ "candidate_tree_diff": [],
+ "job_tree_excl_work_unchanged": true,
+ "runs": [
+  {
+   "name": "checker-candidate",
+   "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-path-preflight-check-v2.py",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\work",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-cand"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+   "pid": 10632,
+   "start_token": "134410511101808760",
+   "exit": 0,
+   "started": 1796577510.1775458,
+   "ended": 1796577511.169771,
+   "wall_s": 0.992,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-candidate.stdout",
+   "stdout_sha256": "fc459b15a823000745200b26e89e8ee012d174933ffb700aaad483c7119da1d5",
+   "stdout_bytes": 3140,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-candidate.stderr",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stderr_bytes": 0,
+   "report": {
+    "schema": "p09-independent-path-preflight-check-v1",
+    "candidate_workspace": "D:\\hive-jobs\\sj-b5e23e47217a\\work",
+    "candidate_source_sha256": "5d8756c2f7022933c726b65362b74bc2423c9cffec376218b1e0ddc1f107e2b3",
+    "checker_sha256": "500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece",
+    "scratch": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-cand\\check-4582ce3e",
+    "platform": "win32",
+    "long_paths_enabled": 0,
+    "classification": "controlled_fixture_from_real_operational_defect",
+    "independent_dataset_holdout": false,
+    "cases": [
+     {
+      "case": "short-root-and-prepared-resume",
+      "passed": true,
+      "members": {
+       "00-safe.txt": "ef1a4eaf98b30972ffb668d6b113a02f18aeecde7af723a6e8fd498ae0e3386e",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt": "ff393c8d2b32bbf752112717a2e40401173b3ee0ab13a80ced9a006e0c359b94",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt": "428c7905a7da16213baec2d658807c925d217f3cdfdf02c0d4f064d7384f6fdc"
+      }
+     },
+     {
+      "case": "long-root-preflight",
+      "passed": true,
+      "caught": {
+       "type": "PreparationRepairable",
+       "reason": "snapshot paths exceed the Windows MAX_PATH limit (260; long paths are not enabled for this process): 3 member(s) cannot be created under C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-cand\\check-4582ce3e\\long\\rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\\job\\work (longest destination 273 characters): 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt', 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt'",
+       "items": [
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+       ],
+       "next_action": "shorten workdir_root in the contract to at most 123 characters (for example C:/hw) and run the job again; nothing was extracted and the existing work tree is unchanged"
+      },
+      "offending_members": [
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+      ],
+      "work_unchanged": true,
+      "unexpected_written_members": [],
+      "baseline_absent": true
+     }
+    ],
+    "passed": true
+   }
+  },
+  {
+   "name": "checker-incumbent",
+   "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-path-preflight-check-v2.py",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\inc",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-inc"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+   "pid": 3588,
+   "start_token": "134410511111803477",
+   "exit": 1,
+   "started": 1796577511.1778011,
+   "ended": 1796577512.3520634,
+   "wall_s": 1.174,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-incumbent.stdout",
+   "stdout_sha256": "12fa448bb1225286174d37f1fc841e48a9f8b5d3337fe899248ced5b257b0b36",
+   "stdout_bytes": 2250,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-incumbent.stderr",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stderr_bytes": 0,
+   "report": {
+    "schema": "p09-independent-path-preflight-check-v1",
+    "candidate_workspace": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\inc",
+    "candidate_source_sha256": "89a9395f36175f532a5836a68b39190a9547122baf28753c8be1b3e2071bc746",
+    "checker_sha256": "500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece",
+    "scratch": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-inc\\check-e164c1a9",
+    "platform": "win32",
+    "long_paths_enabled": 0,
+    "classification": "controlled_fixture_from_real_operational_defect",
+    "independent_dataset_holdout": false,
+    "cases": [
+     {
+      "case": "short-root-and-prepared-resume",
+      "passed": true,
+      "members": {
+       "00-safe.txt": "ef1a4eaf98b30972ffb668d6b113a02f18aeecde7af723a6e8fd498ae0e3386e",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt": "ff393c8d2b32bbf752112717a2e40401173b3ee0ab13a80ced9a006e0c359b94",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt": "428c7905a7da16213baec2d658807c925d217f3cdfdf02c0d4f064d7384f6fdc"
+      }
+     },
+     {
+      "case": "long-root-preflight",
+      "passed": false,
+      "caught": {
+       "type": "FileNotFoundError",
+       "reason": "[WinError 3] The system cannot find the path specified: 'C:\\\\hive-work\\\\p09-checks\\\\ppi-20261206-a\\\\ck-inc\\\\check-e164c1a9\\\\long\\\\rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\\\\job\\\\work\\\\zz\\\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'",
+       "items": [],
+       "next_action": null
+      },
+      "offending_members": [
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+      ],
+      "work_unchanged": false,
+      "unexpected_written_members": [
+       "00-safe.txt"
+      ],
+      "baseline_absent": true
+     }
+    ],
+    "passed": false
+   }
+  },
+  {
+   "name": "dlv-apply-check",
+   "argv": [
+    "git",
+    "-c",
+    "core.autocrlf=false",
+    "apply",
+    "--check",
+    "-v",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\deliver\\change.patch"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\dlv",
+   "pid": 29200,
+   "start_token": "134410511123655418",
+   "exit": 0,
+   "started": 1796577512.3626468,
+   "ended": 1796577512.388456,
+   "wall_s": 0.026,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\dlv-apply-check.stdout",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_bytes": 0,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\dlv-apply-check.stderr",
+   "stderr_sha256": "5be197f056af64735092a3286bb08b801fc6b5cf8e8496eeeaaca0dd83621177",
+   "stderr_bytes": 46
+  },
+  {
+   "name": "dlv-apply",
+   "argv": [
+    "git",
+    "-c",
+    "core.autocrlf=false",
+    "apply",
+    "-v",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\deliver\\change.patch"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\dlv",
+   "pid": 17968,
+   "start_token": "134410511123997608",
+   "exit": 0,
+   "started": 1796577512.396546,
+   "ended": 1796577512.4254107,
+   "wall_s": 0.029,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\dlv-apply.stdout",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_bytes": 0,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\dlv-apply.stderr",
+   "stderr_sha256": "6caf0b9288f3136ce470d06f92c78e599680e4a5fe9dd94d8f8fea1d3dd6a2e2",
+   "stderr_bytes": 97
+  },
+  {
+   "name": "dlv-rollback",
+   "argv": [
+    "git",
+    "-c",
+    "core.autocrlf=false",
+    "apply",
+    "-v",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\deliver\\rollback.patch"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\dlv",
+   "pid": 37488,
+   "start_token": "134410511124480286",
+   "exit": 0,
+   "started": 1796577512.4450037,
+   "ended": 1796577512.4742842,
+   "wall_s": 0.029,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\dlv-rollback.stdout",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_bytes": 0,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\dlv-rollback.stderr",
+   "stderr_sha256": "6caf0b9288f3136ce470d06f92c78e599680e4a5fe9dd94d8f8fea1d3dd6a2e2",
+   "stderr_bytes": 97
+  },
+  {
+   "name": "par-apply-check",
+   "argv": [
+    "git",
+    "-c",
+    "core.autocrlf=false",
+    "apply",
+    "--check",
+    "-v",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\deliver\\change.patch"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\par",
+   "pid": 24536,
+   "start_token": "134410511126475534",
+   "exit": 0,
+   "started": 1796577512.6440623,
+   "ended": 1796577512.666841,
+   "wall_s": 0.023,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\par-apply-check.stdout",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_bytes": 0,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\par-apply-check.stderr",
+   "stderr_sha256": "912c6483f5f0f9643485cd777dfeb3d9b5994f4236fd55ae65308ce149ac3f58",
+   "stderr_bytes": 134
+  },
+  {
+   "name": "par-apply",
+   "argv": [
+    "git",
+    "-c",
+    "core.autocrlf=false",
+    "apply",
+    "-v",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\deliver\\change.patch"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\par",
+   "pid": 35776,
+   "start_token": "134410511126766490",
+   "exit": 0,
+   "started": 1796577512.673455,
+   "ended": 1796577512.7000523,
+   "wall_s": 0.027,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\par-apply.stdout",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_bytes": 0,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\par-apply.stderr",
+   "stderr_sha256": "51d9c2345a81755f60a1e321e1ef848e3de28cfd108f84447cd191b9c022cf0f",
+   "stderr_bytes": 185
+  },
+  {
+   "name": "par-rollback-check",
+   "argv": [
+    "git",
+    "-c",
+    "core.autocrlf=false",
+    "apply",
+    "--check",
+    "-v",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\deliver\\rollback.patch"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\par",
+   "pid": 33712,
+   "start_token": "134410511127603492",
+   "exit": 0,
+   "started": 1796577512.7559655,
+   "ended": 1796577512.7844748,
+   "wall_s": 0.029,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\par-rollback-check.stdout",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_bytes": 0,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\par-rollback-check.stderr",
+   "stderr_sha256": "517dc835ad9937687dd649fd9fd9e07671010776f8bfc8a7301762e6476cff51",
+   "stderr_bytes": 134
+  },
+  {
+   "name": "par-rollback",
+   "argv": [
+    "git",
+    "-c",
+    "core.autocrlf=false",
+    "apply",
+    "-v",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\deliver\\rollback.patch"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\par",
+   "pid": 38380,
+   "start_token": "134410511127985836",
+   "exit": 0,
+   "started": 1796577512.7940626,
+   "ended": 1796577512.8319855,
+   "wall_s": 0.038,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\par-rollback.stdout",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_bytes": 0,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\par-rollback.stderr",
+   "stderr_sha256": "c98c78b5152eab1c01690ad90e9c7a823bce87ed7a81ec95f48774da9325f6c3",
+   "stderr_bytes": 185
+  },
+  {
+   "name": "par-reapply",
+   "argv": [
+    "git",
+    "-c",
+    "core.autocrlf=false",
+    "apply",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\deliver\\change.patch"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\par",
+   "pid": 37052,
+   "start_token": "134410511128628657",
+   "exit": 0,
+   "started": 1796577512.8588712,
+   "ended": 1796577512.8867595,
+   "wall_s": 0.028,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\par-reapply.stdout",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_bytes": 0,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\par-reapply.stderr",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stderr_bytes": 0
+  },
+  {
+   "name": "checker-parent-patched",
+   "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-path-preflight-check-v2.py",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\par",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-par"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+   "pid": 10964,
+   "start_token": "134410511129074084",
+   "exit": 0,
+   "started": 1796577512.9044948,
+   "ended": 1796577514.475589,
+   "wall_s": 1.571,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-parent-patched.stdout",
+   "stdout_sha256": "57b52e05c6ab850b47b5659f682c9c6f04746720917081338e48cbe261afa728",
+   "stdout_bytes": 3149,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\checker-parent-patched.stderr",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stderr_bytes": 0,
+   "report": {
+    "schema": "p09-independent-path-preflight-check-v1",
+    "candidate_workspace": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\par",
+    "candidate_source_sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+    "checker_sha256": "500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece",
+    "scratch": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-par\\check-4a119ecb",
+    "platform": "win32",
+    "long_paths_enabled": 0,
+    "classification": "controlled_fixture_from_real_operational_defect",
+    "independent_dataset_holdout": false,
+    "cases": [
+     {
+      "case": "short-root-and-prepared-resume",
+      "passed": true,
+      "members": {
+       "00-safe.txt": "ef1a4eaf98b30972ffb668d6b113a02f18aeecde7af723a6e8fd498ae0e3386e",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt": "ff393c8d2b32bbf752112717a2e40401173b3ee0ab13a80ced9a006e0c359b94",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt": "428c7905a7da16213baec2d658807c925d217f3cdfdf02c0d4f064d7384f6fdc"
+      }
+     },
+     {
+      "case": "long-root-preflight",
+      "passed": true,
+      "caught": {
+       "type": "PreparationRepairable",
+       "reason": "snapshot paths exceed the Windows MAX_PATH limit (260; long paths are not enabled for this process): 3 member(s) cannot be created under C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-par\\check-4a119ecb\\long\\rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\\job\\work (longest destination 273 characters): 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt', 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt'",
+       "items": [
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+       ],
+       "next_action": "shorten workdir_root in the contract to at most 123 characters (for example C:/hw) and run the job again; nothing was extracted and the existing work tree is unchanged"
+      },
+      "offending_members": [
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+       "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+      ],
+      "work_unchanged": true,
+      "unexpected_written_members": [],
+      "baseline_absent": true
+     }
+    ],
+    "passed": true
+   }
+  },
+  {
+   "name": "pytest-candidate",
+   "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "pytest",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\work\\tests\\test_source_workflow.py",
+    "-q",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\pt-cand",
+    "--junitxml",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\pytest-candidate.xml"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+   "pid": 23812,
+   "start_token": "134410511144847407",
+   "exit": 0,
+   "started": 1796577514.4826345,
+   "ended": 1796577532.0405009,
+   "wall_s": 17.558,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\pytest-candidate.stdout",
+   "stdout_sha256": "5c5754288e72c79d65c26cc477901f12389ca5274afd7ed272c0fbbe6373d48f",
+   "stdout_bytes": 1479,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\pytest-candidate.stderr",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stderr_bytes": 0,
+   "junit_sha256": "eb7af0ead3913e322f5b4582e4624ec14581afa975276a87fc34963d9a6ce9ab"
+  },
+  {
+   "name": "probe-candidate",
+   "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\probe.py",
+    "D:\\hive-jobs\\sj-b5e23e47217a\\work",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\pr-cand"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+   "pid": 4752,
+   "start_token": "134410511321537289",
+   "exit": 0,
+   "started": 1796577532.0550408,
+   "ended": 1796577537.4438636,
+   "wall_s": 5.389,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\probe-candidate.stdout",
+   "stdout_sha256": "79f3625c85f08eed0df2394c4c077893ba8392b200af6ad7b3125a6c2ecde261",
+   "stdout_bytes": 5097,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\probe-candidate.stderr",
+   "stderr_sha256": "595a95dff6c73fe63f325757d6059a47439807417c858e03a5ff227cd3e22cb8",
+   "stderr_bytes": 67
+  },
+  {
+   "name": "probe-incumbent",
+   "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\probe.py",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\inc",
+    "C:\\hive-work\\p09-checks\\ppi-20261206-a\\pr-inc"
+   ],
+   "cwd": "C:\\hive-work\\p09-checks\\ppi-20261206-a",
+   "pid": 29772,
+   "start_token": "134410511374603745",
+   "exit": 0,
+   "started": 1796577537.4563756,
+   "ended": 1796577540.1187844,
+   "wall_s": 2.662,
+   "stdout": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\probe-incumbent.stdout",
+   "stdout_sha256": "49a66d6208fa9cd8274c75ddc4302edf6c8a1b380ca3bbb38d95ac467f6a8b47",
+   "stdout_bytes": 3595,
+   "stderr": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\out\\probe-incumbent.stderr",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stderr_bytes": 0
+  }
+ ],
+ "ended": 1796577540.7511787
+}

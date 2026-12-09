@@ -1,0 +1,31 @@
+{
+ "profile": "interactive",
+ "measured": {
+  "at": 1796580935.749188,
+  "gpu_total_mib": 16303,
+  "gpu_used_mib": 12843,
+  "gpu_free_mib": 3155,
+  "ram_available_mib": 16261,
+  "disk_free_mib": 22067,
+  "obs_running": false,
+  "cpu_logical": 16,
+  "cpu_idle_cores": 12.577114427860696,
+  "cpu_sample_s": 0.2
+ },
+ "limits": {
+  "schema": 1,
+  "gpu_reserve_mib": 2048,
+  "incremental_request_mib": 512,
+  "ram_reserve_mib": 2048,
+  "disk_reserve_mib": 512,
+  "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+  "lmstudio_sdk_root": "C:/hive-tools"
+ },
+ "resident_policy": "keep current base; one heavy lease per device; no automatic model swaps",
+ "physical_demand": {
+  "device": "cpu",
+  "ram_mib": 4096,
+  "cpu_threads": 4
+ },
+ "note": "pre-build local_profile.check canonical, category native_build, CPU 4 threads / 4096 MiB, OBS false; not peft/training."
+}

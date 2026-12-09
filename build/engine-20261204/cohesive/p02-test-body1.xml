@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="13" time="21.043" timestamp="2026-12-04T19:58:17.045594-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_body_jobs" name="test_fenced_commit_duplicate_crash_and_projection" time="0.126" /><testcase classname="tests.test_body_jobs" name="test_projection_rebuilds_work_order_from_history" time="1.234" /><testcase classname="tests.test_body_jobs" name="test_body_end_to_end_handles_and_disk_lifetime" time="1.183" /><testcase classname="tests.test_body_jobs" name="test_mind_replacement_reattaches_same_body" time="5.014" /><testcase classname="tests.test_body_jobs" name="test_lost_acknowledgement_is_reconciled_by_native_readback" time="1.229" /><testcase classname="tests.test_body_jobs" name="test_unprovable_lost_ack_stays_unknown_and_never_relaunches" time="1.122"><failure message="AssertionError: assert (('BLOCKED' == 'BLOCKED'&#10;  &#10;    BLOCKED and 'unresolved' in 'disk admission: operation wo-82125abe02a719b2:disk holds uncertain disk reservation df-97d7b7407c66: confirm_released with authority and evidence before it resumes') or 'unknown' in 'disk admission: operation wo-82125abe02a719b2:disk holds uncertain disk reservation df-97d7b7407c66: confirm_released with authority and evidence before it resumes')">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/body1/test_unprovable_lost_ack_stays0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001BD1511D7D0&gt;
+
+    def test_unprovable_lost_ack_stays_unknown_and_never_relaunches(tmp_path, monkeypatch):
+        root, jid, counter = fixture(tmp_path)
+        monkeypatch.setenv("FAKE_BODY_NO_OUTPUT", "1")
+        s = Store(root)
+        s.set(B.FAULT + f"{jid}/r1/step-1", {"kind": "suppress_ack_after_effect", "label": "test", "controlled_injection": True})
+        s.close()
+        # The adapter exits 0 with empty output; the runner treats {} as ok, applies the fault and never acknowledges.
+        done = W.run_job(root, jid)
+        assert done["state"] == "BLOCKED" and "unknown" in done["blocker"]
+        _, inv = body_rec(root, jid)
+        assert inv["state"] == "UNKNOWN"
+        W.retry(root, jid, "operator retry without reconciliation")
+        again = W.run_job(root, jid)
+&gt;       assert again["state"] == "BLOCKED" and "unresolved" in again["blocker"] or "unknown" in again["blocker"]
+E       AssertionError: assert (('BLOCKED' == 'BLOCKED'
+E         
+E           BLOCKED and 'unresolved' in 'disk admission: operation wo-82125abe02a719b2:disk holds uncertain disk reservation df-97d7b7407c66: confirm_released with authority and evidence before it resumes') or 'unknown' in 'disk admission: operation wo-82125abe02a719b2:disk holds uncertain disk reservation df-97d7b7407c66: confirm_released with authority and evidence before it resumes')
+
+tests\test_body_jobs.py:200: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_duplicate_runner_and_abandoned_launch" time="0.083" /><testcase classname="tests.test_body_jobs" name="test_identity_reuse_and_access_denied" time="0.019" /><testcase classname="tests.test_body_jobs" name="test_reconcile_keeps_unknown_runner_attached" time="3.964"><failure message="AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/body1/test_reconcile_keeps_unknown_r0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001BD150C5090&gt;
+
+    def test_reconcile_keeps_unknown_runner_attached(tmp_path, monkeypatch):
+        root, jid, counter = fixture(tmp_path, "3")
+        m = mind(root, jid)
+        wait_for(lambda: (r := body_rec(root, jid))[1] and r[1].get("adapter"))
+        m.kill(); m.wait(10)
+        monkeypatch.setattr(B, "_start_token", lambda pid: None)               # runner becomes inaccessible
+        s = Store(root)
+        out = B.reconcile(s, job_key=W.JOB + jid, fence=None, operation_id=f"{jid}/r1/step-1")
+        assert out["state"] == "RUNNING" and out["readback"] is None           # no readback while identity is unknown
+        s.close()
+        monkeypatch.undo()
+        os.environ["FAKE_BODY_S"] = "3"
+&gt;       assert W.run_job(root, jid)["state"] == "VERIFIED"
+E       AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E         
+E         - VERIFIED
+E         + BLOCKED
+
+tests\test_body_jobs.py:251: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_stale_generation_after_amendment_keeps_late_result_as_evidence" time="4.122" /><testcase classname="tests.test_body_jobs" name="test_held_pause_survives_restart_and_needs_matching_resume" time="0.861" /><testcase classname="tests.test_body_jobs" name="test_checkpoint_pause_is_not_held" time="0.662" /><testcase classname="tests.test_body_jobs" name="test_cancel_separates_request_ack_exit_and_resources" time="1.116"><failure message="assert (None)">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/body1/test_cancel_separates_request_0')
+
+    def test_cancel_separates_request_ack_exit_and_resources(tmp_path):
+        root, jid, counter = fixture(tmp_path, "20")
+        m = mind(root, jid)
+        wait_for(lambda: (r := body_rec(root, jid))[1] and r[1].get("native"))
+        W.control(root, jid, "cancel", reason="operator stop")
+        out, err = m.communicate(timeout=90)
+        assert json.loads(out) == "BLOCKED", err
+        j, inv = body_rec(root, jid)
+        c = inv["cancel"]
+        assert c["requested_at"] &lt;= c["acknowledged_at"] &lt;= c["exit_observed_at"]
+&gt;       assert c["resource_released_at"] and inv["outcome"] == "unknown"       # released record, hold kept UNCERTAIN
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (None)
+
+tests\test_body_jobs.py:315: AssertionError</failure></testcase></testsuite></testsuites>

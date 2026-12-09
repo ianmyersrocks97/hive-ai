@@ -1,0 +1,247 @@
+{
+  "at": 1796576289.6816688,
+  "changes": {
+    "src/hive/harness_bridge.py": {
+      "before": "c9ce09788725aaf5e53d1f382889337278fa3b88eb2d4b5c89538cf905e72a1e",
+      "after": "680fbc068b06a3927e3da29218340897b0b1ebe610084f0b7c105e4d61dffe17"
+    },
+    "src/hive/m2_model.py": {
+      "before": "efef1c5bd62ef2a269ac03e4e8f395c78dfd92f16504bf51526e41a54939b106",
+      "after": "c720d7b22877f605093bd8c6d9b9b86e2173e8b1baa48ef5247cd8237abfd42d"
+    },
+    "src/hive/resource_leases.py": {
+      "before": "de62ab7ceb6db9ad6c9fd76a4896fc13f3b0ff3f873fbb1652cab50b17c8b938",
+      "after": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638"
+    },
+    "src/hive/source_workflow.py": {
+      "before": "83a6c718a26be2be9ee514361fa2f0c3e316ae3813a11958cd40ae01967421e5",
+      "after": "784223ebc64a97e27085e0b0e68c12d967a16787d1ea298937cd0587b45e9ebf"
+    }
+  },
+  "tests": {
+    "passed": 57,
+    "duration_s": 26.0,
+    "log": "C:/hive-work/p09-checks/operational-20261206T085642/pytest.log",
+    "retained_previous": {
+      "failed": 5,
+      "passed": 52,
+      "log": "C:/hive-work/p09-checks/operational-20261206T085536/pytest.log",
+      "diagnosis": "3 new assertions omitted reserved.calls; existing partial Model lacked policy; existing uncertain-send test omitted P01 disk reconciliation. No gate weakened."
+    }
+  },
+  "checker_contract_unchanged": true,
+  "packet_export_attempt": {
+    "result": "AssertionError no pending host request",
+    "model_calls": 0
+  },
+  "source_snapshot_unchanged": true,
+  "retry": {
+    "amendments": [],
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": true,
+    "blocker": null,
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "contract_ref": "artifacts/b5e23e47217a5cc9342da84d80360fca71ad34e2ca2829bedc7178754fbdd50a.json",
+    "controls": [],
+    "created_at": "2026-12-06T16:47:54+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-6dc356412e51",
+    "disk_wake": null,
+    "episode": {
+      "allowed_files": [
+        "src/hive/source_workflow.py"
+      ],
+      "artifact_refs": {},
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [],
+      "diagnostics": "check independent-path-preflight needs its own cwd/env, which the isolated harness workspace cannot reproduce",
+      "failure_class": "TOOL",
+      "job_id": "sj-b5e23e47217a!BLOCKED:3",
+      "objective": "Fix the evidenced Windows MAX_PATH preparation failure: inspect every git-archive member destination before changing the work tree, refuse unsupported overlong destinations with PreparationRepairable listing offending members and actionable workdir_root guidance. Preserve safe short-root extraction and prepared resume, archive traversal/link checks, base_patch handling, source checks and all existing admission/ownership boundaries.",
+      "outcome": "FAILED",
+      "provenance": {
+        "contract_ref": "artifacts/b5e23e47217a5cc9342da84d80360fca71ad34e2ca2829bedc7178754fbdd50a.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "none (no recorded model call)",
+        "model_calls": [],
+        "model_identity_coverage": {
+          "missing_provider_identity_calls": 0,
+          "provider_reported_calls": 0,
+          "recorded_calls": 0
+        },
+        "model_identity_source": "unknown",
+        "provider_reported_models": [],
+        "reconciled_steps": [],
+        "requested_model_source": "unknown",
+        "requested_models": [],
+        "retrieved_skills": [
+          "none"
+        ],
+        "steps": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "FAILED_RETRYABLE"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "C:\\hive-work\\cmp",
+      "resource_usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "in": 0,
+        "out": 0
+      },
+      "source_group": "hive-source-prepare-pathlength",
+      "source_revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+    },
+    "episode_id": null,
+    "heartbeat_at": 1796575688.9856327,
+    "history": [
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T16:48:09+00:00",
+        "detail": "check independent-path-preflight needs its own cwd/env, which the isolated harness workspace cannot reproduce",
+        "state": "BLOCKED"
+      },
+      {
+        "state": "QUEUED",
+        "at": "2026-12-06T16:58:09+00:00",
+        "detail": "retry: Native bridge now carries exact declared check environment through a data-encoded subprocess wrapper; frozen checker/contract unchanged;57 targeted tests passed"
+      }
+    ],
+    "job_id": "sj-b5e23e47217a",
+    "kind": "source",
+    "lease": {
+      "generation": 1,
+      "owner": null,
+      "pid": 31832,
+      "token": "134410492482477839"
+    },
+    "next_action": null,
+    "objective": "Fix the evidenced Windows MAX_PATH preparation failure: inspect every git-archive member destination before changing the work tree, refuse unsupported overlong destinations with PreparationRepairable listing offending members and actionable workdir_root guidance. Preserve safe short-root extraction and prepared resume, archive traversal/link checks, base_patch handling, source checks and all existing admission/ownership boundaries.",
+    "outcome": null,
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "none"
+      ]
+    },
+    "source_group": "hive-source-prepare-pathlength",
+    "state": "QUEUED",
+    "steps": {
+      "packet#1": {
+        "finished_at": "2026-12-06T16:48:08+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "4d02a769cdd44585b09fa70fce3c85e4",
+            "op_key": "sj-b5e23e47217a:packet#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T16:48:08+00:00",
+            "started_unix": 1796575688.955918
+          }
+        ],
+        "op_key": "sj-b5e23e47217a:packet#1:1",
+        "operation_id": "sj-b5e23e47217a/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "requirement_revision": 1
+          },
+          "est_in_tokens": 2337,
+          "limits": {
+            "in": 4096,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/ac7345166d2e3aff45454125c6c4cb11b7dde692b683990986ea5e43c0e231bd.json",
+          "packet_sha256": "1eb8b0f16cf505087a795370874c4cbdcb0e568f8237fef5a1c37c80a6979032",
+          "path": "D:\\hive-jobs\\sj-b5e23e47217a\\packets\\packet-1.txt"
+        },
+        "started_at": "2026-12-06T16:48:08+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-06T16:48:08+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "96ff0622b87f4e578e9d899de516cdaf",
+            "op_key": "sj-b5e23e47217a:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T16:47:55+00:00",
+            "started_unix": 1796575675.1183157
+          }
+        ],
+        "op_key": "sj-b5e23e47217a:prepare:1",
+        "operation_id": "sj-b5e23e47217a/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "base_patch": "1e92313e99413342eaaaf516781201a7a48924c11aaf1df028c87e6a5c8089cc",
+          "baseline_sha256": "c868d0a8536d0cc6fc36d00f40791a78dc0f8f597987590c999219f4e0e8e74f",
+          "files": 1419,
+          "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+          "tree": "1b992bc68be2f68bc0b3e54d08386e80b22b9865",
+          "work": "D:\\hive-jobs\\sj-b5e23e47217a\\work"
+        },
+        "started_at": "2026-12-06T16:47:55+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "error": "Blocked: check independent-path-preflight needs its own cwd/env, which the isolated harness workspace cannot reproduce",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "harness_request_digest": "a0294f0f3a01eba641f63d11169824b6b6ff22212f11ba90004f9859a34d0450",
+            "invocation_id": "1db6020e0de24b7d986db8ae3d8ba7ae",
+            "op_key": "sj-b5e23e47217a:propose#1:1",
+            "requirement_revision": 1,
+            "source_request_digest": "f763c5e12172b7b5201e0a38a62369825dbac140170df3fdd4c71ff78eee2597",
+            "started_at": "2026-12-06T16:48:08+00:00",
+            "started_unix": 1796575688.9927335
+          }
+        ],
+        "op_key": "sj-b5e23e47217a:propose#1:1",
+        "operation_id": "sj-b5e23e47217a/r1/propose#1",
+        "outbox_state": "DISPATCHED",
+        "planned": null,
+        "started_at": "2026-12-06T16:48:08+00:00",
+        "state": "FAILED_RETRYABLE",
+        "tries": 1
+      }
+    },
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "work_lease": null,
+    "event_cursor": 864
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "hive-p09-gated-wrapper-independent-review-v1",
+  "reviewer": "sonnet-5.5 read-only review sub-agent",
+  "repo": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "root_hold": {"rid": "dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_token_matches": true, "verified_before_writes_at": "17:52:57Z", "via": "closed ReadOnlyStore"},
+  "reviewed_sha256": {
+    "cohesive/p09-adapter-gated-run.py": "3e91e838454b2d18b6cbe746dcae808a9daef4b11bccfe769964a4f8e78902ac",
+    "cohesive/p09-adapter-gated-requirements.json": "df861edad61aba1dc24e97e9368dab6d2564dece8ff6f896f96713f176eb2b26",
+    "tests/test_adapter_gated_fixture.py": "ba7cce22c043b173c4a4718d00105d9c2bb02651cfd7d54c8669c30e617bfec6",
+    "cohesive/p09-adapter-gated-implementation-report.md": "1c893c6561e3f768969e06458f8ba6a0766d30fc68fc862baaf6d2ee5e6cd596"
+  },
+  "frozen_unchanged_sha256": {
+    "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+    "src/hive/m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+    "src/hive/source_workflow.py": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14"
+  },
+  "hash_note": "hashes given in the request are sha256 (not sha3) and match the files",
+  "verdict": "LAUNCH_READY_WITH_CONDITIONS",
+  "safety_blockers": [],
+  "safe_supervised_real_cpu_fixture": true,
+  "can_establish_ordinary_gated_request_and_fixture_select_restore": true,
+  "controlled_fixture_claim_holds": true,
+  "natural_claim_holds": false,
+  "useful_specialist_claim": false,
+  "findings": [
+    {"id": "F1", "level": "required_proposal", "summary": "make_factory overrides max_model_calls=1000 and max_tokens_total=10**7: no compatibility need (loaded policy 64/900000 equals approval_caps; Model._cap counts a fresh per-Model ledger so it never binds; non-stub local Model under campaign authorization returns early). Remove both. Keep transport_retries=0 and the sampling max_tokens=24 (ROLE_OUT 2048 would refuse the loaded 6000). call_timeout_s override is redundant with Model(timeout=). Per-call timeout 60 (frozen in requirements) is a root decision; normal policy is 300.", "effect": "wrapper sha changes; requirements sha and approval binding (R_SHA only) unchanged; re-run the 52 tests"},
+    {"id": "F2", "level": "recommended", "summary": "precheck lacks the read-only local_profile.check(canonical, local_inference, demand cpu/0/0) that RL.reserve performs (ram_available>=2048, disk>=512, one-GPU nvidia-smi); a refusal there happens after Model._reserve and reserve_attempt with no model_calls row. Joined demand sees true post-load free RAM; CPU idle is not rechecked (threshold 0)."},
+    {"id": "F3", "level": "confirmed", "summary": "order, ledger hold, occupancy/joined lease mirror, config/approval append-only and apply, listener proof, evaluation identity assertions, revert strings, selected/not-selected handling, failure cleanup, report-after-close readback and active_s equality are consistent with the frozen runtime"},
+    {"id": "F4", "level": "limitation", "summary": "one-shot: fixed run003 evidence names, create-only, approval/slot bound to the run-003 root; any rerun needs new root, names, requirement id and approval"},
+    {"id": "F5", "level": "disclosed_seam", "summary": "output slots bind real responses by receipt only (self-attested, same process); not independent; root must read receipts and compare response hashes after the run"}
+  ],
+  "launch_conditions": [
+    "L1 apply F1 (ideally F2), rerun the 52 tests in admitted scratch, use the new wrapper sha for --expect-wrapper-sha256",
+    "L2 prepare/apply/preflight with root-assigned evaluator identity; preflight must refuse nothing",
+    "L3 no edits to src/hive/*.py or the requirements file during the run (all loaded hive modules are pinned and re-verified at ingest/evaluate/activate)",
+    "L4 OBS closed, no other cpu lease, run-003 root empty, port 27120 free, hidden persistent owner, root hold re-verified",
+    "L5 expect ~2-4 min CPU; predicted incumbent marker FAIL, adapter PASS/PASS, SELECTED; report any other result as is",
+    "L6 claims limited to controlled fixture plumbing; $0 additional spend; tokens known only where the server returned usage; native subagent usage unknown"
+  ],
+  "not_done": ["no tests run", "tests file not read", "SP/Model seam/AR lifecycle not re-reviewed (existing reviews)", "no model tokens or spend claims"],
+  "writes": ["cohesive/p09-adapter-gated-independent-review.md", "cohesive/p09-adapter-gated-independent-review.json"]
+}

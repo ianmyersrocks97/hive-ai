@@ -277,15 +277,36 @@ def test_preflight_block_records_nothing_even_with_transport_set(tmp_path):
 # ---- promotion is intentionally impossible in production today ---------------
 
 def test_no_production_code_promotes_or_switches_the_governing_checkpoint():
-    """P2 stays quarantined: only checkpoint_manager may move current_checkpoint, and nothing calls promote().
+    """P2 stays quarantined: only checkpoint_manager may move current_checkpoint.
 
     If you add a real promotion path, route it through Checkpoints.record_review + promote and update this test.
     """
+    import ast
     import re
     src = Path(__file__).resolve().parents[1] / "src" / "hive"
     pattern = re.compile(r"\.promote\(|\._switch\(|\.set\(\s*['\"](?:current|previous)_checkpoint['\"]")
-    offenders = [f"{p.name}:{n}" for p in src.rglob("*.py") if p.name != "checkpoint_manager.py"
-                 for n, line in enumerate(p.read_text(encoding="utf-8-sig").splitlines(), 1) if pattern.search(line)]
+    offenders = []
+    for p in src.rglob("*.py"):
+        if p.name == "checkpoint_manager.py":
+            continue
+        source = p.read_text(encoding="utf-8-sig")
+        # P04 side-answer promotion is unrelated to model checkpoint promotion.
+        # Exempt only its exact imported module call; all other promote/switch
+        # calls and direct checkpoint writes retain the original guard.
+        allowed_lines = set()
+        if p.name == "task_control.py":
+            tree = ast.parse(source)
+            assert any(isinstance(n, ast.ImportFrom) and n.level == 1 and n.module is None
+                       and any(a.name == "side_tasks" and a.asname == "ST" for a in n.names)
+                       for n in tree.body)
+            allowed_lines = {n.lineno for n in ast.walk(tree) if isinstance(n, ast.Call)
+                             and isinstance(n.func, ast.Attribute) and n.func.attr == "promote"
+                             and isinstance(n.func.value, ast.Name) and n.func.value.id == "ST"}
+        for n, line in enumerate(source.splitlines(), 1):
+            if n in allowed_lines:
+                line = line.replace("ST.promote(", "ST.side_answer_promotion(")
+            if pattern.search(line):
+                offenders.append(f"{p.name}:{n}")
     assert offenders == []
 
 

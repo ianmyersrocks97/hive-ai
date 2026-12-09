@@ -1,0 +1,45 @@
+{
+  "schema": "hive-p05-component-fixes-result-v1",
+  "worker": {"requested": "claude-sonnet-5-5", "usage": "unknown"},
+  "target": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87", "dirty_p04_preserved": true},
+  "files_owned_final_sha256": {
+    "src/hive/context_sources.py": "677b2254286872e521fff7fe60aa0bf2ee6b3119dcb717f2f6036e17110cab11",
+    "src/hive/usage_ledger.py": "b4d49b33ae724dd8403aad78b4080a0880cbe8e4e65e6b9e859cfeefa2a6467d",
+    "tests/test_context_sources.py": "2b6cd110c0fe33be188f20b3139d9b8104b6042732fd56792ffd4f4aa99f112d",
+    "tests/test_usage_semantics.py": "ab584730bc19767056dd339f72154981d54cd09376120363906eddd75d7cdf2a"
+  },
+  "original_sha256_before": {
+    "src/hive/context_sources.py": "d890ed6c5b2b49706e585b6e24624632f313b752e4fdfede335aea76fe21aea8",
+    "src/hive/usage_ledger.py": "a6973a68df9ca365c4378f3d88d9e0486dd5cee20fbc63782d03f8d19337488e",
+    "tests/test_context_sources.py": "83c4e67b947671ddbdcab024c2ed76cfd1474bf69860ad24620db6ff7c768546",
+    "tests/test_usage_semantics.py": "4d951c374e44500f77fca1e3c38573e97bedc55b9f6a688945a90a25d5b7a02f"
+  },
+  "other_source_or_test_edits": [],
+  "fixes": {
+    "1_sibling_precedence_leak": "resolve_instructions dedups PER touched path (winner[(path, sha)]): the highest-precedence copy for that path wins, lower copies become its aliases; a copy that wins no path is dropped, one that wins some stays an entry with applies_to limited to those paths. Repro now: a/AGENTS=R, root=R, b/AGENTS=B, touched a/x,b/x -> applicability a/x=[a], b/x=[b, root]. Test test_nested_duplicate_of_root_text_does_not_lend_its_precedence_to_a_sibling.",
+    "2_project_ref_base": "project refs are worktree-relative like all explicit refs (project=repo, worktree=repo/src, ref hive/x.md -> repo/src/hive/x.md); relative must stay inside the worktree, absolute inside project or worktree root, links resolved. Docstring updated. Test test_project_ref_is_worktree_relative_and_stays_inside_project_or_worktree.",
+    "3_missing_snapshot_regression": "_series keeps a separate comparison reference across absent snapshots: 10,absent,5 -> exact total None, known 10, reset_unknown [input_total]; 10,absent,12 -> exact 12; declared epochs still reset the reference. Test test_missing_snapshot_cannot_hide_a_cumulative_regression.",
+    "4_cross_authority_coverage": "coverage/closure/overlap are computed inside each authority group (gateway vs native) via cover(); native never covers gateway or the reverse; ignored declarations are reported under cross_authority_includes; native side totals preserved. Test test_native_and_gateway_totals_never_cover_each_other.",
+    "5_check_tamper": "_check now validates identity ids, mode, included_request_ids, canonical profile, authority/added_to_gateway/semantics re-derived from the profile, derived values, cumulative state shape, content_sha256 and whole-observation sha256; KeyError/TypeError/ValueError become UsageConflict. Exact duplicate receipts still pass. Test test_edited_authority_flags_and_malformed_identity_are_refused_but_exact_receipts_still_pass (includes observation_id='').",
+    "6_cumulative_profile": "A cumulative group requires full profile equality (name alone is not identity) else UsageConflict; normalize_usage prior now requires full profile equality. Test test_cumulative_series_needs_one_full_profile_not_just_a_name.",
+    "7_cumulative_redelivery": "Any observation whose content_sha256 equals an earlier one in its (invocation, request, scope) group is a duplicate/alias before cumulative reduction (any mode). 10(a),20(b),10(c) -> duplicates [c], total 20, no reset; a different regressed payload stays unknown; declared epochs still sum. Test test_cumulative_receipt_redelivery_under_a_new_delivery_id_counts_once."
+  },
+  "verification": {
+    "command": "python -X utf8 build/engine-20261204/cohesive/p05-check.py component-fixes-2 --mib 32 -- tests/test_context_sources.py tests/test_usage_semantics.py tests/test_usage_ledger.py tests/test_harness_proxy.py -rs",
+    "result": "99 passed, 2 skipped (file-symlink privilege), exit 0",
+    "receipt": "build/engine-20261204/cohesive/p05-component-fixes-2-1590742c.json",
+    "same_source": false,
+    "same_source_note": "false because the concurrent integrator edits shared source; my four owned files hashed as listed above",
+    "history": "first run component-fixes: 98 passed, 1 failed - tests/test_usage_ledger.py lock-starvation multiprocess test timed out on a lock under machine load (not touched by my edits); alone it passed (receipt p05-component-fixes-lock-bbb10fd6.json) and the full rerun passed"
+  },
+  "limitations": [
+    "A genuine cumulative counter reset that repeats an earlier raw payload exactly with no declared epoch is indistinguishable from redelivery and is counted once (ponytail comment in aggregate_usage).",
+    "A cumulative snapshot with raw=None under an epoch-declaring profile reads as epoch None, i.e. an epoch change (pre-existing behavior).",
+    "Same (invocation, request, scope) observed by both gateway and native profiles is still a UsageConflict (pre-existing; no authority in the group key).",
+    "Normalized-observation digests cannot prove a tamperer who recomputes content_sha256 and sha256 after editing both profile and flags; such an observation is a different profile and is accepted as that profile.",
+    "cumulative.prior_observation_id/regressed_fields are shape-checked only; they need the prior observation to re-derive.",
+    "context_sources: per-path dedup means one text can appear as several entries (each limited to its paths); consumers must use applicability/applies_to, not assume one entry per sha. File-symlink unsafe branch still unexercised (no privilege).",
+    "harness_proxy.py, tests/test_usage_ledger.py, tests/test_harness_proxy.py not edited."
+  ],
+  "released": true
+}

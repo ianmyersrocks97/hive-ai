@@ -1,0 +1,25 @@
+{
+  "schema": "hive-p10-residency-gated-variant-proposal-v1",
+  "status": "PROPOSAL FOR ROOT ONLY. Nothing here is applied, created or required for pass 1/2. No config, approval, dispatch entry, selection store or run root was written by this task.",
+  "why": "p10-residency-requirements.json measures through the DIRECT server boundary because the ordinary gated m2_model.Model path cannot reach the run-003 adapter without writing to the frozen run-003 fixture store or changing config/approval (gated_path section). If root wants the same five-request sequence through the ordinary gated path in BOTH arms, this is the smallest set of root-owned changes.",
+  "root_owned_steps": [
+    {"n": 1, "what": "a NEW admitted run root, e.g. C:/hive-work/p10-residency/gated-001, with a fresh selection store at <root>/out/selection-store labelled controlled_fixture (the P08 selection pipeline fixture store used by run-003, created by root code, never the run-003 store)"},
+    {"n": 2, "what": "register the two run-003 records as model_adapter candidates (base-only incumbent and the existing adapter; AL.candidate_record with base_path/adapter_path, scope plumbing_fixture), freeze a comparison whose cases are the two public fixture cases of the frozen sequence, and either select+activate the adapter in the NEW fixture store only or issue evaluation_candidate requests; no canonical checkpoint change"},
+    {"n": 3, "what": "an APPEND-ONLY backend entry with a NEW id (for example hive/qwen3-0.6b-peft-p10) and a NEW fixed loopback port (not 27120), the same base file/sha256 and context, adapter_scope plumbing_fixture, adapter_slot {store: <new selection store>, base_ref: <digest of the base record>, runtime_sha256: 992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb, requirement: {id: p10-residency-gated-fixture, revision: 1}} plus a NEW approval document and its sha256 (statement: controlled P10 residency measurement, local files, $0, no specialist claim, no production activation). The existing hive/qwen3-0.6b-peft entry, its approval and the run-003 store stay byte-identical."},
+    {"n": 4, "what": "a root-reviewed requirements file for the gated variant (new id, sequence unchanged = restore-5), pinned like the P09 gated requirements"}
+  ],
+  "wrapper_seam_needed (a change to p10-residency-run.py, not to adapter_runtime)": {
+    "request_fn": "replace the direct POST in serve_process with a callable request_fn(run, step, url, port, proc) that builds a NEW m2_model.Model(out, stub=False, backend=<new id>, occupancy_parent=op.lease['rid'], timeout=60, evaluation_candidate=<per case or None>) immediately before each request, runs the frozen pre-send prechecks of the P09 gated wrapper, and returns the same fields the direct path records (status, content, usage, hive_engine, hive_cache, echo) so grading and qualification are unchanged",
+    "fixed_port_in_arm_B": "five sequential servers reuse the ONE fixed port; each is killed and confirmed gone before the next binds it; owned_listener is already proven before every request",
+    "serve_spec": "port = the fixed port instead of 0",
+    "reload_arm_parent_lease": "one Operation parent lease (peft:<base id>) stays the occupancy_parent across the five different server processes; the joined-child settle at close() already handles a timed-out request"
+  },
+  "costs_and_risks_to_decide": [
+    "each gated request books its own canonical lease and campaign attempt (run-003: 7 requests, 168 input / 43 output tokens); ten requests (two arms) are the same order of magnitude; native sub-agent token usage stays unknown",
+    "gate_state must be active and HIVE_RESOURCE_FIXTURE unset (no fixture-store end-to-end for this path; the first real run charges the canonical envelope)",
+    "a Model refusal after its spend reservation leaks a reservation (G2 was fixed by root for pre-send refusals; prechecks must still run first)",
+    "the per-request Model construction re-hashes base and adapter physically (documented in the P09 policy): that cost is outside request_wall_s but inside the arm wall, identically in both arms, and slows the cold-cache first request; it must be recorded, not hidden",
+    "an adapter request through the gated path needs the adapter selected in the NEW fixture store (activation) or an evaluation_candidate: both write to that new store only"
+  ],
+  "decision_for_root": "Approve the direct-boundary measurement as specified (pass 1, optional pass 2), or approve steps 1-4 above for a gated variant after a separate independent review. This task does neither on its own."
+}

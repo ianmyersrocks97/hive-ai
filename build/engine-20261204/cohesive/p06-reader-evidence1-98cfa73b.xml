@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="69" time="69.805" timestamp="2026-12-05T13:32:43.449046-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_research_evidence" name="test_read_source_keeps_old_fields_and_adds_envelope" time="0.073"><failure message="AssertionError: assert '688f855f7fd5...ad58f900a364f' == '1c47542ba142...e593222ebbe8c'&#10;  &#10;  - 1c47542ba142c8c831818c434e1c0d943e812e5d944aae2dce9e593222ebbe8c&#10;  + 688f855f7fd5cc96e7a978d7ffdc23e5723875eff85b54e95a4ad58f900a364f">tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-reader-evidence1-98cfa73b/pytest/test_read_source_keeps_old_fie0')
+
+    def test_read_source_keeps_old_fields_and_adds_envelope(tmp_path):
+        rec = fetch(tmp_path)
+        for key in ("schema", "question", "source", "resolved_url", "title", "sha256", "bytes", "retrieved_at",
+                    "source_date", "supporting_passages", "provenance", "status", "operationally_demonstrated",
+                    "applicability", "recheck", "discovery"):
+            assert key in rec
+        assert rec["schema"] == 1 and rec["evidence_schema"] == 2 and rec["transport"] == "local_file"
+&gt;       assert rec["raw_sha256"] == rec["sha256"] == hashlib.sha256(TEXT.encode()).hexdigest()
+E       AssertionError: assert '688f855f7fd5...ad58f900a364f' == '1c47542ba142...e593222ebbe8c'
+E         
+E         - 1c47542ba142c8c831818c434e1c0d943e812e5d944aae2dce9e593222ebbe8c
+E         + 688f855f7fd5cc96e7a978d7ffdc23e5723875eff85b54e95a4ad58f900a364f
+
+tests\test_research_evidence.py:42: AssertionError</failure></testcase><testcase classname="tests.test_research_evidence" name="test_locator_semantics_reproduce_the_passage_text" time="0.052" /><testcase classname="tests.test_research_evidence" name="test_html_locator_indexes_rendered_text_not_markup" time="0.081"><failure message="AssertionError: assert '944e3b8d6708...641a89380adbb' == 'e3c41d15b0cd...058619b8e4c99'&#10;  &#10;  - e3c41d15b0cd66470329751e3d35a243455ae4364ccb6e24663058619b8e4c99&#10;  + 944e3b8d6708ea33b58888b9a3ad9ea37a733c657ac1cfb846c641a89380adbb">tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-reader-evidence1-98cfa73b/pytest/test_html_locator_indexes_rend0')
+
+    def test_html_locator_indexes_rendered_text_not_markup(tmp_path):
+        html = "&lt;html&gt;&lt;head&gt;&lt;title&gt;T&lt;/title&gt;&lt;style&gt;p{}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;p&gt;Alpha line.&lt;/p&gt;&lt;script&gt;x()&lt;/script&gt;&lt;p&gt;Beta styles action.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;"
+        rec = fetch(tmp_path, "page.html", html, "styles action")
+        rendered = "Alpha line.\nBeta styles action."
+&gt;       assert rec["rendered_sha256"] == hashlib.sha256(rendered.encode()).hexdigest()
+E       AssertionError: assert '944e3b8d6708...641a89380adbb' == 'e3c41d15b0cd...058619b8e4c99'
+E         
+E         - e3c41d15b0cd66470329751e3d35a243455ae4364ccb6e24663058619b8e4c99
+E         + 944e3b8d6708ea33b58888b9a3ad9ea37a733c657ac1cfb846c641a89380adbb
+
+tests\test_research_evidence.py:66: AssertionError</failure></testcase><testcase classname="tests.test_research_evidence" name="test_passage_ids_stable_and_content_addressed" time="0.075" /><testcase classname="tests.test_research_evidence" name="test_url_fetch_envelope_with_faked_transport" time="0.046"><failure message="ValueError: evidence refused: duplicate passage id">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000255DA471210&gt;
+
+    def test_url_fetch_envelope_with_faked_transport(monkeypatch):
+        class Headers:
+            def get_content_type(self): return "text/plain"
+            def get(self, name, default=None): return None
+            def get_content_charset(self): return None
+    
+        class Response:
+            headers = Headers()
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, n): return b"One.\nThe action reloads the daemon.\n"
+            def geturl(self): return "https://Docs.Example.com:443/final?x=1#frag"
+    
+        class Opener:
+            def open(self, request, timeout): return Response()
+    
+        monkeypatch.setattr(R, "_public_url", lambda url: "docs.example.com")
+        monkeypatch.setattr(R.urllib.request, "build_opener", lambda *handlers: Opener())
+        rec = R.read_source("https://docs.example.com/start", ".", "Which action reloads the daemon?")
+        assert rec["transport"] == "https" and rec["resolved_url"] == "https://Docs.Example.com:443/final?x=1#frag"
+        assert rec["canonical_origin"] == "https://docs.example.com/final?x=1"
+&gt;       assert rec["limitations"] == ["source_date_unavailable"] and R.normalize_evidence(rec) == rec
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_research_evidence.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\research_tools.py:252: in normalize_evidence
+    _refuse("duplicate passage id")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+why = 'duplicate passage id'
+
+    def _refuse(why):
+&gt;       raise ValueError("evidence refused: " + why)
+E       ValueError: evidence refused: duplicate passage id
+
+src\hive\research_tools.py:178: ValueError</failure></testcase><testcase classname="tests.test_research_evidence" name="test_legacy_record_normalizes_with_limitations_and_keeps_originals" time="0.059" /><testcase classname="tests.test_research_evidence" name="test_legacy_https_record_has_no_path_limitation" time="0.057" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;0]" time="0.085" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;1]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;2]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;3]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;4]" time="0.051" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;5]" time="0.048" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;6]" time="0.050" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;7]" time="0.050" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;8]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;9]" time="0.074" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;10]" time="0.050" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;11]" time="0.050" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;12]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;13]" time="0.050" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;14]" time="0.059" /><testcase classname="tests.test_research_evidence" name="test_malformed_or_non_fetched_legacy_refuses[&lt;lambda&gt;15]" time="0.048" /><testcase classname="tests.test_research_evidence" name="test_non_mapping_refuses[None]" time="0.047" /><testcase classname="tests.test_research_evidence" name="test_non_mapping_refuses[bad1]" time="0.050" /><testcase classname="tests.test_research_evidence" name="test_non_mapping_refuses[text]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_non_mapping_refuses[7]" time="0.050" /><testcase classname="tests.test_research_evidence" name="test_tampered_v2_record_refuses[&lt;lambda&gt;0]" time="0.052" /><testcase classname="tests.test_research_evidence" name="test_tampered_v2_record_refuses[&lt;lambda&gt;1]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_tampered_v2_record_refuses[&lt;lambda&gt;2]" time="0.050" /><testcase classname="tests.test_research_evidence" name="test_tampered_v2_record_refuses[&lt;lambda&gt;3]" time="0.050"><failure message="Failed: DID NOT RAISE ValueError">tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-reader-evidence1-98cfa73b/pytest/test_tampered_v2_record_refuse3')
+mutate = &lt;function &lt;lambda&gt; at 0x00000255DA3714E0&gt;
+
+    @pytest.mark.parametrize("mutate", [
+        lambda r: r["supporting_passages"][0].update(passage="forged text"),
+        lambda r: r["supporting_passages"][0].update(passage_id="ps-0000000000000000"),
+        lambda r: r["supporting_passages"][0].update(passage_sha256="0" * 64),
+        lambda r: r["supporting_passages"][0]["locator"].update(char_start=0, char_end=1),
+        lambda r: r.update(canonical_origin="file:///elsewhere/guide.txt"),
+        lambda r: r.update(rendered_sha256="0" * 63),
+        lambda r: r.pop("rendered_sha256"),
+        lambda r: r.update(raw_sha256="1" * 64),
+        lambda r: r.update(raw_bytes=r["raw_bytes"] + 1),
+        lambda r: r["supporting_passages"].append(copy.deepcopy(r["supporting_passages"][0])),
+    ])
+    def test_tampered_v2_record_refuses(tmp_path, mutate):
+        rec = fetch(tmp_path)
+        mutate(rec)
+&gt;       with pytest.raises(ValueError, match="evidence refused"):
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_research_evidence.py:168: Failed</failure></testcase><testcase classname="tests.test_research_evidence" name="test_tampered_v2_record_refuses[&lt;lambda&gt;4]" time="0.050" /><testcase classname="tests.test_research_evidence" name="test_tampered_v2_record_refuses[&lt;lambda&gt;5]" time="0.083" /><testcase classname="tests.test_research_evidence" name="test_tampered_v2_record_refuses[&lt;lambda&gt;6]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_tampered_v2_record_refuses[&lt;lambda&gt;7]" time="0.066" /><testcase classname="tests.test_research_evidence" name="test_tampered_v2_record_refuses[&lt;lambda&gt;8]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_tampered_v2_record_refuses[&lt;lambda&gt;9]" time="0.112" /><testcase classname="tests.test_research_evidence" name="test_validate_support_exact_membership" time="0.070" /><testcase classname="tests.test_research_evidence" name="test_validate_support_refuses_forged_or_inexact[support0]" time="0.060" /><testcase classname="tests.test_research_evidence" name="test_validate_support_refuses_forged_or_inexact[support1]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_validate_support_refuses_forged_or_inexact[support2]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_validate_support_refuses_forged_or_inexact[support3]" time="0.058" /><testcase classname="tests.test_research_evidence" name="test_validate_support_refuses_forged_or_inexact[support4]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_validate_support_refuses_forged_or_inexact[support5]" time="0.049" /><testcase classname="tests.test_research_evidence" name="test_validate_support_refuses_forged_or_inexact[support6]" time="0.050" /><testcase classname="tests.test_research_evidence" name="test_validate_support_refuses_forged_or_inexact[art-1:ps-x]" time="0.058" /><testcase classname="tests.test_research_evidence" name="test_validate_support_refuses_bad_evidence_and_shape" time="0.058" /><testcase classname="tests.test_research_evidence" name="test_validate_support_cannot_be_certified_by_snippet" time="0.057" /><testcase classname="tests.test_research_evidence" name="test_groups_union_same_origin_and_identical_content" time="0.129"><failure message="ValueError: evidence refused: duplicate passage id">tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-reader-evidence1-98cfa73b/pytest/test_groups_union_same_origin_0')
+
+    def test_groups_union_same_origin_and_identical_content(tmp_path):
+        a = fetch(tmp_path, "a.txt", TEXT)
+        a_again = R.read_source("a.txt", tmp_path / "input", "A different question about serving")
+        mirror = fetch(tmp_path, "mirror.txt", TEXT)          # other origin, identical content
+        distinct = fetch(tmp_path, "b.txt", "Totally separate document.\nStyles action text.\n", "styles action")
+&gt;       groups = R.support_groups({"r3": distinct, "r2": mirror, "r1": a, "r1b": a_again})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_research_evidence.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\research_tools.py:301: in support_groups
+    records = {ref: normalize_evidence(rec) for ref, rec in evidence_by_ref.items()}
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\research_tools.py:301: in &lt;dictcomp&gt;
+    records = {ref: normalize_evidence(rec) for ref, rec in evidence_by_ref.items()}
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\research_tools.py:252: in normalize_evidence
+    _refuse("duplicate passage id")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+why = 'duplicate passage id'
+
+    def _refuse(why):
+&gt;       raise ValueError("evidence refused: " + why)
+E       ValueError: evidence refused: duplicate passage id
+
+src\hive\research_tools.py:178: ValueError</failure></testcase><testcase classname="tests.test_research_evidence" name="test_groups_same_origin_with_changed_content_stay_one_group" time="0.069"><failure message="ValueError: evidence refused: duplicate passage id">tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-reader-evidence1-98cfa73b/pytest/test_groups_same_origin_with_c0')
+
+    def test_groups_same_origin_with_changed_content_stay_one_group(tmp_path):
+        old = fetch(tmp_path, "doc.txt", "Version one text.\nStyles action old.\n", "styles action")
+        new = fetch(tmp_path, "doc.txt", "Version two text.\nStyles action new.\n", "styles action")
+&gt;       [group] = R.support_groups({"old": old, "new": new})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_research_evidence.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\research_tools.py:301: in support_groups
+    records = {ref: normalize_evidence(rec) for ref, rec in evidence_by_ref.items()}
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\research_tools.py:301: in &lt;dictcomp&gt;
+    records = {ref: normalize_evidence(rec) for ref, rec in evidence_by_ref.items()}
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\research_tools.py:252: in normalize_evidence
+    _refuse("duplicate passage id")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+why = 'duplicate passage id'
+
+    def _refuse(why):
+&gt;       raise ValueError("evidence refused: " + why)
+E       ValueError: evidence refused: duplicate passage id
+
+src\hive\research_tools.py:178: ValueError</failure></testcase><testcase classname="tests.test_research_evidence" name="test_groups_are_deterministic_and_mix_legacy_with_v2" time="0.058"><failure message="ValueError: evidence refused: duplicate passage id">tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-reader-evidence1-98cfa73b/pytest/test_groups_are_deterministic_0')
+
+    def test_groups_are_deterministic_and_mix_legacy_with_v2(tmp_path):
+        v2 = fetch(tmp_path, "x.txt", TEXT)
+        mirror_legacy = legacy(fetch(tmp_path, "y.txt", TEXT))  # identical raw hash, no rendered hash
+        other = fetch(tmp_path, "z.txt", "Unrelated.\nStyles action.\n", "styles action")
+&gt;       one = R.support_groups({"a": v2, "b": mirror_legacy, "c": other})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_research_evidence.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\research_tools.py:301: in support_groups
+    records = {ref: normalize_evidence(rec) for ref, rec in evidence_by_ref.items()}
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\research_tools.py:301: in &lt;dictcomp&gt;
+    records = {ref: normalize_evidence(rec) for ref, rec in evidence_by_ref.items()}
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\research_tools.py:252: in normalize_evidence
+    _refuse("duplicate passage id")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+why = 'duplicate passage id'
+
+    def _refuse(why):
+&gt;       raise ValueError("evidence refused: " + why)
+E       ValueError: evidence refused: duplicate passage id
+
+src\hive\research_tools.py:178: ValueError</failure></testcase><testcase classname="tests.test_research_evidence" name="test_https_aliases_with_same_final_url_are_one_origin" time="0.102" /><testcase classname="tests.test_research_evidence" name="test_support_groups_refuses_unnormalizable_record" time="0.095" /><testcase classname="tests.test_compositions" name="test_research_decision_observation_retention_and_fresh_process_reuse" time="8.926" /><testcase classname="tests.test_compositions" name="test_model_cannot_mutate_arguments_or_make_failed_observer_pass" time="3.105" /><testcase classname="tests.test_compositions" name="test_checker_resume_keeps_completed_artifact_and_call_budget" time="5.501" /><testcase classname="tests.test_compositions" name="test_unknown_inflight_model_action_cannot_repeat" time="1.915" /><testcase classname="tests.test_compositions" name="test_invalid_final_response_retries_without_refunding_usage[]" time="11.325" /><testcase classname="tests.test_compositions" name="test_invalid_final_response_retries_without_refunding_usage[{}]" time="7.758" /><testcase classname="tests.test_compositions" name="test_invalid_final_response_retries_without_refunding_usage[{&quot;research&quot;:&quot;guide.txt&quot;}]" time="7.148" /><testcase classname="tests.test_compositions" name="test_whole_job_budget_stops_checker_without_false_completion" time="2.224" /><testcase classname="tests.test_compositions" name="test_research_confined_and_content_bound" time="0.076" /><testcase classname="tests.test_compositions" name="test_required_research_cannot_be_skipped_by_the_provider" time="1.389" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg0]" time="0.087" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg1]" time="0.078" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg2]" time="0.056" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg3]" time="0.051" /><testcase classname="tests.test_compositions" name="test_bounded_improvement_uses_existing_queue_and_keeps_rollback" time="10.459" /><testcase classname="tests.test_compositions" name="test_changed_evidence_is_not_used_as_a_verified_procedure" time="6.051" /></testsuite></testsuites>

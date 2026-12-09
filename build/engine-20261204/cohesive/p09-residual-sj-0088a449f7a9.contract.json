@@ -1,0 +1,77 @@
+{
+  "allowed_files": [
+    "src/hive/resource_leases.py"
+  ],
+  "artifacts": {
+    "how_to_run": "Apply change.patch only to the pinned base; run independent checker with staged checkout path. rollback.patch restores original bytes.",
+    "limitations": "Model-generated isolated patch; parent checkout already contains independently authored repair, compare equivalence rather than overwrite."
+  },
+  "backend": "openai/gpt-oss-20b",
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_readiness_source.py",
+        "{work}"
+      ],
+      "name": "independent-occupied-slot-check",
+      "timeout_s": 30,
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1"
+      }
+    }
+  ],
+  "collect_stats": true,
+  "constraints": [
+    "Only edit src/hive/resource_leases.py; the independent checker is immutable. Reuse existing status and _check; no parallel scheduler or database.",
+    "Preserve all existing reservation safety and budget checks. Readiness is advisory and must not reserve or mutate usage."
+  ],
+  "evidence": "Actual operator-pressure-01/report.json showed eligibility true during an occupied lease. This is an isolated model-authored repair at the faulty pinned base; the parent already contains an independently authored fix, so deliver only for verified comparison.",
+  "limits": {
+    "call_timeout_s": 180,
+    "in": 4096,
+    "max_edits": 5,
+    "max_repairs": 2,
+    "out": 28672
+  },
+  "objective": "Fix the measured HIVE readiness mismatch: eligible reported true while the exclusive local resource slot was occupied, although reserve correctly refused. Expose configured gpu_concurrency in status and make eligibility reject full live slot occupancy before the active campaign budget exemption. Preserve atomic reservation, idempotency, accounting, paid blocking and existing physical/context constraints.",
+  "regions": [
+    {
+      "end": 653,
+      "file": "src/hive/resource_leases.py",
+      "start": 600
+    }
+  ],
+  "repository": {
+    "path": "C:/hive-work/cmp",
+    "revision": "7ec6064"
+  },
+  "schema": "hive-source-contract-v1",
+  "source_group": "hive-resource-readiness",
+  "workdir_root": "C:/hive-jobs",
+  "resident_context": true,
+  "runtime_retest": {
+    "campaign": "P09",
+    "previous_job": "sj-0088a449f7a9",
+    "previous_contract_ref": "artifacts/0088a449f7a98eba1d2ce0a2419c3dc4e2b31f0a8a0ae881305799f99a09305d.json",
+    "classification": "same-source residual-after-procedure-fix measurement; task evidence class remains unqualified",
+    "executor_head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "executor_source_sha256": {
+      "src\\hive\\source_workflow.py": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+      "src\\hive\\m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861"
+    },
+    "hypothesis": "Use the reviewed syntax/anchor guards and actual resident output allowance before considering a weight change.",
+    "input_allowance": 4096,
+    "output_allowance_derivation": "captured contextLength minus retained input allowance",
+    "captured_context_length": 32768,
+    "checker_pins": {
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\check_readiness_source.py": "bf015b057ef7fc5d78f377a10d405927e91d78663142927e070ca648b00165dd"
+    },
+    "new_independent_group": false,
+    "source_base": "original faulty contract base retained for matched residual measurement; current parent already has its independent repair"
+  }
+}

@@ -1,0 +1,702 @@
+{
+  "schema": "hive-p10-residency-pass1-independent-review-v1",
+  "verdict": "PASS_SCOPED_INDEPENDENT_RECONCILIATION",
+  "reconciled_author_overall": "PASS_MATCHED_MEASUREMENT",
+  "scope": "Independent in-memory read-only reconciliation of actual supervised P10 pass1 evidence against the exact previously reviewed wrapper/requirements. No new inference, tests, wrapper qualification invocation, live endpoint request or native child probe.",
+  "target": {
+    "repo": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "first_shell_verified": true
+  },
+  "original_run": {
+    "root": "C:/hive-work/p10-residency/run-001",
+    "window_id": "p10-supervised-cpu-20261206-1859",
+    "order": [
+      "A_resident",
+      "B_full_reload"
+    ],
+    "runtime": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+    "worker_python": "D:/envs/soup-p02-gpu/Scripts/python.exe; identity Python 3.12.10, CPU float32",
+    "reviewer_python": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -X utf8"
+  },
+  "primary_derivation": {
+    "failures": [],
+    "arms": {
+      "A_resident": {
+        "wall_s": 17.3959,
+        "sums": {
+          "load_s": 10.981,
+          "request_s": 5.7043,
+          "teardown_s": 0.0021,
+          "prepare_s": 0.1392,
+          "listener_proof_s": 0.3996,
+          "other_s": 0.1697
+        },
+        "observed_sum_of_process_lifetime_peaks_mib": 3674,
+        "contents": [
+          "2",
+          "Marker: P09 Plumbing Fixture.",
+          "2",
+          "P09-PLUMBING-MARKER-7",
+          "2"
+        ],
+        "verdicts": [
+          "REFERENCE",
+          "FAIL",
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "process_count": 1,
+        "load_times_s": [
+          10.981
+        ]
+      },
+      "B_full_reload": {
+        "wall_s": 63.5966,
+        "sums": {
+          "load_s": 56.6233,
+          "request_s": 5.2298,
+          "teardown_s": 0.0147,
+          "prepare_s": 0.926,
+          "listener_proof_s": 0.4733,
+          "other_s": 0.3295
+        },
+        "observed_sum_of_process_lifetime_peaks_mib": 3673.8,
+        "contents": [
+          "2",
+          "Marker: P09 Plumbing Fixture.",
+          "2",
+          "P09-PLUMBING-MARKER-7",
+          "2"
+        ],
+        "verdicts": [
+          "REFERENCE",
+          "FAIL",
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "process_count": 5,
+        "load_times_s": [
+          11.4913,
+          10.683,
+          12.6893,
+          10.7779,
+          10.9818
+        ]
+      }
+    },
+    "requests": [
+      {
+        "arm": "A_resident",
+        "n": 1,
+        "name": "initial-base",
+        "request_digest": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "response_canonical_json_sha256": "588c95bd3fc6f8895718d985487b82085fc6399abf5d79af67629a4629383cc1",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "binding_kind": "base",
+        "request_matches_frozen": true,
+        "mechanical_rederived": true,
+        "summaries_match_raw": true,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+        },
+        "client_wall_s": 0.499,
+        "server_wall_s": 0.5
+      },
+      {
+        "arm": "A_resident",
+        "n": 2,
+        "name": "base-marker",
+        "request_digest": "5f073906ab674705c7d28f8b9bb635a132664aba8d61aad73d554f0fb77498ac",
+        "response_canonical_json_sha256": "34a1973a7f8919533e24324c2de6ea70ad8e9f461aa5d50cd5a30d733bfc3c9e",
+        "content": "Marker: P09 Plumbing Fixture.",
+        "content_sha256": "6751ed56e1dc5bf75932cdd182b0a0604c70e84e32606b226f1d0f4b68d722d6",
+        "binding_kind": "base",
+        "request_matches_frozen": true,
+        "mechanical_rederived": true,
+        "summaries_match_raw": true,
+        "usage": {
+          "completion_tokens": 9,
+          "prompt_tokens": 24,
+          "total_tokens": 33
+        },
+        "client_wall_s": 1.5449,
+        "server_wall_s": 1.532
+      },
+      {
+        "arm": "A_resident",
+        "n": 3,
+        "name": "base-retention",
+        "request_digest": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "response_canonical_json_sha256": "ccec44deac8ee5807a9af8713302dc0317a28558bd268f5736a4c64536eefc4d",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "binding_kind": "base",
+        "request_matches_frozen": true,
+        "mechanical_rederived": true,
+        "summaries_match_raw": true,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+        },
+        "client_wall_s": 0.4416,
+        "server_wall_s": 0.438
+      },
+      {
+        "arm": "A_resident",
+        "n": 4,
+        "name": "adapter-marker",
+        "request_digest": "62e26a65124263ec55322b4c5a66c0406ca1b3d66d94aff7bcd443151503c757",
+        "response_canonical_json_sha256": "b3490d8890efefc7a2e58fba0b7f27b703c6d2077b87cb38417649b1da2882bb",
+        "content": "P09-PLUMBING-MARKER-7",
+        "content_sha256": "f21473b86e285a53b9cd98f8f471c9a6b6f53ebb9d91b9a4556547eda8dd45f3",
+        "binding_kind": "adapter",
+        "request_matches_frozen": true,
+        "mechanical_rederived": true,
+        "summaries_match_raw": true,
+        "usage": {
+          "completion_tokens": 13,
+          "prompt_tokens": 24,
+          "total_tokens": 37
+        },
+        "client_wall_s": 2.6874,
+        "server_wall_s": 2.687
+      },
+      {
+        "arm": "A_resident",
+        "n": 5,
+        "name": "adapter-retention",
+        "request_digest": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "response_canonical_json_sha256": "749adc848e2a2dc074b4cb3c9d62e58e067d1bd1d211edcd37637e8225bb75bb",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "binding_kind": "base",
+        "request_matches_frozen": true,
+        "mechanical_rederived": true,
+        "summaries_match_raw": true,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+        },
+        "client_wall_s": 0.5314,
+        "server_wall_s": 0.531
+      },
+      {
+        "arm": "B_full_reload",
+        "n": 1,
+        "name": "initial-base",
+        "request_digest": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "response_canonical_json_sha256": "72f427a832181dbc9896846f160e8cd348575eb89d9131a16a32173e29acae77",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "binding_kind": "base",
+        "request_matches_frozen": true,
+        "mechanical_rederived": true,
+        "summaries_match_raw": true,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+        },
+        "client_wall_s": 0.5448,
+        "server_wall_s": 0.546
+      },
+      {
+        "arm": "B_full_reload",
+        "n": 2,
+        "name": "base-marker",
+        "request_digest": "5f073906ab674705c7d28f8b9bb635a132664aba8d61aad73d554f0fb77498ac",
+        "response_canonical_json_sha256": "fbe47adbb8e6af882455af34cfd70ca1b707480ad897ad5b9f2c5176f952c375",
+        "content": "Marker: P09 Plumbing Fixture.",
+        "content_sha256": "6751ed56e1dc5bf75932cdd182b0a0604c70e84e32606b226f1d0f4b68d722d6",
+        "binding_kind": "base",
+        "request_matches_frozen": true,
+        "mechanical_rederived": true,
+        "summaries_match_raw": true,
+        "usage": {
+          "completion_tokens": 9,
+          "prompt_tokens": 24,
+          "total_tokens": 33
+        },
+        "client_wall_s": 1.8212,
+        "server_wall_s": 1.812
+      },
+      {
+        "arm": "B_full_reload",
+        "n": 3,
+        "name": "base-retention",
+        "request_digest": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "response_canonical_json_sha256": "c6780d1abb0c1503b0f891d066035de844bc2e91beb7d96ca2eb5c264d3181ad",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "binding_kind": "base",
+        "request_matches_frozen": true,
+        "mechanical_rederived": true,
+        "summaries_match_raw": true,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+        },
+        "client_wall_s": 0.4412,
+        "server_wall_s": 0.437
+      },
+      {
+        "arm": "B_full_reload",
+        "n": 4,
+        "name": "adapter-marker",
+        "request_digest": "62e26a65124263ec55322b4c5a66c0406ca1b3d66d94aff7bcd443151503c757",
+        "response_canonical_json_sha256": "47489fc9fe23d660643c662f7b6d8651c881f669a3f3ff74f069836e07a5c656",
+        "content": "P09-PLUMBING-MARKER-7",
+        "content_sha256": "f21473b86e285a53b9cd98f8f471c9a6b6f53ebb9d91b9a4556547eda8dd45f3",
+        "binding_kind": "adapter",
+        "request_matches_frozen": true,
+        "mechanical_rederived": true,
+        "summaries_match_raw": true,
+        "usage": {
+          "completion_tokens": 13,
+          "prompt_tokens": 24,
+          "total_tokens": 37
+        },
+        "client_wall_s": 2.0203,
+        "server_wall_s": 2.032
+      },
+      {
+        "arm": "B_full_reload",
+        "n": 5,
+        "name": "adapter-retention",
+        "request_digest": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "response_canonical_json_sha256": "4ab051453754b2a74882ded4ed07b1235da8796767eef6711e8e33b7c92e909d",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "binding_kind": "base",
+        "request_matches_frozen": true,
+        "mechanical_rederived": true,
+        "summaries_match_raw": true,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+        },
+        "client_wall_s": 0.4023,
+        "server_wall_s": 0.407
+      }
+    ],
+    "total_direct_requests": 10,
+    "response_usage": {
+      "input": 240,
+      "output": 56
+    },
+    "request_mode": "Direct HTTP to the owned PEFT server, not m2_model gateway. No per-request gateway receipts/calls were created by the pinned wrapper path. The parent operation's settled token counters remain 0/0; 240/56 are raw response usage, not extra gateway bookings.",
+    "report_digests": {
+      "canonical_json_sha256": "9f73257be4a19a2f9e910eeb9cdfe49deb461b00d97e6d08ba1677c723b8cf6d",
+      "formatted_file_sha256": "2fe9389cf7508cea45b0edeb3d27693a34a7c235a2d7f7cda1b407b7470b8c05"
+    },
+    "check_summary": {
+      "derivations": 79,
+      "failed": [],
+      "method": "Independently rederived expected requests, raw mechanical responses, exact verdicts, identity/spec/argv/listener links, timing and RSS arithmetic, canonical settlement and report timestamp ordering. No wrapper/checker executed."
+    }
+  },
+  "timing_reading": {
+    "sum_arm_wall_s": 80.9925,
+    "canonical_active_s": 81.19,
+    "difference_s_B_minus_A": 46.2007,
+    "ratio_B_over_A_descriptive": 3.6558,
+    "note": "Whole arms include preparation/load/requests/listener proofs/sampling/teardown. Lease active time also includes operation overhead and has a different timing boundary. No double-counted sum or generic speed claim."
+  },
+  "lifecycle": {
+    "direct_launch_count": 6,
+    "observed_descendant_and_parent_pids": 19,
+    "report_owner": {
+      "pid": 36388,
+      "token": "134410571652430542"
+    },
+    "fresh_start_token_reads": {
+      "3000": null,
+      "5816": null,
+      "9592": null,
+      "9736": null,
+      "11316": null,
+      "15968": null,
+      "21608": null,
+      "22120": null,
+      "24544": null,
+      "25528": null,
+      "31320": null,
+      "31724": null,
+      "31848": null,
+      "33036": null,
+      "33300": null,
+      "36388": null,
+      "36460": null,
+      "40264": null,
+      "40284": null
+    },
+    "canonical_readback_at": 1796584771.0215037,
+    "ports_closed_in_root_readback": [
+      49239,
+      64568,
+      64842,
+      65022,
+      65247,
+      65423
+    ],
+    "fresh_socket_probe_run": false,
+    "evidence_basis": "Six assigned-before-resume child records match spec/argv/ready identity and listener chains; all have exit codes and positive teardown; sequential epochs do not overlap. Eighteen observed tree PIDs plus the operation parent are present in root's retained release readback. Fresh in-memory _start_token reads returned None for all 19. Null start token alone can also mean unreadable; it is corroboration of canonical settlement, recorded job exits and root's process/socket readback, not standalone liveness proof. No netstat/tasklist/subprocess probe was launched."
+  },
+  "canonical": {
+    "access": "executable_skills.ReadOnlyStore(C:/hive-work/demo/c5d), explicitly closed in finally",
+    "lease": {
+      "category": "local_training",
+      "fixture": false,
+      "occupancy": "until_completion",
+      "occupancy_model": "peft:bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+      "op_key": "p10-residency-pass1-run-001-44bc8d01f4",
+      "outcome": "ok",
+      "physical_demand": {
+        "cpu_threads": 4,
+        "device": "cpu",
+        "ram_mib": 5017
+      },
+      "pid": 36388,
+      "reserved_at": 1796583567.6184044,
+      "rid": "rl-4c2b5ee40a75",
+      "settled_at": 1796583649.2393937,
+      "settled_usage": {
+        "active_s": 81.19,
+        "in": 0,
+        "out": 0
+      },
+      "state": "SETTLED",
+      "token": "134410571652430542"
+    },
+    "disk": {
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\p10-residency\\run-001\\out": 168149,
+        "c:\\hive-work\\p10-residency\\run-001\\tmp": 0
+      },
+      "op_key": "p10-residency-pass1-run-001-44bc8d01f4:disk",
+      "outcome": "ok",
+      "pid": 36388,
+      "released_at": 1796583649.2621238,
+      "reserved_at": 1796583567.1877327,
+      "rid": "dk-a0f5b63a849c",
+      "state": "RELEASED",
+      "token": "134410571652430542"
+    },
+    "checkpoint": {
+      "current": null,
+      "previous": null
+    }
+  },
+  "report_before_release_evidence": {
+    "report_mtime": 1796583649.2037199,
+    "lease_settled_at": 1796583649.2393937,
+    "disk_released_at": 1796583649.2621238,
+    "basis": "Recorded filesystem metadata and canonical timestamps, corroborated by pinned close/finalize source; not cryptographic chronology."
+  },
+  "root_prior_digest_note": "An inline readback wrongly compared canonical JSON digest to the formatted report file digest and stopped before writes. Both distinct hashes are now explicit. No model run was repeated.",
+  "immutable_limitations": [
+    "file cache and arm order are confounded and unobserved; one pass cannot identify an order-independent benefit, a reverse pass is also descriptive",
+    "RSS peaks are sums of per-process lifetime peaks at sample points, not a simultaneous or concurrent tree peak; shared pages may count twice",
+    "the two arms are different serving SHAPES (resident keeps disabled LoRA wrappers on base requests; base-only processes have none), not a pure switch-only experiment",
+    "no first-token time and no isolated adapter switch/reset time: server wall bundles selection, generation and reset; spawn-to-ready bundles interpreter start, identity hashing, model and adapter load",
+    "peak working set >= weights bytes is a plausibility floor only, not attestation of a storage read, an uncached load or allocation ownership",
+    "'full reload' means reloading this same base in a fresh process, not swapping a different specialist checkpoint",
+    "no GPU, native cache, general efficiency, latency, throughput, ordinary m2 gating or specialist claim; qualification is same-process derivation, not independent review"
+  ],
+  "additional_scope_limits": [
+    "This accepts only the observed one-order controlled-fixture CPU serving-shape comparison. Full Prompt10, useful specialist, ordinary gated task acceptance, GPU/VRAM behavior, native cache reuse, production activation and general efficiency remain unclaimed.",
+    "Base weights were not read/hashed/loaded by this reviewer. Exact source pins, registry content addresses, adapter byte hashes, served runtime/base identity, six load logs and actual generation substantiate the logical full-load path. RSS floor is plausibility, not an independent storage-read attestation.",
+    "The reviewed AR/AL and wrapper/requirements bindings remain exact. Concurrent m2_model/source_workflow/supervisor work lies outside this frozen model binding and this evidence review; no peer activity was stopped or mutated.",
+    "Qualification remains same-family mechanical evidence. This separate reviewer rederived actual primary fields and fresh canonical readback, without rerunning the experiment. A missing sensor or unconfirmed state would remain unresolved rather than being converted into a measurement."
+  ],
+  "method": {
+    "independent_evidence_reconciliation": true,
+    "model_or_torch_imported": false,
+    "wrapper_or_qualifier_executed": false,
+    "tests_or_models_rerun": false,
+    "servers_or_builds_started": false,
+    "scratch_created": false,
+    "native_probe_children": false,
+    "canonical_mutations": false,
+    "source_test_config_control_mutations": false,
+    "private_evaluator_or_brain_read": false,
+    "nested_workers_or_polling": false,
+    "env": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "C:/hive-work/cmp/src"
+    },
+    "only_outputs": [
+      "cohesive/p10-residency-pass1-independent-review.md",
+      "cohesive/p10-residency-pass1-independent-review.json"
+    ]
+  },
+  "routing": {
+    "advisory": "Ruflo weak architect 0.44 / Sonnet 0.883 heuristic supplied by root; not re-queried",
+    "actual_reviewer": "Reused authorized Codex gpt-6.1-sol high, independent reviewer, bounded subscription route",
+    "additional_spend_usd": 0,
+    "native_tokens_or_cache_usage": "unknown"
+  },
+  "root_hold_observed": {
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_start_token": "134410452943140077"
+  },
+  "artifact_file_stats": {
+    "C:/hive-work/p10-residency/run-001/out/report.json": {
+      "mtime_epoch": 1796583649.2037199,
+      "bytes": 150110
+    },
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-pass1-evidence.json": {
+      "mtime_epoch": 1796583649.330801,
+      "bytes": 158672
+    },
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-pass1-qualification.json": {
+      "mtime_epoch": 1796583649.3358212,
+      "bytes": 2892
+    }
+  },
+  "hashes_before_after": [
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-requirements.json",
+      "before": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+      "after": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/report.json",
+      "before": "2fe9389cf7508cea45b0edeb3d27693a34a7c235a2d7f7cda1b407b7470b8c05",
+      "after": "2fe9389cf7508cea45b0edeb3d27693a34a7c235a2d7f7cda1b407b7470b8c05",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-pass1-evidence.json",
+      "before": "86c3340a25ecc1d738a9a41d9ca399c1787c136f46a000e2a920bb7a43b75d3f",
+      "after": "86c3340a25ecc1d738a9a41d9ca399c1787c136f46a000e2a920bb7a43b75d3f",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-pass1-qualification.json",
+      "before": "5d0a35d90e11b8855804c912d07b44a04a09ada6c9528c2dafcf6bd8df6af04f",
+      "after": "5d0a35d90e11b8855804c912d07b44a04a09ada6c9528c2dafcf6bd8df6af04f",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-pass1-root-readback.json",
+      "before": "4bc2fa00041d964b8df6460d6b3b7a46035d9499b8967cdbe3ebe6c7fcf55812",
+      "after": "4bc2fa00041d964b8df6460d6b3b7a46035d9499b8967cdbe3ebe6c7fcf55812",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+      "before": "7f334560ca8950edd393ce03f07e872382d183ba9c9aeed1014617336418c2ad",
+      "after": "7f334560ca8950edd393ce03f07e872382d183ba9c9aeed1014617336418c2ad",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/adapter_runtime.py",
+      "before": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "after": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/adapter_learning.py",
+      "before": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+      "after": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-rereview.md",
+      "before": "bb102b238580af32abd7a8ba02f71c5d727eec6a31c765562fe4d0765f3c9b3d",
+      "after": "bb102b238580af32abd7a8ba02f71c5d727eec6a31c765562fe4d0765f3c9b3d",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-rereview.json",
+      "before": "a73f01db63bdf7e4b526c5d2b928a9d253dfed664c62a75e4854fe520f592724",
+      "after": "a73f01db63bdf7e4b526c5d2b928a9d253dfed664c62a75e4854fe520f592724",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p09-adapter/run-003/registry/records/base-bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2.json",
+      "before": "48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f",
+      "after": "48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p09-adapter/run-003/registry/records/adapter-75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4.json",
+      "before": "d3d49c809b799156f31e6f465dffa9b57c2b84b097cbf7ec76dcc2f356c839a3",
+      "after": "d3d49c809b799156f31e6f465dffa9b57c2b84b097cbf7ec76dcc2f356c839a3",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p09-adapter/run-003/out/train/adapter/README.md",
+      "before": "baadb9faf997d5166970a2c19421da4bb6e3c875b30cbfe35790764dfe08a759",
+      "after": "baadb9faf997d5166970a2c19421da4bb6e3c875b30cbfe35790764dfe08a759",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p09-adapter/run-003/out/train/adapter/adapter_config.json",
+      "before": "3cb5df16f842782c9a9f6a0cba5644f36f05fd6a72f43b8618b2a2e3cdc0e86c",
+      "after": "3cb5df16f842782c9a9f6a0cba5644f36f05fd6a72f43b8618b2a2e3cdc0e86c",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p09-adapter/run-003/out/train/adapter/adapter_model.safetensors",
+      "before": "84f25236d80a50eb9a6375875ce390b3f6de79487f134a6549561c006c0bc32b",
+      "after": "84f25236d80a50eb9a6375875ce390b3f6de79487f134a6549561c006c0bc32b",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/children.jsonl",
+      "before": "95ee051bc333baf4850b676c425a35ac5c894f049085df46044f636901fee97f",
+      "after": "95ee051bc333baf4850b676c425a35ac5c894f049085df46044f636901fee97f",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/A-resident.serve_spec.json",
+      "before": "d5ababf75dcb4cc57e000160cdf8d94d96154adaedcb58e752c358d9eebdbb05",
+      "after": "d5ababf75dcb4cc57e000160cdf8d94d96154adaedcb58e752c358d9eebdbb05",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/A-resident.ready.json",
+      "before": "397c97f7c7ae3fa666e71d38402cd0224d5039ce6df2a849b845f83290eb8e4a",
+      "after": "397c97f7c7ae3fa666e71d38402cd0224d5039ce6df2a849b845f83290eb8e4a",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/A-resident.serve.log",
+      "before": "410486f37591faf115c64376df1989471e0e6ad1fdeda4d0d45d8e1a4cf4db5b",
+      "after": "410486f37591faf115c64376df1989471e0e6ad1fdeda4d0d45d8e1a4cf4db5b",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-1-initial-base.serve_spec.json",
+      "before": "01ba39349ffb95cd81daa8a186d734e64f7a8c44afa5dcf8431ca0d13e4a3e09",
+      "after": "01ba39349ffb95cd81daa8a186d734e64f7a8c44afa5dcf8431ca0d13e4a3e09",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-1-initial-base.ready.json",
+      "before": "ed04e8bbda05d39cfee998eb25b1dde4b8b0954b624149dbd4a7f3bdaa3776cb",
+      "after": "ed04e8bbda05d39cfee998eb25b1dde4b8b0954b624149dbd4a7f3bdaa3776cb",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-1-initial-base.serve.log",
+      "before": "dfc48129d44955bc9b8a76fc6bb845a8359bc61ba4d1ea9f303c72dd22017561",
+      "after": "dfc48129d44955bc9b8a76fc6bb845a8359bc61ba4d1ea9f303c72dd22017561",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-2-base-marker.serve_spec.json",
+      "before": "128f229471c06a62a013b345dce94119fa6806191a87f4af9408c2f91b97fdbb",
+      "after": "128f229471c06a62a013b345dce94119fa6806191a87f4af9408c2f91b97fdbb",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-2-base-marker.ready.json",
+      "before": "ea550d85a13e1e016f2dfaff9fafc13a13ee581e397220afb0a82b09a0c12f0b",
+      "after": "ea550d85a13e1e016f2dfaff9fafc13a13ee581e397220afb0a82b09a0c12f0b",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-2-base-marker.serve.log",
+      "before": "f5f36542ce66a514005ae9aec953200db84043319334447630f6e72bccfd2b76",
+      "after": "f5f36542ce66a514005ae9aec953200db84043319334447630f6e72bccfd2b76",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-3-base-retention.serve_spec.json",
+      "before": "62159793e4ad21e8d1c87032843fd571e523ff454dad9a7af971e69027e4e8ae",
+      "after": "62159793e4ad21e8d1c87032843fd571e523ff454dad9a7af971e69027e4e8ae",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-3-base-retention.ready.json",
+      "before": "dbcca51002ac27210e396a4aacd6a9c0bea5ea50ea68de96f2174ba6d7d188b6",
+      "after": "dbcca51002ac27210e396a4aacd6a9c0bea5ea50ea68de96f2174ba6d7d188b6",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-3-base-retention.serve.log",
+      "before": "95dad3c7fe16d1964de1f89c3c96c18c0d8f766436b7304b9a65cb77193f2764",
+      "after": "95dad3c7fe16d1964de1f89c3c96c18c0d8f766436b7304b9a65cb77193f2764",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-4-adapter-marker.serve_spec.json",
+      "before": "2801fdf4b9b62062c8cb50948457ca7a43927dabb844c3b168144184f7b8ff9a",
+      "after": "2801fdf4b9b62062c8cb50948457ca7a43927dabb844c3b168144184f7b8ff9a",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-4-adapter-marker.ready.json",
+      "before": "5e6374ad129e70e5b48cd6d13c949df6b1d242910b64059646acba163229fde4",
+      "after": "5e6374ad129e70e5b48cd6d13c949df6b1d242910b64059646acba163229fde4",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-4-adapter-marker.serve.log",
+      "before": "d79b4fdef346a10d61ae91cff81e90c239815ac4aadc4991c6d88e044d3a70dc",
+      "after": "d79b4fdef346a10d61ae91cff81e90c239815ac4aadc4991c6d88e044d3a70dc",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-5-adapter-retention.serve_spec.json",
+      "before": "e5f5e4ec408df668298b6b402674e1ddf1afa641f6168df5a09aa936199f6eb8",
+      "after": "e5f5e4ec408df668298b6b402674e1ddf1afa641f6168df5a09aa936199f6eb8",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-5-adapter-retention.ready.json",
+      "before": "bca26e381eec6842a3564d8686db34b7ca3d131787886b746155553077337e58",
+      "after": "bca26e381eec6842a3564d8686db34b7ca3d131787886b746155553077337e58",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/p10-residency/run-001/out/B-5-adapter-retention.serve.log",
+      "before": "f62bd7a8534ee88fb681cfe3539b972e254c0a03a6ba76185ac16786b9cbdb64",
+      "after": "f62bd7a8534ee88fb681cfe3539b972e254c0a03a6ba76185ac16786b9cbdb64",
+      "unchanged": true
+    }
+  ],
+  "created_at_epoch": 1796585033.3748436,
+  "output_before": {
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-residency-pass1-independent-review.md": "ABSENT",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-residency-pass1-independent-review.json": "ABSENT"
+  },
+  "hold_before_markdown_write": {
+    "at_epoch": 1796585033.3882072,
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_start_token": "134410452943140077",
+    "ReadOnlyStore_explicitly_closed": true
+  },
+  "markdown_sha256": "598d0d8598cc4c2cdb91bcca48510e08b46bc8da671e809dea3b21d2a233c7d8",
+  "hold_before_json_write": {
+    "at_epoch": 1796585033.3962379,
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_start_token": "134410452943140077",
+    "ReadOnlyStore_explicitly_closed": true
+  }
+}

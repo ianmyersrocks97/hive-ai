@@ -1,0 +1,146 @@
+"""Operate one reviewed scope through the existing registered supervisor only.
+
+No direct maintenance/unit call, new scheduler, deadline or policy activation.
+The owner is fenced before controls change and held again after the real cycle.
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import time
+
+from hive import body_jobs as B, operational_learning as OL, resource_leases as RL, supervisor as SV
+from hive import upstream_learning as UL
+from hive.executable_skills import ReadOnlyStore
+from hive.storage import Store, _start_token
+
+OUT = Path(__file__).resolve().parent
+ROOT = OUT.parents[2]
+CAN = Path('C:/hive-work/demo/c5d')
+WATCH = 'peft-adapter-key-compatibility'
+WATCH_KEY = 'maintenance/upstream/peft-adapter-key-compatibility'
+TARGET_HID = 'ol-89aae1f5f8dc5bdb'
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def hold():
+    s = ReadOnlyStore(CAN)
+    try:
+        h = s.get('resources/disk/dk-bb2e4055a3ec')
+        assert h['state'] == 'RESERVED' and _start_token(h['pid']) == h['token']
+    finally:
+        s.close()
+
+
+def save(label, value):
+    hold()
+    path = OUT / (label + '-' + str(time.time_ns()) + '.json')
+    with path.open('x', encoding='utf-8') as f:
+        json.dump(value, f, indent=2)
+    return str(path)
+
+
+def controls():
+    spec = importlib.util.spec_from_file_location('p09_controls', OUT / 'p09-runtime.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.HID, mod.JID = None, None
+    return mod
+
+
+def snapshot(s):
+    watch = s.get(WATCH_KEY) or {}
+    return {'maint': s.get(SV.MAINT), 'control': s.get(SV.CTL), 'instance': s.get(SV.INST),
+            'checkpoint': s.get('current_checkpoint'), 'previous_checkpoint': s.get('previous_checkpoint'),
+            'composition_cycles_sha256': digest(s.get('composition/cycles', {})),
+            'source_jobs_sha256': digest({jid: s.get('source/job/' + jid) for jid in s.get('source/jobs', [])}),
+            'model_leases': s.get(RL.IDX, []),
+            'watch': {'observations': len(watch.get('observations', [])), 'actions': len(watch.get('actions', [])),
+                      'origin_counts': watch.get('origin_counts'), 'record': watch},
+            'hypothesis': s.get(OL.STATE + TARGET_HID)}
+
+
+def preflight(s, ctl):
+    hold()
+    checked = ctl.checked(s)
+    ctl.no_foreign_work(s)
+    owner = ctl.observed(s)
+    assert s.get(SV.CTL, {}).get('pause') and s.get(SV.CTL, {}).get('maintenance_hold')
+    assert hasattr(SV.Supervisor, '_maintenance_scope'), 'reviewed scope integration absent'
+    assert 'scoped' in SV.Supervisor._due.__code__.co_consts, 'reviewed scoped cadence absent'
+    return owner, checked
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('command', choices=['preflight', 'register', 'cycle'])
+    ap.add_argument('--scope', choices=['upstream_watch', 'oplearn_evaluate', 'oplearn_observe'], action='append')
+    args = ap.parse_args()
+    ctl = controls()
+    s = Store(CAN)
+    try:
+        owner, checked = preflight(s, ctl)
+        before = snapshot(s)
+        result = {'at': time.time(), 'command': args.command, 'owner': owner,
+                  'helper_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                  'before': before, 'model_capture_matches_incumbent': True, 'free_bytes': checked['free_bytes']}
+        if args.command == 'register':
+            hold()
+            result['registration'] = UL.register(CAN, UL.peft_watch(), 'p11-root-runtime-watch-registration')
+        elif args.command == 'cycle':
+            assert args.scope and len(args.scope) == len(set(args.scope)), 'one explicit valid scope required'
+            scope = list(args.scope)
+            n = int((before['maint'] or {}).get('n', 0)) + 1
+            old_scope = before['control'].get('maintenance_scope')
+            previous = None
+            old_errors = s.db.execute("SELECT count(*) FROM kv WHERE key LIKE 'supervisor/maintenance-scope-errors/%'").fetchone()[0]
+            result.update(scope=scope, expected_ordinal=n, transitions=[])
+            try:
+                hold()
+                ctl.flags(s, owner, maintenance_scope=scope, maintenance_hold=False, pause=False, stop=False)
+                while True:
+                    assert B.identity_state(owner) == 'alive', 'registered supervisor ended'
+                    ctl.no_foreign_work(s)
+                    rec = s.get('supervisor/maintenance/' + str(n))
+                    state = (rec or {}).get('state')
+                    if state != previous:
+                        event = {'at': time.time(), 'state': state}
+                        result['transitions'].append(event)
+                        print(json.dumps(event), flush=True)
+                        previous = state
+                    if rec and state in ('COMPLETE', 'FAILED', 'YIELDED'):
+                        assert rec.get('scope') == scope, 'different cycle occupied expected ordinal'
+                        result['cycle'] = rec
+                        break
+                    scope_errors = s.db.execute("SELECT count(*) FROM kv WHERE key LIKE 'supervisor/maintenance-scope-errors/%'").fetchone()[0]
+                    assert scope_errors == old_errors, 'supervisor refused scope; retained error record'
+                    time.sleep(.1)
+            finally:
+                hold()
+                ctl.flags(s, owner, pause=True, maintenance_hold=True, maintenance_scope=old_scope)
+                result['after'] = snapshot(s)
+                result['ended_at'] = time.time()
+                result['receipt'] = save('p11-runtime-scoped-cycle', result)
+            after = result['after']
+            for key in ('checkpoint', 'previous_checkpoint', 'composition_cycles_sha256', 'source_jobs_sha256', 'model_leases'):
+                assert after[key] == before[key], 'unrelated boundary changed: ' + key
+            for key in ('last_at', 'last_count', 'last_composition_count'):
+                assert after['maint'].get(key) == before['maint'].get(key), 'scope consumed full-cycle trigger: ' + key
+            assert after['control']['pause'] and after['control']['maintenance_hold']
+            validation = save('p11-runtime-scope-boundaries', {'at': time.time(), 'cycle_receipt': result['receipt'], 'unrelated_boundaries_unchanged': True, 'full_cycle_counters_unchanged': True, 'returned_paused_held': True})
+            print(json.dumps({'receipt': result['receipt'], 'validation': validation, 'cycle_state': result['cycle']['state'], 'scope': scope}))
+            return 0 if result['cycle']['state'] == 'COMPLETE' else 2
+        result['after'] = snapshot(s)
+        print(json.dumps({'receipt': save('p11-runtime-scope-' + args.command, result),
+                          'registration': result.get('registration'), 'control': result['after']['control']}))
+        return 0
+    finally:
+        s.close()
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

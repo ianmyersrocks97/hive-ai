@@ -1,0 +1,143 @@
+{
+  "schema": "p07-controller-review-v1",
+  "verdict": "PASS_SCOPED_STATIC",
+  "reviewer": "gpt-6.1-sol via native collaboration",
+  "scope": "control_owned transaction and ownership gate; failure persistence",
+  "helper_sha256": "d1da555f1a844c2464eaaa7dad71a1189c402685cd5544db97c6fcc8cd466b7c",
+  "test_receipt": "p07-controller2-34e19316.json",
+  "test_receipt_sha256": "aae3523fbfa26637daab4a256df9b81490a830a472a49338993a0629ab61bed8",
+  "passed": 5,
+  "source_unchanged": true,
+  "failure_retained": {
+    "initial_error": "sqlite3.OperationalError: cannot start a transaction within a transaction",
+    "initial_helper_sha256": "2d572cb5913e8df2657e4c0ac9968ae3673c54d33d9f70dd4913ba9a02c83d2c",
+    "initial_run_before_unpause": true,
+    "old_finally_failed_same_nested_transaction": true,
+    "automatic_incomplete_receipt_absent": true,
+    "after_observation": {
+      "at": 1796518419.8530498,
+      "owner": {
+        "heartbeat_at": 1796518419.7206197,
+        "owner": "sup-30452-a375df",
+        "pid": 30452,
+        "token": "134409913755125654"
+      },
+      "control": {
+        "pause": true,
+        "stop": false
+      },
+      "parent": {
+        "amendments": [],
+        "binding_ref": null,
+        "blocker": null,
+        "controls": [],
+        "created_at": "2026-12-06T00:43:08+00:00",
+        "cursor": 0,
+        "definition_ref": "artifacts/e46b38ec0588eef61a5de3c4b90865675f5ae1ebf3a24bc3c18ead0f5b25f4f6.json",
+        "desired_state": "RUNNING",
+        "event_cursor": 530,
+        "generation": 0,
+        "goal": "Build one local Tub Flight media review from the two independently checked viewer contributions and existing byte-bound native capture. Bundle all native editable media and use the fixed bundle action with empty args. Browser/pixel acceptance follows independently.",
+        "graph": {
+          "combine": "review",
+          "expected_heads": null,
+          "history": [
+            {
+              "at": "2026-12-06T00:43:08+00:00",
+              "revision": 1,
+              "state": "PENDING"
+            }
+          ],
+          "integrated": null,
+          "nodes": {
+            "review": {
+              "child": "self",
+              "child_job_id": null,
+              "deps": [
+                "viewer_js",
+                "viewer_css"
+              ],
+              "head": null,
+              "input_manifest": null,
+              "invocation_ref": null,
+              "output_manifest": null,
+              "producing": null,
+              "reason": null,
+              "state": "PENDING",
+              "type": "combine"
+            },
+            "viewer_css": {
+              "child": {
+                "source_contract": "artifacts/5c315bae62fd441caa6c4618ec6c0c84d53ada35ab33e15f8dbbe93af3653b0b.json"
+              },
+              "child_job_id": null,
+              "deps": [],
+              "head": null,
+              "input_manifest": null,
+              "invocation_ref": null,
+              "output_manifest": null,
+              "producing": null,
+              "reason": null,
+              "state": "PENDING",
+              "type": "execute"
+            },
+            "viewer_js": {
+              "child": {
+                "source_contract": "artifacts/8335d5fdbf8c2c350458226a8f7aa1a8d1b1447b46cfb622b1f2e162ba310aa1.json"
+              },
+              "child_job_id": null,
+              "deps": [],
+              "head": null,
+              "input_manifest": null,
+              "invocation_ref": null,
+              "output_manifest": null,
+              "producing": null,
+              "reason": null,
+              "state": "PENDING",
+              "type": "execute"
+            }
+          },
+          "order": [
+            "viewer_js",
+            "viewer_css",
+            "review"
+          ],
+          "revision": 1,
+          "schema": "hive-workflow-graph-v1",
+          "state": "PENDING"
+        },
+        "history": [],
+        "job_id": "wo-04ddd7d3a1fdf14e",
+        "kind": "work_order",
+        "lease": null,
+        "requirement_revision": 1,
+        "state": "QUEUED",
+        "steps": [],
+        "tools": {
+          "authorized": [
+            "hive.goal",
+            "media_review",
+            "site.audit",
+            "site.preview",
+            "speech.transcribe"
+          ],
+          "expansions": [],
+          "projection_ref": "artifacts/fe2360c2adc3c2e967a932dc0b118f9161a85a0d380ffa51f1e33f6fcbfb49f4.json",
+          "registry_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\integrator\\registry.json",
+          "schema": "hive-tool-projection-v1",
+          "snapshot_revision": "dc6d08a59ea6ed2229db24f97e4f86efe2c743005180634d7c48968735643b0e"
+        },
+        "usage": {
+          "active_s": 0.0,
+          "cached_tokens": 0,
+          "input_tokens": 0,
+          "model_calls": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  "review_finding": "First repair allowed absent/dead owner unpause; now positively alive matching owner required. Dead same/absent owner only restrictive all-true flags. Unknown identity refused.",
+  "historical_review_limit": "Earlier helper PASS missed nested transaction; retained as superseded static evidence. No canonical effect acceptance inferred.",
+  "usage": null
+}

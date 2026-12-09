@@ -23,7 +23,7 @@ def source(path):
 def order(path, **extra):
     return {"goal": "Audit the linked CSS references and package this site", "input": str(path),
             "steps": [{"capability": "site.audit"}, {"capability": "site.preview"}],
-            "composition": {"mode": "local"}, **extra}
+            "composition": {"mode": "local", "knowledge_scope": "composition-fixtures"}, **extra}
 
 
 def simulated(monkeypatch, replies):
@@ -56,7 +56,7 @@ def test_research_decision_observation_retention_and_fresh_process_reuse(tmp_pat
     assert done["composition"]["usage"] == {"model_calls": 5, "tokens": 600, "source_reads": 1, "tool_actions": 3}
     second = source(tmp_path / "second")
     (second / "style.css").write_text("body{color:red}")
-    request = order(second, composition={"mode": "replay"}, research_sources=["guide.txt"])
+    request = order(second, composition={"mode": "replay", "knowledge_scope": "composition-fixtures"}, research_sources=["guide.txt"])
     j2 = W.submit(root, request)
     code = "import json,sys;from hive.work_orders import run_job;print(json.dumps(run_job(sys.argv[1],sys.argv[2])))"
     result = subprocess.run([sys.executable, "-c", code, str(root), j2["job_id"]], capture_output=True, text=True, timeout=30)
@@ -72,10 +72,12 @@ def test_research_decision_observation_retention_and_fresh_process_reuse(tmp_pat
         assert inherited["evidence"] == done["composition"]["evidence"]
     third = source(tmp_path / "third")
     (third / "guide.txt").write_text("Changed guidance cannot inherit verification")
-    j3 = W.submit(root, order(third, composition={"mode": "replay"}, research_sources=["guide.txt"]))
+    j3 = W.submit(root, order(third, composition={"mode": "replay", "knowledge_scope": "composition-fixtures"}, research_sources=["guide.txt"]))
     third_done = W.run_job(root, j3["job_id"])
-    assert third_done["state"] == "VERIFIED"
-    assert "used_procedure" not in third_done["composition"]
+    # P06: a research-dependent replay whose source changed refreshes it, then refuses; no silent default action.
+    assert third_done["state"] == "BLOCKED" and "replay refused after refresh" in third_done["blocker"]
+    assert "used_procedure" not in third_done["composition"] and third_done["composition"]["declined_reuse"]
+    assert third_done["composition"]["usage"]["source_reads"] == 1 and len(third_done["composition"]["evidence"]) == 1
 
 
 def test_model_cannot_mutate_arguments_or_make_failed_observer_pass(tmp_path, monkeypatch):
@@ -131,7 +133,7 @@ def test_invalid_final_response_retries_without_refunding_usage(tmp_path, monkey
     done = W.run_job(root, j["job_id"])
     assert done["state"] == "VERIFIED" and done["usage"]["model_calls"] == 5
     assert done["composition"]["usage"]["tokens"] == 600
-    assert done["composition"]["calls"]["choose:0:1:0"]["generation"] == 1
+    assert next(v for k, v in done["composition"]["calls"].items() if k.startswith("choose:0:1:0:"))["generation"] == 1
     assert M.prompt_bound([], C.reply_schema("checker", {})) > M.prompt_bound([])
 
 
@@ -166,7 +168,7 @@ def test_required_research_cannot_be_skipped_by_the_provider(tmp_path, monkeypat
     done = W.run_job(root, j["job_id"])
     assert done["state"] == "BLOCKED" and done["composition"]["usage"]["tool_actions"] == 0
     assert json.loads(calls[0]["messages"][1]["content"])["allowed_actions"] == []
-    assert done["composition"]["calls"]["choose:0:1:0"]["state"] == "invalid_response"
+    assert next(v for k, v in done["composition"]["calls"].items() if k.startswith("choose:0:1:0:"))["state"] == "invalid_response"
 
 
 @pytest.mark.parametrize("cfg", [{"limits": {"tokens": 24001}}, {"language": "yue"}, {"mode": "hosted"}, {"observer": "accept_everything"}])
@@ -177,7 +179,7 @@ def test_invalid_recipe_does_not_queue(tmp_path, cfg):
 
 def test_bounded_improvement_uses_existing_queue_and_keeps_rollback(tmp_path):
     root = tmp_path / "state"
-    j = W.submit(root, order(source(tmp_path / "first"), composition={"mode": "replay"}))
+    j = W.submit(root, order(source(tmp_path / "first"), composition={"mode": "replay", "knowledge_scope": "composition-fixtures"}))
     origin = W.run_job(root, j["job_id"])
     assert origin["state"] == "VERIFIED"
     assert len(origin["steps"][0]["attempts"]) == 2
@@ -191,7 +193,7 @@ def test_bounded_improvement_uses_existing_queue_and_keeps_rollback(tmp_path):
     assert result["status"] == "PROVISIONAL"
     third = source(tmp_path / "third")
     (third / "style.css").write_text('body{background:url(new-missing.svg)}')
-    next_job = W.submit(root, order(third, composition={"mode": "replay"}))
+    next_job = W.submit(root, order(third, composition={"mode": "replay", "knowledge_scope": "composition-fixtures"}))
     assert next_job["composition"]["recipe_ref"] == cycle["candidate"]
     assert W.run_job(root, next_job["job_id"])["state"] == "VERIFIED"
     explicit_local = W.submit(root, order(third))
@@ -203,7 +205,7 @@ def test_bounded_improvement_uses_existing_queue_and_keeps_rollback(tmp_path):
 def test_changed_evidence_is_not_used_as_a_verified_procedure(tmp_path):
     root = tmp_path / "state"
     first = source(tmp_path / "first")
-    j = W.submit(root, order(first, composition={"mode": "replay"}))
+    j = W.submit(root, order(first, composition={"mode": "replay", "knowledge_scope": "composition-fixtures"}))
     done = W.run_job(root, j["job_id"])
     with closing(Store(root)) as s:
         ref = done["composition"]["retained_update"]
@@ -215,7 +217,8 @@ def test_changed_evidence_is_not_used_as_a_verified_procedure(tmp_path):
         s.set(C.PREFIX + "family/" + done["composition"]["family"], family)
     second = source(tmp_path / "second")
     (second / "guide.txt").write_text("Changed dependency documentation")
-    newer = W.submit(root, order(second, composition={"mode": "replay"}, research_sources=["guide.txt"]))
+    newer = W.submit(root, order(second, composition={"mode": "replay", "knowledge_scope": "composition-fixtures"}, research_sources=["guide.txt"]))
     result = W.run_job(root, newer["job_id"])
-    assert result["state"] == "VERIFIED"
-    assert "used_procedure" not in result["composition"]
+    assert result["state"] == "BLOCKED" and "replay refused after refresh" in result["blocker"]   # P06: refresh, then refuse
+    assert "used_procedure" not in result["composition"] and result["composition"]["evidence"]
+    assert result["steps"][0]["attempts"] == []   # no tool effect ran on the stale basis

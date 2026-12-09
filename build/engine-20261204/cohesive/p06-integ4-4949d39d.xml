@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="2.471" timestamp="2026-12-05T13:46:01.596659-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_p06_memory" name="test_extract_supported_mirror_counted_once_and_interpretation_stays_working" time="1.491" /><testcase classname="tests.test_p06_memory" name="test_correction_supersedes_keeps_history_and_cas" time="0.766"><failure message="assert 3 == 2">tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-integ4-4949d39d/pytest/test_correction_supersedes_kee0')
+
+    def test_correction_supersedes_keeps_history_and_cas(tmp_path):
+        with closing(Store(tmp_path / "s")) as s:
+            a, ra = _evidence(s, tmp_path / "v1", "gala.css", "@font-face{src:url(vt323.ttf)}")
+            head = MS.claim_version(s, assertion="src:url(vt323.ttf)", basis="extract", evidence_by_ref={a: ra},
+                                    supports=[{"evidence_ref": a, "passage_id": ra["supporting_passages"][0]["passage_id"]}])
+            cid = head["claim_id"]
+            b, rb = _evidence(s, tmp_path / "v2", "gala.css", "@font-face{src:url(vt323-2026.ttf)}")
+            stale = MS.refresh_claim(s, cid, {b: rb})
+            assert stale["version"] == 2 and stale["status"] == "unsupported_at_revision"
+            assert s.read_artifact(stale["current_ref"])["contrary_or_refreshed_evidence"] == [b]
+&gt;           assert MS.refresh_claim(s, cid, {b: rb})["version"] == 2   # idempotent refresh
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert 3 == 2
+
+tests\test_p06_memory.py:62: AssertionError</failure></testcase></testsuite></testsuites>

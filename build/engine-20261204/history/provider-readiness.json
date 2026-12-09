@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-04",
+  "additional_spend_usd": 0,
+  "blender": {
+    "status": "EXECUTABLE_CONFIRMED; scene rendering not yet run",
+    "version": "4.5.10 LTS",
+    "path": "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe",
+    "observed_build_hash": "6dc0b208d1b5",
+    "route": "native Blender Python scene script, background CPU render",
+    "scene": "editable caller-scene template for packed 2.5D Prompt Emperor cutout",
+    "asset": {
+      "path": "D:/Bestiary-Studio/production/clean-character-cutouts-v1/P-079-Prompt-Emperor.png",
+      "sha256": "db1e69fb7e51d363995c8bdf732c9597fa794198c95c2f36e4cb205ee6dd33fc"
+    },
+    "official_source": {
+      "url": "https://docs.blender.org/manual/en/4.5/advanced/command_line/render.html",
+      "checked": "2026-12-04",
+      "consequence": "Manual documents background rendering; command argument order matters. This does not prove the selected scene render passes."
+    }
+  },
+  "unity": {
+    "status": "EDITOR_AND_PROJECT_LOCATED; compatible bridge not located",
+    "version": "6000.6.8f1",
+    "executable": "C:/Users/ianmy/Unity/Hub/Editor/6000.6.8f1/Editor/Unity.exe",
+    "project": "D:/Bestiary-Studio/UnityProject",
+    "project_revision": "6000.6.8f1 (237b6593792b)",
+    "packages_manifest": "present; no MCP package in listed dependencies"
+  },
+  "unreal": {
+    "status": "UNVERIFIED",
+    "blocker": "No exact installed editor/project/compatible bridge verified in scoped work."
+  },
+  "inkling": {
+    "profile": "thinkingmachines/Inkling-2-Mini",
+    "enabled": false,
+    "inference_readiness": "BLOCKED",
+    "training_readiness": "BLOCKED",
+    "status": "Local Inkling 2 Mini artifacts not verified; runtime compatibility unverified",
+    "base_identity": {
+      "url": "https://huggingface.co/api/models/thinkingmachines/Inkling-2-Mini",
+      "checked": "2026-12-04",
+      "id": "thinkingmachines/Inkling-2-Mini",
+      "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+      "last_modified": "2026-11-30T22:50:10.000Z",
+      "pipeline_tag": "image-text-to-text",
+      "library": "transformers"
+    },
+    "gguf_repository": "unsloth/Inkling-2-Mini-GGUF",
+    "quantization": null,
+    "vision_projector": null,
+    "runtime_build": null,
+    "chat_template": null,
+    "gpu_offload": null,
+    "proposed_context": 8192,
+    "actual_model_request_exercised": false,
+    "upstream_source": {
+      "url": "https://unsloth.ai/docs/models/inkling-2-mini",
+      "checked": "2026-12-04",
+      "claim": "Inkling2Mini guide identifies looped-layer and per-expert NVFP4 runtime requirements; memory ranges exclude other apps and image overhead.",
+      "local_consequence": "Keep disabled, retain resident GPT-OSS; no weights downloaded or model swap."
+    },
+    "correction": "Worker initially queried thinkingmachines/Inkling, a different model; superseded with exact requested Mini identity. No inference readiness inferred from upstream catalog."
+  },
+  "opengame": {
+    "status": "BLOCKED: partial retained source plus absent dependency",
+    "checkout": "C:/Users/ianmy/AppData/Local/MOM-Sweep-56c479a1bfd44f80bdd74f53997f4cbc/donor-staging/08-nexu-io--opengame",
+    "origin": "nexu-io/opengame",
+    "revision": "04d426f094d2a77374c3f3307514343dc63d6c9b",
+    "tree": "clean",
+    "official_repository": "https://github.com/nexu-io/opengame/tree/04d426f094d2a77374c3f3307514343dc63d6c9b",
+    "package": "openmotion@0.0.1",
+    "required_node": ">=22.18.0",
+    "observed_node": "v24.19.0",
+    "safe_import_probe": "node --input-type=module -e import('@modelcontextprotocol/server')",
+    "observed_error": "Error: Cannot find package '@modelcontextprotocol/server' imported from [eval1]",
+    "native_integration": "No dependency install, tool discovery, service start, or native project reopen performed; staged donor payload is partial.",
+    "next_command_owner": "coordinator; first assess existing local npm cache only",
+    "next_command": "git -C <isolated-complete-checkout> checkout 04d426f094d2a77374c3f3307514343dc63d6c9b -- shared/inline-video-result.js package-lock.json; then npm ci --ignore-scripts --offline; then node --experimental-strip-types mcp.ts",
+    "dependency_version": "@modelcontextprotocol/server@2.4.0",
+    "lockfile_present": false,
+    "actual_native_probe": {
+      "command": "node --experimental-strip-types mcp.ts",
+      "exit_code": 1,
+      "error": "ERR_MODULE_NOT_FOUND: shared/inline-video-result.js imported by mcp.ts",
+      "node": "v24.19.0"
+    },
+    "next_command_scope": "Do not run git restore/checkout against retained donor. First materialize a complete pinned checkout with a size/reserve receipt; current donor has no complete Git object closure. Expected next output: missing-source resolved, exact offline cache miss or MCP tool discovery. Owner: HIVE OpenGame dependency lane."
+  },
+  "resources": {
+    "observed_gpu_free_mib": 3688,
+    "ram_available_mib": 11392,
+    "c_free_gib": 3.4,
+    "d_free_gib": 1.47,
+    "obs_running": false,
+    "consequence": "No large installs/downloads; recheck resource gate before any render."
+  },
+  "policy": "No inference, package installs, service starts, model swaps, or downloads occurred."
+}

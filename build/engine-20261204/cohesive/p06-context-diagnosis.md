@@ -1,0 +1,9 @@
+# Fresh Sol diagnosis of actual context refusal
+
+/root/p06_context_diagnosis, actual native Codex gpt-6.1-sol, first command proved C:/hive-work/cmp build/prototype HEAD561aa33f0887cd6b1d135939e04327a4ba83fd87. Read-only; no writes/tests/models/controls. Usage/cache unknown. Both routing hooks preceded delegation; keywordcoder .85 and heuristicSonnet .851 advice only.
+
+Smallest safe design: additive reserve_context with category local_inference; reuse existing _harness_snapshot despite historical name. Snapshot outside Store transaction, actual model/context/full configuration identity bound; active campaign authorization checked inside common admission; retain canonical accounting/exclusivity/lifecycle/desktop limits and until-completion occupancy. source_call opt-in only real authorized foreground local. Model gate validates ticket before cap exemption and exact model/schema/output/timeout against bound capture. Composition passes complete estimated input instead of artificial4096 cap only under that admitted path. Other callers unchanged; no coding_harness label or settle_harness use.
+
+Critical trap: ticket() copied four resident fields while validate_ticket checked six; context flag/capture ref/identity hash/invocation must also be copied and equality checked. A mere campaign flag at final dispatch is unsafe. Existing full capture proves logical identity/config, not GPU bytes or physical bundle mapping; external model swaps after capture remain outside atomic process control, consistent with existing lifecycle assumptions.
+
+Contract/ownership: P06_CONTEXT_FIX_CONTRACT.md. Actual v1 job and all evidence/block history retained. No inference/tool actions before refusal. Sonnet author owns only m2_model/resource_leases/new focused tests, coordinator owns compositions/config/runtime integration.

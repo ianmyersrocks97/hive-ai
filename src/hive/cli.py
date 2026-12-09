@@ -40,9 +40,18 @@ def parser():
     learn.add_argument("--plan", required=True)
     learn.add_argument("--approval")
     console = sub.add_parser("console", help="Start the authenticated local operator console")
-    console.add_argument("--allowed-root", required=True)
+    console.add_argument("--allowed-root", help="required unless --canonical")
     console.add_argument("--port", type=int, default=8765)
     console.add_argument("--approval")
+    console.add_argument("--canonical", action="store_true", help="canonical task bridge: read/enqueue/control per task only; no legacy allocation, recovery, STOP or execution")
+    from . import task_cli
+    task_cli.register(sub)
+    from . import selection_pipeline
+    selection_pipeline.register_cli(sub)
+    from . import workflow_graph
+    workflow_graph.register(sub)
+    from . import pantheon_cli
+    pantheon_cli.register(sub)
     op = sub.add_parser("operator", help="Operator Prototype: retained M2 capabilities on owner inputs (zero model calls)")
     op_cmd = op.add_subparsers(dest="op_command", required=True)
     op_launch = op_cmd.add_parser("launch", help="Import the accepted capabilities (idempotent) and open the console")
@@ -123,6 +132,7 @@ def parser():
     wk_cmd = wk.add_subparsers(dest="work_command", required=True)
     w = wk_cmd.add_parser("start", help="launch the durable supervisor loop (resumes the queue; refuses if another live supervisor owns the store)"); w.add_argument("--once", action="store_true"); w.add_argument("--max-idle-s", type=float)
     w = wk_cmd.add_parser("submit", help="queue a source contract or ordered tool work order"); w.add_argument("--contract", required=True); w.add_argument("--registry")
+    w.add_argument("--binding", help="optional JSON campaign requirement/acceptance binding stored as additive job metadata (order and input identity unchanged)")
     w = wk_cmd.add_parser("launch", help="submit an ordered tool job and drain the existing supervisor queue"); w.add_argument("--contract", required=True); w.add_argument("--registry"); w.add_argument("--watch", action="store_true")
     wk_cmd.add_parser("workflows", help="list verified reusable work orders")
     wk_cmd.add_parser("recipes", help="composition versions and last retained update")
@@ -134,13 +144,35 @@ def parser():
     w.add_argument("--max-steps", type=int, help="checkpoint an ordered tool job after this many completed steps")
     wk_cmd.add_parser("status", help="jobs, current step, blocker, remaining resources").add_argument("job", nargs="?")
     wk_cmd.add_parser("inspect", help="patch, preview, evidence and episode locations").add_argument("job")
-    wk_cmd.add_parser("pause", help="checkpoint at the next step boundary; reservations and counters are kept"); wk_cmd.add_parser("resume")
+    w = wk_cmd.add_parser("pause", help="no job: global checkpoint at the next step boundary. With a job: held operator pause that survives restart")
+    w.add_argument("job", nargs="?"); w.add_argument("--reason")
+    w = wk_cmd.add_parser("resume", help="no job: clear the global pause. With a job: --intent must name its held pause intent")
+    w.add_argument("job", nargs="?"); w.add_argument("--intent")
+    w = wk_cmd.add_parser("cancel", help="request the job's current Body invocation to stop; request/ack/exit/resource facts are recorded separately")
+    w.add_argument("job"); w.add_argument("--reason"); w.add_argument("--invocation", help="address a specific invocation; a stale one is recorded, not applied")
+    w = wk_cmd.add_parser("amend", help="append an immutable requirement amendment (advances requirement_revision; older fences go stale)")
+    w.add_argument("job"); w.add_argument("--note", required=True); w.add_argument("--by", required=True)
+    wk_cmd.add_parser("body", help="persistent Body handles: runner/native PID + start token, liveness, cancel/exit/resource facts").add_argument("job")
+    wk_cmd.add_parser("projection", help="rebuild the job record from typed history only and compare (read-only)").add_argument("job")
+    w = wk_cmd.add_parser("body-fault", help="LABELLED controlled fault for ONE exact operation id (acceptance only): suppress the Body acknowledgement after its effect")
+    w.add_argument("--operation", required=True); w.add_argument("--kind", default="suppress_ack_after_effect", choices=["suppress_ack_after_effect"]); w.add_argument("--label", required=True)
     wk_cmd.add_parser("idle", help="run one eligible maintenance/consolidation cycle now (yields to waiting jobs)")
     w = wk_cmd.add_parser("rollback", help="roll a delivered job back (verifies the reverse patch) and record why"); w.add_argument("job"); w.add_argument("--reason", required=True)
     w = wk_cmd.add_parser("retry", help="requeue a FAILED job after its cause was repaired (completed steps are kept)"); w.add_argument("job"); w.add_argument("--reason", required=True)
     w = wk_cmd.add_parser("redeliver", help="rebuild a DELIVERED job's patch/preview package from its task directory (no model or build re-run)"); w.add_argument("job"); w.add_argument("--reason", required=True)
     w = wk_cmd.add_parser("reconcile", help="resolve a NEEDS_RECONCILIATION step"); w.add_argument("job"); w.add_argument("--step", required=True)
     g = w.add_mutually_exclusive_group(required=True); g.add_argument("--accept", action="store_true"); g.add_argument("--redo", action="store_true")
+    w.add_argument("--authority", help="harness propose steps only: who confirms the old native/result writers stopped"); w.add_argument("--evidence", help="harness propose steps only: what proves it (a dead Mind or bare claim is not enough; model/disk holds must also be settled)")
+    w.add_argument("--native-proof", help="harness propose steps with an unresolved invocation: JSON file with the observed TERMINAL native state bound to the invocation (see the refusal text for the template)")
+    wk_cmd.add_parser("harness-pending", help="T3-owned harness invocations awaiting a host callback (read-only; launches nothing)")
+    wk_cmd.add_parser("harness-status", help="one harness invocation record and the model/disk holds it still owns (read-only)").add_argument("invocation")
+    w = wk_cmd.add_parser("harness-supply", help="file the coordinator's T3 delegate/read/control receipts (JSON path) for a pending invocation; late/stale/conflicting ones are evidence only")
+    w.add_argument("invocation"); w.add_argument("--receipts", required=True)
+    w = wk_cmd.add_parser("harness-supersede", help="abandon an unresolved harness invocation with evidence; releases NO holds and stops nothing")
+    w.add_argument("invocation"); w.add_argument("--authority", required=True); w.add_argument("--evidence", required=True)
+    w.add_argument("--native-proof", help="JSON file: observed terminal native state bound to this invocation; REQUIRED for DISPATCHED/UNKNOWN/HOST_PENDING invocations whose native work is not provably stopped")
+    w = wk_cmd.add_parser("harness-reconcile", help="record completion evidence for one UNKNOWN coding_harness model lease (existing reconcile_harness)")
+    w.add_argument("reservation"); w.add_argument("--authority", required=True); w.add_argument("--evidence", required=True)
     w = wk_cmd.add_parser("visual", help="a job awaiting its contract-required visual result: print what the receipt must bind, or file the parent's emulator/device receipt"); w.add_argument("job"); w.add_argument("--receipt")
     w = wk_cmd.add_parser("reclassify", help="append-only correction: a job delivered without its REQUIRED visual result becomes AWAITING_CHECK (its skill is retired pending the visual)"); w.add_argument("job"); w.add_argument("--reason", required=True); w.add_argument("--by", required=True)
     w = wk_cmd.add_parser("skill-run", help="retrieve + select + INVOKE a retained skill (execute_skill) for a current contract; refused while a base job's visual gate is unresolved"); w.add_argument("--contract", required=True); w.add_argument("--skill")
@@ -290,8 +322,20 @@ def main(argv=None):
                 return 0
         elif args.command == "console":
             from .console import serve_console
-            serve_console(args.store, allowed_root=args.allowed_root, port=args.port, approval_path=args.approval)
+            serve_console(args.store, allowed_root=args.allowed_root, port=args.port, approval_path=args.approval, canonical=args.canonical)
             return 0
+        elif args.command == "selection":
+            from . import selection_pipeline
+            output = selection_pipeline.cli(args)
+        elif args.command == "task":
+            from . import task_cli
+            output = task_cli.dispatch(args)
+        elif args.command == "workflow":
+            from . import workflow_graph
+            output = workflow_graph.dispatch(args)
+        elif args.command == "pantheon":
+            from . import pantheon_cli
+            output = pantheon_cli.dispatch(args)
         elif args.command == "operator":
             from . import operator_runtime as O
             c = args.op_command

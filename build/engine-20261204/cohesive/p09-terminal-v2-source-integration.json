@@ -1,0 +1,139 @@
+{
+  "kind": "source_development_integration",
+  "schema": "p09-terminal-v2-source-integration-v1",
+  "at": 1796588936.1955724,
+  "job_id": "sj-6b8e03b50336",
+  "hypothesis": "ol-89aae1f5f8dc5bdb",
+  "comparison": "f1669a47c598ef77cef1c86eb7915cbfa4f0e15b071155c58303067708c3c931",
+  "decision_ref": "artifacts/97e92eec397099f236d0be68e7de6b2f2336995e9123f0277e05ff3237043027.json",
+  "author": "runtime-owned source job via native host assistance",
+  "activation_authority": "p09-root-coordinator",
+  "integration_scope": "reviewed local development source; not policy checkpoint promotion",
+  "parent_sha256": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+  "active_source_sha256": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+  "rollback_restored_exact_parent": true,
+  "stale_rollback_refused": true,
+  "cpu_source_service_preserved": true,
+  "protected_jobs_unchanged": true,
+  "protected_job_records": 35,
+  "production_promoted": false,
+  "canonical_checkpoint": null,
+  "supervisor": {
+    "heartbeat_at": 1796588935.0919487,
+    "owner": "sup-26040-0b7b05",
+    "pid": 26040,
+    "token": "134410610508866080"
+  },
+  "supervisor_restart_required": true,
+  "runs": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-parent-rollback.patch"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "error: patch failed: src/hive/source_workflow.py:9\nerror: src/hive/source_workflow.py: patch does not apply\n",
+      "wall_s": 0.03257399995345622
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-parent-forward.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "wall_s": 0.033533799927681684
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-parent-forward.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "wall_s": 0.03752320003695786
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-parent-rollback.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "wall_s": 0.032494100043550134
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-parent-rollback.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "wall_s": 0.03473489999305457
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "--check",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-parent-forward.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "wall_s": 0.1288500000955537
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.autocrlf=false",
+        "apply",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-parent-forward.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "wall_s": 0.03290490002837032
+    }
+  ],
+  "stageA_review_sha256": "80a99ccd5b9dfb099dfb937334eed5b59decee2159877e043f4adb8a6a9cf56d",
+  "stageB_review_sha256": "3341fb51910faca2ceb9b0adddf27708f8d18c250099e9ab5839be339aeb4fb6",
+  "boundary_ref": "artifacts/2ce82711f902835db2355125cac00ed72d31cd6044dea9119c4e746917a0e096.json",
+  "limits": [
+    "broker-launched writers (P2 class) are out of contract on every release path; recorded as known exposure, never as a pass",
+    "every check end terminates all job members including persistent daemons (performance-only)",
+    "POSIX branch unexercised; zombie leader may give an over-conservative UNCERTAIN",
+    "I1 behaviour-evidence failure still UNCERTAIN (not gated)",
+    "non-certifying: drift in executable_skills.py, m2_model.py, supervisor.py vs the frozen pins; tests and the checker ran on the pinned copy, not on live parent files",
+    "evaluator and checker author share the Sonnet role family; same-source mechanism, controlled fixture, no independent dataset, no natural label"
+  ],
+  "runtime_hypothesis_state": "AWAITING_EVALUATION",
+  "artifact_ref": "artifacts/0100df694d4cc2760e586a5594b35556f49f76259568adef2ee72c501d96384c.json",
+  "helper_sha256": "08cc59268302bfadedb43b714b3179b5ff2d14057998adf8912ea34d3cc14353"
+}

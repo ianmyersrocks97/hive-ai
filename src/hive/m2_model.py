@@ -17,6 +17,10 @@ class BudgetRefused(CapReached): """The spend gate refused a call before any req
 class DataRefused(Refused): """The hosted-backend data guard refused a prompt that carries (or may carry) real input data: nothing was sent."""
 class PromptTooLarge(RuntimeError): """The base prompt with no history exceeds the byte cap: blocks the manifest freeze."""
 class DispatchedError(RuntimeError): """A request may have reached the provider; retain its reservation and reconcile, never label it not dispatched."""
+class ServiceRequired(Refused): """A base-only CPU backend was requested without its live supervisor-owned service context (or a service was offered to another backend): nothing was sent, no fallback."""
+class ServiceError(Invalidated): """The base-only CPU service's ownership or served identity could not be proven after a request: its reply is discarded."""
+BASE_ONLY_SCOPE = "base_only_baseline"
+BASE_ONLY_IN, BASE_ONLY_OUT = 2048, 512  # adapter_runtime.PeftEngine.run's real caps (2048 prompt tokens, <=512 new tokens): preserved, never clipped or lifted here
 
 
 # -- runtime profile + campaign attempt ledger (WO-01). local-runtime (default, fails closed) refuses every live hosted call; HIVE_RUNTIME_PROFILE=development keeps the old policy.
@@ -399,12 +403,23 @@ def approval_problems(path=None, pol=None, manifest_path=None):
         if a.get("host") != urlparse(m["endpoint"]).hostname: bad.append("host")
     elif a.get("model_file_sha256") != m["sha256"]: bad.append("model_file_sha256")
     if a.get("endpoint") != m["endpoint"]: bad.append("endpoint")
+    if m.get("adapter_slot") is not None:
+        if a.get("adapter_slot") != m["adapter_slot"]: bad.append("adapter_slot")
+        if a.get("adapter_scope") != m.get("adapter_scope"): bad.append("adapter_scope")
     if a.get("caps") != pol["approval_caps"]: bad.append("caps")
     bad += manifest_problems(pol, manifest_path)
     return bad
 
 
 _TICKET = contextvars.ContextVar("hive_resource_ticket", default=None)
+
+
+def _evaluation_candidate(value):
+    """Shape of Model(evaluation_candidate=...): exactly {comparison, candidate}, both lowercase sha256 ids (frozen comparison id, candidate genome). None = ordinary serving."""
+    if value is None: return None
+    if not isinstance(value, dict) or set(value) != {"comparison", "candidate"} or not all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for v in value.values()):
+        raise Refused("evaluation_candidate must be exactly {comparison, candidate}: two lowercase sha256 ids")
+    return {"comparison": value["comparison"], "candidate": value["candidate"]}
 
 
 def _gate_state():
@@ -416,7 +431,8 @@ def _gate_state():
 def ticket(lease):
     """Hand ONE validated reservation (resource_leases.reserve result, owned by this process) to the Model dispatch boundary so it does not reserve a second one. Single use."""
     tk = {"rid": lease["rid"], "in": lease["in"], "out": lease["out"], "timeout_s": lease["timeout_s"], "used": False}
-    for key in ("resident_trial_id", "model_id", "context_length", "resident_config_sha256"):
+    from . import resource_leases as RL
+    for key in RL.TICKET_BINDING:   # the exact set validate_ticket compares with the canonical lease
         if key in lease: tk[key] = lease[key]
     tok = _TICKET.set(tk)
     try: yield tk
@@ -427,8 +443,11 @@ class Model:
     """One client per run. `stub=True`: loopback endpoint of any port, no approval, no weight check (records go only where `out` points)."""
 
     def __init__(self, out, stub=False, endpoint=None, pol=None, weights_path=None, approval_path=None, manifest_path=None, timeout=None,
-                 backend=None, dispatch_cfg=None, pricing=None, budget_usd=None, ledger_path=None, private_blobs=None):
+                 backend=None, dispatch_cfg=None, pricing=None, budget_usd=None, ledger_path=None, private_blobs=None, occupancy_parent=None,
+                 evaluation_candidate=None):
         self.pol, self.out, self.stub = apply_backend(pol or W.load_policy(), backend, dispatch_cfg), Path(out), stub
+        self.occupancy_parent = occupancy_parent
+        self.evaluation_candidate = _evaluation_candidate(evaluation_candidate)  # None = unchanged behaviour (the active checkpoint is served)
         if backend and approval_path is None: approval_path = ROOT / self.pol["approval_path"]  # a non-default backend carries its own approval file
         m = self.pol["model"]
         self.hosted, self.private_blobs = bool(m.get("hosted")), list(private_blobs or ())
@@ -457,6 +476,7 @@ class Model:
             if self.hosted and (bad := hosted_endpoint_problem(self.endpoint)): raise Invalidated(f"hosted endpoint refused: {bad}")
             bad = approval_problems(approval_path, self.pol, manifest_path)
             if bad: raise Refused("operator approval gate refused: " + "; ".join(bad))
+        if self.evaluation_candidate is not None: self._adapter_binding(physical=True)  # fail closed before anything is created: full physical base/adapter/pin re-hash ONCE per client (requests re-resolve without re-hashing weights)
         self.out.mkdir(parents=True, exist_ok=True)
 
     # -- ledger --
@@ -494,12 +514,121 @@ class Model:
             messages = [dict(x, content=(m["system_prefix"] + "\n" if m["system_prefix"] else "") + x["content"][len(REASONING_LINE):])
                         if x.get("role") == "system" and str(x.get("content", "")).startswith(REASONING_LINE) else x for x in messages]
         b = self._body(messages, seed, s)
+        binding = self._adapter_binding()
+        if binding is not None: b["hive_binding"] = binding  # P09: explicit base+adapter+tokenizer+template+runtime pin; absent for every ordinary (unbound) policy, so those bytes are unchanged
+        if binding is not None and getattr(self, "evaluation_candidate", None) is not None: b["hive_evaluation"] = dict(self._eval_evidence)  # comparison+candidate+frozen_ref in the signed request bytes: never mistakable for active serving
         if self.pol.get("response_schema"):
             b["response_format"] = {"type": "json_schema", "json_schema": {"name": "hive_reply", "strict": True, "schema": self.pol["response_schema"]}}
         if self.hosted:
             for k in ("top_k", "repeat_penalty"): b.pop(k)  # not OpenAI-standard fields: a hosted API may reject them
             if m.get("request_extra") is not None: b.update(request_extra(m["request_extra"]))
         return b
+
+    def _adapter_binding(self, physical=False):
+        """Snapshot the existing selection checkpoint for one approved adapter slot.
+
+        Explicit bindings remain available for stub transport tests. Live requests
+        resolve activation only through the shared checkpoint authority.
+        With `evaluation_candidate` the slot instead resolves ONE frozen, not-yet-selected candidate of an undecided comparison (`_evaluation_binding`);
+        the active checkpoint is then neither read nor changed. `physical=True` additionally re-hashes the base and every candidate adapter on disk.
+        """
+        import sqlite3
+        from .run_state import RunStateCorrupt
+        model = self.pol["model"]
+        raw, slot = model.get("adapter_binding"), model.get("adapter_slot")
+        if getattr(self, "evaluation_candidate", None) is not None and (slot is None or raw is not None):
+            raise Refused("adapter binding invalid: candidate evaluation needs an approved adapter_slot, never a raw binding")
+        base_only = model.get("adapter_scope") == BASE_ONLY_SCOPE
+        if base_only and (slot is None or raw is not None or self.stub or getattr(self, "evaluation_candidate", None) is not None):
+            raise Refused("adapter binding invalid: a base-only baseline is a live request on its approved adapter_slot (no raw binding, stub transport or evaluation candidate)")
+        if raw is None and slot is None: return None
+        if self.hosted: raise Refused("an adapter binding is a local-backend pin: hosted dispatch refused")
+        from . import adapter_runtime as AR
+        try:
+            if slot is None:
+                if not self.stub: raise ValueError("live adapter selection requires a checkpoint slot")
+                return AR.validate_binding(raw)
+            if raw is not None: raise ValueError("a checkpoint slot cannot also carry a static adapter binding")
+            from . import model_registry as MR, selection_pipeline as SP
+            from .executable_skills import ReadOnlyStore
+            if not isinstance(slot, dict): raise ValueError("adapter_slot must be a bound object")
+            s = ReadOnlyStore(slot["store"])
+            try:
+                base = s.read_artifact(slot["base_ref"])
+                MR.check_record(base)
+                if base.get("kind") != "base": raise ValueError("slot record is not a base")
+                if model.get("sha256") != base["base_sha256"]:
+                    raise ValueError("approved backend weights differ from the adapter base")
+                binding = AR.make_binding(base, None, slot["runtime_sha256"])
+                if getattr(self, "evaluation_candidate", None) is not None: return self._evaluation_binding(s, slot, binding, physical)
+                if base_only:  # the exact immutable base, adapter None: an unlabelled slot with no current/active checkpoint of any kind
+                    from .checkpoint_manager import Checkpoints
+                    if Checkpoints(s).is_fixture(): raise ValueError("a base-only baseline is never served from a fixture-labelled slot")
+                    if SP.active(s) is not None or s.get("current_checkpoint") is not None: raise ValueError("a base-only baseline refuses any active or current checkpoint")
+                    return binding
+                active = SP.active(s)
+                if active is None:
+                    if s.get("current_checkpoint") is not None:
+                        raise ValueError("active checkpoint is not a typed adapter selection")
+                    return binding
+                if (active.get("candidate_kind") != "model_adapter"
+                        or active.get("requirement_sha256") != SP._req_sha(slot["requirement"])):
+                    raise ValueError("active checkpoint does not belong to this adapter slot")
+                record = s.read_artifact(active["adapter_record_ref"])
+                MR.verify_candidate(record, physical=False)
+                current = AR.validate_binding(active["binding"])
+                if record["binding"] != current:
+                    raise ValueError("checkpoint differs from its immutable adapter record")
+                if any(current[k] != binding[k] for k in binding if k not in ("adapter_id", "adapter_sha256")):
+                    raise ValueError("active adapter is incompatible with the approved base/runtime")
+                if active.get("controlled_fixture") and model.get("adapter_scope") != "plumbing_fixture":
+                    raise ValueError("controlled adapter is outside the backend's approved scope")
+                return current
+            finally:
+                s.close()
+        except (ValueError, KeyError, TypeError, OSError, sqlite3.Error, RunStateCorrupt) as e:
+            raise Refused(f"adapter binding invalid: {e}") from None
+
+    def _evaluation_binding(self, s, slot, base_binding, physical):
+        """Resolve the requested frozen candidate for EVALUATION through the existing selection_pipeline records. `s` is the slot's ReadOnlyStore: nothing is written (no checkpoint,
+        comparison, run state or registry) and no activation authority is created. Raises ValueError (-> Refused) unless ALL hold: backend scope is plumbing_fixture (a controlled_fixture comparison
+        in an actually labelled, non-canonical fixture store) or candidate_evaluation (a natural comparison in an unlabelled store); the comparison is a typed model_adapter comparison for exactly
+        the slot's requirement, ADMITTED or RUNNING (never decided/terminal), naming the candidate; every frozen pin and candidate record still verifies; the candidate's base/tokenizer/template/
+        runtime equal the approved slot's. Sets self._eval_evidence (comparison, candidate, frozen_ref, evidence_class) for the request bytes and returns the candidate's exact binding."""
+        from . import adapter_runtime as AR, lineage as L, model_registry as MR, run_state as RS, selection_pipeline as SP
+        from .checkpoint_manager import Checkpoints
+        cid, cand, scope = self.evaluation_candidate["comparison"], self.evaluation_candidate["candidate"], self.pol["model"].get("adapter_scope")
+        if scope not in ("plumbing_fixture", "candidate_evaluation"): raise ValueError(f"backend adapter scope {scope!r} does not approve candidate evaluation")
+        spec, fref = SP.frozen(s, cid)
+        if spec.get("candidate_kind") != "model_adapter": raise ValueError("comparison is not a model_adapter comparison")
+        if spec["requirement"] != slot["requirement"] or spec["requirement_sha256"] != SP._req_sha(slot["requirement"]): raise ValueError("comparison requirement differs from the adapter slot's")
+        if cand not in spec["candidates"]: raise ValueError("candidate is not a member of the frozen comparison")
+        fixture_store, cls = Checkpoints(s).is_fixture(), spec.get("evidence_class")
+        if cls == "controlled_fixture":
+            if scope != "plumbing_fixture" or not fixture_store: raise ValueError("a fixture comparison is served only under adapter_scope=plumbing_fixture from an actually labelled isolated fixture store")
+        elif cls == "natural":
+            if scope != "candidate_evaluation" or fixture_store: raise ValueError("a natural comparison is served only under adapter_scope=candidate_evaluation and never from a fixture-labelled store")
+        else: raise ValueError(f"unknown comparison evidence class {cls!r}")
+        run = RS.RunStates.__new__(RS.RunStates); run.db = s.db  # RunStates.__init__ would CREATE TABLE; resume() alone is the read-only chain verification
+        state = run.resume(cid)["state"]
+        if state not in ("ADMITTED", "RUNNING"): raise ValueError(f"comparison is {state}: only an ADMITTED or RUNNING comparison can be evaluated")
+        bad = SP._pin_problems(s, dict(spec, candidate_kind=None))  # evaluator/dependency/exposed-input pins only; the adapter pins are verified below, physically only when asked
+        records = {}
+        for c in spec["candidates"]:
+            meta = L.metadata_of(s, c)
+            records[c] = s.read_artifact(meta["candidate_ref"])
+            try: MR.verify_candidate(records[c], physical=physical)
+            except (ValueError, KeyError, TypeError, OSError) as e: bad.append(f"adapter candidate {c} no longer verifies: {e}")
+        if bad: raise ValueError("frozen pins no longer verify: " + "; ".join(bad))
+        meta, record = L.metadata_of(s, cand), records[cand]
+        if meta.get("kind") != "model_adapter" or meta.get("requirement_sha256") != spec["requirement_sha256"]: raise ValueError("candidate is not a model_adapter of this requirement")
+        current = AR.validate_binding(record["binding"])
+        if any(current[k] != base_binding[k] for k in base_binding if k not in ("adapter_id", "adapter_sha256")):
+            raise ValueError("candidate is incompatible with the approved base/tokenizer/template/runtime")
+        adapter, want = record.get("adapter"), "plumbing_fixture" if cls == "controlled_fixture" else "specialist"
+        if adapter is not None and adapter.get("scope") != want: raise ValueError(f"candidate adapter scope {adapter.get('scope')!r} is not {want!r} for a {cls} comparison")
+        self._eval_evidence = {"comparison": cid, "candidate": cand, "frozen_ref": fref, "evidence_class": cls}
+        return current
 
     def _key(self):
         """The API key, read from the environment at call time (never stored); None unless this is a live hosted call."""
@@ -514,9 +643,12 @@ class Model:
     def _fetch(self, req, timeout):
         if not self.hosted and not self.stub and req.data is not None:   # a POST is a dispatch; the GET /models listing is not
             gs = _gate_state()
+            if (self.pol["model"].get("adapter_slot") or self.pol["model"].get("adapter_binding")) and gs != "active":
+                raise Refused("live adapter requests require the active canonical resource gate")
             if gs == "fixture": raise Refused("fixture accounting mode (HIVE_RESOURCE_FIXTURE=1) never authorises a live LM Studio call: no canonical accounting")
             if gs == "active": return self._gated_fetch(req, timeout)
         if not self.hosted:
+            if req.data is not None: self._source_dispatch_started = True
             return _local_response(req, timeout)
         deadline = time.monotonic() + timeout  # total wall time for the whole request, not just per socket operation
         with _NO_REDIRECT.open(req, timeout=timeout) as r:  # no redirects followed; the body is bounded
@@ -536,20 +668,53 @@ class Model:
         body = json.loads(req.data)
         est_in = prompt_bound(body["messages"], body.get("response_format", {}).get("json_schema", {}).get("schema"))
         out_cap = int(body.get("max_tokens") or 0)
-        if est_in > RL.ROLE_IN or out_cap > RL.ROLE_OUT: raise Refused(f"runtime role cap: assembled input ~{est_in} / max_tokens {out_cap} exceed {RL.ROLE_IN}/{RL.ROLE_OUT}: nothing was sent")
         tk, own = _TICKET.get(), None
+        # Only a ticket whose canonical resident-context lease validates below may exceed the legacy caps; everything else keeps them, checked before any validation.
+        context_ticket = tk is not None and tk.get("resident_context") is True
+        if (est_in > RL.ROLE_IN or out_cap > RL.ROLE_OUT) and not context_ticket: raise Refused(f"runtime role cap: assembled input ~{est_in} / max_tokens {out_cap} exceed {RL.ROLE_IN}/{RL.ROLE_OUT}: nothing was sent")
         if tk is not None:
             ok, why = RL.validate_ticket(tk)
             if tk.get("used") or not ok: raise Refused(f"resource ticket invalid: {'already used' if tk.get('used') else why}: nothing was sent")
+            if body.get("hive_binding") is not None:
+                pin = body["hive_binding"]
+                if (not self.pol["model"].get("adapter_slot") or not tk.get("occupancy_parent")
+                        or tk["occupancy_parent"] != getattr(self, "occupancy_parent", None)
+                        or tk.get("occupancy_model") != "peft:" + pin["base_id"]
+                        or tk.get("physical_demand") != {"device": "cpu", "ram_mib": 0, "cpu_threads": 0}):
+                    raise Refused("adapter request ticket does not bind its owned CPU service")
+            elif tk.get("occupancy_parent"):
+                raise Refused("joined CPU occupancy cannot dispatch an unbound model request")
             if est_in > tk["in"] or out_cap > tk["out"]: raise Refused(f"request ~{est_in}/{out_cap} exceeds the ticket's reservation {tk['in']}/{tk['out']}: nothing was sent")
             if float(timeout) > tk["timeout_s"]: raise Refused("request timeout exceeds its resource ticket: nothing was sent")
-            if tk.get("resident_trial_id") and (tk["model_id"] != body["model"] or est_in + out_cap > tk["context_length"]):
+            if (tk.get("resident_trial_id") or context_ticket) and (tk["model_id"] != body["model"] or est_in + out_cap > tk["context_length"]):
                 raise Refused("resident ticket model/effective context differs from the complete request: nothing was sent")
             tk["used"] = True; rid = tk["rid"]
         else:
-            try: own = RL.reserve(None, f"model:{getattr(self, 'run_id', 'm2')}:{uuid.uuid4().hex[:10]}", est_in, out_cap, float(timeout), category="local_inference")
+            kwargs = {}
+            if body.get("hive_binding") is not None:
+                if not self.pol["model"].get("adapter_slot"):
+                    raise Refused("live bound inference requires an approved checkpoint slot")
+                parent = getattr(self, "occupancy_parent", None)
+                if parent is None: raise Refused("CPU adapter request requires its owned resident service lease")
+                kwargs = {"physical_demand": {"device": "cpu", "ram_mib": 0, "cpu_threads": 0},
+                          "occupancy_parent": parent, "hold_model": "peft:" + body["hive_binding"]["base_id"]}
+            try: own = RL.reserve(None, f"model:{getattr(self, 'run_id', 'm2')}:{uuid.uuid4().hex[:10]}", est_in, out_cap, float(timeout), category="local_inference", **kwargs)
             except RL.Refused as e: raise Refused(f"resource gate: {e}") from None
             rid = own["rid"]
+        try:
+            deadline = getattr(self, "_source_dispatch_deadline", None)
+            if deadline is not None:
+                timeout = min(float(timeout), deadline - time.monotonic())
+                if timeout <= 0: raise Refused("model dispatch deadline exhausted before send")
+            RL.claim_ticket(tk if tk is not None else {key: own[key] for key in ("rid", "in", "out", "timeout_s", *RL.TICKET_BINDING) if key in own})
+            if deadline is not None:
+                timeout = min(float(timeout), deadline - time.monotonic())
+                if timeout <= 0: raise Refused("model dispatch deadline exhausted before send")
+        except BaseException as exc:
+            if own: RL.settle(None, rid, 0, 0, 0, "error")  # no request was sent
+            if isinstance(exc, RL.Refused): raise Refused(str(exc)) from None
+            raise
+        self._source_dispatch_started = True
         t0 = time.monotonic()
         try:
             raw = _local_response(req, timeout)
@@ -638,6 +803,7 @@ class Model:
         request_path = urlparse(request_url).path
         measurement_source = "lmstudio_api_v0.stats" if self.collect_stats else "openai_compatible_response"
         raw = json.dumps(self.body(messages, seed), sort_keys=True, ensure_ascii=True).encode("utf-8")
+        evaluation = json.loads(raw).get("hive_evaluation")  # None for every ordinary request: records and results stay byte-identical
         for attempt in range(1, self.pol["transport_retries"] + 2):
             self._cap()
             ledger, rid = self._reserve(raw, attempt, kind)  # refuses (BudgetRefused) before any HTTP request
@@ -651,6 +817,7 @@ class Model:
                                     "started_at": time.time(), "timing_clock": "monotonic",
                                     "request_path": request_path, "measurement_source": measurement_source,
                                     "endpoint": self.endpoint, "request_sha256": hashlib.sha256(raw).hexdigest(), "request_bytes": len(raw), "request_body": raw.decode("utf-8")}
+            if evaluation is not None: rec["hive_evaluation"] = evaluation
             try:
                 req = urllib.request.Request(request_url, data=raw, headers=self._headers(key), method="POST")
                 _HTTP_RESPONSE_WALL.set(None)
@@ -658,6 +825,8 @@ class Model:
                 http_wall = _HTTP_RESPONSE_WALL.get()
                 if key: resp = resp.replace(key.encode("utf-8"), b"[REDACTED]")  # a reply that echoes the key is scrubbed before anything is parsed or written
                 data = json.loads(resp)
+                pin = json.loads(raw).get("hive_binding")
+                echo_ok = None if pin is None else data.get("hive_binding") == pin  # the server must echo the exact pin it executed; checked after the call is recorded and settled
                 content = data["choices"][0]["message"].get("content")
                 usage = data.get("usage")
                 usage = usage if isinstance(usage, dict) else {}  # a usage of the wrong shape is "no usage": charged at the worst case
@@ -672,7 +841,10 @@ class Model:
                 if aid: outcome_attempt(aled, aid, "ok")
                 ok_ids = {self.pol["model"]["id"]} | set(self.pol["model"].get("reply_model_ids") or ()) if self.hosted else {self.pol["model"]["id"]}
                 if data.get("model") not in ok_ids: raise Invalidated(f"unexpected model id in response: {data.get('model')!r}")  # hosted aliases: config-only list
-                return {"content": content if isinstance(content, str) else "", "usage": usage, "status": "ok", "attempts": attempt, "seed": seed,
+                if echo_ok is False: raise Invalidated("adapter binding echo differs from the pinned base/adapter/tokenizer/template/runtime identity")
+                extra = {} if echo_ok is None else {"adapter_binding_verified": True, "hive_cache": data.get("hive_cache"), "hive_engine": data.get("hive_engine")}  # additive: only for a bound request
+                if evaluation is not None: extra["hive_evaluation"] = evaluation  # the result names the frozen candidate it evaluated
+                return {**extra, "content": content if isinstance(content, str) else "", "usage": usage, "status": "ok", "attempts": attempt, "seed": seed,
                         "provider_request_id": data.get("id"), "response_model": data.get("model"), "request_wall_s": round(time.monotonic() - t0, 3), "http_response_wall_s": http_wall,
                         "stats": data.get("stats"), "runtime": data.get("runtime"), "model_info": data.get("model_info"),
                         "cache_count_available": _cache_count_available(usage), "request_path": request_path, "measurement_source": measurement_source}
@@ -804,20 +976,60 @@ def prompt_bound(messages, response_schema=None):
     return len(json.dumps(packet, ensure_ascii=True).encode("utf-8")) // 3 + 1 + PROMPT_TOKEN_MARGIN
 
 
-def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_limit=2048, timeout_s=240, stub_endpoint=None, backend=None, category="local_inference", response_schema=None, collect_stats=False, resident_trial_id=None):
+def _base_only_backend(backend, cfg=None):
+    """True when the configured backend entry declares adapter_scope=base_only_baseline (read-only config peek; unreadable or unknown -> False and the ordinary path reports it)."""
+    if not backend: return False
+    try: return any(e["id"] == backend and e.get("adapter_scope") == BASE_ONLY_SCOPE for e in _dispatch_cfg(cfg)["backends"]["list"])
+    except (OSError, ValueError, KeyError, TypeError): return False
+
+
+def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_limit=2048, timeout_s=240, stub_endpoint=None, backend=None, category="local_inference", response_schema=None, collect_stats=False, resident_trial_id=None, hold_until_completion=False, resident_context=False, sdk_root=None, capture_dir=None, dispatch_deadline=None, service=None):
     """THE central entry for a source-workflow / adaptive local model call: reserve ONE lease (in+out+timeout) in the canonical accounting store, hand it to the Model dispatch boundary as
     a validated ticket (no second reservation), settle measured usage. Callers must NOT reserve around this call (a reused reservation is refused, never re-dispatched).
     A stub endpoint = explicit fixture accounting on `store_root` (rf- leases, no canonical effect); a live call can never be fixture. category: local_inference|maintenance.
     collect_stats opts into the same approved loopback origin's LM Studio v0 chat route; provider timing is reported separately from monotonic outer wall time.
     -> {content, usage, status, finish, lease, active_s, outcome, est_in}. Raises resource_leases.Refused (no lease: nothing was sent), Refused/Invalidated (model not approved/loaded: the
-    lease is settled 'error' with 0 usage), PromptTooLarge/ValueError (over the 4096/2048 role caps)."""
+    lease is settled 'error' with 0 usage), PromptTooLarge/ValueError (over the 4096/2048 role caps).
+    hold_until_completion (opt-in, additive): the lease is occupancy='until_completion'. Only a 200 reply or a received HTTP error status counts as positive
+    completion; any other sent outcome (timeout, transport error, exception) settles 'unknown' and keeps its slot until resource_leases.reconcile_occupancy.
+    An exception raised after reservation carries .lease_rid and .lease_sent.
+    resident_context (opt-in, additive; real foreground local calls only: no stub, trial, background or non-local_inference category): the complete assembled packet may
+    exceed the 4096/2048 role caps up to the ACTUAL effective context of the one resident model, captured read-only (resource_leases.reserve_context under an active
+    non-fixture campaign authorization) into capture_dir (default out_dir/resident-capture; must resolve inside out_dir) with sdk_root (default HIVE_LMSTUDIO_SDK_ROOT, then
+    local_profile.lmstudio_sdk_root). in_limit is then the caller's allowance for the complete input. Implies hold_until_completion occupancy handling.
+    service (opt-in; ONLY for a backend whose config declares adapter_scope=base_only_baseline, which in turn REQUIRES it): the supervisor-owned process-local CPU service context
+    (source_model_service.ServiceContext). The backend is resolved before any lease; the call books ONE foreground local_inference lease joined to the service's CPU parent
+    (hold peft:<base id>, CPU 0 RAM/0 threads, completion occupancy), the Model gets that parent, the request pins the exact base with adapter None, the listener ownership is proven
+    before and after, and the result carries `service` (verified request/response base+tokenizer+template+runtime, engine/cache evidence, parent/call lease and listener identity).
+    Limits stay the engine's real 2048 in / 512 out: larger asks are refused, never clipped."""
     gateway_started = time.monotonic()
     from . import discovery as D
     from . import resource_leases as RL
     if type(collect_stats) is not bool: raise ValueError("collect_stats must be a boolean")
     root = store_root.root if hasattr(store_root, "db") else store_root   # callers may hold the open Store (a pathlib.Path also has .root: do not use getattr); the weights marker needs the directory
     if backend and is_hosted(backend): raise Refused("hosted backends are disabled for source jobs (local-runtime): no unrecorded hosted fallback")
-    if in_limit > RL.ROLE_IN or out_limit > RL.ROLE_OUT: raise ValueError(f"role caps: a complete packet is <= {RL.ROLE_IN} in / {RL.ROLE_OUT} out tokens (asked {in_limit}/{out_limit})")
+    if type(resident_context) is not bool: raise ValueError("resident_context must be a boolean")
+    base_only = _base_only_backend(backend)
+    if service is not None and not base_only: raise ServiceRequired("a CPU service context is valid only for a base-only baseline backend: nothing was sent")
+    if base_only:
+        if service is None: raise ServiceRequired(f"{backend} is a base-only CPU backend: it runs only inside its supervisor-owned service, never through the GPU default or another path: nothing was sent")
+        if stub_endpoint or resident_trial_id is not None or resident_context or collect_stats or category != "local_inference" or RL._BACKGROUND.get() or RL._is_fx(None):
+            raise Refused("a base-only baseline is real foreground local inference only (no stub/fixture, resident trial or context, LM Studio stats, background work or other category): nothing was sent")
+        if type(in_limit) is not int or type(out_limit) is not int or not 1 <= in_limit <= BASE_ONLY_IN or not 1 <= out_limit <= BASE_ONLY_OUT:
+            raise ValueError(f"base-only engine caps: a complete packet is <= {BASE_ONLY_IN} in / {BASE_ONLY_OUT} out tokens (asked {in_limit}/{out_limit}): narrow the task, nothing is clipped")
+        service.before_call(backend)   # owner pid/token, open, deadline, listener ownership: still before any lease or send
+        hold_until_completion = True
+        dispatch_deadline = min(gateway_started + timeout_s, service.deadline, *([dispatch_deadline] if dispatch_deadline is not None else []))
+    if resident_context:
+        if stub_endpoint or resident_trial_id is not None or category != "local_inference" or RL._BACKGROUND.get() or RL._is_fx(None):
+            raise Refused("resident context is real foreground local inference only (no stub/fixture, resident trial, background work or other category): nothing was sent")
+        if type(in_limit) is not int or type(out_limit) is not int or in_limit < 1 or out_limit < 1:
+            raise ValueError("resident context needs positive integer in_limit/out_limit")
+        hold_until_completion = True
+        dispatch_deadline = min(gateway_started + timeout_s, dispatch_deadline) if dispatch_deadline is not None else gateway_started + timeout_s
+    if dispatch_deadline is not None and dispatch_deadline <= time.monotonic():
+        raise Refused("model dispatch deadline exhausted before capture or reservation")
+    if not resident_context and (in_limit > RL.ROLE_IN or out_limit > RL.ROLE_OUT): raise ValueError(f"role caps: a complete packet is <= {RL.ROLE_IN} in / {RL.ROLE_OUT} out tokens (asked {in_limit}/{out_limit})")
     est_in = prompt_bound(messages, response_schema)
     if est_in > in_limit: raise PromptTooLarge(f"assembled input is ~{est_in} tokens, over the {in_limit} limit")
     fx = bool(stub_endpoint)
@@ -827,7 +1039,29 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
         trial_policy = D.pol()
         if backend and backend != trial_policy["model"]["id"]: trial_policy = apply_backend(trial_policy, backend)
         trial_args = {"resident_trial_id": resident_trial_id, "model_id": trial_policy["model"]["id"]}
-    lease = RL.reserve(store_root if fx else None, op_key, est_in, out_limit, timeout_s, category=category, fixture=fx, **trial_args)   # raises RL.Refused before any request
+    if hold_until_completion:
+        if resident_trial_id is not None: raise ValueError("hold_until_completion is not combined with a resident trial (the trial has its own uncertain-hold rule)")
+        trial_args = {"hold_model": backend or D.pol()["model"]["id"]}
+    if base_only:
+        trial_policy = apply_backend(D.pol(), backend)   # resolved BEFORE the lease: a refusal here has nothing to settle, and the default GPU reservation is never made
+        if trial_policy["model"].get("adapter_scope") != BASE_ONLY_SCOPE or not trial_policy["model"].get("adapter_slot"): raise Refused("base-only backend is not bound to its adapter slot: nothing was sent")
+        trial_args = {"hold_model": "peft:" + service.base_id, "physical_demand": {"device": "cpu", "ram_mib": 0, "cpu_threads": 0}, "occupancy_parent": service.parent_rid}
+    if resident_context:
+        # Past every no-send guard: only now create the capture directory, and only inside the call's own admitted output directory.
+        out_root = Path(out_dir).resolve()
+        capture = Path(capture_dir) if capture_dir else Path(out_dir) / "resident-capture"
+        if not capture.resolve().is_relative_to(out_root): raise Refused("resident capture directory must be inside the call's output directory: nothing was sent")
+        capture.mkdir(parents=True, exist_ok=True)
+        if not capture.resolve().is_relative_to(out_root): raise Refused("resident capture directory resolves outside the call's output directory: nothing was sent")
+        if not sdk_root and not os.environ.get("HIVE_LMSTUDIO_SDK_ROOT"):
+            try:
+                from . import local_profile as LP
+                sdk_root = json.loads(Path(LP.CONFIG).read_text(encoding="utf-8-sig")).get("lmstudio_sdk_root")
+            except (OSError, ValueError, AttributeError): sdk_root = None
+        lease = RL.reserve_context(None, op_key, est_in, out_limit, timeout_s, model_id=trial_args["hold_model"], invocation_id=op_key,
+                                   sdk_root=sdk_root, capture_dir=str(capture), deadline=dispatch_deadline)   # raises RL.Refused before any request
+    else:
+        lease = RL.reserve(store_root if fx else None, op_key, est_in, out_limit, timeout_s, category=category, fixture=fx, **trial_args)   # raises RL.Refused before any request
     if lease.get("reused"): raise RuntimeError(f"operation {op_key} already has a {lease['state']} lease (rid {lease['rid']}): reconcile it, never re-dispatch (nested reservation or an uncertain earlier send)")
     sacct = store_root if fx else None
     p = trial_policy or D.pol()
@@ -839,23 +1073,37 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
     t0 = time.monotonic()
     try:
         if backend and backend != p["model"]["id"]: p = apply_backend(p, backend)
-        model = Model(Path(out_dir), stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / p["approval_path"], timeout=timeout_s)
+        model = Model(Path(out_dir), stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / p["approval_path"], timeout=timeout_s,
+                      **({"occupancy_parent": service.parent_rid} if base_only else {}))   # every other path constructs the Model with its exact old arguments
         if not stub_endpoint: _weights_cached(model, root)
         model.list_models()
-        if not model.hosted and not stub_endpoint:
+        if base_only:
+            service.check_pin(model._adapter_binding())   # the exact base, adapter None, equals what the live service physically holds: still nothing sent
+            model._log("service_calls.jsonl", {"event": "before", "op_key": op_key, "lease": lease["rid"], **service.snapshot()})
+        if not model.hosted and not stub_endpoint and not base_only:   # a base-only server is not LM Studio: its identity is the pinned echo + listener proof
             from . import model_dispatch as MD
             if MD.loaded(model.endpoint, p["model"]["id"]) is False: raise Invalidated(f"{p['model']['id']} is listed but not loaded in LM Studio")
+        if dispatch_deadline is not None:
+            remaining = min(timeout_s, dispatch_deadline - time.monotonic())
+            if remaining <= 0: raise Refused("model dispatch deadline exhausted during setup; nothing was sent")
+            model.timeout = remaining
+            model._source_dispatch_deadline = dispatch_deadline
     except BaseException as e:
         RL.settle(sacct, lease["rid"], 0, 0, time.monotonic() - t0, "error")  # nothing was sent: only the wall time spent checking is booked
+        if hold_until_completion: e.lease_rid, e.lease_sent = lease["rid"], False
         raise
     dispatch_ticket = None
     try:
         with ticket(lease) as dispatch_ticket: res = model.call("source_edit", messages, seed)
     except BaseException as exc:
-        sent = dispatch_ticket is None or dispatch_ticket["used"]
+        sent = (bool(getattr(model, "_source_dispatch_started", False)) if hold_until_completion
+                else dispatch_ticket is None or dispatch_ticket["used"])
         RL.settle(sacct, lease["rid"], est_in if sent else 0, out_limit if sent else 0, time.monotonic() - t0, "unknown" if sent else "error")
+        if hold_until_completion: exc.lease_rid, exc.lease_sent = lease["rid"], sent
         if sent and isinstance(exc, (Refused, Invalidated)):
-            raise DispatchedError(f"provider request needs reconciliation: {exc}") from exc
+            err = DispatchedError(f"provider request needs reconciliation: {exc}")
+            if hold_until_completion: err.lease_rid, err.lease_sent = lease["rid"], True
+            raise err from exc
         raise
     last = (model.ledger() or [{}])[-1]
     use, active = res.get("usage") or {}, time.monotonic() - t0
@@ -865,13 +1113,21 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
         outcome = "ok"
     else:
         outcome = "timeout" if last.get("status") == "timeout" else "error"
-        if resident_trial_id and dispatch_ticket and dispatch_ticket["used"]:
+        if ((hold_until_completion and getattr(model, "_source_dispatch_started", False))
+                or (resident_trial_id and dispatch_ticket and dispatch_ticket["used"])):
             outcome = "unknown"  # A returned transport failure does not prove remote inference stopped.
+            if hold_until_completion and isinstance(last.get("http_status"), int):
+                outcome = "error"  # the server answered with an HTTP status: request handling ended (positive, unsuccessful completion)
         RL.settle(sacct, lease["rid"], est_in, out_limit, active, outcome)  # no usable usage: charged at the worst case, like Model._settle
     fin = None
     try: fin = json.loads(last.get("response_text") or "{}")["choices"][0].get("finish_reason")
     except (ValueError, KeyError, IndexError, TypeError): pass
-    return {"content": res["content"], "usage": use, "status": res["status"], "finish": fin, "lease": lease["rid"], "active_s": round(active, 3), "outcome": outcome, "est_in": est_in,
+    svc = None
+    if base_only:  # after settlement (usage is booked whatever follows): prove the listener again and bind the verified identities; a failure discards the reply
+        svc = service.finish_call(model, last, res, lease["rid"])
+        model._log("service_calls.jsonl", {"event": "after", **svc})
+    return {**({"service": svc} if svc is not None else {}), "content": res["content"], "usage": use, "status": res["status"], "finish": fin, "lease": lease["rid"], "active_s": round(active, 3), "outcome": outcome, "est_in": est_in,
+            "transport_status": last.get("status"), "http_status": last.get("http_status"),
             "requested_model": model.pol["model"]["id"], "provider_request_id": res.get("provider_request_id"), "response_model": res.get("response_model"),
             "stats": res.get("stats"), "runtime": res.get("runtime"), "model_info": res.get("model_info"),
             "cache_count_available": _cache_count_available(use), "request_path": res.get("request_path"), "measurement_source": res.get("measurement_source"),

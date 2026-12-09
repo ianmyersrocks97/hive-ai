@@ -1,0 +1,52 @@
+{
+  "template": "hive:rcp:RCP01",
+  "nodes": [
+    {
+      "id": "n1",
+      "operator": "hive:tool:pantheon.arith@1",
+      "operator_kind": "calculator",
+      "inputs": {
+        "input": "schema:pantheon.arith.input@v1"
+      },
+      "outputs": {
+        "result": "schema:pantheon.arith.result@v1"
+      },
+      "settings": {
+        "work_order_step": 1
+      }
+    },
+    {
+      "id": "n2",
+      "operator": "hive:tool:pantheon.lexrank@1",
+      "operator_kind": "classical_search",
+      "inputs": {
+        "input": "schema:pantheon.lexrank.input@v1"
+      },
+      "outputs": {
+        "result": "schema:pantheon.lexrank.result@v1"
+      },
+      "settings": {
+        "work_order_step": 2
+      }
+    },
+    {
+      "id": "n3",
+      "operator": "hive:tool:pantheon.fields@1",
+      "operator_kind": "parser",
+      "inputs": {
+        "input": "schema:pantheon.fields.input@v1"
+      },
+      "outputs": {
+        "result": "schema:pantheon.fields.result@v1"
+      },
+      "settings": {
+        "work_order_step": 3
+      }
+    }
+  ],
+  "edges": [],
+  "combine": "sequential",
+  "run": "sequential",
+  "verifier": "verifier:operator-envelope-reference@v1",
+  "context_policy": {}
+}

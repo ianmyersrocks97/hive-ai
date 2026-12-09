@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="4.533" timestamp="2026-12-05T10:52:19.871606-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_task_context" name="test_event_head_counts_evidence_only_and_pagination_reads_everything" time="1.143" /><testcase classname="tests.test_task_context" name="test_configure_is_revision_checked_and_intent_deduplicated" time="1.434" /><testcase classname="tests.test_task_context" name="test_required_exact_ref_fails_closed_but_stale_optional_hint_does_not" time="1.156"><failure message="FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\hive-work\\p05-checks\\p05-integ1-e6adc4d8\\pytest\\test_required_exact_ref_fails_0\\b\\repo'">tmp_path = WindowsPath('D:/hive-work/p05-checks/p05-integ1-e6adc4d8/pytest/test_required_exact_ref_fails_0')
+
+    def test_required_exact_ref_fails_closed_but_stale_optional_hint_does_not(tmp_path):
+        store, jid, repo = job(tmp_path, evidence=("gone.txt",))
+        s = Store(store)
+        try:
+            cap = TC.capture(s, s.get(SW.JOB + jid))
+            assert any("required evidence gone.txt is missing" in p for p in cap["problems"])
+        finally: s.close()
+&gt;       store2, jid2, repo2 = job(tmp_path / "b", evidence=(), indexed_candidates=[{"path": "old-name.txt", "sha256": "0" * 64}], query="current note")
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_task_context.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_task_context.py:16: in job
+    store, contract, _ = T.make(tmp_path)
+                         ^^^^^^^^^^^^^^^^
+tests\test_source_workflow.py:43: in make
+    repo = tmp_path / "repo"; repo.mkdir()
+                              ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/hive-work/p05-checks/p05-integ1-e6adc4d8/pytest/test_required_exact_ref_fails_0/b/repo')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+&gt;           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\hive-work\\p05-checks\\p05-integ1-e6adc4d8\\pytest\\test_required_exact_ref_fails_0\\b\\repo'
+
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1116: FileNotFoundError</failure></testcase></testsuite></testsuites>

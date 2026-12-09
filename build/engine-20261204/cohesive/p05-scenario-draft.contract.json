@@ -1,0 +1,76 @@
+{
+  "schema": "hive-source-contract-v1",
+  "objective": "Build the useful byte-bound inspector of the accepted P04 handoff ZIP, with current qualification source and accurate provenance report. Preserve accepted effects. This one task is staged: useful inventory partial first, then final verifier after current context refresh.",
+  "source_group": "hive-p05-handoff-inspection",
+  "repository": {
+    "path": "D:\\hive-work\\p05-scenario\\project-a",
+    "revision": "8d62674aa931d97b9dc636757c69d946dcea8004"
+  },
+  "allowed_files": [
+    "tools/verify_handoff.py",
+    "docs/report.md"
+  ],
+  "regions": [
+    {
+      "file": "tools/verify_handoff.py",
+      "start": 1,
+      "end": 200
+    },
+    {
+      "file": "docs/report.md",
+      "start": 1,
+      "end": 200
+    }
+  ],
+  "context_files": [
+    "TASK.md"
+  ],
+  "constraints": [
+    "Use only standard library. Do not edit checker, instruction files, source evidence or accepted artifacts.",
+    "The current context root and exact read-only references are separate from the pinned editable baseline. Current authoritative amendments and applicable nested instructions win.",
+    "Keep original operation/effect lineage; never replay accepted Blender, repair or preview effects.",
+    "Phase one returns useful inventory/partial work, honestly unfinished. Phase two implements the final acceptance; no completed task will be submitted again."
+  ],
+  "checks": [
+    {
+      "name": "public-byte-bound-handoff-inspection",
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "-B",
+        "{work}/.hive-checks/check_handoff.py",
+        "{work}"
+      ],
+      "timeout_s": 30
+    }
+  ],
+  "workdir_root": "D:/hive-jobs",
+  "backend": "openai/gpt-oss-20b",
+  "collect_stats": true,
+  "harness": {
+    "route": "t3-codex",
+    "model": "gpt-6.1-sol",
+    "timeout_s": 1800,
+    "read_files": [
+      "TASK.md"
+    ]
+  },
+  "authorized_harness_routes": [
+    {
+      "route": "t3-codex",
+      "model": "gpt-6.1-sol"
+    },
+    {
+      "route": "t3-claude",
+      "model": "claude-sonnet-5-5"
+    }
+  ],
+  "artifacts": {
+    "how_to_run": "Import tools/verify_handoff.py and call inspect_handoff with accepted ZIP and exact current evidence JSON. Run the immutable public checker.",
+    "limitations": "Exposed development input. Portable transfer between selected T3 coding harness routes only; native cache/resume, native /side and ACP not implied."
+  },
+  "acceptance_binding": {
+    "public_checker_sha256": "ed30c93c61e0fbb7ab75a05eb191697efa9d25968ef53d8be2042dcdb30a2f33",
+    "accepted_archive_sha256": "97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89",
+    "current_context_root": "D:\\hive-work\\p05-scenario\\project-a"
+  }
+}

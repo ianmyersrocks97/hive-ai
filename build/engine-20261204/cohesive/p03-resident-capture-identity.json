@@ -1,0 +1,28 @@
+{
+  "taskId": "node:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A6bf24ff3-a199-4bba-9d55-3aed98b1265a",
+  "childThreadId": "thread:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A6bf24ff3-a199-4bba-9d55-3aed98b1265a",
+  "link": "[P03 resident artifact capture fix](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A6bf24ff3-a199-4bba-9d55-3aed98b1265a)",
+  "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%253Adelegate-task%253A6bf24ff3-a199-4bba-9d55-3aed98b1265a:ordinal:1",
+  "childNodeId": "node:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A6bf24ff3-a199-4bba-9d55-3aed98b1265a",
+  "status": "completed",
+  "workState": "result_available",
+  "hasPendingChildRuns": false,
+  "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%253Adelegate-task%253A6bf24ff3-a199-4bba-9d55-3aed98b1265a:ordinal:1",
+  "latestTerminalStatus": "completed",
+  "latestTerminalSummary": null,
+  "latestTerminalResultContextTransferId": null,
+  "providerInstanceId": "claudeAgent",
+  "model": "claude-sonnet-5-5",
+  "executedModel": "claude-sonnet-5-5",
+  "options": [
+    {
+      "id": "effort",
+      "value": "high"
+    }
+  ],
+  "summary": "`_harness_snapshot` now accepts the installed LM Studio's logical `openai/gpt-oss-20b` resident, and one real read-only capture against the live model succeeded. The new test file passes (47 tests), but two older `test_resident_trial.py` tests fail, and I did not cause either one.\n\n**What changed**\n- **Cause:** `lms ps` reports a logical bundle: path `openai/gpt-oss-20b`, variant `openai/gpt-oss-20b@mxfp4`, 12109664217 bytes. The registered GGUF is 12109565632 bytes. No supported interface (`lms`, SDK 2.1.0) maps a bundle to a physical file, so the old raw-file equality could never hold.\n- **Bundle identity:** `_harness_snapshot` now checks the logical identity (path, variant and indexed identifier all match the model id). It records `physical_binding: \"unverified\"` with both byte counts. The proof scope says it is API logical identity and config, not GPU byte attestation.\n- **Strict checks kept:**\n  - A reported physical GGUF path still needs exact registered-file and size equality.\n  - Exactly one resident must be idle with queued 0, and `lms ps` is read before and after the capture; the two reads must agree.\n  - The SDK `listLoaded` and `getModelInfo` must agree with `lms ps`, including the immutable `instanceReference`.\n  - Context and parallel must match the full load config, which is returned unchanged.\n  - Engine-config, `engineCwd` and `llamaCppArgumentsOverride` are refused.\n- **Capture temp:** the node child's temp and working directory now live inside the supplied admitted directory. That directory is now required, where `None` used to fall back to system temp.\n- **Bridge:** `scripts/lmstudio_lifecycle.mjs` adds an opt-in `include_info` to `capture`. Without it the reply is the same as before.\n- **Untouched:** `_resident_snapshot`, the raw-GGUF trial semantics, and reserve/settle/accounting/lifecycle.\n\n**Receipts**\n- **Real capture:** the model is idle at context 32768, parallel 4. `identity_sha256` is `e39372b7?1cda` and `config_sha256` is `8305818b?59db`. Nothing was left in the temp directory. One caveat: I made a small edit after the capture (the engine-config flag now refuses earlier). The flag is false in the capture, so the outcome is unaffected.\n- **Disk:** every run reserved 32 MiB temp plus 4 MiB store on `C:/hive-work/demo/c5d`. All were released, including the capture's `dk-ef048d30afb3`.\n- **Hashes:** `resource_leases.py` is `9463c98b?281d`, `lmstudio_lifecycle.mjs` is `eca91e3f?17d0`, and the test file is `6a60ae2c?cf21`.\n- The full details are in `cohesive/p03-resident-capture-worker.md`. The capture's full JSON is only in the session scratchpad, so copy it if you want to keep it.\n\n**Needs parent**\n- `test_resident_trial.py` has two failures I did not cause (neither reaches `_harness_snapshot`, and `m2_model.py` is unmodified):\n  - `test_two_named_residents_share_but_every_other_heavy_work_stays_exclusive`: reserve answers \"coding_harness leases are made only by reserve_harness\" where the test expects \"another lease is live\".\n  - `test_gateway_transport_timeout_preserves_uncertain_trial_occupancy`: `AttributeError: 'TimedOut' object has no attribute 'pol'` at `m2_model.py:875`.\n- `reserve_harness` only stores `resident_config_sha256`. Persisting `snap[\"identity_sha256\"]` as well would catch a model reload between reserve and settle.\n\nNo model calls, loads or unloads, and nothing outside my scope was changed. Source ownership returns to you.",
+  "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%253Adelegate-task%253A6bf24ff3-a199-4bba-9d55-3aed98b1265a:target-thread:e0e7aba8-9b0a-49e6-90ac-94acc73a6d13:e16ae120-a784-4cd5-acec-176a0fac9c9e",
+  "hasPendingQuestion": false,
+  "pendingApproval": null,
+  "waitTimedOut": false
+}

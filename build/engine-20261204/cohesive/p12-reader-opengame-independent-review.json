@@ -1,0 +1,3602 @@
+{
+  "schema": "hive-p12-reader-opengame-independent-review-v1",
+  "reviewer": {
+    "role": "independent bounded review sub-agent",
+    "provider": "Codex",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "delegation": false,
+    "router_supplied": {
+      "hooks_route": "no-match-default",
+      "hooks_confidence": 0.3,
+      "model_route": "Sonnet",
+      "model_confidence": 0.573,
+      "basis": "heuristic; actual cheaper authorized Codex, no extra model calls or spend"
+    }
+  },
+  "target": {
+    "cmp_root": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "native_root": "C:/hive-work/opengame-native-04d426f",
+    "native_head": "04d426f094d2a77374c3f3307514343dc63d6c9b",
+    "native_origin": "https://github.com/nexu-io/opengame.git",
+    "canonical_read_only": "C:/hive-work/demo/c5d"
+  },
+  "verdict": {
+    "A": "PASS_SCOPED_CONSOLIDATION_WITH_EVIDENCE_QUALIFICATION",
+    "B": "PASS_FROZEN_NATIVE_ACCEPTANCE_ONLY",
+    "blockers": [],
+    "p09_full_completion": false,
+    "p12_full_completion": false
+  },
+  "findings": [
+    {
+      "id": "A-01",
+      "severity": "qualification",
+      "blocking": false,
+      "title": "20 evidence entries do not establish 20 independently checked artifacts",
+      "detail": "Retained canonical readback contains 20 entries: 18 ok and 2 not_opened_protected_path. Sixteen artifact-reference occurrences represent 14 unique artifacts; the remaining four entries are filesystem evidence, including two protected logs not opened. Independently reread all 14 unique artifacts via ReadOnlyStore: 14 pass, 0 failures. Interpret refs_checked=20 as entry count, not 20 digest-validated canonical artifacts or universal verification of protected evidence."
+    },
+    {
+      "id": "A-02",
+      "severity": "limit",
+      "blocking": false,
+      "title": "Retained tests, Windows skips, and whole-P12 boundary",
+      "detail": "28 boundary PASS and 2 Windows symlink privilege SKIP in each retained before/after report, plus the retained log's 33 existing tests PASS, are author evidence, not independent reruns. No scratch/test writes were admitted to this reviewer. No whole-P12, live serving, timing/memory benefit, installed package removal or full-final regression acceptance follows."
+    },
+    {
+      "id": "B-01",
+      "severity": "limit",
+      "blocking": false,
+      "title": "Exact native save/reopen only",
+      "detail": "Native MCP creation of a draft scaffold plus a 79-byte text edit, inventory/text/disk agreement and retained HTTP 200/hash receipts pass the frozen native criteria. No browser rendering, screenshot, interaction/playtest, visual acceptance, finished game, generation, publishing, export or independent restart was performed."
+    },
+    {
+      "id": "B-02",
+      "severity": "qualification",
+      "blocking": false,
+      "title": "Sparse sources and dependency checks remain scoped",
+      "detail": "Pinned authentic lock and successful npm ci --ignore-scripts are supported by retained logs. Current versions of nine relevant packages match the lock, the installed() conditions are present, and 276 relevant source/lock bindings match pinned Git blobs. Installed tarball integrity was not independently rehashed for all 1,406 packages. Scripted native/browser installation and optional runtime capabilities are not qualified; no missing dependency was found that undermines the observed create/edit/reopen/HTTP path."
+    },
+    {
+      "id": "B-03",
+      "severity": "limit",
+      "blocking": false,
+      "title": "Accounting and process observations are bounded",
+      "detail": "Four owned holds are RELEASED/ok. Canonical growth is null/unknown, never zero. Native per-tool timings are nested within ~4.2-second sessions and must not be added to session totals; npm's 33-second message is inside the 39.3-second supervised run. Fresh probes show no process referencing the owned root and no port 48731 listener; historical token supervision is retained-log evidence. Shared tool-governor CPU/PEFT gap remains reported, with no promotion to a full integration or governance claim."
+    }
+  ],
+  "evidence_sha256": {
+    "p12-consolidation-diagnosis.json": {
+      "sha256": "fc3d9519793e87c7cf77071dabf45a55f8acc54faa1f5e3f680fb9140f38663f",
+      "bytes": 123846
+    },
+    "p12-consolidation-diagnosis.md": {
+      "sha256": "e56fb8a22b8343ad7f76d7c3e2a1bbd86a197a340de5fa22573ea4cba0436916",
+      "bytes": 13856
+    },
+    "p12-executable-skills-before.py": {
+      "sha256": "fbe771ba5b1c21b99216159babe305ff77a9a710cb11859632a8ff72616647bf",
+      "bytes": 85900
+    },
+    "p12-artifact-reader-integration.json": {
+      "sha256": "c0871befe0165ea120e205f5e7637b63b1deac1fd5e51c0cbef4eddaa85a7ec0",
+      "bytes": 2739
+    },
+    "p12-artifact-reader-check.py": {
+      "sha256": "f9f50349f04624e58db1b03b75f4b875eecb753936842e57c4ea1389fb470be4",
+      "bytes": 7322
+    },
+    "p12-artifact-reader-canonical-readback.json": {
+      "sha256": "c3167af38dc6072178aafcbc7d722b0f46efd608f7a1a346d16c8cefd491132a",
+      "bytes": 40629
+    },
+    "p09-opengame-native-acceptance-report.md": {
+      "sha256": "933b1707501d6f5e42eb5643bd55e17d79f227b94d11339b4e761a83e4fe0fec",
+      "bytes": 6719
+    },
+    "p09-opengame-acceptance-result.json": {
+      "sha256": "14d9f6f386699294afa3d371cc89b9c3d1128f308eef88c3d1b997e648339de4",
+      "bytes": 1180
+    },
+    "p09-opengame-native-acceptance-freeze.json": {
+      "sha256": "aa64f2ca8492480f8a398dfbc26e30f33462844dc5ffdaa200d58c8d48f79cf4",
+      "bytes": 3159
+    },
+    "p09-opengame-wholecheck.py": {
+      "sha256": "f0c0bb08fe079cb5fbe2ec17560264f9587c90de3ea1ac3644ee9c70dc084f1f",
+      "bytes": 2755
+    },
+    "p09-opengame-driver.py": {
+      "sha256": "edcb4510c9772eb37a630354ea4d51feef67a2930ea66deaadc48631b9bb563f",
+      "bytes": 6301
+    }
+  },
+  "A": {
+    "consumer_unique_files": 43,
+    "footprint_before": 1766872,
+    "footprint_now": 1766395,
+    "footprint": [
+      {
+        "file": "src/hive/adapter_learning.py",
+        "before": {
+          "file": "src/hive/adapter_learning.py",
+          "sha256": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+          "bytes": 26590
+        },
+        "after": {
+          "bytes": 26590,
+          "sha256": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841"
+        }
+      },
+      {
+        "file": "src/hive/adaptive.py",
+        "before": {
+          "file": "src/hive/adaptive.py",
+          "sha256": "f6d41358f7551d618b94f254a272f237c79f9440976b2ea29bb741f863a6936e",
+          "bytes": 33726
+        },
+        "after": {
+          "bytes": 33726,
+          "sha256": "f6d41358f7551d618b94f254a272f237c79f9440976b2ea29bb741f863a6936e"
+        }
+      },
+      {
+        "file": "src/hive/body_jobs.py",
+        "before": {
+          "file": "src/hive/body_jobs.py",
+          "sha256": "1127deccce446c9bcb21423fc1b44b6b4bfede2e0a6dfb1234f520bbbc5f9c0d",
+          "bytes": 30184
+        },
+        "after": {
+          "bytes": 30184,
+          "sha256": "1127deccce446c9bcb21423fc1b44b6b4bfede2e0a6dfb1234f520bbbc5f9c0d"
+        }
+      },
+      {
+        "file": "src/hive/cap_cli.py",
+        "before": {
+          "file": "src/hive/cap_cli.py",
+          "sha256": "93c637e130d64e9bd83bac86d97084d6f4b5ee726b7e6907b67d572d379b527b",
+          "bytes": 15707
+        },
+        "after": {
+          "bytes": 15707,
+          "sha256": "93c637e130d64e9bd83bac86d97084d6f4b5ee726b7e6907b67d572d379b527b"
+        }
+      },
+      {
+        "file": "src/hive/capability_registry.py",
+        "before": {
+          "file": "src/hive/capability_registry.py",
+          "sha256": "4ab487522a7bc6fd6679b23bc8ed99cd0d86334ad7eefdb61389be28f0f16214",
+          "bytes": 15438
+        },
+        "after": {
+          "bytes": 15438,
+          "sha256": "4ab487522a7bc6fd6679b23bc8ed99cd0d86334ad7eefdb61389be28f0f16214"
+        }
+      },
+      {
+        "file": "src/hive/checkpoint_manager.py",
+        "before": {
+          "file": "src/hive/checkpoint_manager.py",
+          "sha256": "c06438131f72b69a41446cf67e09639d70fd65d23d7eac04f8a0e180d780c0b4",
+          "bytes": 9030
+        },
+        "after": {
+          "bytes": 9030,
+          "sha256": "c06438131f72b69a41446cf67e09639d70fd65d23d7eac04f8a0e180d780c0b4"
+        }
+      },
+      {
+        "file": "src/hive/cli.py",
+        "before": {
+          "file": "src/hive/cli.py",
+          "sha256": "82a07a39424f8c458af799c596e89e7259d990e3738b218dab85fddba1148e22",
+          "bytes": 48056
+        },
+        "after": {
+          "bytes": 48056,
+          "sha256": "82a07a39424f8c458af799c596e89e7259d990e3738b218dab85fddba1148e22"
+        }
+      },
+      {
+        "file": "src/hive/code_mission.py",
+        "before": {
+          "file": "src/hive/code_mission.py",
+          "sha256": "9efadaadddb2601efa0a21a474880b1403916823a095091192a9ce3e738d0137",
+          "bytes": 25613
+        },
+        "after": {
+          "bytes": 25613,
+          "sha256": "9efadaadddb2601efa0a21a474880b1403916823a095091192a9ce3e738d0137"
+        }
+      },
+      {
+        "file": "src/hive/composition_maintenance.py",
+        "before": {
+          "file": "src/hive/composition_maintenance.py",
+          "sha256": "728782c7ea71a87a5d5b0716c9142320cfff20f7fa1822508c56d6321008730e",
+          "bytes": 4020
+        },
+        "after": {
+          "bytes": 4020,
+          "sha256": "728782c7ea71a87a5d5b0716c9142320cfff20f7fa1822508c56d6321008730e"
+        }
+      },
+      {
+        "file": "src/hive/compositions.py",
+        "before": {
+          "file": "src/hive/compositions.py",
+          "sha256": "93c362842445dd5d6676fd6842b46709981568c190b1396cccbb0529109b9eef",
+          "bytes": 73741
+        },
+        "after": {
+          "bytes": 73741,
+          "sha256": "93c362842445dd5d6676fd6842b46709981568c190b1396cccbb0529109b9eef"
+        }
+      },
+      {
+        "file": "src/hive/discovery.py",
+        "before": {
+          "file": "src/hive/discovery.py",
+          "sha256": "1f27ede19e6e75caed6906034adbb4ae7a25bd035f07231a47fda92bca7c7e3a",
+          "bytes": 94336
+        },
+        "after": {
+          "bytes": 94336,
+          "sha256": "1f27ede19e6e75caed6906034adbb4ae7a25bd035f07231a47fda92bca7c7e3a"
+        }
+      },
+      {
+        "file": "src/hive/executable_skills.py",
+        "before": {
+          "file": "src/hive/executable_skills.py",
+          "sha256": "fbe771ba5b1c21b99216159babe305ff77a9a710cb11859632a8ff72616647bf",
+          "bytes": 85900
+        },
+        "after": {
+          "bytes": 85423,
+          "sha256": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381"
+        }
+      },
+      {
+        "file": "src/hive/experiment_compare.py",
+        "before": {
+          "file": "src/hive/experiment_compare.py",
+          "sha256": "a32ad823c36ec11f71693b0c759fcadc6c08a86bc96bba32319210c605477d1e",
+          "bytes": 34409
+        },
+        "after": {
+          "bytes": 34409,
+          "sha256": "a32ad823c36ec11f71693b0c759fcadc6c08a86bc96bba32319210c605477d1e"
+        }
+      },
+      {
+        "file": "src/hive/experiment_driver.py",
+        "before": {
+          "file": "src/hive/experiment_driver.py",
+          "sha256": "22c3fe3dd4d4d960fe8111eedeedc2cd2976d4b402fc3964633d5fb1c8c252fd",
+          "bytes": 51107
+        },
+        "after": {
+          "bytes": 51107,
+          "sha256": "22c3fe3dd4d4d960fe8111eedeedc2cd2976d4b402fc3964633d5fb1c8c252fd"
+        }
+      },
+      {
+        "file": "src/hive/goal_runner.py",
+        "before": {
+          "file": "src/hive/goal_runner.py",
+          "sha256": "7506222cbaa739424d22a63a99eba6e0b3f0e31b7d984eecece42cb915d4b872",
+          "bytes": 69195
+        },
+        "after": {
+          "bytes": 69195,
+          "sha256": "7506222cbaa739424d22a63a99eba6e0b3f0e31b7d984eecece42cb915d4b872"
+        }
+      },
+      {
+        "file": "src/hive/harness_bridge.py",
+        "before": {
+          "file": "src/hive/harness_bridge.py",
+          "sha256": "680fbc068b06a3927e3da29218340897b0b1ebe610084f0b7c105e4d61dffe17",
+          "bytes": 60342
+        },
+        "after": {
+          "bytes": 60342,
+          "sha256": "680fbc068b06a3927e3da29218340897b0b1ebe610084f0b7c105e4d61dffe17"
+        }
+      },
+      {
+        "file": "src/hive/integration.py",
+        "before": {
+          "file": "src/hive/integration.py",
+          "sha256": "dc10fd94bc14370a4c945b5e02682dca4ba3ed948ff2ddf2c4f10eac21a6e961",
+          "bytes": 18446
+        },
+        "after": {
+          "bytes": 18446,
+          "sha256": "dc10fd94bc14370a4c945b5e02682dca4ba3ed948ff2ddf2c4f10eac21a6e961"
+        }
+      },
+      {
+        "file": "src/hive/lab.py",
+        "before": {
+          "file": "src/hive/lab.py",
+          "sha256": "b78ddbf35be3b9ea05f6f56f2e98d12acaed70a1b1b336f2b35a84d095d68c33",
+          "bytes": 15652
+        },
+        "after": {
+          "bytes": 15652,
+          "sha256": "b78ddbf35be3b9ea05f6f56f2e98d12acaed70a1b1b336f2b35a84d095d68c33"
+        }
+      },
+      {
+        "file": "src/hive/lineage.py",
+        "before": {
+          "file": "src/hive/lineage.py",
+          "sha256": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3",
+          "bytes": 8303
+        },
+        "after": {
+          "bytes": 8303,
+          "sha256": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3"
+        }
+      },
+      {
+        "file": "src/hive/m1_workflow.py",
+        "before": {
+          "file": "src/hive/m1_workflow.py",
+          "sha256": "d04f6622d38b0900c77ae161ac2a9c8b83ad95dfc6d12e20f8721a145d20a5e1",
+          "bytes": 11503
+        },
+        "after": {
+          "bytes": 11503,
+          "sha256": "d04f6622d38b0900c77ae161ac2a9c8b83ad95dfc6d12e20f8721a145d20a5e1"
+        }
+      },
+      {
+        "file": "src/hive/m2_model.py",
+        "before": {
+          "file": "src/hive/m2_model.py",
+          "sha256": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+          "bytes": 79197
+        },
+        "after": {
+          "bytes": 79197,
+          "sha256": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861"
+        }
+      },
+      {
+        "file": "src/hive/m2_workflow.py",
+        "before": {
+          "file": "src/hive/m2_workflow.py",
+          "sha256": "c21b189a3e07960fa0b33c2b5ae77277a327bb44169371229d499276fc968179",
+          "bytes": 12875
+        },
+        "after": {
+          "bytes": 12875,
+          "sha256": "c21b189a3e07960fa0b33c2b5ae77277a327bb44169371229d499276fc968179"
+        }
+      },
+      {
+        "file": "src/hive/maintenance.py",
+        "before": {
+          "file": "src/hive/maintenance.py",
+          "sha256": "fdc1b75e8606d1968c1f4a41f8ee42361f14c2d5af17ce3945a5b84aee97d34d",
+          "bytes": 65923
+        },
+        "after": {
+          "bytes": 65923,
+          "sha256": "fdc1b75e8606d1968c1f4a41f8ee42361f14c2d5af17ce3945a5b84aee97d34d"
+        }
+      },
+      {
+        "file": "src/hive/memory_store.py",
+        "before": {
+          "file": "src/hive/memory_store.py",
+          "sha256": "e609952be4cb2d494f1dedb5ce20c3311526566260301fcc190e5c3201c5b7fe",
+          "bytes": 20738
+        },
+        "after": {
+          "bytes": 20738,
+          "sha256": "e609952be4cb2d494f1dedb5ce20c3311526566260301fcc190e5c3201c5b7fe"
+        }
+      },
+      {
+        "file": "src/hive/mission.py",
+        "before": {
+          "file": "src/hive/mission.py",
+          "sha256": "b8377b5ee24615d71319dbec634b17bb6f437b75c73faf876ba3e34f8dc3b3f2",
+          "bytes": 23715
+        },
+        "after": {
+          "bytes": 23715,
+          "sha256": "b8377b5ee24615d71319dbec634b17bb6f437b75c73faf876ba3e34f8dc3b3f2"
+        }
+      },
+      {
+        "file": "src/hive/model_dispatch.py",
+        "before": {
+          "file": "src/hive/model_dispatch.py",
+          "sha256": "ff14c2af515b1b05a1d15e387806d5bddd4faa3b23c793510740d81b10af0d44",
+          "bytes": 37258
+        },
+        "after": {
+          "bytes": 37258,
+          "sha256": "ff14c2af515b1b05a1d15e387806d5bddd4faa3b23c793510740d81b10af0d44"
+        }
+      },
+      {
+        "file": "src/hive/operational_learning.py",
+        "before": {
+          "file": "src/hive/operational_learning.py",
+          "sha256": "ed7ebb926ca52d94971c2b65b2ae53576e8bb1c70ea395af69f967040059d37c",
+          "bytes": 44049
+        },
+        "after": {
+          "bytes": 44049,
+          "sha256": "ed7ebb926ca52d94971c2b65b2ae53576e8bb1c70ea395af69f967040059d37c"
+        }
+      },
+      {
+        "file": "src/hive/operator_runtime.py",
+        "before": {
+          "file": "src/hive/operator_runtime.py",
+          "sha256": "d3a4885f1d35b066f748c6b0cb7bd24243eb6a2c29cc7a08689504ee875da91e",
+          "bytes": 36259
+        },
+        "after": {
+          "bytes": 36259,
+          "sha256": "d3a4885f1d35b066f748c6b0cb7bd24243eb6a2c29cc7a08689504ee875da91e"
+        }
+      },
+      {
+        "file": "src/hive/orchestrator.py",
+        "before": {
+          "file": "src/hive/orchestrator.py",
+          "sha256": "3342a5bffe1821c85f2e6878604ba460e08b3307472af1e48f049d7dfed6e4b9",
+          "bytes": 55354
+        },
+        "after": {
+          "bytes": 55354,
+          "sha256": "3342a5bffe1821c85f2e6878604ba460e08b3307472af1e48f049d7dfed6e4b9"
+        }
+      },
+      {
+        "file": "src/hive/pressure.py",
+        "before": {
+          "file": "src/hive/pressure.py",
+          "sha256": "eb22ef18544d3c96ef69110cb8a82a82e419a0a6cdb9c7bf1dc2b500be7fc6ab",
+          "bytes": 79268
+        },
+        "after": {
+          "bytes": 79268,
+          "sha256": "eb22ef18544d3c96ef69110cb8a82a82e419a0a6cdb9c7bf1dc2b500be7fc6ab"
+        }
+      },
+      {
+        "file": "src/hive/selection_pipeline.py",
+        "before": {
+          "file": "src/hive/selection_pipeline.py",
+          "sha256": "b66e5ea23df17851480da225fd64387921f74ff00a2a8d4eb42911c32b6e47f0",
+          "bytes": 40078
+        },
+        "after": {
+          "bytes": 40078,
+          "sha256": "b66e5ea23df17851480da225fd64387921f74ff00a2a8d4eb42911c32b6e47f0"
+        }
+      },
+      {
+        "file": "src/hive/side_tasks.py",
+        "before": {
+          "file": "src/hive/side_tasks.py",
+          "sha256": "42ad971ca1cf51bd205123b5e89253a5c0d63c6759a3d584c94e578d584d0b30",
+          "bytes": 60689
+        },
+        "after": {
+          "bytes": 60689,
+          "sha256": "42ad971ca1cf51bd205123b5e89253a5c0d63c6759a3d584c94e578d584d0b30"
+        }
+      },
+      {
+        "file": "src/hive/skill_specialist.py",
+        "before": {
+          "file": "src/hive/skill_specialist.py",
+          "sha256": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c",
+          "bytes": 33869
+        },
+        "after": {
+          "bytes": 33869,
+          "sha256": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c"
+        }
+      },
+      {
+        "file": "src/hive/source_workflow.py",
+        "before": {
+          "file": "src/hive/source_workflow.py",
+          "sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+          "bytes": 135212
+        },
+        "after": {
+          "bytes": 135212,
+          "sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14"
+        }
+      },
+      {
+        "file": "src/hive/storage.py",
+        "before": {
+          "file": "src/hive/storage.py",
+          "sha256": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+          "bytes": 17550
+        },
+        "after": {
+          "bytes": 17550,
+          "sha256": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92"
+        }
+      },
+      {
+        "file": "src/hive/supervisor.py",
+        "before": {
+          "file": "src/hive/supervisor.py",
+          "sha256": "05c5ea5715abcc4768613dd6a03b72e8e133d41ee16d1e949ccfd22d9218663e",
+          "bytes": 39383
+        },
+        "after": {
+          "bytes": 39383,
+          "sha256": "05c5ea5715abcc4768613dd6a03b72e8e133d41ee16d1e949ccfd22d9218663e"
+        }
+      },
+      {
+        "file": "src/hive/task_cli.py",
+        "before": {
+          "file": "src/hive/task_cli.py",
+          "sha256": "4b99bacde8809c14830e0d58094fcaa7982b09de6394b9fb9329805eef5a2c07",
+          "bytes": 34304
+        },
+        "after": {
+          "bytes": 34304,
+          "sha256": "4b99bacde8809c14830e0d58094fcaa7982b09de6394b9fb9329805eef5a2c07"
+        }
+      },
+      {
+        "file": "src/hive/task_context.py",
+        "before": {
+          "file": "src/hive/task_context.py",
+          "sha256": "841c9e393b3737ce4a13bc09a7978515ddfa9d7d7bd995bc28483ec9ebcee67d",
+          "bytes": 61094
+        },
+        "after": {
+          "bytes": 61094,
+          "sha256": "841c9e393b3737ce4a13bc09a7978515ddfa9d7d7bd995bc28483ec9ebcee67d"
+        }
+      },
+      {
+        "file": "src/hive/video_mission.py",
+        "before": {
+          "file": "src/hive/video_mission.py",
+          "sha256": "4308712fbed509e3c720d75168aefd6dc710a9d9c13d022a69b71930a0a9967d",
+          "bytes": 20612
+        },
+        "after": {
+          "bytes": 20612,
+          "sha256": "4308712fbed509e3c720d75168aefd6dc710a9d9c13d022a69b71930a0a9967d"
+        }
+      },
+      {
+        "file": "src/hive/work_orders.py",
+        "before": {
+          "file": "src/hive/work_orders.py",
+          "sha256": "756063676b405441ceeb3499e664da01030492f31e3204991ea74f6e4f7217b5",
+          "bytes": 70346
+        },
+        "after": {
+          "bytes": 70346,
+          "sha256": "756063676b405441ceeb3499e664da01030492f31e3204991ea74f6e4f7217b5"
+        }
+      },
+      {
+        "file": "src/hive/work_queue.py",
+        "before": {
+          "file": "src/hive/work_queue.py",
+          "sha256": "ae55d8e7fcb5082d7128e758d08d124047a7b4a84c0ed8a2cc4c7c27f67dac6a",
+          "bytes": 5814
+        },
+        "after": {
+          "bytes": 5814,
+          "sha256": "ae55d8e7fcb5082d7128e758d08d124047a7b4a84c0ed8a2cc4c7c27f67dac6a"
+        }
+      },
+      {
+        "file": "src/hive/workflow_candidate.py",
+        "before": {
+          "file": "src/hive/workflow_candidate.py",
+          "sha256": "1c7ebc8e71dd90c28da44a24b75233bf1118323d756b718e4fdce7e995943df9",
+          "bytes": 6859
+        },
+        "after": {
+          "bytes": 6859,
+          "sha256": "1c7ebc8e71dd90c28da44a24b75233bf1118323d756b718e4fdce7e995943df9"
+        }
+      },
+      {
+        "file": "src/hive/workflow_graph.py",
+        "before": {
+          "file": "src/hive/workflow_graph.py",
+          "sha256": "d76cd79bdeacf6a89fdc2ad28766ec6421fa20f49ea4dc89e6a6bad5757bab0d",
+          "bytes": 55128
+        },
+        "after": {
+          "bytes": 55128,
+          "sha256": "d76cd79bdeacf6a89fdc2ad28766ec6421fa20f49ea4dc89e6a6bad5757bab0d"
+        }
+      }
+    ],
+    "static_call_count": 268,
+    "static_call_unique_files": 43,
+    "retained_tests": [
+      {
+        "path": "C:\\hive-work\\p12-checks\\artifact-reader-1796581254491833900\\report.json",
+        "sha256": "de77a0d83b2ac3219e5258a7f3a84ee5239c8bf7fa783ba57f60840222e7fcd7",
+        "passed": 28,
+        "skips": [
+          {
+            "case": "file-symlink",
+            "reason": "Windows symlink privilege unavailable",
+            "winerror": 1314
+          },
+          {
+            "case": "directory-symlink",
+            "reason": "Windows symlink privilege unavailable",
+            "winerror": 1314
+          }
+        ],
+        "source_sha256": {
+          "C:\\hive-work\\cmp\\src\\hive\\executable_skills.py": "fbe771ba5b1c21b99216159babe305ff77a9a710cb11859632a8ff72616647bf",
+          "C:\\hive-work\\cmp\\src\\hive\\storage.py": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92"
+        },
+        "shared_method": false
+      },
+      {
+        "path": "C:\\hive-work\\p12-checks\\artifact-reader-1796581456119869200\\report.json",
+        "sha256": "77aa7fe40c67f4767334bf143c7438b9d9befd6b0d01c32068961c3cf11078ab",
+        "passed": 28,
+        "skips": [
+          {
+            "case": "file-symlink",
+            "reason": "Windows symlink privilege unavailable",
+            "winerror": 1314
+          },
+          {
+            "case": "directory-symlink",
+            "reason": "Windows symlink privilege unavailable",
+            "winerror": 1314
+          }
+        ],
+        "source_sha256": {
+          "C:\\hive-work\\cmp\\src\\hive\\executable_skills.py": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381",
+          "C:\\hive-work\\cmp\\src\\hive\\storage.py": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92"
+        },
+        "shared_method": true
+      }
+    ],
+    "readback_entries": 20,
+    "artifact_reference_occurrences": 16,
+    "artifact_unique_count": 14,
+    "entry_statuses": {
+      "ok": 18,
+      "not_opened_protected_path": 2
+    },
+    "canonical_independent_reads": [
+      {
+        "ref": "artifacts/0a122127c286716c88cd84cd5352144623b8155b814a955bf772739521a2d4f3.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/1d99fba7bbc65938cd945f5e970ad1359a4c1c5110cfa0b89c2966ef1f4985a0.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/5eae2b9d3399973949699b82ce043a6d0dcf4e427811f3cc62b2d81c0e60f790.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/6bd46f6ac37285e29a168fe8fe57e681d2a296f9a87f0d22b8531eed25830fd9.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/869adb00153d721e1eac407735f15dcc5a591975f570bf29dfb52aa093045c74.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/8f525b8e08a40859e6d2a3f017d650578530986061e197d6177927dcf9e7f816.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/94c7c8c48cc55c72f068d658307609233a63aa46d5b209225e99c9781783f0fa.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/9d51e82ee9ba58b8a70bec26de6e96cdf5d613273ffa5c333e89e877c6ba8540.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/a2a5d2415479deeebffeefd47f6e3390d66db71a542e722dacae3066ae030f22.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/bddbc30736d9797027a668bde2dbae925057541eb409bcc4dbab800a062a42f6.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/c25fd06e3f5668d5268399ee16fee597759f0b6ae5c55a34246096d384b6da4e.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/de2152c92aa1fe5fa11e3019638c237027c38902c497f17d273b59db8d400827.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/df3c559075cbd3fe0d2fb25da6187f2b9269607af1d973be0f9cca60f04e8793.json",
+        "status": "PASS",
+        "type": "dict"
+      },
+      {
+        "ref": "artifacts/e200a63697575f1ded36f5a303accc9ae9982152282fa99f31d8d33423bda49a.json",
+        "status": "PASS",
+        "type": "dict"
+      }
+    ],
+    "alias_identity": true,
+    "class_bases": [
+      "object"
+    ],
+    "write_methods_present": [],
+    "query_only": 1,
+    "source_bytes_reduced": 477,
+    "installed_reclaimed_bytes": 0,
+    "retained_backup_bytes": 85900,
+    "owner_bytes_before": 103450,
+    "owner_bytes_after": 102973,
+    "actual_change": "Exact one-method replacement only: ReadOnlyStore.read_artifact = Store.read_artifact. Before/after bytes and supplied digests match. Store.read_artifact AST excluding its local re import equals the original duplicate AST.",
+    "read_only_behavior": "ReadOnlyStore still derives directly from object. Its constructor/get/keys/artifact_ref/close are unchanged; no Store initialization or inherited mutation APIs. Existing-db check, timeout=30, mode=ro, immutable=1 only with neither WAL nor SHM, query_only=ON, live-WAL reading and explicit close remain. Independent canonical query_only observation=1.",
+    "validation": "Same string/fullmatch lower-case content-addressed .json reference validation; symlink refusal; read bytes; digest-before-JSON parse; same error classes/messages, scalar/list behavior and nonfinite handling. Method globals and traceback/function identity change to storage.py as expected. Existing ancestor-link/race limitations are unchanged.",
+    "consumer_trace": [
+      "cli.py -> selection_pipeline.cli -> outcome_learning.collect/readiness_snapshot -> executable_skills grounded_episode/grounded_failure/get_skill(readonly=True), and skill_specialist readonly dataset/status/load_ranker.",
+      "m2_model.Model.body -> _adapter_binding -> ReadOnlyStore -> shared read_artifact for base/active adapter; selection_pipeline.active -> Checkpoints._load. Candidate path -> _evaluation_binding -> SP.frozen/_readable/_pin_problems -> lineage.get/metadata_of.",
+      "All 268 static read_artifact attribute calls across 43 src/hive files independently recomputed. Static union is not dynamic receiver/frequency proof. Writable consumers already use Store; get-only ReadOnlyStore uses are not artifact-reader uses. outcome_learning._Ctx's separate diagnostic parser and selection_pipeline.open_readonly are intentionally excluded."
+    ],
+    "existing_33_tests": {
+      "kind": "retained author run, not independent rerun",
+      "path": "C:/hive-work/p09-checks/operational-20261206T102424/pytest.log",
+      "sha256": "41f2ed4c301ed686e9fa5d23b1a56b8ea7ba0d1fad5111dbbb95597c040a59e9",
+      "passed": 33,
+      "pytest_seconds": 7.16
+    }
+  },
+  "B": {
+    "checks": {
+      "exact_project_key_set": true,
+      "exact_project_all_values": true,
+      "exact_inventory": true,
+      "retained_manifest_matches_current_disk": true,
+      "listed_editable_files_match_disk": true,
+      "exact_written_text": true,
+      "native_text_matches_current_disk": true,
+      "native_html_matches_current_disk": true,
+      "http_all_match": true,
+      "fresh_mcp_pid_and_token": true,
+      "fresh_preview_pid_and_token": true
+    },
+    "disk_manifest": {
+      "game.json": [
+        846,
+        "b515a40de0bd65b9a6a3179ab8a5d90f630cd225256dc8f7a869d1528408308f"
+      ],
+      "index.html": [
+        437,
+        "43c5e306046414e7fe188baeb2845bd39dcab746ecbb150da44f4d065285081b"
+      ],
+      "p09-acceptance.txt": [
+        79,
+        "8525e2743efb1b7eafef8336b29a127e33db48bf1cd24c3269579fec7775461a"
+      ]
+    },
+    "project_field_count": 28,
+    "native_server": {
+      "protocolVersion": "2025-11-25",
+      "serverInfo": {
+        "name": "opendesign",
+        "title": "OpenDesign",
+        "version": "0.0.1"
+      }
+    },
+    "tool_names": [
+      "opendesign_discover",
+      "opendesign_catalog",
+      "opendesign_project_read",
+      "opendesign_file_read",
+      "opendesign_asset_read",
+      "opendesign_verify",
+      "opendesign_project_write",
+      "opendesign_file_write",
+      "opendesign_asset_write",
+      "opendesign_studio_action",
+      "opendesign_capability_run",
+      "opendesign_job_read",
+      "opendesign_publish",
+      "opendesign_present",
+      "opendesign_job_write"
+    ],
+    "sessions": [
+      {
+        "label": "create1",
+        "pid": 24120,
+        "start_token": "134410549787152968",
+        "children_before_stop": [
+          {
+            "pid": 37636,
+            "token": "134410549792756746",
+            "cmd": "\"C:\\Program Files\\nodejs\\node.exe\" --experimental-strip-types C:\\hive-work\\opengame-native-04d426f\\server.ts"
+          }
+        ],
+        "stop": "stdin-eof",
+        "children_stopped_by_token": [
+          {
+            "pid": 37636,
+            "token": "134410549792756746",
+            "cmd": "\"C:\\Program Files\\nodejs\\node.exe\" --experimental-strip-types C:\\hive-work\\opengame-native-04d426f\\server.ts"
+          }
+        ],
+        "children_after_stop": [],
+        "exit_code": 0,
+        "duration_s": 4.163640737533569
+      },
+      {
+        "label": "write1",
+        "pid": 36824,
+        "start_token": "134410549995181344",
+        "children_before_stop": [
+          {
+            "pid": 12620,
+            "token": "134410550000465305",
+            "cmd": "\"C:\\Program Files\\nodejs\\node.exe\" --experimental-strip-types C:\\hive-work\\opengame-native-04d426f\\server.ts"
+          }
+        ],
+        "stop": "stdin-eof",
+        "children_stopped_by_token": [
+          {
+            "pid": 12620,
+            "token": "134410550000465305",
+            "cmd": "\"C:\\Program Files\\nodejs\\node.exe\" --experimental-strip-types C:\\hive-work\\opengame-native-04d426f\\server.ts"
+          }
+        ],
+        "children_after_stop": [],
+        "exit_code": 0,
+        "duration_s": 4.151231527328491
+      },
+      {
+        "label": "reopen1",
+        "pid": 39860,
+        "start_token": "134410550253029694",
+        "children_before_stop": [
+          {
+            "pid": 32536,
+            "token": "134410550258614600",
+            "cmd": "\"C:\\Program Files\\nodejs\\node.exe\" --experimental-strip-types C:\\hive-work\\opengame-native-04d426f\\server.ts"
+          }
+        ],
+        "stop": "stdin-eof",
+        "children_stopped_by_token": [
+          {
+            "pid": 32536,
+            "token": "134410550258614600",
+            "cmd": "\"C:\\Program Files\\nodejs\\node.exe\" --experimental-strip-types C:\\hive-work\\opengame-native-04d426f\\server.ts"
+          }
+        ],
+        "children_after_stop": [],
+        "exit_code": 0,
+        "duration_s": 4.2163965702056885
+      }
+    ],
+    "current_start_tokens": {
+      "12620": null,
+      "24120": null,
+      "32536": null,
+      "36824": null,
+      "37636": null,
+      "39860": null
+    },
+    "dependencies": [
+      {
+        "package": "@modelcontextprotocol/server",
+        "installed": "2.4.0",
+        "locked": "2.4.0",
+        "version_matches": true,
+        "integrity": "sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q=="
+      },
+      {
+        "package": "@modelcontextprotocol/core",
+        "installed": "2.0.0",
+        "locked": "2.0.0",
+        "version_matches": true,
+        "integrity": "sha512-pJCEwGG7Lfr/+PQp9ZTwKXNeO5wzbfKL7H3MYpCorM4oFBoQrdjnBgEoqG+RjhsvS1FKrDbKux+M1HhlnGWqcA=="
+      },
+      {
+        "package": "zod",
+        "installed": "4.6.7",
+        "locked": "4.6.7",
+        "version_matches": true,
+        "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
+      },
+      {
+        "package": "hyperframes",
+        "installed": "0.9.7",
+        "locked": "0.9.7",
+        "version_matches": true,
+        "integrity": "sha512-fVhOCR8qbQOMq/94PttLNZNLpp0SRJ7vTo/mjp+HnoFHRCj/iYv7i9y/SokAQoSpZFFXqpBNGrVkaedeKup09g=="
+      },
+      {
+        "package": "gsap",
+        "installed": "3.15.0",
+        "locked": "3.15.0",
+        "version_matches": true,
+        "integrity": "sha512-dMW4CWBTUK1AEEDeZc1g4xpPGIrSf9fJF960qbTZmN/QwZIWY5wgliS6JWl9/25fpTGJrMRtSjGtOmPnfjZB+A=="
+      },
+      {
+        "package": "linkedom",
+        "installed": "0.18.15",
+        "locked": "0.18.15",
+        "version_matches": true,
+        "integrity": "sha512-o0w7eD/SvoCao+pUi6dzocCLuMR11g4Tv/et0W2OUzwWmUcewntSzyl+Ua/K+0yKym0Y/Mav3nFAaI5Av5jvZg=="
+      },
+      {
+        "package": "@hyperframes/parsers",
+        "installed": "0.9.7",
+        "locked": "0.9.7",
+        "version_matches": true,
+        "integrity": "sha512-bmchEm9UEyKG2OIAI/h5SFIp5VqHpqMgdxZL0jSAdeGeVlOUCY5tSODgLlRsFFheKMwI+uyGUc3lWcgLe901Eg=="
+      },
+      {
+        "package": "esbuild",
+        "installed": "0.28.2",
+        "locked": "0.28.2",
+        "version_matches": true,
+        "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA=="
+      },
+      {
+        "package": "puppeteer-core",
+        "installed": "25.16.0",
+        "locked": "25.16.0",
+        "version_matches": true,
+        "integrity": "sha512-VA5Pf54N8shfopNkZZXCdiiwfnnY8ZJYAMqFQRhlH5mGUhfwf53Ar770GPtdpTDLUqvQeYpIBtC9/G2Jij2IJw=="
+      }
+    ],
+    "builds": [
+      {
+        "label": "build-studio-1",
+        "pid": 31796,
+        "start_token": "134410545436411167",
+        "exit_code": 1,
+        "duration_s": 10.5,
+        "outcome": "error"
+      },
+      {
+        "label": "build-studio-2",
+        "pid": 32736,
+        "start_token": "134410545819834653",
+        "exit_code": 1,
+        "duration_s": 11.3,
+        "outcome": "error"
+      },
+      {
+        "label": "build-studio-3",
+        "pid": 31340,
+        "start_token": "134410546360077240",
+        "exit_code": 1,
+        "duration_s": 15.1,
+        "outcome": "error"
+      },
+      {
+        "label": "build-studio-4",
+        "pid": 30808,
+        "start_token": "134410546772666658",
+        "exit_code": 1,
+        "duration_s": 13.4,
+        "outcome": "error"
+      },
+      {
+        "label": "build-studio-5",
+        "pid": 33880,
+        "start_token": "134410547067384518",
+        "exit_code": 1,
+        "duration_s": 16.7,
+        "outcome": "error"
+      },
+      {
+        "label": "build-studio-6",
+        "pid": 28872,
+        "start_token": "134410547455048331",
+        "exit_code": 1,
+        "duration_s": 17.3,
+        "outcome": "error"
+      },
+      {
+        "label": "build-studio-7",
+        "pid": 3900,
+        "start_token": "134410547827206048",
+        "exit_code": 1,
+        "duration_s": 17.5,
+        "outcome": "error"
+      },
+      {
+        "label": "build-studio-8",
+        "pid": 28104,
+        "start_token": "134410548192249672",
+        "exit_code": 1,
+        "duration_s": 16.9,
+        "outcome": "error"
+      },
+      {
+        "label": "build-studio-9",
+        "pid": 19892,
+        "start_token": "134410548555216558",
+        "exit_code": 1,
+        "duration_s": 17.1,
+        "outcome": "error"
+      },
+      {
+        "label": "build-studio-10",
+        "pid": 38992,
+        "start_token": "134410548919430106",
+        "exit_code": 0,
+        "duration_s": 42.9,
+        "outcome": "ok"
+      }
+    ],
+    "install": {
+      "label": "npm-ci",
+      "argv": [
+        "C:/Program Files/nodejs/npm.cmd",
+        "ci",
+        "--ignore-scripts"
+      ],
+      "cwd": "C:/hive-work/opengame-native-04d426f",
+      "pid": 12860,
+      "start_token": "134410544566242644",
+      "started_at": 1796580856.2973917,
+      "root_bytes_before": 137581457,
+      "exit_code": 0,
+      "outcome": "ok",
+      "duration_s": 39.3,
+      "root_bytes_after": 1258984497,
+      "growth_bytes": 1121403040,
+      "free_c_bytes": 23140737024
+    },
+    "final_inventory_retained": {
+      "node_modules": {
+        "files": 57434,
+        "bytes": 872679693
+      },
+      "dot_git": {
+        "files": 154,
+        "bytes": 51319682
+      },
+      "npm_cache": {
+        "files": 2627,
+        "bytes": 248110345
+      },
+      "scratch_data": {
+        "files": 7,
+        "bytes": 2901
+      },
+      "studio_build": {
+        "files": 1026,
+        "bytes": 95743498
+      },
+      "mcp_ui_build": {
+        "files": 4,
+        "bytes": 639918
+      },
+      "scratch_total": {
+        "files": 3344,
+        "bytes": 259665958
+      },
+      "root_total": {
+        "files": 67115,
+        "bytes": 1376048460
+      },
+      "worktree_checked_out_excl_build_outputs_note": "root_total - .git - _scratch - node_modules (includes build outputs inside studio/, web/, mcp-ui/)",
+      "worktree_bytes": 192383127,
+      "vela_present": true,
+      "installed_pkgs": 1406,
+      "free_c_bytes": 22696189952
+    },
+    "source_binding_count": 276,
+    "all_source_bindings_match": true,
+    "relevant_bindings": [
+      {
+        "file": "game-projects.ts",
+        "sha256": "57e6503e536ab6ac10b46b074e860ddac859662e3689ee068fa2b72e8e7099eb",
+        "git_blob": "369f0bd86965832223ae2c3bbf14d4029b36b8e7",
+        "pinned_blob": "369f0bd86965832223ae2c3bbf14d4029b36b8e7",
+        "matches": true
+      },
+      {
+        "file": "hyperframes.ts",
+        "sha256": "c20e05cc902602cbd4ec64e23ccf06d99e17031f1eb8fe2436238f5b3bd49607",
+        "git_blob": "458715494417541d9e006dbcc0e65211e111f58d",
+        "pinned_blob": "458715494417541d9e006dbcc0e65211e111f58d",
+        "matches": true
+      },
+      {
+        "file": "kernel-dispatcher.ts",
+        "sha256": "a4930dda4ad663573831d675be5cef016ed1addbed3f65391749363a3c350f50",
+        "git_blob": "ad5a590eea1f31f721c690cc3084371e857708bb",
+        "pinned_blob": "ad5a590eea1f31f721c690cc3084371e857708bb",
+        "matches": true
+      },
+      {
+        "file": "mcp-tools.ts",
+        "sha256": "b9732cbe1cece67bace4e4ecba9397e650f0ff52b5db7289bf86119a2234f9ce",
+        "git_blob": "a259948c3717067762b23005bd5d567fa519f14f",
+        "pinned_blob": "a259948c3717067762b23005bd5d567fa519f14f",
+        "matches": true
+      },
+      {
+        "file": "mcp.ts",
+        "sha256": "efa5e69e8a211db0a88492e808e59b8774e0e9e9bd82568e23baee2a574c27f0",
+        "git_blob": "b44d825825b160389b1a08114b41d7ee6c23af91",
+        "pinned_blob": "b44d825825b160389b1a08114b41d7ee6c23af91",
+        "matches": true
+      },
+      {
+        "file": "package-lock.json",
+        "sha256": "e2035bf6a17c4aae59dfc829604b947031366f43fece395942c674bf71d28b69",
+        "git_blob": "090fcae7e49504a069a05c373f92ef5f65a6a17c",
+        "pinned_blob": "090fcae7e49504a069a05c373f92ef5f65a6a17c",
+        "matches": true
+      },
+      {
+        "file": "package.json",
+        "sha256": "26d7b7372c8c6fa23f7ca2f974b182806995a437baf01a6c8908a8f5b1749dd0",
+        "git_blob": "9dfb433dad4a144bfbda99aa6471953f234a6819",
+        "pinned_blob": "9dfb433dad4a144bfbda99aa6471953f234a6819",
+        "matches": true
+      },
+      {
+        "file": "preview.ts",
+        "sha256": "0674a74c51467510a5000170060bab956ba215311f99dbcb207bc4dee22d7073",
+        "git_blob": "4001e8eaa98dfa6ba0543842914b3262cd6ec8fb",
+        "pinned_blob": "4001e8eaa98dfa6ba0543842914b3262cd6ec8fb",
+        "matches": true
+      },
+      {
+        "file": "scripts/npm-runtime.mjs",
+        "sha256": "c1b5c279da9cee57f12be635e34698a74be30762cd504bdf931baffa9813070a",
+        "git_blob": "b7d2b6da674517b8cf7843c1ac986d9c17bf590a",
+        "pinned_blob": "b7d2b6da674517b8cf7843c1ac986d9c17bf590a",
+        "matches": true
+      },
+      {
+        "file": "scripts/runtime-lock.json",
+        "sha256": "77452a8154401b73736e4bce1f4b4d2ccb18a9a68ad27f60a89a60cfc3d11a44",
+        "git_blob": "57478697a07eee3fa9ff0b85a8cb51183b5e7056",
+        "pinned_blob": "57478697a07eee3fa9ff0b85a8cb51183b5e7056",
+        "matches": true
+      },
+      {
+        "file": "server.ts",
+        "sha256": "5d74369a95ce36b3e758ce93fdca2458232f2c33709d42337f4f011a9c611877",
+        "git_blob": "db31bf6f77af0ac70cfe8291e49ee9dd8ef225e5",
+        "pinned_blob": "db31bf6f77af0ac70cfe8291e49ee9dd8ef225e5",
+        "matches": true
+      },
+      {
+        "file": "shared/inline-video-result.js",
+        "sha256": "27e8484eda1f43970f40d482b0202145bc08a1f7adf42e4379db701a2f38c28e",
+        "git_blob": "0089358eb5ac6d2666a9060aa31a41b152cb075f",
+        "pinned_blob": "0089358eb5ac6d2666a9060aa31a41b152cb075f",
+        "matches": true
+      },
+      {
+        "file": "workspace.ts",
+        "sha256": "fc9cb15a1b072a6007576c421800683e5524d969386fb1be14946918fc945652",
+        "git_blob": "826a3c3917555abf8830fe04ee0d726a74ded1b3",
+        "pinned_blob": "826a3c3917555abf8830fe04ee0d726a74ded1b3",
+        "matches": true
+      }
+    ],
+    "source_closure_note": "273 existing files traced from mcp.ts and server.ts literal local import/from/dynamic-import edges, conservatively including type-only edges; plus package.json, package-lock.json and scripts/runtime-lock.json = 276 Git-verified source/lock bindings. No missing literal local target was observed. This is not a claim of a full pinned working tree or complete dynamic filesystem reachability.",
+    "current_installed_conditions": {
+      "hyperframes_version": "0.9.7",
+      "gsap_min_js_present": true,
+      "hyperframes_studio_index_html_present": true
+    },
+    "fresh_process_probe": {
+      "matching_processes": [],
+      "port_48731_listeners": [],
+      "observed_utc": "2026-12-06T18:38:29.2281049Z"
+    },
+    "timing_note": "Retained tool times are nested in native session times. npm stdout=33s; supervised npm run=39.3s. Build attempts 1-9 exit 1; attempt 10 exit 0 in 42.9s. No independent build/serve/restart run.",
+    "wholecheck_review": "The retained wholecheck compares get(k) values rather than key sets and all_pass excludes nested freshness booleans. Independent reconciliation here explicitly checks exact project key-set plus all 28 values, complete inventory object, freshness PID AND token, current disk and retained HTTP hashes; all pass. Thus those checker limitations do not change this observed result.",
+    "dependency_omission": "None identified for the frozen observed path. --ignore-scripts is explicit; browser/managed-runtime installation, rendering and optional media/export paths are not established.",
+    "canonical_growth_bytes": null
+  },
+  "resource_authority": {
+    "root_hold": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "outcome": null,
+      "pid": 21792,
+      "token": "134410452943140077",
+      "observed_growth": null
+    },
+    "owner_live_start_token": "134410452943140077",
+    "owned_opengame_holds": [
+      {
+        "rid": "dk-45c9f072e682",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 39352,
+        "token": "134410543945973275",
+        "observed_growth": {
+          "c:\\hive-work\\demo\\c5d": null,
+          "c:\\hive-work\\opengame-native-04d426f": null
+        }
+      },
+      {
+        "rid": "dk-c21a94db919f",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 38792,
+        "token": "134410545266982665",
+        "observed_growth": {
+          "c:\\hive-work\\demo\\c5d": null,
+          "c:\\hive-work\\opengame-native-04d426f": null
+        }
+      },
+      {
+        "rid": "dk-6747b7feb271",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 17908,
+        "token": "134410531383814959",
+        "observed_growth": {
+          "c:\\hive-work\\demo\\c5d": null,
+          "c:\\hive-work\\opengame-native-04d426f": 16580441
+        }
+      },
+      {
+        "rid": "dk-45c176051bc0",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 6828,
+        "token": "134410537952932072",
+        "observed_growth": {
+          "c:\\hive-work\\demo\\c5d": null,
+          "c:\\hive-work\\opengame-native-04d426f": 2023800
+        }
+      }
+    ],
+    "write_scope": [
+      "build/engine-20261204/cohesive/p12-reader-opengame-independent-review.json",
+      "build/engine-20261204/cohesive/p12-reader-opengame-independent-review.md"
+    ],
+    "note": "Verified immediately before each report write through explicitly closed executable_skills.ReadOnlyStore, checking disk_admission.REC + rid, RESERVED state, owner pid/token and fresh storage._start_token. Hold grants this reviewer only the named reports, regardless of broader demands in the root record."
+  },
+  "independent_execution": [
+    "Required first shell location/cwd/Git-root/branch/HEAD check; read relevant AGENTS/README/brief.",
+    "Read-only exact byte diff, AST equivalence, alias/MRO/API/query_only assertions, consumer call inventory and unique-file footprint.",
+    "Fourteen canonical content-addressed artifacts read only through ReadOnlyStore and explicitly closed; hold records read the same way.",
+    "Exact native transcript/project/inventory/text/current disk/retained HTTP reconciliation; official source lock/blob bindings and installed relevant versions.",
+    "Fresh read-only PID/start-token and process/port probes; source/public/input hashes compared before and after report writes."
+  ],
+  "not_executed": [
+    "No fixture or pytest rerun, temp/test output, source/config/Store mutation, bytecode write, model/GPU/API call, build/serve/restart, download, cleanup or stop.",
+    "No private evaluator/reserved TV/brain read, nested worker, P10 report edit, terminal source-job control, publication or full P09/P12 acceptance."
+  ],
+  "integrity": {
+    "reviewed_file_count": 570,
+    "reviewed_files_before": {
+      "C:\\hive-work\\cmp\\AGENTS.md": {
+        "sha256": "5266a1af48d6f34300212179e15ad48e267872b505f31a52fb56d687830301b2",
+        "bytes": 4822
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-adapter-gated-requirements.json": {
+        "sha256": "df861edad61aba1dc24e97e9368dab6d2564dece8ff6f896f96713f176eb2b26",
+        "bytes": 15129
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-acceptance-result.json": {
+        "sha256": "14d9f6f386699294afa3d371cc89b9c3d1128f308eef88c3d1b997e648339de4",
+        "bytes": 1180
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-build-b-admission.json": {
+        "sha256": "c471654d1de18f5de5f716b97f3e9686cb2797c19bfa19e4ff1b4f0888b9d9fa",
+        "bytes": 983
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-build-b-release.json": {
+        "sha256": "a9a114b850607b9ab30265e4db11be36f863cf1d3c8362083d7d7059af16385e",
+        "bytes": 1162
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-build-b-release.request.json": {
+        "sha256": "ae3a78667167c2e5c63d537ffe9d240040aeea98ca134b75dd8868314d4db10e",
+        "bytes": 107
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-build-loop.py": {
+        "sha256": "e4a85419f75cb995aded1a486aa6b96b1cfcb24551fef5a67610a3207838ae2f",
+        "bytes": 1688
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-closure-a-admission.json": {
+        "sha256": "498aadceaeea058188e9e47b295102caa080e31328bb3da513f05d3082d069cb",
+        "bytes": 990
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-closure-a-release.json": {
+        "sha256": "491fb885f069fd00f3bbad5d0245b288cdd732c0035977921a1b7a58faec1397",
+        "bytes": 1169
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-closure-a-release.request.json": {
+        "sha256": "48e41d1c5697bb97e63236ad26aed57b0ff30c7d4e20a07d679a9ad393a42cfa",
+        "bytes": 107
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-closure-plan.md": {
+        "sha256": "01bb61f2f94c9c3fc2405e18deb76d33b3951da7f3cd08f6d7d8d5275a762fd7",
+        "bytes": 9794
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-driver.py": {
+        "sha256": "edcb4510c9772eb37a630354ea4d51feef67a2930ea66deaadc48631b9bb563f",
+        "bytes": 6301
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-hold.py": {
+        "sha256": "9f8e3bed73e7536d9fdea9f4f729fe055d604da7715668ee8706dc5df801c1ee",
+        "bytes": 1825
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\01-fetch.log": {
+        "sha256": "6e5f102715d4f729770ec5b08ff23dd0f5adf8c2982d22beba1320a356590259",
+        "bytes": 215
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\02-pinned-lstree.log": {
+        "sha256": "61d99a7165ff3117d98ff2159be8acab53260ca710bc05dfd97633b095a164e4",
+        "bytes": 280
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\03-materialize.json": {
+        "sha256": "2524d9133e3c9759cacd984da1ce0dbf775bf28ea76ed2441a88991b0cdae4e8",
+        "bytes": 1546
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\04-static-bare-imports.json": {
+        "sha256": "6bc820b6c679ed6724585ee4b99d112732b6bdc209d622e217cdf54a7287e020",
+        "bytes": 348
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\05-materialize-data-refs.json": {
+        "sha256": "8630776ae873a952f6e958425840609c9148a1d3a3b68cc4bcc51f031efb4236",
+        "bytes": 1341
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\06-materialize-data-literals.json": {
+        "sha256": "89f27b520ddfcfe4bbc885316714981face62a53dd7f0b47aa01cc29ddaf9b92",
+        "bytes": 1341
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\07-materialize-icons.json": {
+        "sha256": "57af36945409b638116c850ae296e8f734cc7d256aae4899ad2e0b8affb0c004",
+        "bytes": 1341
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\08-npm-ci-offline.stderr.txt": {
+        "sha256": "92e595b9ec5b7dc7ce44864f259c4db4911ec08b6e367b414d34cbc77aa23f07",
+        "bytes": 934
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\08-npm-ci-offline.stdout.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\09-resource-check-install.json": {
+        "sha256": "b85af840c3343c325795205e19d8e6067ecfb80d165932f28713383904521817",
+        "bytes": 1126
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\10-resource-check-build.json": {
+        "sha256": "922de514108069ec3c1101c8b9d8578f7ee70d169b93f3f7845b40cda59ce84c",
+        "bytes": 1018
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\11-library-dirs-named.json": {
+        "sha256": "5264b0c65b14ff8fbfd03babd420dd57a928fafb7ebea6e3adea36923dae128f",
+        "bytes": 292
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\12-project-manifest-before-reopen.json": {
+        "sha256": "6e12739b3ceaba6b29f43c4f6469aec44ed85a6297dd7f5f8dc3229d60a0de5c",
+        "bytes": 312
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\13-final-inventory.json": {
+        "sha256": "119d7080027977758743f7f8bdf39c42b8e175d162941021ece16f3bbaf0f0c5",
+        "bytes": 764
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\native-create1.json": {
+        "sha256": "f3cb79639162db7a0ee802200a153c6847e8534138d2e5d2138a88ce28e5feb7",
+        "bytes": 33513
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\native-discover1.json": {
+        "sha256": "9d73193bca9fc2cd058c5cd21e51ac0a9001a62bc38a1d3cc4779568ab1b7cb2",
+        "bytes": 1493
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\native-discover2.json": {
+        "sha256": "f31fb3e349fec5e5d7a95a75d543daf2dd7b4d441b675655ffca467c39f2aa73",
+        "bytes": 1376
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\native-discover3.json": {
+        "sha256": "33aa58419c259a4e9ad9ab1f8199f94a052546b434e9cd9507013b5c2f23e492",
+        "bytes": 1376
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\native-discover4.json": {
+        "sha256": "d844384d88f0db42f4efa150675ea5b94e2d7646bda8817def5b1b92c602a212",
+        "bytes": 58403
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\native-reopen1.json": {
+        "sha256": "56518faf3b5f2e096d35cb4a308865c3b8ba93acddefb568c1bbb3726d704e7e",
+        "bytes": 11969
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\native-resources1.json": {
+        "sha256": "b40830c78027ed8d213422a2760c642d5753d72887e8c9ff3fd66eac5fccae9b",
+        "bytes": 23888
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\native-workspace1.json": {
+        "sha256": "51f249e85f4407712d52289c41cb66f0344e56dad01659034992e355a7abdd34",
+        "bytes": 6368
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\native-write1.json": {
+        "sha256": "d62217a28f2a7158560b75ea69e98e436d329f1d3fb4a30c48ac7ac66b8cd28d",
+        "bytes": 13838
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-1.json": {
+        "sha256": "8e632e5912c7960af65d72d19fe1230d7995fd844b0892bde11e788dc2d467e8",
+        "bytes": 445
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-1.samples.jsonl": {
+        "sha256": "35850db6d1eb54f6da442a8ac4df13ceb768eb0204d2be66a73d4eeca1a409af",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-1.stderr.txt": {
+        "sha256": "da6b2a294c16e1c967d64b3e9ea4c090a270b90c0864c860d23a5bf3a0fbce26",
+        "bytes": 1060
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-1.stdout.txt": {
+        "sha256": "8adda9acd3b4ce05230765ab86e20b0f6c4ede9dea6f344430346927bd574fec",
+        "bytes": 465
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-10.json": {
+        "sha256": "307554203779b9f3400386457110b03af0d576b11e08367223d6da8ed595863c",
+        "bytes": 444
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-10.samples.jsonl": {
+        "sha256": "9dbe33b44aee53cbf205c07fe52412e815988e1b9193d34d98ca1b8e06507645",
+        "bytes": 146
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-10.stderr.txt": {
+        "sha256": "4893aff21d07b987271c676023e775e6aa7382b627296eaff8b2570c7d8d2cb3",
+        "bytes": 3517
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-10.stdout.txt": {
+        "sha256": "571175ccb29f5ed14e8a2fe41ac2abb31c3b13009edcb2bbd84b861bed4a5ef2",
+        "bytes": 73482
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-2.json": {
+        "sha256": "7c936a396e7701d5ba4c35115d602df058f312957f385addd6117b6a616dc7d2",
+        "bytes": 442
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-2.samples.jsonl": {
+        "sha256": "4af3f775340f861ffa5dd82bddcaf48528c0ab5ee12d7a6e5af4a7189eb161b1",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-2.stderr.txt": {
+        "sha256": "e0b3045d63e559bab598b14c5df5db7100af0d56a6988e7629d7484f55543dee",
+        "bytes": 1042
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-2.stdout.txt": {
+        "sha256": "8adda9acd3b4ce05230765ab86e20b0f6c4ede9dea6f344430346927bd574fec",
+        "bytes": 465
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-3.json": {
+        "sha256": "1b3d3ab0069a62fb8f797af821ad1eb9c0f58a0e8e2fd7f32cdd88a8b93e34f6",
+        "bytes": 445
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-3.samples.jsonl": {
+        "sha256": "466c92c36f6191a7c875977c1ad422ada8b0894bbd10bfd2304ad0cc72f5ad78",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-3.stderr.txt": {
+        "sha256": "464d085ad29302b412f7a4c89079daf96daf782eda688121e920ffc67b94c450",
+        "bytes": 736
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-3.stdout.txt": {
+        "sha256": "455e1ae1164c397330fef94353817f7f9aca6c347bdc7f1f67129cf6881a6623",
+        "bytes": 668
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-4.json": {
+        "sha256": "e4d3ffcf7e57a12631c568df44ee41c8a4ede44bd46abaf47e28c3269e1bd5df",
+        "bytes": 445
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-4.samples.jsonl": {
+        "sha256": "2845339bf9b381d98a3bff51ee73a60cf81621fcc26fa308106d0690511cee78",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-4.stderr.txt": {
+        "sha256": "5d471a09adb3436723c66ebde00eb5f74ca93f8f22337e0585f83d99f35794d1",
+        "bytes": 739
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-4.stdout.txt": {
+        "sha256": "c1904d0a3ec0d7be8cfd6e2772406c90793c6dfecf148ef725f2b50117cb4bf1",
+        "bytes": 668
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-5.json": {
+        "sha256": "0203dceb5dcf7bfa8fc37b0dad4234967a3af12f17bb0ace698ae666f5bfd5b5",
+        "bytes": 445
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-5.samples.jsonl": {
+        "sha256": "5c3e561be5a75bb9b50e39800b4801cbd3d743d1e387f3ad903be0fa8869869e",
+        "bytes": 72
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-5.stderr.txt": {
+        "sha256": "e11e612425ad6214c5cb541062e0ad72539f43a6977b64bfe52f92ca62d93aa7",
+        "bytes": 739
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-5.stdout.txt": {
+        "sha256": "7069826caaccbd6b62f9b89f86c1b931469463bfa4391d3665c0da662d31d9f2",
+        "bytes": 668
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-6.json": {
+        "sha256": "6b070ba78cb8e5c40c505b83588a5678a6265961d5823e90d4344d9dd41b4329",
+        "bytes": 445
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-6.samples.jsonl": {
+        "sha256": "56f91b812061b2a90bea7dc11230dde31ddcf17dcf07fa2c2150d85113076d13",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-6.stderr.txt": {
+        "sha256": "bfe5209f326ccb168f32715e92b94b8053a24b118fbbdd3c302d2b2e090b4eca",
+        "bytes": 755
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-6.stdout.txt": {
+        "sha256": "f3aefa0038c524a9635522206298b4899f990aff2a1e2743da04686f537c6d86",
+        "bytes": 669
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-7.json": {
+        "sha256": "7acbf83cf68f8fbec77ab5718905dd9b21502aa38b48413819264a8507e89a70",
+        "bytes": 444
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-7.samples.jsonl": {
+        "sha256": "793f36f570377193bd8fdce4fed5bc822d30c3264c723e9f5a9c2d8376dd10a8",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-7.stderr.txt": {
+        "sha256": "cc7b69e4c57169b54959f65823967b2de740a0564a1ff253719172c004449e57",
+        "bytes": 755
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-7.stdout.txt": {
+        "sha256": "3221664cee3cd6baffb91e8738ef86822093df101c1f51489d47fcce87019c6f",
+        "bytes": 669
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-8.json": {
+        "sha256": "ede5526e19a9a3119aa5af52e84e4957f37c14d303a05ea967d3f5536bd95e8c",
+        "bytes": 445
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-8.samples.jsonl": {
+        "sha256": "e170417d8038e7fcdca968f4c944a599d0210b1bc3f9bab9a2922a24b21967da",
+        "bytes": 72
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-8.stderr.txt": {
+        "sha256": "c26af5a04e28c9c7e326d4b5a1869e6d96e84b33d2dab7178132ec7618d36143",
+        "bytes": 756
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-8.stdout.txt": {
+        "sha256": "371bd24977bf8e0b929cbe3ad951bf594aa3a4a86f01014b5136e005ade7826a",
+        "bytes": 669
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-9.json": {
+        "sha256": "14049d904364b223f378974b6de958564e7efcf065e9f56e98b88f9321d2041c",
+        "bytes": 445
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-9.samples.jsonl": {
+        "sha256": "a08662fa59bcdcacd8d8ffee78e9138a4f6f8729cb4490b258a74ff2c7064ecc",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-9.stderr.txt": {
+        "sha256": "b18b3afe2ed5b46b2a2041dd52412352abd8af2d608da600255467ded01cd569",
+        "bytes": 761
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-build-studio-9.stdout.txt": {
+        "sha256": "b39d9f9f27177eaa9b3219245938e2eb28405285d962306ee327d810b5241db6",
+        "bytes": 669
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-npm-ci.json": {
+        "sha256": "5f4b73f3ec4f683f5091761f42924fc8a14508c2fb3233a91cc493ab7b4634a9",
+        "bytes": 440
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-npm-ci.samples.jsonl": {
+        "sha256": "2b8b9605be80c53dd72056a1668220e4b46ff8d3b0217e3864f695e5841d3104",
+        "bytes": 146
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-npm-ci.stderr.txt": {
+        "sha256": "ace04341a0680a9a04eaed9416a958283d766537894f20a16526e3ca54265034",
+        "bytes": 7704
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-npm-ci.stdout.txt": {
+        "sha256": "b8b2db01d39ab488136992013f9115d84871e075d557f685700253651941f4d9",
+        "bytes": 28
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-1.json": {
+        "sha256": "4646183ab69ba6334abcd4433251db9a70da8236da175912cc8b32936ac19ead",
+        "bytes": 578
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-1.samples.jsonl": {
+        "sha256": "4de899d536939c706e3a8a96117739f4bcf4e1e1b18b152aac2b2d571a69d761",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-1.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-1.stdout.txt": {
+        "sha256": "4532be3dd6635f5226660bc2193024135162741b0a9dec766e02cf6833ec9cec",
+        "bytes": 164
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-2.json": {
+        "sha256": "7483c7c09cfecd4d6ea5b10bafab2708b4d10fc433ef431322408884bf2bc31d",
+        "bytes": 860
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-2.samples.jsonl": {
+        "sha256": "099d532b6be27d6f38652d9bfa9b21b5b219a34aea65ccc3f7f3bccb35b78c82",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-2.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-2.stdout.txt": {
+        "sha256": "d79655060c3a986a2ed90b92411b07f45ec73b27d9ae3836681a894f25b6714d",
+        "bytes": 436
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-3.json": {
+        "sha256": "a27b6135228212d0abc74c5e7a614243e5d8daf4254d5f9ee06e6e7cac796901",
+        "bytes": 591
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-3.samples.jsonl": {
+        "sha256": "debe42890d5986ad00ed6cd319e7ccf6880c6fd3ce5d09293c8e776e722d6f28",
+        "bytes": 72
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-3.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-3.stdout.txt": {
+        "sha256": "ba9de5837c1590b08e83b349013d8b9f9af782925e0c6764fcac450a667e2b42",
+        "bytes": 178
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b5.json": {
+        "sha256": "2b1ccc2024f16a176af26cf67f7ac8fac1948fe0705b450ca4eba6149ca25ad6",
+        "bytes": 596
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b5.samples.jsonl": {
+        "sha256": "6d923ead3c7a2745334f684b6cc30860d4104c655bfe0d6a66450cb96a92b4ec",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b5.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b5.stdout.txt": {
+        "sha256": "4016b2413049062c70ee097a32ac0a6bfb0483b49a447f2730a744f92b74540d",
+        "bytes": 181
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b6.json": {
+        "sha256": "f19c1d9c9f4167bc40052f557d7002e18cbcf1002614b8d2a033dedea4bcbc31",
+        "bytes": 588
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b6.samples.jsonl": {
+        "sha256": "bd24b166fcf049f3e36fe14f1d98c25bb9110f30e7aba9265cbf44035bfb36e1",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b6.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b6.stdout.txt": {
+        "sha256": "da196c7f89cd8ed9834422de29ed0ebdce4d2a19c849475fed48e4dde2119f9b",
+        "bytes": 174
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b7.json": {
+        "sha256": "ffbf8d5dff91afa7cf29e0bee4af351757434f16e7818f78e0e95e6b10395188",
+        "bytes": 588
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b7.samples.jsonl": {
+        "sha256": "88d183a9941a1b64db2e50d98372bd31390b24dc49357a81e96e29cbf9dfdacd",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b7.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b7.stdout.txt": {
+        "sha256": "18a2195c65f241f94e4e041e787d758f09ae7883a1f34658060fd61cc543265e",
+        "bytes": 174
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b8.json": {
+        "sha256": "589c15c776a6ae1cb4282d69a3928b81291ee60ecccd3855703a66c308918e52",
+        "bytes": 590
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b8.samples.jsonl": {
+        "sha256": "888c03a28339dde36b1c2f3c723315ac779cfd92786352c229acd8cc84718451",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b8.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b8.stdout.txt": {
+        "sha256": "cf02e686958e1dd36eccc25750e321ec8a6d9cf6eee89179caad5d8785661a66",
+        "bytes": 175
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b9.json": {
+        "sha256": "cae9aa91cf132f1473e1341edef74e6aa66eadf9947e22de20683447b99300ec",
+        "bytes": 594
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b9.samples.jsonl": {
+        "sha256": "b8117c84946f3919e15e754d6f23614eecf41900e79e6475fcbcc8aae440e59c",
+        "bytes": 73
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b9.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-add-b9.stdout.txt": {
+        "sha256": "bbdbae9de664e4671d0970bcf86e8dfb61f226a7efb2b4ae24cec6657bbd1780",
+        "bytes": 180
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-subset.json": {
+        "sha256": "f652ba92c884f432878b9b7fe27245f561c1f308657af90d9f121f4ce3de1cec",
+        "bytes": 552
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-subset.samples.jsonl": {
+        "sha256": "8b2fe4c958a51671b4a09c98554836ce766669b6b816ff7d6610bb3786d8b408",
+        "bytes": 71
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-subset.stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\run-source-subset.stdout.txt": {
+        "sha256": "20a2192fd99480e278a00a546e098fdec92f200f9289baca5b22ee6900c7f7f9",
+        "bytes": 354
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\steps-create.json": {
+        "sha256": "a7ff6d0b7aea065e1857cb1e6c406ce8d32faeabe6489e7ffa3da41a4afbb72f",
+        "bytes": 820
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\steps-discover.json": {
+        "sha256": "f253d5d167f4c2250d5e1c27b0ebada74821d6dd63211ecc34f0e22608ec57eb",
+        "bytes": 241
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\steps-reopen.json": {
+        "sha256": "9937b52403737996545543a4124abd81522c58f7d0bbb3b3104a0c0576e98119",
+        "bytes": 1128
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\steps-resources.json": {
+        "sha256": "02a6131068e8c45b75ab89c838130693b08473b991f51fc9ffca8c3f6e42816b",
+        "bytes": 327
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\steps-workspace.json": {
+        "sha256": "a2a0cd25a9246a35765afc5c35430d150bf777bc305ddbb731ad96195fbe5767",
+        "bytes": 420
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-logs\\steps-write.json": {
+        "sha256": "df16da989b864eb47732dafa238c0f9ef1fc1781fd78c84401185795ced39e94",
+        "bytes": 1284
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-native-acceptance-freeze.json": {
+        "sha256": "aa64f2ca8492480f8a398dfbc26e30f33462844dc5ffdaa200d58c8d48f79cf4",
+        "bytes": 3159
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-native-acceptance-report.md": {
+        "sha256": "933b1707501d6f5e42eb5643bd55e17d79f227b94d11339b4e761a83e4fe0fec",
+        "bytes": 6719
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-native-result.json": {
+        "sha256": "6ce6c508b25d608a323b2860b4e19283a6eba9c8dfb17e9360fb0f14d993c199",
+        "bytes": 8769
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-report.md": {
+        "sha256": "0f7ab5196e4f305855862efa30bc8734b767436e83d8aa9f0a5fabc32da12e05",
+        "bytes": 3197
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-run.py": {
+        "sha256": "aca3a82b4037b18b7c54234c9a623e2181a8e77228e486722b7e11b72abbde5b",
+        "bytes": 4585
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-sizing-analyze.py": {
+        "sha256": "bed1a2c44025cafc3b6df7e1347e088930eed3cbb1273bd8c2552ad470fbce36",
+        "bytes": 3125
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-sizing-bounds.json": {
+        "sha256": "a127d9f8a27845c722cc54d0eb3a5676455425d1276e72bfeb503110e7842e83",
+        "bytes": 2276
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-sizing-bounds.py": {
+        "sha256": "7c0dda0d4c7f472ed776f74ef220ddd3db8c9d591785619e53875e516d8bcf17",
+        "bytes": 2871
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-sizing-metadata-admission.json": {
+        "sha256": "32aa91811760b4433c05126cbcbbdb408cfbcda67484ea258e3cbde4224acd8a",
+        "bytes": 991
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-sizing-metadata-release.json": {
+        "sha256": "35cb27e0648733ee9a1dfba4a4ebf581ea7ae69bfe1da6a874ec693a41fd3b30",
+        "bytes": 1173
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-sizing-metadata-release.request.json": {
+        "sha256": "a47a26acbf75f019755c869697b5a11cd86ce1fd24da022eb2c6e6625e4b1e29",
+        "bytes": 107
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-sizing-rows.json": {
+        "sha256": "d2fa6e754bba46880e9eebafe6135f5f8101d8a65c11c76ee0088802303d6610",
+        "bytes": 779540
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-sizing-scenarios.json": {
+        "sha256": "93413da0ce8d36a02dcf3524691319c0099a1c54b65064c0d7d4df6749d36308",
+        "bytes": 16632
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-sizing-tree.json": {
+        "sha256": "6d398e767e41d9ab65122074d236350783a929382e2309583574450e6e98ff30",
+        "bytes": 1225352
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-sizing.py": {
+        "sha256": "a7293b670ba4cfcf9e7ef4f412174f0391e7f4ab2703ced439a8dd8913773ede",
+        "bytes": 4353
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-source-sizing.py": {
+        "sha256": "82fec7262b0b139d91d387db116434fc73b522be5a66e1969be76fab4682fe5c",
+        "bytes": 1515
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-stage1-source-admission.json": {
+        "sha256": "d5959d021b49f37312e1bbb5483783b9a36502460d9d088a11960d4c78e0e394",
+        "bytes": 983
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-stage1-source-release.json": {
+        "sha256": "750cd800c0217784f23e4fab1dcebe2cf41472482efefa1df9c6be12700f1f29",
+        "bytes": 1165
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-stage1-source-release.request.json": {
+        "sha256": "7c04f17351b28383e02ba4b0be6547e8d90910453bdf97517ae0c6ce6e4bc419",
+        "bytes": 107
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-subset-add.py": {
+        "sha256": "10b04b0962e69dbc802a469fa173b2e83226c406553a5bec0b7b9f1394e19586",
+        "bytes": 699
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-subset.py": {
+        "sha256": "c7f8f030e1787a2306e84b559ea0cc6637d4a486ec4803dfce2d02b369f2f963",
+        "bytes": 1037
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-opengame-wholecheck.py": {
+        "sha256": "f0c0bb08fe079cb5fbe2ec17560264f9587c90de3ea1ac3644ee9c70dc084f1f",
+        "bytes": 2755
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p12-artifact-reader-canonical-readback.json": {
+        "sha256": "c3167af38dc6072178aafcbc7d722b0f46efd608f7a1a346d16c8cefd491132a",
+        "bytes": 40629
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p12-artifact-reader-check.py": {
+        "sha256": "f9f50349f04624e58db1b03b75f4b875eecb753936842e57c4ea1389fb470be4",
+        "bytes": 7322
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p12-artifact-reader-integration.json": {
+        "sha256": "c0871befe0165ea120e205f5e7637b63b1deac1fd5e51c0cbef4eddaa85a7ec0",
+        "bytes": 2739
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p12-consolidation-diagnosis.json": {
+        "sha256": "fc3d9519793e87c7cf77071dabf45a55f8acc54faa1f5e3f680fb9140f38663f",
+        "bytes": 123846
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p12-consolidation-diagnosis.md": {
+        "sha256": "e56fb8a22b8343ad7f76d7c3e2a1bbd86a197a340de5fa22573ea4cba0436916",
+        "bytes": 13856
+      },
+      "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p12-executable-skills-before.py": {
+        "sha256": "fbe771ba5b1c21b99216159babe305ff77a9a710cb11859632a8ff72616647bf",
+        "bytes": 85900
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\_scratch\\data\\games\\d0b4b198-f152-40bd-8e04-35a233ce1b39\\game.json": {
+        "sha256": "b515a40de0bd65b9a6a3179ab8a5d90f630cd225256dc8f7a869d1528408308f",
+        "bytes": 846
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\_scratch\\data\\games\\d0b4b198-f152-40bd-8e04-35a233ce1b39\\index.html": {
+        "sha256": "43c5e306046414e7fe188baeb2845bd39dcab746ecbb150da44f4d065285081b",
+        "bytes": 437
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\_scratch\\data\\games\\d0b4b198-f152-40bd-8e04-35a233ce1b39\\p09-acceptance.txt": {
+        "sha256": "8525e2743efb1b7eafef8336b29a127e33db48bf1cd24c3269579fec7775461a",
+        "bytes": 79
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\mcp.ts": {
+        "sha256": "efa5e69e8a211db0a88492e808e59b8774e0e9e9bd82568e23baee2a574c27f0",
+        "bytes": 47503
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\@modelcontextprotocol\\core\\package.json": {
+        "sha256": "dc2e8e1fc31878b0b537b0ea034d4a11284cce20fe81f4c6ea823dd6db7e7ad5",
+        "bytes": 2282
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\@modelcontextprotocol\\server\\package.json": {
+        "sha256": "c82767fbf0247c56e39a2b757245d56109a538a12ea0b6162fd65a1d3c0a3c52",
+        "bytes": 5102
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\gsap\\dist\\gsap.min.js": {
+        "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+        "bytes": 72927
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\hyperframes\\dist\\studio\\index.html": {
+        "sha256": "d46a66ef0036f95ad630d06520cebeaba9e6b909331b497828b9417eb5555897",
+        "bytes": 900
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\hyperframes\\package.json": {
+        "sha256": "447c073dec63fda413830aae593c4e854d6394475f416cfefbfa9e449107e8ab",
+        "bytes": 2906
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\package-lock.json": {
+        "sha256": "e2035bf6a17c4aae59dfc829604b947031366f43fece395942c674bf71d28b69",
+        "bytes": 759790
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\package.json": {
+        "sha256": "26d7b7372c8c6fa23f7ca2f974b182806995a437baf01a6c8908a8f5b1749dd0",
+        "bytes": 6622
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\server.ts": {
+        "sha256": "5d74369a95ce36b3e758ce93fdca2458232f2c33709d42337f4f011a9c611877",
+        "bytes": 146708
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\inline-video-result.js": {
+        "sha256": "27e8484eda1f43970f40d482b0202145bc08a1f7adf42e4379db701a2f38c28e",
+        "bytes": 5523
+      },
+      "C:\\hive-work\\p09-checks\\operational-20261206T102424\\pytest.log": {
+        "sha256": "41f2ed4c301ed686e9fa5d23b1a56b8ea7ba0d1fad5111dbbb95597c040a59e9",
+        "bytes": 7634
+      },
+      "C:\\hive-work\\p12-checks\\artifact-reader-1796581254491833900\\report.json": {
+        "sha256": "de77a0d83b2ac3219e5258a7f3a84ee5239c8bf7fa783ba57f60840222e7fcd7",
+        "bytes": 6779
+      },
+      "C:\\hive-work\\p12-checks\\artifact-reader-1796581456119869200\\report.json": {
+        "sha256": "77aa7fe40c67f4767334bf143c7438b9d9befd6b0d01c32068961c3cf11078ab",
+        "bytes": 6778
+      },
+      "C:\\hive-work\\cmp\\docs\\brief.md": {
+        "sha256": "bee05d197445cd72a36e98ee8ac6322c64d7a70891b3e3e248e78899633daab8",
+        "bytes": 3897
+      },
+      "C:\\hive-work\\cmp\\pyproject.toml": {
+        "sha256": "8805c915170a8b1f0e71fc889c6cdc19aa999fa0892efd4465479c6e58e5602a",
+        "bytes": 507
+      },
+      "C:\\hive-work\\cmp\\README.md": {
+        "sha256": "21738653d59f1ec99f72f5008cae29297d9825bbf26f06f75b5ae71e9f0989af",
+        "bytes": 15369
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\adapter_learning.py": {
+        "sha256": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+        "bytes": 26590
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\adaptive.py": {
+        "sha256": "f6d41358f7551d618b94f254a272f237c79f9440976b2ea29bb741f863a6936e",
+        "bytes": 33726
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\body_jobs.py": {
+        "sha256": "1127deccce446c9bcb21423fc1b44b6b4bfede2e0a6dfb1234f520bbbc5f9c0d",
+        "bytes": 30184
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\cap_cli.py": {
+        "sha256": "93c637e130d64e9bd83bac86d97084d6f4b5ee726b7e6907b67d572d379b527b",
+        "bytes": 15707
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\capability_registry.py": {
+        "sha256": "4ab487522a7bc6fd6679b23bc8ed99cd0d86334ad7eefdb61389be28f0f16214",
+        "bytes": 15438
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\checkpoint_manager.py": {
+        "sha256": "c06438131f72b69a41446cf67e09639d70fd65d23d7eac04f8a0e180d780c0b4",
+        "bytes": 9030
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\cli.py": {
+        "sha256": "82a07a39424f8c458af799c596e89e7259d990e3738b218dab85fddba1148e22",
+        "bytes": 48056
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\code_mission.py": {
+        "sha256": "9efadaadddb2601efa0a21a474880b1403916823a095091192a9ce3e738d0137",
+        "bytes": 25613
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\composition_maintenance.py": {
+        "sha256": "728782c7ea71a87a5d5b0716c9142320cfff20f7fa1822508c56d6321008730e",
+        "bytes": 4020
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\compositions.py": {
+        "sha256": "93c362842445dd5d6676fd6842b46709981568c190b1396cccbb0529109b9eef",
+        "bytes": 73741
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\discovery.py": {
+        "sha256": "1f27ede19e6e75caed6906034adbb4ae7a25bd035f07231a47fda92bca7c7e3a",
+        "bytes": 94336
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\disk_admission.py": {
+        "sha256": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+        "bytes": 19444
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\executable_skills.py": {
+        "sha256": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381",
+        "bytes": 85423
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\experiment_compare.py": {
+        "sha256": "a32ad823c36ec11f71693b0c759fcadc6c08a86bc96bba32319210c605477d1e",
+        "bytes": 34409
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\experiment_driver.py": {
+        "sha256": "22c3fe3dd4d4d960fe8111eedeedc2cd2976d4b402fc3964633d5fb1c8c252fd",
+        "bytes": 51107
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\goal_runner.py": {
+        "sha256": "7506222cbaa739424d22a63a99eba6e0b3f0e31b7d984eecece42cb915d4b872",
+        "bytes": 69195
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\harness_bridge.py": {
+        "sha256": "680fbc068b06a3927e3da29218340897b0b1ebe610084f0b7c105e4d61dffe17",
+        "bytes": 60342
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\integration.py": {
+        "sha256": "dc10fd94bc14370a4c945b5e02682dca4ba3ed948ff2ddf2c4f10eac21a6e961",
+        "bytes": 18446
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\lab.py": {
+        "sha256": "b78ddbf35be3b9ea05f6f56f2e98d12acaed70a1b1b336f2b35a84d095d68c33",
+        "bytes": 15652
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\lineage.py": {
+        "sha256": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3",
+        "bytes": 8303
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\m1_workflow.py": {
+        "sha256": "d04f6622d38b0900c77ae161ac2a9c8b83ad95dfc6d12e20f8721a145d20a5e1",
+        "bytes": 11503
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\m2_model.py": {
+        "sha256": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+        "bytes": 79197
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\m2_workflow.py": {
+        "sha256": "c21b189a3e07960fa0b33c2b5ae77277a327bb44169371229d499276fc968179",
+        "bytes": 12875
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\maintenance.py": {
+        "sha256": "fdc1b75e8606d1968c1f4a41f8ee42361f14c2d5af17ce3945a5b84aee97d34d",
+        "bytes": 65923
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\memory_store.py": {
+        "sha256": "e609952be4cb2d494f1dedb5ce20c3311526566260301fcc190e5c3201c5b7fe",
+        "bytes": 20738
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\mission.py": {
+        "sha256": "b8377b5ee24615d71319dbec634b17bb6f437b75c73faf876ba3e34f8dc3b3f2",
+        "bytes": 23715
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\model_dispatch.py": {
+        "sha256": "ff14c2af515b1b05a1d15e387806d5bddd4faa3b23c793510740d81b10af0d44",
+        "bytes": 37258
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\operational_learning.py": {
+        "sha256": "ed7ebb926ca52d94971c2b65b2ae53576e8bb1c70ea395af69f967040059d37c",
+        "bytes": 44049
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\operator_runtime.py": {
+        "sha256": "d3a4885f1d35b066f748c6b0cb7bd24243eb6a2c29cc7a08689504ee875da91e",
+        "bytes": 36259
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\orchestrator.py": {
+        "sha256": "3342a5bffe1821c85f2e6878604ba460e08b3307472af1e48f049d7dfed6e4b9",
+        "bytes": 55354
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\outcome_learning.py": {
+        "sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+        "bytes": 68389
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\pressure.py": {
+        "sha256": "eb22ef18544d3c96ef69110cb8a82a82e419a0a6cdb9c7bf1dc2b500be7fc6ab",
+        "bytes": 79268
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\selection_pipeline.py": {
+        "sha256": "b66e5ea23df17851480da225fd64387921f74ff00a2a8d4eb42911c32b6e47f0",
+        "bytes": 40078
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\side_tasks.py": {
+        "sha256": "42ad971ca1cf51bd205123b5e89253a5c0d63c6759a3d584c94e578d584d0b30",
+        "bytes": 60689
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\skill_specialist.py": {
+        "sha256": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c",
+        "bytes": 33869
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\source_workflow.py": {
+        "sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+        "bytes": 135212
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\storage.py": {
+        "sha256": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+        "bytes": 17550
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\supervisor.py": {
+        "sha256": "05c5ea5715abcc4768613dd6a03b72e8e133d41ee16d1e949ccfd22d9218663e",
+        "bytes": 39383
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\task_cli.py": {
+        "sha256": "4b99bacde8809c14830e0d58094fcaa7982b09de6394b9fb9329805eef5a2c07",
+        "bytes": 34304
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\task_context.py": {
+        "sha256": "841c9e393b3737ce4a13bc09a7978515ddfa9d7d7bd995bc28483ec9ebcee67d",
+        "bytes": 61094
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\video_mission.py": {
+        "sha256": "4308712fbed509e3c720d75168aefd6dc710a9d9c13d022a69b71930a0a9967d",
+        "bytes": 20612
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\work_orders.py": {
+        "sha256": "756063676b405441ceeb3499e664da01030492f31e3204991ea74f6e4f7217b5",
+        "bytes": 70346
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\work_queue.py": {
+        "sha256": "ae55d8e7fcb5082d7128e758d08d124047a7b4a84c0ed8a2cc4c7c27f67dac6a",
+        "bytes": 5814
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\workflow_candidate.py": {
+        "sha256": "1c7ebc8e71dd90c28da44a24b75233bf1118323d756b718e4fdce7e995943df9",
+        "bytes": 6859
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\workflow_graph.py": {
+        "sha256": "d76cd79bdeacf6a89fdc2ad28766ec6421fa20f49ea4dc89e6a6bad5757bab0d",
+        "bytes": 55128
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\AGENTS.md": {
+        "sha256": "baa5563180b42748d24171f3e558c1e63b2bbdf0474fa9373bc54d1d02b7b897",
+        "bytes": 49736
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\browser.ts": {
+        "sha256": "a4d1c3ddf0646cf56246ccaef72ed03e04b812b9cd1a10d2eb95226759e217ae",
+        "bytes": 37231
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\catalog-service.ts": {
+        "sha256": "62a463fd8ff523b2816e255930247cf95e81e288d93d848d86ee25908b7198d0",
+        "bytes": 17257
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\design-projects.ts": {
+        "sha256": "a9eee1efb1bbc11121c54d73f4c2dfb77d82ca492f484a31865232fdfbbf3868",
+        "bytes": 208308
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\editor-runtime.ts": {
+        "sha256": "22442eee04b327f64bc3ed78d50dd51c079e1ba776bb232eaa22bb587ee1ee4f",
+        "bytes": 22178
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\editor-server.ts": {
+        "sha256": "8bb82906f9387e1667c5c3578046c71ad91b73be4a6b1142d23908225890e233",
+        "bytes": 9096
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\game-projects.ts": {
+        "sha256": "57e6503e536ab6ac10b46b074e860ddac859662e3689ee068fa2b72e8e7099eb",
+        "bytes": 314281
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\account-connector.ts": {
+        "sha256": "746e1ffc4ec071f9f236960dc5f178fbe23e8f3ea05b4f8f13d5b9e4b3ce677f",
+        "bytes": 13286
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\account-directory.ts": {
+        "sha256": "e105fe2088b8199a12af548f11f6517af38f0682d2eeaa4f55d8005726e8dcfa",
+        "bytes": 2167
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\account-media.ts": {
+        "sha256": "62f991295f9c66c4d99ef94dce84b1910478eb69913be547c593692482a8e9c8",
+        "bytes": 1824
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\account.ts": {
+        "sha256": "ef740d890fb8fa574c1b2948919a8fa915b9d2f51f6cc304be32dbac1065e741",
+        "bytes": 133248
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\agent-bridge-script.ts": {
+        "sha256": "8d398a631e683b0b492398cc3ac69cefcee4e98e86481feb9c24aa128cfd5634",
+        "bytes": 86090
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\agent-discovery.ts": {
+        "sha256": "bafcdc76c87eddb389c4de540365cb5d3f7b324216f5429b052e0dcb702999d5",
+        "bytes": 41255
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\agent-runtimes.ts": {
+        "sha256": "645444b28d34c33a91e3e74e6d2b98df91be9218dbfff050a693f0a7a76d2892",
+        "bytes": 37700
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\agent-service-adapter.ts": {
+        "sha256": "dd70f3508a265a6373d7021ccae0e0826a503e845172842914996bfb940c76fe",
+        "bytes": 11604
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\agent-terminal.ts": {
+        "sha256": "2f352bcdf2bec15d6b57ba11321537daa0d34a5d422d3c0a84c527f2fe3d4f0f",
+        "bytes": 2499
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\agents.ts": {
+        "sha256": "7cadf70c58e22e67af0647c9f00cdefc669568d7a896034123dfcc16aa265963",
+        "bytes": 41273
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\asset-chat.ts": {
+        "sha256": "56eec95479bcc7eb89798167f375f39d4f8507d8a1ec49f2c7f7bfebc53b2994",
+        "bytes": 24643
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\asset-http.ts": {
+        "sha256": "072ffa2aad358643722e558482a6ff08b9a74e8396b1f4420f64934193eb50e0",
+        "bytes": 5264
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\asset-library.ts": {
+        "sha256": "6dc5b443aaaf51a2fced9b9386185b34ded10b24736e8d7d8ef904d29cadebe0",
+        "bytes": 15730
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\asset-operations.ts": {
+        "sha256": "923444e2d67b95273b592725ec7daa3b50a944f4cf666c5b6d65685a731fb6a1",
+        "bytes": 17162
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\asset-presentation.ts": {
+        "sha256": "4b39e018fad2c8b1c004bb6730a448687902c7bb5faad6b31254b0cf12a0b948",
+        "bytes": 4609
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\asset-probe.ts": {
+        "sha256": "05749677de67100c13b64f3151770b920bb95e4d3439f2801359789ed711967f",
+        "bytes": 43096
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\asset-read.ts": {
+        "sha256": "f56eb3ea30b2275fc1eae0f5f31bdd5b7e81a71df87430338eea455dbfb25c4e",
+        "bytes": 17257
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\automation-host.ts": {
+        "sha256": "2091bb4c6dac408237e8cb9f9ac6374e544a189b8d388385c5c984ce6d928109",
+        "bytes": 5614
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-assets.ts": {
+        "sha256": "777215ddcccf86136dd44029fa49f797f86b10d992e2a7ed4fbeb7e77cd77c25",
+        "bytes": 5709
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-capture\\browser-helpers.mjs": {
+        "sha256": "7f41baf9358d1fe8b96004551ffa3739e3c62f9a71a505df1bc80ff56e862acb",
+        "bytes": 1391
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-capture\\design-style-extractor.mjs": {
+        "sha256": "4ede8404f50c32d2b4a4482f54130c176b5f225fcf609e3f1a7a7699222ab086",
+        "bytes": 21037
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-capture\\token-extractor.mjs": {
+        "sha256": "45ba85b7146667778906ab6d090c33a9cd2be67b4d1547cee6a7b70abf25ff7d",
+        "bytes": 23508
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-catalog.ts": {
+        "sha256": "b404170d0a42280619d16046158450891daccf387bf5c70527f35c5eb91437d0",
+        "bytes": 7518
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-context.ts": {
+        "sha256": "91cf06b65e9bdeff9aaf9bae7759d38c49ab6ad5c1e12067b416f16ecd43b8ed",
+        "bytes": 2809
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-cover.ts": {
+        "sha256": "95ec5580e49666b1031bad8fecf458a2beec283537ad42c642f6526bcfbe4b7e",
+        "bytes": 19006
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-extract.ts": {
+        "sha256": "67a3c1149365d4816e3ec800bb35ae7307f948e63d2b9f4f6d074ced3de22877",
+        "bytes": 12471
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-http.ts": {
+        "sha256": "5993aedf07c461577c68f27b50008a67f3e15fd12ad133329136395200e7fbbb",
+        "bytes": 10395
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-kit-operation.ts": {
+        "sha256": "d5053918544c2752eba2436193de8362b2f33330cf29aeb672d362603b0146f1",
+        "bytes": 3597
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-kits.ts": {
+        "sha256": "227c2144ab7d106bfb3339ea12742b71059f721ae09efdb14c32713b80016834",
+        "bytes": 17257
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-network.ts": {
+        "sha256": "c9fa059e353ae7e6b32057f084802d0f9030ca305d05e24b0bee8b7c3ea733a5",
+        "bytes": 5162
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-package.ts": {
+        "sha256": "f8aa68292754330102ea0f11e7b9ab151ca301afdb7c9fe2b61413ff367efb27",
+        "bytes": 11816
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-sampler.mjs": {
+        "sha256": "49825a1a03987662b78919b8b697a76dd649cc422b4480cc1bac193b96a2c4dd",
+        "bytes": 3801
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\brand-showcase.ts": {
+        "sha256": "7ca2938ba5f88cd615fe7a76782d8ce9b262430324c37fbb5a7fa632e8eff40c",
+        "bytes": 8118
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\capability-center.ts": {
+        "sha256": "11f64d1e30dbd611cefea40ff432d01381e80d668dd30dc44edba5958c61b70e",
+        "bytes": 98227
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\capability-scripts.ts": {
+        "sha256": "2c558ac7ed691642caf93ab8f5d8ef74ad3a856f7b00e48741492e9ed01c3fc0",
+        "bytes": 2302
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\catalog.ts": {
+        "sha256": "7d2033a0f761cacaefb55ccee140f0279e882dcd5b0613baf8ac00bd5d9ecccc",
+        "bytes": 6356
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\compatible.ts": {
+        "sha256": "341c9bbb4ae7b86b1c707c696b360a7dc00c0bfc4b903a2756d4079282510be1",
+        "bytes": 2834
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\connections.ts": {
+        "sha256": "22add2ae661b3ab91b1e5e9d0073fd0d1115bf3510732ede9aba6e27b50edd17",
+        "bytes": 25704
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\content-batch.ts": {
+        "sha256": "a27e84211a6c88f8d29ee7d13101de1afae08512711026a00a100ae50445cb30",
+        "bytes": 29150
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\design-deploy.ts": {
+        "sha256": "66207b8b617ee9d439b08fd04b9ed8123bdc6912b1f88b288660807266d058d6",
+        "bytes": 3468
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\game-community.ts": {
+        "sha256": "5041998139e5288acce1a883d80a0dcfc646bb5433a7cad3a075330f046ea218",
+        "bytes": 20128
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\game-publish-bundler.ts": {
+        "sha256": "3d3595795e2cc651a708f58bd483e16fc812ecd80aa587d477952f4d8914a580",
+        "bytes": 47628
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\game-tuning.ts": {
+        "sha256": "9b6907717907f4361a1542f1f51a5bc7f1631f63dea8fe85162ed58e130bab9c",
+        "bytes": 24409
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\glb-optimize.ts": {
+        "sha256": "718685e60bf764afb0c6c373b324a20dbb1f0371e096a02513a4f2b970d84eaf",
+        "bytes": 11914
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\local-agents.ts": {
+        "sha256": "e948ae7403494b3108ae14037f5b551081926e4a5d295bea6bf4708c82499060",
+        "bytes": 23306
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\local-game-preview.ts": {
+        "sha256": "bf8f319ef3411bed21fef5b7db02aa06c4b11a1ffe30db1666e53deb6ac55d2a",
+        "bytes": 1549
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\mcp-http.ts": {
+        "sha256": "e73858c5952cd3405f53082d8ba607fbae2f81b4672d5475fc53b857a133241c",
+        "bytes": 19272
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\media-telemetry.ts": {
+        "sha256": "0f31134b7c646e379fef961c17b3c95cf0e9747fdb97e8bb2956407529bdbf88",
+        "bytes": 42034
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\media-use.ts": {
+        "sha256": "f3ad0b674344a61689ee836b0f41bebff2a08dde2f72b5cd7c229206d1329754",
+        "bytes": 32884
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\model-catalog.ts": {
+        "sha256": "2d9c9901816e353c66f97080187d61cfc3294c42622912f9f0290b5a3e744a18",
+        "bytes": 33345
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\model-metadata.ts": {
+        "sha256": "36776f2283c37206142c696d3904ff3fc810279b721deaf039bdf6bbc3bfedb9",
+        "bytes": 2228
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\network.ts": {
+        "sha256": "80495c4bd923b33779fc45b1b1bb55f83f2d3b3959b732ba95971f8d3bbc11ea",
+        "bytes": 30041
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\opendesign-3d.ts": {
+        "sha256": "10b4a3aa01599f8df1d292969cdfe6667ab37676e1aaeb94a026806649cade22",
+        "bytes": 86179
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\opendesign.ts": {
+        "sha256": "32a3e45225808897b83d8d1ddc13dbeceb5d3ba14424f3eb740cdd376d71a209",
+        "bytes": 25650
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\playable-exporter.ts": {
+        "sha256": "d224fa1081555fc6665832dec07cb0a4121599793107e2379e00f356aceb4f9b",
+        "bytes": 31831
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\project-archive-http.ts": {
+        "sha256": "a09a515ac6061044f73172234f442daa0038d08b21e233f712edf7c7f9731b7a",
+        "bytes": 3580
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\providers.ts": {
+        "sha256": "a779115ff76547f35fa4cb20135d6970155279b998f20f0c7c52232d45145932",
+        "bytes": 12832
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\reference-upload.ts": {
+        "sha256": "00a7459e10d9703a8201f911bb55fcaf0be45ced0cb3a2c79f75c51cc6badc61",
+        "bytes": 28611
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\resumable-download.ts": {
+        "sha256": "dc828b2149ba132533778ca18712e4eb55c434204e6da8660934a3c560a0d562",
+        "bytes": 7645
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\scenario-bundle.ts": {
+        "sha256": "7c947f54446c9d13f2cabaa92b5f8c3e9a88c1adacca174b8e8252811e08847b",
+        "bytes": 23052
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\scenario-http.ts": {
+        "sha256": "e9061bc924c6b74944ebe0419671de92db1d498f6f72be6c4eee1cc935e47758",
+        "bytes": 2400
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\scenario-runs.ts": {
+        "sha256": "592c4bab10bfdfe062bce09ffda1a8ecb7577c381ebc33e593fb81256950a411",
+        "bytes": 79823
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\service.ts": {
+        "sha256": "9674ea72e29f2476144f0fce98c4293783ed3a2c84f6f6168e03c5a439f57739",
+        "bytes": 146757
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\settings-storage.ts": {
+        "sha256": "7b058ecae58437ea59e591823222b3c5346149f4c3c3a980265b9bf23bcdc2c5",
+        "bytes": 3819
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\settings.ts": {
+        "sha256": "2846f5ffe96da95a41eed0ebd9f06b02b9ffd45a83339541e2a6e00d274373d5",
+        "bytes": 2848
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\super-agent-adapters.ts": {
+        "sha256": "dd4edc98d661bf4128ad344fae913862dd37ecd5f8fffb3f807aea82abafbfcd",
+        "bytes": 62735
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\super-agent-codex.ts": {
+        "sha256": "1c9701aea98e6de5f176b3e7acc227bf771a46d660372535a059441a499b40e7",
+        "bytes": 48456
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\super-agent-resources.ts": {
+        "sha256": "4e20020132f9ca6b97c7e617626acccee0d2000c3319eab133f529f8c73eb165",
+        "bytes": 38198
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\super-agent-workspace.ts": {
+        "sha256": "4a91acb83ead6a67069c6af0a6fdfea28a204f68491b8f774a5611ac62002846",
+        "bytes": 52279
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\super-agent.ts": {
+        "sha256": "d6dc181396090781cd982d85c1455c2022e9711f3535b3876dc9dc11ef9dccc7",
+        "bytes": 388390
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\template-guide.ts": {
+        "sha256": "0bfd990ae4f3ec4a8d6bcb82a28f3c76b431d315e0d14f86fd68a391ed8af7da",
+        "bytes": 5398
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\transcript-operations.ts": {
+        "sha256": "c9760e225717aaafc6376b587ae5ab2206f4cdba2e87b2b9f4152d767d2d1228",
+        "bytes": 2070
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\transcription-provider.ts": {
+        "sha256": "9afe515019ce6f7e87c0a9973f7068a9b8f13a65649c0acb858fbae796d11765",
+        "bytes": 5244
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\transcription.ts": {
+        "sha256": "1e8a4588e5990f9b97a23619dd29dc2b66bb873d3846b0266a8861b6c6d9c98e",
+        "bytes": 20669
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\transparent-background-fallback.ts": {
+        "sha256": "652499499a7faebd0247566334514887a91e3a7e3e364b13ac6dc42873e9e937",
+        "bytes": 15102
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\triggers.ts": {
+        "sha256": "d5555af46c9a134a0f694f0daa54e97e34d12a0a3b6e5f2cc4b537d257959f16",
+        "bytes": 19214
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\web-publish-bundle.ts": {
+        "sha256": "91fa3b3ed1cf7788cf6c47921a63f0b6401c3c69b475d5075d1170659e40d64e",
+        "bytes": 30658
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\web-publish-ops.ts": {
+        "sha256": "5412b8f41e4780cd0e6bf4bfa9a3f38249a2abcf425e70538fbe0e93fb36500e",
+        "bytes": 17832
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\web-publish.ts": {
+        "sha256": "ab244b0dcb42105b018117fadf962acb19f7978e2295ec1ae57950e6a8064bda",
+        "bytes": 48754
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\wechat-ci-worker.ts": {
+        "sha256": "ef95d404e276e94f2a2b605a59431e471d54ba185aa4cbdaaac3818b0ba6aba2",
+        "bytes": 7117
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\gateway\\wechat-minigame.ts": {
+        "sha256": "34913d84a963b63e9ecc347f8c88b486e76f6d6a31d121b49bad17127c751e71",
+        "bytes": 50710
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\hyperframes.ts": {
+        "sha256": "c20e05cc902602cbd4ec64e23ccf06d99e17031f1eb8fe2436238f5b3bd49607",
+        "bytes": 15419
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\inline-video.ts": {
+        "sha256": "7f91b6b526c76923e000a064ea440a6e8829e69f4fd1590535119bec6ebe3fb9",
+        "bytes": 20625
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\kernel-dispatcher.ts": {
+        "sha256": "a4930dda4ad663573831d675be5cef016ed1addbed3f65391749363a3c350f50",
+        "bytes": 65341
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\mcp-tools.ts": {
+        "sha256": "b9732cbe1cece67bace4e4ecba9397e650f0ff52b5db7289bf86119a2234f9ce",
+        "bytes": 35083
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\motion-projects.ts": {
+        "sha256": "74e7a937cd0bcc979ce5387078c2db2d5aae6e716dcb508e2ce1dfad9114d24b",
+        "bytes": 61358
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\@hyperframes\\parsers\\package.json": {
+        "sha256": "531cb513a51da5ace48628e1659e3f90996e5e5d14acc31f6c607e264cf711d4",
+        "bytes": 4113
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\esbuild\\package.json": {
+        "sha256": "9d0bc453f4e791553c4cc2298ba023b409241fd9801e494741666eb0f6051490",
+        "bytes": 3980
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\gsap\\package.json": {
+        "sha256": "85cc13e31f7a3cd124b587a40f545f265f47d0dfb9a556bb122d70fc0fca3459",
+        "bytes": 2550
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\linkedom\\package.json": {
+        "sha256": "4654544dae81db21a80595fd41faa97117ba268dbe548bcede1ce8e88d907855",
+        "bytes": 4283
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\puppeteer-core\\package.json": {
+        "sha256": "338a14fd6d50b1db4877a6ed1b08791dbfb9521a2c2abb750bc2f67537a6723b",
+        "bytes": 4074
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\node_modules\\zod\\package.json": {
+        "sha256": "c2d190d9ee4e0bdb60332aaa2130a6a98d65ddb903fe1d29248b15de57832c45",
+        "bytes": 4142
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\packages\\design-system\\index.js": {
+        "sha256": "91de8db5c9f1fbf3f9975092c66a598e82547c64e1f45e9baed6e5defab74975",
+        "bytes": 3676
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\packages\\design-system\\platform-icons.js": {
+        "sha256": "1fd901a5e90ad635b7bdba6ac913d202ea1b923b9264b0028b44dc1fad8e5f5d",
+        "bytes": 709
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\packages\\design-system\\provider-icons.js": {
+        "sha256": "b2ad31c710ddf462be87e4d62c22342d927c79784885020569b1bb1bb9a3c48c",
+        "bytes": 8139
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\packages\\motion-package\\index.mjs": {
+        "sha256": "332aae5f5283a4fd1f5d5aa2d544aff24794098712194cbcf704cf33b8e20b7b",
+        "bytes": 7651
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\packages\\multimodal-models\\src\\normalize.ts": {
+        "sha256": "9e6dd602d88ca7411a9d9e768e6c878763efa08f237489b68027c50fd1c07092",
+        "bytes": 51522
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\packages\\multimodal-models\\src\\query.ts": {
+        "sha256": "2d817044570a9a8042aef9c05696d2bffaf2fdab1ec92ca94fc60b2b996fd084",
+        "bytes": 28311
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\packages\\multimodal-models\\src\\schema.ts": {
+        "sha256": "32a38b4e447d89027517a8854a6d89d43b31653b7ed8f13e43d65449bf22964d",
+        "bytes": 14864
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\phase1-versions.ts": {
+        "sha256": "6bd5d743c67b9c8e6bfb25cecae03d6936e1a04161f8c3f1309eebbf39136276",
+        "bytes": 19414
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\phase1.ts": {
+        "sha256": "7291438a3131c269dc83d7d0ea16b58339031b9fb4401643a0e81ad83711a8ce",
+        "bytes": 25466
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\preview.ts": {
+        "sha256": "0674a74c51467510a5000170060bab956ba215311f99dbcb207bc4dee22d7073",
+        "bytes": 13037
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\prism-templates.ts": {
+        "sha256": "d6e1f99685d02420d94e67d322052791bf2a0258686eefc022517a26b20d41de",
+        "bytes": 34322
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\project-archive.ts": {
+        "sha256": "5a5035ec2645adf7c4801612666fa8861429c885ddb7d32bab5848ed2a306c44",
+        "bytes": 20525
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\project-asset-names.ts": {
+        "sha256": "2fe0dd8e69e23b15d07b03b268885a7df5e30b61954bdcd7761fe6de8b2dff7b",
+        "bytes": 4070
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\project-management.ts": {
+        "sha256": "5b9dafe2d4a491711ac4e8062158d49ac1de9816e25a51deb98f8f11fb6d66ad",
+        "bytes": 3610
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\review-comments.ts": {
+        "sha256": "1fca66ab82a63b0949f14228dc8b382f01356cd3c3175a2dc610b567baa36512",
+        "bytes": 6255
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\scripts\\diagnostic-redaction.mjs": {
+        "sha256": "d62d398064e472367f2685b92526f17b5e28a51f5ccd99564da450705b08c8a7",
+        "bytes": 2347
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\scripts\\diagnostics.mjs": {
+        "sha256": "1d24dc2f195927861dcea465a6c5025f137ea7e8c494f231ee6dd10df0010d7c",
+        "bytes": 13912
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\scripts\\game-glb-inspect.mjs": {
+        "sha256": "4fe758437a559e92178cebff4ea42d57ba7473f27b98b3b641936364cea73f84",
+        "bytes": 9469
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\scripts\\npm-runtime.mjs": {
+        "sha256": "c1b5c279da9cee57f12be635e34698a74be30762cd504bdf931baffa9813070a",
+        "bytes": 42711
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\scripts\\runtime-assets.mjs": {
+        "sha256": "48e42de428412bb108b088477f9a3d3c0037f3dc3a1d525219e8c5bb27a3c856",
+        "bytes": 17532
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\scripts\\runtime-lock.json": {
+        "sha256": "77452a8154401b73736e4bce1f4b4d2ccb18a9a68ad27f60a89a60cfc3d11a44",
+        "bytes": 4507
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\scripts\\source-build-state.mjs": {
+        "sha256": "3bdfae11a6b4bb0f5cf4cfdf32e59b657cf76de2e05acfcc83401ddbc457a293",
+        "bytes": 5306
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\scripts\\verify-export.ts": {
+        "sha256": "0357ec4043f218e526ee553d1d76a8d358404dd42927903ec27a55bf62fb7eab",
+        "bytes": 11892
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\scripts\\workbuddy-config.mjs": {
+        "sha256": "4c82436eab75934dc62700a3bdcb0eb43b92910424419010ac90d45771c8cfe0",
+        "bytes": 526
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\scripts\\zip.mjs": {
+        "sha256": "a374cda2d3700bc6f393985eaa514e3cdbbeb414020a23940a12f9d29ea589c2",
+        "bytes": 1721
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\account-plan.ts": {
+        "sha256": "bed9e5342a362005f44f3dd10ef9c6dede27cd12a9fa600ee391f06ce1b05fd0",
+        "bytes": 583
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\agent-runtimes.ts": {
+        "sha256": "d210484c8e72ae36b6d8eff784af6a5862455e736ebea3e94dbfb029493b1436",
+        "bytes": 5399
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\asset-chat.ts": {
+        "sha256": "0115cdcd269fa4916b1dce6d0c77034d47c348567669e53c2cbe66b43c65ffe9",
+        "bytes": 885
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\asset-library.ts": {
+        "sha256": "0d83a22a827ba55742940db0129283cc63b149b2e2926f955fd24e3c55cb4afb",
+        "bytes": 7881
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\asset-limits.ts": {
+        "sha256": "079aa7dbba7c94337d2794e9ff934b38a9dfbda55aab8571ccba2d673ed451f2",
+        "bytes": 1503
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\asset-name-ui.json": {
+        "sha256": "4464d0e50947209e73c53876c2a2791436c5ed2ebf05224963aa26d5b60a468b",
+        "bytes": 2887
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\asset-names.ts": {
+        "sha256": "3d8691df4bdc89e3571f7a072604a17924668d301812cefabe77dcb5ad7a91d9",
+        "bytes": 6021
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\asset-tools.ts": {
+        "sha256": "2ca9de4e649a1cb4cc5e90c147bc6d9adb8353ba2000ba3042c3aea530d4ad87",
+        "bytes": 10617
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\audio-kind.ts": {
+        "sha256": "80d63ec4bacb83eae1e3445335465e5bd92773e18c0bf1608f65913223600cc3",
+        "bytes": 3342
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\black-friday-collection.ts": {
+        "sha256": "320ad3ed3d969736b2e373658f41183388d1e21e6c455d0a1cbde5393a98b012",
+        "bytes": 2166
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\black-friday-references.json": {
+        "sha256": "bb026f7f79b17be8488c08a8bba3ca00ab25a2caac3c3878853f4ecadae7692e",
+        "bytes": 73734
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\brand-capture.ts": {
+        "sha256": "9f1b97727baea7d94011502691dce1fc5c90541814bc9e0dd06856b6219865e6",
+        "bytes": 5032
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\brand-catalog.ts": {
+        "sha256": "09aaa281a4740b02fa3b8e99f8ba3efd9b0223c97a78fad21ef7d83f13f9d513",
+        "bytes": 1073
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\brand-kit-tool.ts": {
+        "sha256": "32c8cd51d625efe2c218b4b77c99b1f129f8fd91b766ff18e45540c1b9e0d817",
+        "bytes": 1922
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\brand-kit.ts": {
+        "sha256": "5faebff10672ed2896c12305dde74beb9b8966195d20479775edca83b6736ecd",
+        "bytes": 5402
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\browser.ts": {
+        "sha256": "48910f65b0299bcae64ac8cd832460b8138055bd1f45045d3a8c4b3900c923ba",
+        "bytes": 2412
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\build-info.ts": {
+        "sha256": "4f4e33bd082b76762e0479a755fb32176b19a199816846b4a34e0f3f9f6b5a86",
+        "bytes": 5082
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\capability-hub.ts": {
+        "sha256": "22b6390928a36aa2fbeb0a21d3b1dd943107a16caee0fee4ea77d849df86b9ce",
+        "bytes": 24920
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\capability-registry.ts": {
+        "sha256": "9690baacf513e80ffd07ee3a1f47bf770074e97ab8015dafcef925a350e6f81c",
+        "bytes": 44872
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\capability-tools.ts": {
+        "sha256": "be600d7243bd1e5ede1c8455fcc226d136bd6af41d6806de8e8814982fea7058",
+        "bytes": 14041
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\caption-export.ts": {
+        "sha256": "6bf226bfcdbc3cc79d524dc6677ecf0f391bba87e3833881ecc66c2ff471a3be",
+        "bytes": 3438
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\caption-style.ts": {
+        "sha256": "e92c7efe5e67295f910e96e75f1d3dcbce6a19d875263e1ccaddf78488e31221",
+        "bytes": 3024
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\catalog.ts": {
+        "sha256": "3245961612e1de7dd39fa8b650be77e695b453f939e8bd78c64ee526c02dcc5a",
+        "bytes": 11903
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\codex-session-tracking.ts": {
+        "sha256": "b7341fb1ba45deda639d206183a4d0ec59e80c0099d5d2ff5c643885f1c2bf9d",
+        "bytes": 52260
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\community-game-briefs.json": {
+        "sha256": "6c3fd4f01a08124f2398887dc566f28a361cc3b7ffb36df453251de2d8dc2ac3",
+        "bytes": 56316
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\community-games.ts": {
+        "sha256": "d6cfb1df79c9b523fbbe75854c84fe551b18b702125155d6eca31ceae69cc1e0",
+        "bytes": 7573
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\community-more-games.json": {
+        "sha256": "f2559b4f9995662ace2af1cad57876de6d9a8cb4f876f6967789daabbbd7e03f",
+        "bytes": 32285
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\composition-canvas-source.ts": {
+        "sha256": "239ec9049da38f7c1dca1ca70c62b61184f576d304f351ce16ff30299d31e4be",
+        "bytes": 2067
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\composition-canvas.ts": {
+        "sha256": "8dc8de5d6136691784f2ed6b238aa263de9900e09636823b799c83bda5d4f8b7",
+        "bytes": 4415
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\content-batch.ts": {
+        "sha256": "6430b0cfff042f7b3b55cdc1296990f379d2de4fbe511cfe1eef17d72eff361b",
+        "bytes": 14409
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\conversation.ts": {
+        "sha256": "666c8c3c33ec4910a654104e5933016fe9afa1d7d0ecfdcfbf409a270c83df7f",
+        "bytes": 1555
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\design-annotation-bridge.ts": {
+        "sha256": "216079a1ce2b5399c8aa368ff74ac2c8f52c63c720b4a435d7f72abd2034b41a",
+        "bytes": 8450
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\design-catalog.ts": {
+        "sha256": "88a3e1b43d70286e0ac6ecac2dbf24885573148dc83abfd1635690b43255224f",
+        "bytes": 11311
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\design-deck-bridge.ts": {
+        "sha256": "a778f240b88a652c923c44567bb583b1da90953ea05f5c40b86c01bae48101d9",
+        "bytes": 5552
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\design-project.ts": {
+        "sha256": "87930be72cdc79fec6f7d043ef5411ad4abcee70c024eb6521517b8ba0daba9f",
+        "bytes": 23003
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\design-tools.ts": {
+        "sha256": "d95182e7ebd8a40778ed13802974c2137e987d72e1858787361afa61f552cd95",
+        "bytes": 11710
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\entry.ts": {
+        "sha256": "b5f195f071a4154fd2346f15f76f875193f9e7dc9cc2504d90e07b8b4d5cbae9",
+        "bytes": 374
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\export-expectation.ts": {
+        "sha256": "40968785b0167eae4a1f811fca32889c26cbc2133c50875402303a4793780031",
+        "bytes": 545
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\export-font-repair.ts": {
+        "sha256": "3686ad8b91cfeec3387f972d58db3fee03b9f3dbf22b298e76396668d7e5af4b",
+        "bytes": 3902
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\export-lint-diagnostics.ts": {
+        "sha256": "b0c83df0a13184e9fa83465da2727c213caa1abf1ec31969b6e6fdd3e711c5fa",
+        "bytes": 1924
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\export-spec.ts": {
+        "sha256": "69b1a317b896f25e62a849898c8616fa110f2ecdc9a5d5c04ac49e17ea493a05",
+        "bytes": 857
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\external-playable-feed.ts": {
+        "sha256": "20010970199d2e86b448f7b0758cad6b8194743ccb9855b45f966f0489548bba",
+        "bytes": 8920
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\font-catalog.ts": {
+        "sha256": "35a536198c474fd2e78cde6b45eb2316eb145726343cb790b54eadd743123807",
+        "bytes": 2845
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\fs-retry.ts": {
+        "sha256": "76a61ba6eb47575d89134828ddc1710d09c3b1cd71a65c817ff0c980f37643e7",
+        "bytes": 2483
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\fuzzy-search.ts": {
+        "sha256": "4cb71b3de4a592c4b82ea83708c348495774749e0252ee66d07c695fb31762c6",
+        "bytes": 25788
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\game-asset-preview.ts": {
+        "sha256": "e06a7e2fa928d704ebb802ad3e140342a35522308285f56e31a079a9bfc087e7",
+        "bytes": 1235
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\game-community-contract.ts": {
+        "sha256": "ee51a665ca6dfc4a840e46f96ce93d199af827df71ca29d2e3f237239e511a6f",
+        "bytes": 2035
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\game-community-feed.ts": {
+        "sha256": "ce1e78e8d440e4a858e4ecc580a542cb748bf92f0daed8ab1d949a36d15d193a",
+        "bytes": 24771
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\game-community-presets.ts": {
+        "sha256": "de589f3c94ad978b6d7252eedb2a6c81f65589291bfd610eef29f817b9e0cf81",
+        "bytes": 3729
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\game-contract.ts": {
+        "sha256": "b08f55b0dc2ae500da970cebb31e073b8b465d89f53596904e5f072e5bf26c08",
+        "bytes": 21978
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\game-tags.ts": {
+        "sha256": "07c433427c571bcdc536b72d774eb9e968f2270c045c66b4de562775247c677d",
+        "bytes": 10607
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\game-tools.ts": {
+        "sha256": "ee7c471790150f2896e81536b015c79d52273af2875da9dd5ecb0f7b48cce2b9",
+        "bytes": 28189
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\game-tuning.ts": {
+        "sha256": "32ce989c5fed4556733edc49cd3165869e1f8df5f26e8be88b29121db56cd52c",
+        "bytes": 15560
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\gateway.ts": {
+        "sha256": "22eb8295e871274705efb495b5837c436e2d1efa3959388d7d376c03821de164",
+        "bytes": 10068
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\generation-options.ts": {
+        "sha256": "f5b215999b24068ad889f7ca9043b863137a2113b5bdd34b021bc5a9241cfcd8",
+        "bytes": 50932
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\host-session-tracking.ts": {
+        "sha256": "e0f73a31b3ce2b34e9967fbd9f01ad196d0bea705d2e14f129eb93ad1df9f12d",
+        "bytes": 66264
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\hosted-game-templates.ts": {
+        "sha256": "c4790094c2714896cd0d9cc2c3c1d879d68c64c1b20bbe65901813cace12fbdb",
+        "bytes": 30308
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\hosted-template-catalog.ts": {
+        "sha256": "823f4d4bb93257f9de747dd3fb67b8cac3af57bbec60a6c5f381ee121d86af43",
+        "bytes": 9553
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\http-header.ts": {
+        "sha256": "eee63bf31f0bd6096dfb1f4ffa3d181c4fe01d1fb44c9cffaaf07270b096911b",
+        "bytes": 904
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\hyperframes-capture-fix.mjs": {
+        "sha256": "12b794794e6d484771ce26af4228c25683640e4855cfd8e31798ad4b8bfc24f1",
+        "bytes": 4734
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\idempotency-key.ts": {
+        "sha256": "9b969958cdd51799baa7360a31e8682ca0574c2315d13cc47180b4378c385916",
+        "bytes": 2591
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\import-font.ts": {
+        "sha256": "ae320b9f39b1cfc2093a525994f2b86078502a76b2930afa17d94ea49dc4983d",
+        "bytes": 2840
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\inline-video.ts": {
+        "sha256": "403b18d6d61d551f00808e6159a4907447ac492080dbe595c8c4d1eadc55a28c",
+        "bytes": 160
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\integration.ts": {
+        "sha256": "e7d7912c276053f5977fbf364b619a9c5f32085257c1f6b26fe171811ae3d766",
+        "bytes": 31836
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\kernel-mode.ts": {
+        "sha256": "0387b77cf224d57abc6f62e618a1de73696f2374307e45e75185772d394664a5",
+        "bytes": 1169
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\legacy.ts": {
+        "sha256": "12d26c11312b689bcf3a10640e5080c9af8ff4d8ecd6a3e9b20c9d07ddbc5dda",
+        "bytes": 4096
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\library-skill-catalog.ts": {
+        "sha256": "e6ef3e3559909a96e47d0d3eaf188fe87fd695bed0a2dd17ecd0d1ae67dfc4e0",
+        "bytes": 3944
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\lifecycle.ts": {
+        "sha256": "50b4efd97cbe32ca65d84132d7afdb91e29197e58742f0e098798e4a29afc06d",
+        "bytes": 7906
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\local-agents.ts": {
+        "sha256": "715dea35c8e3e17d48285b64706b56f9147da4d444fe0404e3661df7f001d016",
+        "bytes": 10189
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\mcp-http.ts": {
+        "sha256": "13b03e55c789ed2d20792ee0d201b9cda135541f94e03bc0b2fe85a0160de2f6",
+        "bytes": 2736
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\mcp-modern-sdk.ts": {
+        "sha256": "f34040602d987d1cb314a6760768c82aa90ade5c7ed36b2e8bbd281677fbf62f",
+        "bytes": 2411
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\mcp-modern.ts": {
+        "sha256": "dd804f313c6f475e6770da2a82c054d5d923b5fb41e09ed8dbc2648d6036b69f",
+        "bytes": 908
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\mcp-registry.ts": {
+        "sha256": "33c9fd7a07660df86a319005d322a8bd18ad4dda2d02b6dc95586c708cbc20a9",
+        "bytes": 2809
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\mcp-template-recommendations.ts": {
+        "sha256": "d03a054729a734cc8600c028c0f503cf69cd924520218f778eba92e5f85ac554",
+        "bytes": 20692
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\model-capabilities.ts": {
+        "sha256": "41ee9f62d1895132597d8e4ceeaf137d272e95b06be365a9b53d27af21402879",
+        "bytes": 3021
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\model-catalog.ts": {
+        "sha256": "ffc567494708d1bb495c1fba776697854a16e3ec709738de711cb4a7386ef7cd",
+        "bytes": 2782
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\native-runtime.ts": {
+        "sha256": "dec2475797c1cb0ae0ffd2c93432638a03a675e96429ca768ccc2036ca799775",
+        "bytes": 2927
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\onboarding-templates.ts": {
+        "sha256": "49539f4b3110599a083142e70762f169ac3b1336446242caea71cf75da2178dc",
+        "bytes": 1389
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\opendesign-kernel-tool-names.ts": {
+        "sha256": "5d38a9786676ee2f2e260fbd762dd65eb537129318fd8e25977feebc3c81f30e",
+        "bytes": 1541
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\opendesign-kernel-tools.ts": {
+        "sha256": "3b9e72ced106837a9ff0080cfc9a14f3685c0c515c042b57186fa9f15bfd8d20",
+        "bytes": 38110
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\opendesign-models.ts": {
+        "sha256": "4e49883f44394ca4e7d1807c3cf6fa7caebe562b45d44f4a0220095efda94458",
+        "bytes": 8460
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\owned-studio.mjs": {
+        "sha256": "574346945c1982421381d1777390ec55ef8cfdf905102df9de67119df4936303",
+        "bytes": 3712
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\phase1-tools.ts": {
+        "sha256": "94da2334743c068e7e25620ebb310c012fe487c02f0732602925980d40d4ed35",
+        "bytes": 40997
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\preview-bridge.ts": {
+        "sha256": "2ef7a06764a0ac43c6bd85432709aac95601e8364f4ed4393ffe80e6f22d9dd1",
+        "bytes": 35276
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\prism-game-templates.ts": {
+        "sha256": "364c6d0be1d276f46a2cbca805c793f336a1ae836b1e38fe54a4625fbeed45a7",
+        "bytes": 12017
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\prism-publication.ts": {
+        "sha256": "f561c1ecc78833a831516c9de10a667916286a290a2ea853c623b76f77eeea05",
+        "bytes": 1272
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\process-lock.ts": {
+        "sha256": "52f6d7c192be9bdd53bc0a6756b386ba02c8ebf388d0dae9f92be9b1258a93cb",
+        "bytes": 6470
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\product-identity.ts": {
+        "sha256": "baf7e3d658dac729eeaad41f17651cd1e614220ec811828ac682638c5350fd7e",
+        "bytes": 16630
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\project-archive.ts": {
+        "sha256": "8a3ab868e8271f07c0898bd43b473d437461a16ea2538483bdd744c0a46f9429",
+        "bytes": 2296
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\project-management.ts": {
+        "sha256": "146483c654482723a8d28012996b719430a131863cff7af00e1e43c892d12566",
+        "bytes": 3568
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\project-name.ts": {
+        "sha256": "e490f744287e1b18a48ca192e5f10b5622a22d19c5188136829b289b52efd8e5",
+        "bytes": 1336
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\project-zip.ts": {
+        "sha256": "681126ae3f6055c38c1c8d8e75806572599cf3c8b64b12da5bed5951a211310e",
+        "bytes": 4260
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\protocol-envelope.ts": {
+        "sha256": "184827179a77f333658b7e46844e5e206cd2aec22a3744b43b36090686cabc14",
+        "bytes": 3287
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\provider-directory.ts": {
+        "sha256": "54d94990c34a0d61cd0218b7094781730d6a5b64b342364a7b932ba452c4ce75",
+        "bytes": 5288
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\provider-presets.json": {
+        "sha256": "d5be0cd5a4b8c353033c443dac33c4c66ea32a061c2c69d9668161d4d7fc6794",
+        "bytes": 20960
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\provider-registry.ts": {
+        "sha256": "e66c504f09bd28f1cdabb50fcf92b83ad645415a3ac4cd3f43f30382c7a70a21",
+        "bytes": 2686
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\public-names.mjs": {
+        "sha256": "0988c9f8351cd2c4e22068d27d2abd611cdf7471f2263fb0f9401b4fbda38125",
+        "bytes": 1520
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\registries\\studio-registry.ts": {
+        "sha256": "83d6aafa94a5218b59520fd77699d0c4b464232cedecfd95fe403cae2c9cdc57",
+        "bytes": 22294
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\registries\\types.ts": {
+        "sha256": "9268b9e15cdc9cb658fb8d3392856ef4b8e399da0b99027a10f944e757ebfc34",
+        "bytes": 3248
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\render-failure.ts": {
+        "sha256": "03c2f6f1637c80f6a9e164634f33953bfd6698510a098f4da6e929e243563009",
+        "bytes": 3689
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\render-name.ts": {
+        "sha256": "6e6061d9ebd431fc992b2cab1c5a4dd04c44fc78ca49dabae676dd20542a16c5",
+        "bytes": 975
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\repository-media.ts": {
+        "sha256": "1fe8136fdbb5e4554fc26a54e01bf4172bfcb60659341d61cba73951c4123d97",
+        "bytes": 9251
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\repository-template-catalog.ts": {
+        "sha256": "103607e4778eef57acddc8164e84da77d38cfb787bb6a7a653626ab64a024399",
+        "bytes": 5262
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\review-comments.ts": {
+        "sha256": "4a8b49f564decdf1c621ea67858d16321c7afed54efce690fa6bee61726fc55f",
+        "bytes": 11511
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\scenario-content.ts": {
+        "sha256": "5d878e56e4377556fb081497c3b06cd05295c095636b1e5cc50cd2f380ecba84",
+        "bytes": 37513
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\scenario-media-names.ts": {
+        "sha256": "2ff84244a1188699c8ee8feb34535d907acbba60445a6a4279c70ce9bd4ca21e",
+        "bytes": 2719
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\scenario-media-titles.json": {
+        "sha256": "0020c8b208e7c82988eeb600899a9e8d3815afb611a121c308fe2028b2cdc591",
+        "bytes": 6445
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\scenario-prompt-locales.ts": {
+        "sha256": "761209975b7df2e93b428745d7a3b80bebfdb7d0be0f238c2b7bc6d2dcaef658",
+        "bytes": 25404
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\scenario-prompts.ts": {
+        "sha256": "a7b96ae1fc246714bb92df18202a3915667e57a77f9f6a760e1d65da49520048",
+        "bytes": 3198
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\scenario-runs.ts": {
+        "sha256": "3eb91c6db38126c12494b328ec9d3a0c0a802362ad50a5a20d45e84ff1ff00be",
+        "bytes": 13412
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\scenarios.ts": {
+        "sha256": "3e5a608dc415935ff2bd9feece4bbde03f3f3729b5cc1c2367d3c8e664fbf126",
+        "bytes": 53764
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\search-synonyms.ts": {
+        "sha256": "bc6dde7c785a3c0a31cfe9b46687a829831e04907743f7ce7c649a7be6956cf5",
+        "bytes": 23673
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\session-trace-common.ts": {
+        "sha256": "bed658326b9c11262a9bc23d200a915ebd6771e9488e870c1c6b94630f82ba6a",
+        "bytes": 36132
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\session.ts": {
+        "sha256": "7ff531c4cc65d6cad33b9d19151d7f074b1c21ed76c44229758eb5f32e1dbed6",
+        "bytes": 2029
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\source-update-artifacts.ts": {
+        "sha256": "71ea1b9262909c958f52b83e5a8b19bc9b5fd2a2331cc2a5995a27c0d310fbb0",
+        "bytes": 15436
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\source-update.ts": {
+        "sha256": "5401ab3cfff9bbcf9076ca512767b63825ca391cb4ded10144d605149fb24ef8",
+        "bytes": 100489
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\spa-routes.ts": {
+        "sha256": "52bf8bfefeaaf1d11b911f0f5164166b21a5ea7089844cdef9d82a00743480b7",
+        "bytes": 8410
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\studio-catalog.ts": {
+        "sha256": "6500989f839b03bfd7809c98866d6ddde83c69f20f62aa5a23c27b0490a71979",
+        "bytes": 12090
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\studio-fonts.ts": {
+        "sha256": "c5b4d3edf4cdcea6424fdccf871827865a32337d898a6110b3a95730ce8330af",
+        "bytes": 8154
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\super-agent-session-tracking.ts": {
+        "sha256": "b263be20ba8a7de80256dfe0e0643b3c46dcc9cef532c1fac5a95a3594d3931d",
+        "bytes": 15794
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\super-agent.ts": {
+        "sha256": "b87eee3027940dade64a92f3a0bd3407b55a1fc1a37776c3f6336d30d51bfc4f",
+        "bytes": 97692
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\template-attribution.ts": {
+        "sha256": "fe9ab04d6259a59b10ac16b513f47d942d4094b4acaa5bb9e882dd041b174cd7",
+        "bytes": 326
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\template-config.json": {
+        "sha256": "11d172583aad565e185944bc48492ee9290a167dcc80b3b927895a51f9d74924",
+        "bytes": 105
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\template-config.ts": {
+        "sha256": "3116068918caee99af8020251812f6e37bf7897a9ed208a1294f07a1d9c06bd7",
+        "bytes": 1258
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\template-guide.ts": {
+        "sha256": "a89077c812fb784877caa3f158c55f157e263e57591ef70c184588da52920c7a",
+        "bytes": 6393
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\template-locale.ts": {
+        "sha256": "d1ea2500c62a19668252466c82170e6fbc3f0beb8c491e56b526ad7582e73208",
+        "bytes": 419
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\template-metadata.ts": {
+        "sha256": "c8950189441201c423d61fd3046b7fd1baa8d760b4ac51df2409e34de80f1047",
+        "bytes": 3580
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\template-prompts.ts": {
+        "sha256": "db9819a69d491dda0e59820940fc1a9f6fbeca93a6b83b24001bd7e7e9366a95",
+        "bytes": 22952
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\tool-input-error.ts": {
+        "sha256": "0bd1af27bced9806d05179c0c5a22f0c479aae3ba9318e1f6914f7d989281d68",
+        "bytes": 798
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\tracking.ts": {
+        "sha256": "a0c294b3254c682432169ef4b6c19b0fd7bec96765fb05e079d1a20a3dcc6b24",
+        "bytes": 16462
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\transcript-captions.ts": {
+        "sha256": "837291b5f67cdc562a201590054ea780d662878f6214b111416c1120c4782f16",
+        "bytes": 16993
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\transcript-tool.ts": {
+        "sha256": "8acbbf0ef2cb63328c571dbd2c25b2701ff09245e5eb59fcd1f24ed54191d4e1",
+        "bytes": 6561
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\transcript-workflow.ts": {
+        "sha256": "74d9bedd6668f7c40058786645c8f45a38c4e10f24706ea373065700ce3b37d7",
+        "bytes": 6395
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\transcript.ts": {
+        "sha256": "85d0ad45e129ce9f0d18ab75fe85a02f52f828c9cf02812697e112319a09fb3c",
+        "bytes": 11508
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\trend-board-feed.ts": {
+        "sha256": "23eeb9fda40044de386a379bdb792a5b95d16ded98f1ba0d10510c5cad07a076",
+        "bytes": 10653
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\triggers.ts": {
+        "sha256": "b202c0e3a4bf11179c8c0f09efaad7fa7b25e2fbab53de2a85123c31d5086292",
+        "bytes": 4007
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\vendor\\acorn.mjs": {
+        "sha256": "e253ed253a745b01338e8d10c63ad5923fefc0f86b009b31fddff7489f30a420",
+        "bytes": 236006
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\video-compare.ts": {
+        "sha256": "0451742becfc2558018cfa8fa4442848b7b9e8720a2c3a5d842563b64f3a8157",
+        "bytes": 1386
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\video-features.ts": {
+        "sha256": "b96e18ff05571ff15edae54bf2538b0d29ef62c47f2c28ce01f056de3059be69",
+        "bytes": 9013
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\web-publish.ts": {
+        "sha256": "31b9bdebd5a8829e5669cb052e0d050e2b1906497efbb7dde47b4f6a3137a6ee",
+        "bytes": 6526
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\workflow-entry.js": {
+        "sha256": "402be461fe7a4ac32299a07e6821684c2098e98c738e810b158e617c62367466",
+        "bytes": 3006
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\workflow.ts": {
+        "sha256": "655070b4f68ae2146b135072ca3f9cabb9331cd07a49427fffadeb8c45e14396",
+        "bytes": 45274
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\shared\\workspace-url.ts": {
+        "sha256": "f9a2593798a136a3aaa8a64f0d678d64285ecb7fc92587c2a3f433fdae51f3d2",
+        "bytes": 8771
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\studio\\build\\index.html": {
+        "sha256": "d0525083361ef7030ae3f18f64ee26294cf0059d22af30eeb2b6049b2196cb3e",
+        "bytes": 26587
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\template-catalog.ts": {
+        "sha256": "3524d408f67ca72257a84fc046402dae659f37c21919674523f8b9e81507dd58",
+        "bytes": 7000
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\template-library.ts": {
+        "sha256": "8be3ceac13b7b089d6b2daa8070b5d01a7a231731eb9ddb613198a6582f3d7ad",
+        "bytes": 4466
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\tracking\\core.ts": {
+        "sha256": "20795ddb33aa4a47022841086fa531b988d683951ede4779f9cb3859e0cc755b",
+        "bytes": 8844
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\tracking\\device.ts": {
+        "sha256": "023efbb8871dab185b511b04ea289535664e5498ab3beef19ced3d99bbb2d98e",
+        "bytes": 2145
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\tracking\\events.ts": {
+        "sha256": "27eaec7760c54a8a2f88b9301eecdfc6f066da6b72a1e77385663c6e45ffde86",
+        "bytes": 67967
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\tracking\\host.ts": {
+        "sha256": "0b59decf3fba9f7b62cdd4ca89eb8ccffef165f18412cb4cd42136a568a01c5d",
+        "bytes": 8742
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\tracking\\node.ts": {
+        "sha256": "ce42b7474ab0198262f979b5d264183e43cdf7aa986cc346abd6e24eca3ae168",
+        "bytes": 22600
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\tracking\\studio-events.ts": {
+        "sha256": "6a03bb15a9d28e4b20f41e77309b57906f9019baabe342b6d84c22bdbd2d1ae0",
+        "bytes": 13757
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\tracking\\task-ledger.ts": {
+        "sha256": "a58dc656a65b4baa82b2153007390269b9e4821bda669896ec9081c737fb18c2",
+        "bytes": 4572
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\tracking\\tool-field-enums.ts": {
+        "sha256": "08ddcbabc92556be66eaaa5fd4aef9fe41c66d82c6b921691897a0fb49e00a97",
+        "bytes": 30970
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\tracking\\tool-fields.ts": {
+        "sha256": "57f457517b7a0bcead3c263fac8eb16f5b79fc02e84ffd2b29439fc45c4cdc98",
+        "bytes": 63519
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\web\\inline-video.html": {
+        "sha256": "af229c021e3288fce008a8d2e6ed9b4d114584d33a828dbddf2d59eb43698ea6",
+        "bytes": 1249581
+      },
+      "C:\\hive-work\\opengame-native-04d426f\\workspace.ts": {
+        "sha256": "fc9cb15a1b072a6007576c421800683e5524d969386fb1be14946918fc945652",
+        "bytes": 53220
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\__init__.py": {
+        "sha256": "d03e4251573bc42eb86852ce4557029ebbb552f8d079f554545710ccb1e32e38",
+        "bytes": 109
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\__main__.py": {
+        "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+        "bytes": 48
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\acq_card.py": {
+        "sha256": "5140b27e08f77ead1b58668d42e540be3b2f47139e4f8d5b942b1df272e69d55",
+        "bytes": 19993
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\acq_github.py": {
+        "sha256": "f6b28d33b985b9db64e551c0558fd938bf19737f85e1c9e250681a22f19b6bc3",
+        "bytes": 14044
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\acq_propose.py": {
+        "sha256": "16514ed0ac8e83e4cd954191fa4451423e6d68d215b2174cc1f004fda282bc86",
+        "bytes": 4170
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\acq_stage.py": {
+        "sha256": "8c864fcdc9edd6521a8cb5f3301413226344527457c3097aa2f403cd23dbccb1",
+        "bytes": 30689
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\acquire.py": {
+        "sha256": "b66c37cebd0441c1d3686a30aff6e3830c8669e9aed456229cc05d17a11e6f96",
+        "bytes": 40501
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\adapter_runtime.py": {
+        "sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+        "bytes": 81939
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\adapters\\__init__.py": {
+        "sha256": "461a064bef2bb54079c625f9e509dd75101181d368c7ca7cc5795e0541f2953a",
+        "bytes": 100
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\adapters\\isolation.py": {
+        "sha256": "76d5253b7c7a53d789e00754b0a2ee6556d49a3bec7c8d4dbd0feb0e9c005023",
+        "bytes": 13302
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\adapters\\obscura.py": {
+        "sha256": "ad9bd290d0970d025486acd5b8de594371700a880823e15f56bf9a61ef7dd161",
+        "bytes": 1517
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\adapters\\ollama.py": {
+        "sha256": "2ae7fd0a72fa20041f9dc1dd70f075220fdf156145c4076da9359ff00a5b8840",
+        "bytes": 4900
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\adapters\\runanywhere.py": {
+        "sha256": "ca12062a2e251d2eb09745edf5fad51b68901170adc7a58c194041b460fe9db6",
+        "bytes": 1380
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\adaptive_metrics.py": {
+        "sha256": "755c0ddfaa362cf873e3b690051213419c4f4fd23f3779056ddaac6ab131a79a",
+        "bytes": 7889
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\benchmark_registry.py": {
+        "sha256": "8497ac031fb71c8e8cadc6c711d833282d38e7f29a96a31abed64e8f84ae3071",
+        "bytes": 20119
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\benchmarks\\__init__.py": {
+        "sha256": "e7f4b5fd8cb93d404bc5340c289903a335c477a26e5a41c96f75a077d6834058",
+        "bytes": 655
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\blender_scene.py": {
+        "sha256": "fb49c26c61c28ba49e3d0b51a65325defff29802a2b153b857ca344d4b063937",
+        "bytes": 14003
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\bounded.py": {
+        "sha256": "73946a2075795b664f38d718bc82ec06692dc1f0948a45bad0da3d7363291aff",
+        "bytes": 2957
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\candidate_generator.py": {
+        "sha256": "4c3fd0906d4748eee8825c517df3d1ea8771d2ad162df166e7aaac2508f561be",
+        "bytes": 751
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\cap_history.py": {
+        "sha256": "358d337f3147c1dc65fd166129761ca046ff7c39079c2042b9c581e70e495be4",
+        "bytes": 2566
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\capcontract.py": {
+        "sha256": "6e71fa7af3ec852748fdaa8350248fdcf766f7764b24b6d6badc988e9695aa3c",
+        "bytes": 23989
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\code_verifier.py": {
+        "sha256": "9865b125bf1927208f8d22478a9be2e4f2eb63664988240636b47e2f435aeb82",
+        "bytes": 19297
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\console.py": {
+        "sha256": "23b76084435747982d4fa12ad116773fbc3ce79152e6f31035fcb842d02d33b3",
+        "bytes": 49909
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\context_policy.py": {
+        "sha256": "ea48429cd5a92a67722d52ec4b1943d4bda6242cf85018e77d21d8c0983af765",
+        "bytes": 18977
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\context_sources.py": {
+        "sha256": "677b2254286872e521fff7fe60aa0bf2ee6b3119dcb717f2f6036e17110cab11",
+        "bytes": 31628
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\contracts.py": {
+        "sha256": "00b89313c393d1b7efa2643a463c6f7f17bee6ae69c6592716db608f2e4f8a95",
+        "bytes": 12257
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\coop.py": {
+        "sha256": "cebc2e39d53ffbf24d5373b18c49a2501201034d38605b063dc19d33b22d53d2",
+        "bytes": 14166
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\data_tasks.py": {
+        "sha256": "be78a31b3501ea1cb6cb243f79ccedffebd4d3684270edc7e5c1ef2fdebd0aff",
+        "bytes": 3378
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\decision_gateway.py": {
+        "sha256": "118ee2a09187f488f2949b887d8d13f3e86e862adb9999577eb537bf93de4339",
+        "bytes": 14984
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\diagnostics.py": {
+        "sha256": "5c5e0c729c305753fad55a68e5b7eedbd65455c106c521bd0f757efabc5df108",
+        "bytes": 4281
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\dispatch_gate.py": {
+        "sha256": "250dff5a3c7c926959a9348382ff475ac4a3bc076dfd8ee11681abab1a2ec392",
+        "bytes": 8969
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\engine_tools.py": {
+        "sha256": "212337a99d9e3e83ba5fd6b332992423e661846c2962a4e70285b8c9d58af3ee",
+        "bytes": 19942
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\experiment_runner.py": {
+        "sha256": "74bb2497368200c17e817e1301a4f5ffea52b2b3362d8ade635ef3d321335c09",
+        "bytes": 10103
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\experiment_tool.py": {
+        "sha256": "2afe5d8f1e1497d5e1c73c50502c8578d6aedcdeaef9879a7d37ec6cb2a0605b",
+        "bytes": 570
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\experiment_verify.py": {
+        "sha256": "39f4fe3dca9a0b919179f6a931c5da7ed476e6bc8168310f48d261c12673eadb",
+        "bytes": 3163
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\failure_triage.py": {
+        "sha256": "681a28f1f1bdd58176302b4246f8a76134d1e219acbd84ef462c08e683204b72",
+        "bytes": 1566
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\governor.py": {
+        "sha256": "9a54fc5ff6a208bda90b70eda1c6eb0942178a25a306ebb2feeae7f3a6396996",
+        "bytes": 12276
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\harness_adapter.py": {
+        "sha256": "088aded737d5acba81b9e4f4dc8f9f92de43bc512780672288947b976387cebd",
+        "bytes": 50558
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\harness_proxy.py": {
+        "sha256": "e1cbd6ae7607d3b9e32efad8303ef515d566b9bf2b80c6a32bb37043717b8dea",
+        "bytes": 29804
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\learning_policy.py": {
+        "sha256": "fecd09b6d8b7a1c63c3ac1c7afe497d10f0802d1c487867989ddd74b0adf6dac",
+        "bytes": 5765
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\local_profile.py": {
+        "sha256": "8b464290bbc256672bc31f2d6f9d77b01c82b5238e2b786fe265295bb6d3b972",
+        "bytes": 5420
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\m0_oracle.py": {
+        "sha256": "f880bd9941c1b997a58e8ab131c1c1bd8b8eeda13cca445934f0e88f4552a913",
+        "bytes": 960
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\m1_views.py": {
+        "sha256": "514a2a440fd37302bd9f0e8f3a186414c7a82e86d7ea3d19d9f4d4d3635ac8bf",
+        "bytes": 4919
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\m2_views.py": {
+        "sha256": "328b68b6667d6570f435bdfacde67c2a7a7546619cb4323773e048f2fbca8266",
+        "bytes": 2815
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\metric_engine.py": {
+        "sha256": "e7b10f61930d55d39f6f680b3d78eb02a10acdca05bcc47c4b035112cc393816",
+        "bytes": 2229
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\model_choice.py": {
+        "sha256": "a429675f250d99829c7a3888bb62df9b3e718306a73155987e5c98c8ec58b792",
+        "bytes": 8208
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\model_registry.py": {
+        "sha256": "7ef7bb9c27e54c77a489ca98a2d930c16c018c25f080ec72187ce7ca5563171a",
+        "bytes": 14548
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\model_route.py": {
+        "sha256": "f25a36de35be33d7be4ac686cc77fb67b8ef23092a28e43e3dc0ef600436a7f0",
+        "bytes": 8680
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\mom_capture_tools.py": {
+        "sha256": "432e0eae317b256dab19adb132252526a9fdbd15909542c02a5edd84b4f48834",
+        "bytes": 12236
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\mom_work_tools.py": {
+        "sha256": "a3aa42c77208f5f01776ca237f7893e0ff91b6efbe8a3a19b79ef8f78874ae38",
+        "bytes": 6746
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\objective_analysis.py": {
+        "sha256": "05bab860b39e2ddda28802cc61e7253c26acd001b4e91935b6477db96598fed5",
+        "bytes": 3605
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\ooda.py": {
+        "sha256": "aeca07487ddecfc12b2eeebace357381e3fa465c6344f024872f3fbad4b66903",
+        "bytes": 10938
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\pressure_verifier.py": {
+        "sha256": "0406d15005109e912caf6642955370f611e1ae2d14e7d9a0a718c17ce42c539c",
+        "bytes": 27380
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\prototype_approval.py": {
+        "sha256": "cc9e922823ac793bd4241c3699cd8160f2620c40fbf91b1dff1b6830e279b1cc",
+        "bytes": 6087
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\prototype_learning.py": {
+        "sha256": "735c500a14e9e5264ac2e5946a321bf9999cd2b4e6c014b0c2de035c2d67882e",
+        "bytes": 29838
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\repo_intel.py": {
+        "sha256": "1eb27b9796a1d0fcf52881d2831beddd410ff7f805dbb4f439abeb4bf51ac257",
+        "bytes": 12048
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\research_tools.py": {
+        "sha256": "4a4647078ecf37db2a3099582e189d51a6bb5b6dd1bd2f17e8f3eb20c317b06a",
+        "bytes": 18190
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\resource_leases.py": {
+        "sha256": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638",
+        "bytes": 100889
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\review_gate.py": {
+        "sha256": "fd01764dc006623a35cd5710a7b0df9667ab0dfe28c1b9abae2a48e88444c2fb",
+        "bytes": 2574
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\roles.py": {
+        "sha256": "9d79f7e2b559d0919b2b8e4d9a1d90944defebcbda03a6c3effe9d40aba45174",
+        "bytes": 6543
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\run_state.py": {
+        "sha256": "f9c9534f14a7f885fe187e871a9750b40ed2f594b85d937697579f8cf82eda6b",
+        "bytes": 7980
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\sensing\\__init__.py": {
+        "sha256": "28188e1c1d845a1786490f2efe6a1b2335e8f639718d42c9cea04067a231dbb1",
+        "bytes": 221
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\sensing\\adapter.py": {
+        "sha256": "098abbbe19abdd3a2a2ef8cb9e5b632aec2aa1f5c2773230f9792c2fd206c321",
+        "bytes": 5986
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\sensing\\episode.py": {
+        "sha256": "550bd2d8d245ae072e5fb2c22728b71877db6d9ba324a5c7edfec89520da633b",
+        "bytes": 2927
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\sensing\\schema.py": {
+        "sha256": "023cc6cb53aa43920836ff4446895fcf6783e62d75e089f089df23ae13b32f28",
+        "bytes": 4343
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\site_tools.py": {
+        "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92",
+        "bytes": 20367
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\speech_tools.py": {
+        "sha256": "7f9f4ff6e406491696c8dc819ad2accc6eb9834c885e7a3639922890dee2bc0e",
+        "bytes": 21837
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\structured_data.py": {
+        "sha256": "ae0847a141159e76ad23a28d5e6267ce23ce862f9d3eb9afa7432a45fbb6ad20",
+        "bytes": 34406
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\structured_verifier.py": {
+        "sha256": "7a6653acda224703b19467b9f393a1cdf7c771ed25fe4e471c94eef86f7ae336",
+        "bytes": 8261
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\task_control.py": {
+        "sha256": "eb8cb9a174ff7df612a48549a8ea5544d8c885e496e64681f58ba7499bf03688",
+        "bytes": 23377
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\task_packet.py": {
+        "sha256": "23c9c8ea34f83a1104aa486128532ecdace54a516fc70281d42957e1ef8baafc",
+        "bytes": 17233
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\task_spec.py": {
+        "sha256": "266f2532c826c1c95ac533d2931a1db50d27d097f5991f84c35a0be5fc314eaf",
+        "bytes": 6068
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\tool_descriptors.py": {
+        "sha256": "7c50c174d3e0d18b178af23df2ab29528454c9d0d9529042d657ba0c1bfc97d0",
+        "bytes": 9702
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\usage_ledger.py": {
+        "sha256": "e701cd8f90fd8639a6cddc6b257b1632a9602b7a639fd0becb84491e2cef1d83",
+        "bytes": 46831
+      },
+      "C:\\hive-work\\cmp\\src\\hive\\verifier.py": {
+        "sha256": "1ee3853546b98d31337be7aeb5d5d0af5bb565ad34ca1ee361a84965f0886bce",
+        "bytes": 12046
+      }
+    },
+    "prewrite_all_unchanged": true,
+    "final_after_report_write_all_unchanged": true,
+    "note": "Per-file bytes and SHA256 represent the review integrity checkpoint (after initial read-only orientation), matched again at prewrite and final handback. No source/public mutation was performed. Owned reports themselves are excluded from this manifest; their final hashes are returned separately."
+  }
+}

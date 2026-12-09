@@ -1,0 +1,10 @@
+# Gateway latency review — 2026-12-04
+
+Read-only GETs against the existing local provider: `http.client` GET `/v1/models` using `localhost` took 2.038 and 2.017 seconds; `127.0.0.1` took 0.002 and 0.011 seconds. Previously tested numeric-host GETs did not support proxy overhead as an explanation. The default pinned model endpoint uses `localhost`; its exact endpoint and policy hash are bound by existing approval and frozen manifest, so they were not modified. The ~2 second delay is consistent with host address fallback; the exact OS resolver/connect behavior was not instrumented.
+
+`m2_model._local_response` now prefers `127.0.0.1` for plain HTTP `localhost`, with original-host fallback only on connection failure before sending any request bytes; HTTPS keeps its certificate hostname. One post-change read-only localhost GET took 0.006 seconds. No model inference was run. Model listing/POST retain bounded, direct, no-redirect transport; model_dispatch's independent loaded-state GET is a separate owner and its redirect issue was reported.
+
+Historically `request_wall_s` included ticket validation and post-response logging/accounting, while `total_wall_s` and `active_s` started after resource reservation and stopped before settlement. These fields retain their old meanings, including in all historical receipts. New `http_response_wall_s` times direct local HTTP response exchange, and `gateway_total_wall_s` measures source_call from entry through resource settlement; timing note records the distinction. Provider time-to-first-token and generation time remain provider measurements, not replacements for network wall time.
+
+Regression: `PYTHONPATH=C:/hive-work/cmp/src python -m pytest tests/test_gateway_timing.py tests/test_p_model.py tests/test_campaign_integration_review.py -q` — 34 passed, 1 skipped. Simulated IPv4 pre-send failure falls back, post-send failure never retries, and delayed logging/accounting does not inflate the new HTTP measurement. Probe `probe-gpt-warm-01` was captured before this change and is not relabeled or counted as post-change evidence.
+

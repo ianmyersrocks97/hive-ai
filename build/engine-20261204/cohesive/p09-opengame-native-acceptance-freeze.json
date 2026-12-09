@@ -1,0 +1,30 @@
+{
+  "frozen_at_utc": "2026-12-06",
+  "frozen_before_outcomes": true,
+  "lane": "P09 laneD OpenGame native boundary",
+  "donor_preserved_readonly": "C:/Users/ianmy/AppData/Local/MOM-Sweep-56c479a1bfd44f80bdd74f53997f4cbc/donor-staging/08-nexu-io--opengame",
+  "owned_new_root": "C:/hive-work/opengame-native-04d426f",
+  "pre_probe_findings_readonly": {
+    "pinned_commit_tree_in_donor_object_store": "tree present (15,623 paths); only 221 of 13,013 unique blobs present locally (promisor/blob:none)",
+    "shared/inline-video-result.js": "IS in the pinned tree (blob 0089358e) and IS present in the donor object store; absent only from the donor's partial working tree => incomplete working tree, not TS build resolution",
+    "package-lock.json": "IS in the pinned tree (blob 090fcae7, lockfileVersion 3) and present locally; pins @modelcontextprotocol/server 2.4.0 (sha512-rgR9yx...)",
+    "npm_cache_D:/Caches/npm": "239 of 1,553 lock packages cached; @modelcontextprotocol/server@2.4.0, core@2.0.0, zod@4.6.7 NOT cached"
+  },
+  "acceptance_tiers_reported_separately": {
+    "A_source_closure": "git HEAD in owned root == 04d426f094d2a77374c3f3307514343dc63d6c9b fetched from https://github.com/nexu-io/opengame.git; package.json blob 9dfb433d, package-lock.json blob 090fcae7, mcp.ts blob b44d8258 and every file in mcp.ts's local import closure present with git-verified object ids; donor untouched.",
+    "B_dependency_closure": "Authentic lockfile only. First attempt: npm ci --ignore-scripts --offline (isolated cache/temp). PASS only if node_modules installs from lock with integrity verification. A partial subset (exact lock-pinned tarballs, integrity-checked, statically-required runtime closure only) is labelled PARTIAL, never 'full npm ci'. No lockfile or version is invented.",
+    "C_tool_discovery": "Actual native entry `node --experimental-strip-types mcp.ts` (stdio) answers MCP initialize (record serverInfo + protocolVersion) and tools/list (record the tool names it itself advertises). Exit/stderr preserved on failure.",
+    "D_project_operation": "ONE minimal editable local project operation chosen from the native tools/list (not from a fallback), in an owned workspace (MOTION_DATA_DIR under the owned root), with the tool's own receipt.",
+    "E_fresh_process_reopen": "Stop the owned process by recorded PID+start token; start a NEW process; reopen the same project via a native tool; whole-result check (every returned field/file hash) against the earlier receipt."
+  },
+  "labelling_rules": [
+    "HTML/MP4/other fallback output is never labelled OpenGame.",
+    "Dependency closure, tool discovery and project operation are separate claims; a pass at one does not imply the next.",
+    "All attempts including the initial failed probe (ERR_MODULE_NOT_FOUND shared/inline-video-result.js) are preserved.",
+    "Unknown disk consumption is reported as unknown, not zero."
+  ],
+  "constraints": [
+    "No model/GPU calls, no paid spend ($0 added), no publication/live MOM, no src/config/shared edits, no canonical job mutations, no broad cleanup.",
+    "Stop only processes this lane started, by fresh PID + start token."
+  ]
+}

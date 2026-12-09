@@ -1,0 +1,50 @@
+{
+  "schema": "hive-work-order-v1",
+  "goal": "Research this fresh Gala bundle's font dependencies; audit linked CSS and produce a byte-faithful public-file review ZIP. Missing shared files must be reported; no standalone or visual certification. Refresh changed sources before action. Operator correction: prior paraphrases stayed working, and the claim that audit cannot check file existence conflicts with its missing-file report. Correct listed IDs cl-d3d1a3d91de2f089 and cl-0be8588a14656463 by copying the CURRENT CSS font-face rule or URL substring verbatim; correct cl-255ac4b38878fcd1 and cl-5b3112f2d4287585 by copying the tool coverage or exclusion sentence verbatim. Each assertion must be ONE exact contiguous extract from its cited passage, with basis extract, no prose prefix, and the same listed claim_id. Preserve these exact corrected assertions at step two. Treat the mirror as one source; keep uncertainty explicit. Use the current versioned checked procedure when refreshed dependencies permit. Preserve old history and record the reusable checked procedure.",
+  "input": "D:/hive-work/p06-scenario/gala-v2",
+  "steps": [
+    {
+      "capability": "site.audit",
+      "action": "page",
+      "attempts": 3
+    },
+    {
+      "capability": "site.preview",
+      "action": "package",
+      "attempts": 3
+    }
+  ],
+  "wall_s": 1800,
+  "research_sources": [
+    "gala.css",
+    ".research/gala-mirror.css",
+    ".research/site_tools.py",
+    "https://www.w3.org/TR/CSS2/syndata.html"
+  ],
+  "composition": {
+    "mode": "local",
+    "perspective": "dependency_trace",
+    "require_research": true,
+    "use_memory": true,
+    "collect_stats": true,
+    "required_sources": [
+      {
+        "source": "gala.css",
+        "question": "What exact @font-face font URLs and formats are referenced by this CSS?"
+      },
+      {
+        "source": ".research/gala-mirror.css",
+        "question": "What exact @font-face font URLs and formats are referenced by this CSS?"
+      },
+      {
+        "source": ".research/site_tools.py",
+        "question": "What does the styles action audit cover for linked CSS url references and which imports, srcset or generated URLs are outside coverage?"
+      },
+      {
+        "source": "https://www.w3.org/TR/CSS2/syndata.html",
+        "question": "How are relative URIs in CSS style sheets resolved? Give the specification passage and its limits."
+      }
+    ],
+    "knowledge_scope": "p06-gala-dependency-research"
+  }
+}

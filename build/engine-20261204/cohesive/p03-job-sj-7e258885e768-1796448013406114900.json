@@ -1,0 +1,369 @@
+{
+  "amendments": [],
+  "artifact_refs": {},
+  "attempts": 0,
+  "background": false,
+  "blocker": null,
+  "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+  "contract_ref": "artifacts/7e258885e768731eec9cfbf4a7343a61f52a10377661f8f0f7d4023e44ab0488.json",
+  "controls": [],
+  "created_at": "2026-12-05T05:13:59+00:00",
+  "desired_state": "RUNNING",
+  "disk_lease": "dk-8e82911d29b4",
+  "disk_wake": null,
+  "episode_id": null,
+  "event_cursor": 88,
+  "heartbeat_at": 1796448003.068351,
+  "history": [
+    {
+      "at": "2026-12-05T05:13:59+00:00",
+      "detail": null,
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-12-05T05:17:54+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    }
+  ],
+  "job_id": "sj-7e258885e768",
+  "kind": "source",
+  "lease": {
+    "generation": 1,
+    "owner": "sw-4284-12b075",
+    "pid": 4284,
+    "token": "134409210008232856"
+  },
+  "next_action": null,
+  "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+  "outcome": null,
+  "requirement_revision": 1,
+  "skills": {
+    "invoked": null,
+    "retrieval": {
+      "ids": [],
+      "route": null,
+      "state": "ok"
+    },
+    "retrieved": [
+      "none"
+    ]
+  },
+  "source_group": "hive-maintenance-history",
+  "state": "RUNNING",
+  "steps": {
+    "apply#1": {
+      "op_key": "sj-7e258885e768:apply#1:0",
+      "receipt": {
+        "diagnostic": {
+          "attempt": 1,
+          "excerpt": "native exit 1; errors=[{'name': 'APIError', 'data': {'message': 'resident trial requires the pinned SDK capture bridge', 'statusCode': 429, 'isRetryable': True, 'responseHeaders': {'content-length': '113', 'content-type': 'application/json', 'date': 'Sat, 05 Dec 2026 05:19:08 GMT', 'retry-after': '5', 'server': 'BaseHTTP/0.6 Python/3.11.9'}, 'responseBody': '{\"error\": {\"type\": \"hive_admission_refused\", \"message\": \"resident trial requires the pinned SDK capture bridge\"}}', 'metadata': {'url': 'http://127.0.0.1:55604/v1/chat/completions'}}}]",
+          "kind": "MODEL_REPLY",
+          "log": null,
+          "summary": "native exit 1; errors=[{'name': 'APIError', 'data': {'message': 'resident trial requires the pinned SDK capture bridge', 'statusCode': 429, 'isRetryable': True, 'responseHeaders': {'content-length': '113', 'content-type': 'application/json', 'date': 'Sat, 05 Dec 2026 05:19:08 GMT', 'retry-after': '5', 'server': 'BaseHTTP/0.6 Python/3.11.9'}, 'responseBody': '{\"error\": {\"type\": \"hive_admission_refused\", \"message\": \"resident trial requires the pinned SDK capture bridge\"}}', 'metadata': {'url': 'http://127.0.0.1:55604/v1/chat/completions'}}}]"
+        },
+        "rejected": true
+      },
+      "state": "DONE",
+      "tries": 0
+    },
+    "apply#2": {
+      "op_key": "sj-7e258885e768:apply#2:0",
+      "receipt": {
+        "diagnostic": {
+          "attempt": 2,
+          "excerpt": "native exit 1; errors=[{'name': 'APIError', 'data': {'message': 'resident trial requires the pinned SDK capture bridge', 'statusCode': 429, 'isRetryable': True, 'responseHeaders': {'content-length': '113', 'content-type': 'application/json', 'date': 'Sat, 05 Dec 2026 05:20:02 GMT', 'retry-after': '5', 'server': 'BaseHTTP/0.6 Python/3.11.9'}, 'responseBody': '{\"error\": {\"type\": \"hive_admission_refused\", \"message\": \"resident trial requires the pinned SDK capture bridge\"}}', 'metadata': {'url': 'http://127.0.0.1:55855/v1/chat/completions'}}}]",
+          "kind": "MODEL_REPLY",
+          "log": null,
+          "summary": "native exit 1; errors=[{'name': 'APIError', 'data': {'message': 'resident trial requires the pinned SDK capture bridge', 'statusCode': 429, 'isRetryable': True, 'responseHeaders': {'content-length': '113', 'content-type': 'application/json', 'date': 'Sat, 05 Dec 2026 05:20:02 GMT', 'retry-after': '5', 'server': 'BaseHTTP/0.6 Python/3.11.9'}, 'responseBody': '{\"error\": {\"type\": \"hive_admission_refused\", \"message\": \"resident trial requires the pinned SDK capture bridge\"}}', 'metadata': {'url': 'http://127.0.0.1:55855/v1/chat/completions'}}}]"
+        },
+        "rejected": true
+      },
+      "state": "DONE",
+      "tries": 0
+    },
+    "packet#1": {
+      "finished_at": "2026-12-05T05:18:08+00:00",
+      "invocations": [
+        {
+          "generation": 1,
+          "invocation_id": "2f720c6889884071b2f603f774039536",
+          "op_key": "sj-7e258885e768:packet#1:1",
+          "requirement_revision": 1,
+          "started_at": "2026-12-05T05:18:08+00:00",
+          "started_unix": 1796447888.8621004
+        }
+      ],
+      "op_key": "sj-7e258885e768:packet#1:1",
+      "operation_id": "sj-7e258885e768/r1/packet#1",
+      "outbox_state": "RECONCILED",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2288,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/9aefa47e1bc3c68de7ba5b8922af179512206a3468019d427578dc9dbadf0785.json",
+        "packet_sha256": "27211f856e30777ec48caa5f7051c174511588e3b75d07e33d214c2439622efe",
+        "path": "C:\\hive-jobs\\sj-7e258885e768\\packets\\packet-1.txt"
+      },
+      "started_at": "2026-12-05T05:18:08+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#2": {
+      "finished_at": "2026-12-05T05:19:09+00:00",
+      "invocations": [
+        {
+          "generation": 1,
+          "invocation_id": "a10b0e2957b8475bad1c91e2359272dd",
+          "op_key": "sj-7e258885e768:packet#2:1",
+          "requirement_revision": 1,
+          "started_at": "2026-12-05T05:19:09+00:00",
+          "started_unix": 1796447949.221372
+        }
+      ],
+      "op_key": "sj-7e258885e768:packet#2:1",
+      "operation_id": "sj-7e258885e768/r1/packet#2",
+      "outbox_state": "RECONCILED",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2678,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/257cfc25199103376e79cd0805ca8d6c8d8f86a3e0cd9ad8978fb234c2b97c6d.json",
+        "packet_sha256": "ffafd1cd39830492e5258d36efc834d4905e1da46272ab50dd21b3e2ff6b9a39",
+        "path": "C:\\hive-jobs\\sj-7e258885e768\\packets\\packet-2.txt"
+      },
+      "started_at": "2026-12-05T05:19:09+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#3": {
+      "finished_at": "2026-12-05T05:20:03+00:00",
+      "invocations": [
+        {
+          "generation": 1,
+          "invocation_id": "32b58d444a03468683713519dfc25dbd",
+          "op_key": "sj-7e258885e768:packet#3:1",
+          "requirement_revision": 1,
+          "started_at": "2026-12-05T05:20:03+00:00",
+          "started_unix": 1796448003.0405173
+        }
+      ],
+      "op_key": "sj-7e258885e768:packet#3:1",
+      "operation_id": "sj-7e258885e768/r1/packet#3",
+      "outbox_state": "RECONCILED",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2678,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/db181500d3c7e1e8cac8924e2f9ab4ce47727042e7d8d4c74fec4626ed08ddbc.json",
+        "packet_sha256": "9bf152c1d5b57a09ec6eaf360d31f556acd46d1ffd639347a130d20d1a23992b",
+        "path": "C:\\hive-jobs\\sj-7e258885e768\\packets\\packet-3.txt"
+      },
+      "started_at": "2026-12-05T05:20:03+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "prepare": {
+      "finished_at": "2026-12-05T05:18:08+00:00",
+      "invocations": [
+        {
+          "generation": 1,
+          "invocation_id": "ae1398b1daf147bdb646dfd8c61a96fc",
+          "op_key": "sj-7e258885e768:prepare:1",
+          "requirement_revision": 1,
+          "started_at": "2026-12-05T05:17:54+00:00",
+          "started_unix": 1796447874.6038349
+        }
+      ],
+      "op_key": "sj-7e258885e768:prepare:1",
+      "operation_id": "sj-7e258885e768/r1/prepare",
+      "outbox_state": "RECONCILED",
+      "planned": null,
+      "receipt": {
+        "base_patch": null,
+        "baseline_sha256": "a879fcfbba2f10a74a15ceb9a9551c86ac9464e4b74b7da75a5bd08c50444a04",
+        "files": 1357,
+        "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+        "tree": "8bc781b9566d5c672347a3761d28cedf7ad155f6",
+        "work": "C:\\hive-jobs\\sj-7e258885e768\\work"
+      },
+      "started_at": "2026-12-05T05:17:54+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#1": {
+      "finished_at": "2026-12-05T05:19:09+00:00",
+      "invocations": [
+        {
+          "generation": 1,
+          "harness_request_digest": "87fe1bb6bd1c3d5f2ac7a74fcce56e1f4494c299ede7985a7246541bc08cc260",
+          "invocation_id": "e501ed87b1c54de1a333a46cb6402910",
+          "op_key": "sj-7e258885e768:propose#1:1",
+          "reply_ref": "artifacts/657b1a71ababba13fec442a94de777d4b931634ce3077abe99060d663291bdb6.json",
+          "requirement_revision": 1,
+          "source_request_digest": "6dca09b765ebb7e81f6719a62eeecea6af1f2e0685122934c3bd4eba8bde822e",
+          "started_at": "2026-12-05T05:18:08+00:00",
+          "started_unix": 1796447888.8941061,
+          "usage_booked": true
+        }
+      ],
+      "op_key": "sj-7e258885e768:propose#1:1",
+      "operation_id": "sj-7e258885e768/r1/propose#1",
+      "outbox_state": "RECONCILED",
+      "planned": null,
+      "receipt": {
+        "active_s": 52.754,
+        "check_refs": [],
+        "diagnostic": "native exit 1; errors=[{'name': 'APIError', 'data': {'message': 'resident trial requires the pinned SDK capture bridge', 'statusCode': 429, 'isRetryable': True, 'responseHeaders': {'content-length': '113', 'content-type': 'application/json', 'date': 'Sat, 05 Dec 2026 05:19:08 GMT', 'retry-after': '5', 'server': 'BaseHTTP/0.6 Python/3.11.9'}, 'responseBody': '{\"error\": {\"type\": \"hive_admission_refused\", \"message\": \"resident trial requires the pinned SDK capture bridge\"}}', 'metadata': {'url': 'http://127.0.0.1:55604/v1/chat/completions'}}}]",
+        "edits": null,
+        "finish": "failed",
+        "harness_request_digest": "87fe1bb6bd1c3d5f2ac7a74fcce56e1f4494c299ede7985a7246541bc08cc260",
+        "invocation_id": "e501ed87b1c54de1a333a46cb6402910",
+        "lease": null,
+        "native": {
+          "cursor": 1,
+          "provider_request_ids": [],
+          "session_id": "ses_dbb5c2ee2ffe6noIN2j4kRh97r",
+          "task_id": null,
+          "turn": 0,
+          "turn_id": "ses_dbb5c2ee2ffe6noIN2j4kRh97r:0"
+        },
+        "operation_id": "sj-7e258885e768/r1/propose#1",
+        "output_refs": [
+          "D:\\hive-work\\harness\\inv\\e501ed87b1c54de1a333a46cb6402910\\events.jsonl",
+          "D:\\hive-work\\harness\\inv\\e501ed87b1c54de1a333a46cb6402910\\proxy-ledger.jsonl"
+        ],
+        "patch_ref": null,
+        "provider": "lmstudio",
+        "provider_request_id": "ses_dbb5c2ee2ffe6noIN2j4kRh97r:0",
+        "reply_head": "native exit 1; errors=[{'name': 'APIError', 'data': {'message': 'resident trial requires the pinned SDK capture bridge', 'statusCode': 429, 'isRetryable': True, 'responseHeaders': {'content-length': '113', 'content-type': 'application/json', 'date': 'Sat, 05 Dec 2026 05:19:08 GMT', 'retry-after': '5', 'server': 'BaseHTTP/0.6 Python/3.11.9'}, 'responseBody': '{\"error\": {\"type\": \"hive_admission_refused\", \"message\": \"resident trial requires the pinned SDK capture bridge\"}}', 'metadata': {'url': 'http://127.0.0.1:55604/v1/chat/completions'}}}]",
+        "reply_ref": "artifacts/657b1a71ababba13fec442a94de777d4b931634ce3077abe99060d663291bdb6.json",
+        "requested_model": "openai/gpt-oss-20b",
+        "response_model": "openai/gpt-oss-20b",
+        "source_request_digest": "6dca09b765ebb7e81f6719a62eeecea6af1f2e0685122934c3bd4eba8bde822e",
+        "usage": {
+          "added_to_gateway": false,
+          "calls": 0,
+          "coverage": "complete",
+          "in": 0,
+          "known_in": 0,
+          "known_out": 0,
+          "out": 0,
+          "semantics": "gateway_sum_of_per_request_endpoint_usage"
+        },
+        "usage_unknown": []
+      },
+      "started_at": "2026-12-05T05:18:08+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#2": {
+      "finished_at": "2026-12-05T05:20:03+00:00",
+      "invocations": [
+        {
+          "generation": 1,
+          "harness_request_digest": "b700f3373233cdaf7a7bd55eec31ff0c82e5a1f51ebdd3f7df77d82005de520c",
+          "invocation_id": "e52db55616bb4b9cb9b27efcac998820",
+          "op_key": "sj-7e258885e768:propose#2:1",
+          "reply_ref": "artifacts/7d52a9b54a482889a57b92b6310cfd48ab3c0e8fb17858c4ddd01d69e13574ed.json",
+          "requirement_revision": 1,
+          "source_request_digest": "6fa21c2e8e1e15f169589933836a390e3be1f17978f910f2bf2205b36dbc589e",
+          "started_at": "2026-12-05T05:19:09+00:00",
+          "started_unix": 1796447949.257405,
+          "usage_booked": true
+        }
+      ],
+      "op_key": "sj-7e258885e768:propose#2:1",
+      "operation_id": "sj-7e258885e768/r1/propose#2",
+      "outbox_state": "RECONCILED",
+      "planned": null,
+      "receipt": {
+        "active_s": 52.465,
+        "check_refs": [],
+        "diagnostic": "native exit 1; errors=[{'name': 'APIError', 'data': {'message': 'resident trial requires the pinned SDK capture bridge', 'statusCode': 429, 'isRetryable': True, 'responseHeaders': {'content-length': '113', 'content-type': 'application/json', 'date': 'Sat, 05 Dec 2026 05:20:02 GMT', 'retry-after': '5', 'server': 'BaseHTTP/0.6 Python/3.11.9'}, 'responseBody': '{\"error\": {\"type\": \"hive_admission_refused\", \"message\": \"resident trial requires the pinned SDK capture bridge\"}}', 'metadata': {'url': 'http://127.0.0.1:55855/v1/chat/completions'}}}]",
+        "edits": null,
+        "finish": "failed",
+        "harness_request_digest": "b700f3373233cdaf7a7bd55eec31ff0c82e5a1f51ebdd3f7df77d82005de520c",
+        "invocation_id": "e52db55616bb4b9cb9b27efcac998820",
+        "lease": null,
+        "native": {
+          "cursor": 1,
+          "provider_request_ids": [],
+          "session_id": "ses_dbb5b4ff9ffelO4BrJROj0yyHj",
+          "task_id": null,
+          "turn": 0,
+          "turn_id": "ses_dbb5b4ff9ffelO4BrJROj0yyHj:0"
+        },
+        "operation_id": "sj-7e258885e768/r1/propose#2",
+        "output_refs": [
+          "D:\\hive-work\\harness\\inv\\e52db55616bb4b9cb9b27efcac998820\\events.jsonl",
+          "D:\\hive-work\\harness\\inv\\e52db55616bb4b9cb9b27efcac998820\\proxy-ledger.jsonl"
+        ],
+        "patch_ref": null,
+        "provider": "lmstudio",
+        "provider_request_id": "ses_dbb5b4ff9ffelO4BrJROj0yyHj:0",
+        "reply_head": "native exit 1; errors=[{'name': 'APIError', 'data': {'message': 'resident trial requires the pinned SDK capture bridge', 'statusCode': 429, 'isRetryable': True, 'responseHeaders': {'content-length': '113', 'content-type': 'application/json', 'date': 'Sat, 05 Dec 2026 05:20:02 GMT', 'retry-after': '5', 'server': 'BaseHTTP/0.6 Python/3.11.9'}, 'responseBody': '{\"error\": {\"type\": \"hive_admission_refused\", \"message\": \"resident trial requires the pinned SDK capture bridge\"}}', 'metadata': {'url': 'http://127.0.0.1:55855/v1/chat/completions'}}}]",
+        "reply_ref": "artifacts/7d52a9b54a482889a57b92b6310cfd48ab3c0e8fb17858c4ddd01d69e13574ed.json",
+        "requested_model": "openai/gpt-oss-20b",
+        "response_model": "openai/gpt-oss-20b",
+        "source_request_digest": "6fa21c2e8e1e15f169589933836a390e3be1f17978f910f2bf2205b36dbc589e",
+        "usage": {
+          "added_to_gateway": false,
+          "calls": 0,
+          "coverage": "complete",
+          "in": 0,
+          "known_in": 0,
+          "known_out": 0,
+          "out": 0,
+          "semantics": "gateway_sum_of_per_request_endpoint_usage"
+        },
+        "usage_unknown": []
+      },
+      "started_at": "2026-12-05T05:19:09+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#3": {
+      "invocations": [
+        {
+          "generation": 1,
+          "harness_request_digest": "19ff45e122e3fd8be3d5533026f948447f14d08e78b90eaee30c8dbf1a803659",
+          "invocation_id": "4a20cb825d0f41bc933d3e19a62874e3",
+          "op_key": "sj-7e258885e768:propose#3:1",
+          "requirement_revision": 1,
+          "source_request_digest": "ba1eebb962b43abb818123002c3b25cc9f14eec6c99527eff1c45ce641beb755",
+          "started_at": "2026-12-05T05:20:03+00:00",
+          "started_unix": 1796448003.076416
+        }
+      ],
+      "op_key": "sj-7e258885e768:propose#3:1",
+      "operation_id": "sj-7e258885e768/r1/propose#3",
+      "outbox_state": "DISPATCHED",
+      "planned": null,
+      "started_at": "2026-12-05T05:20:03+00:00",
+      "state": "STARTED",
+      "tries": 1
+    }
+  },
+  "usage": {
+    "active_s": 105.219,
+    "calls": 0,
+    "harness_invocations": 2,
+    "in": 0,
+    "out": 0
+  },
+  "work_lease": {
+    "expires_at": 1796449674.517051,
+    "renewals": 0,
+    "started_at": 1796447874.517051
+  }
+}

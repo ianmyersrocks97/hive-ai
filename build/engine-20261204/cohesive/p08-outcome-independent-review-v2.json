@@ -1,0 +1,75 @@
+{
+  "schema": "hive-p08-outcome-independent-review-v2",
+  "verdict": "REPAIR_REQUIRED_SHARED_LABEL_DIVERGENCE",
+  "provider": "OpenAI",
+  "model": "GPT-6.1 Sol (Codex)",
+  "native_token_cache_subscription_usage": null,
+  "root": "C:\\hive-work\\cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "hashes": {
+    "src/hive/outcome_learning.py": "25a0e13078d9a38ccb7f06d9ef95474c8d877bcfb10cc034db3556b03d2ad5f8",
+    "src/hive/executable_skills.py": "25e49a867442bb4ae473d3e5e56b21dc8780d27fb1c4d4a89acdac88959ec235",
+    "src/hive/skill_specialist.py": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c",
+    "tests/test_outcome_learning.py": "07dc712e930edef1b458ea827630c99b07ac0b52bc20cc85474ee76f22cda913",
+    "build/engine-20261204/cohesive/p08-scratch/test_readonly_decline_review.py": "d501a424fb25e6e8f4297531dd695044ad5597d8ac63b4cb7d14d965f189a69a"
+  },
+  "admission": {
+    "rid": "dk-62d21e5abd16",
+    "pid": 38048,
+    "token": "134409963067554557",
+    "state": "RESERVED",
+    "revalidated_before_report_writes": true
+  },
+  "resolved": [
+    {
+      "id": "B1",
+      "assessment": "Content digest links independent of repository/path/name now unify copied bytes across source and workorder records; paths remain provenance. Known shared-source ancestors unify parameter variants; conflicts fail closed. Conservative overmerging acknowledged."
+    },
+    {
+      "id": "B2-reader",
+      "assessment": "Required absent contract/definition explicitly recorded; reader suppresses labels and verified_work_order. Tampered/non-object refs remain evidence_unverified. Reader-local fix accepted."
+    },
+    {
+      "id": "B3",
+      "assessment": "Source tool/checker names separated from version identities; in-tree recorded prepare pins and verified contract/check/behavior digests exposed, unpinned executables null with reason. Pins reported from canonical prepare metadata, not independently rederived."
+    }
+  ],
+  "blocking": [
+    {
+      "id": "B2-shared-label",
+      "functions": [
+        "outcome_learning._source_outcome",
+        "skill_specialist.export_dataset",
+        "skill_specialist._label_grounding",
+        "executable_skills.grounded_failure"
+      ],
+      "finding": "Absent-contract failed source is unresolved/null in collect but still emitted as grounded executed_ineffective label0 by actual readonly trainer export. Reader integrity suppression diverges from eligible-label function; snapshot can include labels the outcome collector rejects.",
+      "evidence": "p08-outcome-shared-label-sol-3f83a543.json; exact scoped fixture invokes actual APIs, source stable,1failed/1deselected; expected shared suppression assertion failed with one negative example.",
+      "required": "Unify integrity-aware eligibility/grounding for actual trainer export and reader rather than weakening reader suppression. Retain regression and verify missing/tampered required evidence cannot train negative or positive labels."
+    }
+  ],
+  "checks": [
+    {
+      "receipt": "p08-outcome-finalrepair2-089da52a.json",
+      "result": "author24passed source-stable; inspected,not repeated",
+      "prior_failed_author_receipt": "p08-outcome-finalrepair-135bc7de.json,23passed1failed; reason assertion fixed and retained"
+    },
+    {
+      "receipt": "p08-outcome-readonly-decline-sol-b134f879.json",
+      "result": "independent1passed,source-stable,32MiB admitted,lease RELEASED",
+      "coverage": "Actual readonly export resolves structural and learned justified declines with writable Store constructors forbidden; unchanged clean-store bytes/mtimes; tampered learned evidence excluded. Fixture mechanics only,not natural training evidence."
+    },
+    {
+      "receipt": "p08-outcome-shared-label-sol-3f83a543.json",
+      "result": "independent1failed,1deselected,source-stable,32MiB admitted,lease RELEASED; retained blocker"
+    }
+  ],
+  "scope": [
+    "No source/existing-test edits; owned new scratch regression and new v2 reports only.",
+    "No canonical mutations/models/native applications/delegates/held evaluator or TV reads.",
+    "Full273order scan not independently repeated; author historical corpus pass cannot cover this missing-contract boundary.",
+    "Not full source/integration/runtime review or authorization. Readiness remains sparse; no training or promotion supported.",
+    "Earlier blocked report retained unchanged."
+  ]
+}

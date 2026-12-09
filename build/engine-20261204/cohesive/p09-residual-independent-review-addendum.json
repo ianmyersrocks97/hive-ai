@@ -1,0 +1,129 @@
+{
+ "schema": "p09-residual-independent-review-addendum-v1",
+ "at": 1796579580.459305,
+ "amends": {
+  "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-residual-independent-review.json",
+  "sha256": "e2c557da655b9a55cb9c73f1d942688ce5ae8e2642d2de96afb447189b308aa1"
+ },
+ "correction": "In the review JSON, development_only_examples.E2_maintenance_history_corrected.growth_last is null because session c passed argv[4] ('-c') instead of argv[5] (probe code) to the growth probe; the probe never ran there. Its frozen-checker result (exit 0) is unaffected. Rerun below.",
+ "session_c_hold_readback": {
+  "rid": "dk-0971c5134daa",
+  "op_key": "p09-residual-independent-20261206-c",
+  "state": "RELEASED",
+  "outcome": "ok",
+  "pid": 37172,
+  "token": "134410531361116168",
+  "reserved_at": 1796579536.3275502,
+  "released_at": 1796579537.5986044,
+  "observed_growth": {
+   "c:\\hive-work\\cmp\\build\\engine-20261204\\cohesive": null,
+   "c:\\hive-work\\demo\\c5d": null,
+   "c:\\hive-work\\p09-checks\\residual-independent-20261206-c": 1992350
+  }
+ },
+ "own_hold": {
+  "rid": "dk-a6b5c49ac8c2",
+  "op_key": "p09-residual-independent-20261206-d",
+  "pid": 33528,
+  "token": "134410531796764956",
+  "reserved_at": 1796579579.9024086
+ },
+ "E2_growth_probe_rerun": {
+  "target": "C:/hive-work/p09-checks/residual-independent-20261206-c/maint-corrected",
+  "target_supervisor_sha256": "8dc003af4db322801d71bc52f92938f1a7ce58693968147171218a6e71c1a392",
+  "probe_code_sha256": "57d74bc619ef931667279f399229aa0c00ecda5e1dda3d3dd0c673d377972228",
+  "exit": 0,
+  "series": [
+   {
+    "yields": 1,
+    "keys": [
+     "supervisor/maintenance/1"
+    ],
+    "bytes": 135,
+    "snapshot_objects": 1
+   },
+   {
+    "yields": 2,
+    "keys": [
+     "supervisor/maintenance/1",
+     "supervisor/maintenance/1/history"
+    ],
+    "bytes": 272,
+    "snapshot_objects": 2
+   },
+   {
+    "yields": 3,
+    "keys": [
+     "supervisor/maintenance/1",
+     "supervisor/maintenance/1/history"
+    ],
+    "bytes": 408,
+    "snapshot_objects": 3
+   },
+   {
+    "yields": 4,
+    "keys": [
+     "supervisor/maintenance/1",
+     "supervisor/maintenance/1/history"
+    ],
+    "bytes": 544,
+    "snapshot_objects": 4
+   },
+   {
+    "yields": 5,
+    "keys": [
+     "supervisor/maintenance/1",
+     "supervisor/maintenance/1/history"
+    ],
+    "bytes": 680,
+    "snapshot_objects": 5
+   },
+   {
+    "yields": 6,
+    "keys": [
+     "supervisor/maintenance/1",
+     "supervisor/maintenance/1/history"
+    ],
+    "bytes": 816,
+    "snapshot_objects": 6
+   },
+   {
+    "yields": 7,
+    "keys": [
+     "supervisor/maintenance/1",
+     "supervisor/maintenance/1/history"
+    ],
+    "bytes": 952,
+    "snapshot_objects": 7
+   },
+   {
+    "yields": 8,
+    "keys": [
+     "supervisor/maintenance/1",
+     "supervisor/maintenance/1/history"
+    ],
+    "bytes": 1088,
+    "snapshot_objects": 8
+   },
+   {
+    "yields": 9,
+    "keys": [
+     "supervisor/maintenance/1",
+     "supervisor/maintenance/1/history"
+    ],
+    "bytes": 1224,
+    "snapshot_objects": 9
+   },
+   {
+    "yields": 10,
+    "keys": [
+     "supervisor/maintenance/1",
+     "supervisor/maintenance/1/history"
+    ],
+    "bytes": 1360,
+    "snapshot_objects": 10
+   }
+  ],
+  "stderr_tail": ""
+ }
+}

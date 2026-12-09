@@ -1,0 +1,7 @@
+# HIVE engine checkpoint
+
+Local source `e6c19f1a42b60c3a7423d91f0c09c69f838139cf` on `build/prototype`; no publication. Native Blender milestone E1–E7 complete: A `wo-a516e51bf652205b` purple/tight and B `wo-79b40baf7e094a85` amber/wide accepted, with native/preview hashes, fresh reopen observations and actual coordinator image review. B retrieved A's procedure after supervisor restart with zero model calls. Both output manifests and the original cutout remain intact.
+
+Read `ENGINE_BUILD_RESULT.md`, `artifact-acceptance.json`, `canonical-handoff-refs.json` and `docs/ENGINE_RUNBOOK.md`. Independent Claude recheck passed. Research job `wo-0deb5bee1f306fa0` is now VERIFIED. Training remains blocked on heldout/base/trainer/serving compatibility; native OpenGame remains blocked on incomplete source/dependencies. Exact continuations are in `training-job.json` and `provider-readiness.json` and referenced in the canonical Store.
+
+Runtime 6744/24000 tokens; window closed 18:13:37 UTC with no live/unknown leases. Supervisor PID36860 alive, scheduled task enabled, control normal; original OBS collection restored and owned instance stopped. Existing model remains resident. Five productive assignments, two rejected launch attempts, conservative7/8; USD0 additional metered spend. Development caps were explicitly replaced by Ian; partial provider telemetry and context-enforcement limitations are retained. No campaign background continuation.

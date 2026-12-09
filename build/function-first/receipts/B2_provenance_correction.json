@@ -1,0 +1,20 @@
+{
+ "kind": "B2_provenance_correction",
+ "store": "C:/hive-work/demo/b-learning",
+ "what_was_wrong": "B_learning_demo.json reported 16 scratch examples as verified/executed work (ranker 'trained on 16 labelled executions, 0 bootstrap') and readiness counted them as `real`; examples carried no fixture/stub provenance. The editing model was a loopback stub and the repos were scratch fixtures.",
+ "correction": "History untouched (original receipt and every kv record kept). The store now carries skill/fixture/marker (retroactive=true), so every record without its own data_kind reads as `fixture`.",
+ "re_export_under_B2_rules": {
+  "examples": 12,
+  "by_kind_label_data_kind_grounded": {
+   "executed_ineffective|fixture|True": 4,
+   "verified_execution|fixture|True": 8
+  },
+  "excluded": {
+   "unknown_label": 4
+  },
+  "readiness_real_count": 0,
+  "ranker_checkpoint_evidence_class": null,
+  "note": "the old checkpoint predates evidence_class (None): it is demonstration data, not campaign work, and its leave-group-out figure is not a held-out gain"
+ },
+ "grounding": "every example's job_id resolves to a real source-workflow job record with passed checks (the repos/checks were real); only the model was a stub and the data a fixture"
+}

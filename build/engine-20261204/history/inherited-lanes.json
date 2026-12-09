@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-04",
+  "task": {
+    "job_id": "wo-0deb5bee1f306fa0",
+    "state": "BLOCKED",
+    "goal": "Read gala.css to determine which local background-image dependencies need style-level auditing, then deliver the verified dependency audit. Preserve source files.",
+    "definition_ref": "artifacts/e0844e746aac7cb81ca9bec84dc50944582897cf8439b942c52e94181c78278c.json",
+    "source_read_completed": true,
+    "prior_usage": {"model_calls": 3, "tokens": 2167, "source_reads": 1, "tool_actions": 2},
+    "evidence": {
+      "wrong_action": "page",
+      "observer_discrepancy": "CSS url() coverage is missing; rerun with action=styles",
+      "coverage": {"css_files_examined": [], "css_url_level": false},
+      "queued_correction": "Constrain cited procedures to retrieved IDs and resume completed source read; keep both charged responses.",
+      "last_block_reason": "Calibration token allocation remaining 1040 was below the 1124-token reservation. Historical only; current authorization supersedes that ceiling."
+    },
+    "next_command": {
+      "owner": "HIVE coordinator",
+      "cwd": "C:/hive-work/cmp",
+      "powershell": "$env:PYTHONPATH='C:/hive-work/cmp/src'; python -m hive --store C:/hive-work/demo/c5d work run --job wo-0deb5bee1f306fa0 --max-steps 1",
+      "acceptance": "Action=styles; fixed observer confirms CSS url() coverage; audit artifact exists. If the terminal BLOCKED order cannot resume, submit one new bounded work order against the same frozen input."
+    },
+    "evidence_files": ["build/composition-20261203/research-bounded-submitted.json", "build/composition-20261203/research-bounded-result.json", "docs/COMPOSITION_RUNBOOK.md"]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"task\": \"Fresh Sol read-only diagnosis of Prompt06 research-to-action integration in existing HIVE canonical Store, memory, queue, portable context and versioned procedures. Recommend smallest scoped implementation and real acceptance task; no edits or inference.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.34120000002440065,\n    \"throughput\": \"2931 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.07\n    },\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.07\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.06\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"memory-specialist\",\n    \"confidence\": 0.88,\n    \"reason\": \"Task contains keywords matching memory-specialist specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"architect\",\n      \"confidence\": 0.78,\n      \"reason\": \"Alternative agent for architect capabilities\"\n    },\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.68,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.88,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"memory-specialist\",\n      \"architect\",\n      \"coder\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "model": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.7280355989260108,\n  \"uncertainty\": 0,\n  \"complexity\": 0.33928571428571425,\n  \"reasoning\": \"Complexity: 34% | High-complexity indicators: integration | Confidence: 73% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.6300000000000001\n    },\n    {\n      \"model\": \"opus\",\n      \"score\": 0.5089285714285714\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 1112.3999999836087,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "selected": {
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "reason": "Ian explicitly requests fresh Sol diagnosis"
+  },
+  "usage": null
+}

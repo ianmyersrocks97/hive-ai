@@ -1,0 +1,33 @@
+...F......................................                               [100%]
+================================== FAILURES ===================================
+_ test_changed_installed_inputs_are_new_actions_with_history_and_interface_change_is_requalification _
+
+w = <test_upstream_learning.World object at 0x0000028F3B421890>
+
+    def test_changed_installed_inputs_are_new_actions_with_history_and_interface_change_is_requalification(w):
+        spec = register(w)
+        base = U.run_watch(w.root, spec["watch_id"])["detail"]
+        w.engine.write_bytes(b"engine v2\n")  # installed HIVE engine changed
+        r2 = U.run_watch(w.root, spec["watch_id"])
+        assert r2["did_work"] and r2["detail"]["action_count"] == 2 and r2["detail"]["status"] == "QUALIFICATION_REQUIRED"
+        w.ident = {**w.ident, "packages": {"peft": "0.21.0"}}  # installed environment changed
+        r3 = U.run_watch(w.root, spec["watch_id"])
+        assert r3["did_work"] and r3["detail"]["action_count"] == 3
+        w.write_peft()  # same interface, different bytes (a comment-only reformat is still a different installed file)
+        w.peft.write_text(w.peft.read_text() + "# reformatted\n")
+        r4 = U.run_watch(w.root, spec["watch_id"])
+        assert r4["did_work"] and r4["detail"]["action_count"] == 4
+        w.write_peft(interface=True)  # the installed loader now NAMES strict_adapter_check
+        r5 = U.run_watch(w.root, spec["watch_id"])
+>       assert r5["did_work"] and r5["detail"]["status"] == "REQUALIFICATION_REQUIRED" and r5["outcome"].startswith("REQUALIFICATION_REQUIRED")
+E       AssertionError: assert (True and 'QUALIFICATION_REQUIRED' == 'REQUALIFICATION_REQUIRED'
+E         
+E         - REQUALIFICATION_REQUIRED
+E         ? --
+E         + QUALIFICATION_REQUIRED)
+
+tests\test_upstream_learning.py:259: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_upstream_learning.py::test_changed_installed_inputs_are_new_actions_with_history_and_interface_change_is_requalification
+1 failed, 41 passed in 7.99s
+{"hold_before": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "hold_before_release": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "rid": "dk-0ca78c439f84", "released": "RELEASED", "outcome": "ok", "observed_growth": {"c:\\hive-work\\p11-upstream-fixes-scratch": 1635792}, "exit": 1}

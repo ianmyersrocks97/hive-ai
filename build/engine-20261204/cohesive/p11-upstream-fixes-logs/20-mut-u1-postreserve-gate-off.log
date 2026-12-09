@@ -1,0 +1,57 @@
+...................................FF.....                               [100%]
+================================== FAILURES ===================================
+_ test_u1_hold_arriving_after_the_reservation_cancels_it_and_writes_nothing[failure] _
+
+w = <test_upstream_learning.World object at 0x00000223AB67B410>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000223AB5DEE10>
+path = 'failure'
+
+    @pytest.mark.parametrize("path", ["failure", "success"])
+    def test_u1_hold_arriving_after_the_reservation_cancels_it_and_writes_nothing(w, monkeypatch, path):
+        spec = register(w)
+        if path == "failure":
+            w.failures[spec["source"]] = urllib.error.URLError("down")
+        real = DA.reserve
+    
+        def reserve_then_hold(*a, **k):
+            res = real(*a, **k)
+            set_control(w, "maintenance_hold", [])
+            return res
+        monkeypatch.setattr(DA, "reserve", reserve_then_hold)
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"])
+>       assert r["yielded"] and not r["did_work"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:549: KeyError
+_ test_u1_hold_arriving_after_the_reservation_cancels_it_and_writes_nothing[success] _
+
+w = <test_upstream_learning.World object at 0x00000223AB67A9D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000223AB6799D0>
+path = 'success'
+
+    @pytest.mark.parametrize("path", ["failure", "success"])
+    def test_u1_hold_arriving_after_the_reservation_cancels_it_and_writes_nothing(w, monkeypatch, path):
+        spec = register(w)
+        if path == "failure":
+            w.failures[spec["source"]] = urllib.error.URLError("down")
+        real = DA.reserve
+    
+        def reserve_then_hold(*a, **k):
+            res = real(*a, **k)
+            set_control(w, "maintenance_hold", [])
+            return res
+        monkeypatch.setattr(DA, "reserve", reserve_then_hold)
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"])
+>       assert r["yielded"] and not r["did_work"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:549: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_upstream_learning.py::test_u1_hold_arriving_after_the_reservation_cancels_it_and_writes_nothing[failure]
+FAILED tests/test_upstream_learning.py::test_u1_hold_arriving_after_the_reservation_cancels_it_and_writes_nothing[success]
+2 failed, 40 passed in 8.45s
+{"hold_before": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "hold_before_release": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "rid": "dk-7987c8528da5", "released": "RELEASED", "outcome": "ok", "observed_growth": {"c:\\hive-work\\p11-upstream-fixes-scratch": 1664231}, "exit": 1}

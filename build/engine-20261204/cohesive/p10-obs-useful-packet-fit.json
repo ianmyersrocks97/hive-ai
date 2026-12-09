@@ -1,0 +1,118 @@
+{
+  "at": 1796592066.5561252,
+  "contract_sha256": "6b6ee5b3965c45dd41ab8222f645faf7ed268460ec457ec6ad0856b1e71a1993",
+  "runtime_source_sha256": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e",
+  "target_sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+  "rid": "dk-1956d9ef8d7c",
+  "scratch": "C:\\hive-work\\p10-obs-packets\\1796592066535567600",
+  "model_calls": 0,
+  "rows": [
+    {
+      "label": "initial",
+      "receipt": {
+        "packet_ref": "artifacts/8d8cd91026283515f924b4fb1861568a5618e80d786a7acedc62cfa8ee0fc623.json",
+        "packet_sha256": "fa4679d6748646f7abd79b32d66024086ba713611b8ce60ceef00ebbd0733ffa",
+        "est_in_tokens": 1508,
+        "limits": {
+          "in": 2048,
+          "out": 30720
+        },
+        "path": "C:\\hive-work\\p10-obs-packets\\1796592066535567600\\job\\packets\\packet-1.txt",
+        "basis": {
+          "requirement_revision": 1,
+          "attached": 0
+        }
+      },
+      "messages": [
+        {
+          "content": "Reasoning: low\nYou edit source code. Reply with ONE JSON object and nothing else: {\"edits\":[{\"file\":\"<allowed path>\",\"find\":\"<exact existing text, copied WITHOUT the line-number prefix>\",\"replace\":\"<new text>\"}]}. Every find must occur exactly once in that file. Copy its source text exactly and preserve leading indentation in find and replace. Keep replacements syntactically valid. Edit only the allowed files. Make the smallest change that meets the objective.",
+          "role": "system"
+        },
+        {
+          "content": "OBJECTIVE: Hash-check actual receipt-bound public source check logs named reserved-vram. Keep protected ancestors/inputs denied. Trust only exact stored job receipts at that job placement, resolved containment and regular files; a role or basename cannot grant access. Preserve existing hash/status behavior and read-only labels.\nCONSTRAINT: Only src/hive/outcome_learning.py; no input-class/label upgrades. Keep protection and canonical read-only.\nALLOWED FILES: src/hive/outcome_learning.py\nOmissions are marked; text outside the shown lines exists but is not shown.\n=== src/hive/outcome_learning.py (lines 34-34 of 818; omitted: 1-33, 35-818)\n   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\n=== src/hive/outcome_learning.py (lines 69-72 of 818; omitted: 1-68, 73-818)\n   69|         self.s = ES.ReadOnlyStore(self.root)\n   70|         self.dedup = {\"usage_rows\": 0, \"usage_observations\": 0, \"invocations\": 0}\n   71|         self.conflicts = []\n   72|         self._rows = self._obs = self._native = self._skill_inv = None\n=== src/hive/outcome_learning.py (lines 98-115 of 818; omitted: 1-97, 116-818)\n   98|     def file(self, path, sha, role, bearing, sink):\n   99|         low, norm = str(path).lower().replace(\"\\\\\", \"/\"), None\n  100|         if any(m in low for m in _PROTECTED): st = \"not_opened_protected_path\"\n  101|         else:\n  102|             try:\n  103|                 p = Path(path)\n  104|                 if not p.is_file(): st = \"missing\"\n  105|                 elif sha is None: st = \"present_unhashed\"\n  106|                 elif p.stat().st_size > MAX_FILE_HASH_BYTES: st = \"not_checked_too_large\"\n  107|                 else:\n  108|                     data, want = p.read_bytes(), str(sha).lower()\n  109|                     if hashlib.sha256(data).hexdigest() == want: st = \"ok\"\n  110|                     elif b\"\\r\\n\" in data and hashlib.sha256(data.replace(b\"\\r\\n\", b\"\\n\")).hexdigest() == want: st, norm = \"ok\", \"crlf_to_lf\"  # text written on Windows, hashed as logical text\n  111|                     else: st = \"tampered\"\n  112|             except OSError:\n  113|                 st = \"unreadable\"\n  114|         sink.append(dict({\"role\": role, \"path\": str(path), \"expected_sha256\": sha, \"status\": st, \"outcome_bearing\": bool(bearing)}, **({\"hash_basis\": norm} if norm else {})))\n  115|         return st\n=== src/hive/outcome_learning.py (lines 242-244 of 818; omitted: 1-241, 245-818)\n  242|     for c in rc.get(\"checks\") or []:\n  243|         if isinstance(c, dict) and c.get(\"log\"): ctx.file(c[\"log\"], c.get(\"log_sha256\"), f\"check_log:{c.get('name')}\", False, refs)\n  244|     for r in (\"packet_ref\", \"reply_ref\"):\n=== src/hive/outcome_learning.py (lines 343-347 of 818; omitted: 1-342, 348-818)\n  343|     s = ctx.s\n  344|     j = s.get(ES.SRC_JOB + tid)\n  345|     if not isinstance(j, dict): return None, \"no source job record \" + tid\n  346|     refs = []\n  347|     contract, _ = ctx.artifact(j.get(\"contract_ref\"), \"contract\", True, refs, required=True)\n",
+          "role": "user"
+        }
+      ],
+      "full_prompt_bound": 1508
+    },
+    {
+      "label": "retained_checker_failure_repair",
+      "receipt": {
+        "packet_ref": "artifacts/f83c4b5d00c32e7a9a59b5749565dee17ed90c8988ae66d6e8eb3005320bb78f.json",
+        "packet_sha256": "1573628f3295c1ae548922a397088383082d91abfa3ed32823cdff4c98419c0d",
+        "est_in_tokens": 1832,
+        "limits": {
+          "in": 2048,
+          "out": 30720
+        },
+        "path": "C:\\hive-work\\p10-obs-packets\\1796592066535567600\\job\\packets\\packet-2.txt",
+        "basis": {
+          "requirement_revision": 1,
+          "attached": 0
+        }
+      },
+      "messages": [
+        {
+          "content": "Reasoning: low\nYou edit source code. Reply with ONE JSON object and nothing else: {\"edits\":[{\"file\":\"<allowed path>\",\"find\":\"<exact existing text, copied WITHOUT the line-number prefix>\",\"replace\":\"<new text>\"}]}. Every find must occur exactly once in that file. Copy its source text exactly and preserve leading indentation in find and replace. Keep replacements syntactically valid. Edit only the allowed files. Make the smallest change that meets the objective.",
+          "role": "system"
+        },
+        {
+          "content": "OBJECTIVE: Hash-check actual receipt-bound public source check logs named reserved-vram. Keep protected ancestors/inputs denied. Trust only exact stored job receipts at that job placement, resolved containment and regular files; a role or basename cannot grant access. Preserve existing hash/status behavior and read-only labels.\nCONSTRAINT: Only src/hive/outcome_learning.py; no input-class/label upgrades. Keep protection and canonical read-only.\nALLOWED FILES: src/hive/outcome_learning.py\nOmissions are marked; text outside the shown lines exists but is not shown.\n=== src/hive/outcome_learning.py (lines 34-34 of 818; omitted: 1-33, 35-818)\n   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\n=== src/hive/outcome_learning.py (lines 69-72 of 818; omitted: 1-68, 73-818)\n   69|         self.s = ES.ReadOnlyStore(self.root)\n   70|         self.dedup = {\"usage_rows\": 0, \"usage_observations\": 0, \"invocations\": 0}\n   71|         self.conflicts = []\n   72|         self._rows = self._obs = self._native = self._skill_inv = None\n=== src/hive/outcome_learning.py (lines 98-115 of 818; omitted: 1-97, 116-818)\n   98|     def file(self, path, sha, role, bearing, sink):\n   99|         low, norm = str(path).lower().replace(\"\\\\\", \"/\"), None\n  100|         if any(m in low for m in _PROTECTED): st = \"not_opened_protected_path\"\n  101|         else:\n  102|             try:\n  103|                 p = Path(path)\n  104|                 if not p.is_file(): st = \"missing\"\n  105|                 elif sha is None: st = \"present_unhashed\"\n  106|                 elif p.stat().st_size > MAX_FILE_HASH_BYTES: st = \"not_checked_too_large\"\n  107|                 else:\n  108|                     data, want = p.read_bytes(), str(sha).lower()\n  109|                     if hashlib.sha256(data).hexdigest() == want: st = \"ok\"\n  110|                     elif b\"\\r\\n\" in data and hashlib.sha256(data.replace(b\"\\r\\n\", b\"\\n\")).hexdigest() == want: st, norm = \"ok\", \"crlf_to_lf\"  # text written on Windows, hashed as logical text\n  111|                     else: st = \"tampered\"\n  112|             except OSError:\n  113|                 st = \"unreadable\"\n  114|         sink.append(dict({\"role\": role, \"path\": str(path), \"expected_sha256\": sha, \"status\": st, \"outcome_bearing\": bool(bearing)}, **({\"hash_basis\": norm} if norm else {})))\n  115|         return st\n=== src/hive/outcome_learning.py (lines 242-244 of 818; omitted: 1-241, 245-818)\n  242|     for c in rc.get(\"checks\") or []:\n  243|         if isinstance(c, dict) and c.get(\"log\"): ctx.file(c[\"log\"], c.get(\"log_sha256\"), f\"check_log:{c.get('name')}\", False, refs)\n  244|     for r in (\"packet_ref\", \"reply_ref\"):\n=== src/hive/outcome_learning.py (lines 343-347 of 818; omitted: 1-342, 348-818)\n  343|     s = ctx.s\n  344|     j = s.get(ES.SRC_JOB + tid)\n  345|     if not isinstance(j, dict): return None, \"no source job record \" + tid\n  346|     refs = []\n  347|     contract, _ = ctx.artifact(j.get(\"contract_ref\"), \"contract\", True, refs, required=True)\nLAST DIAGNOSTIC (attempt 1, CHECK_FAILED): independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.2s)\n          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",\nFull log: C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\logs\\1-independent-public-log-check-v2.log\n",
+          "role": "user"
+        }
+      ],
+      "full_prompt_bound": 1832
+    }
+  ],
+  "method": "Real SW._packet and M.prompt_bound, exact pinned target bytes only; this is packet construction, not full staged execution.",
+  "effective_harness": null,
+  "status": "PACKET_FIT_SCOPED",
+  "release": {
+    "admission": {
+      "2321877076": {
+        "available": 16343457792,
+        "free": 17278787584,
+        "held": 398458880,
+        "held_by": [
+          "p09-coordinator-source-reports-brain"
+        ],
+        "label": "c:",
+        "need": 25165824,
+        "reserve": 536870912
+      }
+    },
+    "demands": [
+      {
+        "baseline": null,
+        "bytes": 8388608,
+        "kind": "output",
+        "observe_growth": false,
+        "path": "c:\\hive-work\\demo\\c5d",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 16777216,
+        "kind": "temp",
+        "observe_growth": true,
+        "path": "c:\\hive-work\\p10-obs-packets\\1796592066535567600",
+        "volume": 2321877076
+      }
+    ],
+    "fixture": false,
+    "observed_growth": {
+      "c:\\hive-work\\demo\\c5d": null,
+      "c:\\hive-work\\p10-obs-packets\\1796592066535567600": 115063
+    },
+    "op_key": "p10-obs-packets-1796592066535567600",
+    "outcome": "ok",
+    "pid": 25284,
+    "released_at": 1796592066.649163,
+    "reserve_bytes": 536870912,
+    "reserved_at": 1796592066.5375876,
+    "rid": "dk-1956d9ef8d7c",
+    "state": "RELEASED",
+    "supersedes": null,
+    "token": "134410656662448806"
+  }
+}

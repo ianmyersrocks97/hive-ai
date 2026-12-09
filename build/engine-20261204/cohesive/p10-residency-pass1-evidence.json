@@ -1,0 +1,4963 @@
+{
+ "additional_spend_usd": 0,
+ "native_subagent_usage": "unknown",
+ "qualification": {
+  "claim": "none",
+  "comparison_excerpt": {
+   "arm_wall_s": {
+    "A_resident": 17.3959,
+    "B_full_reload": 63.5966
+   },
+   "difference_s_B_minus_A": 46.2007,
+   "order": [
+    "A_resident",
+    "B_full_reload"
+   ],
+   "outcome_equivalent": true,
+   "predictions": {
+    "expected": [
+     "REFERENCE",
+     "FAIL",
+     "PASS",
+     "PASS",
+     "PASS"
+    ],
+    "held": true
+   },
+   "ratio_B_over_A": 3.6558,
+   "status": "complete"
+  },
+  "failures": {},
+  "gpu_sensor_inconclusive": false,
+  "limits": [
+   "file cache and arm order are confounded and unobserved; one pass cannot identify an order-independent benefit, a reverse pass is also descriptive",
+   "RSS peaks are sums of per-process lifetime peaks at sample points, not a simultaneous or concurrent tree peak; shared pages may count twice",
+   "the two arms are different serving SHAPES (resident keeps disabled LoRA wrappers on base requests; base-only processes have none), not a pure switch-only experiment",
+   "no first-token time and no isolated adapter switch/reset time: server wall bundles selection, generation and reset; spawn-to-ready bundles interpreter start, identity hashing, model and adapter load",
+   "peak working set >= weights bytes is a plausibility floor only, not attestation of a storage read, an uncached load or allocation ownership",
+   "'full reload' means reloading this same base in a fresh process, not swapping a different specialist checkpoint",
+   "no GPU, native cache, general efficiency, latency, throughput, ordinary m2 gating or specialist claim; qualification is same-process derivation, not independent review"
+  ],
+  "non_independence": "qualify() runs in the same process family as the wrapper and the children's launcher. It is mechanical derivation, not independent review.",
+  "overall": "PASS_MATCHED_MEASUREMENT",
+  "qualified_complete": true,
+  "schema": "hive-p10-residency-qualification-v1",
+  "scope": "residency_measurement",
+  "speed_graded": false,
+  "stages": {
+   "arm_A_single_load_five_requests": true,
+   "arm_B_five_fresh_loads_five_requests": true,
+   "canonical_checkpoint_unchanged_none": true,
+   "canonical_disk_released_ok": true,
+   "canonical_lease_settled_ok_and_active_s_equals_report": true,
+   "children_bound_to_process_rows": true,
+   "children_gone_and_distinct": true,
+   "engine_and_runtime_pins_match": true,
+   "every_request_mechanical_ok": true,
+   "inputs_run003_identity_matches": true,
+   "listener_owned_before_every_request": true,
+   "monitor_active_untriggered": true,
+   "no_concurrent_double_allocation": true,
+   "no_gpu_used": true,
+   "operation_closed_ok_report_finalized_before_release": true,
+   "outcome_equivalence": true,
+   "predictions_reported": true,
+   "requests_match_frozen_sequence_and_pins": true,
+   "requirements_and_wrapper_pinned": true,
+   "served_identity_matches_pins_every_process": true,
+   "walls_and_rss_recorded": true
+  },
+  "useful_specialist_claim": false
+ },
+ "report": {
+  "admission": {
+   "disk_rid": "dk-a0f5b63a849c",
+   "hold_model": "peft:bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+   "lease_occupancy": "until_completion",
+   "lease_rid": "rl-4c2b5ee40a75",
+   "op_key": "p10-residency-pass1-run-001-44bc8d01f4",
+   "owner_pid": 36388,
+   "owner_token": "134410571652430542"
+  },
+  "arms": {
+   "A_resident": {
+    "arm_wall_s": 17.3959,
+    "end_epoch": 1796583585.2224312,
+    "failed": null,
+    "name": "A_resident",
+    "peak_basis": "largest observed SUM of per-process lifetime peak working sets over the ready and request samples; not a simultaneous tree peak, shared pages may be counted twice",
+    "peak_tree_working_set_mib": 3674.0,
+    "processes": [
+     {
+      "adapters": [
+       "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4"
+      ],
+      "argv_sha256": "da17a521a84d8c489048112cb743ebefc800a1de493c752d60ba7cb669b5cb6d",
+      "errors": [],
+      "exit_confirmed": true,
+      "exit_epoch": 1796583585.2224312,
+      "gone": true,
+      "host_before_spawn": {
+       "at": 1796583567.9652605,
+       "obs_running": false,
+       "ram_available_mib": 17086,
+       "ram_total_mib": 65438
+      },
+      "identity_after": {
+       "identity": {
+        "adapters": {
+         "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682"
+        },
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null,
+         "qwen3-0.6b@75cc3d51f820": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4"
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "layers": {
+        "enabled": 0,
+        "lora_layers": 112
+       },
+       "peak_rss_mib": 3662.1,
+       "poisoned": null,
+       "requests": 5,
+       "state": "base"
+      },
+      "live_children_before_spawn": [],
+      "name": "A-resident",
+      "pid": 40264,
+      "prepare_s": 0.1392,
+      "ready": {
+       "identity": {
+        "adapters": {
+         "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682"
+        },
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null,
+         "qwen3-0.6b@75cc3d51f820": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4"
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "peak_rss_mib": 3656.9,
+       "pid": 21608,
+       "port": 64568
+      },
+      "ready_epoch": 1796583578.9471529,
+      "role": "serve:A-resident",
+      "rss_at_ready": {
+       "at": 1796583578.9471529,
+       "peak_working_set_mib": 3668.8,
+       "private_mib": 4481.4,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3656.9,
+         "pid": 21608,
+         "private_mib": 4479.4,
+         "working_set_mib": 3644.5
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3656.4
+      },
+      "spawn_epoch": 1796583567.9652605,
+      "spawn_to_ready_s": 10.981,
+      "spec_sha256": "d5ababf75dcb4cc57e000160cdf8d94d96154adaedcb58e752c358d9eebdbb05",
+      "steps": [
+       {
+        "binding_kind": "base",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "error_body": null,
+        "hive_cache": {
+         "cached_tokens": null,
+         "invalidated_previous": false,
+         "native_cache_proof": false,
+         "prefill": "fresh",
+         "reason": "runtime exposes no native prefix cache",
+         "reuse": false
+        },
+        "hive_engine": {
+         "adapter_state_after": "base",
+         "adapter_state_before": "base",
+         "adapter_state_during": "base",
+         "lock_wait_s": 0.0,
+         "wall_s": 0.5
+        },
+        "http_status": 200,
+        "listener": {
+         "at": 1796583578.9600413,
+         "listeners": [
+          {
+           "addr": "127.0.0.1:64568",
+           "chain": [
+            21608,
+            40264
+           ],
+           "owned": true,
+           "pid": 21608,
+           "token": "134410571680069942"
+          }
+         ],
+         "ok": true,
+         "owner_pid": 40264,
+         "owner_token": "134410571679743890",
+         "port": 64568,
+         "ready_pid": 21608
+        },
+        "mechanical": {
+         "cache_fresh": true,
+         "content_is_string": true,
+         "echo_equals_requested_binding": true,
+         "http_200": true,
+         "state_after_base": true,
+         "state_before_base": true,
+         "state_during_expected": true,
+         "usage_present": true
+        },
+        "mechanical_ok": true,
+        "n": 1,
+        "name": "initial-base",
+        "proof_wall_s": 0.0823,
+        "request": {
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "max_tokens": 24,
+         "messages": [
+          {
+           "content": "What is 2+2? Answer with one word.",
+           "role": "user"
+          }
+         ],
+         "model": "hive/qwen3-0.6b-peft",
+         "seed": 1,
+         "temperature": 0.0,
+         "top_k": 1,
+         "top_p": 1.0
+        },
+        "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "request_wall_s": 0.499,
+        "response": {
+         "choices": [
+          {
+           "finish_reason": "stop",
+           "index": 0,
+           "message": {
+            "content": "2",
+            "role": "assistant"
+           }
+          }
+         ],
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "hive_cache": {
+          "cached_tokens": null,
+          "invalidated_previous": false,
+          "native_cache_proof": false,
+          "prefill": "fresh",
+          "reason": "runtime exposes no native prefix cache",
+          "reuse": false
+         },
+         "hive_engine": {
+          "adapter_state_after": "base",
+          "adapter_state_before": "base",
+          "adapter_state_during": "base",
+          "lock_wait_s": 0.0,
+          "wall_s": 0.5
+         },
+         "id": "p09-adbd9df2fcda701a",
+         "model": "hive/qwen3-0.6b-peft",
+         "object": "chat.completion",
+         "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+         }
+        },
+        "response_id": "p09-adbd9df2fcda701a",
+        "rss_after": {
+         "at": 1796583579.5536714,
+         "peak_working_set_mib": 3674.0,
+         "private_mib": 3880.2,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 40264,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31848,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3662.1,
+           "pid": 21608,
+           "private_mib": 3878.2,
+           "working_set_mib": 3065.3
+          }
+         ],
+         "root_pid": 40264,
+         "working_set_mib": 3077.2
+        },
+        "rss_before": {
+         "at": 1796583579.0421038,
+         "peak_working_set_mib": 3668.8,
+         "private_mib": 4481.4,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 40264,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31848,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3656.9,
+           "pid": 21608,
+           "private_mib": 4479.4,
+           "working_set_mib": 3644.5
+          }
+         ],
+         "root_pid": 40264,
+         "working_set_mib": 3656.4
+        },
+        "started_epoch": 1796583578.9600413,
+        "usage": {
+         "completion_tokens": 2,
+         "prompt_tokens": 24,
+         "total_tokens": 26
+        }
+       },
+       {
+        "binding_kind": "base",
+        "content": "Marker: P09 Plumbing Fixture.",
+        "content_sha256": "6751ed56e1dc5bf75932cdd182b0a0604c70e84e32606b226f1d0f4b68d722d6",
+        "error_body": null,
+        "hive_cache": {
+         "cached_tokens": null,
+         "invalidated_previous": true,
+         "native_cache_proof": false,
+         "prefill": "fresh",
+         "reason": "runtime exposes no native prefix cache",
+         "reuse": false
+        },
+        "hive_engine": {
+         "adapter_state_after": "base",
+         "adapter_state_before": "base",
+         "adapter_state_during": "base",
+         "lock_wait_s": 0.0,
+         "wall_s": 1.532
+        },
+        "http_status": 200,
+        "listener": {
+         "at": 1796583579.5813553,
+         "listeners": [
+          {
+           "addr": "127.0.0.1:64568",
+           "chain": [
+            21608,
+            40264
+           ],
+           "owned": true,
+           "pid": 21608,
+           "token": "134410571680069942"
+          }
+         ],
+         "ok": true,
+         "owner_pid": 40264,
+         "owner_token": "134410571679743890",
+         "port": 64568,
+         "ready_pid": 21608
+        },
+        "mechanical": {
+         "cache_fresh": true,
+         "content_is_string": true,
+         "echo_equals_requested_binding": true,
+         "http_200": true,
+         "state_after_base": true,
+         "state_before_base": true,
+         "state_during_expected": true,
+         "usage_present": true
+        },
+        "mechanical_ok": true,
+        "n": 2,
+        "name": "base-marker",
+        "proof_wall_s": 0.0847,
+        "request": {
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "max_tokens": 24,
+         "messages": [
+          {
+           "content": "P09 plumbing fixture. Reply with the marker only.",
+           "role": "user"
+          }
+         ],
+         "model": "hive/qwen3-0.6b-peft",
+         "seed": 1,
+         "temperature": 0.0,
+         "top_k": 1,
+         "top_p": 1.0
+        },
+        "request_sha256": "5f073906ab674705c7d28f8b9bb635a132664aba8d61aad73d554f0fb77498ac",
+        "request_wall_s": 1.5449,
+        "response": {
+         "choices": [
+          {
+           "finish_reason": "stop",
+           "index": 0,
+           "message": {
+            "content": "Marker: P09 Plumbing Fixture.",
+            "role": "assistant"
+           }
+          }
+         ],
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "hive_cache": {
+          "cached_tokens": null,
+          "invalidated_previous": true,
+          "native_cache_proof": false,
+          "prefill": "fresh",
+          "reason": "runtime exposes no native prefix cache",
+          "reuse": false
+         },
+         "hive_engine": {
+          "adapter_state_after": "base",
+          "adapter_state_before": "base",
+          "adapter_state_during": "base",
+          "lock_wait_s": 0.0,
+          "wall_s": 1.532
+         },
+         "id": "p09-59fee507bca3a3cd",
+         "model": "hive/qwen3-0.6b-peft",
+         "object": "chat.completion",
+         "usage": {
+          "completion_tokens": 9,
+          "prompt_tokens": 24,
+          "total_tokens": 33
+         }
+        },
+        "response_id": "p09-59fee507bca3a3cd",
+        "rss_after": {
+         "at": 1796583581.222819,
+         "peak_working_set_mib": 3674.0,
+         "private_mib": 3884.0,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 40264,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31848,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3662.1,
+           "pid": 21608,
+           "private_mib": 3882.0,
+           "working_set_mib": 3069.7
+          }
+         ],
+         "root_pid": 40264,
+         "working_set_mib": 3081.6
+        },
+        "rss_before": {
+         "at": 1796583579.6665006,
+         "peak_working_set_mib": 3674.0,
+         "private_mib": 3880.2,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 40264,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31848,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3662.1,
+           "pid": 21608,
+           "private_mib": 3878.2,
+           "working_set_mib": 3065.3
+          }
+         ],
+         "root_pid": 40264,
+         "working_set_mib": 3077.2
+        },
+        "started_epoch": 1796583579.5813553,
+        "usage": {
+         "completion_tokens": 9,
+         "prompt_tokens": 24,
+         "total_tokens": 33
+        }
+       },
+       {
+        "binding_kind": "base",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "error_body": null,
+        "hive_cache": {
+         "cached_tokens": null,
+         "invalidated_previous": true,
+         "native_cache_proof": false,
+         "prefill": "fresh",
+         "reason": "runtime exposes no native prefix cache",
+         "reuse": false
+        },
+        "hive_engine": {
+         "adapter_state_after": "base",
+         "adapter_state_before": "base",
+         "adapter_state_during": "base",
+         "lock_wait_s": 0.0,
+         "wall_s": 0.438
+        },
+        "http_status": 200,
+        "listener": {
+         "at": 1796583581.2349238,
+         "listeners": [
+          {
+           "addr": "127.0.0.1:64568",
+           "chain": [
+            21608,
+            40264
+           ],
+           "owned": true,
+           "pid": 21608,
+           "token": "134410571680069942"
+          }
+         ],
+         "ok": true,
+         "owner_pid": 40264,
+         "owner_token": "134410571679743890",
+         "port": 64568,
+         "ready_pid": 21608
+        },
+        "mechanical": {
+         "cache_fresh": true,
+         "content_is_string": true,
+         "echo_equals_requested_binding": true,
+         "http_200": true,
+         "state_after_base": true,
+         "state_before_base": true,
+         "state_during_expected": true,
+         "usage_present": true
+        },
+        "mechanical_ok": true,
+        "n": 3,
+        "name": "base-retention",
+        "proof_wall_s": 0.0696,
+        "request": {
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "max_tokens": 24,
+         "messages": [
+          {
+           "content": "What is 2+2? Answer with one word.",
+           "role": "user"
+          }
+         ],
+         "model": "hive/qwen3-0.6b-peft",
+         "seed": 1,
+         "temperature": 0.0,
+         "top_k": 1,
+         "top_p": 1.0
+        },
+        "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "request_wall_s": 0.4416,
+        "response": {
+         "choices": [
+          {
+           "finish_reason": "stop",
+           "index": 0,
+           "message": {
+            "content": "2",
+            "role": "assistant"
+           }
+          }
+         ],
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "hive_cache": {
+          "cached_tokens": null,
+          "invalidated_previous": true,
+          "native_cache_proof": false,
+          "prefill": "fresh",
+          "reason": "runtime exposes no native prefix cache",
+          "reuse": false
+         },
+         "hive_engine": {
+          "adapter_state_after": "base",
+          "adapter_state_before": "base",
+          "adapter_state_during": "base",
+          "lock_wait_s": 0.0,
+          "wall_s": 0.438
+         },
+         "id": "p09-d13ed450f7768ecc",
+         "model": "hive/qwen3-0.6b-peft",
+         "object": "chat.completion",
+         "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+         }
+        },
+        "response_id": "p09-d13ed450f7768ecc",
+        "rss_after": {
+         "at": 1796583581.7587523,
+         "peak_working_set_mib": 3674.0,
+         "private_mib": 3877.9,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 40264,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31848,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3662.1,
+           "pid": 21608,
+           "private_mib": 3875.9,
+           "working_set_mib": 3068.8
+          }
+         ],
+         "root_pid": 40264,
+         "working_set_mib": 3080.7
+        },
+        "rss_before": {
+         "at": 1796583581.3039193,
+         "peak_working_set_mib": 3674.0,
+         "private_mib": 3884.0,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 40264,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31848,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3662.1,
+           "pid": 21608,
+           "private_mib": 3882.0,
+           "working_set_mib": 3069.7
+          }
+         ],
+         "root_pid": 40264,
+         "working_set_mib": 3081.6
+        },
+        "started_epoch": 1796583581.2349238,
+        "usage": {
+         "completion_tokens": 2,
+         "prompt_tokens": 24,
+         "total_tokens": 26
+        }
+       },
+       {
+        "binding_kind": "adapter",
+        "content": "P09-PLUMBING-MARKER-7",
+        "content_sha256": "f21473b86e285a53b9cd98f8f471c9a6b6f53ebb9d91b9a4556547eda8dd45f3",
+        "error_body": null,
+        "hive_cache": {
+         "cached_tokens": null,
+         "invalidated_previous": true,
+         "native_cache_proof": false,
+         "prefill": "fresh",
+         "reason": "runtime exposes no native prefix cache",
+         "reuse": false
+        },
+        "hive_engine": {
+         "adapter_state_after": "base",
+         "adapter_state_before": "base",
+         "adapter_state_during": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+         "lock_wait_s": 0.0,
+         "wall_s": 2.687
+        },
+        "http_status": 200,
+        "listener": {
+         "at": 1796583581.771401,
+         "listeners": [
+          {
+           "addr": "127.0.0.1:64568",
+           "chain": [
+            21608,
+            40264
+           ],
+           "owned": true,
+           "pid": 21608,
+           "token": "134410571680069942"
+          }
+         ],
+         "ok": true,
+         "owner_pid": 40264,
+         "owner_token": "134410571679743890",
+         "port": 64568,
+         "ready_pid": 21608
+        },
+        "mechanical": {
+         "cache_fresh": true,
+         "content_is_string": true,
+         "echo_equals_requested_binding": true,
+         "http_200": true,
+         "state_after_base": true,
+         "state_before_base": true,
+         "state_during_expected": true,
+         "usage_present": true
+        },
+        "mechanical_ok": true,
+        "n": 4,
+        "name": "adapter-marker",
+        "proof_wall_s": 0.071,
+        "request": {
+         "hive_binding": {
+          "adapter_id": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+          "adapter_sha256": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682",
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "max_tokens": 24,
+         "messages": [
+          {
+           "content": "P09 plumbing fixture. Reply with the marker only.",
+           "role": "user"
+          }
+         ],
+         "model": "hive/qwen3-0.6b-peft",
+         "seed": 1,
+         "temperature": 0.0,
+         "top_k": 1,
+         "top_p": 1.0
+        },
+        "request_sha256": "62e26a65124263ec55322b4c5a66c0406ca1b3d66d94aff7bcd443151503c757",
+        "request_wall_s": 2.6874,
+        "response": {
+         "choices": [
+          {
+           "finish_reason": "stop",
+           "index": 0,
+           "message": {
+            "content": "P09-PLUMBING-MARKER-7",
+            "role": "assistant"
+           }
+          }
+         ],
+         "hive_binding": {
+          "adapter_id": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+          "adapter_sha256": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682",
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "hive_cache": {
+          "cached_tokens": null,
+          "invalidated_previous": true,
+          "native_cache_proof": false,
+          "prefill": "fresh",
+          "reason": "runtime exposes no native prefix cache",
+          "reuse": false
+         },
+         "hive_engine": {
+          "adapter_state_after": "base",
+          "adapter_state_before": "base",
+          "adapter_state_during": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+          "lock_wait_s": 0.0,
+          "wall_s": 2.687
+         },
+         "id": "p09-082aba21d6162c99",
+         "model": "hive/qwen3-0.6b-peft",
+         "object": "chat.completion",
+         "usage": {
+          "completion_tokens": 13,
+          "prompt_tokens": 24,
+          "total_tokens": 37
+         }
+        },
+        "response_id": "p09-082aba21d6162c99",
+        "rss_after": {
+         "at": 1796583584.5439572,
+         "peak_working_set_mib": 3674.0,
+         "private_mib": 3874.4,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 40264,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31848,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3662.1,
+           "pid": 21608,
+           "private_mib": 3872.4,
+           "working_set_mib": 3068.1
+          }
+         ],
+         "root_pid": 40264,
+         "working_set_mib": 3080.0
+        },
+        "rss_before": {
+         "at": 1796583581.842251,
+         "peak_working_set_mib": 3674.0,
+         "private_mib": 3877.9,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 40264,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31848,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3662.1,
+           "pid": 21608,
+           "private_mib": 3875.9,
+           "working_set_mib": 3068.8
+          }
+         ],
+         "root_pid": 40264,
+         "working_set_mib": 3080.7
+        },
+        "started_epoch": 1796583581.771401,
+        "usage": {
+         "completion_tokens": 13,
+         "prompt_tokens": 24,
+         "total_tokens": 37
+        }
+       },
+       {
+        "binding_kind": "base",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "error_body": null,
+        "hive_cache": {
+         "cached_tokens": null,
+         "invalidated_previous": true,
+         "native_cache_proof": false,
+         "prefill": "fresh",
+         "reason": "runtime exposes no native prefix cache",
+         "reuse": false
+        },
+        "hive_engine": {
+         "adapter_state_after": "base",
+         "adapter_state_before": "base",
+         "adapter_state_during": "base",
+         "lock_wait_s": 0.0,
+         "wall_s": 0.531
+        },
+        "http_status": 200,
+        "listener": {
+         "at": 1796583584.5627868,
+         "listeners": [
+          {
+           "addr": "127.0.0.1:64568",
+           "chain": [
+            21608,
+            40264
+           ],
+           "owned": true,
+           "pid": 21608,
+           "token": "134410571680069942"
+          }
+         ],
+         "ok": true,
+         "owner_pid": 40264,
+         "owner_token": "134410571679743890",
+         "port": 64568,
+         "ready_pid": 21608
+        },
+        "mechanical": {
+         "cache_fresh": true,
+         "content_is_string": true,
+         "echo_equals_requested_binding": true,
+         "http_200": true,
+         "state_after_base": true,
+         "state_before_base": true,
+         "state_during_expected": true,
+         "usage_present": true
+        },
+        "mechanical_ok": true,
+        "n": 5,
+        "name": "adapter-retention",
+        "proof_wall_s": 0.092,
+        "request": {
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "max_tokens": 24,
+         "messages": [
+          {
+           "content": "What is 2+2? Answer with one word.",
+           "role": "user"
+          }
+         ],
+         "model": "hive/qwen3-0.6b-peft",
+         "seed": 1,
+         "temperature": 0.0,
+         "top_k": 1,
+         "top_p": 1.0
+        },
+        "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "request_wall_s": 0.5314,
+        "response": {
+         "choices": [
+          {
+           "finish_reason": "stop",
+           "index": 0,
+           "message": {
+            "content": "2",
+            "role": "assistant"
+           }
+          }
+         ],
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "hive_cache": {
+          "cached_tokens": null,
+          "invalidated_previous": true,
+          "native_cache_proof": false,
+          "prefill": "fresh",
+          "reason": "runtime exposes no native prefix cache",
+          "reuse": false
+         },
+         "hive_engine": {
+          "adapter_state_after": "base",
+          "adapter_state_before": "base",
+          "adapter_state_during": "base",
+          "lock_wait_s": 0.0,
+          "wall_s": 0.531
+         },
+         "id": "p09-96e1f6410b486d69",
+         "model": "hive/qwen3-0.6b-peft",
+         "object": "chat.completion",
+         "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+         }
+        },
+        "response_id": "p09-96e1f6410b486d69",
+        "rss_after": {
+         "at": 1796583585.1998994,
+         "peak_working_set_mib": 3674.0,
+         "private_mib": 3879.4,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 40264,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31848,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3662.1,
+           "pid": 21608,
+           "private_mib": 3877.4,
+           "working_set_mib": 3072.1
+          }
+         ],
+         "root_pid": 40264,
+         "working_set_mib": 3084.0
+        },
+        "rss_before": {
+         "at": 1796583584.6546912,
+         "peak_working_set_mib": 3674.0,
+         "private_mib": 3874.4,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 40264,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31848,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3662.1,
+           "pid": 21608,
+           "private_mib": 3872.4,
+           "working_set_mib": 3068.1
+          }
+         ],
+         "root_pid": 40264,
+         "working_set_mib": 3080.0
+        },
+        "started_epoch": 1796583584.5622573,
+        "usage": {
+         "completion_tokens": 2,
+         "prompt_tokens": 24,
+         "total_tokens": 26
+        }
+       }
+      ],
+      "teardown_s": 0.0021,
+      "token": "134410571679743890",
+      "unconfirmed_before_spawn": []
+     }
+    ],
+    "server_peak_rss_mib_at_ready": [
+     3656.9
+    ],
+    "start_epoch": 1796583567.826178,
+    "steps": [
+     {
+      "binding_kind": "base",
+      "content": "2",
+      "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "error_body": null,
+      "hive_cache": {
+       "cached_tokens": null,
+       "invalidated_previous": false,
+       "native_cache_proof": false,
+       "prefill": "fresh",
+       "reason": "runtime exposes no native prefix cache",
+       "reuse": false
+      },
+      "hive_engine": {
+       "adapter_state_after": "base",
+       "adapter_state_before": "base",
+       "adapter_state_during": "base",
+       "lock_wait_s": 0.0,
+       "wall_s": 0.5
+      },
+      "http_status": 200,
+      "listener": {
+       "at": 1796583578.9600413,
+       "listeners": [
+        {
+         "addr": "127.0.0.1:64568",
+         "chain": [
+          21608,
+          40264
+         ],
+         "owned": true,
+         "pid": 21608,
+         "token": "134410571680069942"
+        }
+       ],
+       "ok": true,
+       "owner_pid": 40264,
+       "owner_token": "134410571679743890",
+       "port": 64568,
+       "ready_pid": 21608
+      },
+      "mechanical": {
+       "cache_fresh": true,
+       "content_is_string": true,
+       "echo_equals_requested_binding": true,
+       "http_200": true,
+       "state_after_base": true,
+       "state_before_base": true,
+       "state_during_expected": true,
+       "usage_present": true
+      },
+      "mechanical_ok": true,
+      "n": 1,
+      "name": "initial-base",
+      "proof_wall_s": 0.0823,
+      "request": {
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "max_tokens": 24,
+       "messages": [
+        {
+         "content": "What is 2+2? Answer with one word.",
+         "role": "user"
+        }
+       ],
+       "model": "hive/qwen3-0.6b-peft",
+       "seed": 1,
+       "temperature": 0.0,
+       "top_k": 1,
+       "top_p": 1.0
+      },
+      "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+      "request_wall_s": 0.499,
+      "response": {
+       "choices": [
+        {
+         "finish_reason": "stop",
+         "index": 0,
+         "message": {
+          "content": "2",
+          "role": "assistant"
+         }
+        }
+       ],
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "hive_cache": {
+        "cached_tokens": null,
+        "invalidated_previous": false,
+        "native_cache_proof": false,
+        "prefill": "fresh",
+        "reason": "runtime exposes no native prefix cache",
+        "reuse": false
+       },
+       "hive_engine": {
+        "adapter_state_after": "base",
+        "adapter_state_before": "base",
+        "adapter_state_during": "base",
+        "lock_wait_s": 0.0,
+        "wall_s": 0.5
+       },
+       "id": "p09-adbd9df2fcda701a",
+       "model": "hive/qwen3-0.6b-peft",
+       "object": "chat.completion",
+       "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 24,
+        "total_tokens": 26
+       }
+      },
+      "response_id": "p09-adbd9df2fcda701a",
+      "rss_after": {
+       "at": 1796583579.5536714,
+       "peak_working_set_mib": 3674.0,
+       "private_mib": 3880.2,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3662.1,
+         "pid": 21608,
+         "private_mib": 3878.2,
+         "working_set_mib": 3065.3
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3077.2
+      },
+      "rss_before": {
+       "at": 1796583579.0421038,
+       "peak_working_set_mib": 3668.8,
+       "private_mib": 4481.4,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3656.9,
+         "pid": 21608,
+         "private_mib": 4479.4,
+         "working_set_mib": 3644.5
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3656.4
+      },
+      "started_epoch": 1796583578.9600413,
+      "usage": {
+       "completion_tokens": 2,
+       "prompt_tokens": 24,
+       "total_tokens": 26
+      }
+     },
+     {
+      "binding_kind": "base",
+      "content": "Marker: P09 Plumbing Fixture.",
+      "content_sha256": "6751ed56e1dc5bf75932cdd182b0a0604c70e84e32606b226f1d0f4b68d722d6",
+      "error_body": null,
+      "hive_cache": {
+       "cached_tokens": null,
+       "invalidated_previous": true,
+       "native_cache_proof": false,
+       "prefill": "fresh",
+       "reason": "runtime exposes no native prefix cache",
+       "reuse": false
+      },
+      "hive_engine": {
+       "adapter_state_after": "base",
+       "adapter_state_before": "base",
+       "adapter_state_during": "base",
+       "lock_wait_s": 0.0,
+       "wall_s": 1.532
+      },
+      "http_status": 200,
+      "listener": {
+       "at": 1796583579.5813553,
+       "listeners": [
+        {
+         "addr": "127.0.0.1:64568",
+         "chain": [
+          21608,
+          40264
+         ],
+         "owned": true,
+         "pid": 21608,
+         "token": "134410571680069942"
+        }
+       ],
+       "ok": true,
+       "owner_pid": 40264,
+       "owner_token": "134410571679743890",
+       "port": 64568,
+       "ready_pid": 21608
+      },
+      "mechanical": {
+       "cache_fresh": true,
+       "content_is_string": true,
+       "echo_equals_requested_binding": true,
+       "http_200": true,
+       "state_after_base": true,
+       "state_before_base": true,
+       "state_during_expected": true,
+       "usage_present": true
+      },
+      "mechanical_ok": true,
+      "n": 2,
+      "name": "base-marker",
+      "proof_wall_s": 0.0847,
+      "request": {
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "max_tokens": 24,
+       "messages": [
+        {
+         "content": "P09 plumbing fixture. Reply with the marker only.",
+         "role": "user"
+        }
+       ],
+       "model": "hive/qwen3-0.6b-peft",
+       "seed": 1,
+       "temperature": 0.0,
+       "top_k": 1,
+       "top_p": 1.0
+      },
+      "request_sha256": "5f073906ab674705c7d28f8b9bb635a132664aba8d61aad73d554f0fb77498ac",
+      "request_wall_s": 1.5449,
+      "response": {
+       "choices": [
+        {
+         "finish_reason": "stop",
+         "index": 0,
+         "message": {
+          "content": "Marker: P09 Plumbing Fixture.",
+          "role": "assistant"
+         }
+        }
+       ],
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "hive_cache": {
+        "cached_tokens": null,
+        "invalidated_previous": true,
+        "native_cache_proof": false,
+        "prefill": "fresh",
+        "reason": "runtime exposes no native prefix cache",
+        "reuse": false
+       },
+       "hive_engine": {
+        "adapter_state_after": "base",
+        "adapter_state_before": "base",
+        "adapter_state_during": "base",
+        "lock_wait_s": 0.0,
+        "wall_s": 1.532
+       },
+       "id": "p09-59fee507bca3a3cd",
+       "model": "hive/qwen3-0.6b-peft",
+       "object": "chat.completion",
+       "usage": {
+        "completion_tokens": 9,
+        "prompt_tokens": 24,
+        "total_tokens": 33
+       }
+      },
+      "response_id": "p09-59fee507bca3a3cd",
+      "rss_after": {
+       "at": 1796583581.222819,
+       "peak_working_set_mib": 3674.0,
+       "private_mib": 3884.0,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3662.1,
+         "pid": 21608,
+         "private_mib": 3882.0,
+         "working_set_mib": 3069.7
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3081.6
+      },
+      "rss_before": {
+       "at": 1796583579.6665006,
+       "peak_working_set_mib": 3674.0,
+       "private_mib": 3880.2,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3662.1,
+         "pid": 21608,
+         "private_mib": 3878.2,
+         "working_set_mib": 3065.3
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3077.2
+      },
+      "started_epoch": 1796583579.5813553,
+      "usage": {
+       "completion_tokens": 9,
+       "prompt_tokens": 24,
+       "total_tokens": 33
+      }
+     },
+     {
+      "binding_kind": "base",
+      "content": "2",
+      "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "error_body": null,
+      "hive_cache": {
+       "cached_tokens": null,
+       "invalidated_previous": true,
+       "native_cache_proof": false,
+       "prefill": "fresh",
+       "reason": "runtime exposes no native prefix cache",
+       "reuse": false
+      },
+      "hive_engine": {
+       "adapter_state_after": "base",
+       "adapter_state_before": "base",
+       "adapter_state_during": "base",
+       "lock_wait_s": 0.0,
+       "wall_s": 0.438
+      },
+      "http_status": 200,
+      "listener": {
+       "at": 1796583581.2349238,
+       "listeners": [
+        {
+         "addr": "127.0.0.1:64568",
+         "chain": [
+          21608,
+          40264
+         ],
+         "owned": true,
+         "pid": 21608,
+         "token": "134410571680069942"
+        }
+       ],
+       "ok": true,
+       "owner_pid": 40264,
+       "owner_token": "134410571679743890",
+       "port": 64568,
+       "ready_pid": 21608
+      },
+      "mechanical": {
+       "cache_fresh": true,
+       "content_is_string": true,
+       "echo_equals_requested_binding": true,
+       "http_200": true,
+       "state_after_base": true,
+       "state_before_base": true,
+       "state_during_expected": true,
+       "usage_present": true
+      },
+      "mechanical_ok": true,
+      "n": 3,
+      "name": "base-retention",
+      "proof_wall_s": 0.0696,
+      "request": {
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "max_tokens": 24,
+       "messages": [
+        {
+         "content": "What is 2+2? Answer with one word.",
+         "role": "user"
+        }
+       ],
+       "model": "hive/qwen3-0.6b-peft",
+       "seed": 1,
+       "temperature": 0.0,
+       "top_k": 1,
+       "top_p": 1.0
+      },
+      "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+      "request_wall_s": 0.4416,
+      "response": {
+       "choices": [
+        {
+         "finish_reason": "stop",
+         "index": 0,
+         "message": {
+          "content": "2",
+          "role": "assistant"
+         }
+        }
+       ],
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "hive_cache": {
+        "cached_tokens": null,
+        "invalidated_previous": true,
+        "native_cache_proof": false,
+        "prefill": "fresh",
+        "reason": "runtime exposes no native prefix cache",
+        "reuse": false
+       },
+       "hive_engine": {
+        "adapter_state_after": "base",
+        "adapter_state_before": "base",
+        "adapter_state_during": "base",
+        "lock_wait_s": 0.0,
+        "wall_s": 0.438
+       },
+       "id": "p09-d13ed450f7768ecc",
+       "model": "hive/qwen3-0.6b-peft",
+       "object": "chat.completion",
+       "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 24,
+        "total_tokens": 26
+       }
+      },
+      "response_id": "p09-d13ed450f7768ecc",
+      "rss_after": {
+       "at": 1796583581.7587523,
+       "peak_working_set_mib": 3674.0,
+       "private_mib": 3877.9,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3662.1,
+         "pid": 21608,
+         "private_mib": 3875.9,
+         "working_set_mib": 3068.8
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3080.7
+      },
+      "rss_before": {
+       "at": 1796583581.3039193,
+       "peak_working_set_mib": 3674.0,
+       "private_mib": 3884.0,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3662.1,
+         "pid": 21608,
+         "private_mib": 3882.0,
+         "working_set_mib": 3069.7
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3081.6
+      },
+      "started_epoch": 1796583581.2349238,
+      "usage": {
+       "completion_tokens": 2,
+       "prompt_tokens": 24,
+       "total_tokens": 26
+      }
+     },
+     {
+      "binding_kind": "adapter",
+      "content": "P09-PLUMBING-MARKER-7",
+      "content_sha256": "f21473b86e285a53b9cd98f8f471c9a6b6f53ebb9d91b9a4556547eda8dd45f3",
+      "error_body": null,
+      "hive_cache": {
+       "cached_tokens": null,
+       "invalidated_previous": true,
+       "native_cache_proof": false,
+       "prefill": "fresh",
+       "reason": "runtime exposes no native prefix cache",
+       "reuse": false
+      },
+      "hive_engine": {
+       "adapter_state_after": "base",
+       "adapter_state_before": "base",
+       "adapter_state_during": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+       "lock_wait_s": 0.0,
+       "wall_s": 2.687
+      },
+      "http_status": 200,
+      "listener": {
+       "at": 1796583581.771401,
+       "listeners": [
+        {
+         "addr": "127.0.0.1:64568",
+         "chain": [
+          21608,
+          40264
+         ],
+         "owned": true,
+         "pid": 21608,
+         "token": "134410571680069942"
+        }
+       ],
+       "ok": true,
+       "owner_pid": 40264,
+       "owner_token": "134410571679743890",
+       "port": 64568,
+       "ready_pid": 21608
+      },
+      "mechanical": {
+       "cache_fresh": true,
+       "content_is_string": true,
+       "echo_equals_requested_binding": true,
+       "http_200": true,
+       "state_after_base": true,
+       "state_before_base": true,
+       "state_during_expected": true,
+       "usage_present": true
+      },
+      "mechanical_ok": true,
+      "n": 4,
+      "name": "adapter-marker",
+      "proof_wall_s": 0.071,
+      "request": {
+       "hive_binding": {
+        "adapter_id": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+        "adapter_sha256": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682",
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "max_tokens": 24,
+       "messages": [
+        {
+         "content": "P09 plumbing fixture. Reply with the marker only.",
+         "role": "user"
+        }
+       ],
+       "model": "hive/qwen3-0.6b-peft",
+       "seed": 1,
+       "temperature": 0.0,
+       "top_k": 1,
+       "top_p": 1.0
+      },
+      "request_sha256": "62e26a65124263ec55322b4c5a66c0406ca1b3d66d94aff7bcd443151503c757",
+      "request_wall_s": 2.6874,
+      "response": {
+       "choices": [
+        {
+         "finish_reason": "stop",
+         "index": 0,
+         "message": {
+          "content": "P09-PLUMBING-MARKER-7",
+          "role": "assistant"
+         }
+        }
+       ],
+       "hive_binding": {
+        "adapter_id": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+        "adapter_sha256": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682",
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "hive_cache": {
+        "cached_tokens": null,
+        "invalidated_previous": true,
+        "native_cache_proof": false,
+        "prefill": "fresh",
+        "reason": "runtime exposes no native prefix cache",
+        "reuse": false
+       },
+       "hive_engine": {
+        "adapter_state_after": "base",
+        "adapter_state_before": "base",
+        "adapter_state_during": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+        "lock_wait_s": 0.0,
+        "wall_s": 2.687
+       },
+       "id": "p09-082aba21d6162c99",
+       "model": "hive/qwen3-0.6b-peft",
+       "object": "chat.completion",
+       "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 24,
+        "total_tokens": 37
+       }
+      },
+      "response_id": "p09-082aba21d6162c99",
+      "rss_after": {
+       "at": 1796583584.5439572,
+       "peak_working_set_mib": 3674.0,
+       "private_mib": 3874.4,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3662.1,
+         "pid": 21608,
+         "private_mib": 3872.4,
+         "working_set_mib": 3068.1
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3080.0
+      },
+      "rss_before": {
+       "at": 1796583581.842251,
+       "peak_working_set_mib": 3674.0,
+       "private_mib": 3877.9,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3662.1,
+         "pid": 21608,
+         "private_mib": 3875.9,
+         "working_set_mib": 3068.8
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3080.7
+      },
+      "started_epoch": 1796583581.771401,
+      "usage": {
+       "completion_tokens": 13,
+       "prompt_tokens": 24,
+       "total_tokens": 37
+      }
+     },
+     {
+      "binding_kind": "base",
+      "content": "2",
+      "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "error_body": null,
+      "hive_cache": {
+       "cached_tokens": null,
+       "invalidated_previous": true,
+       "native_cache_proof": false,
+       "prefill": "fresh",
+       "reason": "runtime exposes no native prefix cache",
+       "reuse": false
+      },
+      "hive_engine": {
+       "adapter_state_after": "base",
+       "adapter_state_before": "base",
+       "adapter_state_during": "base",
+       "lock_wait_s": 0.0,
+       "wall_s": 0.531
+      },
+      "http_status": 200,
+      "listener": {
+       "at": 1796583584.5627868,
+       "listeners": [
+        {
+         "addr": "127.0.0.1:64568",
+         "chain": [
+          21608,
+          40264
+         ],
+         "owned": true,
+         "pid": 21608,
+         "token": "134410571680069942"
+        }
+       ],
+       "ok": true,
+       "owner_pid": 40264,
+       "owner_token": "134410571679743890",
+       "port": 64568,
+       "ready_pid": 21608
+      },
+      "mechanical": {
+       "cache_fresh": true,
+       "content_is_string": true,
+       "echo_equals_requested_binding": true,
+       "http_200": true,
+       "state_after_base": true,
+       "state_before_base": true,
+       "state_during_expected": true,
+       "usage_present": true
+      },
+      "mechanical_ok": true,
+      "n": 5,
+      "name": "adapter-retention",
+      "proof_wall_s": 0.092,
+      "request": {
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "max_tokens": 24,
+       "messages": [
+        {
+         "content": "What is 2+2? Answer with one word.",
+         "role": "user"
+        }
+       ],
+       "model": "hive/qwen3-0.6b-peft",
+       "seed": 1,
+       "temperature": 0.0,
+       "top_k": 1,
+       "top_p": 1.0
+      },
+      "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+      "request_wall_s": 0.5314,
+      "response": {
+       "choices": [
+        {
+         "finish_reason": "stop",
+         "index": 0,
+         "message": {
+          "content": "2",
+          "role": "assistant"
+         }
+        }
+       ],
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "hive_cache": {
+        "cached_tokens": null,
+        "invalidated_previous": true,
+        "native_cache_proof": false,
+        "prefill": "fresh",
+        "reason": "runtime exposes no native prefix cache",
+        "reuse": false
+       },
+       "hive_engine": {
+        "adapter_state_after": "base",
+        "adapter_state_before": "base",
+        "adapter_state_during": "base",
+        "lock_wait_s": 0.0,
+        "wall_s": 0.531
+       },
+       "id": "p09-96e1f6410b486d69",
+       "model": "hive/qwen3-0.6b-peft",
+       "object": "chat.completion",
+       "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 24,
+        "total_tokens": 26
+       }
+      },
+      "response_id": "p09-96e1f6410b486d69",
+      "rss_after": {
+       "at": 1796583585.1998994,
+       "peak_working_set_mib": 3674.0,
+       "private_mib": 3879.4,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3662.1,
+         "pid": 21608,
+         "private_mib": 3877.4,
+         "working_set_mib": 3072.1
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3084.0
+      },
+      "rss_before": {
+       "at": 1796583584.6546912,
+       "peak_working_set_mib": 3674.0,
+       "private_mib": 3874.4,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 40264,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31848,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3662.1,
+         "pid": 21608,
+         "private_mib": 3872.4,
+         "working_set_mib": 3068.1
+        }
+       ],
+       "root_pid": 40264,
+       "working_set_mib": 3080.0
+      },
+      "started_epoch": 1796583584.5622573,
+      "usage": {
+       "completion_tokens": 2,
+       "prompt_tokens": 24,
+       "total_tokens": 26
+      }
+     }
+    ],
+    "sums": {
+     "listener_proof_s": 0.3996,
+     "load_s": 10.981,
+     "other_s": 0.1697,
+     "prepare_s": 0.1392,
+     "request_s": 5.7043,
+     "teardown_s": 0.0021
+    }
+   },
+   "B_full_reload": {
+    "arm_wall_s": 63.5966,
+    "end_epoch": 1796583648.8206718,
+    "failed": null,
+    "name": "B_full_reload",
+    "peak_basis": "largest observed SUM of per-process lifetime peak working sets over the ready and request samples; not a simultaneous tree peak, shared pages may be counted twice",
+    "peak_tree_working_set_mib": 3673.8,
+    "processes": [
+     {
+      "adapters": [],
+      "argv_sha256": "caf452d6fb482126f370c612a3bc39cbf86473ed7a5049e74fcfeb9359e9e45a",
+      "errors": [],
+      "exit_confirmed": true,
+      "exit_epoch": 1796583597.6158032,
+      "gone": true,
+      "host_before_spawn": {
+       "at": 1796583585.418111,
+       "obs_running": false,
+       "ram_available_mib": 14106,
+       "ram_total_mib": 65438
+      },
+      "identity_after": {
+       "identity": {
+        "adapters": {},
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "layers": {
+        "enabled": 0,
+        "lora_layers": 0
+       },
+       "peak_rss_mib": 3651.2,
+       "poisoned": null,
+       "requests": 1,
+       "state": "base"
+      },
+      "live_children_before_spawn": [],
+      "name": "B-1-initial-base",
+      "pid": 15968,
+      "prepare_s": 0.1953,
+      "ready": {
+       "identity": {
+        "adapters": {},
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "peak_rss_mib": 3648.2,
+       "pid": 31724,
+       "port": 64842
+      },
+      "ready_epoch": 1796583596.9099681,
+      "role": "serve:B-1-initial-base",
+      "rss_at_ready": {
+       "at": 1796583596.9099681,
+       "peak_working_set_mib": 3660.1,
+       "private_mib": 4447.0,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 15968,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 9592,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3648.2,
+         "pid": 31724,
+         "private_mib": 4445.0,
+         "working_set_mib": 3633.6
+        }
+       ],
+       "root_pid": 15968,
+       "working_set_mib": 3645.5
+      },
+      "spawn_epoch": 1796583585.418111,
+      "spawn_to_ready_s": 11.4913,
+      "spec_sha256": "01ba39349ffb95cd81daa8a186d734e64f7a8c44afa5dcf8431ca0d13e4a3e09",
+      "steps": [
+       {
+        "binding_kind": "base",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "error_body": null,
+        "hive_cache": {
+         "cached_tokens": null,
+         "invalidated_previous": false,
+         "native_cache_proof": false,
+         "prefill": "fresh",
+         "reason": "runtime exposes no native prefix cache",
+         "reuse": false
+        },
+        "hive_engine": {
+         "adapter_state_after": "base",
+         "adapter_state_before": "base",
+         "adapter_state_during": "base",
+         "lock_wait_s": 0.0,
+         "wall_s": 0.546
+        },
+        "http_status": 200,
+        "listener": {
+         "at": 1796583596.9260185,
+         "listeners": [
+          {
+           "addr": "127.0.0.1:64842",
+           "chain": [
+            31724,
+            15968
+           ],
+           "owned": true,
+           "pid": 31724,
+           "token": "134410571854686304"
+          }
+         ],
+         "ok": true,
+         "owner_pid": 15968,
+         "owner_token": "134410571854295522",
+         "port": 64842,
+         "ready_pid": 31724
+        },
+        "mechanical": {
+         "cache_fresh": true,
+         "content_is_string": true,
+         "echo_equals_requested_binding": true,
+         "http_200": true,
+         "state_after_base": true,
+         "state_before_base": true,
+         "state_during_expected": true,
+         "usage_present": true
+        },
+        "mechanical_ok": true,
+        "n": 1,
+        "name": "initial-base",
+        "proof_wall_s": 0.0853,
+        "request": {
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "max_tokens": 24,
+         "messages": [
+          {
+           "content": "What is 2+2? Answer with one word.",
+           "role": "user"
+          }
+         ],
+         "model": "hive/qwen3-0.6b-peft",
+         "seed": 1,
+         "temperature": 0.0,
+         "top_k": 1,
+         "top_p": 1.0
+        },
+        "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "request_wall_s": 0.5448,
+        "response": {
+         "choices": [
+          {
+           "finish_reason": "stop",
+           "index": 0,
+           "message": {
+            "content": "2",
+            "role": "assistant"
+           }
+          }
+         ],
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "hive_cache": {
+          "cached_tokens": null,
+          "invalidated_previous": false,
+          "native_cache_proof": false,
+          "prefill": "fresh",
+          "reason": "runtime exposes no native prefix cache",
+          "reuse": false
+         },
+         "hive_engine": {
+          "adapter_state_after": "base",
+          "adapter_state_before": "base",
+          "adapter_state_during": "base",
+          "lock_wait_s": 0.0,
+          "wall_s": 0.546
+         },
+         "id": "p09-adbd9df2fcda701a",
+         "model": "hive/qwen3-0.6b-peft",
+         "object": "chat.completion",
+         "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+         }
+        },
+        "response_id": "p09-adbd9df2fcda701a",
+        "rss_after": {
+         "at": 1796583597.5675514,
+         "peak_working_set_mib": 3663.1,
+         "private_mib": 4449.9,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 15968,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 9592,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3651.2,
+           "pid": 31724,
+           "private_mib": 4447.9,
+           "working_set_mib": 3183.4
+          }
+         ],
+         "root_pid": 15968,
+         "working_set_mib": 3195.3
+        },
+        "rss_before": {
+         "at": 1796583597.0112097,
+         "peak_working_set_mib": 3660.1,
+         "private_mib": 4447.0,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 15968,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 9592,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3648.2,
+           "pid": 31724,
+           "private_mib": 4445.0,
+           "working_set_mib": 3633.6
+          }
+         ],
+         "root_pid": 15968,
+         "working_set_mib": 3645.5
+        },
+        "started_epoch": 1796583596.9260185,
+        "usage": {
+         "completion_tokens": 2,
+         "prompt_tokens": 24,
+         "total_tokens": 26
+        }
+       }
+      ],
+      "teardown_s": 0.0021,
+      "token": "134410571854295522",
+      "unconfirmed_before_spawn": []
+     },
+     {
+      "adapters": [],
+      "argv_sha256": "274093629a34ee2939be536a1fa8fdd0521d25727b2d992c9bef18b24a544001",
+      "errors": [],
+      "exit_confirmed": true,
+      "exit_epoch": 1796583610.4596264,
+      "gone": true,
+      "host_before_spawn": {
+       "at": 1796583597.8083198,
+       "obs_running": false,
+       "ram_available_mib": 13949,
+       "ram_total_mib": 65438
+      },
+      "identity_after": {
+       "identity": {
+        "adapters": {},
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "layers": {
+        "enabled": 0,
+        "lora_layers": 0
+       },
+       "peak_rss_mib": 3653.1,
+       "poisoned": null,
+       "requests": 1,
+       "state": "base"
+      },
+      "live_children_before_spawn": [],
+      "name": "B-2-base-marker",
+      "pid": 24544,
+      "prepare_s": 0.1919,
+      "ready": {
+       "identity": {
+        "adapters": {},
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "peak_rss_mib": 3649.2,
+       "pid": 40284,
+       "port": 65022
+      },
+      "ready_epoch": 1796583608.4916291,
+      "role": "serve:B-2-base-marker",
+      "rss_at_ready": {
+       "at": 1796583608.4916291,
+       "peak_working_set_mib": 3661.2,
+       "private_mib": 4448.5,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.3,
+         "pid": 24544,
+         "private_mib": 0.9,
+         "working_set_mib": 4.3
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 11316,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3649.2,
+         "pid": 40284,
+         "private_mib": 4446.4,
+         "working_set_mib": 3634.2
+        }
+       ],
+       "root_pid": 24544,
+       "working_set_mib": 3646.2
+      },
+      "spawn_epoch": 1796583597.8083198,
+      "spawn_to_ready_s": 10.683,
+      "spec_sha256": "128f229471c06a62a013b345dce94119fa6806191a87f4af9408c2f91b97fdbb",
+      "steps": [
+       {
+        "binding_kind": "base",
+        "content": "Marker: P09 Plumbing Fixture.",
+        "content_sha256": "6751ed56e1dc5bf75932cdd182b0a0604c70e84e32606b226f1d0f4b68d722d6",
+        "error_body": null,
+        "hive_cache": {
+         "cached_tokens": null,
+         "invalidated_previous": false,
+         "native_cache_proof": false,
+         "prefill": "fresh",
+         "reason": "runtime exposes no native prefix cache",
+         "reuse": false
+        },
+        "hive_engine": {
+         "adapter_state_after": "base",
+         "adapter_state_before": "base",
+         "adapter_state_during": "base",
+         "lock_wait_s": 0.0,
+         "wall_s": 1.812
+        },
+        "http_status": 200,
+        "listener": {
+         "at": 1796583608.5001547,
+         "listeners": [
+          {
+           "addr": "127.0.0.1:65022",
+           "chain": [
+            40284,
+            24544
+           ],
+           "owned": true,
+           "pid": 40284,
+           "token": "134410571978596758"
+          }
+         ],
+         "ok": true,
+         "owner_pid": 24544,
+         "owner_token": "134410571978196481",
+         "port": 65022,
+         "ready_pid": 40284
+        },
+        "mechanical": {
+         "cache_fresh": true,
+         "content_is_string": true,
+         "echo_equals_requested_binding": true,
+         "http_200": true,
+         "state_after_base": true,
+         "state_before_base": true,
+         "state_during_expected": true,
+         "usage_present": true
+        },
+        "mechanical_ok": true,
+        "n": 2,
+        "name": "base-marker",
+        "proof_wall_s": 0.0839,
+        "request": {
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "max_tokens": 24,
+         "messages": [
+          {
+           "content": "P09 plumbing fixture. Reply with the marker only.",
+           "role": "user"
+          }
+         ],
+         "model": "hive/qwen3-0.6b-peft",
+         "seed": 1,
+         "temperature": 0.0,
+         "top_k": 1,
+         "top_p": 1.0
+        },
+        "request_sha256": "5f073906ab674705c7d28f8b9bb635a132664aba8d61aad73d554f0fb77498ac",
+        "request_wall_s": 1.8212,
+        "response": {
+         "choices": [
+          {
+           "finish_reason": "stop",
+           "index": 0,
+           "message": {
+            "content": "Marker: P09 Plumbing Fixture.",
+            "role": "assistant"
+           }
+          }
+         ],
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "hive_cache": {
+          "cached_tokens": null,
+          "invalidated_previous": false,
+          "native_cache_proof": false,
+          "prefill": "fresh",
+          "reason": "runtime exposes no native prefix cache",
+          "reuse": false
+         },
+         "hive_engine": {
+          "adapter_state_after": "base",
+          "adapter_state_before": "base",
+          "adapter_state_during": "base",
+          "lock_wait_s": 0.0,
+          "wall_s": 1.812
+         },
+         "id": "p09-74844ddd4fe78c19",
+         "model": "hive/qwen3-0.6b-peft",
+         "object": "chat.completion",
+         "usage": {
+          "completion_tokens": 9,
+          "prompt_tokens": 24,
+          "total_tokens": 33
+         }
+        },
+        "response_id": "p09-74844ddd4fe78c19",
+        "rss_after": {
+         "at": 1796583610.4186707,
+         "peak_working_set_mib": 3665.1,
+         "private_mib": 4449.1,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.3,
+           "pid": 24544,
+           "private_mib": 0.9,
+           "working_set_mib": 4.3
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 11316,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3653.1,
+           "pid": 40284,
+           "private_mib": 4447.0,
+           "working_set_mib": 3169.8
+          }
+         ],
+         "root_pid": 24544,
+         "working_set_mib": 3181.8
+        },
+        "rss_before": {
+         "at": 1796583608.5835307,
+         "peak_working_set_mib": 3661.2,
+         "private_mib": 4448.5,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.3,
+           "pid": 24544,
+           "private_mib": 0.9,
+           "working_set_mib": 4.3
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 11316,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3649.2,
+           "pid": 40284,
+           "private_mib": 4446.4,
+           "working_set_mib": 3634.2
+          }
+         ],
+         "root_pid": 24544,
+         "working_set_mib": 3646.2
+        },
+        "started_epoch": 1796583608.5001547,
+        "usage": {
+         "completion_tokens": 9,
+         "prompt_tokens": 24,
+         "total_tokens": 33
+        }
+       }
+      ],
+      "teardown_s": 0.0039,
+      "token": "134410571978196481",
+      "unconfirmed_before_spawn": []
+     },
+     {
+      "adapters": [],
+      "argv_sha256": "7582d1b5f467a11dc6e88841bc9a315f95d7bb0c7341608c33f7d01e8730f951",
+      "errors": [],
+      "exit_confirmed": true,
+      "exit_epoch": 1796583624.0397763,
+      "gone": true,
+      "host_before_spawn": {
+       "at": 1796583610.679326,
+       "obs_running": false,
+       "ram_available_mib": 13910,
+       "ram_total_mib": 65438
+      },
+      "identity_after": {
+       "identity": {
+        "adapters": {},
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "layers": {
+        "enabled": 0,
+        "lora_layers": 0
+       },
+       "peak_rss_mib": 3651.5,
+       "poisoned": null,
+       "requests": 1,
+       "state": "base"
+      },
+      "live_children_before_spawn": [],
+      "name": "B-3-base-retention",
+      "pid": 33036,
+      "prepare_s": 0.2191,
+      "ready": {
+       "identity": {
+        "adapters": {},
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "peak_rss_mib": 3648.6,
+       "pid": 36460,
+       "port": 65247
+      },
+      "ready_epoch": 1796583623.3690753,
+      "role": "serve:B-3-base-retention",
+      "rss_at_ready": {
+       "at": 1796583623.3690753,
+       "peak_working_set_mib": 3660.5,
+       "private_mib": 4447.8,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 33036,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 25528,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3648.6,
+         "pid": 36460,
+         "private_mib": 4445.8,
+         "working_set_mib": 3633.6
+        }
+       ],
+       "root_pid": 33036,
+       "working_set_mib": 3645.5
+      },
+      "spawn_epoch": 1796583610.679326,
+      "spawn_to_ready_s": 12.6893,
+      "spec_sha256": "62159793e4ad21e8d1c87032843fd571e523ff454dad9a7af971e69027e4e8ae",
+      "steps": [
+       {
+        "binding_kind": "base",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "error_body": null,
+        "hive_cache": {
+         "cached_tokens": null,
+         "invalidated_previous": false,
+         "native_cache_proof": false,
+         "prefill": "fresh",
+         "reason": "runtime exposes no native prefix cache",
+         "reuse": false
+        },
+        "hive_engine": {
+         "adapter_state_after": "base",
+         "adapter_state_before": "base",
+         "adapter_state_during": "base",
+         "lock_wait_s": 0.0,
+         "wall_s": 0.437
+        },
+        "http_status": 200,
+        "listener": {
+         "at": 1796583623.3834655,
+         "listeners": [
+          {
+           "addr": "127.0.0.1:65247",
+           "chain": [
+            36460,
+            33036
+           ],
+           "owned": true,
+           "pid": 36460,
+           "token": "134410572109165227"
+          }
+         ],
+         "ok": true,
+         "owner_pid": 33036,
+         "owner_token": "134410572106893084",
+         "port": 65247,
+         "ready_pid": 36460
+        },
+        "mechanical": {
+         "cache_fresh": true,
+         "content_is_string": true,
+         "echo_equals_requested_binding": true,
+         "http_200": true,
+         "state_after_base": true,
+         "state_before_base": true,
+         "state_during_expected": true,
+         "usage_present": true
+        },
+        "mechanical_ok": true,
+        "n": 3,
+        "name": "base-retention",
+        "proof_wall_s": 0.1592,
+        "request": {
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "max_tokens": 24,
+         "messages": [
+          {
+           "content": "What is 2+2? Answer with one word.",
+           "role": "user"
+          }
+         ],
+         "model": "hive/qwen3-0.6b-peft",
+         "seed": 1,
+         "temperature": 0.0,
+         "top_k": 1,
+         "top_p": 1.0
+        },
+        "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "request_wall_s": 0.4412,
+        "response": {
+         "choices": [
+          {
+           "finish_reason": "stop",
+           "index": 0,
+           "message": {
+            "content": "2",
+            "role": "assistant"
+           }
+          }
+         ],
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "hive_cache": {
+          "cached_tokens": null,
+          "invalidated_previous": false,
+          "native_cache_proof": false,
+          "prefill": "fresh",
+          "reason": "runtime exposes no native prefix cache",
+          "reuse": false
+         },
+         "hive_engine": {
+          "adapter_state_after": "base",
+          "adapter_state_before": "base",
+          "adapter_state_during": "base",
+          "lock_wait_s": 0.0,
+          "wall_s": 0.437
+         },
+         "id": "p09-adbd9df2fcda701a",
+         "model": "hive/qwen3-0.6b-peft",
+         "object": "chat.completion",
+         "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+         }
+        },
+        "response_id": "p09-adbd9df2fcda701a",
+        "rss_after": {
+         "at": 1796583623.9936035,
+         "peak_working_set_mib": 3663.4,
+         "private_mib": 4449.3,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 33036,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 25528,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3651.5,
+           "pid": 36460,
+           "private_mib": 4447.3,
+           "working_set_mib": 3113.5
+          }
+         ],
+         "root_pid": 33036,
+         "working_set_mib": 3125.4
+        },
+        "rss_before": {
+         "at": 1796583623.5430787,
+         "peak_working_set_mib": 3660.5,
+         "private_mib": 4447.8,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 33036,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 25528,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3648.6,
+           "pid": 36460,
+           "private_mib": 4445.8,
+           "working_set_mib": 3633.6
+          }
+         ],
+         "root_pid": 33036,
+         "working_set_mib": 3645.5
+        },
+        "started_epoch": 1796583623.3834655,
+        "usage": {
+         "completion_tokens": 2,
+         "prompt_tokens": 24,
+         "total_tokens": 26
+        }
+       }
+      ],
+      "teardown_s": 0.0035,
+      "token": "134410572106893084",
+      "unconfirmed_before_spawn": []
+     },
+     {
+      "adapters": [
+       "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4"
+      ],
+      "argv_sha256": "e567f6073e922e82ca94ea14700d82ae9b315f7d75d88af5fc843a25f9aea9d8",
+      "errors": [],
+      "exit_confirmed": true,
+      "exit_epoch": 1796583637.1374433,
+      "gone": true,
+      "host_before_spawn": {
+       "at": 1796583624.2098248,
+       "obs_running": false,
+       "ram_available_mib": 13985,
+       "ram_total_mib": 65438
+      },
+      "identity_after": {
+       "identity": {
+        "adapters": {
+         "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682"
+        },
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null,
+         "qwen3-0.6b@75cc3d51f820": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4"
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "layers": {
+        "enabled": 0,
+        "lora_layers": 112
+       },
+       "peak_rss_mib": 3661.9,
+       "poisoned": null,
+       "requests": 1,
+       "state": "base"
+      },
+      "live_children_before_spawn": [],
+      "name": "B-4-adapter-marker",
+      "pid": 33300,
+      "prepare_s": 0.17,
+      "ready": {
+       "identity": {
+        "adapters": {
+         "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682"
+        },
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null,
+         "qwen3-0.6b@75cc3d51f820": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4"
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "peak_rss_mib": 3656.5,
+       "pid": 3000,
+       "port": 65423
+      },
+      "ready_epoch": 1796583634.9880922,
+      "role": "serve:B-4-adapter-marker",
+      "rss_at_ready": {
+       "at": 1796583634.9880922,
+       "peak_working_set_mib": 3668.4,
+       "private_mib": 4449.2,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 33300,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 9736,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3656.5,
+         "pid": 3000,
+         "private_mib": 4447.2,
+         "working_set_mib": 3644.3
+        }
+       ],
+       "root_pid": 33300,
+       "working_set_mib": 3656.2
+      },
+      "spawn_epoch": 1796583624.2098248,
+      "spawn_to_ready_s": 10.7779,
+      "spec_sha256": "2801fdf4b9b62062c8cb50948457ca7a43927dabb844c3b168144184f7b8ff9a",
+      "steps": [
+       {
+        "binding_kind": "adapter",
+        "content": "P09-PLUMBING-MARKER-7",
+        "content_sha256": "f21473b86e285a53b9cd98f8f471c9a6b6f53ebb9d91b9a4556547eda8dd45f3",
+        "error_body": null,
+        "hive_cache": {
+         "cached_tokens": null,
+         "invalidated_previous": false,
+         "native_cache_proof": false,
+         "prefill": "fresh",
+         "reason": "runtime exposes no native prefix cache",
+         "reuse": false
+        },
+        "hive_engine": {
+         "adapter_state_after": "base",
+         "adapter_state_before": "base",
+         "adapter_state_during": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+         "lock_wait_s": 0.0,
+         "wall_s": 2.032
+        },
+        "http_status": 200,
+        "listener": {
+         "at": 1796583634.9981198,
+         "listeners": [
+          {
+           "addr": "127.0.0.1:65423",
+           "chain": [
+            3000,
+            33300
+           ],
+           "owned": true,
+           "pid": 3000,
+           "token": "134410572242465521"
+          }
+         ],
+         "ok": true,
+         "owner_pid": 33300,
+         "owner_token": "134410572242192966",
+         "port": 65423,
+         "ready_pid": 3000
+        },
+        "mechanical": {
+         "cache_fresh": true,
+         "content_is_string": true,
+         "echo_equals_requested_binding": true,
+         "http_200": true,
+         "state_after_base": true,
+         "state_before_base": true,
+         "state_during_expected": true,
+         "usage_present": true
+        },
+        "mechanical_ok": true,
+        "n": 4,
+        "name": "adapter-marker",
+        "proof_wall_s": 0.0659,
+        "request": {
+         "hive_binding": {
+          "adapter_id": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+          "adapter_sha256": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682",
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "max_tokens": 24,
+         "messages": [
+          {
+           "content": "P09 plumbing fixture. Reply with the marker only.",
+           "role": "user"
+          }
+         ],
+         "model": "hive/qwen3-0.6b-peft",
+         "seed": 1,
+         "temperature": 0.0,
+         "top_k": 1,
+         "top_p": 1.0
+        },
+        "request_sha256": "62e26a65124263ec55322b4c5a66c0406ca1b3d66d94aff7bcd443151503c757",
+        "request_wall_s": 2.0203,
+        "response": {
+         "choices": [
+          {
+           "finish_reason": "stop",
+           "index": 0,
+           "message": {
+            "content": "P09-PLUMBING-MARKER-7",
+            "role": "assistant"
+           }
+          }
+         ],
+         "hive_binding": {
+          "adapter_id": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+          "adapter_sha256": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682",
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "hive_cache": {
+          "cached_tokens": null,
+          "invalidated_previous": false,
+          "native_cache_proof": false,
+          "prefill": "fresh",
+          "reason": "runtime exposes no native prefix cache",
+          "reuse": false
+         },
+         "hive_engine": {
+          "adapter_state_after": "base",
+          "adapter_state_before": "base",
+          "adapter_state_during": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+          "lock_wait_s": 0.0,
+          "wall_s": 2.032
+         },
+         "id": "p09-095782b75222ee72",
+         "model": "hive/qwen3-0.6b-peft",
+         "object": "chat.completion",
+         "usage": {
+          "completion_tokens": 13,
+          "prompt_tokens": 24,
+          "total_tokens": 37
+         }
+        },
+        "response_id": "p09-095782b75222ee72",
+        "rss_after": {
+         "at": 1796583637.0967855,
+         "peak_working_set_mib": 3673.8,
+         "private_mib": 3849.2,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 33300,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 9736,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3661.9,
+           "pid": 3000,
+           "private_mib": 3847.2,
+           "working_set_mib": 3068.9
+          }
+         ],
+         "root_pid": 33300,
+         "working_set_mib": 3080.8
+        },
+        "rss_before": {
+         "at": 1796583635.0638428,
+         "peak_working_set_mib": 3668.4,
+         "private_mib": 4449.2,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.2,
+           "pid": 33300,
+           "private_mib": 0.8,
+           "working_set_mib": 4.2
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 9736,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3656.5,
+           "pid": 3000,
+           "private_mib": 4447.2,
+           "working_set_mib": 3644.3
+          }
+         ],
+         "root_pid": 33300,
+         "working_set_mib": 3656.2
+        },
+        "started_epoch": 1796583634.9981198,
+        "usage": {
+         "completion_tokens": 13,
+         "prompt_tokens": 24,
+         "total_tokens": 37
+        }
+       }
+      ],
+      "teardown_s": 0.0016,
+      "token": "134410572242192966",
+      "unconfirmed_before_spawn": []
+     },
+     {
+      "adapters": [],
+      "argv_sha256": "95d9afb5549335b9e6abc4369fcc9bb94b612a55df4d4033e2f586064ca09390",
+      "errors": [],
+      "exit_confirmed": true,
+      "exit_epoch": 1796583648.8206718,
+      "gone": true,
+      "host_before_spawn": {
+       "at": 1796583637.2868085,
+       "obs_running": false,
+       "ram_available_mib": 13993,
+       "ram_total_mib": 65438
+      },
+      "identity_after": {
+       "identity": {
+        "adapters": {},
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "layers": {
+        "enabled": 0,
+        "lora_layers": 0
+       },
+       "peak_rss_mib": 3651.3,
+       "poisoned": null,
+       "requests": 1,
+       "state": "base"
+      },
+      "live_children_before_spawn": [],
+      "name": "B-5-adapter-retention",
+      "pid": 22120,
+      "prepare_s": 0.1497,
+      "ready": {
+       "identity": {
+        "adapters": {},
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "config_sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "dispatch_label": "hive/qwen3-0.6b-peft",
+        "labels": {
+         "qwen3-0.6b": null
+        },
+        "loaded_template_matches": true,
+        "loaded_template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "runtime": {
+         "device": "cpu",
+         "dtype": "float32",
+         "engine_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+         "packages": {
+          "accelerate": "1.15.0",
+          "numpy": "2.5.2",
+          "peft": "0.20.0",
+          "safetensors": "0.8.0",
+          "torch": "2.9.0+cu128",
+          "transformers": "5.17.0"
+         },
+         "python": "3.12.10",
+         "sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb"
+        },
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "peak_rss_mib": 3648.3,
+       "pid": 5816,
+       "port": 49239
+      },
+      "ready_epoch": 1796583648.2691276,
+      "role": "serve:B-5-adapter-retention",
+      "rss_at_ready": {
+       "at": 1796583648.2691276,
+       "peak_working_set_mib": 3660.3,
+       "private_mib": 4447.6,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.3,
+         "pid": 22120,
+         "private_mib": 0.9,
+         "working_set_mib": 4.3
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31320,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3648.3,
+         "pid": 5816,
+         "private_mib": 4445.5,
+         "working_set_mib": 3633.2
+        }
+       ],
+       "root_pid": 22120,
+       "working_set_mib": 3645.2
+      },
+      "spawn_epoch": 1796583637.2868085,
+      "spawn_to_ready_s": 10.9818,
+      "spec_sha256": "e5f5e4ec408df668298b6b402674e1ddf1afa641f6168df5a09aa936199f6eb8",
+      "steps": [
+       {
+        "binding_kind": "base",
+        "content": "2",
+        "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        "error_body": null,
+        "hive_cache": {
+         "cached_tokens": null,
+         "invalidated_previous": false,
+         "native_cache_proof": false,
+         "prefill": "fresh",
+         "reason": "runtime exposes no native prefix cache",
+         "reuse": false
+        },
+        "hive_engine": {
+         "adapter_state_after": "base",
+         "adapter_state_before": "base",
+         "adapter_state_during": "base",
+         "lock_wait_s": 0.0,
+         "wall_s": 0.407
+        },
+        "http_status": 200,
+        "listener": {
+         "at": 1796583648.2840028,
+         "listeners": [
+          {
+           "addr": "127.0.0.1:49239",
+           "chain": [
+            5816,
+            22120
+           ],
+           "owned": true,
+           "pid": 5816,
+           "token": "134410572373378300"
+          }
+         ],
+         "ok": true,
+         "owner_pid": 22120,
+         "owner_token": "134410572372973160",
+         "port": 49239,
+         "ready_pid": 5816
+        },
+        "mechanical": {
+         "cache_fresh": true,
+         "content_is_string": true,
+         "echo_equals_requested_binding": true,
+         "http_200": true,
+         "state_after_base": true,
+         "state_before_base": true,
+         "state_during_expected": true,
+         "usage_present": true
+        },
+        "mechanical_ok": true,
+        "n": 5,
+        "name": "adapter-retention",
+        "proof_wall_s": 0.079,
+        "request": {
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "max_tokens": 24,
+         "messages": [
+          {
+           "content": "What is 2+2? Answer with one word.",
+           "role": "user"
+          }
+         ],
+         "model": "hive/qwen3-0.6b-peft",
+         "seed": 1,
+         "temperature": 0.0,
+         "top_k": 1,
+         "top_p": 1.0
+        },
+        "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+        "request_wall_s": 0.4023,
+        "response": {
+         "choices": [
+          {
+           "finish_reason": "stop",
+           "index": 0,
+           "message": {
+            "content": "2",
+            "role": "assistant"
+           }
+          }
+         ],
+         "hive_binding": {
+          "adapter_id": null,
+          "adapter_sha256": null,
+          "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+          "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+          "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+          "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+         },
+         "hive_cache": {
+          "cached_tokens": null,
+          "invalidated_previous": false,
+          "native_cache_proof": false,
+          "prefill": "fresh",
+          "reason": "runtime exposes no native prefix cache",
+          "reuse": false
+         },
+         "hive_engine": {
+          "adapter_state_after": "base",
+          "adapter_state_before": "base",
+          "adapter_state_during": "base",
+          "lock_wait_s": 0.0,
+          "wall_s": 0.407
+         },
+         "id": "p09-adbd9df2fcda701a",
+         "model": "hive/qwen3-0.6b-peft",
+         "object": "chat.completion",
+         "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24,
+          "total_tokens": 26
+         }
+        },
+        "response_id": "p09-adbd9df2fcda701a",
+        "rss_after": {
+         "at": 1796583648.7773113,
+         "peak_working_set_mib": 3663.3,
+         "private_mib": 4448.0,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.3,
+           "pid": 22120,
+           "private_mib": 0.9,
+           "working_set_mib": 4.3
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31320,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3651.3,
+           "pid": 5816,
+           "private_mib": 4445.9,
+           "working_set_mib": 3164.5
+          }
+         ],
+         "root_pid": 22120,
+         "working_set_mib": 3176.5
+        },
+        "rss_before": {
+         "at": 1796583648.363251,
+         "peak_working_set_mib": 3660.3,
+         "private_mib": 4447.6,
+         "processes": [
+          {
+           "peak_working_set_mib": 4.3,
+           "pid": 22120,
+           "private_mib": 0.9,
+           "working_set_mib": 4.3
+          },
+          {
+           "peak_working_set_mib": 7.7,
+           "pid": 31320,
+           "private_mib": 1.2,
+           "working_set_mib": 7.7
+          },
+          {
+           "peak_working_set_mib": 3648.3,
+           "pid": 5816,
+           "private_mib": 4445.5,
+           "working_set_mib": 3633.2
+          }
+         ],
+         "root_pid": 22120,
+         "working_set_mib": 3645.2
+        },
+        "started_epoch": 1796583648.2840028,
+        "usage": {
+         "completion_tokens": 2,
+         "prompt_tokens": 24,
+         "total_tokens": 26
+        }
+       }
+      ],
+      "teardown_s": 0.0036,
+      "token": "134410572372973160",
+      "unconfirmed_before_spawn": []
+     }
+    ],
+    "server_peak_rss_mib_at_ready": [
+     3648.2,
+     3649.2,
+     3648.6,
+     3656.5,
+     3648.3
+    ],
+    "start_epoch": 1796583585.2224312,
+    "steps": [
+     {
+      "binding_kind": "base",
+      "content": "2",
+      "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "error_body": null,
+      "hive_cache": {
+       "cached_tokens": null,
+       "invalidated_previous": false,
+       "native_cache_proof": false,
+       "prefill": "fresh",
+       "reason": "runtime exposes no native prefix cache",
+       "reuse": false
+      },
+      "hive_engine": {
+       "adapter_state_after": "base",
+       "adapter_state_before": "base",
+       "adapter_state_during": "base",
+       "lock_wait_s": 0.0,
+       "wall_s": 0.546
+      },
+      "http_status": 200,
+      "listener": {
+       "at": 1796583596.9260185,
+       "listeners": [
+        {
+         "addr": "127.0.0.1:64842",
+         "chain": [
+          31724,
+          15968
+         ],
+         "owned": true,
+         "pid": 31724,
+         "token": "134410571854686304"
+        }
+       ],
+       "ok": true,
+       "owner_pid": 15968,
+       "owner_token": "134410571854295522",
+       "port": 64842,
+       "ready_pid": 31724
+      },
+      "mechanical": {
+       "cache_fresh": true,
+       "content_is_string": true,
+       "echo_equals_requested_binding": true,
+       "http_200": true,
+       "state_after_base": true,
+       "state_before_base": true,
+       "state_during_expected": true,
+       "usage_present": true
+      },
+      "mechanical_ok": true,
+      "n": 1,
+      "name": "initial-base",
+      "proof_wall_s": 0.0853,
+      "request": {
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "max_tokens": 24,
+       "messages": [
+        {
+         "content": "What is 2+2? Answer with one word.",
+         "role": "user"
+        }
+       ],
+       "model": "hive/qwen3-0.6b-peft",
+       "seed": 1,
+       "temperature": 0.0,
+       "top_k": 1,
+       "top_p": 1.0
+      },
+      "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+      "request_wall_s": 0.5448,
+      "response": {
+       "choices": [
+        {
+         "finish_reason": "stop",
+         "index": 0,
+         "message": {
+          "content": "2",
+          "role": "assistant"
+         }
+        }
+       ],
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "hive_cache": {
+        "cached_tokens": null,
+        "invalidated_previous": false,
+        "native_cache_proof": false,
+        "prefill": "fresh",
+        "reason": "runtime exposes no native prefix cache",
+        "reuse": false
+       },
+       "hive_engine": {
+        "adapter_state_after": "base",
+        "adapter_state_before": "base",
+        "adapter_state_during": "base",
+        "lock_wait_s": 0.0,
+        "wall_s": 0.546
+       },
+       "id": "p09-adbd9df2fcda701a",
+       "model": "hive/qwen3-0.6b-peft",
+       "object": "chat.completion",
+       "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 24,
+        "total_tokens": 26
+       }
+      },
+      "response_id": "p09-adbd9df2fcda701a",
+      "rss_after": {
+       "at": 1796583597.5675514,
+       "peak_working_set_mib": 3663.1,
+       "private_mib": 4449.9,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 15968,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 9592,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3651.2,
+         "pid": 31724,
+         "private_mib": 4447.9,
+         "working_set_mib": 3183.4
+        }
+       ],
+       "root_pid": 15968,
+       "working_set_mib": 3195.3
+      },
+      "rss_before": {
+       "at": 1796583597.0112097,
+       "peak_working_set_mib": 3660.1,
+       "private_mib": 4447.0,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 15968,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 9592,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3648.2,
+         "pid": 31724,
+         "private_mib": 4445.0,
+         "working_set_mib": 3633.6
+        }
+       ],
+       "root_pid": 15968,
+       "working_set_mib": 3645.5
+      },
+      "started_epoch": 1796583596.9260185,
+      "usage": {
+       "completion_tokens": 2,
+       "prompt_tokens": 24,
+       "total_tokens": 26
+      }
+     },
+     {
+      "binding_kind": "base",
+      "content": "Marker: P09 Plumbing Fixture.",
+      "content_sha256": "6751ed56e1dc5bf75932cdd182b0a0604c70e84e32606b226f1d0f4b68d722d6",
+      "error_body": null,
+      "hive_cache": {
+       "cached_tokens": null,
+       "invalidated_previous": false,
+       "native_cache_proof": false,
+       "prefill": "fresh",
+       "reason": "runtime exposes no native prefix cache",
+       "reuse": false
+      },
+      "hive_engine": {
+       "adapter_state_after": "base",
+       "adapter_state_before": "base",
+       "adapter_state_during": "base",
+       "lock_wait_s": 0.0,
+       "wall_s": 1.812
+      },
+      "http_status": 200,
+      "listener": {
+       "at": 1796583608.5001547,
+       "listeners": [
+        {
+         "addr": "127.0.0.1:65022",
+         "chain": [
+          40284,
+          24544
+         ],
+         "owned": true,
+         "pid": 40284,
+         "token": "134410571978596758"
+        }
+       ],
+       "ok": true,
+       "owner_pid": 24544,
+       "owner_token": "134410571978196481",
+       "port": 65022,
+       "ready_pid": 40284
+      },
+      "mechanical": {
+       "cache_fresh": true,
+       "content_is_string": true,
+       "echo_equals_requested_binding": true,
+       "http_200": true,
+       "state_after_base": true,
+       "state_before_base": true,
+       "state_during_expected": true,
+       "usage_present": true
+      },
+      "mechanical_ok": true,
+      "n": 2,
+      "name": "base-marker",
+      "proof_wall_s": 0.0839,
+      "request": {
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "max_tokens": 24,
+       "messages": [
+        {
+         "content": "P09 plumbing fixture. Reply with the marker only.",
+         "role": "user"
+        }
+       ],
+       "model": "hive/qwen3-0.6b-peft",
+       "seed": 1,
+       "temperature": 0.0,
+       "top_k": 1,
+       "top_p": 1.0
+      },
+      "request_sha256": "5f073906ab674705c7d28f8b9bb635a132664aba8d61aad73d554f0fb77498ac",
+      "request_wall_s": 1.8212,
+      "response": {
+       "choices": [
+        {
+         "finish_reason": "stop",
+         "index": 0,
+         "message": {
+          "content": "Marker: P09 Plumbing Fixture.",
+          "role": "assistant"
+         }
+        }
+       ],
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "hive_cache": {
+        "cached_tokens": null,
+        "invalidated_previous": false,
+        "native_cache_proof": false,
+        "prefill": "fresh",
+        "reason": "runtime exposes no native prefix cache",
+        "reuse": false
+       },
+       "hive_engine": {
+        "adapter_state_after": "base",
+        "adapter_state_before": "base",
+        "adapter_state_during": "base",
+        "lock_wait_s": 0.0,
+        "wall_s": 1.812
+       },
+       "id": "p09-74844ddd4fe78c19",
+       "model": "hive/qwen3-0.6b-peft",
+       "object": "chat.completion",
+       "usage": {
+        "completion_tokens": 9,
+        "prompt_tokens": 24,
+        "total_tokens": 33
+       }
+      },
+      "response_id": "p09-74844ddd4fe78c19",
+      "rss_after": {
+       "at": 1796583610.4186707,
+       "peak_working_set_mib": 3665.1,
+       "private_mib": 4449.1,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.3,
+         "pid": 24544,
+         "private_mib": 0.9,
+         "working_set_mib": 4.3
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 11316,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3653.1,
+         "pid": 40284,
+         "private_mib": 4447.0,
+         "working_set_mib": 3169.8
+        }
+       ],
+       "root_pid": 24544,
+       "working_set_mib": 3181.8
+      },
+      "rss_before": {
+       "at": 1796583608.5835307,
+       "peak_working_set_mib": 3661.2,
+       "private_mib": 4448.5,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.3,
+         "pid": 24544,
+         "private_mib": 0.9,
+         "working_set_mib": 4.3
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 11316,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3649.2,
+         "pid": 40284,
+         "private_mib": 4446.4,
+         "working_set_mib": 3634.2
+        }
+       ],
+       "root_pid": 24544,
+       "working_set_mib": 3646.2
+      },
+      "started_epoch": 1796583608.5001547,
+      "usage": {
+       "completion_tokens": 9,
+       "prompt_tokens": 24,
+       "total_tokens": 33
+      }
+     },
+     {
+      "binding_kind": "base",
+      "content": "2",
+      "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "error_body": null,
+      "hive_cache": {
+       "cached_tokens": null,
+       "invalidated_previous": false,
+       "native_cache_proof": false,
+       "prefill": "fresh",
+       "reason": "runtime exposes no native prefix cache",
+       "reuse": false
+      },
+      "hive_engine": {
+       "adapter_state_after": "base",
+       "adapter_state_before": "base",
+       "adapter_state_during": "base",
+       "lock_wait_s": 0.0,
+       "wall_s": 0.437
+      },
+      "http_status": 200,
+      "listener": {
+       "at": 1796583623.3834655,
+       "listeners": [
+        {
+         "addr": "127.0.0.1:65247",
+         "chain": [
+          36460,
+          33036
+         ],
+         "owned": true,
+         "pid": 36460,
+         "token": "134410572109165227"
+        }
+       ],
+       "ok": true,
+       "owner_pid": 33036,
+       "owner_token": "134410572106893084",
+       "port": 65247,
+       "ready_pid": 36460
+      },
+      "mechanical": {
+       "cache_fresh": true,
+       "content_is_string": true,
+       "echo_equals_requested_binding": true,
+       "http_200": true,
+       "state_after_base": true,
+       "state_before_base": true,
+       "state_during_expected": true,
+       "usage_present": true
+      },
+      "mechanical_ok": true,
+      "n": 3,
+      "name": "base-retention",
+      "proof_wall_s": 0.1592,
+      "request": {
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "max_tokens": 24,
+       "messages": [
+        {
+         "content": "What is 2+2? Answer with one word.",
+         "role": "user"
+        }
+       ],
+       "model": "hive/qwen3-0.6b-peft",
+       "seed": 1,
+       "temperature": 0.0,
+       "top_k": 1,
+       "top_p": 1.0
+      },
+      "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+      "request_wall_s": 0.4412,
+      "response": {
+       "choices": [
+        {
+         "finish_reason": "stop",
+         "index": 0,
+         "message": {
+          "content": "2",
+          "role": "assistant"
+         }
+        }
+       ],
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "hive_cache": {
+        "cached_tokens": null,
+        "invalidated_previous": false,
+        "native_cache_proof": false,
+        "prefill": "fresh",
+        "reason": "runtime exposes no native prefix cache",
+        "reuse": false
+       },
+       "hive_engine": {
+        "adapter_state_after": "base",
+        "adapter_state_before": "base",
+        "adapter_state_during": "base",
+        "lock_wait_s": 0.0,
+        "wall_s": 0.437
+       },
+       "id": "p09-adbd9df2fcda701a",
+       "model": "hive/qwen3-0.6b-peft",
+       "object": "chat.completion",
+       "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 24,
+        "total_tokens": 26
+       }
+      },
+      "response_id": "p09-adbd9df2fcda701a",
+      "rss_after": {
+       "at": 1796583623.9936035,
+       "peak_working_set_mib": 3663.4,
+       "private_mib": 4449.3,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 33036,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 25528,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3651.5,
+         "pid": 36460,
+         "private_mib": 4447.3,
+         "working_set_mib": 3113.5
+        }
+       ],
+       "root_pid": 33036,
+       "working_set_mib": 3125.4
+      },
+      "rss_before": {
+       "at": 1796583623.5430787,
+       "peak_working_set_mib": 3660.5,
+       "private_mib": 4447.8,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 33036,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 25528,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3648.6,
+         "pid": 36460,
+         "private_mib": 4445.8,
+         "working_set_mib": 3633.6
+        }
+       ],
+       "root_pid": 33036,
+       "working_set_mib": 3645.5
+      },
+      "started_epoch": 1796583623.3834655,
+      "usage": {
+       "completion_tokens": 2,
+       "prompt_tokens": 24,
+       "total_tokens": 26
+      }
+     },
+     {
+      "binding_kind": "adapter",
+      "content": "P09-PLUMBING-MARKER-7",
+      "content_sha256": "f21473b86e285a53b9cd98f8f471c9a6b6f53ebb9d91b9a4556547eda8dd45f3",
+      "error_body": null,
+      "hive_cache": {
+       "cached_tokens": null,
+       "invalidated_previous": false,
+       "native_cache_proof": false,
+       "prefill": "fresh",
+       "reason": "runtime exposes no native prefix cache",
+       "reuse": false
+      },
+      "hive_engine": {
+       "adapter_state_after": "base",
+       "adapter_state_before": "base",
+       "adapter_state_during": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+       "lock_wait_s": 0.0,
+       "wall_s": 2.032
+      },
+      "http_status": 200,
+      "listener": {
+       "at": 1796583634.9981198,
+       "listeners": [
+        {
+         "addr": "127.0.0.1:65423",
+         "chain": [
+          3000,
+          33300
+         ],
+         "owned": true,
+         "pid": 3000,
+         "token": "134410572242465521"
+        }
+       ],
+       "ok": true,
+       "owner_pid": 33300,
+       "owner_token": "134410572242192966",
+       "port": 65423,
+       "ready_pid": 3000
+      },
+      "mechanical": {
+       "cache_fresh": true,
+       "content_is_string": true,
+       "echo_equals_requested_binding": true,
+       "http_200": true,
+       "state_after_base": true,
+       "state_before_base": true,
+       "state_during_expected": true,
+       "usage_present": true
+      },
+      "mechanical_ok": true,
+      "n": 4,
+      "name": "adapter-marker",
+      "proof_wall_s": 0.0659,
+      "request": {
+       "hive_binding": {
+        "adapter_id": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+        "adapter_sha256": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682",
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "max_tokens": 24,
+       "messages": [
+        {
+         "content": "P09 plumbing fixture. Reply with the marker only.",
+         "role": "user"
+        }
+       ],
+       "model": "hive/qwen3-0.6b-peft",
+       "seed": 1,
+       "temperature": 0.0,
+       "top_k": 1,
+       "top_p": 1.0
+      },
+      "request_sha256": "62e26a65124263ec55322b4c5a66c0406ca1b3d66d94aff7bcd443151503c757",
+      "request_wall_s": 2.0203,
+      "response": {
+       "choices": [
+        {
+         "finish_reason": "stop",
+         "index": 0,
+         "message": {
+          "content": "P09-PLUMBING-MARKER-7",
+          "role": "assistant"
+         }
+        }
+       ],
+       "hive_binding": {
+        "adapter_id": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+        "adapter_sha256": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682",
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "hive_cache": {
+        "cached_tokens": null,
+        "invalidated_previous": false,
+        "native_cache_proof": false,
+        "prefill": "fresh",
+        "reason": "runtime exposes no native prefix cache",
+        "reuse": false
+       },
+       "hive_engine": {
+        "adapter_state_after": "base",
+        "adapter_state_before": "base",
+        "adapter_state_during": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+        "lock_wait_s": 0.0,
+        "wall_s": 2.032
+       },
+       "id": "p09-095782b75222ee72",
+       "model": "hive/qwen3-0.6b-peft",
+       "object": "chat.completion",
+       "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 24,
+        "total_tokens": 37
+       }
+      },
+      "response_id": "p09-095782b75222ee72",
+      "rss_after": {
+       "at": 1796583637.0967855,
+       "peak_working_set_mib": 3673.8,
+       "private_mib": 3849.2,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 33300,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 9736,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3661.9,
+         "pid": 3000,
+         "private_mib": 3847.2,
+         "working_set_mib": 3068.9
+        }
+       ],
+       "root_pid": 33300,
+       "working_set_mib": 3080.8
+      },
+      "rss_before": {
+       "at": 1796583635.0638428,
+       "peak_working_set_mib": 3668.4,
+       "private_mib": 4449.2,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.2,
+         "pid": 33300,
+         "private_mib": 0.8,
+         "working_set_mib": 4.2
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 9736,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3656.5,
+         "pid": 3000,
+         "private_mib": 4447.2,
+         "working_set_mib": 3644.3
+        }
+       ],
+       "root_pid": 33300,
+       "working_set_mib": 3656.2
+      },
+      "started_epoch": 1796583634.9981198,
+      "usage": {
+       "completion_tokens": 13,
+       "prompt_tokens": 24,
+       "total_tokens": 37
+      }
+     },
+     {
+      "binding_kind": "base",
+      "content": "2",
+      "content_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "error_body": null,
+      "hive_cache": {
+       "cached_tokens": null,
+       "invalidated_previous": false,
+       "native_cache_proof": false,
+       "prefill": "fresh",
+       "reason": "runtime exposes no native prefix cache",
+       "reuse": false
+      },
+      "hive_engine": {
+       "adapter_state_after": "base",
+       "adapter_state_before": "base",
+       "adapter_state_during": "base",
+       "lock_wait_s": 0.0,
+       "wall_s": 0.407
+      },
+      "http_status": 200,
+      "listener": {
+       "at": 1796583648.2840028,
+       "listeners": [
+        {
+         "addr": "127.0.0.1:49239",
+         "chain": [
+          5816,
+          22120
+         ],
+         "owned": true,
+         "pid": 5816,
+         "token": "134410572373378300"
+        }
+       ],
+       "ok": true,
+       "owner_pid": 22120,
+       "owner_token": "134410572372973160",
+       "port": 49239,
+       "ready_pid": 5816
+      },
+      "mechanical": {
+       "cache_fresh": true,
+       "content_is_string": true,
+       "echo_equals_requested_binding": true,
+       "http_200": true,
+       "state_after_base": true,
+       "state_before_base": true,
+       "state_during_expected": true,
+       "usage_present": true
+      },
+      "mechanical_ok": true,
+      "n": 5,
+      "name": "adapter-retention",
+      "proof_wall_s": 0.079,
+      "request": {
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "max_tokens": 24,
+       "messages": [
+        {
+         "content": "What is 2+2? Answer with one word.",
+         "role": "user"
+        }
+       ],
+       "model": "hive/qwen3-0.6b-peft",
+       "seed": 1,
+       "temperature": 0.0,
+       "top_k": 1,
+       "top_p": 1.0
+      },
+      "request_sha256": "78141c23f13ce29b1392c0ef2da0a83cc1ca051667712fedc72a8d7076cc0b7c",
+      "request_wall_s": 0.4023,
+      "response": {
+       "choices": [
+        {
+         "finish_reason": "stop",
+         "index": 0,
+         "message": {
+          "content": "2",
+          "role": "assistant"
+         }
+        }
+       ],
+       "hive_binding": {
+        "adapter_id": null,
+        "adapter_sha256": null,
+        "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+        "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+        "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+       },
+       "hive_cache": {
+        "cached_tokens": null,
+        "invalidated_previous": false,
+        "native_cache_proof": false,
+        "prefill": "fresh",
+        "reason": "runtime exposes no native prefix cache",
+        "reuse": false
+       },
+       "hive_engine": {
+        "adapter_state_after": "base",
+        "adapter_state_before": "base",
+        "adapter_state_during": "base",
+        "lock_wait_s": 0.0,
+        "wall_s": 0.407
+       },
+       "id": "p09-adbd9df2fcda701a",
+       "model": "hive/qwen3-0.6b-peft",
+       "object": "chat.completion",
+       "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 24,
+        "total_tokens": 26
+       }
+      },
+      "response_id": "p09-adbd9df2fcda701a",
+      "rss_after": {
+       "at": 1796583648.7773113,
+       "peak_working_set_mib": 3663.3,
+       "private_mib": 4448.0,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.3,
+         "pid": 22120,
+         "private_mib": 0.9,
+         "working_set_mib": 4.3
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31320,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3651.3,
+         "pid": 5816,
+         "private_mib": 4445.9,
+         "working_set_mib": 3164.5
+        }
+       ],
+       "root_pid": 22120,
+       "working_set_mib": 3176.5
+      },
+      "rss_before": {
+       "at": 1796583648.363251,
+       "peak_working_set_mib": 3660.3,
+       "private_mib": 4447.6,
+       "processes": [
+        {
+         "peak_working_set_mib": 4.3,
+         "pid": 22120,
+         "private_mib": 0.9,
+         "working_set_mib": 4.3
+        },
+        {
+         "peak_working_set_mib": 7.7,
+         "pid": 31320,
+         "private_mib": 1.2,
+         "working_set_mib": 7.7
+        },
+        {
+         "peak_working_set_mib": 3648.3,
+         "pid": 5816,
+         "private_mib": 4445.5,
+         "working_set_mib": 3633.2
+        }
+       ],
+       "root_pid": 22120,
+       "working_set_mib": 3645.2
+      },
+      "started_epoch": 1796583648.2840028,
+      "usage": {
+       "completion_tokens": 2,
+       "prompt_tokens": 24,
+       "total_tokens": 26
+      }
+     }
+    ],
+    "sums": {
+     "listener_proof_s": 0.4733,
+     "load_s": 56.6233,
+     "other_s": 0.3295,
+     "prepare_s": 0.926,
+     "request_s": 5.2298,
+     "teardown_s": 0.0147
+    }
+   }
+  },
+  "canonical_checkpoint_before": {
+   "current": null,
+   "previous": null
+  },
+  "children": [
+   {
+    "argv_sha256": "da17a521a84d8c489048112cb743ebefc800a1de493c752d60ba7cb669b5cb6d",
+    "at": 1796583567.9712682,
+    "created_suspended": true,
+    "env_CUDA_VISIBLE_DEVICES": "-1",
+    "exit_code": 0,
+    "job_assigned_before_resume": true,
+    "pid": 40264,
+    "resumed": true,
+    "role": "serve:A-resident",
+    "start_token": "134410571679743890"
+   },
+   {
+    "argv_sha256": "caf452d6fb482126f370c612a3bc39cbf86473ed7a5049e74fcfeb9359e9e45a",
+    "at": 1796583585.4269516,
+    "created_suspended": true,
+    "env_CUDA_VISIBLE_DEVICES": "-1",
+    "exit_code": 0,
+    "job_assigned_before_resume": true,
+    "pid": 15968,
+    "resumed": true,
+    "role": "serve:B-1-initial-base",
+    "start_token": "134410571854295522"
+   },
+   {
+    "argv_sha256": "274093629a34ee2939be536a1fa8fdd0521d25727b2d992c9bef18b24a544001",
+    "at": 1796583597.8169594,
+    "created_suspended": true,
+    "env_CUDA_VISIBLE_DEVICES": "-1",
+    "exit_code": 0,
+    "job_assigned_before_resume": true,
+    "pid": 24544,
+    "resumed": true,
+    "role": "serve:B-2-base-marker",
+    "start_token": "134410571978196481"
+   },
+   {
+    "argv_sha256": "7582d1b5f467a11dc6e88841bc9a315f95d7bb0c7341608c33f7d01e8730f951",
+    "at": 1796583610.6873474,
+    "created_suspended": true,
+    "env_CUDA_VISIBLE_DEVICES": "-1",
+    "exit_code": 0,
+    "job_assigned_before_resume": true,
+    "pid": 33036,
+    "resumed": true,
+    "role": "serve:B-3-base-retention",
+    "start_token": "134410572106893084"
+   },
+   {
+    "argv_sha256": "e567f6073e922e82ca94ea14700d82ae9b315f7d75d88af5fc843a25f9aea9d8",
+    "at": 1796583624.2168517,
+    "created_suspended": true,
+    "env_CUDA_VISIBLE_DEVICES": "-1",
+    "exit_code": 0,
+    "job_assigned_before_resume": true,
+    "pid": 33300,
+    "resumed": true,
+    "role": "serve:B-4-adapter-marker",
+    "start_token": "134410572242192966"
+   },
+   {
+    "argv_sha256": "95d9afb5549335b9e6abc4369fcc9bb94b612a55df4d4033e2f586064ca09390",
+    "at": 1796583637.2954512,
+    "created_suspended": true,
+    "env_CUDA_VISIBLE_DEVICES": "-1",
+    "exit_code": 0,
+    "job_assigned_before_resume": true,
+    "pid": 22120,
+    "resumed": true,
+    "role": "serve:B-5-adapter-retention",
+    "start_token": "134410572372973160"
+   }
+  ],
+  "children_evidence": "C:\\hive-work\\p10-residency\\run-001\\out\\children.jsonl",
+  "children_exited": true,
+  "claim": "none",
+  "closing": {
+   "active_s": 81.19,
+   "exited": true,
+   "joined_children": [],
+   "joined_error": null,
+   "outcome": "ok"
+  },
+  "comparison": {
+   "arm_wall_s": {
+    "A_resident": 17.3959,
+    "B_full_reload": 63.5966
+   },
+   "claim": "none: descriptive numbers for this host, this pass, this order and this sequence; not an efficiency, latency, GPU or cache claim",
+   "contents_equal": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "difference_s_B_minus_A": 46.2007,
+   "file_cache_confound": "a single pass cannot separate arm order from file-cache warmth: in pass 1 the first load of the 1.5 GB weights is the resident arm's, so arm B probably re-reads a warm OS file cache (this biases AGAINST resident). Pass 2 reverses it. Neither pass equalizes the cache; both record the confound.",
+   "first_load_s": {
+    "A_resident": 10.981,
+    "B_full_reload_loads": [
+     11.4913,
+     10.683,
+     12.6893,
+     10.7779,
+     10.9818
+    ]
+   },
+   "limits": [
+    "file cache and arm order are confounded and unobserved; one pass cannot identify an order-independent benefit, a reverse pass is also descriptive",
+    "RSS peaks are sums of per-process lifetime peaks at sample points, not a simultaneous or concurrent tree peak; shared pages may count twice",
+    "the two arms are different serving SHAPES (resident keeps disabled LoRA wrappers on base requests; base-only processes have none), not a pure switch-only experiment",
+    "no first-token time and no isolated adapter switch/reset time: server wall bundles selection, generation and reset; spawn-to-ready bundles interpreter start, identity hashing, model and adapter load",
+    "peak working set >= weights bytes is a plausibility floor only, not attestation of a storage read, an uncached load or allocation ownership",
+    "'full reload' means reloading this same base in a fresh process, not swapping a different specialist checkpoint",
+    "no GPU, native cache, general efficiency, latency, throughput, ordinary m2 gating or specialist claim; qualification is same-process derivation, not independent review"
+   ],
+   "native_cache": "unknown; fresh prefill every request",
+   "order": [
+    "A_resident",
+    "B_full_reload"
+   ],
+   "outcome_equivalent": true,
+   "peak_tree_working_set_mib": {
+    "A_resident": 3674.0,
+    "B_full_reload": 3673.8
+   },
+   "predictions": {
+    "expected": [
+     "REFERENCE",
+     "FAIL",
+     "PASS",
+     "PASS",
+     "PASS"
+    ],
+    "held": true
+   },
+   "ratio_B_over_A": 3.6558,
+   "status": "complete",
+   "sums": {
+    "A_resident": {
+     "listener_proof_s": 0.3996,
+     "load_s": 10.981,
+     "other_s": 0.1697,
+     "prepare_s": 0.1392,
+     "request_s": 5.7043,
+     "teardown_s": 0.0021
+    },
+    "B_full_reload": {
+     "listener_proof_s": 0.4733,
+     "load_s": 56.6233,
+     "other_s": 0.3295,
+     "prepare_s": 0.926,
+     "request_s": 5.2298,
+     "teardown_s": 0.0147
+    }
+   },
+   "verdicts": {
+    "A_resident": [
+     "REFERENCE",
+     "FAIL",
+     "PASS",
+     "PASS",
+     "PASS"
+    ],
+    "B_full_reload": [
+     "REFERENCE",
+     "FAIL",
+     "PASS",
+     "PASS",
+     "PASS"
+    ]
+   }
+  },
+  "engine": {
+   "sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15"
+  },
+  "failure": null,
+  "finalized_before_release": true,
+  "gpu_before": {
+   "at": 1796583567.8251011,
+   "total_mib": 16303,
+   "used_mib": 12852
+  },
+  "hold_before": {
+   "live_token": "134410452943140077",
+   "pid": 21792,
+   "rid": "dk-bb2e4055a3ec",
+   "state": "RESERVED",
+   "token": "134410452943140077"
+  },
+  "inputs": {
+   "adapter_dir": "C:/hive-work/p09-adapter/run-003/out/train/adapter",
+   "adapter_record_id": "75cc3d51f8204646b2d502ef185944e279df32f2b5ed8ae44c01e4f29d14f4a4",
+   "adapter_sha256": "293f9d87acdc41f60b4616f44837c8f9972ec94197061bc02b29292355c90682",
+   "base_record_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+   "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+   "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+   "snapshot": "D:/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+   "weights_bytes": 1503300328
+  },
+  "interpreter_note": "children: the training interpreter with CUDA_VISIBLE_DEVICES=-1; the parent is this interpreter",
+  "limits": {
+   "per_call_timeout_s": 60,
+   "timeout_s": 1700,
+   "watchdog_in_s": 1700.0
+  },
+  "order": [
+   "A_resident",
+   "B_full_reload"
+  ],
+  "pass": 1,
+  "physical_demand": {
+   "cpu_threads": 4,
+   "device": "cpu",
+   "ram_mib": 5017
+  },
+  "pins": {
+   "adapter_learning_sha256": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+   "adapter_runtime_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+   "requirements_sha256": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+   "wrapper_sha256": "7f334560ca8950edd393ce03f07e872382d183ba9c9aeed1014617336418c2ad"
+  },
+  "plan": {
+   "idle_cores": 10.5,
+   "priority": "below_normal",
+   "ram_need_mib": 5017,
+   "ram_reserve_mib": 2048,
+   "threads": 4
+  },
+  "python": "D:/envs/soup-p02-gpu/Scripts/python.exe",
+  "sample": {
+   "at": 1796583567.1202738,
+   "cpu_busy": 0.344,
+   "cpu_idle_cores": 10.5,
+   "cpu_logical": 16,
+   "gpu": "not used by this run: children get CUDA_VISIBLE_DEVICES=-1",
+   "gpu_observed": {
+    "at": 1796583567.168649,
+    "total_mib": 16303,
+    "used_mib": 12852
+   },
+   "obs_running": false,
+   "ram_available_mib": 17078,
+   "ram_total_mib": 65438
+  },
+  "sample_after": {
+   "at": 1796583649.193651,
+   "gpu_observed": {
+    "at": 1796583648.902971,
+    "total_mib": 16303,
+    "used_mib": 12852
+   },
+   "obs_running": false,
+   "ram_available_mib": 15387,
+   "ram_total_mib": 65438,
+   "taken_after": "all children exited"
+  },
+  "sampling": {
+   "max_tokens": 24,
+   "seed": 1,
+   "temperature": 0.0,
+   "top_k": 1,
+   "top_p": 1.0
+  },
+  "schema": "hive-p10-residency-report-v1",
+  "scope": "residency_measurement",
+  "sequence": [
+   "initial-base",
+   "base-marker",
+   "base-retention",
+   "adapter-marker",
+   "adapter-retention"
+  ],
+  "useful_specialist_claim": false,
+  "window_id": "p10-supervised-cpu-20261206-1859",
+  "yield_control": {
+   "failures": 0,
+   "first_sample_at": 1796583567.6402972,
+   "flag": "C:\\hive-work\\p10-residency\\run-001\\out\\yield.flag",
+   "interval_s": 5.0,
+   "last_sample": {
+    "at": 1796583645.3396356,
+    "obs_running": false,
+    "ram_available_mib": 16324,
+    "ram_total_mib": 65438
+   },
+   "monitor": "active",
+   "ram_floor_mib": 2048,
+   "samples": 16,
+   "triggered": null,
+   "watchdog_armed": true
+  }
+ },
+ "report_sha256": "9f73257be4a19a2f9e910eeb9cdfe49deb461b00d97e6d08ba1677c723b8cf6d",
+ "requirements_sha256": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+ "root_hold": {
+  "live_token": "134410452943140077",
+  "pid": 21792,
+  "rid": "dk-bb2e4055a3ec",
+  "state": "RESERVED",
+  "token": "134410452943140077"
+ },
+ "schema": "hive-p10-residency-evidence-v1",
+ "trust_limit": "qualify() runs in the same process family as the wrapper and the children's launcher. It is mechanical derivation, not independent review.",
+ "wrapper_sha256": "7f334560ca8950edd393ce03f07e872382d183ba9c9aeed1014617336418c2ad"
+}

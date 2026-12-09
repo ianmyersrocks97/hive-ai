@@ -1,0 +1,683 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="17" skipped="1" tests="329" time="172.589" timestamp="2026-12-04T20:03:11.998164-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_body_jobs" name="test_fenced_commit_duplicate_crash_and_projection" time="0.114" /><testcase classname="tests.test_body_jobs" name="test_projection_rebuilds_work_order_from_history" time="1.220" /><testcase classname="tests.test_body_jobs" name="test_body_end_to_end_handles_and_disk_lifetime" time="1.195" /><testcase classname="tests.test_body_jobs" name="test_mind_replacement_reattaches_same_body" time="5.025" /><testcase classname="tests.test_body_jobs" name="test_lost_acknowledgement_is_reconciled_by_native_readback" time="1.250" /><testcase classname="tests.test_body_jobs" name="test_unprovable_lost_ack_stays_unknown_and_never_relaunches" time="1.131" /><testcase classname="tests.test_body_jobs" name="test_duplicate_runner_and_abandoned_launch" time="0.106" /><testcase classname="tests.test_body_jobs" name="test_identity_reuse_and_access_denied" time="0.019" /><testcase classname="tests.test_body_jobs" name="test_reconcile_keeps_unknown_runner_attached" time="4.205" /><testcase classname="tests.test_body_jobs" name="test_stale_generation_after_amendment_keeps_late_result_as_evidence" time="4.141" /><testcase classname="tests.test_body_jobs" name="test_held_pause_survives_restart_and_needs_matching_resume" time="0.866" /><testcase classname="tests.test_body_jobs" name="test_checkpoint_pause_is_not_held" time="0.638" /><testcase classname="tests.test_body_jobs" name="test_cancel_separates_request_ack_exit_and_resources" time="1.051" /><testcase classname="tests.test_campaign_comparison" name="test_selected_local_backend_reaches_existing_gateway" time="0.146" /><testcase classname="tests.test_campaign_comparison" name="test_automatic_recipe_cannot_replace_requested_backend" time="0.152" /><testcase classname="tests.test_campaign_comparison" name="test_invalid_comparison_configuration_is_rejected_before_submission[cfg0]" time="0.054" /><testcase classname="tests.test_campaign_comparison" name="test_invalid_comparison_configuration_is_rejected_before_submission[cfg1]" time="0.055" /><testcase classname="tests.test_campaign_comparison" name="test_invalid_comparison_configuration_is_rejected_before_submission[cfg2]" time="0.058" /><testcase classname="tests.test_campaign_comparison" name="test_invalid_comparison_configuration_is_rejected_before_submission[cfg3]" time="0.070" /><testcase classname="tests.test_campaign_comparison" name="test_invalid_comparison_configuration_is_rejected_before_submission[cfg4]" time="0.057" /><testcase classname="tests.test_campaign_gateway" name="test_local_attempt_exemption_keeps_every_count_and_hash_chain" time="0.550" /><testcase classname="tests.test_campaign_gateway" name="test_hosted_and_fixture_attempts_keep_the_old_caps" time="0.193" /><testcase classname="tests.test_campaign_gateway" name="test_model_aggregate_exemption_is_local_and_nonfixture[False-False-True]" time="0.133" /><testcase classname="tests.test_campaign_gateway" name="test_model_aggregate_exemption_is_local_and_nonfixture[True-False-False]" time="0.149" /><testcase classname="tests.test_campaign_gateway" name="test_model_aggregate_exemption_is_local_and_nonfixture[False-True-False]" time="0.219" /><testcase classname="tests.test_campaign_gateway" name="test_composition_defaults_allow_more_than_old_calls_and_tokens" time="0.331" /><testcase classname="tests.test_campaign_gateway" name="test_explicit_composition_limits_still_apply[limits0]" time="0.214" /><testcase classname="tests.test_campaign_gateway" name="test_explicit_composition_limits_still_apply[limits1]" time="0.219" /><testcase classname="tests.test_campaign_gateway" name="test_composition_context_and_stop_still_apply" time="0.159" /><testcase classname="tests.test_campaign_gateway" name="test_campaign_cli_records_and_closes_authority_in_existing_store" time="0.163" /><testcase classname="tests.test_campaign_integration_review" name="test_lifecycle_reconciliation_must_refuse_a_live_owner" time="0.155" /><testcase classname="tests.test_campaign_integration_review" name="test_scheduler_eligibility_reports_lifecycle_latch" time="0.122" /><testcase classname="tests.test_campaign_integration_review" name="test_lifecycle_impossible_estimate_refuses_before_unload" time="0.187" /><testcase classname="tests.test_campaign_integration_review" name="test_crashed_owner_cannot_clear_unproven_or_live_child[phases0]" time="0.198" /><testcase classname="tests.test_campaign_integration_review" name="test_crashed_owner_cannot_clear_unproven_or_live_child[phases1]" time="0.198" /><testcase classname="tests.test_campaign_integration_review" name="test_crashed_owner_cannot_clear_unproven_or_live_child[phases2]" time="0.190" /><testcase classname="tests.test_campaign_integration_review" name="test_crashed_owner_cannot_clear_unproven_or_live_child[phases3]" time="0.205" /><testcase classname="tests.test_campaign_integration_review" name="test_crashed_owner_cannot_clear_unproven_or_live_child[phases4]" time="0.195" /><testcase classname="tests.test_campaign_integration_review" name="test_reaped_child_still_needs_idle_inventory_before_reconciliation" time="0.270" /><testcase classname="tests.test_campaign_integration_review" name="test_composition_counts_fresh_cached_and_output_once_on_saved_replay" time="0.203" /><testcase classname="tests.test_campaign_integration_review" name="test_postdispatch_model_id_error_retains_unknown_charge_and_blocks_replay" time="0.181" /><testcase classname="tests.test_campaign_integration_review" name="test_verified_terminal_failure_rolls_back_route_and_procedure" time="0.285" /><testcase classname="tests.test_campaign_integration_review" name="test_no_memory_replay_does_not_inherit_work_order_action_route" time="0.837" /><testcase classname="tests.test_campaign_integration_review" name="test_local_dispatch_total_deadline_is_not_reset_by_response_chunks[body]" time="0.639"><properties><property name="gateway_elapsed_s" value="0.1559999999590218" /><property name="network_elapsed_s" value="0.125" /></properties></testcase><testcase classname="tests.test_campaign_integration_review" name="test_local_dispatch_total_deadline_is_not_reset_by_response_chunks[headers]" time="0.629"><properties><property name="gateway_elapsed_s" value="0.15600000007543713" /><property name="network_elapsed_s" value="0.125" /></properties></testcase><testcase classname="tests.test_campaign_recovery" name="test_losing_claim_cannot_reopen_verified_job" time="0.297" /><testcase classname="tests.test_campaign_recovery" name="test_workflow_evidence_requires_terminal_verified_origin" time="0.250" /><testcase classname="tests.test_compositions" name="test_research_decision_observation_retention_and_fresh_process_reuse" time="1.850" /><testcase classname="tests.test_compositions" name="test_model_cannot_mutate_arguments_or_make_failed_observer_pass" time="0.359" /><testcase classname="tests.test_compositions" name="test_checker_resume_keeps_completed_artifact_and_call_budget" time="0.732" /><testcase classname="tests.test_compositions" name="test_unknown_inflight_model_action_cannot_repeat" time="0.259" /><testcase classname="tests.test_compositions" name="test_invalid_final_response_retries_without_refunding_usage[]" time="0.735" /><testcase classname="tests.test_compositions" name="test_invalid_final_response_retries_without_refunding_usage[{}]" time="0.873" /><testcase classname="tests.test_compositions" name="test_invalid_final_response_retries_without_refunding_usage[{&quot;research&quot;:&quot;guide.txt&quot;}]" time="0.751" /><testcase classname="tests.test_compositions" name="test_whole_job_budget_stops_checker_without_false_completion" time="0.352" /><testcase classname="tests.test_compositions" name="test_research_confined_and_content_bound" time="0.040" /><testcase classname="tests.test_compositions" name="test_required_research_cannot_be_skipped_by_the_provider" time="0.177" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg0]" time="0.023" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg1]" time="0.027" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg2]" time="0.024" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg3]" time="0.025" /><testcase classname="tests.test_compositions" name="test_bounded_improvement_uses_existing_queue_and_keeps_rollback" time="2.086" /><testcase classname="tests.test_compositions" name="test_changed_evidence_is_not_used_as_a_verified_procedure" time="1.136" /><testcase classname="tests.test_disk_admission" name="test_real_volume_measurement_tiny_reservation_and_exact_refusal" time="0.082" /><testcase classname="tests.test_disk_admission" name="test_reserve_validates_demands" time="0.035" /><testcase classname="tests.test_disk_admission" name="test_concurrent_reservations_count_against_each_other" time="0.095" /><testcase classname="tests.test_disk_admission" name="test_refusal_is_per_operation_not_global" time="0.098" /><testcase classname="tests.test_disk_admission" name="test_volumes_are_accounted_separately" time="0.121" /><testcase classname="tests.test_disk_admission" name="test_growth_is_observed_without_spending_unproven_capacity" time="0.108" /><testcase classname="tests.test_disk_admission" name="test_release_frees_headroom_and_is_idempotent" time="0.170" /><testcase classname="tests.test_disk_admission" name="test_unknown_outcome_holds_until_confirmed" time="0.125" /><testcase classname="tests.test_disk_admission" name="test_dead_owner_stays_held_until_explicit_writer_confirmation" time="0.169" /><testcase classname="tests.test_disk_admission" name="test_a_live_other_owner_is_never_taken_over" time="0.410" /><testcase classname="tests.test_disk_admission" name="test_live_reservations_book_in_the_one_canonical_store" time="0.142" /><testcase classname="tests.test_disk_admission" name="test_source_job_is_blocked_by_disk_with_exact_reason_then_woken_and_released" time="1.303"><failure message="AssertionError: assert [{'rid': 'df-...: 11068, ...}] == []&#10;  &#10;  Left contains one more item: {'rid': 'df-bd930511f77e', 'op_key': 'sj-58c847f6c916:disk', 'state': 'UNCERTAIN', 'pid': 11068, ...}&#10;  Use -v to get more diff">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_source_job_is_blocked_by_0')
+vols = &lt;test_disk_admission.Vols object at 0x000001DBDB766B50&gt;
+
+    def test_source_job_is_blocked_by_disk_with_exact_reason_then_woken_and_released(tmp_path, vols):
+        store, contract, jid = _job(tmp_path)
+        vols.free["A"] = 100 * MIB                                                                     # below the 512 MiB reserve + the job's 64 MiB margin
+        stub = Stub([edit("title = Old", "title = New")])
+        try:
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+            assert j["state"] == "BLOCKED" and j["blocker"]["kind"] == "disk" and stub.calls == 0     # nothing dispatched to the model, nothing written
+            assert "disk admission refused on volume" in j["blocker"]["reason"] and "shortfall" in j["blocker"]["reason"] and j["disk_wake"]["need_free_bytes"] &gt; 100 * MIB
+            assert not (tmp_path / "jobs" / jid).exists()
+            assert SW.next_runnable(store) is None                                                     # still short: no spin
+            vols.free["A"] = 4000 * MIB
+            assert SW.next_runnable(store) == jid                                                      # wake condition met: only this job is re-admitted
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+        finally: stub.close()
+        assert j["state"] == "DELIVERED" and j["disk_wake"] is None
+&gt;       assert RL.status(store)["disk"]["active"] == []                                                # confirmed release at the end of the run
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'rid': 'df-...: 11068, ...}] == []
+E         
+E         Left contains one more item: {'rid': 'df-bd930511f77e', 'op_key': 'sj-58c847f6c916:disk', 'state': 'UNCERTAIN', 'pid': 11068, ...}
+E         Use -v to get more diff
+
+tests\test_disk_admission.py:211: AssertionError</failure></testcase><testcase classname="tests.test_disk_admission" name="test_another_operations_reservation_blocks_the_job_on_the_same_volume" time="1.259" /><testcase classname="tests.test_disk_admission" name="test_new_job_is_redirected_to_an_alternate_volume_only_when_configured" time="1.316" /><testcase classname="tests.test_disk_admission" name="test_contract_fixed_workdir_is_never_redirected" time="0.818" /><testcase classname="tests.test_disk_admission" name="test_job_disk_limit_in_contract_and_validation" time="0.408" /><testcase classname="tests.test_disk_admission" name="test_crashed_job_owner_requires_confirmation_before_next_run" time="1.264"><failure message="AssertionError: assert ('DELIVERED' == 'DELIVERED'&#10;  &#10;    DELIVERED and 'df-45be301cf50b' != 'df-c136d6380f44' and [{'rid': 'df-...: 11068, ...}] == []&#10;  &#10;  Left contains one more item: {'rid': 'df-45be301cf50b', 'op_key': 'sj-9492b58d3422:disk', 'state': 'UNCERTAIN', 'pid': 11068, ...}&#10;  Use -v to get more diff)">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_crashed_job_owner_require0')
+vols = &lt;test_disk_admission.Vols object at 0x000001DBD9F8AF90&gt;
+
+    def test_crashed_job_owner_requires_confirmation_before_next_run(tmp_path, vols):
+        store, contract, jid = _job(tmp_path)
+        vols.free["A"] = 4000 * MIB
+        dead = DA.reserve(store, f"{jid}:disk", dem(tmp_path / "jobs" / jid, 3000 * MIB))               # a previous run reserved, then died without release
+        _set_owner(store, dead["rid"], _dead_pid(), None)
+        stub = Stub([edit("title = Old", "title = New")])
+        try:
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+            assert j["state"] == "BLOCKED" and stub.calls == 0
+            DA.confirm_released(store, dead["rid"], "fixture operator", "fixture had no native children")
+            assert SW.next_runnable(store) == jid
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+        finally: stub.close()
+&gt;       assert j["state"] == "DELIVERED" and j["disk_lease"] != dead["rid"] and RL.status(store)["disk"]["active"] == []
+E       AssertionError: assert ('DELIVERED' == 'DELIVERED'
+E         
+E           DELIVERED and 'df-45be301cf50b' != 'df-c136d6380f44' and [{'rid': 'df-...: 11068, ...}] == []
+E         
+E         Left contains one more item: {'rid': 'df-45be301cf50b', 'op_key': 'sj-9492b58d3422:disk', 'state': 'UNCERTAIN', 'pid': 11068, ...}
+E         Use -v to get more diff)
+
+tests\test_disk_admission.py:288: AssertionError</failure></testcase><testcase classname="tests.test_disk_consumers" name="test_confirmed_adapter_failure_preserves_repair_loop[exit]" time="0.624" /><testcase classname="tests.test_disk_consumers" name="test_confirmed_adapter_failure_preserves_repair_loop[verifier]" time="0.737" /><testcase classname="tests.test_disk_consumers" name="test_source_model_lease_wait_can_resume_without_manual_disk_release" time="1.292" /><testcase classname="tests.test_disk_consumers" name="test_hidden_repository_metadata_is_not_in_work_order_demand" time="3.621" /><testcase classname="tests.test_disk_consumers" name="test_reused_workflow_keeps_larger_declared_disk_requirement" time="0.678" /><testcase classname="tests.test_disk_consumers" name="test_unconfirmed_process_cleanup_still_blocks_and_holds[guard]" time="0.219" /><testcase classname="tests.test_disk_consumers" name="test_unconfirmed_process_cleanup_still_blocks_and_holds[exit_confirmation]" time="0.313" /><testcase classname="tests.test_disk_recovery" name="test_nested_ownership_and_same_volume_move_never_create_capacity" time="0.089" /><testcase classname="tests.test_disk_recovery" name="test_idempotency_requires_identical_demands_and_valid_names" time="0.067" /><testcase classname="tests.test_disk_recovery" name="test_current_hold_release_wakes_without_free_increase" time="0.091" /><testcase classname="tests.test_disk_recovery" name="test_unknown_writer_confirmation_wakes_same_operation" time="0.106" /><testcase classname="tests.test_disk_recovery" name="test_growth_walk_never_holds_store_write_lock_and_partial_is_unknown" time="0.066" /><testcase classname="tests.test_disk_recovery" name="test_source_failure_after_reservation_releases_and_clears_claim[mkdir]" time="0.464" /><testcase classname="tests.test_disk_recovery" name="test_source_failure_after_reservation_releases_and_clears_claim[record]" time="0.368"><failure message="TypeError: test_source_failure_after_reservation_releases_and_clears_claim.&lt;locals&gt;.fail() takes 3 positional arguments but 4 were given">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_source_failure_after_rese1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001DBD9F88350&gt;
+failure = 'record'
+
+    @pytest.mark.parametrize("failure", ["mkdir", "record"])
+    def test_source_failure_after_reservation_releases_and_clears_claim(tmp_path, monkeypatch, failure):
+        store, contract, _ = make(tmp_path)
+        jid = S.submit(store, contract)["job_id"]
+        if failure == "mkdir":
+            mkdir = Path.mkdir
+            def fail(path, *args, **kwargs):
+                if path.name == jid: raise PermissionError("fixture denied folder")
+                return mkdir(path, *args, **kwargs)
+            monkeypatch.setattr(Path, "mkdir", fail)
+        else:
+            mutate, failed = S._mut, []
+            def fail(s, job, fn):
+                probe = s.get(S.JOB + job)
+                fn(probe)
+                if probe.get("disk_lease") and not failed:
+                    failed.append(True)
+                    raise OSError("fixture failed one record")
+                return mutate(s, job, fn)
+            monkeypatch.setattr(S, "_mut", fail)
+&gt;       result = S.run_job(store, jid, stub_endpoint="http://127.0.0.1:1")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_disk_recovery.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\source_workflow.py:567: in run_job
+    try: me = _claim(s, job_id)
+              ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = &lt;hive.storage.Store object at 0x000001DBD9F89190&gt;, jid = 'sj-c42adda25bbb'
+
+    def _claim(s, jid):
+        """Claim with a new fencing generation. Returns {owner, pid, token, generation, requirement_revision}."""
+        me = {"owner": f"sw-{os.getpid()}-{uuid.uuid4().hex[:6]}", "pid": os.getpid(), "token": _start_token(os.getpid())}
+        def f(j):
+            lz = j["lease"]
+            if lz.get("owner") and lz["owner"] != me["owner"] and _lease_alive(lz.get("pid"), lz.get("token"), j.get("heartbeat_at"), time.time(), 900): raise Busy(f"job {jid} is owned by live pid {lz['pid']}")
+            if j["state"] in TERMINAL or j["state"] in HELD: raise Busy(f"job {jid} is already {j['state']}")
+            j["lease"] = dict(me, generation=lz.get("generation", 0) + 1); j["heartbeat_at"] = time.time()
+            if j["state"] != "RUNNING": _hist(j, "RUNNING", "claimed")
+            else: j["history"].append({"state": "RUNNING", "at": _now(), "detail": "resumed from dead owner"})
+            j["blocker"] = j["next_action"] = None
+            j.setdefault("requirement_revision", 1)
+        if (s.get(JOB + jid) or {}).get("desired_state", "RUNNING") != "RUNNING":
+            raise Busy(f"job {jid} is held by an operator {s.get(JOB + jid)['desired_state'].lower()} intent")
+&gt;       j = _mut(s, jid, f, "source.claimed")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: test_source_failure_after_reservation_releases_and_clears_claim.&lt;locals&gt;.fail() takes 3 positional arguments but 4 were given
+
+src\hive\source_workflow.py:541: TypeError</failure></testcase><testcase classname="tests.test_disk_recovery" name="test_source_interrupt_keeps_unknown_writer_held" time="0.478" /><testcase classname="tests.test_disk_recovery" name="test_training_demand_measures_the_actual_store_volume" time="0.094" /><testcase classname="tests.test_disk_recovery" name="test_two_real_processes_cannot_spend_same_headroom" time="0.335" /><testcase classname="tests.test_engine_tools" name="test_contract_action_choices_and_required_args" time="0.064" /><testcase classname="tests.test_engine_tools" name="test_rejects_unapproved_asset_and_external_paths[asset]" time="0.039" /><testcase classname="tests.test_engine_tools" name="test_rejects_unapproved_asset_and_external_paths[path]" time="0.037" /><testcase classname="tests.test_engine_tools" name="test_rejects_unapproved_asset_and_external_paths[seed]" time="0.048" /><testcase classname="tests.test_engine_tools" name="test_rejects_unapproved_asset_and_external_paths[extra]" time="0.032" /><testcase classname="tests.test_engine_tools" name="test_exclusive_source_lock_across_different_actions_and_retained_unknown_owner" time="0.100" /><testcase classname="tests.test_engine_tools" name="test_mocked_body_observer_preserve_visible_manifest_and_source" time="0.241" /><testcase classname="tests.test_engine_tools" name="test_observer_rejects_output_tamper_before_native_launch" time="0.119" /><testcase classname="tests.test_engine_tools" name="test_timeout_retains_candidate_and_blocks_blind_duplicate" time="0.085" /><testcase classname="tests.test_engine_tools" name="test_registry_pins_script_native_script_and_executable" time="0.260" /><testcase classname="tests.test_engine_tools" name="test_subprocess_uses_only_fixed_script_and_hides_native_stdout" time="0.044" /><testcase classname="tests.test_engine_tools" name="test_cli_packet_limit_and_one_json_response" time="0.025" /><testcase classname="tests.test_engine_tools" name="test_native_timeout_closes_process_tree_guard" time="0.040" /><testcase classname="tests.test_engine_tools" name="test_known_native_failure_releases_locks_for_distinct_attempt" time="0.159" /><testcase classname="tests.test_engine_tools" name="test_observer_rejects_output_changed_during_fresh_native_process[scene.blend]" time="0.156" /><testcase classname="tests.test_engine_tools" name="test_observer_rejects_output_changed_during_fresh_native_process[preview.png]" time="0.144" /><testcase classname="tests.test_engine_tools" name="test_cleanup_margin_rejects_insufficient_budget_and_bounds_native_wait" time="0.081" /><testcase classname="tests.test_engine_tools" name="test_cli_error_is_bounded_and_preserved_on_stderr" time="0.021" /><testcase classname="tests.test_executable_skills" name="test_capture_refuses_unverified_unchecked_and_bootstrap" time="0.057" /><testcase classname="tests.test_executable_skills" name="test_capture_generalises_not_replays_and_is_idempotent" time="0.114" /><testcase classname="tests.test_executable_skills" name="test_retrieve_caps_three_and_declines_route_to_normal_executor" time="0.306" /><testcase classname="tests.test_executable_skills" name="test_execute_dispatches_generalised_job_with_current_contract_and_captures" time="0.204" /><testcase classname="tests.test_executable_skills" name="test_execute_decline_and_unavailable_executor_never_blame_the_skill" time="0.161" /><testcase classname="tests.test_executable_skills" name="test_fresh_process_retrieves_and_executes_retained_skill" time="0.368" /><testcase classname="tests.test_executable_skills" name="test_infrastructure_failures_are_not_skill_improvements" time="0.176" /><testcase classname="tests.test_executable_skills" name="test_failure_queues_one_bounded_job_candidate_stays_separate_and_no_auto_promote" time="0.224" /><testcase classname="tests.test_executable_skills" name="test_diagnostic_fallback_delta_then_verified_promotion_and_rollback" time="0.271" /><testcase classname="tests.test_executable_skills" name="test_checker_change_is_never_promoted_here" time="0.316" /><testcase classname="tests.test_function_first_integration" name="test_related_skill_applies_current_base_patch_and_keeps_required_visual" time="1.272"><failure message="KeyError: 'capture'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_related_skill_applies_cur0')
+
+    def test_related_skill_applies_current_base_patch_and_keeps_required_visual(tmp_path):
+        store, contract, _ = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New"), T.edit("title = New", "title = Next")])
+        try:
+            first = T.run(store, contract, stub)
+            related = copy.deepcopy(contract)
+            related.update(objective="Rename the title to Next", source_group="related-layout",
+                           base_patch={"path": first["steps"]["deliver"]["receipt"]["patch"],
+                                       "sha256": first["steps"]["deliver"]["receipt"]["patch_sha256"]},
+                           visual={"required": True}, after_jobs=[first["job_id"]])
+            related["behavior"][0]["pattern"] = "title = Next"
+            related["checks"][0]["argv"][-1] = related["checks"][0]["argv"][-1].replace("title = New", "title = Next")
+&gt;           result = ES.execute_skill(store, first["capture"]["skill_id"], dict(related, _stub_endpoint=stub.url))
+                                             ^^^^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_function_first_integration.py:24: KeyError</failure></testcase><testcase classname="tests.test_function_first_integration" name="test_stub_source_job_cannot_be_captured_as_real_work" time="1.230" /><testcase classname="tests.test_function_first_integration" name="test_corrected_visual_episode_is_grounded_without_reusing_premature_episode" time="1.476" /><testcase classname="tests.test_function_first_integration" name="test_skill_replay_reports_later_visual_acceptance_without_dispatch" time="1.947"><failure message="KeyError: 'capture'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_skill_replay_reports_late0')
+
+    def test_skill_replay_reports_later_visual_acceptance_without_dispatch(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New")] * 2)
+        try:
+            first = T.run(store, contract, stub)
+            related = dict(contract, objective="Rename the title to New in a related job",
+                           operation_key="related-visual-replay", visual={"required": True},
+                           _stub_endpoint=stub.url)
+&gt;           pending = SW.run_skill(store, related, first["capture"]["skill_id"])
+                                                   ^^^^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_function_first_integration.py:95: KeyError</failure></testcase><testcase classname="tests.test_function_first_integration" name="test_repair_region_tracks_its_end_boundary_as_the_edit_grows" time="0.045" /><testcase classname="tests.test_learning_evidence" name="test_compile_failure_is_not_hidden_by_a_required_visual_review" time="0.086" /><testcase classname="tests.test_learning_evidence" name="test_no_direct_http_path_remains_in_the_learning_lane" time="0.020" /><testcase classname="tests.test_learning_evidence" name="test_local_call_goes_through_source_call_with_role_limits_and_no_second_lease" time="0.242" /><testcase classname="tests.test_learning_evidence" name="test_oversized_prompt_is_refused_before_sending_not_truncated" time="0.094" /><testcase classname="tests.test_learning_evidence" name="test_unfinished_operations_are_reconciled_never_redispatched_and_never_booked_as_zero" time="0.216" /><testcase classname="tests.test_learning_evidence" name="test_a_gateway_that_dies_after_reserving_is_charged_in_full" time="0.125" /><testcase classname="tests.test_learning_evidence" name="test_gate_refusal_sends_nothing_and_is_not_swallowed" time="0.070" /><testcase classname="tests.test_learning_evidence" name="test_run_improvement_uses_the_gateway_once_with_curator_limits" time="0.263" /><testcase classname="tests.test_learning_evidence" name="test_run_improvement_gate_refusal_requeues_and_gateway_failure_falls_back_labelled" time="0.291" /><testcase classname="tests.test_learning_evidence" name="test_settlement_errors_in_the_seam_path_are_not_swallowed" time="0.181" /><testcase classname="tests.test_learning_evidence" name="test_capability_continuation_next_action_is_the_supported_discovery_api" time="0.227" /><testcase classname="tests.test_learning_evidence" name="test_capture_trusts_the_stores_job_record_not_the_callers_dict" time="0.180" /><testcase classname="tests.test_learning_evidence" name="test_fixture_and_synthetic_episodes_are_captured_only_when_explicitly_labelled" time="0.084" /><testcase classname="tests.test_learning_evidence" name="test_visual_required_contract_cannot_learn_from_source_checks_alone" time="0.179" /><testcase classname="tests.test_learning_evidence" name="test_execute_skill_never_trusts_a_returned_verified_dict_and_holds_visual_jobs" time="0.498" /><testcase classname="tests.test_learning_evidence" name="test_fixture_examples_cannot_qualify_in_a_real_store" time="0.311" /><testcase classname="tests.test_learning_evidence" name="test_fixture_store_trains_a_demonstration_that_never_claims_campaign_work" time="0.620" /><testcase classname="tests.test_learning_evidence" name="test_real_grounded_jobs_train_as_campaign_real" time="1.375" /><testcase classname="tests.test_learning_evidence" name="test_labels_need_the_stores_receipts_not_a_boolean" time="0.221" /><testcase classname="tests.test_learning_evidence" name="test_pending_invocation_enters_dataset_only_after_grounded_visual_acceptance" time="0.168" /><testcase classname="tests.test_learning_evidence" name="test_pending_visual_failure_needs_the_filed_receipt_to_be_a_negative" time="0.176" /><testcase classname="tests.test_learning_evidence" name="test_a_decline_is_negative_only_when_its_reason_is_a_grounded_mismatch" time="0.185" /><testcase classname="tests.test_learning_evidence" name="test_post_training_shadow_decisions_leave_receipts_and_stay_non_authoritative" time="0.811" /><testcase classname="tests.test_learning_evidence" name="test_training_config_must_be_finite_and_bounded_and_training_stops_at_the_timeout" time="0.884" /><testcase classname="tests.test_learning_evidence" name="test_cleanup_refuses_while_work_is_queued_or_leased" time="0.082"><failure message="FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_refuses_while_wor0\\store\\artifacts\\583ebd00fafe89b14f0b1d2a24c93a314bb4bbb0e166a7cc939b086b7614e487.json' -&gt; 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_refuses_while_wor0\\store\\quarantine\\20261204T200428\\artifacts\\583ebd00fafe89b14f0b1d2a24c93a314bb4bbb0e166a7cc939b086b7614e487.json'">root = 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_refuses_while_wor0\\store'
+
+    def test_cleanup_refuses_while_work_is_queued_or_leased(root):
+        (orphan,) = orphans(root)
+&gt;       assert MT.cleanup_dev(root, apply=True)["status"] == "APPLIED"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_learning_evidence.py:411: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store_root = 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_refuses_while_wor0\\store'
+apply = True, now = 1796443468.2707717
+
+    def cleanup_dev(store_root, apply=False, now=None):
+        """Find (and with apply=True quarantine, reversibly) development material nothing references: orphan artifacts older than 48 h, stale *.tmp, acquisition image tars no record names.
+        Referenced = reachable from any kv/job (so active, rollback, candidate and provenance artifacts are all kept). Conservative by construction:
+          * apply REFUSES (moves nothing) while supervisor/source work is queued or in flight or any resource lease is live/unreconciled;
+          * the reachability snapshot is retaken under the store's write lock immediately before moving, and re-checked after: anything that became referenced (or any work that started)
+            since is restored from quarantine (`restored_after_race`);
+          * every candidate and quarantine path must resolve inside the store; symlinks are never followed, moved or purged;
+          * quarantine is purged only after 7 days by the directory's own timestamp name, and a still-referenced artifact is restored instead of deleted.
+        A dry run writes nothing and claims nothing."""
+        root, now = Path(store_root).resolve(), time.time() if now is None else now
+        s = Store(root)
+        try:
+            refs, blob = _referenced(s)
+            found = _scan(root, refs, blob, now)
+            blocked = _active_work(s)
+            stamp = datetime.fromtimestamp(now).strftime("%Y%m%dT%H%M%S")
+            rule = "only unreferenced duplicate/temp development material; anything reachable from a kv record or job (active, rollback, candidate, provenance) is kept"
+            if not apply or blocked:
+                size = sum(f.stat().st_size for _, f in found)
+                listing = [{"kind": k, "path": str(f.relative_to(root)).replace("\\", "/"), "bytes": f.stat().st_size} for k, f in found]
+                return {"kind": "cleanup_receipt", "at": _now(), "dry_run": not apply, "status": "REFUSED_ACTIVE_WORK" if apply and blocked else "DRY_RUN", "blocked_by": blocked, "protected_artifacts": len(refs),
+                        "candidates": len(found), "candidate_bytes": size, "quarantined": [], "would_quarantine": listing, "purged_from_quarantine": [], "restored_after_race": [], "quarantine_dir": None,
+                        "receipt_ref": None, "rule": rule}
+            moved, restored, size = [], [], 0
+            qroot = root / "quarantine"
+            with _txn(s):  # the write lock: no kv/job write can interleave with the fresh snapshot + moves
+                refs, blob = _referenced(s)
+                blocked = _active_work(s)
+                found = [] if blocked or (qroot.exists() and (qroot.is_symlink() or not _inside(root, qroot))) else _scan(root, refs, blob, now)
+                for kind, f in found:
+                    dest = qroot / stamp / f.relative_to(root)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    if not _inside(qroot.resolve(), dest.parent) or dest.is_symlink() or dest.parent.is_symlink():
+                        continue
+                    n = f.stat().st_size
+&gt;                   os.replace(f, dest)
+E                   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_refuses_while_wor0\\store\\artifacts\\583ebd00fafe89b14f0b1d2a24c93a314bb4bbb0e166a7cc939b086b7614e487.json' -&gt; 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_refuses_while_wor0\\store\\quarantine\\20261204T200428\\artifacts\\583ebd00fafe89b14f0b1d2a24c93a314bb4bbb0e166a7cc939b086b7614e487.json'
+
+src\hive\maintenance.py:964: FileNotFoundError</failure></testcase><testcase classname="tests.test_learning_evidence" name="test_a_reference_registered_after_the_snapshot_restores_the_file" time="0.079"><failure message="FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_a_reference_registered_af0\\store\\artifacts\\583ebd00fafe89b14f0b1d2a24c93a314bb4bbb0e166a7cc939b086b7614e487.json' -&gt; 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_a_reference_registered_af0\\store\\quarantine\\20261204T200428\\artifacts\\583ebd00fafe89b14f0b1d2a24c93a314bb4bbb0e166a7cc939b086b7614e487.json'">root = 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_a_reference_registered_af0\\store'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001DBD9EC3350&gt;
+
+    def test_a_reference_registered_after_the_snapshot_restores_the_file(root, monkeypatch):
+        (orphan,) = orphans(root)
+        real, n = MT._referenced, {"c": 0}
+    
+        def racing(s):
+            n["c"] += 1
+            if n["c"] == 3:  # after the move: a writer re-registers the (content-addressed, already existing) artifact
+                s.set("late/registration", {"ref": orphan})
+            return real(s)
+        monkeypatch.setattr(MT, "_referenced", racing)
+&gt;       r = MT.cleanup_dev(root, apply=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_learning_evidence.py:435: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store_root = 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_a_reference_registered_af0\\store'
+apply = True, now = 1796443468.3924952
+
+    def cleanup_dev(store_root, apply=False, now=None):
+        """Find (and with apply=True quarantine, reversibly) development material nothing references: orphan artifacts older than 48 h, stale *.tmp, acquisition image tars no record names.
+        Referenced = reachable from any kv/job (so active, rollback, candidate and provenance artifacts are all kept). Conservative by construction:
+          * apply REFUSES (moves nothing) while supervisor/source work is queued or in flight or any resource lease is live/unreconciled;
+          * the reachability snapshot is retaken under the store's write lock immediately before moving, and re-checked after: anything that became referenced (or any work that started)
+            since is restored from quarantine (`restored_after_race`);
+          * every candidate and quarantine path must resolve inside the store; symlinks are never followed, moved or purged;
+          * quarantine is purged only after 7 days by the directory's own timestamp name, and a still-referenced artifact is restored instead of deleted.
+        A dry run writes nothing and claims nothing."""
+        root, now = Path(store_root).resolve(), time.time() if now is None else now
+        s = Store(root)
+        try:
+            refs, blob = _referenced(s)
+            found = _scan(root, refs, blob, now)
+            blocked = _active_work(s)
+            stamp = datetime.fromtimestamp(now).strftime("%Y%m%dT%H%M%S")
+            rule = "only unreferenced duplicate/temp development material; anything reachable from a kv record or job (active, rollback, candidate, provenance) is kept"
+            if not apply or blocked:
+                size = sum(f.stat().st_size for _, f in found)
+                listing = [{"kind": k, "path": str(f.relative_to(root)).replace("\\", "/"), "bytes": f.stat().st_size} for k, f in found]
+                return {"kind": "cleanup_receipt", "at": _now(), "dry_run": not apply, "status": "REFUSED_ACTIVE_WORK" if apply and blocked else "DRY_RUN", "blocked_by": blocked, "protected_artifacts": len(refs),
+                        "candidates": len(found), "candidate_bytes": size, "quarantined": [], "would_quarantine": listing, "purged_from_quarantine": [], "restored_after_race": [], "quarantine_dir": None,
+                        "receipt_ref": None, "rule": rule}
+            moved, restored, size = [], [], 0
+            qroot = root / "quarantine"
+            with _txn(s):  # the write lock: no kv/job write can interleave with the fresh snapshot + moves
+                refs, blob = _referenced(s)
+                blocked = _active_work(s)
+                found = [] if blocked or (qroot.exists() and (qroot.is_symlink() or not _inside(root, qroot))) else _scan(root, refs, blob, now)
+                for kind, f in found:
+                    dest = qroot / stamp / f.relative_to(root)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    if not _inside(qroot.resolve(), dest.parent) or dest.is_symlink() or dest.parent.is_symlink():
+                        continue
+                    n = f.stat().st_size
+&gt;                   os.replace(f, dest)
+E                   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_a_reference_registered_af0\\store\\artifacts\\583ebd00fafe89b14f0b1d2a24c93a314bb4bbb0e166a7cc939b086b7614e487.json' -&gt; 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_a_reference_registered_af0\\store\\quarantine\\20261204T200428\\artifacts\\583ebd00fafe89b14f0b1d2a24c93a314bb4bbb0e166a7cc939b086b7614e487.json'
+
+src\hive\maintenance.py:964: FileNotFoundError</failure></testcase><testcase classname="tests.test_learning_evidence" name="test_cleanup_never_follows_symlinks_or_leaves_the_store" time="0.067"><skipped type="pytest.skip" message="symlinks not permitted here">C:\hive-work\cmp\tests\test_learning_evidence.py:454: symlinks not permitted here</skipped></testcase><testcase classname="tests.test_learning_evidence" name="test_purge_is_by_stamp_and_restores_anything_referenced_again" time="0.067"><failure message="FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_purge_is_by_stamp_and_res0\\store\\artifacts/9eb62d2eb140dce3b9426a6107ce3e80223d763b2c658c9f20deb343db51616c.json' -&gt; 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_purge_is_by_stamp_and_res0\\store\\quarantine\\20260101T000000\\artifacts/9eb62d2eb140dce3b9426a6107ce3e80223d763b2c658c9f20deb343db51616c.json'">root = 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_purge_is_by_stamp_and_res0\\store'
+
+    def test_purge_is_by_stamp_and_restores_anything_referenced_again(root):
+        s = Store(root)
+        ref = s.put_artifact({"x": "referenced again"})
+        s.close()
+        os.makedirs(os.path.join(root, "quarantine", "20260101T000000", "artifacts"))
+        os.makedirs(os.path.join(root, "quarantine", "not-a-stamp"))
+        qa = os.path.join(root, "quarantine", "20260101T000000", ref)
+&gt;       os.replace(os.path.join(root, ref), qa)
+E       FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_purge_is_by_stamp_and_res0\\store\\artifacts/9eb62d2eb140dce3b9426a6107ce3e80223d763b2c658c9f20deb343db51616c.json' -&gt; 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_purge_is_by_stamp_and_res0\\store\\quarantine\\20260101T000000\\artifacts/9eb62d2eb140dce3b9426a6107ce3e80223d763b2c658c9f20deb343db51616c.json'
+
+tests\test_learning_evidence.py:470: FileNotFoundError</failure></testcase><testcase classname="tests.test_learning_evidence" name="test_cleanup_refuses_a_directory_that_resolves_outside_the_store" time="0.186" /><testcase classname="tests.test_learning_maintenance" name="test_status_codes_are_deterministic_and_concrete" time="0.186" /><testcase classname="tests.test_learning_maintenance" name="test_awaiting_check_when_a_candidate_cannot_be_verified" time="0.264" /><testcase classname="tests.test_learning_maintenance" name="test_cycle_does_one_priority_ordered_unit_with_a_real_lease_receipt_then_yields" time="0.457" /><testcase classname="tests.test_learning_maintenance" name="test_a_queued_job_beats_every_learning_unit" time="0.118" /><testcase classname="tests.test_learning_maintenance" name="test_lease_refusal_leaves_the_unit_untouched" time="0.225" /><testcase classname="tests.test_learning_maintenance" name="test_a_ready_ranker_is_trained_in_the_idle_cycle" time="0.753" /><testcase classname="tests.test_learning_maintenance" name="test_cleanup_quarantines_only_unreferenced_old_material_and_writes_a_receipt" time="0.152"><failure message="FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_quarantines_only_0\\store\\artifacts\\148bdcc795485080c1dd1cac17af620ee6ddb62b2b122fd9b2144909684e75be.json' -&gt; 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_quarantines_only_0\\store\\quarantine\\20261204T200430\\artifacts\\148bdcc795485080c1dd1cac17af620ee6ddb62b2b122fd9b2144909684e75be.json'">root = 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_quarantines_only_0\\store'
+
+    def test_cleanup_quarantines_only_unreferenced_old_material_and_writes_a_receipt(root):
+        s = Store(root)
+        kept = s.put_artifact({"x": "referenced"})
+        s.set("some/record", {"ref": kept})
+        chained = s.put_artifact({"x": "reachable only through another artifact"})
+        s.set("some/chain", {"ref": s.put_artifact({"next": chained})})
+        orphan = s.put_artifact({"x": "orphan"})
+        young = s.put_artifact({"x": "young orphan"})
+        s.close()
+        img = os.path.join(root, "acquisition", "images")
+        os.makedirs(img)
+        open(os.path.join(img, "aaaaaaaaaaaaaaaa.tar"), "wb").write(b"1" * 10)
+        open(os.path.join(img, "bbbbbbbbbbbbbbbb.tar"), "wb").write(b"2" * 10)
+        s = Store(root)
+        s.set("operator/env", {"id": "sha256:bbbbbbbbbbbbbbbb0000"})  # names the second image: an active dependency
+        s.close()
+        tmp = os.path.join(root, "artifacts", "stale.tmp")
+        open(tmp, "w").write("x")
+        old = time.time() - 10 * 86400
+        for p in (os.path.join(root, kept), os.path.join(root, chained), os.path.join(root, orphan), tmp, os.path.join(img, "aaaaaaaaaaaaaaaa.tar"), os.path.join(img, "bbbbbbbbbbbbbbbb.tar")):
+            os.utime(p, (old, old))
+        dry = MT.cleanup_dev(root, apply=False)
+        assert dry["dry_run"] and dry["quarantined"] == [] and {w["path"] for w in dry["would_quarantine"]} == {orphan, "artifacts/stale.tmp", "acquisition/images/aaaaaaaaaaaaaaaa.tar"}
+        assert os.path.exists(os.path.join(root, orphan))  # a dry run touched nothing
+&gt;       done = MT.cleanup_dev(root, apply=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_learning_maintenance.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+store_root = 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_quarantines_only_0\\store'
+apply = True, now = 1796443470.9151657
+
+    def cleanup_dev(store_root, apply=False, now=None):
+        """Find (and with apply=True quarantine, reversibly) development material nothing references: orphan artifacts older than 48 h, stale *.tmp, acquisition image tars no record names.
+        Referenced = reachable from any kv/job (so active, rollback, candidate and provenance artifacts are all kept). Conservative by construction:
+          * apply REFUSES (moves nothing) while supervisor/source work is queued or in flight or any resource lease is live/unreconciled;
+          * the reachability snapshot is retaken under the store's write lock immediately before moving, and re-checked after: anything that became referenced (or any work that started)
+            since is restored from quarantine (`restored_after_race`);
+          * every candidate and quarantine path must resolve inside the store; symlinks are never followed, moved or purged;
+          * quarantine is purged only after 7 days by the directory's own timestamp name, and a still-referenced artifact is restored instead of deleted.
+        A dry run writes nothing and claims nothing."""
+        root, now = Path(store_root).resolve(), time.time() if now is None else now
+        s = Store(root)
+        try:
+            refs, blob = _referenced(s)
+            found = _scan(root, refs, blob, now)
+            blocked = _active_work(s)
+            stamp = datetime.fromtimestamp(now).strftime("%Y%m%dT%H%M%S")
+            rule = "only unreferenced duplicate/temp development material; anything reachable from a kv record or job (active, rollback, candidate, provenance) is kept"
+            if not apply or blocked:
+                size = sum(f.stat().st_size for _, f in found)
+                listing = [{"kind": k, "path": str(f.relative_to(root)).replace("\\", "/"), "bytes": f.stat().st_size} for k, f in found]
+                return {"kind": "cleanup_receipt", "at": _now(), "dry_run": not apply, "status": "REFUSED_ACTIVE_WORK" if apply and blocked else "DRY_RUN", "blocked_by": blocked, "protected_artifacts": len(refs),
+                        "candidates": len(found), "candidate_bytes": size, "quarantined": [], "would_quarantine": listing, "purged_from_quarantine": [], "restored_after_race": [], "quarantine_dir": None,
+                        "receipt_ref": None, "rule": rule}
+            moved, restored, size = [], [], 0
+            qroot = root / "quarantine"
+            with _txn(s):  # the write lock: no kv/job write can interleave with the fresh snapshot + moves
+                refs, blob = _referenced(s)
+                blocked = _active_work(s)
+                found = [] if blocked or (qroot.exists() and (qroot.is_symlink() or not _inside(root, qroot))) else _scan(root, refs, blob, now)
+                for kind, f in found:
+                    dest = qroot / stamp / f.relative_to(root)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    if not _inside(qroot.resolve(), dest.parent) or dest.is_symlink() or dest.parent.is_symlink():
+                        continue
+                    n = f.stat().st_size
+&gt;                   os.replace(f, dest)
+E                   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_quarantines_only_0\\store\\artifacts\\148bdcc795485080c1dd1cac17af620ee6ddb62b2b122fd9b2144909684e75be.json' -&gt; 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_cleanup_quarantines_only_0\\store\\quarantine\\20261204T200430\\artifacts\\148bdcc795485080c1dd1cac17af620ee6ddb62b2b122fd9b2144909684e75be.json'
+
+src\hive\maintenance.py:964: FileNotFoundError</failure></testcase><testcase classname="tests.test_learning_maintenance" name="test_capability_candidate_is_kept_narrowed_to_hunks_and_never_promoted" time="0.312" /><testcase classname="tests.test_learning_maintenance" name="test_a_candidate_that_does_not_match_its_recorded_hash_is_refused" time="0.077" /><testcase classname="tests.test_mom_work_tools" name="test_registry_workorder_reopens_real_fixture" time="3.654" /><testcase classname="tests.test_mom_work_tools" name="test_rejects_unfrozen_recipe_and_action" time="0.048" /><testcase classname="tests.test_mom_work_tools" name="test_damaged_fixture_and_semantic_observer" time="2.298" /><testcase classname="tests.test_runtime_cli" name="test_work_cli_documented_operations_on_a_scratch_store" time="1.706" /><testcase classname="tests.test_runtime_cli" name="test_supervisor_step_drives_runnable_source_jobs_and_skips_waiting_ones" time="0.117" /><testcase classname="tests.test_runtime_gates" name="test_required_visual_job_awaits_check_and_captures_nothing_until_a_bound_receipt_passes" time="1.248" /><testcase classname="tests.test_runtime_gates" name="test_failed_visual_never_captures_a_verified_episode_or_a_skill" time="1.170" /><testcase classname="tests.test_runtime_gates" name="test_premature_verified_job_is_reclassified_append_only_and_its_skill_retired_then_reinstated" time="2.099" /><testcase classname="tests.test_runtime_gates" name="test_uncertain_send_is_never_dispatched_again_until_reconciled" time="1.343"><failure message="AssertionError: assert ('BLOCKED' == 'DELIVERED'&#10;  &#10;  - DELIVERED&#10;  + BLOCKED)">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_uncertain_send_is_never_d0')
+
+    def test_uncertain_send_is_never_dispatched_again_until_reconciled(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New")])
+        try:
+            j = SW.submit(store, contract); jid = j["job_id"]
+            SW.run_job(store, jid, stub_endpoint=stub.url, until="propose#1")
+            op = f"{jid}:propose#1:1"
+            lease = RL.reserve(store, op, 500, 100, 30)                      # a propose attempt that reserved its lease and died inside the call
+            s = Store(store); jj = s.get(SW.JOB + jid); jj["steps"]["propose#1"] = {"op_key": op, "state": "STARTED", "tries": 1}; jj["state"] = "QUEUED"; s.set(SW.JOB + jid, jj); s.close()
+            out = SW.run_job(store, jid, stub_endpoint=stub.url)
+            assert out["state"] == "NEEDS_RECONCILIATION" and stub.calls == 0 and lease["rid"] in out["blocker"]["reason"]   # held by a live process: never re-sent
+            with pytest.raises(ValueError, match="still held"): SW.reconcile_step(store, jid, "propose#1", "redo")
+            s = Store(store); l = s.get("resources/lease/" + lease["rid"]); l["pid"] = 2 ** 22 - 1; l["token"] = "gone"; s.set("resources/lease/" + lease["rid"], l); s.close()   # owner died
+            assert RL.status(store)["unknown_leases"] == [lease["rid"]]
+            assert SW.reconcile_step(store, jid, "propose#1", "redo")["state"] == "QUEUED"
+            st = RL.status(store); assert st["settled"]["in"] == 500 and st["settled"]["out"] == 100 and st["unknown_leases"] == []   # booked in full, nothing hidden
+            done = SW.run_job(store, jid, stub_endpoint=stub.url)
+&gt;           assert done["state"] == "DELIVERED" and stub.calls == 1
+E           AssertionError: assert ('BLOCKED' == 'DELIVERED'
+E             
+E             - DELIVERED
+E             + BLOCKED)
+
+tests\test_runtime_gates.py:107: AssertionError</failure></testcase><testcase classname="tests.test_runtime_gates" name="test_skill_run_selects_and_invokes_the_retained_skill_and_refuses_on_unresolved_visual_gate" time="1.091"><failure message="KeyError: 'capture'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_skill_run_selects_and_inv0')
+
+    def test_skill_run_selects_and_invokes_the_retained_skill_and_refuses_on_unresolved_visual_gate(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        contract["ignore"] = [".git", "zzz"]
+        stub = T.Stub([T.edit("title = Old", "title = New")] * 3)
+        try:
+&gt;           j = T.run(store, contract, stub); sid = j["capture"]["skill_id"]
+                                                    ^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_runtime_gates.py:118: KeyError</failure></testcase><testcase classname="tests.test_runtime_gates" name="test_dispatch_boundary_leases_each_call_caps_actual_input_and_honours_a_single_ticket" time="0.660" /><testcase classname="tests.test_runtime_gates" name="test_fetch_routes_by_gate_state_fixture_refuses_live_legacy_keeps_old_policy" time="0.626" /><testcase classname="tests.test_skills_integration" name="test_capture_from_a_real_job_then_a_fresh_process_invokes_the_retained_procedure" time="1.090"><failure message="KeyError: 'capture'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_capture_from_a_real_job_t0')
+
+    def test_capture_from_a_real_job_then_a_fresh_process_invokes_the_retained_procedure(tmp_path):
+        store, c1, _ = make(tmp_path)
+        ES.mark_fixture_store(store, "integration test: loopback stub model")  # a direct run_job stub run is otherwise indistinguishable from real work
+        stub = Stub([edit("title = Old", "title = New"), edit("title = Old", "title = Newer")])
+        try:
+            j1 = SW.submit(store, c1)
+            j1 = SW.run_job(store, j1["job_id"], stub_endpoint=stub.url)
+&gt;           assert j1["state"] == "DELIVERED" and j1["outcome"] == "VERIFIED" and j1["capture"]["state"] == "CAPTURED"
+                                                                                  ^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_skills_integration.py:47: KeyError</failure></testcase><testcase classname="tests.test_skills_integration" name="test_a_failing_invoked_skill_queues_one_bounded_improvement_and_infra_does_not" time="1.157"><failure message="KeyError: 'capture'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_a_failing_invoked_skill_q0')
+
+    def test_a_failing_invoked_skill_queues_one_bounded_improvement_and_infra_does_not(tmp_path):
+        store, c1, _ = make(tmp_path)
+        ES.mark_fixture_store(store, "integration test: loopback stub model")
+        stub = Stub([edit("title = Old", "title = New")])
+        try:
+            j1 = SW.run_job(store, SW.submit(store, c1)["job_id"], stub_endpoint=stub.url)
+&gt;           sid = j1["capture"]["skill_id"]
+                  ^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_skills_integration.py:78: KeyError</failure></testcase><testcase classname="tests.test_source_delivery_paths" name="test_delivery_and_rollback_preserve_bytes_with_autocrlf_true[\n]" time="0.224" /><testcase classname="tests.test_source_delivery_paths" name="test_delivery_and_rollback_preserve_bytes_with_autocrlf_true[\r\n]" time="0.223" /><testcase classname="tests.test_source_provenance" name="test_explicit_backend_preserves_requested_and_provider_reported_identity[ornith-1.0-9b]" time="0.030" /><testcase classname="tests.test_source_provenance" name="test_explicit_backend_preserves_requested_and_provider_reported_identity[qwen35-9b-antidoom]" time="0.019" /><testcase classname="tests.test_source_provenance" name="test_default_historic_job_uses_receipt_and_never_resolves_current_policy" time="0.019" /><testcase classname="tests.test_source_provenance" name="test_zero_call_preparation_failure_does_not_claim_inference[None]" time="0.020" /><testcase classname="tests.test_source_provenance" name="test_zero_call_preparation_failure_does_not_claim_inference[ornith-1.0-9b]" time="0.020" /><testcase classname="tests.test_source_provenance" name="test_legacy_call_without_identity_keeps_provider_unknown" time="0.019" /><testcase classname="tests.test_source_provenance" name="test_stub_cannot_be_reported_as_live_inference" time="0.021" /><testcase classname="tests.test_source_provenance" name="test_retries_keep_every_identity_instead_of_silently_selecting_one" time="0.021" /><testcase classname="tests.test_source_provenance" name="test_partial_identity_never_attributes_all_calls_to_one_known_provider[True]" time="0.019" /><testcase classname="tests.test_source_provenance" name="test_partial_identity_never_attributes_all_calls_to_one_known_provider[False]" time="0.019" /><testcase classname="tests.test_source_provenance" name="test_proposal_persists_source_call_identity_in_receipt_and_reply[{&quot;edits&quot;:[]}-stop]" time="0.081"><failure message="KeyError: 'propose#1'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_proposal_persists_source_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001DBDC2BD390&gt;
+content = '{"edits":[]}', finish = 'stop'
+
+    @pytest.mark.parametrize("content,finish", [('{"edits":[]}', "stop"), ('{"edits":[', "length"), ("invalid reply", "stop")])
+    def test_proposal_persists_source_call_identity_in_receipt_and_reply(tmp_path, monkeypatch, content, finish):
+        j, c = records(calls=0)
+        j["work_lease"] = {"expires_at": time.time() + 60}
+        s = Store(tmp_path / "store")
+        try:
+            s.set(SW.JOB + j["job_id"], j)
+            ref = s.put_artifact({"messages": [{"role": "user", "content": "fixture"}]})
+            identity = {"requested_model": "receipt-default", "response_model": "provider-default", "provider_request_id": "request-7"}
+            monkeypatch.setattr(M, "source_call", lambda *args, **kwargs: {
+                "content": content, "usage": {"prompt_tokens": 1, "completion_tokens": 1}, "est_in": 1,
+                "active_s": .01, "status": "ok", "finish": finish, "lease": "fixture", **identity})
+&gt;           r = SW._propose(s, j["job_id"], c, tmp_path, 1, "operation", {"packet_ref": ref, "limits": {"in": 4096, "out": 2048}}, "fixture")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_source_provenance.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\source_workflow.py:737: in _propose
+    ident = _invocation(s, jid, f"propose#{n}", pkt, lim)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = &lt;hive.storage.Store object at 0x000001DBDC29CE50&gt;, jid = 'sj-test'
+name = 'propose#1', pkt = {'messages': [{'content': 'fixture', 'role': 'user'}]}
+lim = {'in': 4096, 'out': 2048}
+
+    def _invocation(s, jid, name, pkt, lim):
+&gt;       st = s.get(JOB + jid)["steps"][name]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'propose#1'
+
+src\hive\source_workflow.py:691: KeyError</failure></testcase><testcase classname="tests.test_source_provenance" name="test_proposal_persists_source_call_identity_in_receipt_and_reply[{&quot;edits&quot;:[-length]" time="0.075"><failure message="KeyError: 'propose#1'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_proposal_persists_source_1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001DBDB8DC650&gt;
+content = '{"edits":[', finish = 'length'
+
+    @pytest.mark.parametrize("content,finish", [('{"edits":[]}', "stop"), ('{"edits":[', "length"), ("invalid reply", "stop")])
+    def test_proposal_persists_source_call_identity_in_receipt_and_reply(tmp_path, monkeypatch, content, finish):
+        j, c = records(calls=0)
+        j["work_lease"] = {"expires_at": time.time() + 60}
+        s = Store(tmp_path / "store")
+        try:
+            s.set(SW.JOB + j["job_id"], j)
+            ref = s.put_artifact({"messages": [{"role": "user", "content": "fixture"}]})
+            identity = {"requested_model": "receipt-default", "response_model": "provider-default", "provider_request_id": "request-7"}
+            monkeypatch.setattr(M, "source_call", lambda *args, **kwargs: {
+                "content": content, "usage": {"prompt_tokens": 1, "completion_tokens": 1}, "est_in": 1,
+                "active_s": .01, "status": "ok", "finish": finish, "lease": "fixture", **identity})
+&gt;           r = SW._propose(s, j["job_id"], c, tmp_path, 1, "operation", {"packet_ref": ref, "limits": {"in": 4096, "out": 2048}}, "fixture")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_source_provenance.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\source_workflow.py:737: in _propose
+    ident = _invocation(s, jid, f"propose#{n}", pkt, lim)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = &lt;hive.storage.Store object at 0x000001DBDB8DCB10&gt;, jid = 'sj-test'
+name = 'propose#1', pkt = {'messages': [{'content': 'fixture', 'role': 'user'}]}
+lim = {'in': 4096, 'out': 2048}
+
+    def _invocation(s, jid, name, pkt, lim):
+&gt;       st = s.get(JOB + jid)["steps"][name]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'propose#1'
+
+src\hive\source_workflow.py:691: KeyError</failure></testcase><testcase classname="tests.test_source_provenance" name="test_proposal_persists_source_call_identity_in_receipt_and_reply[invalid reply-stop]" time="0.075"><failure message="KeyError: 'propose#1'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_proposal_persists_source_2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001DBDB824810&gt;
+content = 'invalid reply', finish = 'stop'
+
+    @pytest.mark.parametrize("content,finish", [('{"edits":[]}', "stop"), ('{"edits":[', "length"), ("invalid reply", "stop")])
+    def test_proposal_persists_source_call_identity_in_receipt_and_reply(tmp_path, monkeypatch, content, finish):
+        j, c = records(calls=0)
+        j["work_lease"] = {"expires_at": time.time() + 60}
+        s = Store(tmp_path / "store")
+        try:
+            s.set(SW.JOB + j["job_id"], j)
+            ref = s.put_artifact({"messages": [{"role": "user", "content": "fixture"}]})
+            identity = {"requested_model": "receipt-default", "response_model": "provider-default", "provider_request_id": "request-7"}
+            monkeypatch.setattr(M, "source_call", lambda *args, **kwargs: {
+                "content": content, "usage": {"prompt_tokens": 1, "completion_tokens": 1}, "est_in": 1,
+                "active_s": .01, "status": "ok", "finish": finish, "lease": "fixture", **identity})
+&gt;           r = SW._propose(s, j["job_id"], c, tmp_path, 1, "operation", {"packet_ref": ref, "limits": {"in": 4096, "out": 2048}}, "fixture")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_source_provenance.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\source_workflow.py:737: in _propose
+    ident = _invocation(s, jid, f"propose#{n}", pkt, lim)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = &lt;hive.storage.Store object at 0x000001DBDB8265D0&gt;, jid = 'sj-test'
+name = 'propose#1', pkt = {'messages': [{'content': 'fixture', 'role': 'user'}]}
+lim = {'in': 4096, 'out': 2048}
+
+    def _invocation(s, jid, name, pkt, lim):
+&gt;       st = s.get(JOB + jid)["steps"][name]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'propose#1'
+
+src\hive\source_workflow.py:691: KeyError</failure></testcase><testcase classname="tests.test_source_provenance" name="test_returned_gateway_error_retains_request_without_inventing_response" time="0.106" /><testcase classname="tests.test_source_provenance" name="test_source_call_returns_exact_request_model_from_loopback_fixture" time="0.593" /><testcase classname="tests.test_source_provenance" name="test_interrupted_reply_recovers_identity_from_matching_saved_request" time="0.098" /><testcase classname="tests.test_source_provenance" name="test_capture_preserves_already_stored_episode_verbatim" time="0.192" /><testcase classname="tests.test_source_provenance" name="test_repeated_failure_preserves_already_stored_episode_verbatim" time="0.090" /><testcase classname="tests.test_source_python_guard" name="test_bad_indentation_rejected_before_any_plan_or_write[-\n]" time="0.030" /><testcase classname="tests.test_source_python_guard" name="test_bad_indentation_rejected_before_any_plan_or_write[-\r\n]" time="0.038" /><testcase classname="tests.test_source_python_guard" name="test_bad_indentation_rejected_before_any_plan_or_write[\ufeff-\n]" time="0.032" /><testcase classname="tests.test_source_python_guard" name="test_bad_indentation_rejected_before_any_plan_or_write[\ufeff-\r\n]" time="0.033" /><testcase classname="tests.test_source_python_guard" name="test_one_invalid_file_rejects_the_entire_multifile_batch" time="0.034" /><testcase classname="tests.test_source_python_guard" name="test_final_combined_edits_validated_not_intermediate_text" time="0.032" /><testcase classname="tests.test_source_python_guard" name="test_rejection_keeps_prior_valid_progress_for_the_next_repair" time="0.035" /><testcase classname="tests.test_source_python_guard" name="test_preexisting_invalid_python_remains_repairable[def broken():]" time="0.035" /><testcase classname="tests.test_source_python_guard" name="test_preexisting_invalid_python_remains_repairable[def still_broken(:]" time="0.029" /><testcase classname="tests.test_source_python_guard" name="test_other_languages_unchanged_and_compilation_does_not_execute" time="0.035" /><testcase classname="tests.test_source_workflow" name="test_delivers_verified_patch_with_receipts_and_episode" time="1.099" /><testcase classname="tests.test_source_workflow" name="test_repair_after_failed_check_uses_diagnostic_and_same_job" time="1.296" /><testcase classname="tests.test_source_workflow" name="test_oversize_missing_and_bad_edit_are_precise_not_model_failures" time="1.978" /><testcase classname="tests.test_source_workflow" name="test_model_timeout_and_tool_missing_block_with_next_action" time="2.700" /><testcase classname="tests.test_source_workflow" name="test_fresh_process_resumes_completed_steps_and_reconciles_interrupted_apply" time="1.609" /><testcase classname="tests.test_source_workflow" name="test_interrupted_apply_with_unknown_state_needs_reconciliation" time="1.173" /><testcase classname="tests.test_source_workflow" name="test_resource_gate_blocks_before_any_model_call" time="1.018" /><testcase classname="tests.test_source_workflow" name="test_crlf_source_keeps_its_line_endings_and_the_patch_applies" time="1.403" /><testcase classname="tests.test_source_workflow" name="test_skill_reuse_dispatches_the_same_executor_with_a_current_contract" time="1.090"><failure message="KeyError: 'capture'">env = (WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpa...fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_skill_reuse_dispatches_th0'))
+
+    def test_skill_reuse_dispatches_the_same_executor_with_a_current_contract(env):
+        """Learning lane integration: a delivered job is captured as a skill; execute_skill dispatches create_job/run_job with the CURRENT spec (no patch replay)."""
+        from hive import executable_skills as ES
+        store, contract, tmp = env
+        stub = Stub([edit("title = Old", "title = New"), edit("title = Old", "title = New")])
+        try:
+            j = run(store, contract, stub)
+&gt;           assert j["state"] == "DELIVERED" and j["capture"]["state"] == "CAPTURED" and j["episode"]["outcome"] == "VERIFIED"
+                                                 ^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_source_workflow.py:188: KeyError</failure></testcase><testcase classname="tests.test_training_disk" name="test_success_reserves_before_work_and_releases_ok" time="0.765" /><testcase classname="tests.test_training_disk" name="test_low_disk_refuses_with_wake_and_trains_nothing" time="0.382" /><testcase classname="tests.test_training_disk" name="test_wake_condition_lets_the_same_training_run" time="0.797" /><testcase classname="tests.test_training_disk" name="test_collecting_data_reserves_nothing" time="0.083" /><testcase classname="tests.test_training_disk" name="test_lease_refusal_holds_no_disk" time="0.434" /><testcase classname="tests.test_training_disk" name="test_in_process_error_releases_error_and_settles_lease" time="0.415" /><testcase classname="tests.test_training_disk" name="test_interrupt_keeps_disk_uncertain_but_settles_lease" time="0.488" /><testcase classname="tests.test_training_disk" name="test_timeout_releases_timeout" time="0.414" /><testcase classname="tests.test_training_disk" name="test_adapter_plan_refused_persists_nothing_then_succeeds" time="0.120" /><testcase classname="tests.test_training_disk" name="test_adapter_plan_persist_error_releases_error" time="0.088" /><testcase classname="tests.test_work_order_claim_history" name="test_claim_committed_before_tool_and_retained_after_terminal_lease_clear" time="0.271" /><testcase classname="tests.test_work_order_claim_history" name="test_resume_records_each_winning_claim_and_keeps_first_timestamp" time="0.387" /><testcase classname="tests.test_work_order_claim_history" name="test_live_and_paused_noops_do_not_claim_and_dead_owner_recovery_does" time="0.277" /><testcase classname="tests.test_work_order_claim_history" name="test_losing_claim_race_cannot_append_another_running_event[False]" time="0.106" /><testcase classname="tests.test_work_order_claim_history" name="test_losing_claim_race_cannot_append_another_running_event[True]" time="0.232" /><testcase classname="tests.test_work_order_claim_history" name="test_failed_claim_commit_cannot_leave_history_without_ownership" time="0.083" /><testcase classname="tests.test_work_order_disk" name="test_low_disk_parks_before_model_or_tool_and_wakes" time="0.276" /><testcase classname="tests.test_work_order_disk" name="test_other_operation_reservation_blocks_then_releases" time="0.256" /><testcase classname="tests.test_work_order_disk" name="test_interrupted_body_preserves_uncertain_disk" time="0.185" /><testcase classname="tests.test_work_order_disk" name="test_declaration_cannot_lower_required_estimate" time="0.084" /><testcase classname="tests.test_work_orders" name="test_recovery_restart_reuse_and_reopened_artifacts" time="1.704" /><testcase classname="tests.test_work_orders" name="test_blocked_job_does_not_hold_supervisor_queue" time="0.703" /><testcase classname="tests.test_work_orders" name="test_tampered_completed_artifact_blocks_resume" time="0.467" /><testcase classname="tests.test_work_orders" name="test_registered_tool_same_action_rework_and_pins" time="0.768" /><testcase classname="tests.test_work_orders" name="test_stop_and_live_lease_prevent_execution" time="0.116" /><testcase classname="tests.test_work_orders" name="test_over_budget_observer_cannot_accept" time="1.280" /><testcase classname="tests.test_work_orders" name="test_registry_executable_is_resolved_and_pinned" time="0.037" /><testcase classname="tests.test_work_orders" name="test_interrupted_adapter_preserves_unknown_usage_and_evidence" time="1.240" /><testcase classname="tests.test_work_orders" name="test_repeated_sequence_is_automatically_named" time="1.451" /><testcase classname="tests.test_work_orders" name="test_pause_during_body_finishes_current_step" time="0.390" /><testcase classname="tests.test_work_orders" name="test_explicit_adapter_unknown_outcome_interrupts_without_retry[0]" time="0.327" /><testcase classname="tests.test_work_orders" name="test_explicit_adapter_unknown_outcome_interrupts_without_retry[1]" time="0.308" /><testcase classname="tests.test_work_orders" name="test_non_json_adapter_failure_preserves_stderr_diagnostic" time="0.089" /><testcase classname="tests.test_supervisor" name="test_submit_run_once_complete_with_episode" time="0.716" /><testcase classname="tests.test_supervisor" name="test_failed_goal_is_failure_history_with_stable_signature" time="0.357" /><testcase classname="tests.test_supervisor" name="test_family_from_plan_ops" time="0.021" /><testcase classname="tests.test_supervisor" name="test_stale_writer_ignored" time="0.298" /><testcase classname="tests.test_supervisor" name="test_dead_lease_executed_records_without_rerun" time="0.626" /><testcase classname="tests.test_supervisor" name="test_dead_lease_executing_adopts_terminal_goal_then_records" time="0.582" /><testcase classname="tests.test_supervisor" name="test_dead_lease_executing_without_goal_record_reruns_once" time="0.638" /><testcase classname="tests.test_supervisor" name="test_dead_lease_discovery_goal_in_flight_fails_uncertain" time="0.503" /><testcase classname="tests.test_supervisor" name="test_live_lease_is_left_alone" time="0.325" /><testcase classname="tests.test_supervisor" name="test_pause_resume_stop_flags_and_job_stop" time="0.528" /><testcase classname="tests.test_supervisor" name="test_global_stop_file_holds_claims" time="0.322" /><testcase classname="tests.test_supervisor" name="test_resource_wait_is_bounded" time="0.374" /><testcase classname="tests.test_supervisor" name="test_waiting_job_not_retried_before_retry_after" time="0.601" /><testcase classname="tests.test_supervisor" name="test_discovery_jobs_do_not_overlap" time="0.344" /><testcase classname="tests.test_supervisor" name="test_maintenance_cadence_8_episodes_and_4h" time="1.625" /><testcase classname="tests.test_supervisor" name="test_no_maintenance_after_4h_without_new_episode" time="0.151" /><testcase classname="tests.test_supervisor" name="test_maintenance_yields_to_queued_job" time="0.545" /><testcase classname="tests.test_supervisor" name="test_maintenance_uses_wo03_module_when_present" time="0.163" /><testcase classname="tests.test_supervisor" name="test_prefs_persist_and_change_result_and_wall_cannot_rise" time="0.505" /><testcase classname="tests.test_supervisor" name="test_cli_submit_status_result_prefs" time="0.818" /><testcase classname="tests.test_supervisor" name="test_real_subprocess_kill_mid_execution_then_restart" time="1.162" /><testcase classname="tests.test_supervisor" name="test_stop_mid_discovery_gets_the_job_stop_path_and_leaves_no_ghost_episode" time="0.348" /><testcase classname="tests.test_supervisor" name="test_record_checks_the_lease_before_starting_discovery" time="0.451" /><testcase classname="tests.test_supervisor" name="test_stale_finish_writes_no_ghost_episode" time="0.314" /><testcase classname="tests.test_supervisor" name="test_crash_between_finish_cas_and_episode_is_backfilled" time="0.606" /><testcase classname="tests.test_supervisor" name="test_paused_or_stopped_supervisor_never_recovers" time="0.349" /><testcase classname="tests.test_supervisor" name="test_busy_gpu_wait_does_not_count_but_disk_wait_does" time="0.402" /><testcase classname="tests.test_supervisor" name="test_queue_waiting_counts_waiting_resource_jobs" time="0.279" /><testcase classname="tests.test_supervisor" name="test_singleton_lease_refuses_a_live_second_supervisor_and_takes_over_a_dead_one" time="0.209" /><testcase classname="tests.test_supervisor" name="test_maintenance_is_fenced_to_the_instance_and_numbered_in_one_txn" time="0.352" /><testcase classname="tests.test_supervisor" name="test_maintenance_crash_is_recorded_failed_and_does_not_crash_loop" time="0.185" /><testcase classname="tests.test_supervisor" name="test_start_token_pid_reuse_is_dead_and_unconfirmable_token_uses_heartbeat" time="0.655" /><testcase classname="tests.test_supervisor" name="test_executing_adopts_only_a_goal_created_after_the_checkpoint" time="0.504" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_callback_holds_without_consuming_request[pause]" time="0.079" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_callback_holds_without_consuming_request[stop]" time="0.072" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_callback_holds_without_consuming_request[STOP]" time="0.063" /><testcase classname="tests.test_supervisor_control_yield" name="test_repeated_yields_archive_before_reusing_cadence_slot" time="0.088" /><testcase classname="tests.test_supervisor_control_yield" name="test_interrupted_snapshot_archived_and_displaced_writer_cannot_archive" time="0.082" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[None-pause]" time="0.117" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[None-stop]" time="0.103" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[None-STOP]" time="0.093" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[composition_result1-pause]" time="0.100" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[composition_result1-stop]" time="0.104" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[composition_result1-STOP]" time="0.095" /><testcase classname="tests.test_bounded" name="test_bounded_kills_grandchild_tree" time="8.038" /><testcase classname="tests.test_bounded" name="test_bounded_returns_output_and_exit_code" time="0.216" /><testcase classname="tests.test_bounded" name="test_verifier_hang_is_unverifiable_and_tree_killed" time="7.059" /><testcase classname="tests.test_bounded" name="test_container_deadline_kills_forked_child_and_removes_container" time="2.779" /><testcase classname="tests.test_bounded" name="test_step_timeout_clamped_to_remaining_wall" time="0.303"><error message="failed on setup with &quot;shutil.Error: [('C:\\hive-work\\cmp\\build\\c-series\\c3-run\\store\\discovery\\d-563f4dc928c28acb7944\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py', 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_step_timeout_clamped_to_r0\\store\\discovery\\d-563f4dc928c28acb7944\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py', &quot;[Errno 2] No such file or directory: 'C:\\\\Users\\\\ianmy\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\0fa2f3b7e932577a\\\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\\\scratchpad\\\\p02-pytest\\\\affected1\\\\test_step_timeout_clamped_to_r0\\\\store\\\\discovery\\\\d-563f4dc928c28acb7944\\\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py'&quot;)]&quot;">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_step_timeout_clamped_to_r0')
+
+    @pytest.fixture
+    def store(tmp_path):
+        root = tmp_path / "store"
+&gt;       shutil.copytree(SRC, root)
+
+tests\test_capability_admission.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\shutil.py:573: in copytree
+    return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+entries = [&lt;DirEntry 'artifacts'&gt;, &lt;DirEntry 'discovery'&gt;, &lt;DirEntry 'hive.sqlite3'&gt;]
+src = WindowsPath('C:/hive-work/cmp/build/c-series/c3-run/store')
+dst = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_step_timeout_clamped_to_r0/store')
+symlinks = False, ignore = None
+copy_function = &lt;function copy2 at 0x000001DBD6D513A0&gt;
+ignore_dangling_symlinks = False, dirs_exist_ok = False
+
+    def _copytree(entries, src, dst, symlinks, ignore, copy_function,
+                  ignore_dangling_symlinks, dirs_exist_ok=False):
+        if ignore is not None:
+            ignored_names = ignore(os.fspath(src), [x.name for x in entries])
+        else:
+            ignored_names = ()
+    
+        os.makedirs(dst, exist_ok=dirs_exist_ok)
+        errors = []
+        use_srcentry = copy_function is copy2 or copy_function is copy
+    
+        for srcentry in entries:
+            if srcentry.name in ignored_names:
+                continue
+            srcname = os.path.join(src, srcentry.name)
+            dstname = os.path.join(dst, srcentry.name)
+            srcobj = srcentry if use_srcentry else srcname
+            try:
+                is_symlink = srcentry.is_symlink()
+                if is_symlink and os.name == 'nt':
+                    # Special check for directory junctions, which appear as
+                    # symlinks but we want to recurse.
+                    lstat = srcentry.stat(follow_symlinks=False)
+                    if lstat.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT:
+                        is_symlink = False
+                if is_symlink:
+                    linkto = os.readlink(srcname)
+                    if symlinks:
+                        # We can't just leave it to `copy_function` because legacy
+                        # code with a custom `copy_function` may rely on copytree
+                        # doing the right thing.
+                        os.symlink(linkto, dstname)
+                        copystat(srcobj, dstname, follow_symlinks=not symlinks)
+                    else:
+                        # ignore dangling symlink if the flag is on
+                        if not os.path.exists(linkto) and ignore_dangling_symlinks:
+                            continue
+                        # otherwise let the copy occur. copy2 will raise an error
+                        if srcentry.is_dir():
+                            copytree(srcobj, dstname, symlinks, ignore,
+                                     copy_function, ignore_dangling_symlinks,
+                                     dirs_exist_ok)
+                        else:
+                            copy_function(srcobj, dstname)
+                elif srcentry.is_dir():
+                    copytree(srcobj, dstname, symlinks, ignore, copy_function,
+                             ignore_dangling_symlinks, dirs_exist_ok)
+                else:
+                    # Will raise a SpecialFileError for unsupported file types
+                    copy_function(srcobj, dstname)
+            # catch the Error from the recursive copytree so that we can
+            # continue with other files
+            except Error as err:
+                errors.extend(err.args[0])
+            except OSError as why:
+                errors.append((srcname, dstname, str(why)))
+        try:
+            copystat(src, dst)
+        except OSError as why:
+            # Copying file access times may fail on Windows
+            if getattr(why, 'winerror', None) is None:
+                errors.append((src, dst, str(why)))
+        if errors:
+&gt;           raise Error(errors)
+E           shutil.Error: [('C:\\hive-work\\cmp\\build\\c-series\\c3-run\\store\\discovery\\d-563f4dc928c28acb7944\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py', 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_step_timeout_clamped_to_r0\\store\\discovery\\d-563f4dc928c28acb7944\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py', "[Errno 2] No such file or directory: 'C:\\\\Users\\\\ianmy\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\0fa2f3b7e932577a\\\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\\\scratchpad\\\\p02-pytest\\\\affected1\\\\test_step_timeout_clamped_to_r0\\\\store\\\\discovery\\\\d-563f4dc928c28acb7944\\\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py'")]
+
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\shutil.py:527: Error</error></testcase><testcase classname="tests.test_bounded" name="test_planner_explores_second_match" time="0.034" /><testcase classname="tests.test_bounded" name="test_existing_plans_byte_identical" time="0.206"><error message="failed on setup with &quot;shutil.Error: [('C:\\hive-work\\cmp\\build\\c-series\\c3-run\\store\\discovery\\d-563f4dc928c28acb7944\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py', 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_existing_plans_byte_ident0\\store\\discovery\\d-563f4dc928c28acb7944\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py', &quot;[Errno 2] No such file or directory: 'C:\\\\Users\\\\ianmy\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\0fa2f3b7e932577a\\\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\\\scratchpad\\\\p02-pytest\\\\affected1\\\\test_existing_plans_byte_ident0\\\\store\\\\discovery\\\\d-563f4dc928c28acb7944\\\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py'&quot;)]&quot;">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_existing_plans_byte_ident0')
+
+    @pytest.fixture
+    def store(tmp_path):
+        root = tmp_path / "store"
+&gt;       shutil.copytree(SRC, root)
+
+tests\test_capability_admission.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\shutil.py:573: in copytree
+    return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+entries = [&lt;DirEntry 'artifacts'&gt;, &lt;DirEntry 'discovery'&gt;, &lt;DirEntry 'hive.sqlite3'&gt;]
+src = WindowsPath('C:/hive-work/cmp/build/c-series/c3-run/store')
+dst = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/affected1/test_existing_plans_byte_ident0/store')
+symlinks = False, ignore = None
+copy_function = &lt;function copy2 at 0x000001DBD6D513A0&gt;
+ignore_dangling_symlinks = False, dirs_exist_ok = False
+
+    def _copytree(entries, src, dst, symlinks, ignore, copy_function,
+                  ignore_dangling_symlinks, dirs_exist_ok=False):
+        if ignore is not None:
+            ignored_names = ignore(os.fspath(src), [x.name for x in entries])
+        else:
+            ignored_names = ()
+    
+        os.makedirs(dst, exist_ok=dirs_exist_ok)
+        errors = []
+        use_srcentry = copy_function is copy2 or copy_function is copy
+    
+        for srcentry in entries:
+            if srcentry.name in ignored_names:
+                continue
+            srcname = os.path.join(src, srcentry.name)
+            dstname = os.path.join(dst, srcentry.name)
+            srcobj = srcentry if use_srcentry else srcname
+            try:
+                is_symlink = srcentry.is_symlink()
+                if is_symlink and os.name == 'nt':
+                    # Special check for directory junctions, which appear as
+                    # symlinks but we want to recurse.
+                    lstat = srcentry.stat(follow_symlinks=False)
+                    if lstat.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT:
+                        is_symlink = False
+                if is_symlink:
+                    linkto = os.readlink(srcname)
+                    if symlinks:
+                        # We can't just leave it to `copy_function` because legacy
+                        # code with a custom `copy_function` may rely on copytree
+                        # doing the right thing.
+                        os.symlink(linkto, dstname)
+                        copystat(srcobj, dstname, follow_symlinks=not symlinks)
+                    else:
+                        # ignore dangling symlink if the flag is on
+                        if not os.path.exists(linkto) and ignore_dangling_symlinks:
+                            continue
+                        # otherwise let the copy occur. copy2 will raise an error
+                        if srcentry.is_dir():
+                            copytree(srcobj, dstname, symlinks, ignore,
+                                     copy_function, ignore_dangling_symlinks,
+                                     dirs_exist_ok)
+                        else:
+                            copy_function(srcobj, dstname)
+                elif srcentry.is_dir():
+                    copytree(srcobj, dstname, symlinks, ignore, copy_function,
+                             ignore_dangling_symlinks, dirs_exist_ok)
+                else:
+                    # Will raise a SpecialFileError for unsupported file types
+                    copy_function(srcobj, dstname)
+            # catch the Error from the recursive copytree so that we can
+            # continue with other files
+            except Error as err:
+                errors.extend(err.args[0])
+            except OSError as why:
+                errors.append((srcname, dstname, str(why)))
+        try:
+            copystat(src, dst)
+        except OSError as why:
+            # Copying file access times may fail on Windows
+            if getattr(why, 'winerror', None) is None:
+                errors.append((src, dst, str(why)))
+        if errors:
+&gt;           raise Error(errors)
+E           shutil.Error: [('C:\\hive-work\\cmp\\build\\c-series\\c3-run\\store\\discovery\\d-563f4dc928c28acb7944\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py', 'C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\scratchpad\\p02-pytest\\affected1\\test_existing_plans_byte_ident0\\store\\discovery\\d-563f4dc928c28acb7944\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py', "[Errno 2] No such file or directory: 'C:\\\\Users\\\\ianmy\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\0fa2f3b7e932577a\\\\4057b90a-a456-43ce-b676-1b3c8398ec3b\\\\scratchpad\\\\p02-pytest\\\\affected1\\\\test_existing_plans_byte_ident0\\\\store\\\\discovery\\\\d-563f4dc928c28acb7944\\\\cand-e5765a1ccff734d51620e7acce3ba7a9277e329131812f0adaf7eba00e99e88c.py'")]
+
+C:\Users\ianmy\AppData\Local\Programs\Python\Python311\Lib\shutil.py:527: Error</error></testcase><testcase classname="tests.test_bounded" name="test_longest_keyword_wins_and_real_tie_asks" time="0.139" /><testcase classname="tests.test_bounded" name="test_registry_step_timeout_clamped_to_remaining_wall" time="0.507" /><testcase classname="tests.test_resource_leases" name="test_fixture_amendment_is_a_flagged_calibration_on_the_callers_store" time="0.077" /><testcase classname="tests.test_resource_leases" name="test_reserve_settle_idempotent_and_single_lease" time="0.111" /><testcase classname="tests.test_resource_leases" name="test_exhaustion_expiry_paid_role_cap_and_grant" time="0.139" /><testcase classname="tests.test_resource_leases" name="test_dead_owner_is_decided_by_pid_start_token_not_pid_alone" time="0.118" /><testcase classname="tests.test_resource_leases" name="test_every_caller_store_books_in_the_one_canonical_store" time="0.128" /><testcase classname="tests.test_resource_leases" name="test_readiness_and_reservation_agree_while_a_heavy_slot_is_occupied[False]" time="0.154" /><testcase classname="tests.test_resource_leases" name="test_readiness_and_reservation_agree_while_a_heavy_slot_is_occupied[True]" time="0.179" /><testcase classname="tests.test_resource_leases" name="test_explicit_window_preserves_history_and_cannot_renew_itself" time="0.183" /><testcase classname="tests.test_resource_leases" name="test_validation_window_refuses_unknown_charges_and_overlap" time="0.153" /><testcase classname="tests.test_resource_leases" name="test_background_window_uses_same_owner_and_stricter_share" time="0.145" /><testcase classname="tests.test_resource_leases" name="test_close_window_preserves_usage_and_original_grant" time="0.184" /><testcase classname="tests.test_resource_leases" name="test_close_window_refuses_wrong_owner_and_unsettled_work" time="0.167" /><testcase classname="tests.test_resource_leases" name="test_no_dispatch_reconciliation_keeps_original_charge_and_idempotency" time="0.109" /><testcase classname="tests.test_resource_leases" name="test_source_predispatch_refusal_does_not_charge_model_tokens" time="0.082" /><testcase classname="tests.test_resource_leases" name="test_exhaustion_copies_and_restart_never_replenish" time="0.451" /><testcase classname="tests.test_resource_leases" name="test_two_processes_with_different_caller_stores_cannot_hold_leases_together" time="4.462" /><testcase classname="tests.test_resource_leases" name="test_unmigrated_or_invalid_canonical_store_is_a_closed_gate" time="0.102" /><testcase classname="tests.test_resource_leases" name="test_tests_cannot_reach_the_real_canonical_store" time="0.027" /><testcase classname="tests.test_resource_leases" name="test_migration_imports_actual_local_calls_once_and_keeps_stub_apart" time="0.242" /><testcase classname="tests.test_resource_leases" name="test_grant_is_bounded_by_the_operating_window_and_campaign_limits" time="0.120" /><testcase classname="tests.test_resource_leases" name="test_ticket_is_one_validated_reservation_of_this_process" time="0.126" /><testcase classname="tests.test_resource_leases" name="test_stub_fixture_accounting_refuses_a_store_holding_live_accounting" time="0.093" /></testsuite></testsuites>

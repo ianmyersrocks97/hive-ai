@@ -1,0 +1,137 @@
+{
+  "schema": "p09-media-closure-v1",
+  "closed_at": 1796572531.450673,
+  "freeze": {
+    "descriptor_sha256": "fe5f2ce6c785eb3e93c5e448d468a6ab9de6cb642212ec7764506c9912a390c7",
+    "mapping_sha256": "21a749e88122a1ac0dfbe13b9ff83b7decdc274132625d887b727b995a06b1e8",
+    "freeze_record_sha256": "d388697019c046051da312e3e49fcf8d704ef62f78180540d8d152c002dd3907",
+    "attempts_sha256": "8c8163ebffd9d4ffbaf11b847067263ceb9986fa5fead23ea5cd4a66f640a7e9"
+  },
+  "runs": {
+    "p09-range-001": "2f3110c150f2d20b174b7cc4db946a67b9d5360c3d5c5d9896f4184cb876f6d4",
+    "p09-blob-001": "4969504590cc8867beed91123d4948547be3c3f91fc4cdf419464b5a1671ca24"
+  },
+  "export": {
+    "summary": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-evaluator-public-receipts\\p09-media-001\\export-summary.json",
+    "sha256": "6d8eaa7ce619c8f78f588a9a860d989832eaaf57f7d436516d0c18b2f1f3749c"
+  },
+  "native_invocations": [
+    {
+      "label": "p09-blob-001-e2e",
+      "exit": 0,
+      "elapsed_s": 12.689,
+      "record_sha256": "1f859c8ef5fb5fc29f5eeef728603952f386bff7a1b2961ae130b73046adb8da"
+    },
+    {
+      "label": "p09-blob-001-finalize",
+      "exit": 0,
+      "elapsed_s": 0.948,
+      "record_sha256": "3b72e5366e9d0f966a2341d79b9934833c571fce1feaa072dc8d561f5a5fb84a"
+    },
+    {
+      "label": "p09-blob-001-prepare",
+      "exit": 0,
+      "elapsed_s": 0.96,
+      "record_sha256": "0c73dbc8439e4ee01e57fbfd60f51784831cd449c86833c2e9be3d2035712fa4"
+    },
+    {
+      "label": "p09-export-001",
+      "exit": 0,
+      "elapsed_s": 1.353,
+      "record_sha256": "2b6ac1e28c8b6b94e0831bcb09b91a01badbdddf94d4c93114e99c4e8fab722b"
+    },
+    {
+      "label": "p09-range-001-e2e",
+      "exit": 0,
+      "elapsed_s": 13.107,
+      "record_sha256": "33cee156931edf7d5eb0249aab8e3ce2651a3bd663af48eb117019642d46c80f"
+    },
+    {
+      "label": "p09-range-001-finalize",
+      "exit": 0,
+      "elapsed_s": 1.015,
+      "record_sha256": "b8a5bc2780bf15cc8b52dfde23eb3df44968ca1048bacee49b0d243de8edbdfc"
+    },
+    {
+      "label": "p09-range-001-prepare",
+      "exit": 0,
+      "elapsed_s": 1.036,
+      "record_sha256": "a0fedd159af024b762557b0152723328de99fa0b3cf1e810e32d8cdb861d2c54"
+    }
+  ],
+  "native_counts": {
+    "prepare_ffmpeg_ffprobe_runs": 2,
+    "e2e_cli_runs": 2,
+    "chromium_sessions_via_e2e": 2,
+    "owned_loopback_hosts_processes": 1,
+    "invocations_recorded": 7
+  },
+  "native_wall_s_excluding_nested": {
+    "e2e_cli": 25.796,
+    "prepare": 1.996,
+    "finalize": 1.963,
+    "export": 1.353
+  },
+  "hosts": {
+    "pid": 39444,
+    "token": "134410459739692072",
+    "ended": true,
+    "all_threads_stopped": true,
+    "ports": [
+      27108,
+      27109
+    ],
+    "listeners_after_stop": 0,
+    "helper_sha256": "9ff200e0c9b3925f1ee24f373e9b8a0a999e41b91d60f22289647da9e7658513"
+  },
+  "native_admission": {
+    "rid": "dk-d5fa249a010a",
+    "owner_pid": 1428,
+    "state": "RELEASED",
+    "outcome": "ok",
+    "observed_growth_bytes": {
+      "runs": 8445909,
+      "scratch": 1415912,
+      "e2e_cache": 0
+    },
+    "released_after_last_writer": true
+  },
+  "coordinator_admission": {
+    "rid": "dk-bb2e4055a3ec",
+    "state_at_close": "RESERVED",
+    "released_by_evaluator": false
+  },
+  "viewed_captures": [
+    {
+      "run": "p09-blob-001",
+      "case": "P08-CAP-01",
+      "file": "001-bounded-cap-refusal.png",
+      "sha256": "c6a674600643a0b7961b5e53a66b85d216d05002f9d1dea6e6ef73d5c7bbff29"
+    },
+    {
+      "run": "p09-blob-001",
+      "case": "P08-RD-01",
+      "file": "002-P08-RD-01-seek-end.png",
+      "sha256": "3a4f85dab4aec9699926e3583649e387614415527064213f0b8720a0cbed691f"
+    },
+    {
+      "run": "p09-range-001",
+      "case": "P08-RD-01",
+      "file": "002-P08-RD-01-seek-end.png",
+      "sha256": "3a4f85dab4aec9699926e3583649e387614415527064213f0b8720a0cbed691f"
+    },
+    {
+      "run": "p09-blob-001",
+      "case": "P08-RM-01",
+      "file": "011-P08-RM-01-editable.png",
+      "sha256": "caa5904cfacbafc0f2805e87b2b109d6fb71014c1a6dcffd631f87691a35ed4f"
+    }
+  ],
+  "stage_and_zip_unchanged_after_runs": true,
+  "no_new_install_download_model_or_api_call": true,
+  "unknown": {
+    "native_tokens": null,
+    "peak_memory_bytes": null,
+    "subscription_usage": null
+  }
+}

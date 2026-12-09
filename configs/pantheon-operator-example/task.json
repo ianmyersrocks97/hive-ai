@@ -1,0 +1,139 @@
+{
+  "task_id": "hive:task:example-operators",
+  "task_rev": 1,
+  "objective": "Run three pinned deterministic operators on frozen public synthetic inputs and check each result against a hand-written reference.",
+  "family": "hive:family:deterministic-operators@v1",
+  "capability_ids": [
+    "hive:cap:C02",
+    "hive:cap:C07",
+    "hive:cap:C08"
+  ],
+  "mode": "practice",
+  "activity": "PRACTICE",
+  "constraints": {},
+  "acceptance": {
+    "required_outputs": [
+      "envelope.json"
+    ],
+    "checks": [
+      {
+        "step": 1,
+        "output": "envelope.json",
+        "verifier": "verifier:operator-envelope-reference@v1",
+        "acceptance": {
+          "kind": "operator-envelope-reference",
+          "tool_id": "pantheon.arith",
+          "compare": "exact"
+        },
+        "reference": {
+          "status": "ok",
+          "result": {
+            "canonical": "5/2",
+            "numerator": "5",
+            "denominator": "2",
+            "is_integer": false,
+            "decimal": "2.5"
+          }
+        },
+        "reference_kind": "synthetic_fixture"
+      },
+      {
+        "step": 2,
+        "output": "envelope.json",
+        "verifier": "verifier:operator-envelope-reference@v1",
+        "acceptance": {
+          "kind": "operator-envelope-reference",
+          "tool_id": "pantheon.lexrank",
+          "compare": "subset"
+        },
+        "reference": {
+          "status": "ok",
+          "result": {
+            "method": "tokenized_bm25",
+            "ranking": [
+              {
+                "id": "d1",
+                "rank": 1
+              },
+              {
+                "id": "d3",
+                "rank": 2
+              },
+              {
+                "id": "d2",
+                "rank": 3
+              }
+            ]
+          }
+        },
+        "reference_kind": "synthetic_fixture"
+      },
+      {
+        "step": 3,
+        "output": "envelope.json",
+        "verifier": "verifier:operator-envelope-reference@v1",
+        "acceptance": {
+          "kind": "operator-envelope-reference",
+          "tool_id": "pantheon.fields",
+          "compare": "exact"
+        },
+        "reference": {
+          "status": "ok",
+          "result": {
+            "format": "json",
+            "bom_stripped": false,
+            "complete": true,
+            "missing_required": [],
+            "records": [
+              {
+                "row": 0,
+                "fields": [
+                  {
+                    "name": "name",
+                    "found": true,
+                    "type": "string",
+                    "value": "Zoë",
+                    "error": null,
+                    "provenance": {
+                      "pointer": "/user/name"
+                    }
+                  },
+                  {
+                    "name": "age",
+                    "found": true,
+                    "type": "integer",
+                    "value": 41,
+                    "error": null,
+                    "provenance": {
+                      "pointer": "/user/age"
+                    }
+                  },
+                  {
+                    "name": "tag2",
+                    "found": true,
+                    "type": "string",
+                    "value": "b",
+                    "error": null,
+                    "provenance": {
+                      "pointer": "/user/tags/1"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "reference_kind": "synthetic_fixture"
+      }
+    ]
+  },
+  "risk": "R1",
+  "budget": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "context_tokens": 0,
+    "wall_seconds": 600,
+    "spend": 0,
+    "attempts": 2
+  }
+}

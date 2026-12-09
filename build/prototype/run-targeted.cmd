@@ -1,0 +1,5 @@
+@echo off
+cd /d C:\hive-work\cmp
+set HIVE_REAL_DOCKER=1
+python -m pytest tests/test_p_fix_hosted.py tests/test_p_hosted_backend.py tests/test_p_harness_percent.py tests/test_p_fix_runner2.py tests/test_p_fix_admission2.py tests/test_p_fix_model2.py tests/test_p_fix_runner.py tests/test_p_fix_admission.py tests/test_p_fix_model.py tests/test_p_demo.py tests/test_p_planner.py tests/test_p_site.py tests/test_p_site_planner.py tests/test_p_cli.py tests/test_p_improve.py tests/test_p_model.py tests/test_p_sec_hostile.py tests/test_p_sec_docker.py tests/test_g3_planner.py tests/test_goal_runner.py tests/test_capcontract.py tests/test_g1_fixture.py tests/test_g1_fix.py tests/test_g3_gate.py tests/test_g3_suites.py tests/test_capability_admission.py tests/test_discovery.py tests/test_g2_acquire.py tests/test_g2_kernel.py tests/test_dispatch_gate.py tests/test_experiment_container.py tests/test_m2_harness.py tests/test_model_dispatch.py -q -rs -p no:cacheprovider --basetemp D:/tmp/m1 > build\prototype\targeted-merge.log 2>&1
+echo EXIT %ERRORLEVEL% >> build\prototype\targeted-merge.log

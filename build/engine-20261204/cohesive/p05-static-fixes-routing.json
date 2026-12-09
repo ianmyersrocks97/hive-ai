@@ -1,0 +1,35 @@
+{
+  "hooks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Fix five independently reproduced P05 integration boundary bugs: stale DONE proposal before unapplied effects, retrievable semantic event suffix, unknown native counters, compaction packet boundary identity, delivery/workorder provenance. One scoped Claude integration owner with meaningful regression tests, no canonical/runtime/model writes.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.2878999998793006,\n    \"throughput\": \"3473 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.32\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.24\n    },\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.22\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.8409446507709123,\n  \"uncertainty\": 0,\n  \"complexity\": 0.6150373626373626,\n  \"reasoning\": \"Complexity: 62% | High-complexity indicators: integration | Confidence: 84% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.3858654945054945\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0\n    }\n  ],\n  \"inferenceTimeUs\": 562.1000002138317,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "requested": {
+    "provider": "claudeAgent",
+    "model": "claude-opus-5-5"
+  },
+  "actual": null,
+  "usage": null,
+  "taskId": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A813b9cc6-9903-4913-8d3a-610d74afe2f7"
+}

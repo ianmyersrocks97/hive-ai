@@ -1,0 +1,92 @@
+{
+ "schema": "p07-unity-correction-v1",
+ "status": "PREPARED_NOT_LAUNCHED",
+ "at": "2026-12-05T16:39:57-0800",
+ "worker": "Claude Sonnet 5.5 (claude-sonnet-5-5, subscription); no API spend; token/cache usage unknown",
+ "cmp": {
+  "root": "C:/hive-work/cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+ },
+ "holds_verified_live_before_writes": {
+  "dk-d08a7945009f": "RESERVED pid33036 token134409880670936559",
+  "dk-e0c585c87318": "RESERVED pid27980 token134409873934074911"
+ },
+ "no_unity_launched_this_pass": true,
+ "cause": {
+  "finding": "HARNESS art bug, not a Studio/compositor bug",
+  "detail": "Body() authored fy=y/800 treating texture row 0 as the TOP, but Texture2D row 0 is the BOTTOM, so head/eyes/mouth sat low and torso above. Studio face_anchor.y (.35) is a fraction from the TOP, so the camera aimed at the anchor landed on torso (0200 no face; 0330/0449 lower face/eyes; 0540 eyes lost). Existing StudioStageCompositeChecks 'compositor flipped source top-left' passes, so the compositor is upright.",
+  "pixel_evidence_old_B3_raw_mean_row_from_top": {
+   "0089": {
+    "skin": 0.65,
+    "torso": 0.33,
+    "eyes": 0.68,
+    "mouth": 0.59
+   },
+   "0200": {
+    "eye_px": 0,
+    "mouth_px": 0,
+    "skin_px": 143904
+   },
+   "0540": {
+    "eye_px": 0,
+    "mouth_px": 2361
+   }
+  },
+  "reading": "skin below torso and eyes below mouth => inverted"
+ },
+ "fix": "Assets/P07Rehearsal.cs Body(): fy = 1f - (y + .5f)/800f (top-down fraction). Sky/ground/background/sides were authored bottom-origin and render correctly; unchanged.",
+ "not_masked": "Real Studio camera behaviour untouched. Ambient HighShelf/LowShelf deliberately pitch the phone +/-28 deg (listening_pitch_degrees) and FullFaceDistance uses the default face_safe_rect with a .92 overfill factor; whether a settled HighShelf/LowShelf frame shows the face is real product behaviour and will be reported as measured, not forced. Harness snapshots each ambient behaviour once SETTLED (TransitionRemaining<=0.01) plus fixed frames 89/539/689/780/839 and records eye/mouth pixel counts + upright flag per snapshot (snapshots.json) with capture_utc at generation.",
+ "harness_changes_staged_only": {
+  "current_sha256": {
+   "P07Rehearsal.cs": "1d329084e89e9f3be68e0dc6bf57116aaab13a7c0e5dff1d4af2eda829e64774",
+   "Editor/P07Qualify.cs": "cb60313bfc7ad69d1d7403b1e141cc72530cda70aba6769da8f8ed8ea21b2328"
+  },
+  "history_v1_sha256": {
+   "P07Rehearsal.v1-B3.cs": "a8c1f2465b14caf42daed8b74ea25ad9234e44923f87d9c7dbf9385d27b45015",
+   "P07Qualify.v1-A2.cs": "5cb8808c79c53181b9ae490134fc6a8fe49078ad304ccd8fafcf323ea8211216"
+  },
+  "changes": [
+   "Body() orientation fix",
+   "per-snapshot Probe() (raw composite eye/mouth/skin/torso counts, mean rows, upright, eyes_visible, mouth_visible)",
+   "snapshots.json with capture_utc/sim_t/ambient/framing",
+   "settled-ambient snapshots",
+   "utc_start/utc_end in driver.json",
+   "generatedUtc + per-check utc in scene-and-checks.json"
+  ],
+  "original_D_source": "unchanged per source-after.json (files=153, diff=[]); no D: write this pass"
+ },
+ "external_png": {
+  "source": "D:/Bestiary-Studio/assets/bestiary/locations/scene_0e2942219daa/B_Foreground_Sides.png",
+  "dest": "C:/hive-work/p07-apps/unity/stage/assets/bestiary/locations/scene_0e2942219daa/B_Foreground_Sides.png",
+  "bytes": 41708,
+  "source_sha256": "d8e371e73d79c1262ab129781d48e992f99e817a3a63e775a5fada60708b94e5",
+  "dest_sha256": "d8e371e73d79c1262ab129781d48e992f99e817a3a63e775a5fada60708b94e5",
+  "equal": true,
+  "purpose": "unblocks the last step of StudioStageCompositeChecks (reads ../../assets/bestiary/... relative to stage Assets). Result stays UNKNOWN until a Unity launch; it may fail on its own assertions and will be reported as measured."
+ },
+ "history_preserved": {
+  "old_B3_0089_graded_sha256_now": "203f0ba906f4a0bfb66a8bb73017ea84f4f9aa1761536cd5fd6a7283d6f8e0c3",
+  "matches_independent_review_hash": true,
+  "old_runs_untouched": [
+   "A1",
+   "A2",
+   "B1",
+   "B2",
+   "B3",
+   "B4"
+  ]
+ },
+ "process_correction_adopted": "New run-unity2.ps1 (old run-unity.ps1 kept): ownership by (PID|CreationDate) token with parent-chain creation-time ordering, never ancestry alone; Stop-Process only if the editor token still matches; ownedStillAliveByToken; refuses to reuse an existing label dir/log; records AppData/LocalLow/Unity before/after. Earlier A1 ownedStillAliveAfter python3356/conhost26004 and B1 kill / all-exit claims are observations only, not token-verified; pre-existing 09:33 MOM pipeline PIDs untouched. BestiaryStudio 10844 external, untouched, no private brain read. Unity Hub/Licensing never stopped.",
+ "launch_preconditions_all_unmet": [
+  "root explicit native-slot steer (Android running, OBS next)",
+  "root AppData/LocalLow/Unity/Caches 8MiB cache hold reserved before launch (prior ~365KB write remains a deviation)",
+  "re-verify holds dk-d08a7945009f/dk-e0c585c87318 live; cwd/root/branch/HEAD proof; no other Unity editor running"
+ ],
+ "planned_commands": [
+  "powershell -NoProfile -ExecutionPolicy Bypass -File C:/hive-work/cmp/build/engine-20261204/cohesive/p07-scratch/unity/run-unity2.ps1 -Label C1-scene-checks -Method P07Qualify.SceneAndChecks -TimeoutS 600",
+  "same script -Label C2-rehearsal -Method P07Qualify.PlayRehearsal -TimeoutS 300 (C3 optional second launch to re-check fixed-dt replay sha 2f5dce9e...)"
+ ],
+ "acceptance_after_run": "snapshots.json: every snapshot upright=true; fixed, full_face, walk, reduced snapshots eyes_visible and mouth_visible true; settled FaceZoom should show both; settled HighShelf/LowShelf reported as measured. Coordinator inspects pixels independently; I view only a sample. Output is component-level compositor imagery (OnGUI repaints 0), not full UI; real Studio.SelfieUpdate on the unchanged original Studio.unity.",
+ "usage": "unknown; no API spend"
+}

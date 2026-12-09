@@ -1,0 +1,484 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="30" skipped="2" tests="174" time="1442.444" timestamp="2026-12-05T08:33:47.953803-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_side_tasks" name="test_route_persisted_before_generation_and_laya_fallback" time="6.633" /><testcase classname="tests.test_side_tasks" name="test_advisor_ranks_only_eligible_routes" time="7.082" /><testcase classname="tests.test_side_tasks" name="test_status_question_is_deterministic" time="5.402" /><testcase classname="tests.test_side_tasks" name="test_drain_only_inside_registered_supervisor_and_no_parent_contamination" time="5.933" /><testcase classname="tests.test_side_tasks" name="test_global_hold_and_recursion_block_drain" time="11.633" /><testcase classname="tests.test_side_tasks" name="test_child_cancel_in_flight_keeps_late_result_as_evidence_and_parent_intact" time="12.884" /><testcase classname="tests.test_side_tasks" name="test_queued_cancel_and_unknown_hold" time="8.627" /><testcase classname="tests.test_side_tasks" name="test_resource_wait_is_explicit" time="8.678" /><testcase classname="tests.test_side_tasks" name="test_evidence_scope_refuses_unowned_and_changed" time="3.466" /><testcase classname="tests.test_side_tasks" name="test_control_text_cannot_grant_access_to_an_unrelated_artifact" time="4.631" /><testcase classname="tests.test_side_tasks" name="test_promotion_once_dedup_and_stale" time="12.632" /><testcase classname="tests.test_side_tasks" name="test_steer_reaches_dispatch_and_moved_parent_needs_reconcile" time="9.465"><failure message="AssertionError: assert [{'revision':...ts explicit'}] == [{'revision':...ts explicit'}]&#10;  &#10;  At index 0 diff: {'revision': 2, 'note_ref': 'artifacts/ee5c8d0f953094e52dbad6c6efcd2354c0aa0a699cef1fb49e6e9b598f0dabc1.json', 'note': 'Keep qualification limits explicit'} != {'revision': 2, 'note': 'Keep qualification limits explicit'}&#10;  Use -v to get more diff">env = (&lt;hive.storage.Store object at 0x00000191FFDCBA50&gt;, 'wo-624608e9affc8161', [{'op_key': 'sq-0fc34686741291b4:answer:1',...utput_tokens":0}}\n\nSELECTED EVIDENCE:\n-\n\nSIDE QUESTION:\nExplain the gap', 'role': 'user'}], 'model_id': 'base'}])
+
+    def test_steer_reaches_dispatch_and_moved_parent_needs_reconcile(env):
+        s, wo, _ = env
+        with register(s):
+            ST.ask(s, wo, "Explain the gap", intent_id="s1")
+            c = ST.drain(s, boundary="idle")
+        out = ST.steer(s, wo, "Keep qualification limits explicit", expected_revision=1, intent_id="st1")
+        assert out["requirement_revision"] == 2
+&gt;       assert ST.dispatch_inputs(s, s.get(W.JOB + wo))["amendments"] == [{"revision": 2, "note": "Keep qualification limits explicit"}]
+E       AssertionError: assert [{'revision':...ts explicit'}] == [{'revision':...ts explicit'}]
+E         
+E         At index 0 diff: {'revision': 2, 'note_ref': 'artifacts/ee5c8d0f953094e52dbad6c6efcd2354c0aa0a699cef1fb49e6e9b598f0dabc1.json', 'note': 'Keep qualification limits explicit'} != {'revision': 2, 'note': 'Keep qualification limits explicit'}
+E         Use -v to get more diff
+
+tests\test_side_tasks.py:205: AssertionError</failure></testcase><testcase classname="tests.test_side_tasks" name="test_work_order_paths_ignore_side_children" time="6.462" /><testcase classname="tests.test_task_control" name="test_unknown_kind_and_out_of_scope_fields_refuse" time="2.315" /><testcase classname="tests.test_task_control" name="test_status_projection_schema_and_labels" time="2.353" /><testcase classname="tests.test_task_control" name="test_stale_revision_and_turn_refuse_unchanged" time="4.816" /><testcase classname="tests.test_task_control" name="test_held_pause_survives_reopen_and_needs_matching_resume" time="8.736" /><testcase classname="tests.test_task_control" name="test_once_only_repeat_changed_payload_and_prepared_replay" time="6.759" /><testcase classname="tests.test_task_control" name="test_ask_side_cancel_checks_address_and_unsupported_labels" time="9.148" /><testcase classname="tests.test_task_control" name="test_bind_surface_is_provenance_only" time="4.508" /><testcase classname="tests.test_task_control" name="test_submission_lost_ack_does_not_rebind_changed_input" time="6.525" /><testcase classname="tests.test_p04_composition_context" name="test_current_amendment_changes_call_identity_and_unpromoted_side_stays_out" time="14.368" /><testcase classname="tests.test_task_cli" name="test_status_is_a_zero_inference_projection_with_truthful_labels" time="2.095" /><testcase classname="tests.test_task_cli" name="test_missing_usage_is_unknown_not_zero" time="0.269" /><testcase classname="tests.test_task_cli" name="test_public_process_identity_survives_scrubbing" time="0.227" /><testcase classname="tests.test_task_cli" name="test_side_cancel_is_labelled_boundary_emulated" time="2.088" /><testcase classname="tests.test_task_cli" name="test_typed_commands_build_scoped_requests" time="2.599" /><testcase classname="tests.test_task_cli" name="test_dry_run_validates_and_calls_nothing" time="1.738" /><testcase classname="tests.test_task_cli" name="test_retry_with_same_intent_id_does_not_act_twice" time="2.319" /><testcase classname="tests.test_task_cli" name="test_stale_revision_is_refused_unchanged" time="5.554" /><testcase classname="tests.test_task_cli" name="test_generic_intent_file_intake_and_refusals" time="4.119" /><testcase classname="tests.test_task_cli" name="test_new_task_and_enqueue_from_files" time="1.423" /><testcase classname="tests.test_task_cli" name="test_pending_and_bind_are_read_or_provenance_only" time="2.213" /><testcase classname="tests.test_task_cli" name="test_missing_facade_and_missing_store_refuse_cleanly" time="1.642"><failure message="assert (2 == 2 and 'task facade' in '{&quot;error&quot;: &quot;SurfaceRefusal: refused: task_id must name a work order (wo-...) or source job (sj-...)&quot;}\n')">store = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_missing_facade_and_missin0/store')
+tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_missing_facade_and_missin0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000019180136910&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x00000191FFAB9A90&gt;
+
+    def test_missing_facade_and_missing_store_refuse_cleanly(store, tmp_path, monkeypatch, capsys):
+        monkeypatch.setitem(sys.modules, "hive.task_control", None)  # not installed
+        rc, _, err = run(store, ["status", "wo-1"], capsys)
+&gt;       assert rc == 2 and "task facade" in err
+E       assert (2 == 2 and 'task facade' in '{"error": "SurfaceRefusal: refused: task_id must name a work order (wo-...) or source job (sj-...)"}\n')
+
+tests\test_task_cli.py:172: AssertionError</failure></testcase><testcase classname="tests.test_task_cli" name="test_unknown_task_is_a_refusal_not_a_crash" time="1.571" /><testcase classname="tests.test_task_cli" name="test_task_surface_imports_no_execution_or_model_module" time="0.312" /><testcase classname="tests.test_task_cli" name="test_outputs_and_artifact_commands_serve_only_hash_verified_manifest_files" time="4.652" /><testcase classname="tests.test_task_cli" name="test_existing_commands_and_console_flags_still_parse" time="0.602" /><testcase classname="tests.test_task_surface" name="test_canonical_mode_skips_legacy_allocation_recovery_and_creates_nothing" time="3.350" /><testcase classname="tests.test_task_surface" name="test_legacy_mode_still_requires_allowed_root_and_serves_legacy_page" time="2.744" /><testcase classname="tests.test_task_surface" name="test_canonical_page_scope_and_no_unsafe_dom" time="3.637" /><testcase classname="tests.test_task_surface" name="test_legacy_endpoints_and_global_stop_are_not_canonical_controls" time="1.767" /><testcase classname="tests.test_task_surface" name="test_auth_origin_host_and_csrf_checks_apply_to_canonical_endpoints" time="1.979" /><testcase classname="tests.test_task_surface" name="test_projection_view_cursor_reconnect_and_no_private_fields" time="3.698" /><testcase classname="tests.test_task_surface" name="test_intent_post_enqueues_dedupes_and_never_starts_execution" time="3.810" /><testcase classname="tests.test_task_surface" name="test_intent_refusals_never_reach_the_facade" time="3.261" /><testcase classname="tests.test_task_surface" name="test_bind_is_provenance_only_and_validated" time="2.660" /><testcase classname="tests.test_task_surface" name="test_keyboard_interrupt_never_writes_the_legacy_global_stop" time="2.168" /><testcase classname="tests.test_task_surface" name="test_work_manifest_output_is_listed_and_served_with_exact_hash" time="3.581" /><testcase classname="tests.test_task_surface" name="test_changed_missing_or_unlisted_outputs_are_refused" time="2.140" /><testcase classname="tests.test_task_surface" name="test_manifest_cannot_escape_or_follow_links" time="1.844"><skipped type="pytest.skip" message="symlinks unavailable">C:\hive-work\cmp\tests\test_task_surface.py:280: symlinks unavailable</skipped></testcase><testcase classname="tests.test_task_surface" name="test_linked_ancestor_of_output_directory_is_refused" time="3.260" /><testcase classname="tests.test_task_surface" name="test_only_current_adopted_side_answer_is_served" time="6.703" /><testcase classname="tests.test_task_surface" name="test_source_delivery_manifest_outputs_are_served_from_the_artifact_store" time="5.879" /><testcase classname="tests.test_task_surface" name="test_large_outputs_are_listed_but_not_served" time="2.202" /><testcase classname="tests.test_console" name="test_http_origin_host_token_and_no_credential_logging" time="1.621" /><testcase classname="tests.test_console" name="test_submission_paths_body_limits_and_approval_proposal" time="1.919" /><testcase classname="tests.test_console" name="test_stop_remains_responsive_shared_store_replay_and_resume" time="5.284" /><testcase classname="tests.test_console" name="test_only_hashed_named_outputs_download_and_evaluator_redaction" time="4.308" /><testcase classname="tests.test_console" name="test_approved_rollback_only_and_budget_preserved" time="5.253" /><testcase classname="tests.test_console" name="test_combined_form_builds_registered_dag_without_serving_verifier" time="1.636" /><testcase classname="tests.test_console" name="test_symlink_source_refused" time="3.104"><skipped type="pytest.skip" message="symlinks require Windows developer privileges">C:\hive-work\cmp\tests\test_console.py:215: symlinks require Windows developer privileges</skipped></testcase><testcase classname="tests.test_console" name="test_real_exact_inventory_http_artifacts_and_restart_zero_requests" time="20.989" /><testcase classname="tests.test_console" name="test_host_only_oracle_reference_hash_never_contents" time="3.310" /><testcase classname="tests.test_console" name="test_classification_pending_and_oracle_without_approval_fail_closed" time="13.539" /><testcase classname="tests.test_console" name="test_health_is_explicit_read_only_and_redacted" time="3.013" /><testcase classname="tests.test_console" name="test_registered_manifests_preserve_approval_identity_and_terminal_stages" time="2.956" /><testcase classname="tests.test_body_jobs" name="test_fenced_commit_duplicate_crash_and_projection" time="4.644" /><testcase classname="tests.test_body_jobs" name="test_projection_rebuilds_work_order_from_history" time="20.114"><failure message="AssertionError: disk admission: disk admission refused on volume d: (d:\hive-work\p04-checks\p04-integrated-a8bee9eb\pytest\test_projection_rebuilds_work_0\state\output\workorders\wo-901ed4c2195a9109): need 209715284 bytes (output), free 685441024, held by 0 other reservation(s) 0 [], reserve 536870912, available 148570112, shortfall 61145172; wake when current free space and unsettled reservations permit every demanded volume&#10;assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_projection_rebuilds_work_0')
+
+    def test_projection_rebuilds_work_order_from_history(tmp_path):
+        root, jid, _ = fixture(tmp_path)
+        done = W.run_job(root, jid)
+&gt;       assert done["state"] == "VERIFIED", done["blocker"]
+E       AssertionError: disk admission: disk admission refused on volume d: (d:\hive-work\p04-checks\p04-integrated-a8bee9eb\pytest\test_projection_rebuilds_work_0\state\output\workorders\wo-901ed4c2195a9109): need 209715284 bytes (output), free 685441024, held by 0 other reservation(s) 0 [], reserve 536870912, available 148570112, shortfall 61145172; wake when current free space and unsettled reservations permit every demanded volume
+E       assert 'BLOCKED' == 'VERIFIED'
+E         
+E         - VERIFIED
+E         + BLOCKED
+
+tests\test_body_jobs.py:120: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_body_end_to_end_handles_and_disk_lifetime" time="5.771"><failure message="AssertionError: disk admission: disk admission refused on volume d: (d:\hive-work\p04-checks\p04-integrated-a8bee9eb\pytest\test_body_end_to_end_handles_a0\state\output\workorders\wo-8f9e80054bbe341e): need 209715284 bytes (output), free 685379584, held by 0 other reservation(s) 0 [], reserve 536870912, available 148508672, shortfall 61206612; wake when current free space and unsettled reservations permit every demanded volume&#10;assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_body_end_to_end_handles_a0')
+
+    def test_body_end_to_end_handles_and_disk_lifetime(tmp_path):
+        root, jid, counter = fixture(tmp_path)
+        done = W.run_job(root, jid)
+&gt;       assert done["state"] == "VERIFIED", done["blocker"]
+E       AssertionError: disk admission: disk admission refused on volume d: (d:\hive-work\p04-checks\p04-integrated-a8bee9eb\pytest\test_body_end_to_end_handles_a0\state\output\workorders\wo-8f9e80054bbe341e): need 209715284 bytes (output), free 685379584, held by 0 other reservation(s) 0 [], reserve 536870912, available 148508672, shortfall 61206612; wake when current free space and unsettled reservations permit every demanded volume
+E       assert 'BLOCKED' == 'VERIFIED'
+E         
+E         - VERIFIED
+E         + BLOCKED
+
+tests\test_body_jobs.py:130: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_mind_replacement_reattaches_same_body" time="33.457"><failure message="AssertionError: condition not reached">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_mind_replacement_reattach0')
+
+    def test_mind_replacement_reattaches_same_body(tmp_path):
+        root, jid, counter = fixture(tmp_path, "4")
+        m = mind(root, jid)
+&gt;       _, inv = wait_for(lambda: (r := body_rec(root, jid))[1] and r[1].get("native") and r)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_body_jobs.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pred = &lt;function test_mind_replacement_reattaches_same_body.&lt;locals&gt;.&lt;lambda&gt; at 0x00000191FFAAF7E0&gt;
+timeout = 30
+
+    def wait_for(pred, timeout=30):
+        end = time.time() + timeout
+        while time.time() &lt; end:
+            v = pred()
+            if v:
+                return v
+            time.sleep(0.05)
+&gt;       raise AssertionError("condition not reached")
+E       AssertionError: condition not reached
+
+tests\test_body_jobs.py:66: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_lost_acknowledgement_is_reconciled_by_native_readback" time="5.660"><failure message="AssertionError: disk admission: disk admission refused on volume d: (d:\hive-work\p04-checks\p04-integrated-a8bee9eb\pytest\test_lost_acknowledgement_is_r0\state\output\workorders\wo-8e0a72e8a27d2b6b): need 209715284 bytes (output), free 685252608, held by 0 other reservation(s) 0 [], reserve 536870912, available 148381696, shortfall 61333588; wake when current free space and unsettled reservations permit every demanded volume&#10;assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_lost_acknowledgement_is_r0')
+
+    def test_lost_acknowledgement_is_reconciled_by_native_readback(tmp_path):
+        root, jid, counter = fixture(tmp_path)
+        B.set_fault(root, f"{jid}/r1/step-1", "suppress_ack_after_effect", "P02 controlled lost-ack test")
+        done = W.run_job(root, jid)
+&gt;       assert done["state"] == "VERIFIED", done["blocker"]
+E       AssertionError: disk admission: disk admission refused on volume d: (d:\hive-work\p04-checks\p04-integrated-a8bee9eb\pytest\test_lost_acknowledgement_is_r0\state\output\workorders\wo-8e0a72e8a27d2b6b): need 209715284 bytes (output), free 685252608, held by 0 other reservation(s) 0 [], reserve 536870912, available 148381696, shortfall 61333588; wake when current free space and unsettled reservations permit every demanded volume
+E       assert 'BLOCKED' == 'VERIFIED'
+E         
+E         - VERIFIED
+E         + BLOCKED
+
+tests\test_body_jobs.py:174: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_unprovable_lost_ack_stays_unknown_and_never_relaunches" time="5.564"><failure message="AssertionError: assert ('BLOCKED' == 'BLOCKED'&#10;  &#10;    BLOCKED and 'unknown' in 'disk admission: disk admission refused on volume d: (d:\\hive-work\\p04-checks\\p04-integrated-a8bee9eb\\pytest\\test...le 148324352, shortfall 61390932; wake when current free space and unsettled reservations permit every demanded volume')">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_unprovable_lost_ack_stays0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001918033C3D0&gt;
+
+    def test_unprovable_lost_ack_stays_unknown_and_never_relaunches(tmp_path, monkeypatch):
+        root, jid, counter = fixture(tmp_path)
+        monkeypatch.setenv("FAKE_BODY_NO_OUTPUT", "1")
+        s = Store(root)
+        s.set(B.FAULT + f"{jid}/r1/step-1", {"kind": "suppress_ack_after_effect", "label": "test", "controlled_injection": True})
+        s.close()
+        # The adapter exits 0 with empty output; the runner treats {} as ok, applies the fault and never acknowledges.
+        done = W.run_job(root, jid)
+&gt;       assert done["state"] == "BLOCKED" and "unknown" in done["blocker"]
+E       AssertionError: assert ('BLOCKED' == 'BLOCKED'
+E         
+E           BLOCKED and 'unknown' in 'disk admission: disk admission refused on volume d: (d:\\hive-work\\p04-checks\\p04-integrated-a8bee9eb\\pytest\\test...le 148324352, shortfall 61390932; wake when current free space and unsettled reservations permit every demanded volume')
+
+tests\test_body_jobs.py:193: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_duplicate_runner_and_abandoned_launch" time="2.438" /><testcase classname="tests.test_body_jobs" name="test_identity_reuse_and_access_denied" time="0.179" /><testcase classname="tests.test_body_jobs" name="test_reconcile_keeps_unknown_runner_attached" time="31.637"><failure message="AssertionError: condition not reached">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_reconcile_keeps_unknown_r0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191801679D0&gt;
+
+    def test_reconcile_keeps_unknown_runner_attached(tmp_path, monkeypatch):
+        root, jid, counter = fixture(tmp_path, "3")
+        m = mind(root, jid)
+&gt;       wait_for(lambda: (r := body_rec(root, jid))[1] and r[1].get("adapter"))
+
+tests\test_body_jobs.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pred = &lt;function test_reconcile_keeps_unknown_runner_attached.&lt;locals&gt;.&lt;lambda&gt; at 0x00000191FFAAF420&gt;
+timeout = 30
+
+    def wait_for(pred, timeout=30):
+        end = time.time() + timeout
+        while time.time() &lt; end:
+            v = pred()
+            if v:
+                return v
+            time.sleep(0.05)
+&gt;       raise AssertionError("condition not reached")
+E       AssertionError: condition not reached
+
+tests\test_body_jobs.py:66: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_stale_generation_after_amendment_keeps_late_result_as_evidence" time="35.915"><failure message="AssertionError: condition not reached">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_stale_generation_after_am0')
+
+    def test_stale_generation_after_amendment_keeps_late_result_as_evidence(tmp_path):
+        root, jid, counter = fixture(tmp_path, "3")
+        m = mind(root, jid)
+&gt;       wait_for(lambda: (r := body_rec(root, jid))[1] and r[1].get("runner"))
+
+tests\test_body_jobs.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pred = &lt;function test_stale_generation_after_amendment_keeps_late_result_as_evidence.&lt;locals&gt;.&lt;lambda&gt; at 0x00000191FFAAE5C0&gt;
+timeout = 30
+
+    def wait_for(pred, timeout=30):
+        end = time.time() + timeout
+        while time.time() &lt; end:
+            v = pred()
+            if v:
+                return v
+            time.sleep(0.05)
+&gt;       raise AssertionError("condition not reached")
+E       AssertionError: condition not reached
+
+tests\test_body_jobs.py:66: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_held_pause_survives_restart_and_needs_matching_resume" time="9.075" /><testcase classname="tests.test_body_jobs" name="test_checkpoint_pause_is_not_held" time="12.448" /><testcase classname="tests.test_body_jobs" name="test_cancel_separates_request_ack_exit_and_resources" time="32.424"><failure message="AssertionError: condition not reached">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_cancel_separates_request_0')
+
+    def test_cancel_separates_request_ack_exit_and_resources(tmp_path):
+        root, jid, counter = fixture(tmp_path, "20")
+        m = mind(root, jid)
+&gt;       wait_for(lambda: (r := body_rec(root, jid))[1] and r[1].get("native"))
+
+tests\test_body_jobs.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pred = &lt;function test_cancel_separates_request_ack_exit_and_resources.&lt;locals&gt;.&lt;lambda&gt; at 0x00000191FFAAD940&gt;
+timeout = 30
+
+    def wait_for(pred, timeout=30):
+        end = time.time() + timeout
+        while time.time() &lt; end:
+            v = pred()
+            if v:
+                return v
+            time.sleep(0.05)
+&gt;       raise AssertionError("condition not reached")
+E       AssertionError: condition not reached
+
+tests\test_body_jobs.py:66: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_harness_reservation_uses_declared_sdk_and_admitted_temp" time="2.944" /><testcase classname="tests.test_body_jobs" name="test_harness_envelope_binds_resident_context_and_keeps_role_caps" time="3.580" /><testcase classname="tests.test_body_jobs" name="test_harness_unknown_holds_slot_until_completion_evidence" time="4.081" /><testcase classname="tests.test_body_jobs" name="test_harness_finished_without_usage_releases_slot_with_full_charge" time="3.743" /><testcase classname="tests.test_body_jobs" name="test_source_creation_rebuilds_without_a_live_record" time="2.480" /><testcase classname="tests.test_body_jobs" name="test_composition_commit_uses_captured_fence_and_typed_history" time="4.117" /><testcase classname="tests.test_body_jobs" name="test_harness_recovery_without_intent_can_retry_but_unknown_cannot" time="5.241" /><testcase classname="tests.test_body_jobs" name="test_source_stale_generation_cannot_commit_and_late_write_is_evidence" time="10.732" /><testcase classname="tests.test_body_jobs" name="test_source_held_pause_is_not_auto_selected" time="5.991" /><testcase classname="tests.test_body_jobs" name="test_recover_reply_binds_to_the_interrupted_invocation" time="1.488" /><testcase classname="tests.test_body_jobs" name="test_harness_receipt_requires_echo_and_never_fabricates_zero_usage" time="3.174" /><testcase classname="tests.test_body_jobs" name="test_harness_usage_is_booked_once_per_invocation_including_recovery" time="2.868" /><testcase classname="tests.test_work_orders" name="test_recovery_restart_reuse_and_reopened_artifacts" time="20.660" /><testcase classname="tests.test_work_orders" name="test_blocked_job_does_not_hold_supervisor_queue" time="8.476" /><testcase classname="tests.test_work_orders" name="test_tampered_completed_artifact_blocks_resume" time="8.415" /><testcase classname="tests.test_work_orders" name="test_registered_tool_same_action_rework_and_pins" time="3.256"><failure message="AssertionError: disk admission: disk admission refused on volume d: (d:\hive-work\p04-checks\p04-integrated-a8bee9eb\pytest\test_registered_tool_same_acti0\state\output\workorders\wo-f60e4e8d11946c1c): need 209716076 bytes (output), free 683364352, held by 0 other reservation(s) 0 [], reserve 536870912, available 146493440, shortfall 63222636; wake when current free space and unsettled reservations permit every demanded volume&#10;assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_registered_tool_same_acti0')
+
+    def test_registered_tool_same_action_rework_and_pins(tmp_path):
+        root = tmp_path / "state"
+        src = site(tmp_path / "input")
+        reg = registry(tmp_path)
+        c = order(src)
+        c["steps"] = [{"capability": "handoff"}]
+        j = W.submit(root, c, reg)
+        done = W.run_job(root, j["job_id"])
+&gt;       assert done["state"] == "VERIFIED", done["blocker"]
+E       AssertionError: disk admission: disk admission refused on volume d: (d:\hive-work\p04-checks\p04-integrated-a8bee9eb\pytest\test_registered_tool_same_acti0\state\output\workorders\wo-f60e4e8d11946c1c): need 209716076 bytes (output), free 683364352, held by 0 other reservation(s) 0 [], reserve 536870912, available 146493440, shortfall 63222636; wake when current free space and unsettled reservations permit every demanded volume
+E       assert 'BLOCKED' == 'VERIFIED'
+E         
+E         - VERIFIED
+E         + BLOCKED
+
+tests\test_work_orders.py:111: AssertionError</failure></testcase><testcase classname="tests.test_work_orders" name="test_stop_and_live_lease_prevent_execution" time="2.724" /><testcase classname="tests.test_work_orders" name="test_over_budget_observer_cannot_accept" time="8.173" /><testcase classname="tests.test_work_orders" name="test_registry_executable_is_resolved_and_pinned" time="0.235" /><testcase classname="tests.test_work_orders" name="test_interrupted_adapter_preserves_unknown_usage_and_evidence" time="2.685"><failure message="assert 0 is None">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_interrupted_adapter_prese0')
+
+    def test_interrupted_adapter_preserves_unknown_usage_and_evidence(tmp_path):
+        root = tmp_path / "state"
+        reg = registry(tmp_path)
+        spec = json.loads(reg.read_text())
+        spec["capabilities"]["handoff"]["timeout_s"] = 1
+        reg.write_text(json.dumps(spec))
+        (tmp_path / "tool.py").write_text("import time; time.sleep(10)")
+        c = order(site(tmp_path / "input"))
+        c["steps"] = [{"capability": "handoff"}]
+        j = W.submit(root, c, reg)
+        done = W.run_job(root, j["job_id"])
+        assert done["state"] == "BLOCKED"
+&gt;       assert done["usage"]["model_calls"] is None
+E       assert 0 is None
+
+tests\test_work_orders.py:174: AssertionError</failure></testcase><testcase classname="tests.test_work_orders" name="test_repeated_sequence_is_automatically_named" time="22.912" /><testcase classname="tests.test_work_orders" name="test_pause_during_body_finishes_current_step" time="6.505" /><testcase classname="tests.test_work_orders" name="test_explicit_adapter_unknown_outcome_interrupts_without_retry[0]" time="4.402"><failure message="AssertionError: assert ('BLOCKED' == 'BLOCKED'&#10;  &#10;    BLOCKED and 'outcome unknown' in 'disk admission: disk admission refused on volume d: (d:\\hive-work\\p04-checks\\p04-integrated-a8bee9eb\\pytest\\test...le 145809408, shortfall 63906668; wake when current free space and unsettled reservations permit every demanded volume')">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_explicit_adapter_unknown_0')
+exit_code = 0
+
+    @pytest.mark.parametrize("exit_code", [0, 1])
+    def test_explicit_adapter_unknown_outcome_interrupts_without_retry(tmp_path, exit_code):
+        root = tmp_path / "state"
+        reg = registry(tmp_path)
+        # Exercise the actual subprocess/JSON transport and the persisted job state.
+        (tmp_path / "tool.py").write_text("import json,sys\nfrom pathlib import Path\np=json.load(sys.stdin)\nPath(p['artifact']).write_text('partial native candidate')\nprint(json.dumps({'ok':False,'discrepancy':'native timeout; inspect retained candidate','facts':{'outcome_unknown':True}}))\nsys.exit(" + str(exit_code) + ")\n", encoding="utf-8")
+        c = order(site(tmp_path / "input"))
+        c["steps"] = [{"capability": "handoff", "attempts": 3}]
+        j = W.submit(root, c, reg)
+        done = W.run_job(root, j["job_id"])
+&gt;       assert done["state"] == "BLOCKED" and "outcome unknown" in done["blocker"]
+E       AssertionError: assert ('BLOCKED' == 'BLOCKED'
+E         
+E           BLOCKED and 'outcome unknown' in 'disk admission: disk admission refused on volume d: (d:\\hive-work\\p04-checks\\p04-integrated-a8bee9eb\\pytest\\test...le 145809408, shortfall 63906668; wake when current free space and unsettled reservations permit every demanded volume')
+
+tests\test_work_orders.py:223: AssertionError</failure></testcase><testcase classname="tests.test_work_orders" name="test_explicit_adapter_unknown_outcome_interrupts_without_retry[1]" time="2.550"><failure message="AssertionError: assert ('BLOCKED' == 'BLOCKED'&#10;  &#10;    BLOCKED and 'outcome unknown' in 'disk admission: disk admission refused on volume d: (d:\\hive-work\\p04-checks\\p04-integrated-a8bee9eb\\pytest\\test...le 145747968, shortfall 63968108; wake when current free space and unsettled reservations permit every demanded volume')">tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_explicit_adapter_unknown_1')
+exit_code = 1
+
+    @pytest.mark.parametrize("exit_code", [0, 1])
+    def test_explicit_adapter_unknown_outcome_interrupts_without_retry(tmp_path, exit_code):
+        root = tmp_path / "state"
+        reg = registry(tmp_path)
+        # Exercise the actual subprocess/JSON transport and the persisted job state.
+        (tmp_path / "tool.py").write_text("import json,sys\nfrom pathlib import Path\np=json.load(sys.stdin)\nPath(p['artifact']).write_text('partial native candidate')\nprint(json.dumps({'ok':False,'discrepancy':'native timeout; inspect retained candidate','facts':{'outcome_unknown':True}}))\nsys.exit(" + str(exit_code) + ")\n", encoding="utf-8")
+        c = order(site(tmp_path / "input"))
+        c["steps"] = [{"capability": "handoff", "attempts": 3}]
+        j = W.submit(root, c, reg)
+        done = W.run_job(root, j["job_id"])
+&gt;       assert done["state"] == "BLOCKED" and "outcome unknown" in done["blocker"]
+E       AssertionError: assert ('BLOCKED' == 'BLOCKED'
+E         
+E           BLOCKED and 'outcome unknown' in 'disk admission: disk admission refused on volume d: (d:\\hive-work\\p04-checks\\p04-integrated-a8bee9eb\\pytest\\test...le 145747968, shortfall 63968108; wake when current free space and unsettled reservations permit every demanded volume')
+
+tests\test_work_orders.py:223: AssertionError</failure></testcase><testcase classname="tests.test_work_orders" name="test_non_json_adapter_failure_preserves_stderr_diagnostic" time="0.407" /><testcase classname="tests.test_source_workflow" name="test_delivers_verified_patch_with_receipts_and_episode" time="16.565" /><testcase classname="tests.test_source_workflow" name="test_repair_after_failed_check_uses_diagnostic_and_same_job" time="15.131" /><testcase classname="tests.test_source_workflow" name="test_oversize_missing_and_bad_edit_are_precise_not_model_failures" time="44.472" /><testcase classname="tests.test_source_workflow" name="test_model_timeout_and_tool_missing_block_with_next_action" time="17.708" /><testcase classname="tests.test_source_workflow" name="test_fresh_process_resumes_completed_steps_and_reconciles_interrupted_apply" time="28.340" /><testcase classname="tests.test_source_workflow" name="test_interrupted_apply_with_unknown_state_needs_reconciliation" time="20.544" /><testcase classname="tests.test_source_workflow" name="test_resource_gate_blocks_before_any_model_call" time="8.556" /><testcase classname="tests.test_source_workflow" name="test_crlf_source_keeps_its_line_endings_and_the_patch_applies" time="15.747" /><testcase classname="tests.test_source_workflow" name="test_skill_reuse_dispatches_the_same_executor_with_a_current_contract" time="30.570" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_callback_holds_without_consuming_request[pause]" time="1.096" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_callback_holds_without_consuming_request[stop]" time="0.908" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_callback_holds_without_consuming_request[STOP]" time="1.031" /><testcase classname="tests.test_supervisor_control_yield" name="test_repeated_yields_archive_before_reusing_cadence_slot" time="1.799" /><testcase classname="tests.test_supervisor_control_yield" name="test_interrupted_snapshot_archived_and_displaced_writer_cannot_archive" time="1.474" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[None-pause]" time="2.320" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[None-stop]" time="3.496" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[None-STOP]" time="2.033" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[composition_result1-pause]" time="1.740" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[composition_result1-stop]" time="2.207" /><testcase classname="tests.test_supervisor_control_yield" name="test_control_during_unit_yields_before_next_unit_and_preserves_claims[composition_result1-STOP]" time="1.458" /><testcase classname="tests.test_supervisor" name="test_submit_run_once_complete_with_episode" time="5.517"><failure message="AssertionError: assert 'idle' == 'ran'&#10;  &#10;  - ran&#10;  + idle">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_submit_run_once_complete_0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_submit_run_once_complete_0/allowed'))
+
+    def test_submit_run_once_complete_with_episode(env):
+        store, _ = env
+        jid = submit(env)
+        r = job(store, jid)
+        assert r["state"] == "QUEUED" and r["campaign_id"].startswith("c5d-20261128") and len(r["input_manifest_hash"]) == 64
+&gt;       assert sup(env).run(once=True) == "ran"
+E       AssertionError: assert 'idle' == 'ran'
+E         
+E         - ran
+E         + idle
+
+tests\test_supervisor.py:86: AssertionError</failure></testcase><testcase classname="tests.test_supervisor" name="test_failed_goal_is_failure_history_with_stable_signature" time="3.505"><failure message="AssertionError: assert ('WAITING_RESOURCE' == 'FAILED'&#10;  &#10;  - FAILED&#10;  + WAITING_RESOURCE)">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_failed_goal_is_failure_hi0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_failed_goal_is_failure_hi0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191801FC090&gt;
+
+    def test_failed_goal_is_failure_history_with_stable_signature(env, monkeypatch):
+        store, _ = env
+        monkeypatch.setattr(S, "execute_goal", lambda *a, **k: fake_receipt("STEP_FAILED"))
+        jid = submit(env)
+        sup(env).run(once=True)
+        r = job(store, jid)
+&gt;       assert r["state"] == "FAILED" and "STEP_FAILED" in r["reason"]
+E       AssertionError: assert ('WAITING_RESOURCE' == 'FAILED'
+E         
+E         - FAILED
+E         + WAITING_RESOURCE)
+
+tests\test_supervisor.py:104: AssertionError</failure></testcase><testcase classname="tests.test_supervisor" name="test_family_from_plan_ops" time="0.187" /><testcase classname="tests.test_supervisor" name="test_stale_writer_ignored" time="2.536" /><testcase classname="tests.test_supervisor" name="test_dead_lease_executed_records_without_rerun" time="2.529"><failure message="Failed: DID NOT RAISE KeyboardInterrupt">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_dead_lease_executed_recor0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_dead_lease_executed_recor0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191FFAA1F10&gt;
+
+    def test_dead_lease_executed_records_without_rerun(env, monkeypatch):
+        store, _ = env
+        calls, real = [], G.run_goal
+        monkeypatch.setattr(S, "execute_goal", lambda *a, **k: calls.append(1) or real(*a, **k))
+        jid = submit(env)
+        with monkeypatch.context() as m:
+            m.setattr(S.Supervisor, "_record", crash)
+&gt;           with pytest.raises(KeyboardInterrupt):
+E           Failed: DID NOT RAISE KeyboardInterrupt
+
+tests\test_supervisor.py:134: Failed</failure></testcase><testcase classname="tests.test_supervisor" name="test_dead_lease_executing_adopts_terminal_goal_then_records" time="2.837"><failure message="Failed: DID NOT RAISE KeyboardInterrupt">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_dead_lease_executing_adop0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_dead_lease_executing_adop0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191FFD45510&gt;
+
+    def test_dead_lease_executing_adopts_terminal_goal_then_records(env, monkeypatch):
+        store, _ = env
+        calls, real = [], G.run_goal
+        monkeypatch.setattr(S, "execute_goal", lambda *a, **k: calls.append(1) or real(*a, **k))
+        jid = submit(env)
+        with monkeypatch.context() as m:
+            m.setattr(S.Supervisor, "_executed", crash)
+&gt;           with pytest.raises(KeyboardInterrupt):
+E           Failed: DID NOT RAISE KeyboardInterrupt
+
+tests\test_supervisor.py:153: Failed</failure></testcase><testcase classname="tests.test_supervisor" name="test_dead_lease_executing_without_goal_record_reruns_once" time="2.342"><failure message="Failed: DID NOT RAISE KeyboardInterrupt">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_dead_lease_executing_with0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_dead_lease_executing_with0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191FFE8BC10&gt;
+
+    def test_dead_lease_executing_without_goal_record_reruns_once(env, monkeypatch):
+        store, _ = env
+        jid = submit(env)
+        with monkeypatch.context() as m:
+            m.setattr(S, "execute_goal", crash)
+&gt;           with pytest.raises(KeyboardInterrupt):
+E           Failed: DID NOT RAISE KeyboardInterrupt
+
+tests\test_supervisor.py:169: Failed</failure></testcase><testcase classname="tests.test_supervisor" name="test_dead_lease_discovery_goal_in_flight_fails_uncertain" time="1.805"><failure message="Failed: DID NOT RAISE KeyboardInterrupt">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_dead_lease_discovery_goal0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_dead_lease_discovery_goal0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191FFCE8E50&gt;
+
+    def test_dead_lease_discovery_goal_in_flight_fails_uncertain(env, monkeypatch):
+        store, _ = env
+        jid = submit(env, allow_discovery=True)
+        with monkeypatch.context() as m:
+            m.setattr(S, "execute_goal", crash)
+&gt;           with pytest.raises(KeyboardInterrupt):
+E           Failed: DID NOT RAISE KeyboardInterrupt
+
+tests\test_supervisor.py:184: Failed</failure></testcase><testcase classname="tests.test_supervisor" name="test_live_lease_is_left_alone" time="3.481" /><testcase classname="tests.test_supervisor" name="test_pause_resume_stop_flags_and_job_stop" time="5.451" /><testcase classname="tests.test_supervisor" name="test_global_stop_file_holds_claims" time="2.186" /><testcase classname="tests.test_supervisor" name="test_resource_wait_is_bounded" time="3.374" /><testcase classname="tests.test_supervisor" name="test_waiting_job_not_retried_before_retry_after" time="4.679" /><testcase classname="tests.test_supervisor" name="test_discovery_jobs_do_not_overlap" time="3.047" /><testcase classname="tests.test_supervisor" name="test_maintenance_cadence_8_episodes_and_4h" time="3.001"><failure message="AssertionError: assert 'idle' == 'ran'&#10;  &#10;  - ran&#10;  + idle">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_maintenance_cadence_8_epi0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_maintenance_cadence_8_epi0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191FFB43D10&gt;
+
+    def test_maintenance_cadence_8_episodes_and_4h(env, monkeypatch):
+        store, _ = env
+        monkeypatch.setattr(S, "execute_goal", lambda *a, **k: fake_receipt("STEP_FAILED"))
+        t = [5000.0]
+        clock = lambda: t[0]
+        for i in range(7):
+&gt;           submit(env); assert sup(env, clock=clock).run(once=True) == "ran"
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert 'idle' == 'ran'
+E             
+E             - ran
+E             + idle
+
+tests\test_supervisor.py:265: AssertionError</failure></testcase><testcase classname="tests.test_supervisor" name="test_no_maintenance_after_4h_without_new_episode" time="1.561" /><testcase classname="tests.test_supervisor" name="test_maintenance_yields_to_queued_job" time="2.707"><failure message="AssertionError: assert 'maintenance' == 'ran'&#10;  &#10;  - ran&#10;  + maintenance">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_maintenance_yields_to_que0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_maintenance_yields_to_que0/allowed'))
+
+    def test_maintenance_yields_to_queued_job(env):
+        store, _ = env
+        s = sup(env)
+        submit(env)
+        seed_episodes(s, 8)
+        assert s.maintenance_due()
+        s._hold()
+        s.maintenance()
+        assert kv(store, "supervisor/maintenance/1")["state"] == "YIELDED" and s.maintenance_due()  # still due
+&gt;       assert s.step() == "ran"  # the queued job wins over maintenance
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'maintenance' == 'ran'
+E         
+E         - ran
+E         + maintenance
+
+tests\test_supervisor.py:303: AssertionError</failure></testcase><testcase classname="tests.test_supervisor" name="test_maintenance_uses_wo03_module_when_present" time="1.988" /><testcase classname="tests.test_supervisor" name="test_prefs_persist_and_change_result_and_wall_cannot_rise" time="4.878"><failure message="AssertionError: None&#10;assert 'WAITING_RESOURCE' == 'COMPLETE'&#10;  &#10;  - COMPLETE&#10;  + WAITING_RESOURCE">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_prefs_persist_and_change_0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_prefs_persist_and_change_0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191FFB6BD10&gt;
+
+    def test_prefs_persist_and_change_result_and_wall_cannot_rise(env, monkeypatch):
+        store, _ = env
+        walls = []
+        monkeypatch.setattr(S, "execute_goal", lambda root, contract, *a, **k: walls.append(contract["budget"]["wall_s"]) or fake_receipt())
+        s = Store(store)
+        for bad in (("unknown", "x"), ("report_format", "html"), ("max_job_wall_s", "0")):
+            with pytest.raises(ValueError): S.set_pref(s, *bad)
+        S.set_pref(s, "report_format", "markdown"); S.set_pref(s, "max_job_wall_s", "99999"); s.close()
+        assert S._with(store, S.prefs) == {"report_format": "markdown", "max_job_wall_s": 99999}  # a new Store sees them
+        jid = submit(env)
+        sup(env).run(once=True)
+        r = job(store, jid)
+&gt;       assert r["state"] == "COMPLETE", r["reason"]
+E       AssertionError: None
+E       assert 'WAITING_RESOURCE' == 'COMPLETE'
+E         
+E         - COMPLETE
+E         + WAITING_RESOURCE
+
+tests\test_supervisor.py:330: AssertionError</failure></testcase><testcase classname="tests.test_supervisor" name="test_cli_submit_status_result_prefs" time="3.382"><failure message="AssertionError: assert (0 == 0 and 'idle' == 'ran'&#10; +  where 0 = &lt;function main at 0x00000191FEA600E0&gt;((['--store', 'D:\\hive-work\\p04-checks\\p04-integrated-a8bee9eb\\pytest\\test_cli_submit_status_result_0\\s'] + ['supervisor', 'run', '--once']))&#10; +    where &lt;function main at 0x00000191FEA600E0&gt; = cli.main&#10;  &#10;  - ran&#10;  + idle)">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_cli_submit_status_result_0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_cli_submit_status_result_0/allowed'))
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x00000191FFD9C390&gt;
+
+    def test_cli_submit_status_result_prefs(env, capsys):
+        store, allowed = env
+        base = ["--store", str(store)]
+        assert cli.main(base + ["job", "submit", GOAL, "one.csv", "--allowed-root", str(allowed)]) == 0
+        jid = json.loads(capsys.readouterr().out)["job_id"]
+&gt;       assert cli.main(base + ["supervisor", "run", "--once"]) == 0 and json.loads(capsys.readouterr().out)["exit"] == "ran"
+E       AssertionError: assert (0 == 0 and 'idle' == 'ran'
+E        +  where 0 = &lt;function main at 0x00000191FEA600E0&gt;((['--store', 'D:\\hive-work\\p04-checks\\p04-integrated-a8bee9eb\\pytest\\test_cli_submit_status_result_0\\s'] + ['supervisor', 'run', '--once']))
+E        +    where &lt;function main at 0x00000191FEA600E0&gt; = cli.main
+E         
+E         - ran
+E         + idle)
+
+tests\test_supervisor.py:345: AssertionError</failure></testcase><testcase classname="tests.test_supervisor" name="test_real_subprocess_kill_mid_execution_then_restart" time="92.949"><failure message="AssertionError: supervisor never reached execution&#10;assert False&#10; +  where False = exists()&#10; +    where exists = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_real_subprocess_kill_mid_0/hook') / 'started').exists">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_real_subprocess_kill_mid_0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_real_subprocess_kill_mid_0/allowed'))
+tmp_path = WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_real_subprocess_kill_mid_0')
+
+    def test_real_subprocess_kill_mid_execution_then_restart(env, tmp_path):
+        store, _ = env
+        jid = submit(env)
+        hook = tmp_path / "hook"; hook.mkdir()
+        (hook / "sitecustomize.py").write_text(SITECUSTOMIZE, encoding="utf-8")
+        penv = dict(os.environ, PYTHONPATH=os.pathsep.join([str(hook), str(ROOT / "src")]), SUP_TEST_DIR=str(hook), SUP_SLOW="60")
+        cmd = [sys.executable, "-m", "hive", "--store", str(store), "supervisor", "run", "--max-idle-s", "3", "--once"]
+        p = subprocess.Popen(cmd, env=penv, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            end = time.time() + 90
+            while not (hook / "started").exists() and time.time() &lt; end:
+                time.sleep(0.1)
+&gt;           assert (hook / "started").exists(), "supervisor never reached execution"
+E           AssertionError: supervisor never reached execution
+E           assert False
+E            +  where False = exists()
+E            +    where exists = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_real_subprocess_kill_mid_0/hook') / 'started').exists
+
+tests\test_supervisor.py:390: AssertionError</failure></testcase><testcase classname="tests.test_supervisor" name="test_stop_mid_discovery_gets_the_job_stop_path_and_leaves_no_ghost_episode" time="7.342"><failure message="AssertionError: assert [] == [WindowsPath(...4b301045303')]&#10;  &#10;  Right contains one more item: WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_stop_mid_discovery_gets_t0/s/supervisor/stop/j-84b301045303')&#10;  Use -v to get more diff">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_stop_mid_discovery_gets_t0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_stop_mid_discovery_gets_t0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191800B8090&gt;
+
+    def test_stop_mid_discovery_gets_the_job_stop_path_and_leaves_no_ghost_episode(env, monkeypatch):
+        store, _ = env
+        seen = []
+        monkeypatch.setattr(S, "execute_goal", lambda *a, **k: discovery_receipt())
+        jid = submit(env, allow_discovery=True)
+    
+        def disc(root, exp, stop_path=None):
+            seen.append(stop_path); S.stop_job(store, jid)  # the operator stops the job while the experiment runs
+            return {"state": "STOPPED"}
+        monkeypatch.setattr(S, "run_discovery", disc)
+        sup(env).run(once=True)
+&gt;       assert seen == [store / "supervisor" / "stop" / jid]
+E       AssertionError: assert [] == [WindowsPath(...4b301045303')]
+E         
+E         Right contains one more item: WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_stop_mid_discovery_gets_t0/s/supervisor/stop/j-84b301045303')
+E         Use -v to get more diff
+
+tests\test_supervisor.py:429: AssertionError</failure></testcase><testcase classname="tests.test_supervisor" name="test_record_checks_the_lease_before_starting_discovery" time="6.895"><failure message="Failed: DID NOT RAISE KeyboardInterrupt">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_record_checks_the_lease_b0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_record_checks_the_lease_b0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191FFAE7490&gt;
+
+    def test_record_checks_the_lease_before_starting_discovery(env, monkeypatch):
+        store, _ = env
+        monkeypatch.setattr(S, "execute_goal", lambda *a, **k: discovery_receipt())
+        jid = submit(env, allow_discovery=True)
+        with monkeypatch.context() as m:
+            m.setattr(S.Supervisor, "_record", crash)
+&gt;           with pytest.raises(KeyboardInterrupt):
+E           Failed: DID NOT RAISE KeyboardInterrupt
+
+tests\test_supervisor.py:440: Failed</failure></testcase><testcase classname="tests.test_supervisor" name="test_stale_finish_writes_no_ghost_episode" time="6.571" /><testcase classname="tests.test_supervisor" name="test_crash_between_finish_cas_and_episode_is_backfilled" time="7.222"><failure message="Failed: DID NOT RAISE KeyboardInterrupt">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_crash_between_finish_cas_0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_crash_between_finish_cas_0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191FE8ACD10&gt;
+
+    def test_crash_between_finish_cas_and_episode_is_backfilled(env, monkeypatch):
+        store, _ = env
+        jid = submit(env)
+        with monkeypatch.context() as m:
+            m.setattr(S.Supervisor, "_episode", crash)
+&gt;           with pytest.raises(KeyboardInterrupt):
+E           Failed: DID NOT RAISE KeyboardInterrupt
+
+tests\test_supervisor.py:466: Failed</failure></testcase><testcase classname="tests.test_supervisor" name="test_paused_or_stopped_supervisor_never_recovers" time="6.363" /><testcase classname="tests.test_supervisor" name="test_busy_gpu_wait_does_not_count_but_disk_wait_does" time="10.103"><failure message="AssertionError: assert ('FAILED' == 'WAITING_RESOURCE'&#10;  &#10;  - WAITING_RESOURCE&#10;  + FAILED)">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_busy_gpu_wait_does_not_co0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_busy_gpu_wait_does_not_co0/allowed'))
+
+    def test_busy_gpu_wait_does_not_count_but_disk_wait_does(env):
+        store, _ = env
+        a, b = submit(env, allow_discovery=True), submit(env, allow_discovery=True)
+        sup(env).claim(a)
+        t = [0.0]
+        for _ in range(4):
+            sup(env, clock=lambda: t[0], max_waits=1, wait_s=10).run(once=True)
+            t[0] += 11
+        r = job(store, b)
+&gt;       assert r["state"] == "WAITING_RESOURCE" and r["waits"] == 0
+E       AssertionError: assert ('FAILED' == 'WAITING_RESOURCE'
+E         
+E         - WAITING_RESOURCE
+E         + FAILED)
+
+tests\test_supervisor.py:498: AssertionError</failure></testcase><testcase classname="tests.test_supervisor" name="test_queue_waiting_counts_waiting_resource_jobs" time="6.196" /><testcase classname="tests.test_supervisor" name="test_singleton_lease_refuses_a_live_second_supervisor_and_takes_over_a_dead_one" time="10.853" /><testcase classname="tests.test_supervisor" name="test_maintenance_is_fenced_to_the_instance_and_numbered_in_one_txn" time="10.291" /><testcase classname="tests.test_supervisor" name="test_maintenance_crash_is_recorded_failed_and_does_not_crash_loop" time="5.603" /><testcase classname="tests.test_supervisor" name="test_start_token_pid_reuse_is_dead_and_unconfirmable_token_uses_heartbeat" time="9.211" /><testcase classname="tests.test_supervisor" name="test_executing_adopts_only_a_goal_created_after_the_checkpoint" time="5.237"><failure message="Failed: DID NOT RAISE KeyboardInterrupt">env = (WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_executing_adopts_only_a_g0/s'), WindowsPath('D:/hive-work/p04-checks/p04-integrated-a8bee9eb/pytest/test_executing_adopts_only_a_g0/allowed'))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000191FFD7F790&gt;
+
+    def test_executing_adopts_only_a_goal_created_after_the_checkpoint(env, monkeypatch):
+        store, _ = env
+        jid = submit(env)
+        with monkeypatch.context() as m:
+            m.setattr(S, "execute_goal", crash)
+&gt;           with pytest.raises(KeyboardInterrupt):
+E           Failed: DID NOT RAISE KeyboardInterrupt
+
+tests\test_supervisor.py:581: Failed</failure></testcase><testcase classname="tests.test_compositions" name="test_research_decision_observation_retention_and_fresh_process_reuse" time="32.028" /><testcase classname="tests.test_compositions" name="test_model_cannot_mutate_arguments_or_make_failed_observer_pass" time="8.325" /><testcase classname="tests.test_compositions" name="test_checker_resume_keeps_completed_artifact_and_call_budget" time="15.721" /><testcase classname="tests.test_compositions" name="test_unknown_inflight_model_action_cannot_repeat" time="12.449" /><testcase classname="tests.test_compositions" name="test_invalid_final_response_retries_without_refunding_usage[]" time="35.431" /><testcase classname="tests.test_compositions" name="test_invalid_final_response_retries_without_refunding_usage[{}]" time="38.191" /><testcase classname="tests.test_compositions" name="test_invalid_final_response_retries_without_refunding_usage[{&quot;research&quot;:&quot;guide.txt&quot;}]" time="37.236" /><testcase classname="tests.test_compositions" name="test_whole_job_budget_stops_checker_without_false_completion" time="16.360" /><testcase classname="tests.test_compositions" name="test_research_confined_and_content_bound" time="0.787" /><testcase classname="tests.test_compositions" name="test_required_research_cannot_be_skipped_by_the_provider" time="8.828" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg0]" time="0.775" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg1]" time="0.410" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg2]" time="0.192" /><testcase classname="tests.test_compositions" name="test_invalid_recipe_does_not_queue[cfg3]" time="0.599" /><testcase classname="tests.test_compositions" name="test_bounded_improvement_uses_existing_queue_and_keeps_rollback" time="72.944" /><testcase classname="tests.test_compositions" name="test_changed_evidence_is_not_used_as_a_verified_procedure" time="36.832" /></testsuite></testsuites>

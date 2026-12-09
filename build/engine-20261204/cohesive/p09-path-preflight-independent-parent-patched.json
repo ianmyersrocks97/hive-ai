@@ -1,0 +1,44 @@
+{
+  "schema": "p09-independent-path-preflight-check-v1",
+  "candidate_workspace": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\par",
+  "candidate_source_sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+  "checker_sha256": "500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece",
+  "scratch": "C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-par\\check-4a119ecb",
+  "platform": "win32",
+  "long_paths_enabled": 0,
+  "classification": "controlled_fixture_from_real_operational_defect",
+  "independent_dataset_holdout": false,
+  "cases": [
+    {
+      "case": "short-root-and-prepared-resume",
+      "passed": true,
+      "members": {
+        "00-safe.txt": "ef1a4eaf98b30972ffb668d6b113a02f18aeecde7af723a6e8fd498ae0e3386e",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt": "ff393c8d2b32bbf752112717a2e40401173b3ee0ab13a80ced9a006e0c359b94",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt": "428c7905a7da16213baec2d658807c925d217f3cdfdf02c0d4f064d7384f6fdc"
+      }
+    },
+    {
+      "case": "long-root-preflight",
+      "passed": true,
+      "caught": {
+        "type": "PreparationRepairable",
+        "reason": "snapshot paths exceed the Windows MAX_PATH limit (260; long paths are not enabled for this process): 3 member(s) cannot be created under C:\\hive-work\\p09-checks\\ppi-20261206-a\\ck-par\\check-4a119ecb\\long\\rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\\job\\work (longest destination 273 characters): 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt', 'zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt'",
+        "items": [
+          "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+          "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+        ],
+        "next_action": "shorten workdir_root in the contract to at most 123 characters (for example C:/hw) and run the job again; nothing was extracted and the existing work tree is unchanged"
+      },
+      "offending_members": [
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/file.txt",
+        "zz/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/second.txt"
+      ],
+      "work_unchanged": true,
+      "unexpected_written_members": [],
+      "baseline_absent": true
+    }
+  ],
+  "passed": true
+}

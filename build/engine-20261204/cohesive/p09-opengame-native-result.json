@@ -1,0 +1,74 @@
+{
+  "lane": "P09 laneD OpenGame native boundary",
+  "recorded": "2026-12-06",
+  "overall": "PARTIAL_ADVANCE: source closure + native tool discovery PASS; dependency closure NOT supported offline; native project operation BLOCKED before any project was created. Nothing here is an OpenGame project result.",
+  "claims": {
+    "A_source_closure": {
+      "status": "PASS",
+      "evidence": "Owned git repo C:/hive-work/opengame-native-04d426f, official https://github.com/nexu-io/opengame.git, exactly 04d426f094d2a77374c3f3307514343dc63d6c9b (HEAD verified, git status clean apart from _scratch/). Blob ids package.json 9dfb433d, package-lock.json 090fcae7, mcp.ts b44d8258, shared/inline-video-result.js 0089358e equal the donor's. 315 files materialized sparse (mcp.ts relative-import closure + referenced data files); 15,623-path tree retained (skip-worktree).",
+      "answer_to_first_question": "The missing shared/inline-video-result.js is NOT TS build resolution: it exists in the pinned tree and in the donor object store. The donor working tree is simply incomplete (promisor blob:none clone, 221/13,013 blobs; 8 files under shared/ on disk).",
+      "limits": "Sparse, not the complete 13,013-blob tree; studio/, desktop/, templates/, library media were not fetched."
+    },
+    "B_dependency_closure": {
+      "status": "NOT_SUPPORTED_OFFLINE",
+      "authentic_lockfile": "package-lock.json lockfileVersion 3, 1,560 entries, pins @modelcontextprotocol/server 2.4.0 (sha512-rgR9yx...). No lockfile or version invented.",
+      "attempt": "npm ci --ignore-scripts --offline (isolated empty npm cache, redirected HOME/APPDATA/TEMP), 4.3 s, exit 1: ENOTCACHED zustand-5.0.11.tgz (first miss reported). Partial node_modules left by npm was empty dirs and was removed from the owned root.",
+      "shared_cache_read_only_coverage": "D:/Caches/npm index: 239 of 1,553 resolved lock packages cached (1,192 prod; 982 prod misses). @modelcontextprotocol/server@2.4.0, core, zod@4.6.7 are NOT cached. The shared cache was only read, never written.",
+      "no_download_performed": true,
+      "note": "mcp.ts has no static bare-package import at load; @modelcontextprotocol/server is reached only by a dynamic import for the modern (2026-07-28 envelope) protocol. So B is not needed for tier C below but is needed for the studio build in D."
+    },
+    "C_tool_discovery": {
+      "status": "PASS (legacy MCP path, source-only, no dependencies installed)",
+      "entry": "C:/Program Files/nodejs/node.exe --experimental-strip-types mcp.ts, cwd owned root, Node v24.19.0",
+      "identity": {"serverInfo.name": "opendesign", "title": "OpenDesign", "version": "0.0.1", "protocolVersion": "2025-11-25", "capabilities": ["tools", "resources"]},
+      "tools_advertised_by_server": ["opendesign_discover", "opendesign_catalog", "opendesign_project_read", "opendesign_file_read", "opendesign_asset_read", "opendesign_verify", "opendesign_project_write", "opendesign_file_write", "opendesign_asset_write", "opendesign_studio_action", "opendesign_capability_run", "opendesign_job_read", "opendesign_publish", "opendesign_present", "opendesign_job_write"],
+      "also": "resources/list answered (opendesign://workflow/* guides). resources/read opendesign://workflow/game/start errored: skills/opendesign/references/game/start.md not materialized (not fetched; not needed for the claims).",
+      "label": "This is the pinned product's own MCP surface. It is NOT a protocol 2026-07-28 / SDK-2.4.0 test: that path was not exercised."
+    },
+    "D_project_operation": {
+      "status": "BLOCKED_BEFORE_ANY_PROJECT_WRITE",
+      "native_attempts": "opendesign_discover target=workspace and opendesign_project_read action=list studio=game (both read-only) -> isError TOOL_FAILED ('Motion preview process exited, see preview.log').",
+      "root_cause": "Every kernel tool call goes through ensureService() -> preview.ts spawns server.ts, whose startServer() requires studio/build/index.html ('editor not built, run npm run build:studio'; _scratch/data/preview.log). build:studio = build:inline + build:template-cards + vite build + template guide, which needs the full pinned dev+prod closure (1,553 packages; 85% not in the offline cache) and the studio/ source tree. Intended native operation (not run): opendesign_project_write create studio=game, then opendesign_file_write / project_read / file_read.",
+      "not_done_on_purpose": "No placeholder studio/build/index.html, no hand-made server, no HTML/MP4 fallback: that would bypass the product gate and would not be an OpenGame result."
+    },
+    "E_fresh_process_reopen": {"status": "NOT_REACHED", "reason": "no project exists; only independent fresh processes for read-only discovery (6 sessions)."}
+  },
+  "attempts_preserved": {
+    "initial_failed_probe_historical": "ERR_MODULE_NOT_FOUND shared/inline-video-result.js (donor, from provider-readiness.json)",
+    "native-discover1": "owned root: ENOENT shared/template-config.json (data file read at import time), exit 1",
+    "native-discover2": "ENOENT scripts/runtime-lock.json (editor-runtime.ts), exit 1",
+    "native-discover3": "ENOENT docs/readme/opendesign-symbol.svg (icons read at load), exit 1",
+    "native-discover4": "exit 0: initialize + tools/list OK (15 tools)",
+    "native-resources1": "exit 0: resources/list OK, resources/read ENOENT skills/.../game/start.md",
+    "native-workspace1": "exit 0 process, both tools/call TOOL_FAILED (studio not built)",
+    "npm-ci-offline": "exit 1 ENOTCACHED zustand-5.0.11",
+    "logs": "cohesive/p09-opengame-logs/ (01-08 step logs, native-*.json transcripts with pids/start tokens/durations/stderr, steps-*.json)"
+  },
+  "counts_and_durations": {
+    "native_sessions": 6,
+    "jsonrpc_messages_sent": 14,
+    "session_durations_s": {"discover1": 0.41, "discover2": 0.46, "discover3": 0.50, "discover4": 0.52, "resources1": 0.53, "workspace1": 2.13},
+    "tools_list_latency_s": 0.498,
+    "github_calls": "1 filtered git fetch (1.4 s, 0.7 MB .git) + 28 sparse-checkout rounds (4 materialize runs x 7), each at most one batched blob fetch; exact blob-fetch count not logged = unknown",
+    "npm_ci_s": 4.3,
+    "model_gpu_calls": 0,
+    "added_provider_spend_usd": 0,
+    "long_lived_processes_left": 0,
+    "stop_method": "stdin EOF; no process needed termination; post-run process scan for the owned path found none"
+  },
+  "disk": {
+    "reservation_stage1": {"rid": "dk-6747b7feb271", "op_key": "p09-opengame-native-stage1-source", "owner_pid": 17908, "owner_token": "134410531383814959", "demand_owned_root_bytes": 67108864, "demand_store_record_bytes": 16777216, "admission_available_before_c_bytes": 22273097728, "state": "RELEASED ok"},
+    "root_hold_dk-bb2e4055a3ec": "verified RESERVED with live token 134410452943140077 before first write, after stage 1, and still RESERVED at end; covers cohesive/p09-opengame-* reports",
+    "observed_growth_owned_root_bytes": 16580441,
+    "owned_root_final_kb": {"total": 9785, "dot_git": 5443, "_scratch": 3217},
+    "unknown": "Growth outside the owned root (OS temp/AV scan, git global state) was redirected but not independently measured; no writes outside were detected. Canonical store record growth was not separately measured (observe_growth=false; 16 MiB reserved).",
+    "no_retro_admission": "reservation preceded the first git init/fetch/npm/native run; the earlier read-only donor/cache inspection wrote nothing."
+  },
+  "next": {
+    "owner": "root / HIVE OpenGame dependency lane",
+    "decision_needed": "Authorize a SIZED admission to fetch the exact lock-pinned closure (npm ci --ignore-scripts with network, lockfile integrity checked) plus the studio/ source tree and run npm run build:studio. Not done here: ~1,300 uncached packages, installed size unmeasured (estimate several hundred MB to >1 GB on C:, which had ~22 GB free), no weight copies. Measure first with `npm ci --dry-run` metadata or registry unpackedSize before reserving.",
+    "after_that": "node --experimental-strip-types mcp.ts, opendesign_project_write create studio=game (prompt/style/orientation only; confirm no model call occurs), opendesign_file_write write one file, stop owned PIDs by start token, start a fresh process, opendesign_project_read get + opendesign_file_read, whole-result hash check vs receipts.",
+    "cheaper_optional": "Exact lock-pinned @modelcontextprotocol/server 2.4.0 + core + zod tarballs (small) would test the modern-envelope protocol path only; it will not unblock D."
+  },
+  "unchanged": ["donor (no git write/checkout/restore; working tree and .git untouched)", "src/config/shared code", "provider-readiness.json (successor field is in this file)", "canonical jobs/store except the reservation record settle", "no .pyc written"]
+}

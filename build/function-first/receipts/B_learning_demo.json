@@ -1,0 +1,492 @@
+{
+ "label": "SCRATCH FIXTURE store; repos/checks are real, the repo-editing model is a loopback stub",
+ "store": "C:\\hive-work\\demo\\b-learning",
+ "steps": [
+  {
+   "step": "captured",
+   "job": "sj-11f261ecd453",
+   "outcome": "VERIFIED",
+   "skill": "sk-8b0d07ed29a7",
+   "capture": "CAPTURED"
+  },
+  {
+   "step": "fresh_process_invocation",
+   "pid_note": "fresh interpreter",
+   "retrieved": [
+    "sk-8b0d07ed29a7"
+   ],
+   "state": "VERIFIED",
+   "job": "sj-8179fa3d5788",
+   "skill": "sk-8b0d07ed29a7",
+   "shadow": {
+    "authoritative": "deterministic_prior",
+    "prior_decision": true,
+    "prereq_ok": true,
+    "status": "COLLECTING_DATA",
+    "ranker_p": null,
+    "confidence": null,
+    "final": true
+   },
+   "job_outcome": "VERIFIED",
+   "job_skills": {
+    "invoked": "sk-8b0d07ed29a7",
+    "retrieval": {
+     "ids": [
+      "sk-8b0d07ed29a7"
+     ],
+     "route": null,
+     "state": "ok"
+    },
+    "retrieved": [
+     "sk-8b0d07ed29a7"
+    ]
+   }
+  },
+  {
+   "step": "executions",
+   "verified_by_skill": 7,
+   "failed_by_skill": 4,
+   "justified_declines": 4
+  },
+  {
+   "step": "maintenance_cycles",
+   "cycles": [
+    {
+     "cycle": 0,
+     "unit": {
+      "tier": 1,
+      "kind": "run_improvement",
+      "id": "imp-06cb6af1c8af87",
+      "did_work": true,
+      "outcome": "CANDIDATE",
+      "status": "AWAITING_CHECK",
+      "next_action": "verify_candidate (re-run the failed contract and prior verified contracts through the source workflow)",
+      "detail": {
+       "resource_delta": {
+        "in_tokens": 538,
+        "out_tokens": 72
+       },
+       "delta": {
+        "ops": [
+         {
+          "op": "decline.add",
+          "id": "no_b11_keyword",
+          "keywords": [
+           "b11"
+          ],
+          "extensions": []
+         }
+        ],
+        "generator": "openai/gpt-oss-20b"
+       },
+       "note": null
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "verify_candidate imp-06cb6af1c8af87"
+    },
+    {
+     "cycle": 1,
+     "unit": {
+      "tier": 1,
+      "kind": "verify_candidate",
+      "id": "imp-06cb6af1c8af87",
+      "did_work": true,
+      "outcome": "REJECTED",
+      "status": null,
+      "next_action": "narrow again from remaining_failures",
+      "detail": {
+       "why": "motivating=DECLINED_AS_INTENDED, regressions=3"
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "run_improvement imp-bdbb7955c7b7ed"
+    },
+    {
+     "cycle": 2,
+     "unit": {
+      "tier": 1,
+      "kind": "run_improvement",
+      "id": "imp-bdbb7955c7b7ed",
+      "did_work": true,
+      "outcome": "CANDIDATE",
+      "status": "AWAITING_CHECK",
+      "next_action": "verify_candidate (re-run the failed contract and prior verified contracts through the source workflow)",
+      "detail": {
+       "resource_delta": {
+        "in_tokens": 538,
+        "out_tokens": 58
+       },
+       "delta": {
+        "ops": [
+         {
+          "op": "decline.add",
+          "id": "b12",
+          "keywords": [
+           "b12"
+          ],
+          "extensions": []
+         }
+        ],
+        "generator": "openai/gpt-oss-20b"
+       },
+       "note": null
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "verify_candidate imp-bdbb7955c7b7ed"
+    },
+    {
+     "cycle": 3,
+     "unit": {
+      "tier": 1,
+      "kind": "verify_candidate",
+      "id": "imp-bdbb7955c7b7ed",
+      "did_work": true,
+      "outcome": "REJECTED",
+      "status": null,
+      "next_action": "narrow again from remaining_failures",
+      "detail": {
+       "why": "motivating=DECLINED_AS_INTENDED, regressions=3"
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "run_improvement imp-cbdafb761937f5"
+    },
+    {
+     "cycle": 4,
+     "unit": {
+      "tier": 1,
+      "kind": "run_improvement",
+      "id": "imp-cbdafb761937f5",
+      "did_work": true,
+      "outcome": "CANDIDATE",
+      "status": "AWAITING_CHECK",
+      "next_action": "verify_candidate (re-run the failed contract and prior verified contracts through the source workflow)",
+      "detail": {
+       "resource_delta": {
+        "in_tokens": 535,
+        "out_tokens": 110
+       },
+       "delta": {
+        "ops": [
+         {
+          "op": "decline.add",
+          "id": "check_failed_decline",
+          "keywords": [],
+          "extensions": []
+         }
+        ],
+        "generator": "openai/gpt-oss-20b"
+       },
+       "note": null
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "verify_candidate imp-cbdafb761937f5"
+    },
+    {
+     "cycle": 5,
+     "unit": {
+      "tier": 1,
+      "kind": "verify_candidate",
+      "id": "imp-cbdafb761937f5",
+      "did_work": true,
+      "outcome": "REJECTED",
+      "status": null,
+      "next_action": "narrow again from remaining_failures",
+      "detail": {
+       "why": "motivating=FAIL, regressions=3"
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "run_improvement imp-dcd574b047107c"
+    },
+    {
+     "cycle": 6,
+     "unit": {
+      "tier": 1,
+      "kind": "run_improvement",
+      "id": "imp-dcd574b047107c",
+      "did_work": true,
+      "outcome": "CANDIDATE",
+      "status": "AWAITING_CHECK",
+      "next_action": "verify_candidate (re-run the failed contract and prior verified contracts through the source workflow)",
+      "detail": {
+       "resource_delta": {
+        "in_tokens": 538,
+        "out_tokens": 48
+       },
+       "delta": {
+        "ops": [
+         {
+          "op": "decline.add",
+          "id": "b10_decline",
+          "keywords": [
+           "b10"
+          ],
+          "extensions": []
+         }
+        ],
+        "generator": "openai/gpt-oss-20b"
+       },
+       "note": null
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "verify_candidate imp-dcd574b047107c"
+    },
+    {
+     "cycle": 7,
+     "unit": {
+      "tier": 1,
+      "kind": "verify_candidate",
+      "id": "imp-dcd574b047107c",
+      "did_work": true,
+      "outcome": "REJECTED",
+      "status": null,
+      "next_action": "narrow again from remaining_failures",
+      "detail": {
+       "why": "motivating=DECLINED_AS_INTENDED, regressions=3"
+      }
+     },
+     "learning_status": "READY",
+     "next_action": "train_ranker"
+    },
+    {
+     "cycle": 8,
+     "unit": {
+      "tier": 3,
+      "kind": "train_ranker",
+      "did_work": true,
+      "outcome": "TRAINED",
+      "next_action": "shadow decisions now accumulate beside the deterministic prior",
+      "detail": {
+       "checkpoint_ref": "artifacts/8c5606c5bf244b8a3f3a757c0d298313ae07919e76f9977a3bb5a589498f287b.json",
+       "dataset_version": "ffc83b58e4b63ae5",
+       "loss_before": 0.693147,
+       "loss_after": 0.20858,
+       "weight_delta_l2": 2.468728,
+       "reload": {
+        "match": true,
+        "n": 16,
+        "fresh_process": true,
+        "max_abs_diff": 0.0
+       },
+       "validation": {
+        "folds": 5,
+        "n": 16,
+        "ranker": 0.9375,
+        "prior_baseline": 0.5,
+        "majority": 0.375
+       }
+      }
+     },
+     "learning_status": "NO_NEW_EVIDENCE",
+     "next_action": "wait for a new episode, a failure, or a lease/grant change"
+    },
+    {
+     "cycle": 9,
+     "unit": {},
+     "learning_status": "NO_NEW_EVIDENCE",
+     "next_action": "wait for a new episode, a failure, or a lease/grant change"
+    }
+   ]
+  },
+  {
+   "step": "cleanup_cycle",
+   "unit": {
+    "tier": 4,
+    "kind": "cleanup",
+    "did_work": true,
+    "outcome": "quarantined 2 items, 43 bytes",
+    "detail": {
+     "receipt_ref": "artifacts/c555e373d1cab741a2b597cdcd4debabc1009d806c837d582f1479eebc151c2b.json",
+     "protected_artifacts": 143,
+     "quarantine_dir": "quarantine/20261129T130227"
+    },
+    "next_action": "quarantine is purged after 7 days; restore by moving files back"
+   },
+   "learning_status": "NO_NEW_EVIDENCE"
+  }
+ ],
+ "ranker": {
+  "state": "TRAINED",
+  "checkpoint": "artifacts/8c5606c5bf244b8a3f3a757c0d298313ae07919e76f9977a3bb5a589498f287b.json",
+  "dataset_version": "ffc83b58e4b63ae5",
+  "readiness": {
+   "ready": true,
+   "n": 16,
+   "positives": 8,
+   "negatives": 8,
+   "groups": 5,
+   "real": 16,
+   "bootstrap": 0,
+   "gaps": []
+  },
+  "excluded": {},
+  "trained_on": "ffc83b58e4b63ae5",
+  "stale": false,
+  "bootstrap_only": false
+ },
+ "ranker_receipt": {
+  "bootstrap_only": false,
+  "checkpoint_ref": "artifacts/8c5606c5bf244b8a3f3a757c0d298313ae07919e76f9977a3bb5a589498f287b.json",
+  "dataset_version": "ffc83b58e4b63ae5",
+  "loss_after": 0.20858,
+  "loss_before": 0.693147,
+  "previous_checkpoint": null,
+  "readiness": {
+   "bootstrap": 0,
+   "gaps": [],
+   "groups": 5,
+   "n": 16,
+   "negatives": 8,
+   "positives": 8,
+   "ready": true,
+   "real": 16
+  },
+  "reload": {
+   "fresh_process": true,
+   "match": true,
+   "max_abs_diff": 0.0,
+   "n": 16
+  },
+  "status": "TRAINED",
+  "validation": {
+   "folds": 5,
+   "majority": 0.375,
+   "n": 16,
+   "prior_baseline": 0.5,
+   "ranker": 0.9375
+  },
+  "weight_delta_l2": 2.468728
+ },
+ "shadow_report": {
+  "n": 0,
+  "ranker_correct": 0,
+  "prior_correct": 0
+ },
+ "leases": {
+  "ceilings": {
+   "active_s": 900,
+   "in": 8000000,
+   "out": 1000000
+  },
+  "settled": {
+   "active_s": 99.604,
+   "calls": 35,
+   "in": 17000,
+   "out": 2641
+  },
+  "remaining": {
+   "in": 7983000,
+   "out": 997359,
+   "active_s": 800.396
+  },
+  "throughput": {
+   "tokens_per_active_s": 197.19,
+   "samples": 35
+  }
+ },
+ "improvements": [
+  {
+   "imp_id": "imp-06cb6af1c8af87",
+   "status": "REJECTED",
+   "failure_class": "CHECK_FAILED",
+   "parent_version": 1,
+   "delta": {
+    "generator": "openai/gpt-oss-20b",
+    "ops": [
+     {
+      "extensions": [],
+      "id": "no_b11_keyword",
+      "keywords": [
+       "b11"
+      ],
+      "op": "decline.add"
+     }
+    ]
+   },
+   "resource_delta": {
+    "in_tokens": 538,
+    "out_tokens": 72
+   },
+   "candidate": {
+    "ref": "artifacts/10a94183c33baadbc996e10c18eb84e990e04a7bb5bef3d29ef290b98b37035a.json",
+    "version": 2
+   },
+   "continuation": {
+    "next_action": "narrow again from this candidate's remaining_failures"
+   }
+  },
+  {
+   "imp_id": "imp-bdbb7955c7b7ed",
+   "status": "REJECTED",
+   "failure_class": "CHECK_FAILED",
+   "parent_version": 1,
+   "delta": {
+    "generator": "openai/gpt-oss-20b",
+    "ops": [
+     {
+      "extensions": [],
+      "id": "b12",
+      "keywords": [
+       "b12"
+      ],
+      "op": "decline.add"
+     }
+    ]
+   },
+   "resource_delta": {
+    "in_tokens": 538,
+    "out_tokens": 58
+   },
+   "candidate": {
+    "ref": "artifacts/1d6f247789a0f7751c6731f633048a5e11fe008be0db817e788f5b1b51148797.json",
+    "version": 3
+   },
+   "continuation": {
+    "next_action": "narrow again from this candidate's remaining_failures"
+   }
+  },
+  {
+   "imp_id": "imp-cbdafb761937f5",
+   "status": "REJECTED",
+   "failure_class": "CHECK_FAILED",
+   "parent_version": 1,
+   "delta": {
+    "generator": "openai/gpt-oss-20b",
+    "ops": [
+     {
+      "extensions": [],
+      "id": "check_failed_decline",
+      "keywords": [],
+      "op": "decline.add"
+     }
+    ]
+   },
+   "resource_delta": {
+    "in_tokens": 535,
+    "out_tokens": 110
+   },
+   "candidate": {
+    "ref": "artifacts/ef9fb183f23a7fd8571ace7e2b86bf7a67e48b73f40416faf929542840ad72ec.json",
+    "version": 4
+   },
+   "continuation": {
+    "next_action": "narrow again from this candidate's remaining_failures"
+   }
+  }
+ ],
+ "skill": {
+  "id": "sk-8b0d07ed29a7",
+  "stats": {
+   "declined": 4,
+   "failed": 4,
+   "verified": 9
+  },
+  "active_version": 1
+ },
+ "seconds": 118.5
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "p10-obs-final-independent-review-v1",
+  "wrapper_launch_verdict": "READY_FOR_SUPERVISED_LAUNCH (B1/B2/I1 resolved; real-OBS behaviour unverified)",
+  "controller_launch_verdict": "READY_ONLY_UNDER_SUPERVISED_LAUNCH_CONDITIONS (no new code blocker; C1 and C2 need procedure or ~10-line fix)",
+  "executed": "nothing (reads, hashes, closed ReadOnlyStore hold checks)",
+  "evidence_classes": {"S": "static read", "T": "author's retained test/mutant logs, not rerun"},
+  "target": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87", "dirty_preserved": true},
+  "root_hold": {"key": "resources/disk/dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_token_equal": true, "checked": "immediately before writing these files"},
+  "hashes_before_equal_after": {
+    "p10-obs-fixes.md": "37e44ec1f122b45c760419afab6b60cfd725bad1178531727bd8a00774d5b220",
+    "p10-obs-capture.py": "58ef99ffec9df5fba2314ab670dbdeab13cb4f90d441b7b7e63eb815c3aeb9bd",
+    "p10-obs-capture.original-82928438.py.txt": "82928438009e1f75a809ea62d78b414ff600488970205ea078addeb34facb8cf",
+    "p10-obs-fake.py": "376357289531c61338c1a15e9dbef444bbc6c4555e75bb7701df99d69147c3a3",
+    "p10-obs-tests.py": "bca398e478168e9777dcd69704fa574e0fe48d346ee3c36c8a03cdf53fc53000",
+    "p10-obs-requirements.json": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+    "p10-obs-check.py": "808345e31f20a36d2e8e2da1a1cc96566a7c4c3e04ddbde3ef9a779e7907ce55",
+    "p10-obs-job-control.py": "17f8ab02e4b2906717b02ef8679212734de6257ac7fefde3c3fad1141a448104",
+    "p10-obs-job-control.before-a57359cc.py.txt": "a57359ccc0b79cbfaccf44033af90a85458317cc5b756270cd392e23f05dacb4",
+    "p10-obs-job-control-fixes-tests.py": "b6cdda02b286a94a3c675fa5cd6c12f79ec9050eb5fe6314824c193accfa80ae",
+    "p10-obs-public-log.contract.json": "6b6ee5b3965c45dd41ab8222f645faf7ed268460ec457ec6ad0856b1e71a1993",
+    "p10-obs-root-preflight-1796594354369216300.json": "1b7b3924265b51cdf604f637204301791b7d7af673c6400eb24da69681c64591"
+  },
+  "wrapper": {
+    "B1": {"status": "RESOLVED", "evidence": "S+T", "detail": "CREATE_SUSPENDED -> experiment_compare._new_job (KILL_ON_JOB_CLOSE 0x2000, no breakaway, non-inheritable) -> assign or kill+close+raise -> AR._resume_process; job closed after confirmed exit or last resort; normal priority, exe cwd, separate stdout/stderr, SW_HIDE kept; _new_job failure raises OSError (fails closed before Popen)"},
+    "B2": {"status": "RESOLVED", "evidence": "S+T", "detail": "dynamic_run_bytes excludes out/; stop on out>=out demand or other>=run demand"},
+    "I1": {"status": "RESOLVED", "evidence": "S+T", "detail": "no ident deref; owned-handle terminate; exit decided by poll(); stop() exception -> unconfirmed -> _last_resort; release refuses ok/error while process alive"},
+    "retained_tests": {"log": "C:/hive-work/p10-obs-fix-scratch/logs/13-tests-c-final.log", "result": "49 passed", "rerun": false},
+    "retained_mutants": {"log": "C:/hive-work/p10-obs-fix-scratch/logs/21-mutation-summary.log", "killed": 7, "survived": ["stop-raise-keeps-confirmed (equivalent: _last_resort recomputes, release guards)"], "rerun": false},
+    "residual_scope": ["OBS descendants killed by job close but exit not read back; C15 checks obs64/listener/owner only", "child priority = wrapper priority: run wrapper at normal", "real OBS kinds/settings, websocket shapes, scroll, WM_CLOSE hidden tray window, muxer flush, firewall unverified"]
+  },
+  "controller": {
+    "verified": ["terminal=SW.TERMINAL; observed while ACTIVE / in runnable_source_ids / own pending host hook; all other non-terminal incl PREPARATION_REPAIRABLE and unknown = parked", "restore_hold restrict-only, fenced, same owner+pid+token (alive or dead), released-only; displaced never controlled; never raises; readback; original error kept", "release via p09 flags exact owner alive; stop untouched", "foreign work all lanes before ledger, before marker, every poll", "pins: contract/asset/checker/acceptance/120-file support+configs/requirements; session/ready run_root, reqsha, reservation owner; listener exact; abort/started/finished/receipt absent", "supervisor started after newest pinned source (13:44:43 > 13:36:25 per root preflight)", "campaign ledger path from campaign_limits; intact + active non-fixture authorization immediately before marker", "pre-start failures inside run_advance inner try write abort.json"],
+    "retained_tests_author_reported_not_reread": {"tests": "97 passed", "mutants": "22/22 failed"},
+    "C1": {"class": "concrete gap (root-noticed, confirmed static)", "summary": "main() hold/verify_pins/load_controls/Store/--run-root assert/SUBMIT json.loads and run_advance line 234 jid/ctl.JID run outside the I5 abort handler; failure leaves ready OBS recording until abort/root death/OBS exit/out allowance (668725017 B); supervisor stays paused+held (never released); not unbounded",
+           "fix": "in main(): for advance with --run-root, wrap hold()..run_advance call in try/except BaseException -> if control/job-started.json absent: abort_marker(run, 'advance refused before run_advance: ...'); re-raise (abort_marker best effort; needs canonical DA read)",
+           "mitigation_if_frozen": "MANDATORY: if advance exits and control/job-started.json absent and no helper abort, root writes control/abort.json as a NON-EMPTY JSON object (wrapper tests truthiness; {} ignored); re-run hold/pins/submission checks immediately before starting the wrapper"},
+    "C2": {"class": "concrete gap (static)", "summary": "observe() never checks the wrapper; after wrapper stops (allowance/OBS exit/abort/error) the released supervisor stays released until job terminal/parked or owner/control/foreign change; RUNNING bounded by work_lease, QUEUED has no deadline",
+           "fix": "pass run to observe(); end 'capture ended' when run/receipt.json exists or capture_hold(run) fails (existing bound, no quota)",
+           "mitigation_if_frozen": "root watches wrapper; on wrapper exit while advance runs, stop helper cooperatively (Ctrl-C reaches finally) or after a hard kill run SV.control(CAN, pause=True, maintenance_hold=True)"},
+    "end_state_analysis": {"unbounded_recording": "none on any path (B1 job, B2 out bound, abort/root/OBS-exit stops)", "unpaused_supervisor": ["helper hard kill after release (stated limit)", "displaced owner (new owner controls, by design)", "C2 released-but-unrecorded window, re-paused on any stop condition"], "c13": "terminal_state may be non-terminal word (RUNNING after watchdog, parked state); C13 truthiness only; no useful-output meaning"},
+    "nits": ["fixes report says 268 lines; file has 316 lines (hash matches)", "_new_job leaks the job handle on SetInformationJobObject failure before raising (negligible)"]
+  },
+  "launch_preconditions": [
+    "freeze and verify the reviewed hashes; wrapper 58ef99ff (not historical plan/prep hashes); demands 542297235/668725017/1225096",
+    "immediately before starting the wrapper re-run hold, verify_pins, valid p10-obs-useful-submission.json, submitted job QUEUED and sole runnable",
+    "start wrapper detached at normal priority, no harness cutoff, --root-pid 21792 --root-token 134410452943140077, stdout outside run root; wait for control/ready.json",
+    "run advance --run-root <run>; if it exits without control/job-started.json and result.abort_marker not written, root writes non-empty JSON control/abort.json immediately (C1)",
+    "throughout: maintenance_hold true; gpt-oss foreground resident; no desktop OBS; no CPU-heavy/training admission; root 21792 alive",
+    "watch both: wrapper exits first -> stop helper cooperatively, or SV.control(CAN, pause=True, maintenance_hold=True) after a hard kill (C2/hard-kill); helper non-zero after release -> confirm restore.held_confirmed, else restore pause+hold via registered owner seam and write abort.json",
+    "acceptance = wrapper checker C01-C16 plus root's independent join of canonical calls/leases and frozen public-log checker v2; C13 strings prove nothing"
+  ],
+  "recommendation": "launchable now as a supervised run under the preconditions; optional ~10-line C1+C2 code fixes require helper re-pin and diff-only re-review",
+  "worker": {"model": "Claude Opus 5.5", "effort": "high", "billing": "authorized subscription, $0 extra", "native_tokens": "unknown", "cache": "unknown", "nested_agents": 0, "polling": false, "tests_run": false}
+}

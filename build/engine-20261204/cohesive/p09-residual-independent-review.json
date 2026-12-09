@@ -1,0 +1,1144 @@
+{
+ "schema": "p09-residual-independent-review-v1",
+ "at": 1796579537.5771916,
+ "reviewer": {
+  "role": "independent review sub-agent (P09 lane B_F residual)",
+  "actual_model": "claude-opus-5-5 via Claude Code",
+  "own_output_independently_reviewed": false
+ },
+ "verdict": "NOT_ELIGIBLE_NO_DEFENSIBLE_SPECIALIST_TARGET",
+ "repo": {
+  "cwd": "C:/hive-work/cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "dirty_P08_P09_preserved": true,
+  "source_or_config_edits": 0
+ },
+ "inputs": {
+  "submission": {
+   "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-source-residual-submission.json",
+   "sha256": "632640648384c5ff5d2f9a9e254c97913ab5653adf05836e4b03adbc0aa3c1fd"
+  },
+  "observation": {
+   "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-source-residual-observation-1796578713432688600.json",
+   "sha256": "265d582ba8e1e41a74f696b91e9736df0d119d01cc3d08ac90d47d817ec99366"
+  },
+  "contracts": {
+   "sj-0088a449f7a9": {
+    "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-residual-sj-0088a449f7a9.contract.json",
+    "sha256": "75d9cae449c0a693532c669b97136189327244ed0dfb6fa8759f0dd4c3706d5a"
+   },
+   "sj-81174d119a2f": {
+    "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-residual-sj-81174d119a2f.contract.json",
+    "sha256": "80c05db3b69c942022aa081091b048eb52ac1c79ee053a52c230fbce2c6b51ce"
+   },
+   "sj-8229c79e9709": {
+    "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-residual-sj-8229c79e9709.contract.json",
+    "sha256": "ffd3c214068caaf01b96e325aaf8341a4d8f94017d6be37e902c35f8c9064811"
+   }
+  },
+  "checker_sha256": {
+   "check_gpu_profile_source.py": "2a324aa16704dd9b8330598f9a2d0004667ccff0fe44a8acbe2486aefa61e2c8",
+   "check_maintenance_history_source.py": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+   "check_readiness_source.py": "bf015b057ef7fc5d78f377a10d405927e91d78663142927e070ca648b00165dd",
+   "maintenance-history-ce512f7-supervisor.py": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5"
+  },
+  "checker_pins_match_contracts": true
+ },
+ "admission": {
+  "root_hold": {
+   "rid": "dk-bb2e4055a3ec",
+   "state": "RESERVED",
+   "pid": 21792,
+   "token": "134410452943140077",
+   "start_token_matches": true,
+   "verified_before_each_session": true
+  },
+  "own_holds": [
+   {
+    "rid": "dk-63cb78ea6a2d",
+    "op_key": "p09-residual-independent-20261206-a",
+    "state": "RELEASED",
+    "outcome": "ok",
+    "pid": 36176,
+    "token": "134410528365520899",
+    "reserved_at": 1796579236.8217285,
+    "released_at": 1796579247.1810791,
+    "observed_growth": {
+     "c:\\hive-work\\demo\\c5d": null,
+     "c:\\hive-work\\p09-checks\\residual-independent-20261206-a": 9921567
+    }
+   },
+   {
+    "rid": "dk-3b4c2f396f89",
+    "op_key": "p09-residual-independent-20261206-b",
+    "state": "RELEASED",
+    "outcome": "ok",
+    "pid": 33436,
+    "token": "134410529189438386",
+    "reserved_at": 1796579319.195123,
+    "released_at": 1796579324.6447198,
+    "observed_growth": {
+     "c:\\hive-work\\demo\\c5d": null,
+     "c:\\hive-work\\p09-checks\\residual-independent-20261206-b": 7820286
+    }
+   },
+   {
+    "rid": "dk-0971c5134daa",
+    "op_key": "p09-residual-independent-20261206-c",
+    "pid": 37172,
+    "token": "134410531361116168",
+    "reserved_at": 1796579536.3275502,
+    "state_at_write": "RESERVED (released by this same process immediately after this file is written)"
+   }
+  ],
+  "scratch": [
+   "C:/hive-work/p09-checks/residual-independent-20261206-a",
+   "C:/hive-work/p09-checks/residual-independent-20261206-b",
+   "C:/hive-work/p09-checks/residual-independent-20261206-c"
+  ],
+  "uncompiled_aborted_session": "one driver failed at Python compile (SyntaxError) before any reserve or write"
+ },
+ "tooling_deviation": "session a used the machine-wide git core.autocrlf=true (C:/Program Files/Git/etc/gitconfig): applied files became CRLF so byte equality failed. Session b reran with -c core.autocrlf=false; all byte checks pass. Session a checker verdicts stand (CRLF does not change Python semantics); its byte-equality fields are superseded.",
+ "jobs": {
+  "sj-bddbc30736d9": {
+   "origin": "sj-81174d119a2f",
+   "source_group": "hive-gpu-headroom",
+   "raw": "DELIVERED/VERIFIED",
+   "verdict": "ACCEPTED_SCOPED_DEVELOPMENT_ONLY",
+   "pristine": {
+    "archive_tar_sha256": "ba9b5146a7cba908c2c228130e930e9f730fc9bd66792e238211a26c23aa3d00",
+    "pristine_base_sha256": "f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac",
+    "final_sha256": "cd76b6298b3c03ef023214cb9b6ad12f18f760f2e08484e815a15dc85335dea2",
+    "apply_check": {
+     "exit": 0,
+     "err": ""
+    },
+    "apply": {
+     "exit": 0,
+     "err": ""
+    },
+    "after_apply_sha256": "cd76b6298b3c03ef023214cb9b6ad12f18f760f2e08484e815a15dc85335dea2",
+    "after_apply_equals_final": true,
+    "changed_files_vs_base": [
+     "src/hive/local_profile.py"
+    ],
+    "candidate_checks": [
+     {
+      "exit": 0,
+      "stdout_tail": "otal,memory.used,memory.free\", \"--format=csv,noheader,nounits\"]}, {\"sample\": [16384, 15000, 900], \"measured_free\": 900, \"query\": [\"nvidia-smi\", \"--query-gpu=memory.total,memory.used,memory.free\", \"--format=csv,noheader,nounits\"]}, {\"sample\": [16384, 2000, 14000], \"measured_free\": 14000, \"query\": [\"nvidia-smi\", \"--query-gpu=memory.total,memory.used,memory.free\", \"--format=csv,noheader,nounits\"]}]}\n"
+     },
+     {
+      "exit": 0,
+      "stdout_tail": ""
+     }
+    ],
+    "reverse_change_check": {
+     "exit": 0,
+     "err": ""
+    },
+    "rollback_check": {
+     "exit": 0,
+     "err": ""
+    },
+    "rollback": {
+     "exit": 0,
+     "err": ""
+    },
+    "after_rollback_sha256": "f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac",
+    "rollback_restores_base": true,
+    "changed_after_rollback": [],
+    "reapply": {
+     "exit": 0,
+     "err": ""
+    },
+    "reapplied_equals_final": true
+   },
+   "base_fails_frozen_checker": true,
+   "scope": "one file, two hunks, 3 lines: query memory.free, unpack 3 values, return measured free",
+   "equivalent_to_parent_independent_fix": true,
+   "attempts": "propose#1 changed the query and return but not the unpack (ValueError too many values); propose#2 supplied the missing unpack; check#2 PASS",
+   "limitations": [
+    "checker substitutes nvidia-smi; no real GPU sample taken (GPU use prohibited here)",
+    "origin sj-81174d119a2f actually ran ornith-1.0-9b (model_calls response_model) while canonical episode provenance and collect report openai/gpt-oss-20b: not a model-matched comparison"
+   ],
+   "accepted_output_contract": {
+    "input_file": "src/hive/local_profile.py",
+    "input_sha256": "f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac",
+    "output_sha256": "cd76b6298b3c03ef023214cb9b6ad12f18f760f2e08484e815a15dc85335dea2",
+    "change_patch_sha256": "9276466dec01af4012a78751a8af71ae668eebfdc0e0e71fc5f7a30a597080e0",
+    "rollback_patch_sha256": "cd393196dff178e13899c0fd8ea21bb324409d5ca7081be722c127192a0fe243",
+    "source_revision": "e6c19f1a42b60c3a7423d91f0c09c69f838139cf",
+    "contract_ref": "artifacts/bddbc30736d9797027a668bde2dbae925057541eb409bcc4dbab800a062a42f6.json",
+    "requirement_revision": 1,
+    "evidence_ref": "artifacts/a2a5d2415479deeebffeefd47f6e3390d66db71a542e722dacae3066ae030f22.json",
+    "producer": {
+     "model": "openai/gpt-oss-20b",
+     "variant": "openai/gpt-oss-20b@mxfp4 (GGUF MXFP4)",
+     "server": "LM Studio /api/v0/chat/completions at localhost:1234",
+     "runtime": "llama.cpp-win-x86_64-nvidia-cuda12-avx2 2.83.0",
+     "context_length": 32768,
+     "sampling": {
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "top_k": 40,
+      "seed_sequence": [
+       2026112901,
+       2026112902,
+       2026112903
+      ],
+      "max_tokens": 28672
+     },
+     "workflow": "source_workflow (executor source_workflow.py 0894096e, m2_model.py b7d0a441)"
+    },
+    "checker_sha256": "2a324aa16704dd9b8330598f9a2d0004667ccff0fe44a8acbe2486aefa61e2c8",
+    "class": "execution_data_kind=real; task_evidence_class=UNKNOWN (unqualified); same-source residual retest; DEVELOPMENT ONLY; not natural-training-certified; not a skill label (sk-94c4509a3d55 retrieved, not invoked)"
+   }
+  },
+  "sj-fb0d146b1ce4": {
+   "origin": "sj-8229c79e9709",
+   "source_group": "hive-maintenance-history",
+   "raw": "DELIVERED/VERIFIED",
+   "verdict": "FROZEN_CHECKER_PASS_REJECTED_ON_WHOLE_RESULT_REVIEW",
+   "pristine": {
+    "archive_tar_sha256": "88852cee29a1eb211e54aac5f373280d3fd2481f3e2da132b3a36c613ab5d42e",
+    "pristine_base_sha256": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5",
+    "final_sha256": "3cbc00882bd6f4d0820398099167590f979845987bb8335ce5a0b42c5752ebdb",
+    "apply_check": {
+     "exit": 0,
+     "err": ""
+    },
+    "apply": {
+     "exit": 0,
+     "err": ""
+    },
+    "after_apply_sha256": "3cbc00882bd6f4d0820398099167590f979845987bb8335ce5a0b42c5752ebdb",
+    "after_apply_equals_final": true,
+    "changed_files_vs_base": [
+     "src/hive/supervisor.py"
+    ],
+    "candidate_checks": [
+     {
+      "exit": 0,
+      "stdout_tail": "ntenance/1\"\n        ]\n      }\n    },\n    {\n      \"case\": \"interrupted-durable-owner-fence\",\n      \"passed\": true,\n      \"durable_paths\": {\n        \"interrupted\": [\n          \"supervisor/maintenance/1\"\n        ],\n        \"completed\": [\n          \"supervisor/maintenance/1\"\n        ]\n      }\n    }\n  ],\n  \"history_scope\": \"supervisor/maintenance/\",\n  \"native_calls\": 0,\n  \"canonical_store_writes\": 0\n}\n"
+     }
+    ],
+    "reverse_change_check": {
+     "exit": 0,
+     "err": ""
+    },
+    "rollback_check": {
+     "exit": 0,
+     "err": ""
+    },
+    "rollback": {
+     "exit": 0,
+     "err": ""
+    },
+    "after_rollback_sha256": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5",
+    "rollback_restores_base": true,
+    "changed_after_rollback": [],
+    "reapply": {
+     "exit": 0,
+     "err": ""
+    },
+    "reapplied_equals_final": true
+   },
+   "base_fails_frozen_checker": true,
+   "defects": [
+    "unbounded exponential growth: rec.history = old.history + [old] while old itself carries its history, so each reuse of a cadence slot doubles stored snapshot objects (measured 1,2,4,...,512 objects and 148 to 76,031 bytes over 10 yields of one slot; parent linear 10 objects / 1,360 bytes)",
+    "violates contract constraint 'Document the stable history path in source': no source comment added",
+    "adds a history field to every new maintenance record, including never-reused slots (record schema change outside the reuse case)"
+   ],
+   "growth_probe": {
+    "candidate": [
+     {
+      "yields": 1,
+      "bytes": 148,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 2,
+      "bytes": 296,
+      "snapshot_objects": 2
+     },
+     {
+      "yields": 3,
+      "bytes": 593,
+      "snapshot_objects": 4
+     },
+     {
+      "yields": 4,
+      "bytes": 1187,
+      "snapshot_objects": 8
+     },
+     {
+      "yields": 5,
+      "bytes": 2375,
+      "snapshot_objects": 16
+     },
+     {
+      "yields": 6,
+      "bytes": 4751,
+      "snapshot_objects": 32
+     },
+     {
+      "yields": 7,
+      "bytes": 9503,
+      "snapshot_objects": 64
+     },
+     {
+      "yields": 8,
+      "bytes": 19007,
+      "snapshot_objects": 128
+     },
+     {
+      "yields": 9,
+      "bytes": 38015,
+      "snapshot_objects": 256
+     },
+     {
+      "yields": 10,
+      "bytes": 76031,
+      "snapshot_objects": 512
+     }
+    ],
+    "pristine_base": [
+     {
+      "yields": 1,
+      "bytes": 135,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 2,
+      "bytes": 135,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 3,
+      "bytes": 135,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 4,
+      "bytes": 135,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 5,
+      "bytes": 135,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 6,
+      "bytes": 135,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 7,
+      "bytes": 135,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 8,
+      "bytes": 135,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 9,
+      "bytes": 135,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 10,
+      "bytes": 135,
+      "snapshot_objects": 1
+     }
+    ],
+    "parent_current": [
+     {
+      "yields": 1,
+      "bytes": 135,
+      "snapshot_objects": 1
+     },
+     {
+      "yields": 2,
+      "bytes": 272,
+      "snapshot_objects": 2
+     },
+     {
+      "yields": 3,
+      "bytes": 408,
+      "snapshot_objects": 3
+     },
+     {
+      "yields": 4,
+      "bytes": 544,
+      "snapshot_objects": 4
+     },
+     {
+      "yields": 5,
+      "bytes": 680,
+      "snapshot_objects": 5
+     },
+     {
+      "yields": 6,
+      "bytes": 816,
+      "snapshot_objects": 6
+     },
+     {
+      "yields": 7,
+      "bytes": 952,
+      "snapshot_objects": 7
+     },
+     {
+      "yields": 8,
+      "bytes": 1088,
+      "snapshot_objects": 8
+     },
+     {
+      "yields": 9,
+      "bytes": 1224,
+      "snapshot_objects": 9
+     },
+     {
+      "yields": 10,
+      "bytes": 1360,
+      "snapshot_objects": 10
+     }
+    ],
+    "method": "reviewer-written probe (not a frozen checker): real temporary Store, same seams as the frozen checker, 10 consecutive YIELDED cycles on one slot; parent_current imports the dirty parent src read-only"
+   },
+   "checker_gap": "frozen checker asserts only that each exact snapshot is contained somewhere under supervisor/maintenance/; it does not bound growth or check source documentation, so canonical VERIFIED overstates contract satisfaction",
+   "attempts": "propose#1 only added history: [] (CHECK_FAILED, snapshots lost); propose#2 added the nested copy; check#2 PASS",
+   "matched_comparison": "first request messages byte-identical to origin propose#1 (messages sha 896578499a24...), same seed 2026112901, only max_tokens 2048 to 28672 differs; outputs differ, so the delivered/failed difference is one sample each and not attributable to the procedure fix",
+   "accepted_output_contract": {
+    "input_file": "src/hive/supervisor.py",
+    "input_sha256": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5",
+    "output_sha256": "3cbc00882bd6f4d0820398099167590f979845987bb8335ce5a0b42c5752ebdb",
+    "change_patch_sha256": "c9ccbc43ae4416e9eb5856960572dd0b6a4af17e1dd803b169bcfbdfb80711cb",
+    "rollback_patch_sha256": "558b20c58c6d004f452a45f8c7083d3a677b5fb6ccfe8c14c29bed91b5ecb9d7",
+    "source_revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+    "contract_ref": "artifacts/fb0d146b1ce4b6381a5da37acd44764d73ba1e4d838de99b933c7d1e723bb49d.json",
+    "requirement_revision": 1,
+    "evidence_ref": "artifacts/ccda824a3463d575e6e86d932e0e582d23d76d3a7ff400faee09b0d54df4f22a.json",
+    "producer": {
+     "model": "openai/gpt-oss-20b",
+     "variant": "openai/gpt-oss-20b@mxfp4 (GGUF MXFP4)",
+     "server": "LM Studio /api/v0/chat/completions at localhost:1234",
+     "runtime": "llama.cpp-win-x86_64-nvidia-cuda12-avx2 2.83.0",
+     "context_length": 32768,
+     "sampling": {
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "top_k": 40,
+      "seed_sequence": [
+       2026112901,
+       2026112902,
+       2026112903
+      ],
+      "max_tokens": 28672
+     },
+     "workflow": "source_workflow (executor source_workflow.py 0894096e, m2_model.py b7d0a441)"
+    },
+    "checker_sha256": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+    "class": "execution_data_kind=real; task_evidence_class=UNKNOWN; checker-pass but whole-result REJECTED: must not become a positive training label or be applied; retained as a negative-quality development observation"
+   }
+  },
+  "sj-1d99fba7bbc6": {
+   "origin": "sj-0088a449f7a9",
+   "source_group": "hive-resource-readiness",
+   "raw": "FAILED (3 propose, 3 apply rejected, 0 checks)",
+   "verdict": "FAILED_PRESERVED",
+   "preservation": {
+    "pristine_base_sha256": "49c29469c5f4fc84eab672e52f099a57ab795f78ebf77f2e1d1d9bb388da5ebc",
+    "orig_sha256": "49c29469c5f4fc84eab672e52f099a57ab795f78ebf77f2e1d1d9bb388da5ebc",
+    "job_work_sha256": "49c29469c5f4fc84eab672e52f099a57ab795f78ebf77f2e1d1d9bb388da5ebc",
+    "deliver_exists": false,
+    "logs_exists": false,
+    "packets_sha256": {
+     "packet-1.txt": "ed64a0c7c086dd89feb2ffe52a032fd115c9d236a5da2597f0dff3938fe63551",
+     "packet-2.txt": "1623cf1f16fc234bc7f2dddf5c3623a3f4b890ce40d8e6d7770d8aa88af6276e",
+     "packet-3.txt": "574db82ca66506b246d588543f3f4f4de890e8d2e5c2c50cb4ec390455eda0cd"
+    }
+   },
+   "work_unmutated": true,
+   "defect_reproduced_at_base": "(\"gpu_concurrency\") == 1, \"operator status must expose the configured slot count\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: operator status must expose the configured slot count\n",
+   "attempt_diagnosis": [
+    "propose#1: diff-style + prefixes inside replace text AND the occupancy rejection placed after the campaign exemption's return True (wrong order); syntax guard rejected pre-apply",
+    "propose#2/#3: only exposed gpu_concurrency (dropped the eligibility half of the objective); find text invented 17 leading spaces for a mid-line fragment of line 612, so it occurs 0 times; rejected pre-apply"
+   ],
+   "recurring_across_origin": "origin sj-0088a449f7a9 propose#2 made the same ordering error (rejection after the campaign exemption's return True); its checks failed 'busy readiness incorrectly accepted local_inference, campaign=True'",
+   "collect_classification_issue": "collect labels this infrastructure_failure (failure_class=MODEL) although the episode records WRONG_OUTPUT from model edits; not label-bearing (no skill invoked) but miscounts model-output failures as infrastructure",
+   "disk_hold": {
+    "rid": "dk-3db07001f553",
+    "op_key": "sj-1d99fba7bbc6:disk",
+    "state": "RELEASED",
+    "outcome": "confirmed",
+    "pid": 29664,
+    "reserved_at": 1796578656.4405446,
+    "released_at": 1796579403.0302444,
+    "uncertain": "owner reported outcome unknown: a child may still be writing",
+    "observed_growth": {
+     "c:\\hive-jobs\\sj-1d99fba7bbc6": 51771241,
+     "c:\\hive-work\\demo\\c5d": null
+    },
+    "demand_bytes": 379900077
+   }
+  }
+ },
+ "usage": {
+  "new_calls": 7,
+  "input_tokens": 10206,
+  "output_tokens": 1487,
+  "reasoning_tokens_within_output": 708,
+  "provider_latency_sum_s": 9.235,
+  "gateway_lease_active_s_sum": 10.501,
+  "per_job_active_s": {
+   "sj-1d99fba7bbc6": 4.609,
+   "sj-bddbc30736d9": 2.407,
+   "sj-fb0d146b1ce4": 3.485
+  },
+  "all_finish": "stop/eosFound (7 new, 8 origin)",
+  "cache_tokens": "unknown (cache_count_available=false)",
+  "corroboration": "raw per-job model_calls.jsonl usage, per-job usage-ledger.jsonl, and canonical gateway leases (collect) agree on calls/in/out; lease active_s exceeds provider latency by 1.266 s total (gateway overhead)",
+  "calls": [
+   {
+    "job": "sj-1d99fba7bbc6",
+    "i": 0,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-desz6czs9zu5ig64ygrqz5",
+    "request_sha256": "2648ee14078430e88c6787228790ac0d96c7b04a5e57da1f0cb80bffb705767c",
+    "response_sha256": "f064c7b7e58bdbf547121fa378def3bc7feae664d7ff17c6a203b81769677313",
+    "messages_sha256": "461e5f6a1fbaabc530252799b53dbb2b5a8f0eee3276d7ce7b68ff8cbdb5e5b0",
+    "seed": 2026112901,
+    "temperature": 0.2,
+    "max_tokens": 28672,
+    "prompt_tokens": 1863,
+    "completion_tokens": 417,
+    "reasoning_tokens": 183,
+    "latency_s": 2.657,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "b117916f73722d5824af6824336b5ff2136b4387d69843fc838844e97d45889c"
+   },
+   {
+    "job": "sj-1d99fba7bbc6",
+    "i": 1,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-nia206famvocj3fcj857at",
+    "request_sha256": "16eb2ff6b241b84dfd45a63eb942b881f33f667f3fa289a2f33f9560c52753b3",
+    "response_sha256": "f09a3e0432ff5b032aa915836241dd2918c4c79814f7e2c53da10ba4da6fa557",
+    "messages_sha256": "6ea22e17e55c74c86b5b114acfb2bc4b9ad55422e7924f9b05230de2f5d9536c",
+    "seed": 2026112902,
+    "temperature": 0.2,
+    "max_tokens": 28672,
+    "prompt_tokens": 1914,
+    "completion_tokens": 118,
+    "reasoning_tokens": 53,
+    "latency_s": 0.657,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "c23805c079c054cc98ad91228d1763b7cc606d7056a85be15b15636e0e252370"
+   },
+   {
+    "job": "sj-1d99fba7bbc6",
+    "i": 2,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-7jeeh030sc48njw9o92gg9",
+    "request_sha256": "3e2e2b16a7ecfe0411f517fd05609d91ad4c02aa2b03a54e8fa403b467ffe55b",
+    "response_sha256": "76e02c700ff330fcd2de43af1e55d29c531407004395a243461d0153affd186f",
+    "messages_sha256": "6b83a7ac8936f2144e78d60a91852d6db69cacefa3a250094fa17e46a9f86cac",
+    "seed": 2026112903,
+    "temperature": 0.2,
+    "max_tokens": 28672,
+    "prompt_tokens": 1915,
+    "completion_tokens": 145,
+    "reasoning_tokens": 81,
+    "latency_s": 0.781,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "ce874e1217f893157f6546af6e3baa827e138c68ccb5842b14e3b58f9856eb00"
+   },
+   {
+    "job": "sj-bddbc30736d9",
+    "i": 0,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-lxo2lhazhuoriwlppxbkap",
+    "request_sha256": "a8977ae6d7752e0cce2b4a6c54f41f2d79227a2b12be6fa8cd8c1469aeadeadc",
+    "response_sha256": "0c2037e2450277a586a1d866c142667a53b0d785ee83281a81d7949c025ba920",
+    "messages_sha256": "0541750c004d552bd176b1e1ac1b6d31bb083df049564feee9247c0269c46280",
+    "seed": 2026112901,
+    "temperature": 0.2,
+    "max_tokens": 28672,
+    "prompt_tokens": 800,
+    "completion_tokens": 133,
+    "reasoning_tokens": 48,
+    "latency_s": 1.0,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "4fe6e705ab6f26727b5c68a871404cdcb2800278e90a9321ab8ee0595b5f2c5a"
+   },
+   {
+    "job": "sj-bddbc30736d9",
+    "i": 1,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-4ooto83rugcdfw0gnmz0ya",
+    "request_sha256": "3e61fca3d7d376ef0fc051ed5105134b41311bfb5e36aef8a236edc86e28d51e",
+    "response_sha256": "a485801afa25929ba8f034bbcc52f37529a347401694b3c0e2ff70fb6a9ed4ce",
+    "messages_sha256": "4d749a5060306d0911e3cb369d34338eb53a0d92d93e50f53f51caac33952402",
+    "seed": 2026112902,
+    "temperature": 0.2,
+    "max_tokens": 28672,
+    "prompt_tokens": 881,
+    "completion_tokens": 194,
+    "reasoning_tokens": 119,
+    "latency_s": 1.078,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "78a5a6aca1e8a681ba0475d32e028dc03876d3b9ca8632d0bd38db3c471d4d71"
+   },
+   {
+    "job": "sj-fb0d146b1ce4",
+    "i": 0,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-8br27kgcdxqfpdqn5ffszi",
+    "request_sha256": "fe28a25dda1451a3134378ff4173a7c61aaa4520ea534eac286b0d982b2d6ea0",
+    "response_sha256": "a5c0e50918c595268f540562ff06cd3a191f62cf9e00f63a641992c96b9a9946",
+    "messages_sha256": "896578499a2419c09be5fbd3ee0a2cb2771389bd5894a4eb34fc3f0fc504a94e",
+    "seed": 2026112901,
+    "temperature": 0.2,
+    "max_tokens": 28672,
+    "prompt_tokens": 1324,
+    "completion_tokens": 251,
+    "reasoning_tokens": 141,
+    "latency_s": 1.687,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "3fe1dd4d8a3de8b2c9e483133b242d98ac50c435ce32a976f91ebb456815b536"
+   },
+   {
+    "job": "sj-fb0d146b1ce4",
+    "i": 1,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-14qdt9adds8o92ecfrzwyn",
+    "request_sha256": "6f4d7f081ec9653373164d7ea485f5657ef9e9a394fab322adf85e73bc5227b2",
+    "response_sha256": "bb8b57a3692d63a7e7ba6921eaacdca5a3be2017da9f91588b91846450df6986",
+    "messages_sha256": "e1ed3cd54028a61576ac27fdfd5b96632a75c16c701a7ecd823d7625c2491f01",
+    "seed": 2026112902,
+    "temperature": 0.2,
+    "max_tokens": 28672,
+    "prompt_tokens": 1509,
+    "completion_tokens": 229,
+    "reasoning_tokens": 83,
+    "latency_s": 1.375,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "d2b242fed65dc4aa719c04229156b9224a304b339bcd8d9909467e0431cba87a"
+   },
+   {
+    "job": "sj-0088a449f7a9",
+    "i": 0,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-p4o0dft16iqt86s7jcoa9",
+    "request_sha256": "3646fbf7a3a4c3d74f0e0f96049bc042cd59a4f1f137bf8ba3ac3b039661cf8b",
+    "response_sha256": "2d112d688641a7f2259b1cd6ac069e0f6025852fd9077fd787722a38926f1aa8",
+    "messages_sha256": "2c3add9bc4dfef691c1222c9b89fe1dfb68386684f639c628b9022e39e0fd3bc",
+    "seed": 2026112901,
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "prompt_tokens": 1842,
+    "completion_tokens": 141,
+    "reasoning_tokens": 41,
+    "latency_s": 1.125,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "cc57d34c41d36000888343022584e7c379fdabb7adf01168df6eb6b316ecd04f"
+   },
+   {
+    "job": "sj-0088a449f7a9",
+    "i": 1,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-2iv7uh1fxxsy2ao6o47tk",
+    "request_sha256": "5ba747a50c094e10cf9bd4c14317a97a92611891c8a5677abf98d2f399424131",
+    "response_sha256": "dcf85f3fe0d33da87dfb2ae232eca853f051e9ae4a98fd73ddf18c750b41112f",
+    "messages_sha256": "9d5cb0c985b864a4791d463c79f0ded3289750a46872c6ba38c636f2697d4a24",
+    "seed": 2026112902,
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "prompt_tokens": 1935,
+    "completion_tokens": 133,
+    "reasoning_tokens": 33,
+    "latency_s": 0.922,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "c8fcaf540e85f64489dbf0c612ea632dbf34507b812d799f0c3f59cc2bdf5109"
+   },
+   {
+    "job": "sj-0088a449f7a9",
+    "i": 2,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-t1y0itepekqs6zhpojqp",
+    "request_sha256": "bb1b632618596e94b3d66bd3a20917b4dcd3a03358530c2bb7959291a4022fa2",
+    "response_sha256": "c3ca2d777ed79ac02e5d682b4e6c8b492b70ea0711cd09bd09341cc18bb9f905",
+    "messages_sha256": "220fbdc0f342e439cd61770036489a28b9273f022c911a823778ca6e6cea1209",
+    "seed": 2026112903,
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "prompt_tokens": 1925,
+    "completion_tokens": 192,
+    "reasoning_tokens": 100,
+    "latency_s": 1.25,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "2685acf072b96d62cbae7b40aaa8c5755b0b1b5f20bf87481ff735e8037e02f7"
+   },
+   {
+    "job": "sj-81174d119a2f",
+    "i": 0,
+    "model": "ornith-1.0-9b",
+    "response_model": "ornith-1.0-9b",
+    "provider_request_id": "chatcmpl-vgk3em9ylikv03ill04nub",
+    "request_sha256": "607ac1801fa8e036c0a3f9e5e14aacab3f92359c873a1929220b8009e5d79695",
+    "response_sha256": "f30cdaa175e5784966a85ab76aa4f419929a12b113d5976a2ff516e46683ba07",
+    "messages_sha256": "91cdae32c1addcb3af83a751f08c580a802cd086f1c2f152bd733233a71e1fb5",
+    "seed": 2026112901,
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "prompt_tokens": 771,
+    "completion_tokens": 390,
+    "reasoning_tokens": 244,
+    "latency_s": 3.609,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "ce0c3249739ba9f02649d69462a1f394019dedc39875cc06fdd2b3c9f7379541"
+   },
+   {
+    "job": "sj-81174d119a2f",
+    "i": 1,
+    "model": "ornith-1.0-9b",
+    "response_model": "ornith-1.0-9b",
+    "provider_request_id": "chatcmpl-cx4ey9ktr131v6pio094c",
+    "request_sha256": "2efe3d2a44d6a614909a86af5fd3740682a997ac5815f2ac2fa507290428f433",
+    "response_sha256": "155a208307ba6ee9e49d7005c6d38448e9fa5aad588845cd015063bf13126d91",
+    "messages_sha256": "5c45d00b95376b9fc8240a05840404cf5e0967bf131d1b6dc3e2fc177ce483bd",
+    "seed": 2026112902,
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "prompt_tokens": 818,
+    "completion_tokens": 840,
+    "reasoning_tokens": 681,
+    "latency_s": 7.235,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "96b6c6565ff975fbcfffe44d45c519e4b14bc09438965bcb2df80f305b192815"
+   },
+   {
+    "job": "sj-8229c79e9709",
+    "i": 0,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-uvx02dkxsc7wnbslx81pf",
+    "request_sha256": "3fda851b6316b88a7d53d311cf9e0c1c0a6cd2a0974e020f74ef9d7e0bb07da6",
+    "response_sha256": "97a18871dc54167b8277b0b390df5880ed607e219a1c327200bc0b2e56b9079b",
+    "messages_sha256": "896578499a2419c09be5fbd3ee0a2cb2771389bd5894a4eb34fc3f0fc504a94e",
+    "seed": 2026112901,
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "prompt_tokens": 1324,
+    "completion_tokens": 483,
+    "reasoning_tokens": 333,
+    "latency_s": 2.86,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "1a1e56b14b73479683eb0cfccef4ec6d5f767da66a2128e5f52737926dc70c44"
+   },
+   {
+    "job": "sj-8229c79e9709",
+    "i": 1,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-821wy755c353heax0am7jp",
+    "request_sha256": "5f26fed65063263ac36fdfbfac08867f4908bb859757a5cadcf7b6ae5a221b98",
+    "response_sha256": "4b327ab8c5d47a1b856a1e0d3b98bce799f3c40d704e05caac8b9f337784d7c6",
+    "messages_sha256": "04bc7d83cf51d9e3918543e10ee6b2afb4b452ad91e11879a608f71eb0b4f3fe",
+    "seed": 2026112902,
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "prompt_tokens": 1382,
+    "completion_tokens": 393,
+    "reasoning_tokens": 282,
+    "latency_s": 2.047,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "21a4ad3e393913d8493d942b1127841e016c490835d8b39536b221e4cd3c4e38"
+   },
+   {
+    "job": "sj-8229c79e9709",
+    "i": 2,
+    "model": "openai/gpt-oss-20b",
+    "response_model": "openai/gpt-oss-20b",
+    "provider_request_id": "chatcmpl-4qr6eb5rzubrh2nr3maqz",
+    "request_sha256": "c07ed23b4e7bda1395b19fce13671d9cc855aa1951e37fd9c8c3338ef8be1bf1",
+    "response_sha256": "2d2e94e099d0b4e61eee81c77fe303710e61ad838d2339e1c5ff2a6a8438d1c2",
+    "messages_sha256": "e2bb16ea432062961393d570eb85fd1250f3e1b181ec3ab7a192483b6e87bdde",
+    "seed": 2026112903,
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "prompt_tokens": 1518,
+    "completion_tokens": 197,
+    "reasoning_tokens": 71,
+    "latency_s": 1.125,
+    "finish_reason": "stop",
+    "stop_reason": "eosFound",
+    "content_sha256": "c9b780a5dc1801eda3cc2871c1133b51d6b0fc70f95c3db6ab9f142ab7ce4fcd"
+   }
+  ],
+  "model_calls_file_sha256": {
+   "sj-0088a449f7a9": "5f27dd952faa93c1010d91e20c534d87a4f6344cc43dc70774446624e5205b1f",
+   "sj-1d99fba7bbc6": "c042c27f797bae7b83084329ff37296dea0ad032a667e56d868b7c96ed16c412",
+   "sj-81174d119a2f": "1f588afaeca3671a131d41433987461196fa5046403ce0bb4908f7bd9a745841",
+   "sj-8229c79e9709": "d8a452db927aafaa443b76035434100d96adbd00b5b27df95b12e66f22f6b3d8",
+   "sj-bddbc30736d9": "60cc3b9105f3aebcf803b690f15b6a485e5b56644a37b1a2b2b0ab20378cc219",
+   "sj-fb0d146b1ce4": "251f1719a045cb466e6d6e0b7f5a9db20cc85fd2d784583ca062aa7e16403d83"
+  }
+ },
+ "collect": {
+  "document_sha256": "f75b59eb3245dcfe1d9acb73aebafd5a06fad7bcff994d77938f9c5212e1cb24",
+  "coverage": {
+   "requested": 6,
+   "collected": 6,
+   "excluded": 0,
+   "by_outcome_class": {
+    "failed_with_grounded_cause": 2,
+    "infrastructure_failure": 1,
+    "verified": 3
+   },
+   "skill_applicability_labels": {
+    "positive": 0,
+    "negative": 0,
+    "unknown": 6
+   },
+   "evidence_classes": {
+    "unknown_task_class": 6
+   },
+   "task_evidence_classes": {
+    "unknown": 6
+   },
+   "execution_data_kinds": {
+    "real": 6
+   },
+   "refs_checked": 62,
+   "refs_failed_or_missing": 0,
+   "split_groups": 3,
+   "attempts": 15,
+   "superseded_steps": 0,
+   "composition_gateway_calls_measured": 0,
+   "effort_complete_records": 6,
+   "effort_incomplete_records": 0,
+   "dedup": {
+    "usage_rows": 0,
+    "usage_observations": 0,
+    "invocations": 0
+   }
+  },
+  "split_groups": {
+   "hive-resource-readiness": [
+    "sj-0088a449f7a9",
+    "sj-1d99fba7bbc6"
+   ],
+   "hive-gpu-headroom": [
+    "sj-81174d119a2f",
+    "sj-bddbc30736d9"
+   ],
+   "hive-maintenance-history": [
+    "sj-8229c79e9709",
+    "sj-fb0d146b1ce4"
+   ]
+  },
+  "conflicts": [],
+  "exclusions": [],
+  "non_ok_refs": [
+   {
+    "role": "check_log:independent-reserved-vram-check",
+    "path": "C:\\hive-jobs\\sj-81174d119a2f\\logs\\2-independent-reserved-vram-check.log",
+    "expected_sha256": "0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f",
+    "status": "not_opened_protected_path",
+    "outcome_bearing": false,
+    "task": "sj-81174d119a2f"
+   },
+   {
+    "role": "check_log:independent-reserved-vram-check",
+    "path": "C:\\hive-jobs\\sj-bddbc30736d9\\logs\\1-independent-reserved-vram-check.log",
+    "expected_sha256": "e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9",
+    "status": "not_opened_protected_path",
+    "outcome_bearing": false,
+    "task": "sj-bddbc30736d9"
+   },
+   {
+    "role": "check_log:independent-reserved-vram-check",
+    "path": "C:\\hive-jobs\\sj-bddbc30736d9\\logs\\2-independent-reserved-vram-check.log",
+    "expected_sha256": "0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f",
+    "status": "not_opened_protected_path",
+    "outcome_bearing": false,
+    "task": "sj-bddbc30736d9"
+   }
+  ],
+  "per_job": {
+   "sj-0088a449f7a9": {
+    "outcome": "failed_with_grounded_cause",
+    "basis": "grounded_failure CHECK_FAILED",
+    "label": null,
+    "model_reported": {
+     "value": "openai/gpt-oss-20b (local)",
+     "source": "episode.provenance.model"
+    },
+    "propose_steps": 3,
+    "leases": [
+     "rl-4c3410ce8854",
+     "rl-67d92bd71d29",
+     "rl-7b46edf631be"
+    ],
+    "effort": {
+     "calls": 3,
+     "in": 5702,
+     "out": 466,
+     "active_s": 3.781
+    },
+    "split_group": "hive-resource-readiness",
+    "input_content_hashes": [
+     "49c29469c5f4fc84eab672e52f099a57ab795f78ebf77f2e1d1d9bb388da5ebc"
+    ],
+    "retrieved_skills": [
+     "none"
+    ],
+    "task_evidence_class": null
+   },
+   "sj-1d99fba7bbc6": {
+    "outcome": "infrastructure_failure",
+    "basis": "FAILED/FAILED failure_class=MODEL: the run did not test the skill",
+    "label": null,
+    "model_reported": {
+     "value": "openai/gpt-oss-20b",
+     "source": "episode.provenance.model"
+    },
+    "propose_steps": 3,
+    "leases": [
+     "rl-1d7572fa25a6",
+     "rl-2aa91dc50f5c",
+     "rl-dd757ab606c8"
+    ],
+    "effort": {
+     "calls": 3,
+     "in": 5692,
+     "out": 680,
+     "active_s": 4.609
+    },
+    "split_group": "hive-resource-readiness",
+    "input_content_hashes": [],
+    "retrieved_skills": [
+     "none"
+    ],
+    "task_evidence_class": null
+   },
+   "sj-81174d119a2f": {
+    "outcome": "verified",
+    "basis": "grounded_episode: source job, passed steps/checks, readable delivery evidence",
+    "label": null,
+    "model_reported": {
+     "value": "openai/gpt-oss-20b (local)",
+     "source": "episode.provenance.model"
+    },
+    "propose_steps": 2,
+    "leases": [
+     "rl-4a696da104a3",
+     "rl-f99811cd3657"
+    ],
+    "effort": {
+     "calls": 2,
+     "in": 1589,
+     "out": 1230,
+     "active_s": 11.312
+    },
+    "split_group": "hive-gpu-headroom",
+    "input_content_hashes": [
+     "f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac"
+    ],
+    "retrieved_skills": [
+     "sk-94c4509a3d55"
+    ],
+    "task_evidence_class": null
+   },
+   "sj-8229c79e9709": {
+    "outcome": "failed_with_grounded_cause",
+    "basis": "grounded_failure CHECK_FAILED",
+    "label": null,
+    "model_reported": {
+     "value": "openai/gpt-oss-20b (local)",
+     "source": "episode.provenance.model"
+    },
+    "propose_steps": 3,
+    "leases": [
+     "rl-30dec0e53c44",
+     "rl-66f95287a29d",
+     "rl-73e632b45b5c"
+    ],
+    "effort": {
+     "calls": 3,
+     "in": 4224,
+     "out": 1073,
+     "active_s": 6.499
+    },
+    "split_group": "hive-maintenance-history",
+    "input_content_hashes": [
+     "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5"
+    ],
+    "retrieved_skills": [
+     "none"
+    ],
+    "task_evidence_class": null
+   },
+   "sj-bddbc30736d9": {
+    "outcome": "verified",
+    "basis": "grounded_episode: source job, passed steps/checks, readable delivery evidence",
+    "label": null,
+    "model_reported": {
+     "value": "openai/gpt-oss-20b",
+     "source": "episode.provenance.model"
+    },
+    "propose_steps": 2,
+    "leases": [
+     "rl-090370fa4e33",
+     "rl-fdd37ab6960d"
+    ],
+    "effort": {
+     "calls": 2,
+     "in": 1681,
+     "out": 327,
+     "active_s": 2.407
+    },
+    "split_group": "hive-gpu-headroom",
+    "input_content_hashes": [
+     "f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac"
+    ],
+    "retrieved_skills": [
+     "sk-94c4509a3d55"
+    ],
+    "task_evidence_class": null
+   },
+   "sj-fb0d146b1ce4": {
+    "outcome": "verified",
+    "basis": "grounded_episode: source job, passed steps/checks, readable delivery evidence",
+    "label": null,
+    "model_reported": {
+     "value": "openai/gpt-oss-20b",
+     "source": "episode.provenance.model"
+    },
+    "propose_steps": 2,
+    "leases": [
+     "rl-7c8ad72c2ae6",
+     "rl-f6cb992b4e9b"
+    ],
+    "effort": {
+     "calls": 2,
+     "in": 2833,
+     "out": 480,
+     "active_s": 3.485
+    },
+    "split_group": "hive-maintenance-history",
+    "input_content_hashes": [
+     "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5"
+    ],
+    "retrieved_skills": [
+     "sk-2a56749a0b34"
+    ],
+    "task_evidence_class": null
+   }
+  },
+  "name_protected_log_hashes": {
+   "C:/hive-jobs/sj-bddbc30736d9/logs/1-independent-reserved-vram-check.log": "76bebec8ec235c164ebf58ff127a8d4d0fb7adc93b295733d557e5346b924b95",
+   "C:/hive-jobs/sj-bddbc30736d9/logs/2-independent-reserved-vram-check.log": "cb5dfa6da623c7c92254eccda3a47f65785460fb15c2abd50fc74f74b8813965",
+   "C:/hive-jobs/sj-81174d119a2f/logs/2-independent-reserved-vram-check.log": "cb5dfa6da623c7c92254eccda3a47f65785460fb15c2abd50fc74f74b8813965"
+  },
+  "refs_note": "refs_failed_or_missing=0 over 62 refs, but 3 check logs were status not_opened_protected_path (filename contains 'reserved' from 'reserved-vram'); reviewer hashed them: raw bytes differ from recorded log_sha256 because receipts hash LF text while files on disk are CRLF; LF-normalized hashes match for all 3 and for both maintenance logs",
+  "attempt_count_basis": "propose steps (job.attempts is 0 for all three jobs): 3+2+2 new, 3+2+3 origin = 15; one gateway lease per propose step, no duplicate leases"
+ },
+ "development_only_examples": {
+  "E1_gpu_headroom": {
+   "status": "DEVELOPMENT_ONLY",
+   "source": "verified model output sj-bddbc30736d9 (final file)",
+   "input_sha256": "f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac",
+   "output_sha256": "cd76b6298b3c03ef023214cb9b6ad12f18f760f2e08484e815a15dc85335dea2",
+   "verification": "frozen checker pass on pristine apply, base fails, rollback restores base, equivalent to parent fix",
+   "not_a_training_label": true
+  },
+  "E2_maintenance_history_corrected": {
+   "status": "DEVELOPMENT_ONLY",
+   "derived_from": "parent independent repair hunk (C:/hive-work/cmp/src/hive/supervisor.py _maintenance), transplanted onto pristine ce512f7 base; NOT a model output",
+   "input_sha256": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5",
+   "output_sha256": "8dc003af4db322801d71bc52f92938f1a7ce58693968147171218a6e71c1a392",
+   "patch": "--- a/src/hive/supervisor.py\n+++ b/src/hive/supervisor.py\n@@ -611,6 +611,11 @@\n                 raise Stale(\"supervisor instance\")\n             n = self._due()[0][\"n\"] + 1\n             key = f\"supervisor/maintenance/{n}\"\n+            previous = self.s.get(key)\n+            if previous is not None:\n+                # Yield keeps the cadence due, so its ordinal is reused. Archive\n+                # the prior snapshot atomically before replacing that slot.\n+                self.s.set(key + \"/history\", self.s.get(key + \"/history\", []) + [previous])\n             rec = {\"n\": n, \"state\": \"MAINTENANCE\", \"started_at\": self.clock(), \"episodes\": len(self.s.get(EPI, []))}\n             self.s.set(key, rec)\n         ctx = {\"clock\": self.clock, \"queue_waiting\": self._queue_waiting, \"episodes\": self.s.get(EPI, []), \"resources\": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)\n",
+   "patch_sha256": "376d10bcf40eedf71542c7b38e1a1c2759db0db7cb84fef13e6358f9ea06500f",
+   "frozen_checker_passed": true,
+   "growth_last": null,
+   "frozen_checker_tail": " \"first\": [\n          \"supervisor/maintenance/1/history\"\n        ],\n        \"second\": [\n          \"supervisor/maintenance/1/history\"\n        ],\n        \"completed\": [\n          \"supervisor/maintenance/1\"\n        ]\n      }\n    },\n    {\n      \"case\": \"interrupted-durable-owner-fence\",\n      \"passed\": true,\n      \"durable_paths\": {\n        \"interrupted\": [\n          \"supervisor/maintenance/1/history\"\n        ],\n        \"completed\": [\n          \"supervisor/maintenance/1\"\n        ]\n      }\n    }\n  ],\n  \"history_scope\": \"supervisor/maintenance/\",\n  \"native_calls\": 0,\n  \"canonical_store_writes\": 0\n}\n",
+   "frozen_checker_stderr": "",
+   "not_a_training_label": true,
+   "not_a_model_output": true
+  }
+ },
+ "specialist_eligibility": {
+  "verdict": "NOT_ELIGIBLE",
+  "residual_defects_observed": [
+   "incomplete multi-site edit on first reply (gpu propose#1, maintenance propose#1, readiness propose#2/#3): resolved by the existing repair loop in 2 of 3 groups",
+   "control-flow ordering around an early-return exemption (readiness origin propose#2 and residual propose#1): one source group only",
+   "find-anchor whitespace invented for mid-line fragments (readiness propose#2/#3): procedure-addressable",
+   "diff-notation leakage into replace text (readiness propose#1): caught by the syntax guard pre-apply",
+   "checker-passing but contract-violating structure (maintenance exponential history): a checker gap, not evidence for weights"
+  ],
+  "why_not": [
+   "cheaper fixes untried for the only unresolved group: whitespace-tolerant or line-addressed find, a repair packet that restates every unmet objective clause, an explicit ordering constraint in the contract",
+   "n=1 matched run per group; identical request plus seed gave different output (maintenance), so procedure effect is not separable from sampling",
+   "only 3 source groups exist and all are now development: 0 untouched holdout groups, 0 retention groups, 0 hash-backed natural task declarations",
+   "0 skill-applicability labels (no skill invoked; 2 retrieved-only); ranker data unchanged at 2 labels",
+   "1 of 2 canonical VERIFIED deliveries fails independent whole-result review, so checker outcomes cannot be used as labels without whole-result review",
+   "the model showing the defect (gpt-oss-20b GGUF, inference-only) is not the installed trainable base (Qwen3-0.6B HF per lane A diagnosis): no train-to-serving path for this defect's model",
+   "origin provenance mislabel (sj-81174d119a2f ornith recorded as gpt-oss) breaks model-matched comparison for the gpu group"
+  ],
+  "data_gap": "a target would need: a declared defect scope and model with a compatible trainer/serving path; development groups beyond these 3 correlated families; at least one untouched holdout group and one retention group from sources not yet seen, frozen before fitting; whole-result-reviewed labels (not checker pass alone); hash-backed task-class declarations. Counts are for that target's own admission criteria, not set here.",
+  "composition_tool_selection_data": "not applicable: 0 composition gateway calls measured in these 6 jobs; no schema/prompt/procedure fix to tool selection was measured"
+ },
+ "next_tasks": [
+  {
+   "task": "Release terminal model-failure disk holds as error, not unknown",
+   "evidence": "source_workflow._run_claimed sets outcome=unknown for any exception after start, including in-process 'no verified change after 3 attempts'; dk-3db07001f553 (379,900,077 B demand on C:) and dk-f6999e890aa0 (539,704,996 B, D:) remain UNCERTAIN until operator confirm_released",
+   "why_useful": "each failed source job permanently withholds its full disk demand from admission",
+   "independent_group": "new natural source group (supervisor/disk admission), checkable with a frozen external checker"
+  },
+  {
+   "task": "Versioned maintenance-history checker v2 (keep v1 frozen)",
+   "evidence": "sj-fb0d146b1ce4 passes v1 with exponential growth",
+   "why_useful": "prevents checker-pass labels that violate the contract"
+  },
+  {
+   "task": "Find-anchor diagnostic: when find occurs 0 times but its whitespace-stripped form occurs once, return the exact source line in the repair diagnostic (no fuzzy apply)",
+   "evidence": "readiness propose#2/#3 identical EDIT_REJECTED",
+   "why_useful": "cheapest remaining fix before any weight change; then rerun the readiness residual as a matched same-group measurement"
+  },
+  {
+   "task": "Outcome collection fidelity: (a) classify EDIT_REJECTED/WRONG_OUTPUT exhaustion as model-output failure, not infrastructure; (b) narrow the name-based protected-path rule so check logs named reserved-vram are hashed; (c) prefer model_calls response_model over episode provenance; (d) record log_sha256 over on-disk bytes or label it LF-normalized; (e) per-call attempt field is always 1 and ledger task_id always source_edit#1",
+   "evidence": "this review",
+   "why_useful": "future datasets must not miscount or mislabel"
+  }
+ ]
+}

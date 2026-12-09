@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="6" time="19.515" timestamp="2026-12-05T13:44:52.645395-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_p06_memory" name="test_extract_supported_mirror_counted_once_and_interpretation_stays_working" time="0.896" /><testcase classname="tests.test_p06_memory" name="test_correction_supersedes_keeps_history_and_cas" time="1.150"><failure message="assert 3 == 2">tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-integ2-1328eadc/pytest/test_correction_supersedes_kee0')
+
+    def test_correction_supersedes_keeps_history_and_cas(tmp_path):
+        with closing(Store(tmp_path / "s")) as s:
+            a, ra = _evidence(s, tmp_path / "v1", "gala.css", "@font-face{src:url(vt323.ttf)}")
+            head = MS.claim_version(s, assertion="src:url(vt323.ttf)", basis="extract", evidence_by_ref={a: ra},
+                                    supports=[{"evidence_ref": a, "passage_id": ra["supporting_passages"][0]["passage_id"]}])
+            cid = head["claim_id"]
+            b, rb = _evidence(s, tmp_path / "v2", "gala.css", "@font-face{src:url(vt323-2026.ttf)}")
+            stale = MS.refresh_claim(s, cid, {b: rb})
+            assert stale["version"] == 2 and stale["status"] == "unsupported_at_revision"
+            assert s.read_artifact(stale["current_ref"])["contrary_or_refreshed_evidence"] == [b]
+&gt;           assert MS.refresh_claim(s, cid, {b: rb})["version"] == 2   # idempotent refresh
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert 3 == 2
+
+tests\test_p06_memory.py:62: AssertionError</failure></testcase><testcase classname="tests.test_p06_research_integration" name="test_research_claims_action_procedure_correction_reuse_and_restart" time="6.956"><failure message="AssertionError: assert ({'source_supported'} == {'source_supp...d', 'working'}&#10;  &#10;  Extra items in the right set:&#10;  'working'&#10;  Use -v to get more diff)">tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-integ2-1328eadc/pytest/test_research_claims_action_pr0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000026767273110&gt;
+
+    def test_research_claims_action_procedure_correction_reuse_and_restart(tmp_path, monkeypatch):
+        root = tmp_path / "state"
+        v1 = site(tmp_path / "gala-v1")
+        def first(payload):
+            assert {e["source"] for e in payload["evidence"]} == {"gala.css", ".research/mirror.css"}   # fetched before any action
+            sup = support(payload, "vt323.ttf")
+            return {"action": "styles", "reason": "fetched CSS shows a font url; inspect linked CSS", "procedure_ref": None,
+                    "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                               {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]},
+                               {"claim_id": None, "assertion": "forged", "basis": "extract",
+                                "supports": [{"evidence_ref": sup[0]["evidence_ref"], "passage_id": "ps-forged"}]}]}
+        calls = simulated(monkeypatch, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+        j1 = W.submit(root, order(v1))
+        done = W.run_job(root, j1["job_id"])
+        assert done["state"] == "VERIFIED", done["blocker"]
+        comp = done["composition"]
+        assert comp["usage"]["source_reads"] == 2 and len(comp["refused_claims"]) == 1   # step 2 revalidated by hash, no refetch
+        assert len(calls) == 4
+        with closing(Store(root)) as s:
+            heads = s.get(MS.CLAIMS)
+            extract = next(h for h in heads.values() if h["basis"] == "extract")
+            interp = next(h for h in heads.values() if h["basis"] == "interpretation")
+            assert extract["status"] == "source_supported" and interp["status"] == "working"
+            assert s.read_artifact(extract["current_ref"])["confidence"]["support_groups"] == 1   # mirror does not corroborate
+            packet = s.read_artifact(done["steps"][0]["attempts"][0]["packet_ref"])["packet"]
+            assert extract["claim_id"] + "@1" in packet["research_basis"]["claims"]   # bound in the actual dispatch
+            basis = s.read_artifact(comp["decisions"][0]["research_basis_ref"])
+            assert set(basis["source_revisions"]) == {"gala.css", ".research/mirror.css"}
+            proc = s.get(MS.PROCEDURES)[s.read_artifact(comp["retained_update"])["procedure_id"]]
+            pv = s.read_artifact(proc["current_ref"])
+            assert pv["status"] == "checked" and pv["version"] == 1 and pv["check_refs"] and pv["source_episode"] == comp["episode_ref"]
+            assert set(pv["dependencies"]["claims"]) == {extract["claim_id"], interp["claim_id"]}
+            assert pv["input_parameters"]["sources"] and pv["fallback"] and pv["failure_conditions"] and pv["tool_identity"]["builtin_tools_sha256"]
+            assert extract["claim_id"] in {c for c in s.get(MS.CLAIMS) if s.get(MS.CLAIMS)[c]["outcome_reviews"]}
+    
+        # later worker, fresh process after restart: compact retrieval through the public CLI
+        cli = subprocess.run([sys.executable, "-m", "hive", "--store", str(root), "task", "knowledge", "--source", "gala.css"],
+                             capture_output=True, text=True, timeout=60)
+        assert cli.returncode == 0, cli.stderr
+        compact = json.loads(cli.stdout)
+&gt;       assert {c["status"] for c in compact["claims"]} == {"source_supported", "working"} and compact["procedures"][0]["version"] == 1
+E       AssertionError: assert ({'source_supported'} == {'source_supp...d', 'working'}
+E         
+E         Extra items in the right set:
+E         'working'
+E         Use -v to get more diff)
+
+tests\test_p06_research_integration.py:102: AssertionError</failure></testcase><testcase classname="tests.test_p06_research_integration" name="test_source_change_at_dispatch_boundary_refuses_the_stale_effect" time="2.451" /><testcase classname="tests.test_p06_research_integration" name="test_required_source_failure_blocks_and_is_retained" time="1.733" /><testcase classname="tests.test_p06_research_integration" name="test_https_evidence_is_live_only_within_the_fetching_generation" time="5.925" /></testsuite></testsuites>

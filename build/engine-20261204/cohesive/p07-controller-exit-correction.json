@@ -1,0 +1,12 @@
+{
+  "schema": "p07-controller-exit-correction-v1",
+  "at": 1796518701.0545244,
+  "previous_helper_sha256": "d1da555f1a844c2464eaaa7dad71a1189c402685cd5544db97c6fcc8cd466b7c",
+  "helper_sha256": "80acaf317c4da2e443740b5892f33ae40e256c015212dfdc658d1a12f6848690",
+  "cause": "Supervisor clears singleton before its process exits. Restrictive hold failed during absent-but-still-alive exit window. Work order wo-cca2c8227dde2293 was already VERIFIED; incomplete-run evidence retained.",
+  "change": "Permit only restrictive all-True holds when the old owner is positively alive or dead and current singleton is absent. Permissive controls still require matching live current owner; changed/unknown owner refused.",
+  "root_validation": "5 real SQLite tests pass; canonical reobservation owner absent/old9580 token dead, restrictive hold restored before further controls. No task replay.",
+  "test_receipt": "p07-controller3-dbb70cfc.json",
+  "test_sha256": "735c56306cd0345ee437097ba7d64f1be19f0e1c1398cdb2f4cdbfbce4c078bc",
+  "independent_review_scope": "Earlier Sol PASS exact preceding helper; this single restrictive-only change is coordinator-checked and remains for final runtime review."
+}

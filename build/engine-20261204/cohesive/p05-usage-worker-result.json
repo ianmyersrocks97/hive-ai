@@ -1,0 +1,72 @@
+{
+  "worker": "P05 accounting worker",
+  "requested_model": "claudeAgent/claude-sonnet-5-5",
+  "usage": "unknown (not exposed to this worker)",
+  "git": {
+    "root": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "note": "worktree dirty with preserved P04 work; owned files were otherwise unmodified at start (usage_ledger.py/test_usage_ledger.py/test_harness_proxy.py clean; harness_proxy.py untracked)"
+  },
+  "owned_files_written": {
+    "src/hive/usage_ledger.py": "a6973a68df9ca365c4378f3d88d9e0486dd5cee20fbc63782d03f8d19337488e",
+    "src/hive/harness_proxy.py": "e1cbd6ae7607d3b9e32efad8303ef515d566b9bf2b80c6a32bb37043717b8dea",
+    "tests/test_usage_semantics.py": "4d951c374e44500f77fca1e3c38573e97bedc55b9f6a688945a90a25d5b7a02f"
+  },
+  "not_modified": [
+    "tests/test_usage_ledger.py",
+    "tests/test_harness_proxy.py",
+    "src/hive/m2_model.py",
+    "src/hive/resource_leases.py",
+    "src/hive/harness_adapter.py",
+    "src/hive/side_tasks.py"
+  ],
+  "verification": {
+    "wrapper": "p05-check.py usage-semantics2 --mib 32",
+    "receipt": "build/engine-20261204/cohesive/p05-usage-semantics2-8cd2cb84.json",
+    "tests": "tests/test_usage_semantics.py tests/test_usage_ledger.py tests/test_harness_proxy.py",
+    "result": "68 passed",
+    "first_run": "1 failed (my own wrong cache-coverage expectation), 67 passed; fixed the test, not the code",
+    "classification": "focused fixtures, no model/endpoint/canonical task",
+    "same_source_false_explained": {
+      "changed_files_during_run": [
+        "src/hive/harness_adapter.py",
+        "src/hive/harness_bridge.py",
+        "src/hive/source_workflow.py"
+      ],
+      "all_outside_my_ownership": true
+    }
+  },
+  "api": {
+    "normalize_usage": "normalize_usage(raw,*,endpoint_profile,invocation_id,request_id,observation_id,mode='per_request',scope='request',included_request_ids=(),prior=None) -> observation (schema hive.usage_observation/1): raw preserved (JSON copy), fields input_total/fresh_input/cache_read/cache_write/output/reasoning (+derived output_total) each nullable with presence reported|derived|absent|invalid|not_exposed, per-group coverage (input/output/cache/reasoning/overall), issues, cost{observed_usd,estimated_usd,status}, authority, added_to_gateway, semantics{cache,reasoning}, content_sha256, sha256",
+    "aggregate_usage": "aggregate_usage(observations) -> schema hive.usage_aggregate/1: exact totals only when every counted unit reported the field, otherwise None plus `known` lower bound; field_coverage; coverage (input_total+output_total) and cache_coverage separately; counted/duplicates/covered/overlap_unknown/reset_unknown; cost observed vs estimated vs unknown; `native` block for added_to_gateway:false profiles, never added",
+    "profiles": {
+      "openai_chat": "cache subset of prompt_tokens, reasoning included in completion_tokens, no cache write",
+      "anthropic_messages": "fresh input + disjoint cache read/write buckets",
+      "opencode_native": "native step tokens: disjoint cache, reasoning disjoint from output, added_to_gateway False"
+    },
+    "custom_profile": "dict {name,paths{field:dotted key|None},cache:None|subset_of_input|disjoint,reasoning:None|included_in_output|disjoint,authority,added_to_gateway,cost,epoch,pricing}",
+    "ledger_additions": "UsageLedger.append_observation(obs) (exact redelivery appends nothing; conflict raises UsageConflict before writing), .observations(invocation_id=None), .usage_aggregate(invocation_id=None); rows are kind 'usage_observation' in the existing hash chain; _iter_records now skips that kind so totals()/outstanding_reserved_usd()/reserve()/record() behave exactly as before; HostedLedger inherits"
+  },
+  "semantics_decisions": [
+    "absent/null = unknown (None), explicit 0 = reported 0, invalid (bool/negative/float/str/NaN or cache>input) = None + issue, never coerced or clamped",
+    "retry = different request_id counted separately; same observation_id+content or same receipt under another delivery id counts once (aliases kept); any different payload under the same identity raises UsageConflict",
+    "cumulative observations of one (invocation,request,scope) replace in ARRIVAL order; regression without declared epoch => field unknown + known lower bound; declared epoch (profile.epoch path) adds finished epochs; out-of-order late delivery is therefore treated as a regression (documented ceiling)",
+    "non-request scope with included_request_ids covers those requests transitively within one invocation; cycles raise; two live totals claiming the same request become overlap_unknown; a parent that omits a field never lets children fill an exact total",
+    "estimate uses only the profile's own price table and is None unless every priced class is known; observed cost is the endpoint figure; neither is zero when unavailable; reservation estimates are not read by any of this"
+  ],
+  "harness_proxy_fix": "usage_summary no longer coerces missing prompt_tokens_details.cached_tokens to 0: cache_read is None unless every terminal call has a valid cache report (REJECTED counts as known zero); new keys cache_coverage (none|complete|partial|unknown), known_cache_read, calls_with_cache_report; in/out/coverage/unknown_calls/cache_write and all admission/settle/physical-completion code unchanged; cached > prompt_tokens is unknown, not clamped",
+  "integrator_notes": [
+    "no interface change required from other owners; harness_proxy now imports usage_ledger (stdlib-only module, no circularity)",
+    "m2_model._usage_tokens still clamps and treats absent cached as 0 for its own spend math; it is conservative-cost code and was not touched. If the integrator wants measured-null there, it can call normalize_usage(profile 'openai_chat') and use fields.fresh_input/cache_read (None = unknown)",
+    "task_control/task_cli read proxy summary keys in/out/cache_read: None already possible before; the new cache_read None case now also appears when in/out are complete",
+    "harness_adapter native tokens stay reported beside the gateway total; feed them to normalize_usage(profile 'opencode_native') to get the added_to_gateway:false block if provenance needs structured native usage",
+    "ledger append_observation re-validates all stored observations per append (O(n)); fine at current volumes"
+  ],
+  "remaining_gaps": [
+    "not wired into any caller (side_tasks/work_orders/task_control) - integrator decision",
+    "no real endpoint payloads were observed (fixtures only); LM Studio reasoning_tokens field path is the OpenAI-standard one, unverified against the live gateway",
+    "context-efficiency per accepted task / repeated-retrieval measurement belongs to the integrator's task data, not this accounting layer"
+  ],
+  "constraints_kept": "no subagents, no model/native CLI calls, no installs, no commit/push, no broad suite, no canonical control, no brain reads, no reset/rebind"
+}

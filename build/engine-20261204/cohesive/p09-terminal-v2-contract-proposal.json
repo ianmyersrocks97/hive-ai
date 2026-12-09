@@ -1,0 +1,96 @@
+{
+ "schema": "p09-terminal-v2-contract-proposal-v1",
+ "status": "PROPOSAL_ONLY_NOT_REGISTERED",
+ "created_at": 1796584376.3248382,
+ "no_canonical_mutation": true,
+ "no_dispatch": true,
+ "contract": {
+  "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2.contract.json",
+  "sha256": "028cd475ff9dec4b50dd7269e7978e3460605d7520d7f7afd8f797e7c801ee95",
+  "schema": "hive-source-contract-v1",
+  "source_group": "hive-source-terminal-disk-release-safe",
+  "allowed_files": [
+   "src/hive/source_workflow.py"
+  ],
+  "route": "t3-claude / claude-sonnet-5-5",
+  "limits": {
+   "in": 4096,
+   "out": 2048,
+   "max_repairs": 2,
+   "max_edits": 4
+  },
+  "workdir_root": "D:/hive-jobs",
+  "assets": 57,
+  "contract_problems": []
+ },
+ "base": "retained job snapshot: the v1 overlay patch (sha256 2f5739d6be16e7c086babbe858331770c2e214d6be770cde550b89c1a4c3c7d2) + untracked assets; 458 pinned files, original source_workflow.py 0894096e, the old 54 dependency pins. Qualified by real SW._prepare (0 byte mismatches). Parent drift (executable_skills 445152..., m2/_propose/_recover_reply/supervisor owner work) is NOT frozen here; label it at the later compatible-apply step.",
+ "source_packet_recommendation": {
+  "file": "src/hive/source_workflow.py (only)",
+  "regions": [
+   {
+    "anchor": "def _run_claimed( .. def _park(",
+    "lines": "733-782",
+    "why": "where outcome is set and DA.release runs; the typed release decision lives here"
+   },
+   {
+    "anchor": "def _run_check( .. steps marker",
+    "lines": "589-614",
+    "why": "the check subprocess is spawned here; containment and the exit proof belong here"
+   },
+   {
+    "anchor": "prep = _step(s, jid, \"prepare\"",
+    "lines": "829",
+    "why": "preparation call site for the completed-git-failure tag"
+   },
+   {
+    "anchor": "raise RuntimeError(f\"no verified change after",
+    "lines": "869-873 (before 3 / after 1)",
+    "why": "drive-loop exhaustion raise"
+   }
+  ],
+  "estimate": {
+   "attempt1_tokens": 3136,
+   "worst_case_repair_tokens": 3696,
+   "cap": 4096,
+   "note": "a first draft that also showed _checks measured 4169 on a worst-case repair packet and was rejected (preserved as *-attempt1.json); the narrowed set leaves about 400 tokens of margin"
+  },
+  "not_shown": [
+   "_kill_tree (4 lines, still callable; N3 replaces it, so a correct fix must not depend on it)",
+   "_checks (a typed refusal raised from _run_check needs no receipt change)"
+  ]
+ },
+ "helper_boundary": {
+  "existing_helpers": {
+   "adapter_runtime.ChildJob": "only suspended-before-assignment helper (CREATE_SUSPENDED -> assign -> NtResumeProcess), kill-on-close, no breakaway; BUT start() has no cwd, no text/encoding mode, fixed creationflags (no CREATE_NEW_PROCESS_GROUP), merges stderr into stdout as bytes; confirm_exited() waits only for DIRECT children (descendants die with the job but are not counted); _resume_process is private",
+   "experiment_compare._new_job": "returns only (assign, close) lambdas: the job handle is hidden, so no ActiveProcesses accounting query and no TerminateJobObject; used post-spawn by bounded.run_bounded (documented ponytail race), engine_tools Blender guard, work_orders, model_dispatch, experiment_compare itself",
+   "source_workflow._kill_tree": "taskkill /T /F by PID: follows live parent links only, so an orphaned grandchild (N1b) or a failed taskkill (N3) is not covered and nothing confirms exit"
+  },
+  "recommendation": "NO broader shared-helper change is required to satisfy this acceptance. Recommended now: SW-only successor with one small private helper in source_workflow.py (about 40 lines of ctypes: create a kill-on-close Job Object, spawn the check CREATE_SUSPENDED, assign, NtResumeProcess, and after the check ends query ActiveProcesses (QueryInformationJobObject class 1) and TerminateJobObject plus a bounded poll to a positive zero; unconfirmed => keep the hold UNCERTAIN). Mark it with a ponytail note naming the duplication.",
+  "follow_up_if_wanted": "consolidate into ChildJob under its own acceptance: add cwd, text/encoding, creationflags, an active_processes()/terminate_and_prove() method and expose the handle from _new_job. That touches adapter_runtime.py and experiment_compare.py (shared, other owners) and the adapter tests, so it is a separate task, not this contract."
+ },
+ "acceptance": {
+  "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-acceptance-v1.json",
+  "sha256": "5befebf0d1ec3a968e938c7000f5f32b7e2da39cb84affef09ada28a0c7e0842",
+  "checker_sha256": "0109621869167df851929b9a3cd4879a7c85c04af27f1e3b16977a53ab3d2d4c",
+  "v1_checker_sha256": "be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a",
+  "qualification": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-qualification.json",
+  "qualified": true
+ },
+ "limits_and_notes": [
+  "N3 fails on the incumbent too (pre-existing unconfirmed-cleanup exposure); the acceptance lists it as an evaluation target and says the root may demote it without touching the other cases",
+  "the successor starts from ORIGINAL source_workflow.py, so it must also deliver the T1-T4 typed release (the rejected candidate is not a base)",
+  "I2 (success with a detached writer releases ok) is observational only: a pre-existing behavior not covered by the requirement",
+  "controlled fixture mechanism evidence; not an independent dataset and not a natural training label",
+  "register currently refuses DELIVERED evidence even when review rejects the candidate: not worked around here; no FAILED job was invented and no delivered history touched. The root adds the supported path or binds another authentic evidence job."
+ ],
+ "artifacts": {
+  "p09-terminal-v2-check-v1.py": "0109621869167df851929b9a3cd4879a7c85c04af27f1e3b16977a53ab3d2d4c",
+  "p09-terminal-v2-acceptance-v1.json": "5befebf0d1ec3a968e938c7000f5f32b7e2da39cb84affef09ada28a0c7e0842",
+  "p09-terminal-v2-incumbent-report.json": "5fa5b0576e3461dafc192e4183a981fd2f905ec4059872f8a955c7d44cd04be8",
+  "p09-terminal-v2-oldcandidate-report.json": "c5a196574a59930851d25f24e63f3b90b75f768935d54f8411d8377ff7bb27f1",
+  "p09-terminal-v2-qualification.json": "cdff7a1c8aad5428e7c45d21380271d5c78033e224522eba88a772e2bd0be440",
+  "p09-terminal-v2-qualification-attempt1.json": "35b808d41692f00070781c95eb15efd134d3e6fb1013137118ec23d81e0cb95e",
+  "p09-terminal-v2.contract.json": "028cd475ff9dec4b50dd7269e7978e3460605d7520d7f7afd8f797e7c801ee95",
+  "p09-terminal-v2.contract-attempt1.json": "adf474b1dbc8c776cf659461b6c4ed5a7990879f5c88da1153ea74c74f7099f3"
+ }
+}

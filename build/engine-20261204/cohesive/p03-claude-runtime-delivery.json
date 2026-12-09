@@ -1,0 +1,816 @@
+{
+  "job_id": "sj-0ca26f96a515",
+  "invocation_id": "75b7b4adf1b047efb19cf0c39113d072",
+  "native_source_sha256": "ef107a40120e1dd218db325600025c7f928d9fb9e9c1cfe18e161790778a1805",
+  "native_result_sha256": "b417de6a239f381b29e2d8556938fc5cc4355a75b2c4ac97d741cd39728cd953",
+  "native_receipts": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p03-claude-native-receipts.json",
+  "first_callback": {
+    "accepted": true,
+    "duplicate": false,
+    "result_ref": "artifacts/b2d011ec814aed09b5f160fb3d710ecd96ed2edd38023a2ab386cba66af09d3e.json",
+    "status": "OK"
+  },
+  "duplicate_callback": {
+    "accepted": true,
+    "duplicate": true,
+    "reason": null,
+    "result_ref": "artifacts/b2d011ec814aed09b5f160fb3d710ecd96ed2edd38023a2ab386cba66af09d3e.json"
+  },
+  "callback_kept_source_projection": true,
+  "previous_supervisor": {},
+  "before": {
+    "amendments": [],
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": false,
+    "blocker": {
+      "items": [],
+      "kind": "host",
+      "reason": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 75b7b4adf1b047efb19cf0c39113d072)"
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "contract_ref": "artifacts/0ca26f96a5152a6f30a52a134d92ab23e3583c037b9851ac12f8786c61a77596.json",
+    "controls": [],
+    "created_at": "2026-12-05T05:29:20+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-9e8835de69a1",
+    "disk_wake": null,
+    "episode": {
+      "allowed_files": [
+        "src/hive/supervisor.py"
+      ],
+      "artifact_refs": {},
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [],
+      "diagnostics": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 75b7b4adf1b047efb19cf0c39113d072)",
+      "failure_class": "CHECK_FAILED",
+      "job_id": "sj-0ca26f96a515!BLOCKED:3",
+      "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+      "outcome": "FAILED",
+      "provenance": {
+        "contract_ref": "artifacts/0ca26f96a5152a6f30a52a134d92ab23e3583c037b9851ac12f8786c61a77596.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "none (no recorded model call)",
+        "model_calls": [],
+        "model_identity_coverage": {
+          "missing_provider_identity_calls": 0,
+          "provider_reported_calls": 0,
+          "recorded_calls": 0
+        },
+        "model_identity_source": "unknown",
+        "provider_reported_models": [],
+        "reconciled_steps": [],
+        "requested_model_source": "contract (requested only)",
+        "requested_models": [
+          "openai/gpt-oss-20b"
+        ],
+        "retrieved_skills": [
+          "none"
+        ],
+        "steps": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "FAILED_RETRYABLE"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "C:/hive-work/cmp",
+      "resource_usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "in": 0,
+        "out": 0
+      },
+      "source_group": "hive-maintenance-history",
+      "source_revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b"
+    },
+    "episode_id": null,
+    "event_cursor": 163,
+    "heartbeat_at": 1796448571.8728573,
+    "history": [
+      {
+        "at": "2026-12-05T05:29:20+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-05T05:29:21+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T05:29:36+00:00",
+        "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 75b7b4adf1b047efb19cf0c39113d072)",
+        "state": "BLOCKED"
+      }
+    ],
+    "job_id": "sj-0ca26f96a515",
+    "kind": "source",
+    "lease": {
+      "generation": 1,
+      "owner": null,
+      "pid": 25280,
+      "token": "134409221609780595"
+    },
+    "next_action": "coordinator: read harness_bridge.pending_requests(store), run the native delegate/read/control, then supply_host_result(store, invocation_id, receipts); nothing was launched",
+    "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+    "outcome": null,
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "none"
+      ]
+    },
+    "source_group": "hive-maintenance-history",
+    "state": "BLOCKED",
+    "steps": {
+      "packet#1": {
+        "finished_at": "2026-12-05T05:29:31+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "b27bb1f7656f4ee0a6bea090c0d6f797",
+            "op_key": "sj-0ca26f96a515:packet#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T05:29:31+00:00",
+            "started_unix": 1796448571.8468235
+          }
+        ],
+        "op_key": "sj-0ca26f96a515:packet#1:1",
+        "operation_id": "sj-0ca26f96a515/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "est_in_tokens": 2288,
+          "limits": {
+            "in": 4096,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/1460c8cf6d9544e3cd806f6dabcf27cfb8c4993ce2648d8ecc53d5332f26a562.json",
+          "packet_sha256": "27211f856e30777ec48caa5f7051c174511588e3b75d07e33d214c2439622efe",
+          "path": "D:\\hive-jobs\\sj-0ca26f96a515\\packets\\packet-1.txt"
+        },
+        "started_at": "2026-12-05T05:29:31+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-05T05:29:31+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "9bc0674237a14985bf56c0072ea165bd",
+            "op_key": "sj-0ca26f96a515:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T05:29:21+00:00",
+            "started_unix": 1796448561.3719997
+          }
+        ],
+        "op_key": "sj-0ca26f96a515:prepare:1",
+        "operation_id": "sj-0ca26f96a515/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "base_patch": null,
+          "baseline_sha256": "a879fcfbba2f10a74a15ceb9a9551c86ac9464e4b74b7da75a5bd08c50444a04",
+          "files": 1357,
+          "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+          "tree": "8bc781b9566d5c672347a3761d28cedf7ad155f6",
+          "work": "D:\\hive-jobs\\sj-0ca26f96a515\\work"
+        },
+        "started_at": "2026-12-05T05:29:21+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "error": "Blocked: T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 75b7b4adf1b047efb19cf0c39113d072)",
+        "invocations": [
+          {
+            "generation": 1,
+            "harness_request_digest": "8f7746395d827b0637437f738b8388a4083113db1223ff255be227fb7af48cb9",
+            "invocation_id": "75b7b4adf1b047efb19cf0c39113d072",
+            "op_key": "sj-0ca26f96a515:propose#1:1",
+            "requirement_revision": 1,
+            "source_request_digest": "6dca09b765ebb7e81f6719a62eeecea6af1f2e0685122934c3bd4eba8bde822e",
+            "started_at": "2026-12-05T05:29:31+00:00",
+            "started_unix": 1796448571.8798556
+          }
+        ],
+        "op_key": "sj-0ca26f96a515:propose#1:1",
+        "operation_id": "sj-0ca26f96a515/r1/propose#1",
+        "outbox_state": "DISPATCHED",
+        "planned": null,
+        "started_at": "2026-12-05T05:29:31+00:00",
+        "state": "FAILED_RETRYABLE",
+        "tries": 1
+      }
+    },
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "work_lease": {
+      "expires_at": 1796450361.282535,
+      "renewals": 0,
+      "started_at": 1796448561.282535
+    }
+  },
+  "after": {
+    "amendments": [],
+    "artifact_refs": {
+      "evidence_ref": "artifacts/bd5c7117e800a985fb43868d83149184cd0263bf7725f1142f1ed926873db52f.json",
+      "manifest_ref": "artifacts/92921ca3f58bb412443dcfcf97b81b0e5a00bd16699eeb72be6f5fe8ab51f85d.json"
+    },
+    "attempts": 0,
+    "background": false,
+    "blocker": null,
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "capture": {
+      "data_kind": "real",
+      "episode_ref": "artifacts/c30faca9ce5e156be61854ca737583d2fd237337d7732309c056c54de5955c06.json",
+      "grounded": true,
+      "skill_id": "sk-2a56749a0b34",
+      "skill_ref": "artifacts/b1ed294c5bfdd835d1d4783803ab0c8308021d967c5faa3c87e8fef80e3bdfa8.json",
+      "state": "CAPTURED",
+      "version": 1
+    },
+    "contract_ref": "artifacts/0ca26f96a5152a6f30a52a134d92ab23e3583c037b9851ac12f8786c61a77596.json",
+    "controls": [],
+    "created_at": "2026-12-05T05:29:20+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-321e9800eec9",
+    "disk_wake": null,
+    "episode": {
+      "allowed_files": [
+        "src/hive/supervisor.py"
+      ],
+      "artifact_refs": {
+        "deliver_dir": "D:\\hive-jobs\\sj-0ca26f96a515\\deliver",
+        "evidence_ref": "artifacts/bd5c7117e800a985fb43868d83149184cd0263bf7725f1142f1ed926873db52f.json",
+        "manifest_ref": "artifacts/92921ca3f58bb412443dcfcf97b81b0e5a00bd16699eeb72be6f5fe8ab51f85d.json",
+        "patch": "D:\\hive-jobs\\sj-0ca26f96a515\\deliver\\change.patch",
+        "rollback_patch": "D:\\hive-jobs\\sj-0ca26f96a515\\deliver\\rollback.patch"
+      },
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [
+        {
+          "exit": 0,
+          "log": "D:\\hive-jobs\\sj-0ca26f96a515\\logs\\1-independent-durable-history-cadence-fence.log",
+          "name": "independent-durable-history-cadence-fence",
+          "status": "PASS"
+        }
+      ],
+      "job_id": "sj-0ca26f96a515",
+      "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+      "outcome": "VERIFIED",
+      "provenance": {
+        "contract_ref": "artifacts/0ca26f96a5152a6f30a52a134d92ab23e3583c037b9851ac12f8786c61a77596.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "claude-sonnet-5-5",
+        "model_calls": [
+          {
+            "provider_request_id": "thread:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A97a01fe6-7c52-45a5-a25f-800db3fd8afd:1",
+            "requested_model": "claude-sonnet-5-5",
+            "response_model": "claude-sonnet-5-5",
+            "step": "propose#1"
+          }
+        ],
+        "model_identity_coverage": {
+          "missing_provider_identity_calls": 0,
+          "provider_reported_calls": 1,
+          "recorded_calls": 1
+        },
+        "model_identity_source": "proposal receipts",
+        "provider_reported_models": [
+          "claude-sonnet-5-5"
+        ],
+        "reconciled_steps": [
+          "propose#1"
+        ],
+        "requested_model_source": "proposal receipts",
+        "requested_models": [
+          "claude-sonnet-5-5"
+        ],
+        "retrieved_skills": [
+          "none"
+        ],
+        "steps": {
+          "apply#1": "DONE",
+          "behavior": "DONE",
+          "check#1": "DONE",
+          "deliver": "DONE",
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "DONE"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "C:/hive-work/cmp",
+      "resource_usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "harness_invocations": 1,
+        "in": 0,
+        "out": 0,
+        "unknown": [
+          {
+            "coverage": "unknown",
+            "dimensions": [
+              "active_s",
+              "calls",
+              "in",
+              "out"
+            ],
+            "invocation_id": "75b7b4adf1b047efb19cf0c39113d072"
+          }
+        ]
+      },
+      "source_group": "hive-maintenance-history",
+      "source_revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b"
+    },
+    "episode_id": "sj-0ca26f96a515",
+    "event_cursor": 189,
+    "heartbeat_at": 1796449084.5097482,
+    "history": [
+      {
+        "at": "2026-12-05T05:29:20+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-05T05:29:21+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T05:29:36+00:00",
+        "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 75b7b4adf1b047efb19cf0c39113d072)",
+        "state": "BLOCKED"
+      },
+      {
+        "at": "2026-12-05T05:38:00+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T05:38:04+00:00",
+        "detail": "verified by existing checks and behaviour assertions",
+        "state": "DELIVERED"
+      }
+    ],
+    "job_id": "sj-0ca26f96a515",
+    "kind": "source",
+    "lease": {
+      "generation": 2,
+      "owner": null,
+      "pid": 4088,
+      "token": "134409226805181397"
+    },
+    "next_action": null,
+    "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+    "outcome": "VERIFIED",
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "none"
+      ]
+    },
+    "source_group": "hive-maintenance-history",
+    "state": "DELIVERED",
+    "steps": {
+      "apply#1": {
+        "finished_at": "2026-12-05T05:38:01+00:00",
+        "invocations": [
+          {
+            "generation": 2,
+            "invocation_id": "8f8f4c7ff265477cb100135f251a400f",
+            "op_key": "sj-0ca26f96a515:apply#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T05:38:01+00:00",
+            "started_unix": 1796449081.0244946
+          }
+        ],
+        "op_key": "sj-0ca26f96a515:apply#1:1",
+        "operation_id": "sj-0ca26f96a515/r1/apply#1",
+        "outbox_state": "RECONCILED",
+        "planned": {
+          "post": {
+            "src/hive/supervisor.py": "ef107a40120e1dd218db325600025c7f928d9fb9e9c1cfe18e161790778a1805"
+          },
+          "pre": {
+            "src/hive/supervisor.py": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5"
+          }
+        },
+        "receipt": {
+          "files": {
+            "src/hive/supervisor.py": {
+              "post": "ef107a40120e1dd218db325600025c7f928d9fb9e9c1cfe18e161790778a1805",
+              "pre": "2458bcccf6943087690bc191eedfdbe127d5aa5791099266ec4077b76c4118b5"
+            }
+          },
+          "rejected": false
+        },
+        "started_at": "2026-12-05T05:38:01+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "behavior": {
+        "finished_at": "2026-12-05T05:38:04+00:00",
+        "invocations": [
+          {
+            "generation": 2,
+            "invocation_id": "70c25c3ea8a14147a0cf2f93749f285c",
+            "op_key": "sj-0ca26f96a515:behavior:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T05:38:03+00:00",
+            "started_unix": 1796449083.0440266
+          }
+        ],
+        "op_key": "sj-0ca26f96a515:behavior:1",
+        "operation_id": "sj-0ca26f96a515/r1/behavior",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "assertions": [
+            {
+              "detail": "changed files ['src/hive/supervisor.py']",
+              "id": "boundary",
+              "passed": true
+            }
+          ],
+          "changed_files": [
+            "src/hive/supervisor.py"
+          ],
+          "passed": true
+        },
+        "started_at": "2026-12-05T05:38:03+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "check#1": {
+        "finished_at": "2026-12-05T05:38:03+00:00",
+        "invocations": [
+          {
+            "generation": 2,
+            "invocation_id": "014240efe457491bbb90aa5e02c214e1",
+            "op_key": "sj-0ca26f96a515:check#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T05:38:01+00:00",
+            "started_unix": 1796449081.0777037
+          }
+        ],
+        "op_key": "sj-0ca26f96a515:check#1:1",
+        "operation_id": "sj-0ca26f96a515/r1/check#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "checks": [
+            {
+              "argv": [
+                "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                "{work}/.hive-checks/check_maintenance_history_source.py",
+                "{work}"
+              ],
+              "attempt": 1,
+              "clock": "monotonic",
+              "duration_s": 1.91,
+              "excerpt": "",
+              "exit": 0,
+              "log": "D:\\hive-jobs\\sj-0ca26f96a515\\logs\\1-independent-durable-history-cadence-fence.log",
+              "log_bytes": 894,
+              "log_sha256": "f4b736a252b47e937f94ce6145c02f83411a4e4de608682044c94be793f6e5a8",
+              "name": "independent-durable-history-cadence-fence",
+              "status": "PASS",
+              "summary": "independent-durable-history-cadence-fence PASS (exit 0, 1.91s)",
+              "timeout_s": 30
+            }
+          ],
+          "passed": true
+        },
+        "started_at": "2026-12-05T05:38:01+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "deliver": {
+        "finished_at": "2026-12-05T05:38:04+00:00",
+        "invocations": [
+          {
+            "generation": 2,
+            "invocation_id": "5ac7942fbf744294adce94804de2ddae",
+            "op_key": "sj-0ca26f96a515:deliver:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T05:38:04+00:00",
+            "started_unix": 1796449084.5183759
+          }
+        ],
+        "op_key": "sj-0ca26f96a515:deliver:1",
+        "operation_id": "sj-0ca26f96a515/r1/deliver",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "deliver_dir": "D:\\hive-jobs\\sj-0ca26f96a515\\deliver",
+          "evidence_ref": "artifacts/bd5c7117e800a985fb43868d83149184cd0263bf7725f1142f1ed926873db52f.json",
+          "manifest_ref": "artifacts/92921ca3f58bb412443dcfcf97b81b0e5a00bd16699eeb72be6f5fe8ab51f85d.json",
+          "patch": "D:\\hive-jobs\\sj-0ca26f96a515\\deliver\\change.patch",
+          "patch_sha256": "c272c9f8a2b96d0045ab0d1a09a1e7138ba7f2002f581f4df4aa365b6181d48f",
+          "preview": [],
+          "rollback_patch": "D:\\hive-jobs\\sj-0ca26f96a515\\deliver\\rollback.patch"
+        },
+        "started_at": "2026-12-05T05:38:04+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "packet#1": {
+        "finished_at": "2026-12-05T05:29:31+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "b27bb1f7656f4ee0a6bea090c0d6f797",
+            "op_key": "sj-0ca26f96a515:packet#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T05:29:31+00:00",
+            "started_unix": 1796448571.8468235
+          }
+        ],
+        "op_key": "sj-0ca26f96a515:packet#1:1",
+        "operation_id": "sj-0ca26f96a515/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "est_in_tokens": 2288,
+          "limits": {
+            "in": 4096,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/1460c8cf6d9544e3cd806f6dabcf27cfb8c4993ce2648d8ecc53d5332f26a562.json",
+          "packet_sha256": "27211f856e30777ec48caa5f7051c174511588e3b75d07e33d214c2439622efe",
+          "path": "D:\\hive-jobs\\sj-0ca26f96a515\\packets\\packet-1.txt"
+        },
+        "started_at": "2026-12-05T05:29:31+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-05T05:29:31+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "9bc0674237a14985bf56c0072ea165bd",
+            "op_key": "sj-0ca26f96a515:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-05T05:29:21+00:00",
+            "started_unix": 1796448561.3719997
+          }
+        ],
+        "op_key": "sj-0ca26f96a515:prepare:1",
+        "operation_id": "sj-0ca26f96a515/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "base_patch": null,
+          "baseline_sha256": "a879fcfbba2f10a74a15ceb9a9551c86ac9464e4b74b7da75a5bd08c50444a04",
+          "files": 1357,
+          "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+          "tree": "8bc781b9566d5c672347a3761d28cedf7ad155f6",
+          "work": "D:\\hive-jobs\\sj-0ca26f96a515\\work"
+        },
+        "started_at": "2026-12-05T05:29:21+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "error": "Blocked: T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 75b7b4adf1b047efb19cf0c39113d072)",
+        "finished_at": "2026-12-05T05:38:01+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "harness_request_digest": "8f7746395d827b0637437f738b8388a4083113db1223ff255be227fb7af48cb9",
+            "invocation_id": "75b7b4adf1b047efb19cf0c39113d072",
+            "op_key": "sj-0ca26f96a515:propose#1:1",
+            "reply_ref": "artifacts/fa0dc8a4d39451bedcb391f1c55692e95ce217e9cbddd5508ed6f2328bbe4b26.json",
+            "requirement_revision": 1,
+            "source_request_digest": "6dca09b765ebb7e81f6719a62eeecea6af1f2e0685122934c3bd4eba8bde822e",
+            "started_at": "2026-12-05T05:29:31+00:00",
+            "started_unix": 1796448571.8798556,
+            "usage_booked": true
+          }
+        ],
+        "op_key": "sj-0ca26f96a515:propose#1:1",
+        "operation_id": "sj-0ca26f96a515/r1/propose#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "active_s": null,
+          "check_refs": [],
+          "edits": [
+            {
+              "file": "src/hive/supervisor.py",
+              "find": "\"\"\"Durable supervisor: one deterministic loop that owns a job queue, leases, restart recovery, verified episodes and the maintenance cadence.\n\nJob records live in kv (`supervisor/job/<id>`, ordered index `supervisor/jobs`) and change only by compare-and-set inside one BEGIN IMMEDIATE.\nThe existing `jobs` table and its state machine are untouched. Waiting never calls a model: the loop only reads kv and the disk.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib, importlib, importlib.util, json, os, re, shutil, time, uuid\nfrom pathlib import Path\n\nfrom . import capcontract as CC\nfrom . import goal_runner as G\nfrom . import operator_runtime as O\nfrom .memory_store import MemoryStore\nfrom .storage import Store, _alive, _lease_alive, _start_token\n\nCAMPAIGN = \"c5d-20261128\"\nTRANS = {\"QUEUED\": {\"RUNNING\", \"WAITING_RESOURCE\", \"STOPPED\"},\n         \"WAITING_RESOURCE\": {\"WAITING_RESOURCE\", \"RUNNING\", \"FAILED\", \"STOPPED\"},\n         \"RUNNING\": {\"VERIFYING\", \"FAILED\", \"STOPPED\"},\n         \"VERIFYING\": {\"COMPLETE\", \"FAILED\", \"STOPPED\"},\n         \"MAINTENANCE\": {\"COMPLETE\", \"FAILED\"}}  # MAINTENANCE is a supervisor record state (supervisor/maintenance/<n>), not a job state\nTERMINAL = {\"COMPLETE\", \"FAILED\", \"STOPPED\"}\nLEASED = (\"RUNNING\", \"VERIFYING\")\nPREF_KEYS = {\"report_format\": (\"json\", \"markdown\"), \"max_job_wall_s\": None}\nIDX, EPI, CTL, SUP, MAINT, INST = \"supervisor/jobs\", \"supervisor/episodes\", \"supervisor/control\", \"supervisor/state\", \"supervisor/maint\", \"supervisor/instance\"\nEVERY_N, EVERY_S = 8, 4 * 3600\nUNCERTAIN = \"uncertain side effect: needs reconciliation\"\nBUSY = \"another discovery/GPU job is active\"  # a wait for this does not count against max_waits (disk-floor waits do)\n\n\nclass AlreadyRunning(RuntimeError):\n    \"\"\"Another live supervisor holds the singleton lease (kv supervisor/instance).\"\"\"\n\n\nclass Stale(Exception):\n    \"\"\"The caller no longer owns the job (stale lease generation, or the job already left the leased states).\"\"\"\n\n\ndef execute_goal(store_root, contract, inputs, **kw):  # seam: tests replace this\n    return G.run_goal(store_root, contract, inputs, **kw)\n\n\ndef run_discovery(store_root, exp_id, stop_path=None):  # seam: same call the operator CLI makes, plus the job's stop file\n    from . import discovery as D\n    from . import model_choice as M\n    D.recover(store_root)\n    return D.run_experiment(store_root, exp_id, stop_path=stop_path, requested_model=M.frozen_route(store_root, exp_id), private_blobs=[])\n\n\ndef _source():\n    from . import source_workflow as SW\n    return SW\n\n\ndef _orders():\n    from . import work_orders as WO\n    return WO\n\n\ndef _rl():\n    from . import resource_leases as RL\n    return RL\n\n\ndef _now(): return O._now()\ndef _key(jid): return \"supervisor/job/\" + jid\ndef _sha(x): return hashlib.sha256(x if isinstance(x, bytes) else x.encode()).hexdigest()\ndef _missing_cap(receipt):\n    \"\"\"The capability a gap goal is missing (the repo contract matching its typed gap), else '-': the episode signature then says why the goal failed.\"\"\"\n    try:\n        return CC.contract_for_gap(receipt[\"missing_step\"])[\"capability_id\"]\n    except (KeyError, TypeError, AttributeError):\n        return \"-\"\n\n\ndef _norm(text): return re.sub(r\"[0-9a-f]{8,}|\\d+\", \"#\", str(text or \"\"))[:100]\n\n\ndef _campaign_id():\n    try:\n        from .m2_model import campaign_limits\n        return f\"{CAMPAIGN}@{campaign_limits()['t0']}\"\n    except Exception:\n        return CAMPAIGN\n\n\ndef manifest_hash(allowed_root, sources):\n    \"\"\"sha256 over sorted (relpath, file sha256) of every listed source; a folder contributes its files.\"\"\"\n    root, rows = Path(allowed_root).resolve(), []\n    for src in sources:\n        p = (root / src).resolve()\n        for f in ([p] if p.is_file() else sorted(x for x in p.rglob(\"*\") if x.is_file())):\n            rows.append((f.relative_to(root).as_posix(), hashlib.sha256(f.read_bytes()).hexdigest()))\n    return _sha(json.dumps(sorted(rows)))\n\n\ndef baseline_versions(store_root):\n    try:\n        from . import cap_cli\n        return {r[\"id\"]: r[\"version\"] for r in cap_cli.capabilities(store_root) if r.get(\"lifecycle\") == \"active\"}\n    except Exception:\n        return {}\n\n\ndef family(ops):\n    return \"A\" if any(\"site.ref-check\" in o for o in ops) else \"B\" if any(\"site.release-diff\" in o for o in ops) else \"C\" if any(o.startswith(\"image.\") for o in ops) else \"other\"\n\n\n# ---------------------------------------------------------------- record access\ndef get_job(s, jid):\n    rec = s.get(_key(jid))\n    if rec is None:\n        raise KeyError(f\"no such job {jid!r}\")\n    return rec\n\n\ndef job_ids(s): return s.get(IDX, [])\n\n\ndef _mut(s, jid, fn, gen=None):\n    \"\"\"Atomic compare-and-set of one job record. With gen, the caller must still hold that lease generation on a leased job.\"\"\"\n    with O._txn(s):\n        rec = get_job(s, jid)\n        if gen is not None and (rec[\"lease\"].get(\"generation\") != gen or rec[\"state\"] not in LEASED):\n            raise Stale(jid)\n        fn(rec)\n        s.set(_key(jid), rec)\n    return rec\n\n\ndef _move(rec, state, detail=None, **upd):\n    if state not in TRANS.get(rec[\"state\"], ()):\n        raise Stale(f\"{rec['state']} -> {state} is not an allowed transition\")\n    rec.update(upd)\n    rec[\"state\"] = state\n    rec[\"history\"].append({\"state\": state, \"at\": _now(), \"detail\": detail})\n\n\n# ---------------------------------------------------------------- operator surface\ndef prefs(s):\n    return dict(s.get(\"operator/preferences\") or {})\n\n\ndef set_pref(s, key, value):\n    if key not in PREF_KEYS:\n        raise ValueError(f\"unknown preference {key!r}; allowed: {', '.join(PREF_KEYS)}\")\n    if key == \"report_format\":\n        if value not in PREF_KEYS[key]:\n            raise ValueError(\"report_format must be json or markdown\")\n    else:\n        try:\n            value = int(value)\n        except (TypeError, ValueError):\n            raise ValueError(\"max_job_wall_s must be a whole number of seconds\") from None\n        if value < 1:\n            raise ValueError(\"max_job_wall_s must be at least 1\")\n    with O._txn(s):\n        p = prefs(s); p[key] = value; s.set(\"operator/preferences\", p)\n    return p\n\n\ndef submit(store_root, text, sources, allowed_root, deliverable=None, allow_discovery=False):\n    contract, _ = G.prepare(store_root, allowed_root, text, list(sources), deliverable, allow_discovery=allow_discovery)  # fail fast, same refusals as `operator goal`\n    if contract.get(\"state\") == \"NEEDS_CLARIFICATION\":\n        raise ValueError(\"NEEDS_CLARIFICATION: \" + str(contract.get(\"reason\")))\n    s, jid = Store(store_root), \"j-\" + uuid.uuid4().hex[:12]\n    try:\n        rec = {\"job_id\": jid, \"campaign_id\": _campaign_id(), \"scope\": {\"allowed_root\": str(Path(allowed_root).resolve()), \"allow_discovery\": bool(allow_discovery)},\n               \"goal\": text, \"sources\": list(sources), \"deliverable\": deliverable, \"input_manifest_hash\": manifest_hash(allowed_root, sources),\n               \"baseline_version\": baseline_versions(store_root), \"selected_recipe\": [], \"capability_versions\": {}, \"state\": \"QUEUED\", \"checkpoint\": None,\n               \"lease\": {\"owner\": None, \"pid\": None, \"generation\": 0, \"heartbeat_at\": None}, \"reservations\": {\"gpu\": bool(allow_discovery)},\n               \"actual_usage\": {\"model_calls\": 0, \"elapsed_s\": 0.0}, \"output_manifest_hash\": None, \"verification_result\": None, \"episode_id\": None,\n               \"prefs_used\": None, \"reason\": None, \"waits\": 0, \"resumed\": False, \"goal_id\": None, \"contract_ref\": None, \"receipt_ref\": None,\n               \"history\": [{\"state\": \"QUEUED\", \"at\": _now(), \"detail\": None}]}\n        with O._txn(s):\n            s.set(_key(jid), rec); s.set(IDX, job_ids(s) + [jid])\n        return rec\n    finally:\n        s.close()\n\n\ndef _with(store_root, fn):\n    s = Store(store_root)\n    try:\n        return fn(s)\n    finally:\n        s.close()\n\n\ndef _summary(r):\n    return {k: r[k] for k in (\"job_id\", \"state\", \"goal\", \"checkpoint\", \"reason\", \"goal_id\", \"episode_id\", \"resumed\")}\n\n\ndef status(store_root, jid=None):\n    def go(s):\n        if jid:\n            return get_job(s, jid)\n        return {\"jobs\": [_summary(get_job(s, j)) for j in job_ids(s)], \"supervisor\": supervisor_status(s)}\n    return _with(store_root, go)\n\n\ndef result(store_root, jid, as_json=False):\n    def go(s):\n        r = get_job(s, jid)\n        out = {k: r[k] for k in (\"job_id\", \"state\", \"reason\", \"goal\", \"goal_id\", \"episode_id\", \"verification_result\", \"output_manifest_hash\", \"actual_usage\", \"prefs_used\", \"resumed\")}\n        try:\n            out[\"deliverable\"] = s.read_artifact(r[\"receipt_ref\"]).get(\"deliverable\") if r[\"receipt_ref\"] else None\n        except (OSError, ValueError, KeyError):\n            out[\"deliverable\"] = None\n        if as_json or prefs(s).get(\"report_format\", \"json\") == \"json\":\n            return out\n        lines = [f\"# Job {out['job_id']}: {out['state']}\", \"\", f\"Goal: {out['goal']}\", f\"Reason: {out['reason'] or '-'}\", f\"Episode: {out['episode_id'] or '-'}\",\n                 f\"Verified: {bool((out['verification_result'] or {}).get('verified'))}\", f\"Usage: {json.dumps(out['actual_usage'], sort_keys=True)}\", \"\", \"Deliverable:\"]\n        lines += [f\"- {a['name']} ({a['sha256'][:12]})\" for a in out[\"deliverable\"] or []] or [\"- none\"]\n        return \"\\n\".join(lines)\n    return _with(store_root, go)\n\n\ndef stop_job(store_root, jid):\n    def go(s):\n        r = get_job(s, jid)\n        if r[\"state\"] in TERMINAL:\n            raise ValueError(f\"job {jid} is already {r['state']}\")\n        if r[\"state\"] in LEASED:  # the goal stop file ends the run at its next step; the job record flips now\n            p = Path(store_root) / \"supervisor\" / \"stop\" / jid\n            p.parent.mkdir(parents=True, exist_ok=True); p.write_text(\"stop\", encoding=\"utf-8\")\n        _mut(s, jid, lambda x: _move(x, \"STOPPED\", \"operator stop\", reason=\"stopped by operator\"))\n        return _summary(get_job(s, jid))\n    return _with(store_root, go)\n\n\ndef feedback(store_root, jid, capability, verdict, evidence):\n    \"\"\"Operator-reported weakness: a job VERIFIED but its result was wrong (the defect is only visible against external truth). Appends the failure-history episode\n    `episode:fb-<job>` (metadata kind operator_feedback, source operator, signature OPERATOR:<cap>:wrong) and links it in the supervisor episode index, so the\n    sleep cycle ranks it like any other failure. Read-only on the job: its own record, episode and receipt are never touched. One feedback per job.\"\"\"\n    if verdict != \"wrong\":\n        raise ValueError(\"verdict must be 'wrong'\")\n    if not isinstance(capability, str) or not re.fullmatch(r\"[A-Za-z0-9._-]{1,80}\", capability):\n        raise ValueError(\"capability must be a capability id\")\n    text = str(evidence)[:2000]  # the text as given, capped; a path string is stored as that string (no file is ever read)\n    fid, eid = \"fb-\" + jid, f\"episode:fb-{jid}\"\n\n    def go(s):\n        r = get_job(s, jid)\n        if r[\"state\"] != \"COMPLETE\" or not (r.get(\"verification_result\") or {}).get(\"verified\"):\n            raise ValueError(f\"job {jid} is not a COMPLETE verified job: feedback reports a verified-but-wrong result\")\n        if capability not in (r[\"selected_recipe\"] or []):\n            raise ValueError(f\"{capability} is not a step of job {jid}\")\n        sig = f\"OPERATOR:{capability}:wrong\"\n        value = {\"job_id\": fid, \"feedback_for\": jid, \"goal\": r[\"goal\"], \"family\": family(r[\"selected_recipe\"] or [capability]), \"outcome\": \"FAILED\", \"verified\": False,\n                 \"failed_step\": {\"step_id\": None, \"capability\": capability, \"version\": (r.get(\"capability_versions\") or {}).get(capability), \"failure_class\": \"OPERATOR\", \"signature\": sig},\n                 \"evidence\": {\"sha256\": _sha(text), \"text\": text[:2000]}, \"verdict\": verdict}\n        mem = MemoryStore(s)\n        if mem.get(eid) is not None:\n            return {\"duplicate\": True}  # one feedback per job: nothing is stored\n        mem.store_verified(key=eid, value=value, source=\"operator\", verified=False, metadata={\"kind\": \"operator_feedback\"})\n        with O._txn(s):\n            idx = s.get(EPI, [])\n            if all(e[\"job_id\"] != fid for e in idx):\n                s.set(EPI, idx + [{\"job_id\": fid, \"outcome\": \"FAILED\", \"family\": value[\"family\"], \"signature\": sig, \"at\": time.time()}])\n        return {\"episode_id\": eid, \"signature\": sig, \"job_id\": jid}\n    return _with(store_root, go)\n\n\ndef control_flags(s, **flags):\n    with O._txn(s):\n        c = s.get(CTL, {}); c.update(flags); s.set(CTL, c)\n\n\ndef control(store_root, **flags):\n    def go(s):\n        control_flags(s, **flags)\n        return supervisor_status(s)\n    return _with(store_root, go)\n\n\ndef supervisor_status(s):\n    st = s.get(SUP) or {}\n    return {\"control\": s.get(CTL, {}), \"pid\": st.get(\"pid\"), \"alive\": bool(st.get(\"pid\")) and _alive(st[\"pid\"]), \"heartbeat_at\": st.get(\"heartbeat_at\"),\n            \"episodes\": len(s.get(EPI, [])), \"maintenance_runs\": (s.get(MAINT) or {}).get(\"n\", 0), \"source_jobs\": len(s.get(\"source/jobs\", []))}\n\n\ndef idle(store_root):\n    \"\"\"Run ONE idle (maintenance) cycle now, through the same gate and cadence record the supervisor uses. Refuses while another supervisor owns the store\n    or a job is waiting (idle work yields to interactive work); returns the maintenance record or the reason nothing ran.\"\"\"\n    sv = Supervisor(store_root)\n    try:\n        sv._hold()\n        _rl().ensure_amendment(sv.s)\n        if sv.next_job() or _source().next_runnable(sv.s) or _orders().next_runnable(sv.s):\n            return {\"ran\": False, \"why\": \"a job is waiting: idle work yields to it\"}\n        return {\"ran\": True, \"maintenance\": sv.maintenance()}\n    except AlreadyRunning as e:\n        return {\"ran\": False, \"why\": str(e)}\n    finally:\n        sv.close()\n\n\n# ---------------------------------------------------------------- the loop\nclass Supervisor:\n    def __init__(self, store_root, clock=time.time, sleep=time.sleep, disk_floor=1 << 30, max_waits=20, wait_s=30):\n        self.root, self.clock, self.sleep, self.floor, self.max_waits, self.wait_s = Path(store_root), clock, sleep, disk_floor, max_waits, wait_s\n        self.s, self.owner, self.poll_s = Store(store_root), f\"sup-{os.getpid()}-{uuid.uuid4().hex[:6]}\", 2\n\n    def close(self):\n        try:\n            with O._txn(self.s):\n                if (self.s.get(INST) or {}).get(\"owner\") == self.owner:\n                    self.s.set(INST, None)\n        except Exception:\n            pass  # a stale instance record is taken over once its pid dies\n        self.s.close()\n\n    def _live(self, lease):\n        \"\"\"Lease/instance liveness: pid alive and start-time token matches; an unconfirmable token falls back to heartbeat_at <= 10 x poll interval.\"\"\"\n        return _lease_alive(lease.get(\"pid\"), lease.get(\"token\"), lease.get(\"heartbeat_at\"), self.clock(), 10 * self.poll_s)\n\n    def _hold(self):\n        \"\"\"Take or refresh the singleton lease (CAS in one txn). A live holder that is not us refuses; a dead one is taken over.\"\"\"\n        with O._txn(self.s):\n            cur = self.s.get(INST)\n            if cur and cur.get(\"owner\") != self.owner and self._live(cur):\n                raise AlreadyRunning(f\"another supervisor is already running (pid {cur.get('pid')}); this one exits\")\n            self.s.set(INST, {\"owner\": self.owner, \"pid\": os.getpid(), \"token\": _start_token(os.getpid()), \"heartbeat_at\": self.clock()})\n\n    def _inst_set(self, *pairs):\n        \"\"\"Write kv pairs only while we still hold the singleton lease (fenced to the instance).\"\"\"\n        with O._txn(self.s):\n            if (self.s.get(INST) or {}).get(\"owner\") != self.owner:\n                raise Stale(\"supervisor instance\")\n            for k, v in pairs:\n                self.s.set(k, v)\n\n    def run(self, once=False, max_idle_s=None, poll_s=2):\n        self.poll_s = poll_s\n        idle_since = self.clock()\n        try:\n            while True:\n                what = self.step()\n                if what == \"stop\" or once:\n                    return what\n                if what in (\"ran\", \"maintenance\"):\n                    idle_since = self.clock()\n                elif max_idle_s is not None and self.clock() - idle_since >= max_idle_s:\n                    return \"idle-timeout\"\n                if what not in (\"ran\", \"maintenance\"):\n                    self.sleep(poll_s)\n        finally:\n            self.close()\n\n    def step(self):\n        self._hold()\n        self.s.set(SUP, {\"pid\": os.getpid(), \"owner\": self.owner, \"heartbeat_at\": self.clock()})\n        c = self.s.get(CTL, {})\n        if c.get(\"stop\"):\n            control_flags(self.s, stop=False)\n            return \"stop\"\n        if c.get(\"pause\") or (self.root / \"STOP\").exists():  # a global STOP file also holds new claims; paused or stopped never recovers, re-runs or resumes anything\n            return \"paused\"\n        self.recover()\n        jid = self.next_job()\n        if jid:\n            try:\n                gen = self.claim(jid)\n            except Stale:\n                return \"idle\"\n            self.drive(jid, gen); return \"ran\"\n        if self.run_source_job():\n            return \"ran\"\n        order = _orders().next_runnable(self.s)\n        if order:\n            _orders().run_job(self.s, order)\n            return \"ran\"\n        if self.maintenance_due():\n            try:\n                self.maintenance()\n            except Stale:\n                return \"idle\"  # the instance lease moved: another supervisor owns maintenance now\n            return \"maintenance\"\n        return \"idle\"\n\n    # ---- admission and claiming\n    def _refuse_reason(self, rec):\n        free = shutil.disk_usage(self.root).free\n        if free < self.floor:\n            return f\"free disk {free} bytes is below the {self.floor} byte floor\"\n        if rec[\"scope\"][\"allow_discovery\"] and any(o[\"scope\"][\"allow_discovery\"] and o[\"state\"] in LEASED and self._live(o[\"lease\"])\n                                                   for o in (get_job(self.s, j) for j in job_ids(self.s)) if o[\"job_id\"] != rec[\"job_id\"]):\n            return BUSY\n        return None\n\n    def next_job(self):\n        for jid in job_ids(self.s):\n            rec = get_job(self.s, jid)\n            if rec[\"state\"] == \"QUEUED\" or (rec[\"state\"] == \"WAITING_RESOURCE\" and rec.get(\"retry_after\", 0) <= self.clock()):\n                why = self._refuse_reason(rec)\n                if not why:\n                    return jid\n                self._wait(jid, why)\n        return None\n\n    def _wait(self, jid, why):\n        def f(r):\n            r[\"waits\"] += why != BUSY  # waiting for another discovery/GPU job is not a resource failure\n            if r[\"waits\"] > self.max_waits:\n                _move(r, \"FAILED\", why, reason=f\"resource wait limit ({self.max_waits}) exceeded: {why}\")\n            else:\n                _move(r, \"WAITING_RESOURCE\", why, retry_after=self.clock() + self.wait_s)\n        try:\n            r = _mut(self.s, jid, f)\n        except Stale:\n            return\n        if r[\"state\"] == \"FAILED\":\n            self._episode(r, None)\n\n    def claim(self, jid, takeover=False):\n        def f(r):\n            if takeover:\n                if r[\"state\"] not in LEASED or self._live(r[\"lease\"]):\n                    raise Stale(jid)\n                r[\"history\"].append({\"state\": r[\"state\"], \"at\": _now(), \"detail\": f\"lease of pid {r['lease']['pid']} was dead; taken over\"})\n            else:\n                _move(r, \"RUNNING\", \"claimed\", checkpoint=\"claimed\", prefs_used=None)\n            r[\"lease\"] = {\"owner\": self.owner, \"pid\": os.getpid(), \"generation\": r[\"lease\"][\"generation\"] + 1, \"heartbeat_at\": self.clock(), \"token\": _start_token(os.getpid())}\n        return _mut(self.s, jid, f)[\"lease\"][\"generation\"]\n\n    def recover(self):\n        for jid in job_ids(self.s):\n            r = get_job(self.s, jid)\n            if r[\"state\"] in LEASED and not self._live(r[\"lease\"]):\n                try:\n                    self.drive(jid, self.claim(jid, takeover=True), recovering=True)\n                except Stale:\n                    continue\n            elif r[\"state\"] in (\"COMPLETE\", \"FAILED\"):  # _finish commits the job first, the episode second: a crash between leaves a terminal job with no episode\n                if MemoryStore(self.s).get(\"episode:\" + jid) is None:\n                    self._episode(r, self.s.read_artifact(r[\"receipt_ref\"]) if r.get(\"receipt_ref\") else None)\n\n    # ---- one job, checkpoint by checkpoint\n    def drive(self, jid, gen, recovering=False):\n        try:\n            r = get_job(self.s, jid)\n            if recovering and r[\"checkpoint\"] == \"executing\":\n                self._resume_executing(r, gen)\n            elif recovering:  # claimed / prepared / executed: nothing ran, or the receipt is stored\n                _mut(self.s, jid, lambda x: x.update(resumed=True), gen)\n            for cp, step in ((\"claimed\", self._prepare), (\"prepared\", self._execute), (\"executed\", self._record)):\n                r = get_job(self.s, jid)\n                if r[\"state\"] in TERMINAL:\n                    return\n                if r[\"checkpoint\"] == cp:\n                    step(r, gen)\n        except Stale:\n            return  # another owner or the operator took the job; their record stands\n        except Exception as e:\n            try:\n                self._finish(get_job(self.s, jid), gen, \"FAILED\", f\"{type(e).__name__}: {str(e)[:300]}\", None)\n            except Stale:\n                pass\n\n    def _prepare(self, r, gen):\n        p, dflt = prefs(self.s), G.types()[\"default_budget\"][\"wall_s\"]\n        wall = p.get(\"max_job_wall_s\")\n        budget = {\"wall_s\": wall} if isinstance(wall, int) and 0 < wall < dflt else None  # tighten-only: never above the contract default\n        sc = r[\"scope\"]\n        if manifest_hash(sc[\"allowed_root\"], r[\"sources\"]) != r[\"input_manifest_hash\"]:\n            raise ValueError(\"inputs changed since submit (manifest hash differs)\")\n        contract, _ = G.prepare(self.root, sc[\"allowed_root\"], r[\"goal\"], r[\"sources\"], r[\"deliverable\"], budget=budget, allow_discovery=sc[\"allow_discovery\"])\n        if contract.get(\"state\") == \"NEEDS_CLARIFICATION\":\n            raise ValueError(\"NEEDS_CLARIFICATION: \" + str(contract.get(\"reason\")))\n        ref = self.s.put_artifact(contract)\n        used = {\"report_format\": p.get(\"report_format\", \"json\"), \"max_job_wall_s\": wall, \"effective_wall_s\": contract[\"budget\"][\"wall_s\"]}\n        _mut(self.s, r[\"job_id\"], lambda x: x.update(checkpoint=\"prepared\", contract_ref=ref, goal_id=contract[\"contract_id\"], prefs_used=used), gen)\n\n    def _run(self, r, gen, stored_plan=None):\n        sc, contract = r[\"scope\"], self.s.read_artifact(r[\"contract_ref\"])\n        inputs = G.load_inputs(sc[\"allowed_root\"], r[\"sources\"])\n        stop = self.root / \"supervisor\" / \"stop\" / r[\"job_id\"]\n        t0, c0 = time.monotonic(), O._counters(self.s)\n        receipt = execute_goal(self.root, contract, inputs, stop_path=stop, stored_plan=stored_plan, sources=r[\"sources\"])\n        self._executed(r, gen, receipt, time.monotonic() - t0, O._counters(self.s)[\"model_calls\"] - c0[\"model_calls\"])\n\n    def _execute(self, r, gen):\n        _mut(self.s, r[\"job_id\"], lambda x: x.update(checkpoint=\"executing\", executing_at=_now()), gen)\n        self._run(r, gen)\n\n    def _executed(self, r, gen, receipt, elapsed, calls):\n        ref = self.s.put_artifact(receipt)\n        steps = receipt.get(\"steps\") or []\n        def f(x):\n            u = x[\"actual_usage\"]\n            u[\"elapsed_s\"] = round(u[\"elapsed_s\"] + elapsed, 3)\n            u[\"model_calls\"] += max(calls, (receipt.get(\"usage\") or {}).get(\"model_calls\", 0))\n            x[\"selected_recipe\"] = [st[\"op\"] for st in (receipt.get(\"plan\") or {}).get(\"steps\", [])]\n            x[\"capability_versions\"] = {st[\"op\"]: st.get(\"genome\") for st in steps}\n            _move(x, \"VERIFYING\", f\"goal {receipt.get('state')}\", checkpoint=\"executed\", receipt_ref=ref)\n        _mut(self.s, r[\"job_id\"], f, gen)\n\n    def _resume_executing(self, r, gen):\n        \"\"\"Crash between 'executing' and 'executed': adopt a terminal goal, re-run only a provably side-effect-free one, otherwise FAIL explicitly.\"\"\"\n        g = self.s.get(\"operator/goal/\" + str(r[\"goal_id\"]))\n        if g and g.get(\"state\") not in (\"PLANNING\", \"RUNNING\", \"PLANNED\") and r.get(\"executing_at\") and g.get(\"submitted_at\") and str(g[\"submitted_at\"]) < r[\"executing_at\"]:\n            g = None  # the goal key is content-derived: a terminal record older than this job's executing checkpoint belongs to some other run\n        _mut(self.s, r[\"job_id\"], lambda x: x.update(resumed=True), gen)\n        if g and g.get(\"state\") not in (\"PLANNING\", \"RUNNING\", \"PLANNED\"):  # terminal (DISCOVERY_QUEUED included: _record resumes its experiment)\n            self._executed(r, gen, g, 0.0, 0)\n            return\n        perm = self.s.read_artifact(r[\"contract_ref\"])[\"permissions\"]\n        if g and (perm.get(\"discovery\") or perm.get(\"acquisition\")):\n            self._finish(r, gen, \"FAILED\", UNCERTAIN, g)\n            return\n        self._run(r, gen, stored_plan=(g or {}).get(\"plan\"))  # no goal record: nothing ran. A stored plan of retained capabilities re-runs with 0 model calls, same as run_plan\n\n    def _record(self, r, gen):\n        receipt = self.s.read_artifact(r[\"receipt_ref\"])\n        note = None\n        if receipt.get(\"state\") == \"DISCOVERY_QUEUED\" and receipt.get(\"experiment_id\"):\n            _mut(self.s, r[\"job_id\"], lambda x: None, gen)  # still the lease holder? (Stale propagates; nothing starts for a stopped or taken-over job)\n            try:  # run_experiment owns its at-most-once guards, so a repeat after a crash is safe\n                c0 = O._counters(self.s)[\"model_calls\"]\n                out = run_discovery(self.root, receipt[\"experiment_id\"], stop_path=self.root / \"supervisor\" / \"stop\" / r[\"job_id\"])\n                note = f\"discovery experiment {receipt['experiment_id']}: {(out or {}).get('state')}\"\n                _mut(self.s, r[\"job_id\"], lambda x: x[\"actual_usage\"].update(model_calls=x[\"actual_usage\"][\"model_calls\"] + O._counters(self.s)[\"model_calls\"] - c0), gen)\n            except Stale:\n                raise\n            except Exception as e:\n                note = f\"discovery experiment failed: {type(e).__name__}: {str(e)[:160]}\"\n        st = receipt.get(\"state\")\n        why = f\"goal {st}: {receipt.get('reason') or '-'}\" + (f\"; {note}\" if note else \"\")\n        self._finish(r, gen, \"COMPLETE\" if st == \"VERIFIED\" else \"STOPPED\" if st == \"STOPPED\" else \"FAILED\", None if st == \"VERIFIED\" else why, receipt)\n\n    def _finish(self, r, gen, final, reason, receipt):\n        vr = {\"verified\": bool(receipt) and receipt.get(\"state\") == \"VERIFIED\", \"goal_state\": (receipt or {}).get(\"state\"),\n              \"steps\": [{k: x.get(k) for k in (\"step_id\", \"op\", \"state\", \"verdict\")} for x in (receipt or {}).get(\"steps\", [])]}\n        art = [{\"name\": a[\"name\"], \"sha256\": a[\"sha256\"]} for a in (receipt or {}).get(\"deliverable\") or [] if isinstance(a, dict) and \"sha256\" in a]\n        eid = \"episode:\" + r[\"job_id\"] if final in (\"COMPLETE\", \"FAILED\") else None\n        def f(x):\n            if x[\"state\"] == \"RUNNING\":\n                _move(x, \"VERIFYING\", \"finishing\")  # a failure before execution still passes RUNNING -> VERIFYING -> final\n            _move(x, final, reason, reason=reason, checkpoint=\"recorded\", verification_result=vr, episode_id=eid, output_manifest_hash=_sha(json.dumps(sorted(a[\"sha256\"] + a[\"name\"] for a in art))) if art else None)\n        done = _mut(self.s, r[\"job_id\"], f, gen)  # fenced CAS first: a stale or stopped job raises here and writes no episode\n        if eid:\n            self._episode(done, receipt)  # a crash before this line is backfilled by recover()\n\n    # ---- episodes\n    def _episode(self, r, receipt):\n        eid, ok = \"episode:\" + r[\"job_id\"], r[\"state\"] == \"COMPLETE\"\n        mem = MemoryStore(self.s)\n        steps, receipt = (receipt or {}).get(\"steps\") or [], receipt or {}\n        bad = next((x for x in steps if x.get(\"state\") != G.STEP_OK), None)\n        ops = r.get(\"selected_recipe\") or [x[\"op\"] for x in (receipt.get(\"plan\") or {}).get(\"steps\", [])]\n        cls = bad[\"state\"] if bad else receipt.get(\"state\") or \"SUPERVISOR\"\n        sig = f\"{cls}:{bad['op'] if bad else _missing_cap(receipt)}:{_norm(bad.get('reason') if bad else r.get('reason'))}\"\n        usage = receipt.get(\"usage\") or {}\n        value = {\"job_id\": r[\"job_id\"], \"goal\": r[\"goal\"], \"family\": family(ops), \"outcome\": r[\"state\"], \"verified\": ok,\n                 \"failed_step\": None if ok else {\"step_id\": bad and bad[\"step_id\"], \"capability\": bad and bad[\"op\"], \"version\": bad and bad.get(\"genome\"),\n                                                 \"failure_class\": cls, \"signature\": sig},\n                 \"capability_versions\": {x[\"op\"]: x.get(\"genome\") for x in steps}, \"calls\": max(usage.get(\"model_calls\", 0), r[\"actual_usage\"][\"model_calls\"]),\n                 \"elapsed_s\": r[\"actual_usage\"][\"elapsed_s\"], \"verification_result\": r[\"verification_result\"]}\n        if mem.get(eid) is None:\n            mem.store_verified(key=eid, value=value, source=\"supervisor\", verified=ok, metadata={\"kind\": \"episode\" if ok else \"failure_history\"})\n        with O._txn(self.s):\n            idx = self.s.get(EPI, [])\n            if all(e[\"job_id\"] != r[\"job_id\"] for e in idx):\n                self.s.set(EPI, idx + [{\"job_id\": r[\"job_id\"], \"outcome\": r[\"state\"], \"family\": value[\"family\"], \"signature\": None if ok else sig, \"at\": self.clock()}])\n        return eid\n\n    # ---- maintenance cadence\n    def _due(self):\n        m = self.s.get(MAINT)\n        if m is None:\n            m = {\"n\": 0, \"last_at\": self.clock(), \"last_count\": 0}; self.s.set(MAINT, m)\n        from .composition_maintenance import episodes\n        new = len(self.s.get(EPI, [])) - m[\"last_count\"]\n        new += max(0, len(episodes(self.s)) - m.get(\"last_composition_count\", 0))\n        expired = any(c.get(\"status\") == \"EVALUATING\" and self.clock() > c.get(\"deadline\", self.clock())\n                      for c in self.s.get(\"composition/cycles\", {}).values())\n        return m, expired or new >= EVERY_N or (new >= 1 and self.clock() - m[\"last_at\"] >= EVERY_S)\n\n    def maintenance_due(self):\n        return self._due()[1]\n\n    def _queue_waiting(self):\n        # Maintenance uses this callback between bounded units. Leave stop\n        # consumption to step(), after the current unit has returned safely.\n        controls = self.s.get(CTL, {})\n        if controls.get(\"pause\") or controls.get(\"stop\") or (self.root / \"STOP\").exists():\n            return True\n        return any(get_job(self.s, j)[\"state\"] in (\"QUEUED\", \"WAITING_RESOURCE\") for j in job_ids(self.s)) or _source().next_runnable(self.s) is not None or _orders().next_runnable(self.s) is not None\n\n    def run_source_job(self):\n        \"\"\"One source-editing job (hive.source_workflow): queued, paused, lease-expired, or running under a dead owner (steps resume, completed ones are kept).\n        The job's own claim fences it against a live CLI run; waiting/blocked jobs are never re-run by the loop. Needs the resource amendment (persisted first).\"\"\"\n        RL = _rl()\n        try: RL.ensure_amendment(self.s)   # canonical accounting must be migrated (never created here); until then no source job is started\n        except RL.Refused: return False\n        jid = _source().next_runnable(self.s)\n        if not jid:\n            return False\n        _source().run_job(self.s, jid)\n        return True\n\n    def maintenance(self):\n        from . import resource_leases as RL\n        with RL.background_work():\n            return self._maintenance()\n\n    def _maintenance(self):\n        with O._txn(self.s):  # number the record and write it in one txn, fenced to the instance lease\n            if (self.s.get(INST) or {}).get(\"owner\") != self.owner:\n                raise Stale(\"supervisor instance\")\n            n = self._due()[0][\"n\"] + 1\n            key = f\"supervisor/maintenance/{n}\"\n            rec = {\"n\": n, \"state\": \"MAINTENANCE\", \"started_at\": self.clock(), \"episodes\": len(self.s.get(EPI, []))}\n            self.s.set(key, rec)\n        ctx = {\"clock\": self.clock, \"queue_waiting\": self._queue_waiting, \"episodes\": self.s.get(EPI, []), \"resources\": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)\n        try:\n            from . import composition_maintenance as CM\n            composition = CM.run_cycle(self.s, ctx)\n            if (composition and composition.get(\"yielded\")) or self._queue_waiting():\n                out = {\"yielded\": True, \"composition\": composition}\n            elif importlib.util.find_spec(\"hive.maintenance\"):\n                out = importlib.import_module(\"hive.maintenance\").run_cycle(self.root, ctx)\n            else:\n                out = self._default_cycle(ctx)\n            if composition:\n                out = {**(out or {}), \"composition\": composition}\n            rec.update(state=\"YIELDED\" if (out or {}).get(\"yielded\") else \"COMPLETE\", result=out, finished_at=self.clock())\n        except Exception as e:  # a broken cycle must not crash-loop the supervisor: record it and count it as run\n            rec.update(state=\"FAILED\", error=f\"{type(e).__name__}: {str(e)[:300]}\", finished_at=self.clock())\n        pairs = [(key, rec)]\n        if rec[\"state\"] != \"YIELDED\":  # a yielded cycle stays due and runs at the next empty-queue boundary\n            pairs.append((MAINT, {\"n\": n, \"last_at\": self.clock(), \"last_count\": len(ctx[\"episodes\"]),\n                                  \"last_composition_count\": len(CM.episodes(self.s))}))\n        self._inst_set(*pairs)\n        return rec\n\n    def _default_cycle(self, ctx):\n        \"\"\"Deterministic, no inference: rank failure signatures by frequency x impact / repair cost, record 'no justified change'. Yields to a queued job between steps.\"\"\"\n        if ctx[\"queue_waiting\"]():\n            return {\"yielded\": True, \"at_step\": \"rank\"}\n        counts = {}\n        for e in ctx[\"episodes\"]:\n            if e[\"outcome\"] == \"FAILED\" and e.get(\"signature\"):\n                c = counts.setdefault(e[\"signature\"], {\"frequency\": 0, \"jobs\": set()})\n                c[\"frequency\"] += 1; c[\"jobs\"].add(e[\"job_id\"])\n        rank = sorted(({\"signature\": k, \"frequency\": v[\"frequency\"], \"impact\": len(v[\"jobs\"]), \"repair_cost\": 1,\n                        \"priority\": v[\"frequency\"] * len(v[\"jobs\"]) / (1 + 1e-9)} for k, v in counts.items()), key=lambda x: (-x[\"priority\"], x[\"signature\"]))\n        if ctx[\"queue_waiting\"]():\n            return {\"yielded\": True, \"at_step\": \"storage\"}\n        size = sum(f.stat().st_size for f in self.root.rglob(\"*\") if f.is_file())\n        return {\"decision\": \"no justified change\", \"ranking\": rank, \"storage_bytes\": size}\n\n\ndef run(store_root, once=False, max_idle_s=None, poll_s=2, **kw):\n    return Supervisor(store_root, **kw).run(once=once, max_idle_s=max_idle_s, poll_s=poll_s)\n\n\ndef cli(args):\n    r = args.store\n    if args.command == \"supervisor\":\n        c = args.sup_command\n        if c == \"run\":\n            return {\"exit\": run(r, once=args.once, max_idle_s=args.max_idle_s)}\n        if c == \"status\":\n            return _with(r, supervisor_status)\n        return control(r, **({\"pause\": True} if c == \"pause\" else {\"pause\": False} if c == \"resume\" else {\"stop\": True}))\n    c = args.job_command\n    if c == \"submit\":\n        return submit(r, args.text, args.sources, args.allowed_root, args.deliverable, args.allow_discovery)\n    if c == \"status\":\n        return status(r, args.job)\n    if c == \"result\":\n        return result(r, args.job, args.json)\n    if c == \"stop\":\n        return stop_job(r, args.job)\n    if c == \"feedback\":\n        return feedback(r, args.job, args.capability, args.verdict, args.evidence)\n    if args.prefs_command == \"set\":\n        return _with(r, lambda s: set_pref(s, args.key, args.value))\n    return _with(r, lambda s: prefs(s) if not args.key else {args.key: prefs(s).get(args.key)})\n",
+              "replace": "\"\"\"Durable supervisor: one deterministic loop that owns a job queue, leases, restart recovery, verified episodes and the maintenance cadence.\n\nJob records live in kv (`supervisor/job/<id>`, ordered index `supervisor/jobs`) and change only by compare-and-set inside one BEGIN IMMEDIATE.\nThe existing `jobs` table and its state machine are untouched. Waiting never calls a model: the loop only reads kv and the disk.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib, importlib, importlib.util, json, os, re, shutil, time, uuid\nfrom pathlib import Path\n\nfrom . import capcontract as CC\nfrom . import goal_runner as G\nfrom . import operator_runtime as O\nfrom .memory_store import MemoryStore\nfrom .storage import Store, _alive, _lease_alive, _start_token\n\nCAMPAIGN = \"c5d-20261128\"\nTRANS = {\"QUEUED\": {\"RUNNING\", \"WAITING_RESOURCE\", \"STOPPED\"},\n         \"WAITING_RESOURCE\": {\"WAITING_RESOURCE\", \"RUNNING\", \"FAILED\", \"STOPPED\"},\n         \"RUNNING\": {\"VERIFYING\", \"FAILED\", \"STOPPED\"},\n         \"VERIFYING\": {\"COMPLETE\", \"FAILED\", \"STOPPED\"},\n         \"MAINTENANCE\": {\"COMPLETE\", \"FAILED\"}}  # MAINTENANCE is a supervisor record state (supervisor/maintenance/<n>), not a job state\nTERMINAL = {\"COMPLETE\", \"FAILED\", \"STOPPED\"}\nLEASED = (\"RUNNING\", \"VERIFYING\")\nPREF_KEYS = {\"report_format\": (\"json\", \"markdown\"), \"max_job_wall_s\": None}\nIDX, EPI, CTL, SUP, MAINT, INST = \"supervisor/jobs\", \"supervisor/episodes\", \"supervisor/control\", \"supervisor/state\", \"supervisor/maint\", \"supervisor/instance\"\nEVERY_N, EVERY_S = 8, 4 * 3600\nUNCERTAIN = \"uncertain side effect: needs reconciliation\"\nBUSY = \"another discovery/GPU job is active\"  # a wait for this does not count against max_waits (disk-floor waits do)\n\n\nclass AlreadyRunning(RuntimeError):\n    \"\"\"Another live supervisor holds the singleton lease (kv supervisor/instance).\"\"\"\n\n\nclass Stale(Exception):\n    \"\"\"The caller no longer owns the job (stale lease generation, or the job already left the leased states).\"\"\"\n\n\ndef execute_goal(store_root, contract, inputs, **kw):  # seam: tests replace this\n    return G.run_goal(store_root, contract, inputs, **kw)\n\n\ndef run_discovery(store_root, exp_id, stop_path=None):  # seam: same call the operator CLI makes, plus the job's stop file\n    from . import discovery as D\n    from . import model_choice as M\n    D.recover(store_root)\n    return D.run_experiment(store_root, exp_id, stop_path=stop_path, requested_model=M.frozen_route(store_root, exp_id), private_blobs=[])\n\n\ndef _source():\n    from . import source_workflow as SW\n    return SW\n\n\ndef _orders():\n    from . import work_orders as WO\n    return WO\n\n\ndef _rl():\n    from . import resource_leases as RL\n    return RL\n\n\ndef _now(): return O._now()\ndef _key(jid): return \"supervisor/job/\" + jid\ndef _sha(x): return hashlib.sha256(x if isinstance(x, bytes) else x.encode()).hexdigest()\ndef _missing_cap(receipt):\n    \"\"\"The capability a gap goal is missing (the repo contract matching its typed gap), else '-': the episode signature then says why the goal failed.\"\"\"\n    try:\n        return CC.contract_for_gap(receipt[\"missing_step\"])[\"capability_id\"]\n    except (KeyError, TypeError, AttributeError):\n        return \"-\"\n\n\ndef _norm(text): return re.sub(r\"[0-9a-f]{8,}|\\d+\", \"#\", str(text or \"\"))[:100]\n\n\ndef _campaign_id():\n    try:\n        from .m2_model import campaign_limits\n        return f\"{CAMPAIGN}@{campaign_limits()['t0']}\"\n    except Exception:\n        return CAMPAIGN\n\n\ndef manifest_hash(allowed_root, sources):\n    \"\"\"sha256 over sorted (relpath, file sha256) of every listed source; a folder contributes its files.\"\"\"\n    root, rows = Path(allowed_root).resolve(), []\n    for src in sources:\n        p = (root / src).resolve()\n        for f in ([p] if p.is_file() else sorted(x for x in p.rglob(\"*\") if x.is_file())):\n            rows.append((f.relative_to(root).as_posix(), hashlib.sha256(f.read_bytes()).hexdigest()))\n    return _sha(json.dumps(sorted(rows)))\n\n\ndef baseline_versions(store_root):\n    try:\n        from . import cap_cli\n        return {r[\"id\"]: r[\"version\"] for r in cap_cli.capabilities(store_root) if r.get(\"lifecycle\") == \"active\"}\n    except Exception:\n        return {}\n\n\ndef family(ops):\n    return \"A\" if any(\"site.ref-check\" in o for o in ops) else \"B\" if any(\"site.release-diff\" in o for o in ops) else \"C\" if any(o.startswith(\"image.\") for o in ops) else \"other\"\n\n\n# ---------------------------------------------------------------- record access\ndef get_job(s, jid):\n    rec = s.get(_key(jid))\n    if rec is None:\n        raise KeyError(f\"no such job {jid!r}\")\n    return rec\n\n\ndef job_ids(s): return s.get(IDX, [])\n\n\ndef _mut(s, jid, fn, gen=None):\n    \"\"\"Atomic compare-and-set of one job record. With gen, the caller must still hold that lease generation on a leased job.\"\"\"\n    with O._txn(s):\n        rec = get_job(s, jid)\n        if gen is not None and (rec[\"lease\"].get(\"generation\") != gen or rec[\"state\"] not in LEASED):\n            raise Stale(jid)\n        fn(rec)\n        s.set(_key(jid), rec)\n    return rec\n\n\ndef _move(rec, state, detail=None, **upd):\n    if state not in TRANS.get(rec[\"state\"], ()):\n        raise Stale(f\"{rec['state']} -> {state} is not an allowed transition\")\n    rec.update(upd)\n    rec[\"state\"] = state\n    rec[\"history\"].append({\"state\": state, \"at\": _now(), \"detail\": detail})\n\n\n# ---------------------------------------------------------------- operator surface\ndef prefs(s):\n    return dict(s.get(\"operator/preferences\") or {})\n\n\ndef set_pref(s, key, value):\n    if key not in PREF_KEYS:\n        raise ValueError(f\"unknown preference {key!r}; allowed: {', '.join(PREF_KEYS)}\")\n    if key == \"report_format\":\n        if value not in PREF_KEYS[key]:\n            raise ValueError(\"report_format must be json or markdown\")\n    else:\n        try:\n            value = int(value)\n        except (TypeError, ValueError):\n            raise ValueError(\"max_job_wall_s must be a whole number of seconds\") from None\n        if value < 1:\n            raise ValueError(\"max_job_wall_s must be at least 1\")\n    with O._txn(s):\n        p = prefs(s); p[key] = value; s.set(\"operator/preferences\", p)\n    return p\n\n\ndef submit(store_root, text, sources, allowed_root, deliverable=None, allow_discovery=False):\n    contract, _ = G.prepare(store_root, allowed_root, text, list(sources), deliverable, allow_discovery=allow_discovery)  # fail fast, same refusals as `operator goal`\n    if contract.get(\"state\") == \"NEEDS_CLARIFICATION\":\n        raise ValueError(\"NEEDS_CLARIFICATION: \" + str(contract.get(\"reason\")))\n    s, jid = Store(store_root), \"j-\" + uuid.uuid4().hex[:12]\n    try:\n        rec = {\"job_id\": jid, \"campaign_id\": _campaign_id(), \"scope\": {\"allowed_root\": str(Path(allowed_root).resolve()), \"allow_discovery\": bool(allow_discovery)},\n               \"goal\": text, \"sources\": list(sources), \"deliverable\": deliverable, \"input_manifest_hash\": manifest_hash(allowed_root, sources),\n               \"baseline_version\": baseline_versions(store_root), \"selected_recipe\": [], \"capability_versions\": {}, \"state\": \"QUEUED\", \"checkpoint\": None,\n               \"lease\": {\"owner\": None, \"pid\": None, \"generation\": 0, \"heartbeat_at\": None}, \"reservations\": {\"gpu\": bool(allow_discovery)},\n               \"actual_usage\": {\"model_calls\": 0, \"elapsed_s\": 0.0}, \"output_manifest_hash\": None, \"verification_result\": None, \"episode_id\": None,\n               \"prefs_used\": None, \"reason\": None, \"waits\": 0, \"resumed\": False, \"goal_id\": None, \"contract_ref\": None, \"receipt_ref\": None,\n               \"history\": [{\"state\": \"QUEUED\", \"at\": _now(), \"detail\": None}]}\n        with O._txn(s):\n            s.set(_key(jid), rec); s.set(IDX, job_ids(s) + [jid])\n        return rec\n    finally:\n        s.close()\n\n\ndef _with(store_root, fn):\n    s = Store(store_root)\n    try:\n        return fn(s)\n    finally:\n        s.close()\n\n\ndef _summary(r):\n    return {k: r[k] for k in (\"job_id\", \"state\", \"goal\", \"checkpoint\", \"reason\", \"goal_id\", \"episode_id\", \"resumed\")}\n\n\ndef status(store_root, jid=None):\n    def go(s):\n        if jid:\n            return get_job(s, jid)\n        return {\"jobs\": [_summary(get_job(s, j)) for j in job_ids(s)], \"supervisor\": supervisor_status(s)}\n    return _with(store_root, go)\n\n\ndef result(store_root, jid, as_json=False):\n    def go(s):\n        r = get_job(s, jid)\n        out = {k: r[k] for k in (\"job_id\", \"state\", \"reason\", \"goal\", \"goal_id\", \"episode_id\", \"verification_result\", \"output_manifest_hash\", \"actual_usage\", \"prefs_used\", \"resumed\")}\n        try:\n            out[\"deliverable\"] = s.read_artifact(r[\"receipt_ref\"]).get(\"deliverable\") if r[\"receipt_ref\"] else None\n        except (OSError, ValueError, KeyError):\n            out[\"deliverable\"] = None\n        if as_json or prefs(s).get(\"report_format\", \"json\") == \"json\":\n            return out\n        lines = [f\"# Job {out['job_id']}: {out['state']}\", \"\", f\"Goal: {out['goal']}\", f\"Reason: {out['reason'] or '-'}\", f\"Episode: {out['episode_id'] or '-'}\",\n                 f\"Verified: {bool((out['verification_result'] or {}).get('verified'))}\", f\"Usage: {json.dumps(out['actual_usage'], sort_keys=True)}\", \"\", \"Deliverable:\"]\n        lines += [f\"- {a['name']} ({a['sha256'][:12]})\" for a in out[\"deliverable\"] or []] or [\"- none\"]\n        return \"\\n\".join(lines)\n    return _with(store_root, go)\n\n\ndef stop_job(store_root, jid):\n    def go(s):\n        r = get_job(s, jid)\n        if r[\"state\"] in TERMINAL:\n            raise ValueError(f\"job {jid} is already {r['state']}\")\n        if r[\"state\"] in LEASED:  # the goal stop file ends the run at its next step; the job record flips now\n            p = Path(store_root) / \"supervisor\" / \"stop\" / jid\n            p.parent.mkdir(parents=True, exist_ok=True); p.write_text(\"stop\", encoding=\"utf-8\")\n        _mut(s, jid, lambda x: _move(x, \"STOPPED\", \"operator stop\", reason=\"stopped by operator\"))\n        return _summary(get_job(s, jid))\n    return _with(store_root, go)\n\n\ndef feedback(store_root, jid, capability, verdict, evidence):\n    \"\"\"Operator-reported weakness: a job VERIFIED but its result was wrong (the defect is only visible against external truth). Appends the failure-history episode\n    `episode:fb-<job>` (metadata kind operator_feedback, source operator, signature OPERATOR:<cap>:wrong) and links it in the supervisor episode index, so the\n    sleep cycle ranks it like any other failure. Read-only on the job: its own record, episode and receipt are never touched. One feedback per job.\"\"\"\n    if verdict != \"wrong\":\n        raise ValueError(\"verdict must be 'wrong'\")\n    if not isinstance(capability, str) or not re.fullmatch(r\"[A-Za-z0-9._-]{1,80}\", capability):\n        raise ValueError(\"capability must be a capability id\")\n    text = str(evidence)[:2000]  # the text as given, capped; a path string is stored as that string (no file is ever read)\n    fid, eid = \"fb-\" + jid, f\"episode:fb-{jid}\"\n\n    def go(s):\n        r = get_job(s, jid)\n        if r[\"state\"] != \"COMPLETE\" or not (r.get(\"verification_result\") or {}).get(\"verified\"):\n            raise ValueError(f\"job {jid} is not a COMPLETE verified job: feedback reports a verified-but-wrong result\")\n        if capability not in (r[\"selected_recipe\"] or []):\n            raise ValueError(f\"{capability} is not a step of job {jid}\")\n        sig = f\"OPERATOR:{capability}:wrong\"\n        value = {\"job_id\": fid, \"feedback_for\": jid, \"goal\": r[\"goal\"], \"family\": family(r[\"selected_recipe\"] or [capability]), \"outcome\": \"FAILED\", \"verified\": False,\n                 \"failed_step\": {\"step_id\": None, \"capability\": capability, \"version\": (r.get(\"capability_versions\") or {}).get(capability), \"failure_class\": \"OPERATOR\", \"signature\": sig},\n                 \"evidence\": {\"sha256\": _sha(text), \"text\": text[:2000]}, \"verdict\": verdict}\n        mem = MemoryStore(s)\n        if mem.get(eid) is not None:\n            return {\"duplicate\": True}  # one feedback per job: nothing is stored\n        mem.store_verified(key=eid, value=value, source=\"operator\", verified=False, metadata={\"kind\": \"operator_feedback\"})\n        with O._txn(s):\n            idx = s.get(EPI, [])\n            if all(e[\"job_id\"] != fid for e in idx):\n                s.set(EPI, idx + [{\"job_id\": fid, \"outcome\": \"FAILED\", \"family\": value[\"family\"], \"signature\": sig, \"at\": time.time()}])\n        return {\"episode_id\": eid, \"signature\": sig, \"job_id\": jid}\n    return _with(store_root, go)\n\n\ndef control_flags(s, **flags):\n    with O._txn(s):\n        c = s.get(CTL, {}); c.update(flags); s.set(CTL, c)\n\n\ndef control(store_root, **flags):\n    def go(s):\n        control_flags(s, **flags)\n        return supervisor_status(s)\n    return _with(store_root, go)\n\n\ndef supervisor_status(s):\n    st = s.get(SUP) or {}\n    return {\"control\": s.get(CTL, {}), \"pid\": st.get(\"pid\"), \"alive\": bool(st.get(\"pid\")) and _alive(st[\"pid\"]), \"heartbeat_at\": st.get(\"heartbeat_at\"),\n            \"episodes\": len(s.get(EPI, [])), \"maintenance_runs\": (s.get(MAINT) or {}).get(\"n\", 0), \"source_jobs\": len(s.get(\"source/jobs\", []))}\n\n\ndef idle(store_root):\n    \"\"\"Run ONE idle (maintenance) cycle now, through the same gate and cadence record the supervisor uses. Refuses while another supervisor owns the store\n    or a job is waiting (idle work yields to interactive work); returns the maintenance record or the reason nothing ran.\"\"\"\n    sv = Supervisor(store_root)\n    try:\n        sv._hold()\n        _rl().ensure_amendment(sv.s)\n        if sv.next_job() or _source().next_runnable(sv.s) or _orders().next_runnable(sv.s):\n            return {\"ran\": False, \"why\": \"a job is waiting: idle work yields to it\"}\n        return {\"ran\": True, \"maintenance\": sv.maintenance()}\n    except AlreadyRunning as e:\n        return {\"ran\": False, \"why\": str(e)}\n    finally:\n        sv.close()\n\n\n# ---------------------------------------------------------------- the loop\nclass Supervisor:\n    def __init__(self, store_root, clock=time.time, sleep=time.sleep, disk_floor=1 << 30, max_waits=20, wait_s=30):\n        self.root, self.clock, self.sleep, self.floor, self.max_waits, self.wait_s = Path(store_root), clock, sleep, disk_floor, max_waits, wait_s\n        self.s, self.owner, self.poll_s = Store(store_root), f\"sup-{os.getpid()}-{uuid.uuid4().hex[:6]}\", 2\n\n    def close(self):\n        try:\n            with O._txn(self.s):\n                if (self.s.get(INST) or {}).get(\"owner\") == self.owner:\n                    self.s.set(INST, None)\n        except Exception:\n            pass  # a stale instance record is taken over once its pid dies\n        self.s.close()\n\n    def _live(self, lease):\n        \"\"\"Lease/instance liveness: pid alive and start-time token matches; an unconfirmable token falls back to heartbeat_at <= 10 x poll interval.\"\"\"\n        return _lease_alive(lease.get(\"pid\"), lease.get(\"token\"), lease.get(\"heartbeat_at\"), self.clock(), 10 * self.poll_s)\n\n    def _hold(self):\n        \"\"\"Take or refresh the singleton lease (CAS in one txn). A live holder that is not us refuses; a dead one is taken over.\"\"\"\n        with O._txn(self.s):\n            cur = self.s.get(INST)\n            if cur and cur.get(\"owner\") != self.owner and self._live(cur):\n                raise AlreadyRunning(f\"another supervisor is already running (pid {cur.get('pid')}); this one exits\")\n            self.s.set(INST, {\"owner\": self.owner, \"pid\": os.getpid(), \"token\": _start_token(os.getpid()), \"heartbeat_at\": self.clock()})\n\n    def _inst_set(self, *pairs):\n        \"\"\"Write kv pairs only while we still hold the singleton lease (fenced to the instance).\"\"\"\n        with O._txn(self.s):\n            if (self.s.get(INST) or {}).get(\"owner\") != self.owner:\n                raise Stale(\"supervisor instance\")\n            for k, v in pairs:\n                self.s.set(k, v)\n\n    def run(self, once=False, max_idle_s=None, poll_s=2):\n        self.poll_s = poll_s\n        idle_since = self.clock()\n        try:\n            while True:\n                what = self.step()\n                if what == \"stop\" or once:\n                    return what\n                if what in (\"ran\", \"maintenance\"):\n                    idle_since = self.clock()\n                elif max_idle_s is not None and self.clock() - idle_since >= max_idle_s:\n                    return \"idle-timeout\"\n                if what not in (\"ran\", \"maintenance\"):\n                    self.sleep(poll_s)\n        finally:\n            self.close()\n\n    def step(self):\n        self._hold()\n        self.s.set(SUP, {\"pid\": os.getpid(), \"owner\": self.owner, \"heartbeat_at\": self.clock()})\n        c = self.s.get(CTL, {})\n        if c.get(\"stop\"):\n            control_flags(self.s, stop=False)\n            return \"stop\"\n        if c.get(\"pause\") or (self.root / \"STOP\").exists():  # a global STOP file also holds new claims; paused or stopped never recovers, re-runs or resumes anything\n            return \"paused\"\n        self.recover()\n        jid = self.next_job()\n        if jid:\n            try:\n                gen = self.claim(jid)\n            except Stale:\n                return \"idle\"\n            self.drive(jid, gen); return \"ran\"\n        if self.run_source_job():\n            return \"ran\"\n        order = _orders().next_runnable(self.s)\n        if order:\n            _orders().run_job(self.s, order)\n            return \"ran\"\n        if self.maintenance_due():\n            try:\n                self.maintenance()\n            except Stale:\n                return \"idle\"  # the instance lease moved: another supervisor owns maintenance now\n            return \"maintenance\"\n        return \"idle\"\n\n    # ---- admission and claiming\n    def _refuse_reason(self, rec):\n        free = shutil.disk_usage(self.root).free\n        if free < self.floor:\n            return f\"free disk {free} bytes is below the {self.floor} byte floor\"\n        if rec[\"scope\"][\"allow_discovery\"] and any(o[\"scope\"][\"allow_discovery\"] and o[\"state\"] in LEASED and self._live(o[\"lease\"])\n                                                   for o in (get_job(self.s, j) for j in job_ids(self.s)) if o[\"job_id\"] != rec[\"job_id\"]):\n            return BUSY\n        return None\n\n    def next_job(self):\n        for jid in job_ids(self.s):\n            rec = get_job(self.s, jid)\n            if rec[\"state\"] == \"QUEUED\" or (rec[\"state\"] == \"WAITING_RESOURCE\" and rec.get(\"retry_after\", 0) <= self.clock()):\n                why = self._refuse_reason(rec)\n                if not why:\n                    return jid\n                self._wait(jid, why)\n        return None\n\n    def _wait(self, jid, why):\n        def f(r):\n            r[\"waits\"] += why != BUSY  # waiting for another discovery/GPU job is not a resource failure\n            if r[\"waits\"] > self.max_waits:\n                _move(r, \"FAILED\", why, reason=f\"resource wait limit ({self.max_waits}) exceeded: {why}\")\n            else:\n                _move(r, \"WAITING_RESOURCE\", why, retry_after=self.clock() + self.wait_s)\n        try:\n            r = _mut(self.s, jid, f)\n        except Stale:\n            return\n        if r[\"state\"] == \"FAILED\":\n            self._episode(r, None)\n\n    def claim(self, jid, takeover=False):\n        def f(r):\n            if takeover:\n                if r[\"state\"] not in LEASED or self._live(r[\"lease\"]):\n                    raise Stale(jid)\n                r[\"history\"].append({\"state\": r[\"state\"], \"at\": _now(), \"detail\": f\"lease of pid {r['lease']['pid']} was dead; taken over\"})\n            else:\n                _move(r, \"RUNNING\", \"claimed\", checkpoint=\"claimed\", prefs_used=None)\n            r[\"lease\"] = {\"owner\": self.owner, \"pid\": os.getpid(), \"generation\": r[\"lease\"][\"generation\"] + 1, \"heartbeat_at\": self.clock(), \"token\": _start_token(os.getpid())}\n        return _mut(self.s, jid, f)[\"lease\"][\"generation\"]\n\n    def recover(self):\n        for jid in job_ids(self.s):\n            r = get_job(self.s, jid)\n            if r[\"state\"] in LEASED and not self._live(r[\"lease\"]):\n                try:\n                    self.drive(jid, self.claim(jid, takeover=True), recovering=True)\n                except Stale:\n                    continue\n            elif r[\"state\"] in (\"COMPLETE\", \"FAILED\"):  # _finish commits the job first, the episode second: a crash between leaves a terminal job with no episode\n                if MemoryStore(self.s).get(\"episode:\" + jid) is None:\n                    self._episode(r, self.s.read_artifact(r[\"receipt_ref\"]) if r.get(\"receipt_ref\") else None)\n\n    # ---- one job, checkpoint by checkpoint\n    def drive(self, jid, gen, recovering=False):\n        try:\n            r = get_job(self.s, jid)\n            if recovering and r[\"checkpoint\"] == \"executing\":\n                self._resume_executing(r, gen)\n            elif recovering:  # claimed / prepared / executed: nothing ran, or the receipt is stored\n                _mut(self.s, jid, lambda x: x.update(resumed=True), gen)\n            for cp, step in ((\"claimed\", self._prepare), (\"prepared\", self._execute), (\"executed\", self._record)):\n                r = get_job(self.s, jid)\n                if r[\"state\"] in TERMINAL:\n                    return\n                if r[\"checkpoint\"] == cp:\n                    step(r, gen)\n        except Stale:\n            return  # another owner or the operator took the job; their record stands\n        except Exception as e:\n            try:\n                self._finish(get_job(self.s, jid), gen, \"FAILED\", f\"{type(e).__name__}: {str(e)[:300]}\", None)\n            except Stale:\n                pass\n\n    def _prepare(self, r, gen):\n        p, dflt = prefs(self.s), G.types()[\"default_budget\"][\"wall_s\"]\n        wall = p.get(\"max_job_wall_s\")\n        budget = {\"wall_s\": wall} if isinstance(wall, int) and 0 < wall < dflt else None  # tighten-only: never above the contract default\n        sc = r[\"scope\"]\n        if manifest_hash(sc[\"allowed_root\"], r[\"sources\"]) != r[\"input_manifest_hash\"]:\n            raise ValueError(\"inputs changed since submit (manifest hash differs)\")\n        contract, _ = G.prepare(self.root, sc[\"allowed_root\"], r[\"goal\"], r[\"sources\"], r[\"deliverable\"], budget=budget, allow_discovery=sc[\"allow_discovery\"])\n        if contract.get(\"state\") == \"NEEDS_CLARIFICATION\":\n            raise ValueError(\"NEEDS_CLARIFICATION: \" + str(contract.get(\"reason\")))\n        ref = self.s.put_artifact(contract)\n        used = {\"report_format\": p.get(\"report_format\", \"json\"), \"max_job_wall_s\": wall, \"effective_wall_s\": contract[\"budget\"][\"wall_s\"]}\n        _mut(self.s, r[\"job_id\"], lambda x: x.update(checkpoint=\"prepared\", contract_ref=ref, goal_id=contract[\"contract_id\"], prefs_used=used), gen)\n\n    def _run(self, r, gen, stored_plan=None):\n        sc, contract = r[\"scope\"], self.s.read_artifact(r[\"contract_ref\"])\n        inputs = G.load_inputs(sc[\"allowed_root\"], r[\"sources\"])\n        stop = self.root / \"supervisor\" / \"stop\" / r[\"job_id\"]\n        t0, c0 = time.monotonic(), O._counters(self.s)\n        receipt = execute_goal(self.root, contract, inputs, stop_path=stop, stored_plan=stored_plan, sources=r[\"sources\"])\n        self._executed(r, gen, receipt, time.monotonic() - t0, O._counters(self.s)[\"model_calls\"] - c0[\"model_calls\"])\n\n    def _execute(self, r, gen):\n        _mut(self.s, r[\"job_id\"], lambda x: x.update(checkpoint=\"executing\", executing_at=_now()), gen)\n        self._run(r, gen)\n\n    def _executed(self, r, gen, receipt, elapsed, calls):\n        ref = self.s.put_artifact(receipt)\n        steps = receipt.get(\"steps\") or []\n        def f(x):\n            u = x[\"actual_usage\"]\n            u[\"elapsed_s\"] = round(u[\"elapsed_s\"] + elapsed, 3)\n            u[\"model_calls\"] += max(calls, (receipt.get(\"usage\") or {}).get(\"model_calls\", 0))\n            x[\"selected_recipe\"] = [st[\"op\"] for st in (receipt.get(\"plan\") or {}).get(\"steps\", [])]\n            x[\"capability_versions\"] = {st[\"op\"]: st.get(\"genome\") for st in steps}\n            _move(x, \"VERIFYING\", f\"goal {receipt.get('state')}\", checkpoint=\"executed\", receipt_ref=ref)\n        _mut(self.s, r[\"job_id\"], f, gen)\n\n    def _resume_executing(self, r, gen):\n        \"\"\"Crash between 'executing' and 'executed': adopt a terminal goal, re-run only a provably side-effect-free one, otherwise FAIL explicitly.\"\"\"\n        g = self.s.get(\"operator/goal/\" + str(r[\"goal_id\"]))\n        if g and g.get(\"state\") not in (\"PLANNING\", \"RUNNING\", \"PLANNED\") and r.get(\"executing_at\") and g.get(\"submitted_at\") and str(g[\"submitted_at\"]) < r[\"executing_at\"]:\n            g = None  # the goal key is content-derived: a terminal record older than this job's executing checkpoint belongs to some other run\n        _mut(self.s, r[\"job_id\"], lambda x: x.update(resumed=True), gen)\n        if g and g.get(\"state\") not in (\"PLANNING\", \"RUNNING\", \"PLANNED\"):  # terminal (DISCOVERY_QUEUED included: _record resumes its experiment)\n            self._executed(r, gen, g, 0.0, 0)\n            return\n        perm = self.s.read_artifact(r[\"contract_ref\"])[\"permissions\"]\n        if g and (perm.get(\"discovery\") or perm.get(\"acquisition\")):\n            self._finish(r, gen, \"FAILED\", UNCERTAIN, g)\n            return\n        self._run(r, gen, stored_plan=(g or {}).get(\"plan\"))  # no goal record: nothing ran. A stored plan of retained capabilities re-runs with 0 model calls, same as run_plan\n\n    def _record(self, r, gen):\n        receipt = self.s.read_artifact(r[\"receipt_ref\"])\n        note = None\n        if receipt.get(\"state\") == \"DISCOVERY_QUEUED\" and receipt.get(\"experiment_id\"):\n            _mut(self.s, r[\"job_id\"], lambda x: None, gen)  # still the lease holder? (Stale propagates; nothing starts for a stopped or taken-over job)\n            try:  # run_experiment owns its at-most-once guards, so a repeat after a crash is safe\n                c0 = O._counters(self.s)[\"model_calls\"]\n                out = run_discovery(self.root, receipt[\"experiment_id\"], stop_path=self.root / \"supervisor\" / \"stop\" / r[\"job_id\"])\n                note = f\"discovery experiment {receipt['experiment_id']}: {(out or {}).get('state')}\"\n                _mut(self.s, r[\"job_id\"], lambda x: x[\"actual_usage\"].update(model_calls=x[\"actual_usage\"][\"model_calls\"] + O._counters(self.s)[\"model_calls\"] - c0), gen)\n            except Stale:\n                raise\n            except Exception as e:\n                note = f\"discovery experiment failed: {type(e).__name__}: {str(e)[:160]}\"\n        st = receipt.get(\"state\")\n        why = f\"goal {st}: {receipt.get('reason') or '-'}\" + (f\"; {note}\" if note else \"\")\n        self._finish(r, gen, \"COMPLETE\" if st == \"VERIFIED\" else \"STOPPED\" if st == \"STOPPED\" else \"FAILED\", None if st == \"VERIFIED\" else why, receipt)\n\n    def _finish(self, r, gen, final, reason, receipt):\n        vr = {\"verified\": bool(receipt) and receipt.get(\"state\") == \"VERIFIED\", \"goal_state\": (receipt or {}).get(\"state\"),\n              \"steps\": [{k: x.get(k) for k in (\"step_id\", \"op\", \"state\", \"verdict\")} for x in (receipt or {}).get(\"steps\", [])]}\n        art = [{\"name\": a[\"name\"], \"sha256\": a[\"sha256\"]} for a in (receipt or {}).get(\"deliverable\") or [] if isinstance(a, dict) and \"sha256\" in a]\n        eid = \"episode:\" + r[\"job_id\"] if final in (\"COMPLETE\", \"FAILED\") else None\n        def f(x):\n            if x[\"state\"] == \"RUNNING\":\n                _move(x, \"VERIFYING\", \"finishing\")  # a failure before execution still passes RUNNING -> VERIFYING -> final\n            _move(x, final, reason, reason=reason, checkpoint=\"recorded\", verification_result=vr, episode_id=eid, output_manifest_hash=_sha(json.dumps(sorted(a[\"sha256\"] + a[\"name\"] for a in art))) if art else None)\n        done = _mut(self.s, r[\"job_id\"], f, gen)  # fenced CAS first: a stale or stopped job raises here and writes no episode\n        if eid:\n            self._episode(done, receipt)  # a crash before this line is backfilled by recover()\n\n    # ---- episodes\n    def _episode(self, r, receipt):\n        eid, ok = \"episode:\" + r[\"job_id\"], r[\"state\"] == \"COMPLETE\"\n        mem = MemoryStore(self.s)\n        steps, receipt = (receipt or {}).get(\"steps\") or [], receipt or {}\n        bad = next((x for x in steps if x.get(\"state\") != G.STEP_OK), None)\n        ops = r.get(\"selected_recipe\") or [x[\"op\"] for x in (receipt.get(\"plan\") or {}).get(\"steps\", [])]\n        cls = bad[\"state\"] if bad else receipt.get(\"state\") or \"SUPERVISOR\"\n        sig = f\"{cls}:{bad['op'] if bad else _missing_cap(receipt)}:{_norm(bad.get('reason') if bad else r.get('reason'))}\"\n        usage = receipt.get(\"usage\") or {}\n        value = {\"job_id\": r[\"job_id\"], \"goal\": r[\"goal\"], \"family\": family(ops), \"outcome\": r[\"state\"], \"verified\": ok,\n                 \"failed_step\": None if ok else {\"step_id\": bad and bad[\"step_id\"], \"capability\": bad and bad[\"op\"], \"version\": bad and bad.get(\"genome\"),\n                                                 \"failure_class\": cls, \"signature\": sig},\n                 \"capability_versions\": {x[\"op\"]: x.get(\"genome\") for x in steps}, \"calls\": max(usage.get(\"model_calls\", 0), r[\"actual_usage\"][\"model_calls\"]),\n                 \"elapsed_s\": r[\"actual_usage\"][\"elapsed_s\"], \"verification_result\": r[\"verification_result\"]}\n        if mem.get(eid) is None:\n            mem.store_verified(key=eid, value=value, source=\"supervisor\", verified=ok, metadata={\"kind\": \"episode\" if ok else \"failure_history\"})\n        with O._txn(self.s):\n            idx = self.s.get(EPI, [])\n            if all(e[\"job_id\"] != r[\"job_id\"] for e in idx):\n                self.s.set(EPI, idx + [{\"job_id\": r[\"job_id\"], \"outcome\": r[\"state\"], \"family\": value[\"family\"], \"signature\": None if ok else sig, \"at\": self.clock()}])\n        return eid\n\n    # ---- maintenance cadence\n    def _due(self):\n        m = self.s.get(MAINT)\n        if m is None:\n            m = {\"n\": 0, \"last_at\": self.clock(), \"last_count\": 0}; self.s.set(MAINT, m)\n        from .composition_maintenance import episodes\n        new = len(self.s.get(EPI, [])) - m[\"last_count\"]\n        new += max(0, len(episodes(self.s)) - m.get(\"last_composition_count\", 0))\n        expired = any(c.get(\"status\") == \"EVALUATING\" and self.clock() > c.get(\"deadline\", self.clock())\n                      for c in self.s.get(\"composition/cycles\", {}).values())\n        return m, expired or new >= EVERY_N or (new >= 1 and self.clock() - m[\"last_at\"] >= EVERY_S)\n\n    def maintenance_due(self):\n        return self._due()[1]\n\n    def _queue_waiting(self):\n        # Maintenance uses this callback between bounded units. Leave stop\n        # consumption to step(), after the current unit has returned safely.\n        controls = self.s.get(CTL, {})\n        if controls.get(\"pause\") or controls.get(\"stop\") or (self.root / \"STOP\").exists():\n            return True\n        return any(get_job(self.s, j)[\"state\"] in (\"QUEUED\", \"WAITING_RESOURCE\") for j in job_ids(self.s)) or _source().next_runnable(self.s) is not None or _orders().next_runnable(self.s) is not None\n\n    def run_source_job(self):\n        \"\"\"One source-editing job (hive.source_workflow): queued, paused, lease-expired, or running under a dead owner (steps resume, completed ones are kept).\n        The job's own claim fences it against a live CLI run; waiting/blocked jobs are never re-run by the loop. Needs the resource amendment (persisted first).\"\"\"\n        RL = _rl()\n        try: RL.ensure_amendment(self.s)   # canonical accounting must be migrated (never created here); until then no source job is started\n        except RL.Refused: return False\n        jid = _source().next_runnable(self.s)\n        if not jid:\n            return False\n        _source().run_job(self.s, jid)\n        return True\n\n    def maintenance(self):\n        from . import resource_leases as RL\n        with RL.background_work():\n            return self._maintenance()\n\n    def _maintenance(self):\n        with O._txn(self.s):  # number the record and write it in one txn, fenced to the instance lease\n            if (self.s.get(INST) or {}).get(\"owner\") != self.owner:\n                raise Stale(\"supervisor instance\")\n            n = self._due()[0][\"n\"] + 1\n            key = f\"supervisor/maintenance/{n}\"\n            rec = {\"n\": n, \"state\": \"MAINTENANCE\", \"started_at\": self.clock(), \"episodes\": len(self.s.get(EPI, []))}\n            prior = self.s.get(key)  # a yielded/interrupted record keeps its cadence slot n; keep its exact snapshot before the slot is reused\n            if prior is not None:\n                # durable history path: supervisor/maintenance/<n>/history = [exact prior records, oldest first]\n                self.s.set(f\"{key}/history\", [*self.s.get(f\"{key}/history\", []), prior])\n            self.s.set(key, rec)\n        ctx = {\"clock\": self.clock, \"queue_waiting\": self._queue_waiting, \"episodes\": self.s.get(EPI, []), \"resources\": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)\n        try:\n            from . import composition_maintenance as CM\n            composition = CM.run_cycle(self.s, ctx)\n            if (composition and composition.get(\"yielded\")) or self._queue_waiting():\n                out = {\"yielded\": True, \"composition\": composition}\n            elif importlib.util.find_spec(\"hive.maintenance\"):\n                out = importlib.import_module(\"hive.maintenance\").run_cycle(self.root, ctx)\n            else:\n                out = self._default_cycle(ctx)\n            if composition:\n                out = {**(out or {}), \"composition\": composition}\n            rec.update(state=\"YIELDED\" if (out or {}).get(\"yielded\") else \"COMPLETE\", result=out, finished_at=self.clock())\n        except Exception as e:  # a broken cycle must not crash-loop the supervisor: record it and count it as run\n            rec.update(state=\"FAILED\", error=f\"{type(e).__name__}: {str(e)[:300]}\", finished_at=self.clock())\n        pairs = [(key, rec)]\n        if rec[\"state\"] != \"YIELDED\":  # a yielded cycle stays due and runs at the next empty-queue boundary\n            pairs.append((MAINT, {\"n\": n, \"last_at\": self.clock(), \"last_count\": len(ctx[\"episodes\"]),\n                                  \"last_composition_count\": len(CM.episodes(self.s))}))\n        self._inst_set(*pairs)\n        return rec\n\n    def _default_cycle(self, ctx):\n        \"\"\"Deterministic, no inference: rank failure signatures by frequency x impact / repair cost, record 'no justified change'. Yields to a queued job between steps.\"\"\"\n        if ctx[\"queue_waiting\"]():\n            return {\"yielded\": True, \"at_step\": \"rank\"}\n        counts = {}\n        for e in ctx[\"episodes\"]:\n            if e[\"outcome\"] == \"FAILED\" and e.get(\"signature\"):\n                c = counts.setdefault(e[\"signature\"], {\"frequency\": 0, \"jobs\": set()})\n                c[\"frequency\"] += 1; c[\"jobs\"].add(e[\"job_id\"])\n        rank = sorted(({\"signature\": k, \"frequency\": v[\"frequency\"], \"impact\": len(v[\"jobs\"]), \"repair_cost\": 1,\n                        \"priority\": v[\"frequency\"] * len(v[\"jobs\"]) / (1 + 1e-9)} for k, v in counts.items()), key=lambda x: (-x[\"priority\"], x[\"signature\"]))\n        if ctx[\"queue_waiting\"]():\n            return {\"yielded\": True, \"at_step\": \"storage\"}\n        size = sum(f.stat().st_size for f in self.root.rglob(\"*\") if f.is_file())\n        return {\"decision\": \"no justified change\", \"ranking\": rank, \"storage_bytes\": size}\n\n\ndef run(store_root, once=False, max_idle_s=None, poll_s=2, **kw):\n    return Supervisor(store_root, **kw).run(once=once, max_idle_s=max_idle_s, poll_s=poll_s)\n\n\ndef cli(args):\n    r = args.store\n    if args.command == \"supervisor\":\n        c = args.sup_command\n        if c == \"run\":\n            return {\"exit\": run(r, once=args.once, max_idle_s=args.max_idle_s)}\n        if c == \"status\":\n            return _with(r, supervisor_status)\n        return control(r, **({\"pause\": True} if c == \"pause\" else {\"pause\": False} if c == \"resume\" else {\"stop\": True}))\n    c = args.job_command\n    if c == \"submit\":\n        return submit(r, args.text, args.sources, args.allowed_root, args.deliverable, args.allow_discovery)\n    if c == \"status\":\n        return status(r, args.job)\n    if c == \"result\":\n        return result(r, args.job, args.json)\n    if c == \"stop\":\n        return stop_job(r, args.job)\n    if c == \"feedback\":\n        return feedback(r, args.job, args.capability, args.verdict, args.evidence)\n    if args.prefs_command == \"set\":\n        return _with(r, lambda s: set_pref(s, args.key, args.value))\n    return _with(r, lambda s: prefs(s) if not args.key else {args.key: prefs(s).get(args.key)})\n"
+            }
+          ],
+          "finish": "stop",
+          "harness_request_digest": "8f7746395d827b0637437f738b8388a4083113db1223ff255be227fb7af48cb9",
+          "invocation_id": "75b7b4adf1b047efb19cf0c39113d072",
+          "lease": null,
+          "native": {
+            "cursor": 29,
+            "provider_request_ids": [],
+            "session_id": "thread:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A97a01fe6-7c52-45a5-a25f-800db3fd8afd",
+            "task_id": "node:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A97a01fe6-7c52-45a5-a25f-800db3fd8afd",
+            "turn": 1,
+            "turn_id": "thread:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A97a01fe6-7c52-45a5-a25f-800db3fd8afd:1"
+          },
+          "operation_id": "sj-0ca26f96a515/r1/propose#1",
+          "output_refs": [],
+          "patch_ref": null,
+          "provider": "claudeAgent",
+          "provider_request_id": "thread:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A97a01fe6-7c52-45a5-a25f-800db3fd8afd:1",
+          "reply_head": "",
+          "reply_ref": "artifacts/fa0dc8a4d39451bedcb391f1c55692e95ce217e9cbddd5508ed6f2328bbe4b26.json",
+          "requested_model": "claude-sonnet-5-5",
+          "response_model": "claude-sonnet-5-5",
+          "source_request_digest": "6dca09b765ebb7e81f6719a62eeecea6af1f2e0685122934c3bd4eba8bde822e",
+          "usage": {
+            "added_to_gateway": false,
+            "calls": null,
+            "coverage": "unknown",
+            "in": null,
+            "known_in": null,
+            "known_out": null,
+            "out": null,
+            "semantics": "t3_thread_usage_not_booked_as_local_model_usage",
+            "t3_reported": null
+          },
+          "usage_unknown": [
+            "active_s",
+            "calls",
+            "in",
+            "out"
+          ]
+        },
+        "reconciled": true,
+        "started_at": "2026-12-05T05:29:31+00:00",
+        "state": "DONE",
+        "tries": 1
+      }
+    },
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "harness_invocations": 1,
+      "in": 0,
+      "out": 0,
+      "unknown": [
+        {
+          "coverage": "unknown",
+          "dimensions": [
+            "active_s",
+            "calls",
+            "in",
+            "out"
+          ],
+          "invocation_id": "75b7b4adf1b047efb19cf0c39113d072"
+        }
+      ]
+    },
+    "work_lease": {
+      "expires_at": 1796450361.282535,
+      "renewals": 0,
+      "started_at": 1796448561.282535
+    }
+  },
+  "source_inspection": {
+    "job_id": "sj-0ca26f96a515",
+    "state": "DELIVERED",
+    "outcome": "VERIFIED",
+    "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+    "blocker": null,
+    "next_action": null,
+    "steps": {
+      "apply#1": {
+        "state": "DONE",
+        "op_key": "sj-0ca26f96a515:apply#1:1",
+        "tries": 1
+      },
+      "behavior": {
+        "state": "DONE",
+        "op_key": "sj-0ca26f96a515:behavior:1",
+        "tries": 1
+      },
+      "check#1": {
+        "state": "DONE",
+        "op_key": "sj-0ca26f96a515:check#1:1",
+        "tries": 1
+      },
+      "deliver": {
+        "state": "DONE",
+        "op_key": "sj-0ca26f96a515:deliver:1",
+        "tries": 1
+      },
+      "packet#1": {
+        "state": "DONE",
+        "op_key": "sj-0ca26f96a515:packet#1:1",
+        "tries": 1
+      },
+      "prepare": {
+        "state": "DONE",
+        "op_key": "sj-0ca26f96a515:prepare:1",
+        "tries": 1
+      },
+      "propose#1": {
+        "state": "DONE",
+        "op_key": "sj-0ca26f96a515:propose#1:1",
+        "tries": 1
+      }
+    },
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "harness_invocations": 1,
+      "in": 0,
+      "out": 0,
+      "unknown": [
+        {
+          "coverage": "unknown",
+          "dimensions": [
+            "active_s",
+            "calls",
+            "in",
+            "out"
+          ],
+          "invocation_id": "75b7b4adf1b047efb19cf0c39113d072"
+        }
+      ]
+    },
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "none"
+      ]
+    },
+    "episode_id": "sj-0ca26f96a515",
+    "deliver_dir": "D:\\hive-jobs\\sj-0ca26f96a515\\deliver",
+    "patch": "D:\\hive-jobs\\sj-0ca26f96a515\\deliver\\change.patch",
+    "rollback_patch": "D:\\hive-jobs\\sj-0ca26f96a515\\deliver\\rollback.patch",
+    "preview": [],
+    "evidence_ref": "artifacts/bd5c7117e800a985fb43868d83149184cd0263bf7725f1142f1ed926873db52f.json",
+    "visual": null,
+    "corrections": null,
+    "work_lease": {
+      "expires_at": 1796450361.282535,
+      "renewals": 0,
+      "started_at": 1796448561.282535
+    },
+    "history": [
+      {
+        "at": "2026-12-05T05:29:20+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-05T05:29:21+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T05:29:36+00:00",
+        "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 75b7b4adf1b047efb19cf0c39113d072)",
+        "state": "BLOCKED"
+      },
+      {
+        "at": "2026-12-05T05:38:00+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T05:38:04+00:00",
+        "detail": "verified by existing checks and behaviour assertions",
+        "state": "DELIVERED"
+      }
+    ],
+    "jobdir": "D:\\hive-jobs\\sj-0ca26f96a515"
+  },
+  "disk_rid": "dk-6a4aad4251bc"
+}

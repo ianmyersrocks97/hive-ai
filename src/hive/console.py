@@ -102,8 +102,34 @@ def _safe_error(exc):
     return type(exc).__name__ + ": operation failed; inspect the local store"
 
 
+def _canonical_page(path):
+    """Canonical bridge page parts: everything after the <!--CANON--> marker; the legacy CSS is shared."""
+    html = Path(__file__).with_name("console.html").read_text(encoding="utf-8")
+    legacy, _, canon = html.partition("<!--CANON-->")
+    body, _, script = canon.partition("<!--CANON_SCRIPT-->")
+    style = legacy.split("<!--STYLE-->")[1].split("<!--SCRIPT-->")[0]
+    return {"/": (body.strip(), "text/html"), "/console.js": (script, "text/javascript"), "/console.css": (style, "text/css")}[path]
+
+
 class Console:
-    def __init__(self, store_path, allowed_root, approval_path=None):
+    def __init__(self, store_path, allowed_root=None, approval_path=None, *, canonical=False):
+        self.canonical = bool(canonical)
+        if self.canonical:
+            # Canonical bridge: no allocation identity, no legacy recovery, no worker thread, no model/approval config.
+            if allowed_root is not None or approval_path is not None:
+                raise ValueError("canonical mode takes no allowed root or approval; it only reads and enqueues per task")
+            _no_reparse(store_path)
+            self.root = Path(store_path).resolve()
+            if not self.root.is_dir():
+                raise ValueError("canonical mode needs an existing HIVE store directory")
+            from . import task_cli
+            self.surface = task_cli.Surface(self.root)
+            self.allowed_root = self.config = self.approval_hash = self.op = self.thread = self.active_id = None
+            self.token = secrets.token_urlsafe(32)
+            self.lock = threading.Lock()
+            return
+        if allowed_root is None:
+            raise ValueError("allowed_root is required unless --canonical")
         _no_reparse(store_path)
         _no_reparse(allowed_root)
         self.root = Path(store_path).resolve()
@@ -609,11 +635,11 @@ class Console:
                 "note": "Read-only measurement. Availability grants no execution authority; isolation enforcement requires a task receipt."}
 
 
-def create_console_server(store_path, *, allowed_root, host="127.0.0.1", port=8765, approval_path=None):
+def create_console_server(store_path, *, allowed_root=None, host="127.0.0.1", port=8765, approval_path=None, canonical=False):
     """Create a server without starting a browser or performing model health calls."""
     if host != "127.0.0.1":
         raise ValueError("console binds only to 127.0.0.1")
-    console = Console(store_path, allowed_root, approval_path)
+    console = Console(store_path, allowed_root, approval_path, canonical=canonical)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -643,16 +669,61 @@ def create_console_server(store_path, *, allowed_root, host="127.0.0.1", port=87
             token = self.headers.get("Authorization", "")
             return not api or hmac.compare_digest(token, "Bearer " + console.token)
 
+        def canonical_get(self, parsed):
+            """Canonical bridge reads: pages, one task projection, pending side children, manifest outputs, hash-verified artifact."""
+            try:
+                if parsed.path in {"/", "/console.js", "/console.css"}:
+                    body, mime = _canonical_page(parsed.path)
+                    return self.reply(200, body.encode(), mime + "; charset=utf-8")
+                query = parse_qs(parsed.query)
+                one = lambda key: query.get(key, [None])[0]
+                surface = console.surface
+                if parsed.path == "/api/canonical/projection":
+                    since = one("cursor")
+                    return self.reply(200, surface.view(one("task"), int(since) if since is not None and since.lstrip("-").isdigit() else None))
+                if parsed.path == "/api/canonical/pending":
+                    return self.reply(200, surface.pending())
+                if parsed.path == "/api/canonical/outputs":
+                    return self.reply(200, surface.outputs(one("task")))
+                if parsed.path == "/api/canonical/context":
+                    return self.reply(200, surface.context(one("task")))
+                if parsed.path == "/api/canonical/context/payload":
+                    return self.reply(200, surface.context_payload(one("task"), one("seq"), one("ref")))
+                if parsed.path == "/api/canonical/provenance":
+                    return self.reply(200, surface.provenance(one("task"), one("artifact")))
+                if parsed.path == "/api/canonical/projects":
+                    return self.reply(200, surface.projects())
+                if parsed.path == "/api/canonical/artifact":
+                    data, filename = surface.artifact(one("task"), one("name"), one("sha256"))
+                    return self.reply(200, data, "application/octet-stream", filename)
+                self.reply(404, {"error": "unknown endpoint (legacy allocation, STOP and mission endpoints are not part of canonical mode)"})
+            except (ValueError, OSError, KeyError, TypeError) as exc:
+                self.reply(400, {"error": _safe_error(exc)})
+
+        def canonical_post(self, value):
+            """Canonical bridge writes only enqueue typed intents or record provenance; nothing here runs a task or a model."""
+            if self.path == "/api/canonical/intent":
+                result = console.surface.intent(value, require_intent=True)
+                return self.reply(200 if value.get("kind") == "status" else 202, result)
+            if self.path == "/api/canonical/bind" and set(value) <= {"task_id", "proof"}:
+                return self.reply(200, console.surface.bind(value.get("task_id"), value.get("proof")))
+            if self.path == "/api/canonical/project" and set(value) <= {"project_id", "detached", "label"} and isinstance(value.get("detached"), bool):
+                # UI reference metadata only: detaching hides the project view; source, artifacts and tasks are untouched.
+                return self.reply(200, console.surface.project_reference(value.get("project_id"), detached=value["detached"], label=value.get("label")))
+            self.reply(404, {"error": "unknown endpoint (legacy allocation, STOP and mission endpoints are not part of canonical mode)"})
+
         def do_GET(self):
             parsed = urlsplit(self.path)
             api = parsed.path.startswith("/api/")
             if not self.authorized(api):
                 return self.reply(403, {"error": "local authentication required"})
+            if console.canonical:
+                return self.canonical_get(parsed)
             try:
                 if parsed.path in {"/", "/console.js", "/console.css"}:
                     from . import goal_runner as G
                     T = G.types()  # goal deliverable choices come from the type table, not the page
-                    html = Path(__file__).with_name("console.html").read_text(encoding="utf-8").replace("<!--DELIVERABLE_OPTIONS-->", "".join(
+                    html = Path(__file__).with_name("console.html").read_text(encoding="utf-8").split("<!--CANON-->")[0].replace("<!--DELIVERABLE_OPTIONS-->", "".join(
                         f'<option value="{d}">{html_escape(T["types"][d].get("label", d))}</option>' for d in T["deliverables"]))
                     if parsed.path == "/":
                         body, mime = html.encode(), "text/html; charset=utf-8"
@@ -694,6 +765,8 @@ def create_console_server(store_path, *, allowed_root, host="127.0.0.1", port=87
                 value = json.loads(self.rfile.read(int(lengths[0])))
                 if not isinstance(value, dict):
                     raise ValueError("object required")
+                if console.canonical:
+                    return self.canonical_post(value)
                 if self.path == "/api/prepare":
                     work = console._manifest(value)
                     tasks = [{"id": work["id"], "manifest_sha256": manifest_fingerprint(work["manifest"])}]
@@ -732,11 +805,11 @@ def create_console_server(store_path, *, allowed_root, host="127.0.0.1", port=87
     return server
 
 
-def serve_console(store_path, *, allowed_root, host="127.0.0.1", port=8765, approval_path=None, open_browser=True):
+def serve_console(store_path, *, allowed_root=None, host="127.0.0.1", port=8765, approval_path=None, open_browser=True, canonical=False):
     """Serve until interrupted. Only a local browser receives the random session token."""
     import webbrowser
-    server = create_console_server(store_path, allowed_root=allowed_root, host=host, port=port, approval_path=approval_path)
-    print(f"HIVE console listening at http://127.0.0.1:{server.server_port}/", flush=True)
+    server = create_console_server(store_path, allowed_root=allowed_root, host=host, port=port, approval_path=approval_path, canonical=canonical)
+    print(f"HIVE console listening at http://127.0.0.1:{server.server_port}/" + (" (canonical task bridge)" if canonical else ""), flush=True)
     if open_browser:
         webbrowser.open(server.browser_url)
     else:
@@ -744,6 +817,7 @@ def serve_console(store_path, *, allowed_root, host="127.0.0.1", port=8765, appr
     try:
         server.serve_forever(poll_interval=0.2)
     except KeyboardInterrupt:
-        server.console.control("stop")
+        if not server.console.canonical:  # the legacy global STOP is never a canonical per-task control
+            server.console.control("stop")
     finally:
         server.server_close()

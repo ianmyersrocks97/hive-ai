@@ -103,7 +103,7 @@ def add_bootstrap_examples(store_root, examples, source, note):
         s.close()
 
 
-def decline_condition(store_root, inv):
+def decline_condition(store_root, inv, readonly=False):
     """-> (condition, justification, why_not). A decline is a justified negative only when its reason is a grounded contract/prerequisite mismatch recorded with the invocation:
     the contract's file extensions are disjoint from every extension the skill was learned on, or the decline was learned from a grounded skill-fault episode. A heuristic score
     threshold (objective_unrelated) or the mere success of the normal executor proves nothing about whether the skill would have been ineffective."""
@@ -115,9 +115,9 @@ def decline_condition(store_root, inv):
         return None, None, "the recorded basis does not show disjoint extensions"
     if str(why).startswith("learned_"):
         try:
-            doc, _ = ES.get_skill(store_root, inv["skill_id"], inv.get("version"))
+            doc, _ = ES.get_skill(store_root, inv["skill_id"], inv.get("version"), readonly=readonly)
             imp_id = next((d.get("learned_from") for d in doc["declines"] if d.get("id") == why), None)
-            s = Store(store_root)
+            s = ES.ReadOnlyStore(store_root) if readonly else Store(store_root)
             try:
                 imp = s.get(ES.K_IMP + imp_id) if imp_id else None
                 ep = s.read_artifact(imp["episode_ref"]) if imp else {}
@@ -155,22 +155,23 @@ def record_decline_outcome(store_root, inv_id, normal_episode=None, justificatio
         s.close()
 
 
-def _label_grounding(store_root, inv, kind):
+def _label_grounding(store_root, inv, kind, readonly=False):
     """'grounded' | 'ungrounded_fixture' | None. A real/stub label needs the Store's own source-job receipts; only explicitly fixture/synthetic data may lack a job record."""
     jid, st = inv.get("job_id"), inv.get("state")
     if not jid:
         return "ungrounded_fixture" if kind in ("fixture", "synthetic") else None
-    g = ES.grounded_episode(store_root, jid) if st == "VERIFIED" else ES.grounded_failure(store_root, jid)
+    g = ES.grounded_episode(store_root, jid, readonly) if st == "VERIFIED" else ES.grounded_failure(store_root, jid, readonly)
     if g["ok"]:
         return "grounded"
     nojob = g.get("state") == "NO_JOB" or "no source job record" in str(g.get("why", ""))
     return "ungrounded_fixture" if nojob and kind in ("fixture", "synthetic") else None
 
 
-def export_dataset(store_root):
-    """-> {examples, excluded, version}. Every example: id, features(vector), label, source_group, provenance{kind, data_kind, grounded, ...}. Excluded rows keep their reason; unknown stays unknown."""
+def export_dataset(store_root, readonly=False):
+    """-> {examples, excluded, version}. Every example: id, features(vector), label, source_group, provenance{kind, data_kind, grounded, ...}. Excluded rows keep their reason; unknown stays unknown.
+    readonly=True (P08) is the SAME label definition resolved through a ReadOnlyStore: no Store/WAL/schema creation and no artifact written (episode_ref is the pure content address)."""
     ex, out, counts = [], [], {}
-    s = Store(store_root)
+    s = ES.ReadOnlyStore(store_root) if readonly else Store(store_root)
     try:
         invs = [s.get(r[0]) for r in s.db.execute("SELECT key FROM kv WHERE key LIKE ? ORDER BY key", (ES.K_INV + "%",)).fetchall()]
         boots = [(r[0], s.get(r[0])) for r in s.db.execute("SELECT key FROM kv WHERE key LIKE ? ORDER BY key", (K_BOOT + "%",)).fetchall()]
@@ -182,19 +183,19 @@ def export_dataset(store_root):
         out.append({"id": i, "why": why})
     for inv in invs:
         i, st, fc = inv["inv_id"], inv.get("state"), inv.get("failure_class")
-        kind = inv.get("data_kind") if inv.get("data_kind") in ES.DATA_KINDS else ES.data_kind(store_root, None, inv.get("job_id"))
+        kind = inv.get("data_kind") if inv.get("data_kind") in ES.DATA_KINDS else ES.data_kind(store_root, None, inv.get("job_id"), readonly)
         if st == "DISPATCHING":
             skip(i, "unfinished_dispatch"); continue
         if st == "AWAITING_CHECK":
-            g = ES.grounded_episode(store_root, inv["job_id"]) if inv.get("job_id") else {"ok": False}
+            g = ES.grounded_episode(store_root, inv["job_id"], readonly) if inv.get("job_id") else {"ok": False}
             # Visual acceptance happens after execute_skill returns. Resolve from
             # the Store's receipts without rewriting the invocation-time record.
             if g["ok"]:
                 inv = dict(inv, state="VERIFIED", failure_class=None, episode_job_id=g["episode"]["job_id"], episode_ref=g["episode_ref"])
                 st, fc = "VERIFIED", None
-                kind = ES.data_kind(store_root, g["episode"].get("provenance"), inv["job_id"])
+                kind = ES.data_kind(store_root, g["episode"].get("provenance"), inv["job_id"], readonly)
             else:
-                gf = ES.grounded_failure(store_root, inv["job_id"]) if inv.get("job_id") else {"ok": False}
+                gf = ES.grounded_failure(store_root, inv["job_id"], readonly) if inv.get("job_id") else {"ok": False}
                 if not gf["ok"]:
                     skip(i, "awaiting_check"); continue
                 st, fc = "FAILED", gf["kind"]
@@ -205,11 +206,11 @@ def export_dataset(store_root):
             label, lk = 1, "verified_execution"
         elif st in ("FAILED", "PARTIAL") and fc in ES.SKILL_FAULT:
             label, lk = 0, "executed_ineffective"
-        elif st == "DECLINED" and inv.get("decline_justified") is True and decline_condition(store_root, inv)[0]:
+        elif st == "DECLINED" and inv.get("decline_justified") is True and decline_condition(store_root, inv, readonly)[0]:
             label, lk = 0, "justified_decline"
         else:
             skip(i, "unknown_label"); continue
-        grounding = None if lk == "justified_decline" else _label_grounding(store_root, inv, kind)
+        grounding = None if lk == "justified_decline" else _label_grounding(store_root, inv, kind, readonly)
         if lk != "justified_decline" and grounding is None:
             skip(i, "not_grounded_in_store_records"); continue
         ex.append({"id": i, "x": featurize(inv.get("features") or {}, inv.get("stats"), inv.get("prereq_ok", True)), "label": label, "source_group": inv.get("source_group") or "-",
@@ -224,8 +225,8 @@ def export_dataset(store_root):
     return {"examples": ex, "excluded": out, "excluded_counts": counts, "version": version, "feature_schema": FEATURE_SCHEMA, "features": FEATURES}
 
 
-def _fixture_store(store_root):
-    s = Store(store_root)
+def _fixture_store(store_root, readonly=False):
+    s = ES.ReadOnlyStore(store_root) if readonly else Store(store_root)
     try:
         return s.get(ES.FIXTURE_MARKER)
     finally:
@@ -423,8 +424,8 @@ def desired_work(store_root, rd):
 
 
 # ---------------------------------------------------------------- load / reload / shadow
-def load_ranker(store_root, ref=None):
-    s = Store(store_root)
+def load_ranker(store_root, ref=None, readonly=False):
+    s = ES.ReadOnlyStore(store_root) if readonly else Store(store_root)
     try:
         ref = ref or s.get(K_CUR)
         return (s.read_artifact(ref) if ref else None), ref  # read_artifact verifies the content digest
@@ -498,11 +499,11 @@ def _lease_fns():
     return RL.reserve, RL.settle
 
 
-def status(store_root):
-    ds = export_dataset(store_root)
-    fixture = bool(_fixture_store(store_root))
+def status(store_root, readonly=False):
+    ds = export_dataset(store_root, readonly)
+    fixture = bool(_fixture_store(store_root, readonly))
     rd = readiness(ds, CONFIG, fixture)
-    ck, ref = load_ranker(store_root)
+    ck, ref = load_ranker(store_root, readonly=readonly)
     return {"state": "TRAINED" if ck else "COLLECTING_DATA", "checkpoint": ref, "dataset_version": ds["version"], "readiness": rd, "excluded": ds["excluded_counts"],
             "trained_on": ck["dataset"]["version"] if ck else None, "stale": bool(ck and ck["dataset"]["version"] != ds["version"]), "bootstrap_only": bool(ck and ck["bootstrap_only"]),
             "evidence_class": ck["dataset"].get("evidence_class") if ck else None, "campaign_qualified": bool(ck and ck["dataset"].get("evidence_class") == "campaign_real")}

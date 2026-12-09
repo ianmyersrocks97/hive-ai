@@ -1,0 +1,242 @@
+{
+  "schema": "p09-trainable-base-route-proposal-v1",
+  "status": "BLOCKED_PENDING_SMALL_SHARED_INTEGRATION_AND_INDEPENDENT_CHECKER",
+  "execute_now": false,
+  "existing_interfaces_sufficient": false,
+  "next_step": "Assign one integration owner for four seams and a distinct whole-result checker owner. Freeze/review, then root releases one CPU base-only job through registered supervisor.",
+  "config_append": {
+    "backends.list_entry": {
+      "id": "hive/qwen3-0.6b-base-only",
+      "endpoint": "http://127.0.0.1:27121/v1",
+      "file": "D:/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca/model.safetensors",
+      "bytes": 1503300328,
+      "sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+      "context": 4096,
+      "adapter_slot": {
+        "store": "C:/hive-work/p09-base-baseline/window-001/slot-store",
+        "base_ref": "artifacts/48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f.json",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "requirement": {
+          "id": "p09-useful-base-baseline",
+          "revision": "1"
+        }
+      },
+      "adapter_scope": "base_only_baseline",
+      "system_prefix": "",
+      "approval_path": "build/engine-20261204/autonomous/profiles/hive-qwen3-0.6b-base-only.approval.json",
+      "approval_sha256": null
+    },
+    "pricing": {
+      "hive/qwen3-0.6b-base-only": {
+        "fresh_input": 0.0,
+        "cached_read": 0.0,
+        "cache_write": 0.0,
+        "output": 0.0
+      }
+    }
+  },
+  "approval_template": {
+    "schema": "hive-m2-operator-approval-v1",
+    "protocol_path": "docs/M2_PROTOCOL.md",
+    "protocol_blob_sha256": "9767b209264d7e871aa46ded4a2413b53d7be3c5c2f3f5aea25fcdf300ea1cf0",
+    "protocol_commit": "d4b71d2fb070786245d71666365c270bf8b651d7",
+    "model_file_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+    "caps": {
+      "proposals_total": 48,
+      "model_calls": 64,
+      "tokens_total": 900000,
+      "wall_hours_per_campaign": 4,
+      "wall_hours_m2_2": 12,
+      "container_runs": 160,
+      "coding_agent_usd": 20
+    },
+    "status": "active",
+    "approver": "<actual root owner after review>",
+    "approved_at": "<actual application UTC>",
+    "model_id": "hive/qwen3-0.6b-base-only",
+    "endpoint": "http://127.0.0.1:27121/v1",
+    "adapter_slot": {
+      "store": "C:/hive-work/p09-base-baseline/window-001/slot-store",
+      "base_ref": "artifacts/48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f.json",
+      "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+      "requirement": {
+        "id": "p09-useful-base-baseline",
+        "revision": "1"
+      }
+    },
+    "adapter_scope": "base_only_baseline",
+    "statement": "Proposed bounded ordinary HIVE CPU base-only baseline. No adapters loaded/selected, training, specialist qualification, canonical checkpoint change or production activation. Existing campaign authorization and resource limits remain authoritative."
+  },
+  "approval_binding": "This is a template only. Fill actual owner/time, serialize exact bytes, bind SHA256 in backend config and pass existing approval_problems/policy/manifest. Preserve default and old fixture entry.",
+  "slot_setup": "Under own DA reservation create fresh unlabelled slot Store. Put exact immutable base record at stated content address; no fixture marker, comparison, checkpoint, adapter/candidate. Existing _adapter_binding uses this base with checkpoint None; new guard refuses any activation. Physical verify at serve startup, not during this diagnosis.",
+  "service": {
+    "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+    "python": "D:/envs/soup-p02-gpu/Scripts/python.exe",
+    "snapshot": "D:/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca",
+    "template_kwargs": {
+      "add_generation_prompt": true,
+      "enable_thinking": false
+    },
+    "label": "qwen3-0.6b",
+    "dispatch_label": "hive/qwen3-0.6b-base-only",
+    "port": 27121,
+    "adapters": [],
+    "allow_faults": false,
+    "ready": "C:/hive-work/p09-base-baseline/window-001/out/ready.json",
+    "expect": {
+      "id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2"
+    },
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "threads": "int from measured cpu_plan, at most 4",
+    "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+    "identity_note": "runtime digest includes engine bytes. Preserve AR unchanged. If engine is changed later, rederive/requalify runtime and update all pins; do not reuse run003 digest."
+  },
+  "small_shared_changes": [
+    {
+      "file": "src/hive/m2_model.py",
+      "lines": "967,1000-1037",
+      "contract": "Add optional occupancy_parent=None to source_call. Resolve backend before lease. A same-process scoped service context supplies validated parent, exact base and backend; reserve foreground child with physical_demand={device:cpu,ram_mib:0,cpu_threads:0}, occupancy_parent and hold_model=peft:<base_id>. Pass parent to Model. Reject stub/background/resident-context/trial and absent/mismatched service combinations. Preserve one-use ticket, one call lease and conservative settlement."
+    },
+    {
+      "file": "src/hive/m2_model.py",
+      "lines": "548-559,1084",
+      "contract": "For adapter_scope=base_only_baseline refuse fixture store and any active/current checkpoint; bind base with adapter_id and adapter_sha256 None. Return already verified response binding/engine and service receipt through source_call; no raw live binding escape."
+    },
+    {
+      "file": "src/hive/source_workflow.py",
+      "lines": "1011-1043 and _recover_reply at 1049+",
+      "contract": "Forward only process-local supervisor context bound to job/backend/owner/generation/requirement revision. Preserve verified binding and engine/service identity in source_reply, proposal receipt and interrupted reply recovery. CPU backend without service parks specifically; no gpt-oss fallback. Existing harness and ordinary paths unchanged."
+    },
+    {
+      "file": "src/hive/supervisor.py",
+      "lines": "638-648",
+      "contract": "Wrap exactly selected foreground base-only run_job in a short-lived context manager implemented in a small helper module. Reuse frozen AR.Operation/ChildJob/YieldMonitor/owned_listener/worker_argv/child_env and serve_worker; same supervisor PID owns parent and calls. No second authority. Preserve adapter_runtime.py bytes/runtime digest. Close service at job boundary, including waiting/error/yield."
+    }
+  ],
+  "first_job_contract_template": {
+    "schema": "hive-source-contract-v1",
+    "objective": "Repair the observed collector false exclusion: receipt-bound ordinary source check logs with reserved-vram in their basename must be hash-checked as public job output. Preserve fail-closed protected evaluator/holdout/reserved-input handling. Access must require exact existing canonical job receipt, actual job placement and resolved containment, not a basename exception or caller role. Preserve existing raw/CRLF-normalized hash semantics and never upgrade labels or task class.",
+    "source_group": "hive-outcome-check-log-protection",
+    "repository": {
+      "path": "C:/hive-work/cmp",
+      "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+    },
+    "allowed_files": [
+      "src/hive/outcome_learning.py"
+    ],
+    "regions": [
+      {
+        "file": "src/hive/outcome_learning.py",
+        "start": 92,
+        "end": 115
+      },
+      {
+        "file": "src/hive/outcome_learning.py",
+        "start": 241,
+        "end": 249
+      }
+    ],
+    "backend": "hive/qwen3-0.6b-base-only",
+    "resident_context": false,
+    "collect_stats": false,
+    "assets": [
+      {
+        "from": "build/engine-20261204/cohesive/p09-base-baseline-inputs/outcome_learning.py",
+        "to": "src/hive/outcome_learning.py",
+        "required": true
+      }
+    ],
+    "checks": [
+      {
+        "name": "independent-public-check-log-boundary-v1",
+        "argv": [
+          "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+          "-B",
+          "-X",
+          "utf8",
+          "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-base-baseline-checks/check_public_log_boundary_v1.py",
+          "{work}"
+        ],
+        "timeout_s": 30,
+        "env": {
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONUTF8": "1"
+        }
+      }
+    ],
+    "constraints": [
+      "Only edit src/hive/outcome_learning.py; preserve protected-input denial. Independent checker and its import overlay stay frozen and outside model context.",
+      "Input asset must have SHA256 82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426; verify staged baseline before model dispatch.",
+      "No canonical writes by candidate/checker. No policy/weight changes or adapter activation."
+    ],
+    "limits": {
+      "in": 2048,
+      "out": 512,
+      "call_timeout_s": 180,
+      "max_edits": 3,
+      "max_repairs": 0
+    },
+    "workdir_root": "C:/hive-jobs",
+    "artifacts": {
+      "limitations": "First base-only development observation; no useful-specialist or natural-training certificate."
+    },
+    "evidence": "Retained independent review plus fresh read-only reproduction on three public canonical receipt logs. Input task class UNKNOWN pending independent declaration."
+  },
+  "unresolved_before_submit": [
+    "Frozen asset/checker paths are prospective; not created or authored here.",
+    "Freeze supporting imports/dependency manifest and independent checker bytes before candidate; root checks hashes. Current outcome_learning.py is untracked, absent in git archive HEAD; assets must supply it. Verify staged source hash and source lineage explicitly.",
+    "Measure complete packet including instructions: conservative in<=2048, out<=512, actual tokenizer input<=2048. Narrow task/regions if it cannot fit; no hidden clipping/cap increase.",
+    "Finalize typed contract only after new backend registration and checker freeze; run existing contract_problems without model dispatch. max_repairs=0 is this single baseline observation, not campaign policy or an eligibility count.",
+    "Window length derives from remaining source work lease, setup/cleanup and observed load/request demand; child timeout may not exceed remaining parent deadline. Do not use historical training latency to promise coding completion."
+  ],
+  "reservation_boundaries": {
+    "research": "Only three new reports under root build output reservation; no scratch/DA mutation.",
+    "implementation": "Shared files remain root-owned. Any new scratch, helper evidence, input asset/checker/import overlay and slot Store need own DA reservation before first write. No weights copy/download.",
+    "execution": "Existing Operation reserves service out/tmp/registry and incremental canonical accounting demand before spec/log/ready/child. Existing conservative _demands envelope 64+192+4 MiB is a starting admitted bound; source job separately sizes archive/extracted/orig/delivery + 64 MiB margin. Avoid overlapping observed paths or double ownership; canonical ledger demands can use observe_growth=false as existing integration does.",
+    "physical": "Estimate int(1503300328*2*1.75/1048576)=5017 MiB using existing formula; measured host cpu_plan limits threads to idle cores up to 4, applies RAM reserve/OBS exclusion. No GPU admission. Parent zero token lease holds actual CPU service; children zero incremental CPU/RAM hold and book all tokens/time separately.",
+    "release": "Root rechecks live disk hold, registered supervisor PID/token/control, campaign authority, unknown/live leases, listener and measured headroom. No active GPU leases for this initial GPU-advisory source precheck; keep resident gpt-oss. Root alone restarts/resumes existing supervisor onto reviewed code, keeps maintenance_hold, targets this job and restores pause.",
+    "closing": "Job Object kills/confirms all children, monitor stops, joined leases settle after positive exit, final report while disk held, parent settles, DA release. Unknown never silently releases. Root hold is not released by research child."
+  },
+  "commands": {
+    "environment": [
+      "Set-Location C:/hive-work/cmp",
+      "$env:PYTHONPATH='C:/hive-work/cmp/src'",
+      "$env:PYTHONDONTWRITEBYTECODE='1'"
+    ],
+    "existing_submit_after_prerequisites": "& C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -Xutf8 -m hive --store C:/hive-work/demo/c5d work submit --contract C:/hive-work/cmp/build/engine-20261204/cohesive/p09-base-baseline.contract.json",
+    "owned_child_argv": [
+      "D:/envs/soup-p02-gpu/Scripts/python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-I",
+      "C:/hive-work/cmp/src/hive/adapter_runtime.py",
+      "serve",
+      "--spec",
+      "C:/hive-work/p09-base-baseline/window-001/out/serve_spec.json"
+    ],
+    "child_boundary": "Do not execute child argv directly in shell. ChildJob.start creates suspended, assigns kill-on-close Job Object, records token, then resumes. child_env sets offline/temp/no-bytecode/CUDA_VISIBLE_DEVICES=-1 under admitted root.",
+    "launch_blocker": "No current safe launch command supplies missing lifecycle hook. After integration use existing registered HIVE-supervisor-c5d restart/control, not foreign CLI work run --job. p09-runtime.py advance unchanged targets unrelated fixed HID/JID; do not use it."
+  },
+  "independent_checker": {
+    "owner": "Distinct from integration/model patch author; no checker authored in diagnosis.",
+    "acceptance": "Actual three retained public logs must hash-check; preserve explicit CRLF basis. Candidate patch only allowed file; pristine apply, in-memory compile, whole-result behavior and byte-exact rollback.",
+    "protection": "Freeze before output. Use controlled sentinel read spies for protected ancestor/holdout/evaluator/reserved input, symlink/junction, traversal, forged role/receipt and wrong placement. Never open real held/TV inputs. Public admission requires actual bound receipt and resolved containment, not blanket deletion of reserved protection.",
+    "checker_imports": "Candidate module from staged work plus hash-frozen known supporting imports; prove target candidate is loaded, not current parent. Check canonical access remains query-only and explicitly closes.",
+    "not_labels": "Boundary fixtures supplement actual log behavior; neither checker PASS nor useful output alone certifies natural/eligible training."
+  },
+  "meaningful_real_path_checks": [
+    "Refusal before send: missing/foreign/dead/expired parent, wrong backend/base/runtime, fixture slot, active checkpoint, background, stub, resident_context, trial, or reused ticket. Existing owner validation remains unchanged.",
+    "Fresh real path under registered supervisor: one ordinary queued source job, nonstub/nonfixture gateway, adapters=[], no optimizer/training call, CPU-only offline child, owned listener proven before and after every request.",
+    "Exactly one supervisor-owned CPU occupancy parent and one zero-increment CPU token lease per actual proposal. No Qwen GPU lease, duplicate reservation or unlogged model send; canonical checkpoint None and gpt-oss loaded identity/config unchanged.",
+    "Base fails independent checker; candidate must pass whole-result check, real receipt logs, protection boundaries, pristine patch apply and byte-exact rollback. In-memory compile does not substitute for acceptance.",
+    "Failure/truncation remains observed failure. Positive child/descendant exit precedes joined settlement, final report and parent/disk release. Timeout/owner death retains UNKNOWN/UNCERTAIN until proper reconciliation. Restart resumes source receipts and rebuilds service under new owner, never reuses old parent."
+  ],
+  "retention_and_target_selection": "Retain all contracts/revisions/source and object hashes, full packet/request/response, exact base/tokenizer/template/runtime with adapter None, parent/call/service identity, usage/unknowns, patches/rollback and independent whole-result receipts. Link retries, amendments and derived logs to original source groups. Task class remains unknown absent independent source declaration and supported eligibility decision; collect restrict-only annotations cannot upgrade it. Run useful tasks, try cheaper deterministic/schema/prompt/procedure repairs, and select a specialist only after recurring Qwen residuals, source-suitable independently checked examples and untouched frozen holdout/retention exist. No arbitrary sample counts or fixture transfer.",
+  "verified_write_authority": {
+    "rid": "dk-bb2e4055a3ec",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_token": "134410452943140077"
+  }
+}

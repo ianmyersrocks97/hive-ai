@@ -1,0 +1,71 @@
+{
+  "requirement": "hive-cohesive-20261204-r1",
+  "prompt": "P03 maintenance-history source repair",
+  "role": "independent checker only (no source edits, no subagents, no native models or services)",
+  "evaluated_at_repo": {"path": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87", "note": "dirty P02/P03 tree as authorised; nothing in it modified by this evaluation"},
+  "candidate": {
+    "job": "sj-0ca26f96a515",
+    "invocation": "75b7b4adf1b047efb19cf0c39113d072",
+    "repo_root": "D:/hive-jobs/sj-0ca26f96a515/work (full repo layout; not a git checkout)",
+    "pinned_defective_base": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+    "supervisor_work": {"path": "D:/hive-jobs/sj-0ca26f96a515/work/src/hive/supervisor.py", "sha256": "ef107a40120e1dd218db325600025c7f928d9fb9e9c1cfe18e161790778a1805"},
+    "supervisor_deliver_final": {"path": "D:/hive-jobs/sj-0ca26f96a515/deliver/final/src/hive/supervisor.py", "sha256": "ef107a40120e1dd218db325600025c7f928d9fb9e9c1cfe18e161790778a1805", "layout": "deliver/final/src/hive/supervisor.py mirrors the repo-relative path and is byte-identical to the work copy; deliver/manifest.json lists the same hash"}
+  },
+  "freeze_verification": {
+    "checker_sha256": "d8877a5283530801714f0fd28a3567dbf3f7c0a5388b67b6c0c1ae2cc93c0f15",
+    "inputs_sha256": "975de2a84a4b6c6181dc697945cfa77d27135dcbb670aea830aa8af94e262208",
+    "original_immutable_checker_sha256": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0",
+    "all_match_before_checks": true,
+    "all_match_after_checks": true
+  },
+  "disk_admission": {
+    "module": "hive.disk_admission from C:/hive-work/cmp/src (canonical)",
+    "store": "C:/hive-work/demo/c5d",
+    "reservation": "dk-d5771a97b653",
+    "admitted_before_any_temp_or_output": true,
+    "demand_bytes": {"private_tmp": 16777216, "public_report": 4194304, "canonical_metadata": 4194304, "total": 25165824},
+    "volume": "C:",
+    "free_at_admission_bytes": 974684160,
+    "other_held_bytes": 50331648,
+    "reserve_bytes": 536870912,
+    "available_at_admission_bytes": 387481600,
+    "held_through_all_child_exits": true,
+    "release": {"outcome": "ok", "state": "RELEASED"},
+    "private_tmp_bytes_written": 2018,
+    "free_c_bytes_after": 974393344
+  },
+  "environment": {"python": "Python311 (no -I; PYTHONPATH=C:/hive-work/cmp/src)", "PYTHONDONTWRITEBYTECODE": "1", "pycache_dirs_created_in_candidate": 0},
+  "coverage_types": [
+    "exact preservation of pre-existing persisted prior records, including unknown fields",
+    "repeated slot reuse with cadence and later completion/failure",
+    "injected write-failure sweep over the replacement transaction (whole-store rollback)",
+    "owner fencing before and during the unit, plus rerun after the lease is restored"
+  ],
+  "fresh_score": {
+    "held_evaluator_cohesive_p03_r1_1": {"cases_total": 4, "cases_passed": 4, "cases_failed": 0, "exit": 0, "json_passed": true, "native_calls": 0, "canonical_store_writes": 0,
+      "runs": [
+        {"supervisor_source": "--supervisor-file deliver/final copy", "exit": 0, "passed": "4/4"},
+        {"supervisor_source": "work repo root default", "exit": 0, "passed": "4/4"}
+      ]},
+    "original_immutable_public_checker": {"cases_total": 3, "cases_passed": 3, "cases_failed": 0, "exit": 0, "json_passed": true, "native_calls": 0, "canonical_store_writes": 0,
+      "case_names": ["source-boundary", "repeated-yield-durable-cadence", "interrupted-durable-owner-fence"]}
+  },
+  "historical_baseline_separate": {"target": "pinned defective base ce512f7b", "result": "FAIL exit 1", "cases_failed": "3 of 4", "note": "historical, from the freeze record; this evaluation does not re-score it"},
+  "aggregate_verdict": "PASS",
+  "verdict_scope": "The delivered candidate satisfies the four held behavioural coverage types and the original three-case checker, including its only-_maintenance source boundary. Inputs are independent of the original checker's fixtures; this is freshness against that checker, not a general-success claim.",
+  "privacy": "No private input values, expected records or detailed traces are in this report; only aggregate counts, coverage type names, exit codes, hashes and disk receipts. Private run output remains under C:/hive-work/evaluators/cohesive-p03-r1/tmp. No TV evaluator was read.",
+  "no_debugging": "All checks passed first run; no implementation debugging, source edits or retries were performed.",
+  "model_attribution": {
+    "provider": "Anthropic via Claude Code harness (T3 Code)",
+    "model": "claude-sonnet-5-5 (Sonnet 5.5)",
+    "selection": "parent selected cheaper Sonnet for this bounded deterministic check; not learned-routing evidence",
+    "route_hooks_observed": "keyword-default confidence 0.3 (hook displayed 60.0% for 'coder'); heuristic Opus 0.893 per task brief",
+    "observable_effort": "low (session reasoning effort 10)",
+    "usage": "unknown (not reported to this agent)",
+    "spend": "$0 extra subscription"
+  },
+  "commands": {
+    "held": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe C:/hive-work/evaluators/cohesive-p03-r1/check_p03_history.py D:/hive-jobs/sj-0ca26f96a515/work --supervisor-file D:/hive-jobs/sj-0ca26f96a515/deliver/final/src/hive/supervisor.py",
+    "original": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe C:/hive-work/cmp/build/engine-20261204/autonomous/check_maintenance_history_source.py D:/hive-jobs/sj-0ca26f96a515/work"
+  }
+}

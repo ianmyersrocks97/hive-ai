@@ -1,0 +1,28 @@
+{
+  "taskId": "node:delegated-task:command%3Amcp%3A73556f67-b41e-463a-89bb-b207576494db%3Adelegate-task%3A1d7b27fc-e1d5-4171-a989-5e4638a98137",
+  "childThreadId": "thread:delegated-task:command%3Amcp%3A73556f67-b41e-463a-89bb-b207576494db%3Adelegate-task%3A1d7b27fc-e1d5-4171-a989-5e4638a98137",
+  "link": "[Prompt06 fetched evidence helpers](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A73556f67-b41e-463a-89bb-b207576494db%3Adelegate-task%3A1d7b27fc-e1d5-4171-a989-5e4638a98137)",
+  "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A73556f67-b41e-463a-89bb-b207576494db%253Adelegate-task%253A1d7b27fc-e1d5-4171-a989-5e4638a98137:ordinal:1",
+  "childNodeId": "node:delegated-task:command%3Amcp%3A73556f67-b41e-463a-89bb-b207576494db%3Adelegate-task%3A1d7b27fc-e1d5-4171-a989-5e4638a98137",
+  "status": "completed",
+  "workState": "result_available",
+  "hasPendingChildRuns": false,
+  "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A73556f67-b41e-463a-89bb-b207576494db%253Adelegate-task%253A1d7b27fc-e1d5-4171-a989-5e4638a98137:ordinal:1",
+  "latestTerminalStatus": "completed",
+  "latestTerminalSummary": null,
+  "latestTerminalResultContextTransferId": null,
+  "providerInstanceId": "claudeAgent",
+  "model": "claude-sonnet-5-5",
+  "executedModel": "claude-sonnet-5-5",
+  "options": [
+    {
+      "id": "effort",
+      "value": "high"
+    }
+  ],
+  "summary": "The reader/evidence side is built in `src/hive/research_tools.py` and passes 90 tests. Those cover `tests/test_research_evidence.py` plus the existing composition, work-order and task-context tests. I did not run the full 212-test baseline, any live network or inference, or anything on the canonical Store.\n\n- **Repo proof:** The first command proved root `C:/hive-work/cmp`, branch `build/prototype` and HEAD `561aa33f…`. HEAD was unchanged at the end.\n- **Writes:** I wrote only `research_tools.py`, the new test file and the report. The wrapper also left four `p06-reader-evidence*.xml` junit files in `cohesive/`.\n- **`read_source`:** Signature and all old return fields are unchanged. It now adds `evidence_schema: 2`, `resolved_source`, `canonical_origin`, raw and rendered hashes, and per-passage `passage_id`, `passage_sha256` and `locator`. The locator is `rendered_lines_v1`: 1-based line range and 0-based character range into the rendered text, so `rendered[char_start:char_end]` reproduces the passage.\n- **Duplicate passages (behaviour change):** `read_source` no longer returns the same passage window twice on very small documents.\n- **`normalize_evidence(record)`:**\n  - **Refusal:** It refuses with `ValueError(\"evidence refused: …\")` for snippets, recollection, missing or malformed hashes, dates or passages, and tampered schema-2 ids, digests or locators.\n  - **Legacy records:** Genuine legacy records are accepted with explicit limitations such as `legacy_no_rendered_hash` and `legacy_locator_unverified`.\n  - **Limit:** The check is structural. A hand-built record with consistent hashes would pass, so Store immutability is the real guard.\n- **`validate_support(evidence_by_ref, supports)`:**\n  - **Strict shape:** It accepts only `{evidence_ref, passage_id}`, and extra keys are refused.\n  - **Result:** It returns the canonical mapping with digest, origin, source hash and locator, marked `check: \"passage_membership_only\"`.\n  - **Edge cases:** Duplicates collapse, and an empty list returns `[]`.\n- **`support_groups(evidence_by_ref)`:**\n  - **Grouping:** It groups by same canonical origin or identical raw/rendered hash, so mirrors and aliases collapse into one group. It is deterministic.\n  - **Extra keys:** I added `raw_sha256s`, `rendered_sha256s` and `independence: \"not_established\"` beyond your agreed four keys.\n\n**Decisions for the integrator:**\n- A missing `source_date` is kept as a limitation (`source_date_unavailable`), not a refusal, because genuine URL fetches can lack `Last-Modified`.\n- New artifacts should be stored as schema 2. `compositions._evidence_packet` should pass `passage_id` through so models can cite supports.\n- No interface mismatch needed me to diverge from the agreed signatures.\n\n**File hashes (sha256):**\n- `src/hive/research_tools.py`: `a20c89fe45b2840e9f6db4507bf3426593e910949aa8e40e4e78ffd45b3ce2b1` (was `d9b13051…`)\n- `tests/test_research_evidence.py`: `d3c6b8984dd06886d30c7e328d5ca64859ce23121599fb3b6bd857ba8c3ab42f`\n\n**Provider:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) in Claude Code under T3. Token and cache usage are unknown, and no nested agents were used.\n\n**Release:** I hold no locks, processes or reservations. All four wrapper scratch reservations show RELEASED. The full report is `build/engine-20261204/cohesive/p06-reader-result.md`.",
+  "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253A73556f67-b41e-463a-89bb-b207576494db%253Adelegate-task%253A1d7b27fc-e1d5-4171-a989-5e4638a98137:target-thread:2165d260-3ae7-4b58-b834-3e47ed4540d8:3bbcd0d4-c7b0-460e-8643-d97fd86de242",
+  "hasPendingQuestion": false,
+  "pendingApproval": null,
+  "waitTimedOut": false
+}

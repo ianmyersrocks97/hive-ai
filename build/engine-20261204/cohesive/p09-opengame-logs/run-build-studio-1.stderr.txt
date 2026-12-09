@@ -1,0 +1,20 @@
+node:fs:1771
+  const stats = binding.lstat(
+                        ^
+
+Error: ENOENT: no such file or directory, lstat 'C:\hive-work\opengame-native-04d426f\template-library'
+    at lstatSync (node:fs:1771:25)
+    at regularFile (file:///C:/hive-work/opengame-native-04d426f/shared/mcp-template-recommendations.ts:50:19)
+    at verifiedFile (file:///C:/hive-work/opengame-native-04d426f/shared/mcp-template-recommendations.ts:59:17)
+    at file:///C:/hive-work/opengame-native-04d426f/shared/mcp-template-recommendations.ts:153:7
+    at Array.map (<anonymous>)
+    at loadTemplatePresentation (file:///C:/hive-work/opengame-native-04d426f/shared/mcp-template-recommendations.ts:109:62)
+    at buildTemplateCards (file:///C:/hive-work/opengame-native-04d426f/scripts/build-template-cards.mjs:110:24)
+    at async file:///C:/hive-work/opengame-native-04d426f/scripts/build-template-cards.mjs:116:90 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'lstat',
+  path: 'C:\\hive-work\\opengame-native-04d426f\\template-library'
+}
+
+Node.js v24.19.0

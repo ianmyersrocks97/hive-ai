@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "C:\\hive-work\\p09-checks\\source-context-1\\pytest",
+    "tests/test_source_resident_context.py",
+    "tests/test_source_workflow.py",
+    "tests/test_p06_resident_context.py"
+  ],
+  "exit": 1,
+  "elapsed_s": 29.15700000000652,
+  "stdout": "F..................................................................      [100%]\n================================== FAILURES ===================================\n____ test_extended_contract_is_explicit_and_packet_limits_are_not_clipped _____\n\ntmp_path = WindowsPath('C:/hive-work/p09-checks/source-context-1/pytest/test_extended_contract_is_expl0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017D72209E90>\n\n    def test_extended_contract_is_explicit_and_packet_limits_are_not_clipped(tmp_path, monkeypatch):\n        limits = {\"in\": 12000, \"out\": 6000}\n        s, j, c, jd, pk = prepared(tmp_path, resident_context=True, limits=limits)\n        try:\n            assert pk[\"limits\"] == limits\n            assert s.read_artifact(pk[\"packet_ref\"])[\"limits\"] == limits\n            plain = copy.deepcopy(c)\n            plain.pop(\"resident_context\")\n            assert any(\"hard runtime maximum\" in x for x in SW.contract_problems(plain))\n            observed = []\n    \n            def answer(*args, **kw):\n                observed.append((args, kw))\n                return {\"content\": '{\"edits\":[]}', \"usage\": {\"prompt_tokens\": 10, \"completion_tokens\": 6},\n                        \"est_in\": 10, \"active_s\": 0.1, \"status\": \"ok\", \"finish\": \"stop\", \"lease\": \"test\"}\n    \n            monkeypatch.setattr(M, \"source_call\", answer)\n            SW._propose(s, j[\"job_id\"], c, jd, 1, \"test\", pk, None)\n>           assert observed[0][0][6:8] == (12000, 6000)\nE           assert (6000, 240) == (12000, 6000)\nE             \nE             At index 0 diff: 6000 != 12000\nE             Use -v to get more diff\n\ntests\\test_source_resident_context.py:44: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/test_source_resident_context.py::test_extended_contract_is_explicit_and_packet_limits_are_not_clipped\n1 failed, 66 passed in 28.52s\n",
+  "stderr": "",
+  "reservation": "dk-02b50de83201"
+}

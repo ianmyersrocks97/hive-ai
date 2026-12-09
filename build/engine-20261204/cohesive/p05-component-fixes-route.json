@@ -1,0 +1,43 @@
+{
+  "schema": "hive-p05-route-v1",
+  "advice": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Scoped Prompt05 repair after independent Sol findings: context_sources instruction dedup must preserve path applicability/precedence and relative project ref semantics; usage_ledger cumulative missing regression, separate authority nested coverage, immutable derived identity validation and profile consistency. Only those two modules and their focused tests. Authorized Claude Sonnet, no canonical runtime/evaluator/model calls.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.28019999992102385,\n    \"throughput\": \"3569 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.36\n    },\n    {\n      \"pattern\": \"database-task\",\n      \"score\": 0.36\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.35\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.6730576569386038,\n  \"uncertainty\": 0.19083804640010193,\n  \"complexity\": 0.392765889212828,\n  \"reasoning\": \"Complexity: 39% | Confidence: 67% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.413957201166181\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.42035771428571417\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 442.2999999951571,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "requested": {
+    "provider": "claudeAgent",
+    "model": "claude-sonnet-5-5",
+    "effort": "high"
+  },
+  "actual": {
+    "provider": "claudeAgent",
+    "model": "claude-sonnet-5-5",
+    "status": "completed",
+    "evidence": "p05-component-fixes-native.json"
+  },
+  "taskId": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A4d4673e0-8b38-4b03-89a2-4585b4158659",
+  "reason": "Scoped exact independent repro fixes; heuristic recommendation retained without promoting to route qualification",
+  "usage": null
+}

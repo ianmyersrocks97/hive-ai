@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="46" time="43.941" timestamp="2026-12-05T14:35:03.878659-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_p06_resident_context" name="test_legacy_role_caps_are_unchanged_for_ordinary_callers" time="1.814" /><testcase classname="tests.test_p06_resident_context" name="test_context_admission_does_not_loosen_other_categories" time="0.985" /><testcase classname="tests.test_p06_resident_context" name="test_full_context_admission_binds_exact_resident_snapshot" time="1.462" /><testcase classname="tests.test_p06_resident_context" name="test_gateway_lets_only_a_validated_context_ticket_exceed_the_legacy_caps" time="1.768" /><testcase classname="tests.test_p06_resident_context" name="test_over_actual_context_is_refused_before_any_lease[32768-1]" time="0.925" /><testcase classname="tests.test_p06_resident_context" name="test_over_actual_context_is_refused_before_any_lease[28769-4000]" time="0.914" /><testcase classname="tests.test_p06_resident_context" name="test_wrong_resident_or_incomplete_capture_is_refused" time="0.731" /><testcase classname="tests.test_p06_resident_context" name="test_capture_failure_is_a_refusal_with_no_lease[failure0]" time="0.799" /><testcase classname="tests.test_p06_resident_context" name="test_capture_failure_is_a_refusal_with_no_lease[failure1]" time="1.033" /><testcase classname="tests.test_p06_resident_context" name="test_capture_failure_is_a_refusal_with_no_lease[failure2]" time="0.715" /><testcase classname="tests.test_p06_resident_context" name="test_stale_capture_expires_before_admission" time="0.973"><failure message="Failed: DID NOT RAISE Refused">env = (WindowsPath('D:/hive-work/p06-checks/p06-ctx1-86de6699/pytest/test_stale_capture_expires_bef0/canon'), [('openai/gpt-oss-20b', False, {})])
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000216BC36FD10&gt;
+
+    def test_stale_capture_expires_before_admission(env, monkeypatch):
+        real, shift, reconcile = time.monotonic, [0], RL._reconcile
+        def later(*a, **k):   # runs after the capture was stamped and before the admission transaction
+            shift[0] = 31
+            return reconcile(*a, **k)
+        monkeypatch.setattr(RL, "_reconcile", later)
+        monkeypatch.setattr(RL.time, "monotonic", lambda: real() + shift[0])
+&gt;       with pytest.raises(RL.Refused, match="capture expired"):
+E       Failed: DID NOT RAISE Refused
+
+tests\test_p06_resident_context.py:178: Failed</failure></testcase><testcase classname="tests.test_p06_resident_context" name="test_requires_active_nonfixture_foreground_authorization" time="0.392" /><testcase classname="tests.test_p06_resident_context" name="test_background_and_fixture_modes_are_refused" time="0.613" /><testcase classname="tests.test_p06_resident_context" name="test_campaign_revoked_before_the_transaction_refuses" time="0.568" /><testcase classname="tests.test_p06_resident_context" name="test_ticket_copies_every_field_validate_ticket_compares" time="0.596"><failure message="KeyError: 'resident_trial_id'">env = (WindowsPath('D:/hive-work/p06-checks/p06-ctx1-86de6699/pytest/test_ticket_copies_every_field0/canon'), [('openai/gpt-oss-20b', False, {'capture_dir': 'D:/unused-by-injected-seam'})])
+
+    def test_ticket_copies_every_field_validate_ticket_compares(env):
+        lease, _ = big()
+        tk = ticket_of(lease)
+&gt;       for key in RL.TICKET_BINDING: assert tk[key] == lease[key], key
+                                             ^^^^^^^
+E       KeyError: 'resident_trial_id'
+
+tests\test_p06_resident_context.py:218: KeyError</failure></testcase><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[resident_context-False]" time="0.772" /><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[resident_context-1]" time="0.941" /><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[model_id-other]" time="0.701" /><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[context_length-32769]" time="0.777" /><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[resident_config_sha256-forged]" time="0.644" /><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[resident_identity_sha256-forged]" time="0.577" /><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[invocation_id-forged]" time="0.634" /><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[resident_capture_ref-forged]" time="0.521" /><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[in-1]" time="0.752" /><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[out-1]" time="1.358" /><testcase classname="tests.test_p06_resident_context" name="test_forged_ticket_fields_are_refused_with_no_request[timeout_s-1]" time="1.115" /><testcase classname="tests.test_p06_resident_context" name="test_missing_discriminator_or_ordinary_lease_cannot_borrow_the_exemption" time="0.987" /><testcase classname="tests.test_p06_resident_context" name="test_foreign_stale_and_reused_tickets_are_refused" time="1.424" /><testcase classname="tests.test_p06_resident_context" name="test_wrong_actual_request_is_refused_before_send[model]" time="0.882" /><testcase classname="tests.test_p06_resident_context" name="test_wrong_actual_request_is_refused_before_send[schema]" time="0.888" /><testcase classname="tests.test_p06_resident_context" name="test_wrong_actual_request_is_refused_before_send[output]" time="1.132" /><testcase classname="tests.test_p06_resident_context" name="test_wrong_actual_request_is_refused_before_send[timeout]" time="0.980" /><testcase classname="tests.test_p06_resident_context" name="test_wrong_actual_request_is_refused_before_send[bigger_prompt]" time="0.916" /><testcase classname="tests.test_p06_resident_context" name="test_context_ticket_cannot_exceed_actual_context_even_with_inflated_lease" time="0.708" /><testcase classname="tests.test_p06_resident_context" name="test_revocation_after_reservation_stops_dispatch" time="0.956" /><testcase classname="tests.test_p06_resident_context" name="test_source_call_full_context_success_uses_capture_inside_output" time="1.069"><failure message="AttributeError: 'Fake' object has no attribute '_gated_fetch'">src = (WindowsPath('D:/hive-work/p06-checks/p06-ctx1-86de6699/pytest/test_source_call_full_context_0/canon'), [('openai/gpt-...ir': 'D:\\hive-work\\p06-checks\\p06-ctx1-86de6699\\pytest\\test_source_call_full_context_0\\out\\resident-capture'})])
+wire = []
+tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-ctx1-86de6699/pytest/test_source_call_full_context_0')
+
+    def test_source_call_full_context_success_uses_capture_inside_output(src, wire, tmp_path):
+        root, seen = src
+&gt;       r = call(tmp_path, sdk_root="C:/hive-tools")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_p06_resident_context.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_p06_resident_context.py:328: in call
+    return M.source_call(tmp_path, tmp_path / "out", messages(), op, 1, **args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\m2_model.py:891: in source_call
+    with ticket(lease) as dispatch_ticket: res = model.call("source_edit", messages, seed)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_p06_resident_context.Fake object at 0x00000216BC3578D0&gt;
+kind = 'source_edit'
+msgs = [{'role': 'user', 'content': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}]
+seed = 1
+
+    def call(self, kind, msgs, seed):
+        schema = None
+        if Fake.mode == "timeout":
+            M._TICKET.get()["used"] = True; self._source_dispatch_started = True; self._ledger = [{"status": "timeout"}]
+            raise TimeoutError("late")
+&gt;       raw = M.Model.__new__(M.Model)._gated_fetch(request(msgs), 60)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Fake' object has no attribute '_gated_fetch'
+
+tests\test_p06_resident_context.py:309: AttributeError</failure></testcase><testcase classname="tests.test_p06_resident_context" name="test_source_call_exact_capture_dir_and_containment" time="0.708"><failure message="AttributeError: 'Fake' object has no attribute '_gated_fetch'">src = (WindowsPath('D:/hive-work/p06-checks/p06-ctx1-86de6699/pytest/test_source_call_exact_capture0/canon'), [('openai/gpt-...D:\\hive-work\\p06-checks\\p06-ctx1-86de6699\\pytest\\test_source_call_exact_capture0\\out\\deep\\resident-capture'})])
+tmp_path = WindowsPath('D:/hive-work/p06-checks/p06-ctx1-86de6699/pytest/test_source_call_exact_capture0')
+
+    def test_source_call_exact_capture_dir_and_containment(src, tmp_path):
+        out = tmp_path / "out"
+        exact = out / "deep" / "resident-capture"
+&gt;       call(tmp_path, "exact", capture_dir=str(exact))
+
+tests\test_p06_resident_context.py:350: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_p06_resident_context.py:328: in call
+    return M.source_call(tmp_path, tmp_path / "out", messages(), op, 1, **args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hive\m2_model.py:891: in source_call
+    with ticket(lease) as dispatch_ticket: res = model.call("source_edit", messages, seed)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_p06_resident_context.Fake object at 0x00000216BC354990&gt;
+kind = 'source_edit'
+msgs = [{'role': 'user', 'content': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}]
+seed = 1
+
+    def call(self, kind, msgs, seed):
+        schema = None
+        if Fake.mode == "timeout":
+            M._TICKET.get()["used"] = True; self._source_dispatch_started = True; self._ledger = [{"status": "timeout"}]
+            raise TimeoutError("late")
+&gt;       raw = M.Model.__new__(M.Model)._gated_fetch(request(msgs), 60)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Fake' object has no attribute '_gated_fetch'
+
+tests\test_p06_resident_context.py:309: AttributeError</failure></testcase><testcase classname="tests.test_p06_resident_context" name="test_source_call_opt_in_guards_run_before_directory_or_lease[kw0-Refused]" time="0.470" /><testcase classname="tests.test_p06_resident_context" name="test_source_call_opt_in_guards_run_before_directory_or_lease[kw1-Refused]" time="0.505" /><testcase classname="tests.test_p06_resident_context" name="test_source_call_opt_in_guards_run_before_directory_or_lease[kw2-Refused]" time="0.568" /><testcase classname="tests.test_p06_resident_context" name="test_source_call_opt_in_guards_run_before_directory_or_lease[kw3-PromptTooLarge]" time="0.715" /><testcase classname="tests.test_p06_resident_context" name="test_source_call_opt_in_guards_run_before_directory_or_lease[kw4-ValueError]" time="0.620" /><testcase classname="tests.test_p06_resident_context" name="test_source_call_refuses_background_fixture_and_unauthorized" time="0.676" /><testcase classname="tests.test_p06_resident_context" name="test_presend_failure_settles_zero_and_frees_the_slot" time="1.294" /><testcase classname="tests.test_p06_resident_context" name="test_uncertain_send_keeps_its_slot_across_expiry_death_and_idle_inventory" time="3.248" /><testcase classname="tests.test_p06_resident_context" name="test_reserved_context_lease_stays_held_after_expiry_or_owner_death" time="1.579" /></testsuite></testsuites>

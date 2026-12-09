@@ -1,0 +1,78 @@
+{
+  "allowed_files": [
+    "src/hive/supervisor.py"
+  ],
+  "artifacts": {
+    "how_to_run": "Deliver an isolated patch against the pinned base and run the external executable checker. Do not apply automatically to the parent checkout.",
+    "limitations": "Parent already contains an independently authored fix; compare the model-authored patch for behavior and safety rather than overwriting production."
+  },
+  "backend": "openai/gpt-oss-20b",
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:/hive-work/cmp/build/engine-20261204/autonomous/check_maintenance_history_source.py",
+        "{work}"
+      ],
+      "name": "independent-durable-history-cadence-fence",
+      "timeout_s": 30,
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1"
+      }
+    }
+  ],
+  "collect_stats": true,
+  "constraints": [
+    "Edit only _maintenance in the shown source region. The independent executable checker is immutable. No model, service, physical-resource, job-claim or unrelated behavior changes.",
+    "Preserve exact previous record fields, original cadence n/last_count semantics and the singleton owner fence. History preservation and replacement must remain in the existing fenced transaction.",
+    "Document the stable history path in source. A history array at supervisor/maintenance/<n>/history is acceptable, but the checker accepts other durable layouts beneath that namespace. Never reset counters or discard earlier snapshots."
+  ],
+  "evidence": "Observed cycle-13 yield: build/engine-20261204/autonomous/idle-yield-20261204/idle-yield.json. Baseline ce512f7 reuses supervisor/maintenance/13 because a yield intentionally leaves cadence due. The independent checker exercises real temporary Store transactions, repeated yields, interruption, restart reads and displaced-owner fencing, with model/service seams replaced. Prepared only; not submitted.",
+  "limits": {
+    "call_timeout_s": 180,
+    "in": 4096,
+    "max_edits": 3,
+    "max_repairs": 2,
+    "out": 28672
+  },
+  "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+  "regions": [
+    {
+      "end": 650,
+      "file": "src/hive/supervisor.py",
+      "start": 608
+    }
+  ],
+  "repository": {
+    "path": "C:/hive-work/cmp",
+    "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b"
+  },
+  "runtime_retest": {
+    "campaign": "P09",
+    "previous_job": "sj-8229c79e9709",
+    "previous_contract_ref": "artifacts/8229c79e97092b80014dafa8f177e8055964de3cc853b8bdd35f77f182ee7f6f.json",
+    "classification": "same-source residual-after-procedure-fix measurement; task evidence class remains unqualified",
+    "executor_head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "executor_source_sha256": {
+      "src\\hive\\source_workflow.py": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+      "src\\hive\\m2_model.py": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861"
+    },
+    "hypothesis": "Use the reviewed syntax/anchor guards and actual resident output allowance before considering a weight change.",
+    "input_allowance": 4096,
+    "output_allowance_derivation": "captured contextLength minus retained input allowance",
+    "captured_context_length": 32768,
+    "checker_pins": {
+      "C:/hive-work/cmp/build/engine-20261204/autonomous/check_maintenance_history_source.py": "cce8a5c2b1f5967c26cb19278180b5370953f89c2f523ee5357cd39f9bc817e0"
+    },
+    "new_independent_group": false,
+    "source_base": "original faulty contract base retained for matched residual measurement; current parent already has its independent repair"
+  },
+  "schema": "hive-source-contract-v1",
+  "source_group": "hive-maintenance-history",
+  "workdir_root": "C:/hive-jobs",
+  "resident_context": true
+}

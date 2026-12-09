@@ -1,0 +1,121 @@
+{
+ "label": "REAL installed opencode CLI + scripted loopback STUB upstream (no real model, no :1234, no network); fixture disk accounting on an isolated store",
+ "cwd": "C:/hive-work/cmp",
+ "opencode_exe": "C:\\Users\\ianmy\\AppData\\Roaming\\npm\\node_modules\\opencode-ai\\node_modules\\opencode-windows-x64\\bin\\opencode.exe",
+ "opencode_version": "1.18.33",
+ "wall_seconds": 7.9,
+ "status": "OK",
+ "request_digest": "02e79cacc76ebedee335f955fea0cc21ed4e28ebae18d3aa37d8c44f1bdf7db5",
+ "invocation_id": "T1:r1:propose#1#inv-279cee4d96",
+ "usage": {
+  "semantics": "gateway_sum_of_per_request_endpoint_usage",
+  "coverage": "complete",
+  "calls": 3,
+  "calls_with_usage": 3,
+  "unknown_calls": 0,
+  "in": 3003,
+  "out": 60,
+  "known_in": 3003,
+  "known_out": 60,
+  "cache_read": 15,
+  "cache_write": null,
+  "cache_write_note": "not exposed by the endpoint",
+  "frozen": false,
+  "uncertain_ordinals": [],
+  "invocation_id": "T1:r1:propose#1#inv-279cee4d96",
+  "request_digest": "02e79cacc76ebedee335f955fea0cc21ed4e28ebae18d3aa37d8c44f1bdf7db5",
+  "authoritative": "gateway",
+  "harness_native": {
+   "in": 2988,
+   "out": 60,
+   "reasoning": 0,
+   "cache_read": 15,
+   "cache_write": 0,
+   "semantics": "sum_of_opencode_step_finish_tokens",
+   "added_to_gateway": false
+  },
+  "native_vs_gateway": {
+   "in_delta": 0,
+   "out_delta": 0,
+   "note": "native input EXCLUDES cache reads; compared as native in + cache_read"
+  },
+  "double_counted": false
+ },
+ "actual": {
+  "provider_label_original": "lmstudio",
+  "endpoint": "http://127.0.0.1:52236/v1 (pinned, via loopback proxy)",
+  "requested_model": "openai/gpt-oss-20b",
+  "response_models": [
+   "openai/gpt-oss-20b"
+  ],
+  "provider_request_ids": [
+   "chatcmpl-1",
+   "chatcmpl-2",
+   "chatcmpl-3"
+  ],
+  "lease_ids": [
+   "L1",
+   "L3",
+   "L5"
+  ],
+  "proxy_calls": 3,
+  "native_version": "opencode (installed CLI)"
+ },
+ "native": {
+  "session_id": "ses_dbb9f7a91ffenR0ufPuPlgezS2",
+  "turn": 3,
+  "exit": 0,
+  "tools": [
+   "edit",
+   "bash"
+  ]
+ },
+ "resulting_hash": "9ca3a9eb9daa7d094451884d3f76ebf5b48f23203631f7dcdd6a9bac2c28a1e4",
+ "edits_files": [
+  "target.py"
+ ],
+ "measured_state_bytes": {
+  "xdg/data": 1502480,
+  "xdg/cache": 4266496,
+  "xdg/state": 0,
+  "xdg/config": 63,
+  "tmp": 518144,
+  "home": 0,
+  "workspace": 493,
+  "evidence": 3597,
+  "total_bytes": 6304101
+ },
+ "disk_reservation": {
+  "state": "RELEASED",
+  "demands": [
+   {
+    "baseline": 0,
+    "bytes": 67109106,
+    "kind": "temp",
+    "observe_growth": true,
+    "path": "c:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p03-adapter-state\\run-evidence\\state\\inv\\t1_r1_propose_1_inv-279cee4d96",
+    "volume": 2321877076
+   }
+  ],
+  "admission": {
+   "2321877076": {
+    "available": 690692096,
+    "free": 1227563008,
+    "held": 0,
+    "held_by": [],
+    "label": "c:",
+    "need": 67109106,
+    "reserve": 536870912
+   }
+  },
+  "outcome": "ok"
+ },
+ "free_bytes_before": {
+  "C:/": 1227653120,
+  "D:/": 1298444288
+ },
+ "free_bytes_after": {
+  "C:/": 1218093056,
+  "D:/": 1298444288
+ }
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "hive-readiness-snapshot-v1",
+  "state": "COLLECTING_DATA",
+  "ready": false,
+  "dataset_version": "4e1046a28dd29345",
+  "counts": {
+    "n": 2,
+    "positives": 1,
+    "negatives": 1,
+    "groups": 1,
+    "real": 2,
+    "bootstrap": 0
+  },
+  "by_kind": {
+    "real": 2
+  },
+  "thresholds": {
+    "min_total": 12,
+    "min_pos": 4,
+    "min_neg": 4,
+    "min_groups": 3,
+    "min_real": 6
+  },
+  "gaps": [
+    "10 more labelled examples",
+    "3 more verified skill executions (label 1): run retained skills on new contracts",
+    "3 more negatives: grounded-mismatch declines (record_decline_outcome) or executed skill faults",
+    "2 more source groups (grouped validation needs 3)",
+    "4 more real (non-fixture, non-stub, non-bootstrap) examples"
+  ],
+  "excluded": {},
+  "desired_work": [
+    {
+      "action": "execute_retained_skill",
+      "need": 3,
+      "how": "retrieve_skills on a new contract, execute_skill, let the source workflow verify (real accepted episodes only)"
+    },
+    {
+      "action": "justify_declines",
+      "need": 3,
+      "how": "declines whose reason is a grounded contract mismatch, or executed skill faults where a project check ran and failed"
+    },
+    {
+      "action": "new_source_groups",
+      "need": 2,
+      "how": "use contracts from repositories/task groups not yet represented"
+    }
+  ],
+  "checkpoint": {
+    "ref": null,
+    "trained_on": null,
+    "stale": false,
+    "evidence_class": null,
+    "campaign_qualified": false
+  },
+  "lineage_check": {
+    "labelled_groups_after_lineage_merge": [
+      "mom-ui-layout"
+    ],
+    "count": 1,
+    "declared_groups": 1,
+    "conflicts": [],
+    "note": "readiness thresholds above are unchanged; this only shows whether shared lineage would merge declared groups"
+  },
+  "read_only": {
+    "store_mode": "sqlite mode=ro, query_only",
+    "store_initialized": false,
+    "artifacts_put": 0,
+    "episode_refs": "computed content addresses (artifact_ref); not persisted",
+    "proof_compatible": true,
+    "note": "no training, no checkpoint, no policy decision; unsupported readiness stays COLLECTING_DATA"
+  }
+}

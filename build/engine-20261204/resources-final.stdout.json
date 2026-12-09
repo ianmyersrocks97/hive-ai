@@ -1,0 +1,150 @@
+{
+  "mode": "canonical",
+  "accounting_store": "C:\\hive-work\\demo\\c5d",
+  "amendment": {
+    "id": "A1-resource-leases",
+    "version": 2,
+    "campaign_id": "c5d-20261128",
+    "at": "2026-11-29T20:38:08+00:00",
+    "supersedes": {
+      "improvement_experiments_per_incumbent": 2,
+      "model_using_improvement_experiments_per_day": 4
+    },
+    "grants": 2
+  },
+  "ceilings": {
+    "active_s": 4947.836,
+    "in": 8000000,
+    "out": 1000000
+  },
+  "ceiling_source": {
+    "active_s": "calibration",
+    "in": "carried:campaign limits",
+    "out": "carried:campaign limits"
+  },
+  "settled": {
+    "active_s": 803.399,
+    "calls": 109,
+    "in": 218491,
+    "out": 43625
+  },
+  "reserved": {
+    "active_s": 0.0,
+    "calls": 0,
+    "in": 0,
+    "out": 0
+  },
+  "remaining": {
+    "in": 7781509,
+    "out": 956375,
+    "active_s": 4144.437,
+    "tokens_calibration": 17256,
+    "tokens_window": 17256
+  },
+  "imported_actual": {
+    "active_s": 99.012,
+    "calls": 18,
+    "in": 5100,
+    "out": 1111
+  },
+  "stub_counters": {
+    "active_s": 0.592,
+    "calls": 17,
+    "in": 11900,
+    "out": 1530
+  },
+  "calibration": {
+    "active_s": 900,
+    "applies": true,
+    "consumed_against_envelope": true,
+    "granted_tokens": 43711,
+    "interpretation": "calibration = <=900 active s AND <=32768 combined in+out tokens of NEW usage (after the inherited baseline), counted against this persisted record; carried campaign token ceilings stay as outer limits; it never renews",
+    "renewed": false,
+    "renews": false,
+    "total_tokens": 32768,
+    "used_only_for": "a dimension with no carried numeric ceiling"
+  },
+  "window_end": "2026-12-04T18:13:37Z",
+  "validation_window": {
+    "authority": "Ian replied Yes to the 90-minute, eight-dispatch, USD0 additional spend continuation with 24000 HIVE runtime tokens; development-token caps replaced.",
+    "authorization_id": "hive-engine-build-20261204",
+    "baseline": {
+      "active_s": 735.836,
+      "calls": 99,
+      "in": 212420,
+      "out": 42952
+    },
+    "closed_at": "2026-12-04T18:13:37Z",
+    "closure": {
+      "authorization_id": "hive-engine-build-20261204",
+      "authorized_end": "2026-12-04T19:10:59Z",
+      "effective_end": "2026-12-04T18:13:37Z",
+      "reason": "Engine A/B accepted, research correction verified, independent review passed; release unused runtime allowance before restoring supervisor.",
+      "settled": {
+        "active_s": 803.399,
+        "calls": 109,
+        "in": 218491,
+        "out": 43625
+      },
+      "unused_tokens": 17256
+    },
+    "end": "2026-12-04T19:10:59Z",
+    "paid_api_spend": 0,
+    "previous_window_end": "2026-12-04T04:55:27Z",
+    "seconds": 4212,
+    "start": "2026-12-04T18:00:47Z",
+    "tokens": 24000
+  },
+  "background_tokens_remaining": 2400,
+  "desktop_profile": {
+    "limits": {
+      "disk_reserve_mib": 512,
+      "gpu_reserve_mib": 2048,
+      "incremental_request_mib": 512,
+      "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+      "ram_reserve_mib": 2048,
+      "schema": 1
+    },
+    "measured": {
+      "at": 1796407841.4450252,
+      "disk_free_mib": 3433,
+      "gpu_free_mib": 3526,
+      "gpu_total_mib": 16303,
+      "gpu_used_mib": 12777,
+      "obs_running": true,
+      "ram_available_mib": 9663
+    },
+    "profile": "interactive_obs",
+    "resident_policy": "keep current base; one heavy lease; no automatic model swaps"
+  },
+  "lease_s": 1800,
+  "live_leases": [],
+  "unknown_leases": [],
+  "throughput": {
+    "tokens_per_active_s": 73.72,
+    "samples": 109
+  },
+  "retired_caps_history": {
+    "experiments": 16,
+    "improvement_experiments": 4,
+    "improvements_per_incumbent": {
+      "site.ref-extract@1": 2,
+      "site.ref-resolve@1": 2
+    },
+    "usage": {
+      "active_s": 592.315,
+      "calls": 32,
+      "in": 171333,
+      "out": 31560
+    }
+  },
+  "money": {
+    "authorized_usd": 500,
+    "coding_estimate_list_price_usd": 105.95,
+    "invoice_costs": "unknown",
+    "paid_runtime": false,
+    "protected_final_verification_usd": 125,
+    "recovery_allocation_usd": 50,
+    "paid_dispatch": "blocked: no reconciled paid accounting at runtime; local inference only"
+  }
+}

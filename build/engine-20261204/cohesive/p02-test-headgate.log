@@ -1,0 +1,35 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_uncertain_send_is_never_dispatched_again_until_reconciled ________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/headgate/test_uncertain_send_is_never_d0')
+
+    def test_uncertain_send_is_never_dispatched_again_until_reconciled(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New")])
+        try:
+            j = SW.submit(store, contract); jid = j["job_id"]
+            SW.run_job(store, jid, stub_endpoint=stub.url, until="propose#1")
+            op = f"{jid}:propose#1:1"
+            lease = RL.reserve(store, op, 500, 100, 30)                      # a propose attempt that reserved its lease and died inside the call
+            s = Store(store); jj = s.get(SW.JOB + jid); jj["steps"]["propose#1"] = {"op_key": op, "state": "STARTED", "tries": 1}; jj["state"] = "QUEUED"; s.set(SW.JOB + jid, jj); s.close()
+            out = SW.run_job(store, jid, stub_endpoint=stub.url)
+            assert out["state"] == "NEEDS_RECONCILIATION" and stub.calls == 0 and lease["rid"] in out["blocker"]["reason"]   # held by a live process: never re-sent
+            with pytest.raises(ValueError, match="still held"): SW.reconcile_step(store, jid, "propose#1", "redo")
+            s = Store(store); l = s.get("resources/lease/" + lease["rid"]); l["pid"] = 2 ** 22 - 1; l["token"] = "gone"; s.set("resources/lease/" + lease["rid"], l); s.close()   # owner died
+            assert RL.status(store)["unknown_leases"] == [lease["rid"]]
+            assert SW.reconcile_step(store, jid, "propose#1", "redo")["state"] == "QUEUED"
+            st = RL.status(store); assert st["settled"]["in"] == 500 and st["settled"]["out"] == 100 and st["unknown_leases"] == []   # booked in full, nothing hidden
+            done = SW.run_job(store, jid, stub_endpoint=stub.url)
+>           assert done["state"] == "DELIVERED" and stub.calls == 1
+E           AssertionError: assert ('BLOCKED' == 'DELIVERED'
+E             
+E             - DELIVERED
+E             + BLOCKED)
+
+tests\test_runtime_gates.py:107: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_runtime_gates.py::test_uncertain_send_is_never_dispatched_again_until_reconciled
+1 failed, 6 deselected in 1.52s
+
+--- stderr ---

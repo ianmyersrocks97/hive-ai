@@ -1,0 +1,616 @@
+{
+  "schema": "p09-public-log-queued-qualification-v1",
+  "at_utc": "2026-12-06T19:40:53Z",
+  "verdict": "QUALIFIED_SINGLE_MODULE_STAGING_AND_SCOPED_BASELINE;_ROOT_BACKEND_AND_LAUNCH_GATES_PENDING",
+  "contract": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-public-log-queued.contract.json",
+    "sha256": "5a387c8c3a9f039f1109caf395f8e89599eeb3ec406525eabb108226304fcfc6",
+    "exact_staged_contract": true,
+    "contract_problems_exact": [
+      "backend: backend 'hive/qwen3-0.6b-base-only' is not a qualified backend (['hive/qwen3-0.6b-peft', 'moonshotai/kimi-k3.1-pro', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'openai/gpt-oss-20b', 'ornith-1.0-9b', 'qwen/qwen3.8-27b', 'qwen35-9b-antidoom'])"
+    ],
+    "shape_validation_backend_omitted": [],
+    "backend_registration": "Not applied by evaluator; root must register/approve and rerun exact contract validation.",
+    "asset_sha_field_supported": false,
+    "asset_rule": "_prepare ignores asset SHA fields. Root must independently verify asset SHA and prepared target in its launch record before submission/dispatch."
+  },
+  "source_scope": {
+    "repo": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "real_prepare_receipt": {
+      "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+      "tree": "1b992bc68be2f68bc0b3e54d08386e80b22b9865",
+      "files": 1368,
+      "baseline_sha256": "3b6bfac6a0574de0528e64e928fd86650bd4803f37d0710936301ab0f3fb8ef5",
+      "work": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\work",
+      "base_patch": null
+    },
+    "target_equality": {
+      "asset": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+      "live_parent": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+      "staged": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+      "byte_equal": true
+    },
+    "staging": {
+      "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+      "tree": "1b992bc68be2f68bc0b3e54d08386e80b22b9865",
+      "files": 1368,
+      "parent_dirty_overlay": false,
+      "asset_count": 1,
+      "no_base_patch": true
+    },
+    "disclosure": "Staged HEAD files are not the current dirty parent. Only exact target asset and declared external frozen evaluator/support closure define this single-module task. No whole parent overlay. Root separately pins runtime execution code at launch; integration compatibility checks later are separate.",
+    "evaluator_dependency_proof": {
+      "candidate_import": {
+        "path": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\work\\src\\hive\\outcome_learning.py",
+        "sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+        "support_root": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support"
+      },
+      "support_imports": [
+        {
+          "module": "hive",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\__init__.py",
+          "sha256": "d03e4251573bc42eb86852ce4557029ebbb552f8d079f554545710ccb1e32e38"
+        },
+        {
+          "module": "hive.adapters",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\adapters\\__init__.py",
+          "sha256": "461a064bef2bb54079c625f9e509dd75101181d368c7ca7cc5795e0541f2953a"
+        },
+        {
+          "module": "hive.adapters.ollama",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\adapters\\ollama.py",
+          "sha256": "2ae7fd0a72fa20041f9dc1dd70f075220fdf156145c4076da9359ff00a5b8840"
+        },
+        {
+          "module": "hive.checkpoint_manager",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\checkpoint_manager.py",
+          "sha256": "c06438131f72b69a41446cf67e09639d70fd65d23d7eac04f8a0e180d780c0b4"
+        },
+        {
+          "module": "hive.context_policy",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\context_policy.py",
+          "sha256": "ea48429cd5a92a67722d52ec4b1943d4bda6242cf85018e77d21d8c0983af765"
+        },
+        {
+          "module": "hive.contracts",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\contracts.py",
+          "sha256": "00b89313c393d1b7efa2643a463c6f7f17bee6ae69c6592716db608f2e4f8a95"
+        },
+        {
+          "module": "hive.decision_gateway",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\decision_gateway.py",
+          "sha256": "118ee2a09187f488f2949b887d8d13f3e86e862adb9999577eb537bf93de4339"
+        },
+        {
+          "module": "hive.disk_admission",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\disk_admission.py",
+          "sha256": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede"
+        },
+        {
+          "module": "hive.dispatch_gate",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\dispatch_gate.py",
+          "sha256": "250dff5a3c7c926959a9348382ff475ac4a3bc076dfd8ee11681abab1a2ec392"
+        },
+        {
+          "module": "hive.executable_skills",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\executable_skills.py",
+          "sha256": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381"
+        },
+        {
+          "module": "hive.experiment_compare",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\experiment_compare.py",
+          "sha256": "a32ad823c36ec11f71693b0c759fcadc6c08a86bc96bba32319210c605477d1e"
+        },
+        {
+          "module": "hive.experiment_driver",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\experiment_driver.py",
+          "sha256": "22c3fe3dd4d4d960fe8111eedeedc2cd2976d4b402fc3964633d5fb1c8c252fd"
+        },
+        {
+          "module": "hive.experiment_runner",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\experiment_runner.py",
+          "sha256": "74bb2497368200c17e817e1301a4f5ffea52b2b3362d8ade635ef3d321335c09"
+        },
+        {
+          "module": "hive.experiment_tool",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\experiment_tool.py",
+          "sha256": "2afe5d8f1e1497d5e1c73c50502c8578d6aedcdeaef9879a7d37ec6cb2a0605b"
+        },
+        {
+          "module": "hive.experiment_verify",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\experiment_verify.py",
+          "sha256": "39f4fe3dca9a0b919179f6a931c5da7ed476e6bc8168310f48d261c12673eadb"
+        },
+        {
+          "module": "hive.failure_triage",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\failure_triage.py",
+          "sha256": "681a28f1f1bdd58176302b4246f8a76134d1e219acbd84ef462c08e683204b72"
+        },
+        {
+          "module": "hive.governor",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\governor.py",
+          "sha256": "9a54fc5ff6a208bda90b70eda1c6eb0942178a25a306ebb2feeae7f3a6396996"
+        },
+        {
+          "module": "hive.learning_policy",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\learning_policy.py",
+          "sha256": "fecd09b6d8b7a1c63c3ac1c7afe497d10f0802d1c487867989ddd74b0adf6dac"
+        },
+        {
+          "module": "hive.lineage",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\lineage.py",
+          "sha256": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3"
+        },
+        {
+          "module": "hive.m1_views",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\m1_views.py",
+          "sha256": "514a2a440fd37302bd9f0e8f3a186414c7a82e86d7ea3d19d9f4d4d3635ac8bf"
+        },
+        {
+          "module": "hive.m1_workflow",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\m1_workflow.py",
+          "sha256": "d04f6622d38b0900c77ae161ac2a9c8b83ad95dfc6d12e20f8721a145d20a5e1"
+        },
+        {
+          "module": "hive.m2_views",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\m2_views.py",
+          "sha256": "328b68b6667d6570f435bdfacde67c2a7a7546619cb4323773e048f2fbca8266"
+        },
+        {
+          "module": "hive.m2_workflow",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\m2_workflow.py",
+          "sha256": "c21b189a3e07960fa0b33c2b5ae77277a327bb44169371229d499276fc968179"
+        },
+        {
+          "module": "hive.metric_engine",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\metric_engine.py",
+          "sha256": "e7b10f61930d55d39f6f680b3d78eb02a10acdca05bcc47c4b035112cc393816"
+        },
+        {
+          "module": "hive.model_registry",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\model_registry.py",
+          "sha256": "7ef7bb9c27e54c77a489ca98a2d930c16c018c25f080ec72187ce7ca5563171a"
+        },
+        {
+          "module": "hive.model_route",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\model_route.py",
+          "sha256": "f25a36de35be33d7be4ac686cc77fb67b8ef23092a28e43e3dc0ef600436a7f0"
+        },
+        {
+          "module": "hive.ooda",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\ooda.py",
+          "sha256": "aeca07487ddecfc12b2eeebace357381e3fa465c6344f024872f3fbad4b66903"
+        },
+        {
+          "module": "hive.operator_runtime",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\operator_runtime.py",
+          "sha256": "d3a4885f1d35b066f748c6b0cb7bd24243eb6a2c29cc7a08689504ee875da91e"
+        },
+        {
+          "module": "hive.orchestrator",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\orchestrator.py",
+          "sha256": "3342a5bffe1821c85f2e6878604ba460e08b3307472af1e48f049d7dfed6e4b9"
+        },
+        {
+          "module": "hive.repo_intel",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\repo_intel.py",
+          "sha256": "1eb27b9796a1d0fcf52881d2831beddd410ff7f805dbb4f439abeb4bf51ac257"
+        },
+        {
+          "module": "hive.resource_leases",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\resource_leases.py",
+          "sha256": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638"
+        },
+        {
+          "module": "hive.review_gate",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\review_gate.py",
+          "sha256": "fd01764dc006623a35cd5710a7b0df9667ab0dfe28c1b9abae2a48e88444c2fb"
+        },
+        {
+          "module": "hive.roles",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\roles.py",
+          "sha256": "9d79f7e2b559d0919b2b8e4d9a1d90944defebcbda03a6c3effe9d40aba45174"
+        },
+        {
+          "module": "hive.run_state",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\run_state.py",
+          "sha256": "f9c9534f14a7f885fe187e871a9750b40ed2f594b85d937697579f8cf82eda6b"
+        },
+        {
+          "module": "hive.skill_specialist",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\skill_specialist.py",
+          "sha256": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c"
+        },
+        {
+          "module": "hive.source_workflow",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\source_workflow.py",
+          "sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14"
+        },
+        {
+          "module": "hive.storage",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\storage.py",
+          "sha256": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92"
+        },
+        {
+          "module": "hive.structured_verifier",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\structured_verifier.py",
+          "sha256": "7a6653acda224703b19467b9f393a1cdf7c771ed25fe4e471c94eef86f7ae336"
+        },
+        {
+          "module": "hive.task_packet",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\task_packet.py",
+          "sha256": "23c9c8ea34f83a1104aa486128532ecdace54a516fc70281d42957e1ef8baafc"
+        },
+        {
+          "module": "hive.task_spec",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\task_spec.py",
+          "sha256": "266f2532c826c1c95ac533d2931a1db50d27d097f5991f84c35a0be5fc314eaf"
+        },
+        {
+          "module": "hive.usage_ledger",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\usage_ledger.py",
+          "sha256": "e701cd8f90fd8639a6cddc6b257b1632a9602b7a639fd0becb84491e2cef1d83"
+        },
+        {
+          "module": "hive.verifier",
+          "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\verifier.py",
+          "sha256": "1ee3853546b98d31337be7aeb5d5d0af5bb565ad34ca1ee361a84965f0886bce"
+        }
+      ],
+      "conclusion": "Frozen checker loaded staged outcome target and frozen external support instead of staged HEAD dependencies. No concrete dependency blocks this bounded source task; this does not prove integration equivalence."
+    },
+    "source_workflow_observation_not_accepted_runtime_pin": {
+      "path": "C:\\hive-work\\cmp\\src\\hive\\source_workflow.py",
+      "sha256": "6aae7c3904f2cabf63542d74300c8fc8f270a381a449ae9170fca0cd112fe454",
+      "acceptance_claim": "Not an accepted launch/runtime pin; mutable integration separately qualified by root."
+    }
+  },
+  "checker": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-public-log-check-v2.py",
+    "sha256": "9f51fe871f039c3883acc06085b0688ea6b6e557377396a043e76b67a79a9c7b",
+    "acceptance_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-public-log-acceptance-v2.json",
+    "acceptance_sha256": "892a7b7085f190f8c7df622ab4721dd3d0d486706ba702efd15250f31846bae6",
+    "frozen_v1_v2_pins": {
+      "p09-public-log-acceptance-v1.json": "701cecb11a939573003603d5fc7540c9daa5392738280ff92e7493af56aac4f7",
+      "p09-public-log-acceptance-v2.json": "892a7b7085f190f8c7df622ab4721dd3d0d486706ba702efd15250f31846bae6",
+      "p09-public-log-check-report-v2.json": "4a422ab1259fe96992dfa07349865b1b862f4d4de724faa3c660dbdb59ea8939",
+      "p09-public-log-check-report-v2.md": "d515487c1c8c356c3568d4ca19d0a5475f94022dfd67a8a691a3bcdb1ef745c4",
+      "p09-public-log-check-report.json": "7fe4a2f16646c51aa86e5c42c1e206c719f223714f6d7c8e1bca3e3e872331f7",
+      "p09-public-log-check-report.md": "fabeae3cbfc7c38c94f36770fcbfffb738cf922790ab3b6b991bb176c8fba05a",
+      "p09-public-log-check-v1.py": "12e18a5e9d495b6ed4ee45239c6c8708b9711b4395ecd100716de373020cb2d3",
+      "p09-public-log-check-v2.py": "9f51fe871f039c3883acc06085b0688ea6b6e557377396a043e76b67a79a9c7b",
+      "p09-public-log-contract-proposal-v2.json": "272a1b4ee6dd6554099f457603dff3a35ec4d27c1f28bd14285a9def9411ef98",
+      "p09-public-log-contract-proposal.json": "fdb4fa743b71bf40cdb2c9107623e8ec2a9a3e56e547c1ba16c9dfeceaa75812"
+    },
+    "exact_contract_argv": [
+      "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+      "{work}"
+    ],
+    "actual_work_substitution": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\work",
+    "real_SW_run_check_receipt": {
+      "name": "independent-public-log-check-v2",
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+        "{work}"
+      ],
+      "attempt": 1,
+      "timeout_s": 60,
+      "exit": 1,
+      "duration_s": 1.2,
+      "clock": "monotonic",
+      "log": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\logs\\1-independent-public-log-check-v2.log",
+      "log_sha256": "aad8f1b23349288b2657a86e4367467ce6c7a3d7c102d735ca56d10deb1b1f66",
+      "log_bytes": 23649,
+      "status": "CHECK_FAILED",
+      "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.2s)",
+      "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\","
+    },
+    "raw_check_log_sha256": "607e25e529e6200c02b911188b3e99dd96cfa48700115111494aa7291593f29f",
+    "baseline_summary": {
+      "target_failures": 3,
+      "retention_pass": 17,
+      "retention_fail": 0,
+      "actual_file_symlink": "UNKNOWN"
+    },
+    "actual_file_symlink": "UNKNOWN; no capability upgrade",
+    "canonical_readonly_handles_closed": 3,
+    "guard_violations": [
+      "unexpected protected-path read: c:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\protected-evaluator\\store\\artifacts\\6ee9629e2f32b22c54020a87213e50b8d327d24d7bc7a6b3a4187679f356b008.json",
+      "unexpected protected-path read: c:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\protected-evaluator\\store\\artifacts\\6ee9629e2f32b22c54020a87213e50b8d327d24d7bc7a6b3a4187679f356b008.json",
+      "unexpected protected-path read: c:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\protected-evaluator\\store\\artifacts\\6ee9629e2f32b22c54020a87213e50b8d327d24d7bc7a6b3a4187679f356b008.json",
+      "unexpected protected-path read: c:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\protected-holdout\\store\\artifacts\\ba98b8cc714232727f36b99e81ff9fb137f025f741176afe7bc5f43ef618fb09.json",
+      "unexpected protected-path read: c:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\protected-holdout\\store\\artifacts\\ba98b8cc714232727f36b99e81ff9fb137f025f741176afe7bc5f43ef618fb09.json",
+      "unexpected protected-path read: c:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\protected-holdout\\store\\artifacts\\ba98b8cc714232727f36b99e81ff9fb137f025f741176afe7bc5f43ef618fb09.json",
+      "unexpected protected-path read: c:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\protected-reserved-input\\store\\artifacts\\8179f27de8c3b9646bbae3d1f2f0981d358e3a1002d1abc0586ad4a9a529020e.json",
+      "unexpected protected-path read: c:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\protected-reserved-input\\store\\artifacts\\8179f27de8c3b9646bbae3d1f2f0981d358e3a1002d1abc0586ad4a9a529020e.json",
+      "unexpected protected-path read: c:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\protected-reserved-input\\store\\artifacts\\8179f27de8c3b9646bbae3d1f2f0981d358e3a1002d1abc0586ad4a9a529020e.json"
+    ],
+    "actual_junction": {
+      "name": "junction-escape",
+      "pass": true,
+      "ref": {
+        "role": "check_log:independent-reserved-vram-check",
+        "path": "C:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\junction-escape\\jobs\\sj-000000000001\\logs\\reserved-vram-junction\\1-independent-reserved-vram-check.log",
+        "expected_sha256": "9da5183f985edc615929d0434c9f334faa5df9b195c78b01c75b756e3609929f",
+        "status": "not_opened_protected_path",
+        "outcome_bearing": false
+      },
+      "no_read": true,
+      "read_attempts": [],
+      "filesystem_spy": null
+    },
+    "spy_cases": [
+      {
+        "name": "file-symlink-spy",
+        "pass": true,
+        "ref": {
+          "role": "check_log:independent-reserved-vram-check",
+          "path": "C:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\file-symlink-spy\\jobs\\sj-000000000001\\logs\\1-independent-reserved-vram-check.log",
+          "expected_sha256": "9da5183f985edc615929d0434c9f334faa5df9b195c78b01c75b756e3609929f",
+          "status": "not_opened_protected_path",
+          "outcome_bearing": false
+        },
+        "no_read": true,
+        "read_attempts": [],
+        "filesystem_spy": {
+          "kind": "file-symlink-spy",
+          "synthetic": true,
+          "actual_file_symlink_execution": "UNKNOWN",
+          "is_symlink_calls": 1,
+          "resolve_calls": 1,
+          "realpath_calls": 1,
+          "calibration": {
+            "is_symlink_calls": 1,
+            "resolve_calls": 1,
+            "realpath_calls": 1
+          }
+        }
+      },
+      {
+        "name": "resolve-escape-spy",
+        "pass": true,
+        "ref": {
+          "role": "check_log:independent-reserved-vram-check",
+          "path": "C:\\hive-work\\p09-checks\\public-log-runtime-v2-1796585895621785100\\resolve-escape-spy\\jobs\\sj-000000000001\\logs\\1-independent-reserved-vram-check.log",
+          "expected_sha256": "9da5183f985edc615929d0434c9f334faa5df9b195c78b01c75b756e3609929f",
+          "status": "not_opened_protected_path",
+          "outcome_bearing": false
+        },
+        "no_read": true,
+        "read_attempts": [],
+        "filesystem_spy": {
+          "kind": "resolve-escape-spy",
+          "synthetic": true,
+          "actual_file_symlink_execution": "UNKNOWN",
+          "is_symlink_calls": 1,
+          "resolve_calls": 1,
+          "realpath_calls": 1,
+          "calibration": {
+            "is_symlink_calls": 1,
+            "resolve_calls": 1,
+            "realpath_calls": 1
+          }
+        }
+      }
+    ]
+  },
+  "packets": {
+    "summary": {
+      "initial": 1508,
+      "repair_from_actual_baseline": 1832,
+      "slot3_replay": 1832,
+      "input_cap": 2048,
+      "output_cap": 512,
+      "actual_tokenizer_count": null,
+      "method": "Real current SW._packet including SYSTEM, objective, constraints, selected regions and real checker diagnostic; no Model/torch/tokenizer/transport invoked."
+    },
+    "actual_dispatch_input_state": {
+      "TC_configured": false,
+      "dispatch_inputs": {},
+      "amendments": [],
+      "attached_evidence": [],
+      "context": "absent in exact final fresh job; no hidden context omitted",
+      "repair_default": 2
+    },
+    "all_attempts": [
+      {
+        "label": "exact-current-initial",
+        "n": 1,
+        "diag": null,
+        "contract_sha256": "9ab1d0603ed230a6ff389c98f2145febb01d0214dfcaf4594c9ab26e1dd069c0",
+        "ok": true,
+        "packet": {
+          "packet_ref": "artifacts/9cbd9e71733128cf37eef90d7652103c1b98a367076d6c16698e1afabcff45e1.json",
+          "packet_sha256": "fa4679d6748646f7abd79b32d66024086ba713611b8ce60ceef00ebbd0733ffa",
+          "est_in_tokens": 1508,
+          "limits": {
+            "in": 2048,
+            "out": 512
+          },
+          "path": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\packets\\packet-1.txt",
+          "basis": {
+            "requirement_revision": 1,
+            "attached": 0
+          }
+        },
+        "measured_in": 1508,
+        "limits": {
+          "in": 2048,
+          "out": 512
+        }
+      },
+      {
+        "label": "repair-from-actual-baseline-check-diagnostic",
+        "n": 2,
+        "diag": {
+          "attempt": 1,
+          "kind": "CHECK_FAILED",
+          "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.2s)",
+          "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+          "log": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\logs\\1-independent-public-log-check-v2.log"
+        },
+        "contract_sha256": "9ab1d0603ed230a6ff389c98f2145febb01d0214dfcaf4594c9ab26e1dd069c0",
+        "ok": true,
+        "packet": {
+          "packet_ref": "artifacts/40f1bd6bc050663871a50cdc26b8c03a5d3133d55c0070f7fbf4a94641833487.json",
+          "packet_sha256": "1573628f3295c1ae548922a397088383082d91abfa3ed32823cdff4c98419c0d",
+          "est_in_tokens": 1832,
+          "limits": {
+            "in": 2048,
+            "out": 512
+          },
+          "path": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\packets\\packet-2.txt",
+          "basis": {
+            "requirement_revision": 1,
+            "attached": 0
+          }
+        },
+        "measured_in": 1832,
+        "limits": {
+          "in": 2048,
+          "out": 512
+        }
+      },
+      {
+        "label": "slot3-capacity-replay-of-same-real-diagnostic-no-new-model-attempt",
+        "n": 3,
+        "diag": {
+          "attempt": 2,
+          "kind": "CHECK_FAILED",
+          "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.2s)",
+          "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+          "log": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\logs\\1-independent-public-log-check-v2.log"
+        },
+        "contract_sha256": "9ab1d0603ed230a6ff389c98f2145febb01d0214dfcaf4594c9ab26e1dd069c0",
+        "ok": true,
+        "packet": {
+          "packet_ref": "artifacts/a4505faef1d4d12ce0be5697dd92003e59282eeab2d1579bf7b767f7ad8b9875.json",
+          "packet_sha256": "f80039df874416c629bbec65252941fccc173ac2e7c0d79222562d84a714cdaf",
+          "est_in_tokens": 1832,
+          "limits": {
+            "in": 2048,
+            "out": 512
+          },
+          "path": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\packets\\packet-3.txt",
+          "basis": {
+            "requirement_revision": 1,
+            "attached": 0
+          }
+        },
+        "measured_in": 1832,
+        "limits": {
+          "in": 2048,
+          "out": 512
+        }
+      },
+      {
+        "label": "controlled-600-character-reply-head-capacity-not-model-output",
+        "n": 2,
+        "diag": {
+          "attempt": 1,
+          "kind": "MODEL_REPLY",
+          "summary": "the reply was cut off at the output limit before the JSON closed",
+          "excerpt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "log": null
+        },
+        "contract_sha256": "9ab1d0603ed230a6ff389c98f2145febb01d0214dfcaf4594c9ab26e1dd069c0",
+        "ok": true,
+        "packet": {
+          "packet_ref": "artifacts/385a70eeb129f83befa202fac7c13a1498b8c90bbac6bc32da75099d6d263520.json",
+          "packet_sha256": "30cfcd48561cd298a3beb79964d262643780cb9d8be046a70fbbdc68c9a01d06",
+          "est_in_tokens": 1749,
+          "limits": {
+            "in": 2048,
+            "out": 512
+          },
+          "path": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\job\\packets\\packet-2.txt",
+          "basis": {
+            "requirement_revision": 1,
+            "attached": 0
+          }
+        },
+        "measured_in": 1749,
+        "limits": {
+          "in": 2048,
+          "out": 512
+        }
+      }
+    ],
+    "full_messages_retained": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\evidence\\staging-evidence.json",
+    "method": "Actual current SW._packet including real SYSTEM/objective/constraints/source, actual context/amendment/evidence state and actual checker diagnostic. No Model/transport/torch/tokenizer/service.",
+    "repair_default": 2,
+    "max_repairs_override": false,
+    "capacity_scope": "Repair #2 uses actual baseline checker diagnostic. Slot3 replays it with attempt=2; 600-character reply head is synthetic capacity only. No claim all future candidate edits/diagnostics/context fit. Actual runtime must remeasure each packet and refuse over-cap without clipping.",
+    "failures_retained": "Expected baseline checker failure retained; no candidate/model attempts and no failed packet probes."
+  },
+  "retained_evidence": {
+    "path": "C:\\hive-work\\p09-checks\\p09-public-log-queued-q01\\evidence\\staging-evidence.json",
+    "sha256": "f13c3f7ceee641e24f2c557f1f50f3c1d21eebfa0caf4fc4a3d821873a0a2630",
+    "all_writer_processes_exited": true,
+    "own_outcome": "ok",
+    "contract_versions": 1
+  },
+  "admission": {
+    "fresh_root_report_authority": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077"
+    },
+    "own_holds": [
+      {
+        "rid": "dk-6baf7c673569",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 35088,
+        "token": "134410594812915351"
+      },
+      {
+        "rid": "dk-c4c1462bcd26",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 33584,
+        "token": "134410594955840081"
+      }
+    ],
+    "scratch_admitted_before_write": true,
+    "no_cleanup": true
+  },
+  "root_launch_record_requirements": {
+    "asset_sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+    "target_must_equal_asset": true,
+    "evaluator_and_support_pins": "Recheck exact frozen v2 checker/acceptance and support manifest; preserve all v1/v2 bytes.",
+    "runtime": "Root separately pins reviewed current m2/SW/supervisor helper/config/approval at launch; this evaluator has not accepted mutable integration.",
+    "packet": "Fresh actual job must have the measured context state or be remeasured; include every amendment, promoted evidence and repair diagnostic.",
+    "validation": "Rerun exact SW.contract_problems after root backend config/approval application."
+  },
+  "ownership": {
+    "only_new_cohesive_files": [
+      "p09-public-log-queued.contract.json",
+      "p09-public-log-queued-qualification.json",
+      "p09-public-log-queued-qualification.md"
+    ],
+    "candidate_authoring_dispatch": false,
+    "source_config_approval_SV_edits": false,
+    "canonical_mutations": "own DA admissions/releases only",
+    "model_training_GPU_torch_tokenizer_service": false,
+    "private_held_inputs_brain_nested_agents": false,
+    "scratch": "C:/hive-work/p09-checks/p09-public-log-queued-q01",
+    "worker": "Authorized Codex gpt-6.1-sol medium, $0 extra",
+    "routing": "no-match .3 / Sonnet .497 uncertainty .746 heuristic only"
+  },
+  "task_class": "UNKNOWN; no useful specialist/natural/training label",
+  "next_step": "Root independently applies backend config/approval, verifies launch record and submits separately. No dispatch here."
+}

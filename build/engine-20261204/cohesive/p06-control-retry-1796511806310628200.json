@@ -1,0 +1,117 @@
+{
+  "job_id": "wo-eb232ec799b2c63f",
+  "before": {
+    "amendments": [],
+    "binding_ref": "artifacts/c4a9e0923f6b485ec2715fd8bdc3c45db128f7132bbe7ddfac973a75499d4332.json",
+    "blocker": "RuntimeError: composition model/context allowance exhausted; saved continuation retained",
+    "composition": {
+      "brief_sha256": "846fc8bdf033e5266cf24f5d6d6192b232ff33837a08f7b13f839f6b7137cb9c",
+      "calls": {},
+      "decisions": [],
+      "episode_ref": "artifacts/9f20be054aa0a601c3bf8f3cc4a273b97e192ebdce561a88d0e0a419cc14e038.json",
+      "evidence": [
+        "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json",
+        "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json",
+        "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json",
+        "artifacts/18ebe3e4e5f840d18057370f17d1ef827fa953f50abbec78d064121a60bd8cfc.json"
+      ],
+      "evidence_meta": {
+        "artifacts/18ebe3e4e5f840d18057370f17d1ef827fa953f50abbec78d064121a60bd8cfc.json": {
+          "by": "hive",
+          "generation": 1,
+          "question": "How are relative URIs in CSS style sheets resolved? Give the specification passage and its limits.",
+          "requirement_revision": 1,
+          "source": "https://www.w3.org/TR/CSS2/syndata.html"
+        },
+        "artifacts/6c80ded24be22bdba45fe49542dc9d47d00b7e4c82f00bd375b781baa46fce21.json": {
+          "by": "hive",
+          "generation": 1,
+          "question": "What exact @font-face font URLs and formats are referenced by this CSS?",
+          "requirement_revision": 1,
+          "source": "gala.css"
+        },
+        "artifacts/8b8f35b4207d1585d39eda5ed15afba18f0fb61ba75d4df9da532acc5fe078b6.json": {
+          "by": "hive",
+          "generation": 1,
+          "question": "What does the styles action audit cover for linked CSS url references and which imports, srcset or generated URLs are outside coverage?",
+          "requirement_revision": 1,
+          "source": ".research/site_tools.py"
+        },
+        "artifacts/ec3697c16df9847e38a00536e2a209e4d62e0d25624f77c916996c709f8b5b43.json": {
+          "by": "hive",
+          "generation": 1,
+          "question": "What exact @font-face font URLs and formats are referenced by this CSS?",
+          "requirement_revision": 1,
+          "source": ".research/gala-mirror.css"
+        }
+      },
+      "family": "677f656c0f09a13500f3ac20",
+      "recipe_ref": "artifacts/298b0c379ec9e33744cc3adef668a5a1ed4e7776563909a6b46bb00290a41ffd.json",
+      "retrieved": [
+        "artifacts/55ffdbf9aa1612cce0f43ddcd5b23932f5c65e9270e4e6805804a582fd48b763.json",
+        "artifacts/cdf7505edc4569b516ce5ff36d92791d9668e5e1cd1e4d0190de9b97085274d6.json",
+        "artifacts/c995be1df6e0337483ab531f1c1632ba8a7333ecb2793a6dee6bf1c041bcb54e.json"
+      ],
+      "retrieved_claims": [],
+      "reuse": "untried",
+      "usage": {
+        "model_calls": 0,
+        "source_reads": 4,
+        "tokens": 0,
+        "tool_actions": 0
+      },
+      "used_evidence": []
+    },
+    "controls": [],
+    "created_at": "2026-12-05T22:26:34+00:00",
+    "cursor": 0,
+    "definition_ref": "artifacts/93a3b7cbbea4c73f458581c841c2e280f96b4f88189da62ca748ec2d36ca2f8d.json",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-c8c537566454",
+    "disk_wake": null,
+    "event_cursor": 426,
+    "generation": 1,
+    "goal": "Research whether this staged Gala review bundle includes the fonts its CSS references, and what the installed audit can actually establish. Retain short exact source extracts for the font URLs and tool coverage as supported claims with passage citations; keep inferred conclusions and unknowns distinct. Treat the CSS mirror as a copy. Choose the authorized action that checks linked CSS dependencies, then produce a byte-faithful public-file review ZIP. Missing shared files should be reported accurately; this bundle is not claimed to be a standalone or visually certified site. Preserve the fetched evidence, checks and useful procedure for a later related request.",
+    "history": [
+      {
+        "at": "2026-12-05T22:26:50+00:00",
+        "lease": {
+          "at": 1796509610.8173144,
+          "generation": 1,
+          "owner": "41abeec4da2e4e43a13c91c1f4ce3744",
+          "pid": 31076,
+          "token": "134409831862541164"
+        },
+        "reason": "execution claimed from QUEUED",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-05T22:26:51+00:00",
+        "reason": "RuntimeError: composition model/context allowance exhausted; saved continuation retained",
+        "state": "BLOCKED"
+      }
+    ],
+    "job_id": "wo-eb232ec799b2c63f",
+    "kind": "work_order",
+    "lease": null,
+    "requirement_revision": 1,
+    "state": "BLOCKED",
+    "steps": [
+      {
+        "attempts": [],
+        "capability": "site.audit",
+        "operation_id": "wo-eb232ec799b2c63f/r1/step-1"
+      }
+    ],
+    "usage": {
+      "active_s": 0.39000000001396984,
+      "cached_tokens": 0,
+      "input_tokens": 0,
+      "model_calls": 0,
+      "output_tokens": 0
+    }
+  },
+  "state": "QUEUED",
+  "reason": "Resident context admission now binds actual capacity; canonical ticket replay and setup deadlines independently reviewed. Retain original fetched evidence and failed run; no prior effect to replay.",
+  "preflight_receipt": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p06-control-preflight-1796511805906960900.json"
+}

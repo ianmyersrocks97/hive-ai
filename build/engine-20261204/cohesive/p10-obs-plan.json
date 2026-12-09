@@ -1,0 +1,132 @@
+{
+  "schema": "hive-p10-obs-plan-v1",
+  "declared_at": "2026-12-06",
+  "requirements_sha256": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+  "coefficients": {
+    "runtime_bytes": 542086083,
+    "config_logs_bytes": 211152,
+    "row_bytes_max": 1113,
+    "recording_bytes_per_s_max": 367028,
+    "derivation": {
+      "runtime_bytes": "exact sum of the 2398 binding files, re-summed from the installed files (identical)",
+      "config_logs_bytes": "the installed runtime generated P07 config tree after its prior launches (22 files incl. 4 logs of 68307 bytes)",
+      "row_bytes_max": "largest real sample row of a retained fake run that used the real nvidia-smi and RAM readers (mean 1109.6)",
+      "recording_bytes_per_s_max": "max of the two representative synthetic contents encoded with the installed ffmpeg x264 crf23 veryfast 720x1280x30 (scene 12796.3, testsrc2 367027.6); the incompressible-noise extreme (9751496.8) is reported and NOT used"
+    }
+  },
+  "measurements": {
+    "schema": "hive-p10-obs-measure-v1",
+    "at": 1796591245.898533,
+    "ffmpeg": "C:\\Users\\ianmy\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.0-full_build\\bin\\ffmpeg.EXE",
+    "runtime": {
+      "files": 2398,
+      "bytes_binding": 542086083,
+      "bytes_resummed_now": 542086083
+    },
+    "p07_config_tree_after_prior_launches": {
+      "files": 22,
+      "bytes": 211152
+    },
+    "p07_logs": {
+      "files": 4,
+      "bytes": 68307
+    },
+    "row": {
+      "rows": 5,
+      "mean": 1109.6,
+      "max": 1113,
+      "source": "C:/hive-work/p10-obs-prep/pt-d/test_full_lifecycle_is_owned_c0/runs/run-001/evidence/samples.jsonl"
+    },
+    "proxy": [
+      {
+        "content": "scene",
+        "seconds": 10.0,
+        "bytes": 127963,
+        "bytes_per_s": 12796.3,
+        "encode_wall_s": 0.45,
+        "file": "C:\\hive-work\\p10-obs-prep\\measure\\proxy-scene.mkv"
+      },
+      {
+        "content": "testsrc2",
+        "seconds": 10.0,
+        "bytes": 3670276,
+        "bytes_per_s": 367027.6,
+        "encode_wall_s": 0.53,
+        "file": "C:\\hive-work\\p10-obs-prep\\measure\\proxy-testsrc2.mkv"
+      },
+      {
+        "content": "noise",
+        "seconds": 10.0,
+        "bytes": 97514968,
+        "bytes_per_s": 9751496.8,
+        "encode_wall_s": 1.88,
+        "file": "C:\\hive-work\\p10-obs-prep\\measure\\proxy-noise.mkv"
+      }
+    ],
+    "p07_real_obs_static_recording_reference": {
+      "bytes": 71975,
+      "seconds": 8.166,
+      "bytes_per_s": 8814.0,
+      "note": "static image, real OBS x264 Small; a lower reference only"
+    },
+    "proxy_note": "ffmpeg libx264 crf23 veryfast is a proxy for OBS Simple x264 'Small'; real OBS output is not measured here because no OBS is launched"
+  },
+  "formula": "demand.portable = runtime_bytes + config_logs_bytes; demand.out = ceil(recording_bytes_per_s_max * T) + 1; demand.run = floor(row_bytes_max / interval_s * T) + config_logs_bytes + 1; T = job timeout + interval_s + 20 (inherited shutdown grace). No margin added.",
+  "job_timeout_governor": "the existing source-job work lease (30 minutes, source_workflow) with per-call 240 s and check timeouts; root supplies the real value; examples below",
+  "pins": {
+    "p10-obs-requirements.json": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+    "p10-obs-capture.py": "82928438009e1f75a809ea62d78b414ff600488970205ea078addeb34facb8cf",
+    "p10-obs-check.py": "808345e31f20a36d2e8e2da1a1cc96566a7c4c3e04ddbde3ef9a779e7907ce55",
+    "p10-obs-fake.py": "a6a557755b028b72ffa1bf0caf9d3f628a38f28c3d578131ef95f1b5ea3ec43a",
+    "p10-obs-tests.py": "c6af85514212c8e77804d0279a645e16e7cb0c0a0dcb7ef6cb580d109e03917d",
+    "p10-obs-measure.py": "cd4ec73a7bada36de0a7c741da66ad7b7d31db30d0504e06024b05791962a77d"
+  },
+  "frozen_unchanged": {
+    "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841"
+  },
+  "target_task_reference_informational": {
+    "contract": "cohesive/p10-obs-public-log.contract.json",
+    "sha256": "6b6ee5b3965c45dd41ab8222f645faf7ed268460ec457ec6ad0856b1e71a1993",
+    "preparation": "cohesive/p10-obs-useful-task-preparation.json",
+    "preparation_sha256": "1ca37ea59b0e0aa6009162b40dfadd0d55a0084374daedb8425748e177a9fb0d",
+    "note": "read-only reference; the wrapper never reads or depends on it. Backend openai/gpt-oss-20b resident satisfies C13 model_identity string; the job-finished checker field should carry the independent-public-log-check-v2 result verbatim."
+  },
+  "logs_dir": "C:\\hive-work\\p10-obs-prep\\logs",
+  "logs": {
+    "00-init.log": "dac5b213de1260af9954fdbc8daa062e6f7b149cf6615781148ab94826ad5952",
+    "01-hold-proofs.log": "6a71e9990e9b6958e10df24141544e901829d37b3036e4010c030899a69d5693",
+    "10-tests-a.log": "0f89a33fe6551024bf116ee54b91b1f22417f315a2932dd2c1b1795a03c8040a",
+    "11-tests-b.log": "28eb1ee5bb5deae9a82ffc5d109edd13a9af9ef1b3fba60737e4a27dc8491bc9",
+    "12-tests-c.log": "2a0d3fc1ffe4d8328abaf9a8e25ec370fb732a1814ffc2a2ca9be574f727b0c2",
+    "13-tests-d.log": "eff9eb8f700063994eba3d42a7b17fc8e47c15bcc8fa479944006a36aeec8609",
+    "14-tests-e.log": "e30d463f95a231410cdf350bc6607f3f4ab2a61646b0a3bf625c85cf23f859c1",
+    "20-mut-allowance-ignored.log": "98963262fb4fa5f11df699453f1a7ae7a37c786d985c33fa945f528504c7ad0d",
+    "20-mut-forced-counts-clean.log": "5fa5edee5af7772ffb108504dd00fe130d28c575fd0439261b61c9c5e599befb",
+    "20-mut-gate-hold-ignored.log": "b9bc644ce752ee3db6aff294079eba540302e8ce9fdc9352dfa0eb04b3262bd5",
+    "20-mut-ignore-foreign-obs.first-survived.log": "6f2a2c1572ed6795f60df2ef3fa067bfb49a2e541971d2f256b39bf5398b47fa",
+    "20-mut-ignore-foreign-obs.log": "8d7aba2c98c3581b156f5597862a99a831fb46b2ee8684867df3b5d7e66ba29b",
+    "20-mut-listener-not-checked.first-survived.log": "70fea72a64e15d482244a9b6e35f9dc7adec820b5a6700de1ca9e79ebe5554be",
+    "20-mut-listener-not-checked.log": "f670c1fd7b5c182ca473ebd7608f51372b527a763795109e34317079c24b42a9",
+    "20-mut-no-final-row.log": "edc1c575f62f8a64bf6574d2a538b4928a3f3e634f7835dc4869ec7c8c5b9a18",
+    "20-mut-no-owner-check.log": "bc4b614552f0e553eff8fd6932c2b243abd2129a089d3d6b9f1a8b734e133be2",
+    "20-mut-no-stop-on-failure.log": "d408e8d987a1e587d0c8385874d47963e88b91c87452191fe61f5f4c46671f1d",
+    "20-mut-release-always-ok.log": "77e9bd09ac24db87fa2a857f8eb58a6e1755bbbf4599d3b823bffc9baab384b5",
+    "20-mut-runtime-unverified.log": "3fb97480a4d80869945c25ecb6638e0fd844c180b88283b8d1c75a1538caa61b",
+    "30-measure.log": "4507347668c7e433c3a80f32e50c47266a4355255a75d52ab40d4f82dd964354"
+  },
+  "examples": {
+    "300": {
+      "T_s": 322,
+      "portable": 542297235,
+      "out": 118183017,
+      "run": 390346
+    },
+    "1800": {
+      "T_s": 1822,
+      "portable": 542297235,
+      "out": 668725017,
+      "run": 1225096
+    }
+  }
+}

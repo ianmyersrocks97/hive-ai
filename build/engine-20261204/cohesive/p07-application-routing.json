@@ -1,0 +1,44 @@
+{
+  "unity": {
+    "route": "no-match-default",
+    "route_confidence": 0.3,
+    "model_advice": "sonnet",
+    "model_confidence": 0.7257674693706935,
+    "model_method": "heuristic-thompson-bandit",
+    "selected": "claudeAgent/claude-sonnet-5-5",
+    "qualification": "advice only; actual execution identity awaits completion",
+    "task_id": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A16f71901-f7eb-4398-bb17-1e94360be6d9"
+  },
+  "speech": {
+    "route": {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Implement a small fixed Windows System.Speech file-transcription adapter on existing HIVE legacy tool packets. Actual installed MS-1033-80-DESK recognizer just correctly recognized 3 synthetic WAV commands. Restrict to staged WAV plus grammar inputs, retain hashes/times/native engine provenance and observer, no microphone/default model/global effects.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.3430999999400228,\n    \"throughput\": \"2915 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"database-task\",\n      \"score\": 0.13\n    },\n    {\n      \"pattern\": \"database-task\",\n      \"score\": 0.12\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.09\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.85,\n    \"reason\": \"Task contains keywords matching coder specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.75,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    },\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.65,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.85,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"tester\",\n      \"reviewer\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    "model_route": {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.55404656850595,\n  \"uncertainty\": 0.6168853342118283,\n  \"complexity\": 0.3892714285714286,\n  \"reasoning\": \"Complexity: 39% | Confidence: 55% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.401377142857143\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.4340559999999999\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 656.9000000599772,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    "selected": "claudeAgent/claude-sonnet-5-5",
+    "selection_reason": "Bounded stdlib/native adapter based on already demonstrated installed path; advisory Opus choice had 0.55 confidence/high uncertainty.",
+    "task_id": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Aec82f4da-1e2b-43eb-b25d-f6b224ffe4dc"
+  },
+  "tokens": "unknown",
+  "cache": "unknown",
+  "subscription_usage": "unknown"
+}

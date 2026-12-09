@@ -1,0 +1,455 @@
+{
+  "schema": "hive-p11-upstream-runtime-independent-review-v1",
+  "verdict": "CHANGES_REQUIRED_BEFORE_RUNTIME_INTEGRATION",
+  "ready_for_live_integration": false,
+  "scope": "Static independent review of upstream_learning.py, its fifteen test functions and the exact two-hunk maintenance proposal. No module, tests, supervisor, network, identity subprocess or probe was executed.",
+  "target": {
+    "repo": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "first_shell_verified": true,
+    "existing_dirty_source_preserved": true
+  },
+  "blockers": [
+    {
+      "id": "U1",
+      "severity": "medium",
+      "title": "Retrieval-failure writes bypass the second foreground/hold gate",
+      "source": "src/hive/upstream_learning.py:260 (_fail), :302-308 (gather exception paths)",
+      "evidence": "Successful retrieval passes a second _held()/waiting() check before _record. Every _gather exception instead immediately calls _fail, which opens Store, reserves disk and writes failure/last_attempt/last_ordinal without checking the current controls or queue. _fail receives origin but no ctx/waiting callback.",
+      "concrete_case": "A registered supervisor watch begins while unheld. During a source/release/identity call, maintenance_hold or foreground work arrives; that call then raises a timeout or identity error. _fail still persists state and can mark the ordinal attempted. The documented nothing-written-if-held-during-retrieval contract is false for this ordinary failure path.",
+      "minimum_fix": "Apply the same fresh hold/foreground decision before failure persistence, using the current ctx/callback as needed. Yield without a failure/state/action/claim write when held; retain the failure only when admitted and unheld. Keep per-watch exception isolation.",
+      "required_focused_evidence": "An author-owned admitted check where retrieval sets maintenance_hold or queues foreground work and then raises; no watch/state/action/claim persistence and a yielded result. Keep the existing success-path mid-retrieval hold check. No reviewer probe was needed."
+    },
+    {
+      "id": "U2",
+      "severity": "medium",
+      "title": "The hook's import-failure sentinel retries the failing import outside its guard",
+      "source": "cohesive/p11-upstream-runtime-implementation.json hook.patch[0] and hook.patch[1]; tests/test_upstream_learning.py PATCH",
+      "evidence": "Hunk 1 catches an import/units exception and appends upstream_inspect !error. Hunk 2 handles every upstream_* kind by unconditionally importing upstream_learning again before calling run_unit; this import is outside a try. run_unit's own catch cannot run when the import fails.",
+      "concrete_case": "find_spec finds the optional module, but executing its import raises ImportError/SyntaxError from it or a dependency. Hunk 1 produces the intended visible sentinel, then hunk 2 repeats the failing import and aborts learning_unit/run_cycle. The supervisor records a failed cycle and later unrelated units do not run.",
+      "minimum_fix": "Handle upstream_inspect locally before importing UL, or catch the import/dispatch exception in the hook and retain a visible did_work=False result while continuing to later eligible units. Preserve the early yielded return and one successful-work-unit behavior.",
+      "required_focused_evidence": "An author-owned admitted test forcing the optional UL import to fail in both stages, proving the cycle retains the visible error and still reaches a later ordinary unit. Existing broken-watch tests cover failure after import, not this sentinel branch. No reviewer probe was needed."
+    }
+  ],
+  "sound_scoped_mechanics": [
+    "Given module/test/implementation JSON hashes match exactly. The proposal equals the test PATCH extracted by AST; both current maintenance anchors occur exactly once; the hook is not applied.",
+    "Registration uses an immutable spec artifact and digest; conflicting watch id/spec and duplicate logical state key are refused. Only explicitly registered watches are enumerated.",
+    "Source capture compares actual byte length and SHA256 to the normalized reader envelope before recording. Source and release are retained in digest/length-checked base64 artifacts; identical payloads reuse content-addressed artifacts. Reader/capture races are refused.",
+    "Installed identity retains pinned worker package/interpreter metadata, module source digest, AST named loader parameters and engine source digest. Default PEFT paths correspond to the existing installed component. This is observation evidence, not behavior attestation.",
+    "The ordinary installed interface still lacks the named strict parameter. The seven original basis fields reproduce canonical digest 10c2493a74ad49b822e542fe84c9ba9b9fe7f10ddf1d4c0dd576cc9b35070908. A genuinely unchanged future fetch/environment can therefore retain action 4e26533a... and claim v1, adding an observation only. No real future fetch or identity call was made here.",
+    "Changed basis creates one qualification/requalification action with predecessor/history, while an unchanged basis skips claim_version and returns did_work=False. The presence of the named interface creates REQUALIFICATION_REQUIRED with locally verified capability false; it never declares strict key refusal proven.",
+    "units filters each registered watch by supervisor/maint n+1 versus last_ordinal. On the supported supervisor seam, successful/failed attempts advance that per-watch ordinal, unchanged watches continue to later units, and a new actionable unit returns to the cycle. This is per-watch cadence, not one aggregate network request for all registered watches.",
+    "Observation/failure writes use DA reserve/release in finally; the DA helper rejects foreign and uncertain active owners. Existing public/private claim and action histories remain append-only artifacts. Per-watch acquisition, normalization and ordinary write errors return explicit false-work results rather than raising through run_unit.",
+    "Origin labels use a live matching supervisor instance pid/token/owner and distinguish ordinary SV.idle's fresh owner from _step. They attest that supported call path only: run(once=True), explicit step and the recurring loop all enter _step and require separate process-command/recurrence evidence to distinguish."
+  ],
+  "integration_conditions": [
+    "Repair U1 and U2, freeze the new module/proposal/test/report bytes and obtain a focused re-review before applying the hook.",
+    "At integration, recheck both anchors against the then-current maintenance source and review the two actual hunks; no source was patched by this reviewer.",
+    "Registration is an operator write with Store/put_artifact/set and has no internal DA reservation. The documented root hold proof must represent actual admitted coverage, or registration must gain explicit DA coverage. Do not describe the public register API as self-admitting every write. Observation/failure _reserved does not cover registration.",
+    "status() and units() open writable Store, so their read-only enumeration/status behavior is not the same as ReadOnlyStore: Store can create/schema-initialize a missing store. Use the existing admitted canonical store; do not claim these APIs cannot write/open sidecars.",
+    "After fixes, explicitly register under admitted authority, then observe the existing supervisor's actual canonical maintenance attempt, origin, exact source/release byte checks and release records. Preserve action/claim on unchanged basis, and verify runtime recurrence rather than counting operator/replay/once calls as an ongoing loop.",
+    "Missing/unexpected/incompatible adapter-key semantic tests and useful behavior remain OPEN regardless of unchanged source bytes or named-interface discovery. No upgrade/install/schedule/activation follows from this module."
+  ],
+  "limitations": [
+    "No runtime registration or integration is present: current maintenance has no UL hook; upstream/watches and watch state are absent in canonical. Canonical legacy action/claim/observations remain 1/1/2.",
+    "The fifteen current test functions were inspected, including real-Store fixture, scratch-applied hooks, raw-byte checks, failure isolation and supported Supervisor path tests. The reported final fifteen-pass and six-mutant results are author-reported. Runtime scratch was deleted and the implementation JSON names no retained final/mutant result logs; this reviewer cannot independently verify exact historic test output. No tests were rerun.",
+    "Seventeen author runtime scratch DA records are RELEASED, including one confirmed release after an orphan. DA outcome ok establishes reservation settlement, not that pytest or a mutant passed; failed intermediate attempts remain disclosed in the author report.",
+    "Rendered_reproduced is recorded from gathering; check_observation returns that stored flag rather than recomputing rendered text. Its independent checks cover raw source/release bytes, lengths via read_blob and basis self-digest. A later independent readback should actually recompute rendered content and cross-field provenance from retained bytes.",
+    "The default watch follows the fixed v0.22.0 source/release endpoints. It can detect changes to those observations and installed identity; it is not a general latest-release discovery feed.",
+    "Identity and retrieval are inline with the existing nominal HTTP/identity timeouts. Mid-call preemption and real-network foreground responsiveness have not been exercised. Origin is trusted in-process provenance, not an OS security boundary."
+  ],
+  "evidence": {
+    "implementation_json_sha256": "e61a2628518563b9b9c0fbedaa76f18923c6ce7ef9140157e4a3954f59a6bb2b",
+    "module_sha256": "f2a909078f3439facf9b47eefcc0db24267baee89d5828cb7895f9bd7dd8e6e1",
+    "tests_sha256": "082612b3893741a422f591a14aec3d6e58bac7a8948c51cf120bfdace9695dd2",
+    "patch_matches_test_ast": true,
+    "anchor_counts": [
+      1,
+      1
+    ],
+    "test_function_names": [
+      "test_registration_is_explicit_idempotent_and_refuses_bad_or_conflicting_specs",
+      "test_first_observation_retains_exact_bytes_one_action_and_no_activation",
+      "test_unchanged_basis_records_an_observation_but_no_new_action_claim_or_rediagnosis",
+      "test_changed_installed_inputs_are_new_actions_with_history_and_interface_change_is_requalification",
+      "test_upstream_source_or_release_change_is_a_new_basis_and_keeps_the_old_claim_version",
+      "test_source_refusal_and_unavailable_upstream_are_explicit_deduplicated_and_leave_the_gap_untouched",
+      "test_byte_capture_that_disagrees_with_the_reader_is_refused_not_retained",
+      "test_one_failing_or_malformed_watch_never_blocks_another_and_a_disk_refusal_is_per_watch",
+      "test_hook_applies_to_the_current_maintenance_source_and_matches_the_report",
+      "test_real_maintenance_cycle_runs_a_new_watch_dedups_it_and_never_starves_other_units",
+      "test_real_cycle_yields_to_foreground_and_to_hold_and_writes_nothing",
+      "test_supervisor_owned_recurrence_is_distinguishable_from_operator_and_idle_command",
+      "test_watch_is_due_once_per_supervisor_numbered_cycle",
+      "test_canonical_preserving_basis_matches_the_existing_p11_digest_shape",
+      "test_operator_cli_registers_the_peft_watch_and_reports_status"
+    ],
+    "legacy_dedup": {
+      "legacy_basis_digest": "10c2493a74ad49b822e542fe84c9ba9b9fe7f10ddf1d4c0dd576cc9b35070908",
+      "matches_action_basis": true,
+      "legacy_action_ref": "artifacts/4e26533a925d51d368f69a76a18910391026560f97a48feddcf4cae5e9bf6939.json",
+      "installed_peft_file_sha256": "c07bf9545b3b17ea0363263b11fc25d0a2ebe814e3f8083da3fa08adaa824879",
+      "installed_matches_legacy": true,
+      "interface_named": false,
+      "test_count": 15,
+      "runtime_scratch_exists": false,
+      "raw_capture_proof": "Source hash/length checked before recording; blobs retain source and release byte arrays with independent digest and length. No runtime fetch executed by reviewer."
+    },
+    "runtime_admission_records": [
+      {
+        "rid": "dk-d4b513797c9f",
+        "op_key": "p11-runtime-impl-20261206-a",
+        "state": "RELEASED",
+        "outcome": "confirmed",
+        "pid": 27836,
+        "token": "134410603505318467",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-201977576a76",
+        "op_key": "p11-runtime-impl-20261206-b",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 29764,
+        "token": "134410603683759827",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-9f79823d4453",
+        "op_key": "p11-runtime-impl-20261206-c",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 36744,
+        "token": "134410603770606101",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-52ee557db274",
+        "op_key": "p11-runtime-impl-20261206-d",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 36504,
+        "token": "134410603996835585",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-b30cc926e6a7",
+        "op_key": "p11-runtime-impl-20261206-e",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 29660,
+        "token": "134410604159572990",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-d31230e4ccf4",
+        "op_key": "p11-runtime-impl-20261206-m2",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 30436,
+        "token": "134410604380195927",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-b1d26036786d",
+        "op_key": "p11-runtime-impl-20261206-m3",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 2684,
+        "token": "134410604498172515",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-e5df69b866e1",
+        "op_key": "p11-runtime-impl-20261206-m4",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 40496,
+        "token": "134410604610155851",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-3dc5e2e43626",
+        "op_key": "p11-runtime-impl-20261206-m5",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 6072,
+        "token": "134410604712397037",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-24ab02edbe4c",
+        "op_key": "p11-runtime-impl-20261206-m6",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 37268,
+        "token": "134410604838875726",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-940a1c8b1dd7",
+        "op_key": "p11-runtime-impl-20261206-m7",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 22756,
+        "token": "134410604890451632",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-6101b4629648",
+        "op_key": "p11-runtime-impl-20261206-m8",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 25572,
+        "token": "134410604948776178",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-24bd45901ee1",
+        "op_key": "p11-runtime-impl-20261206-m9",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 35280,
+        "token": "134410605004972259",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-398b73af0edd",
+        "op_key": "p11-runtime-impl-20261206-m10",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 31852,
+        "token": "134410605065223757",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-cf7c8f4bb977",
+        "op_key": "p11-runtime-impl-20261206-m11",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 38036,
+        "token": "134410605119538503",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-2d5e4ed83ff3",
+        "op_key": "p11-runtime-impl-20261206-f",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 40232,
+        "token": "134410605674509650",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      },
+      {
+        "rid": "dk-125f8569ddee",
+        "op_key": "p11-runtime-impl-20261206-g",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "pid": 30344,
+        "token": "134410606214359650",
+        "paths": [
+          "c:\\hive-work\\p11-runtime-scratch"
+        ]
+      }
+    ]
+  },
+  "canonical_readback": {
+    "at_epoch": 1796587380.0400937,
+    "access": "executable_skills.ReadOnlyStore explicitly closed in finally",
+    "watch_index": null,
+    "watch_state": null,
+    "legacy_head": {
+      "action_ref": "artifacts/4e26533a925d51d368f69a76a18910391026560f97a48feddcf4cae5e9bf6939.json",
+      "actions": [
+        "artifacts/4e26533a925d51d368f69a76a18910391026560f97a48feddcf4cae5e9bf6939.json"
+      ],
+      "basis_sha256": "10c2493a74ad49b822e542fe84c9ba9b9fe7f10ddf1d4c0dd576cc9b35070908",
+      "claim": {
+        "assertion": "strict_adapter_check (`Literal[\"warn\", \"error\", \"ignore\"]`, *optional*, defaults to `\"warn\"`):",
+        "basis": "extract",
+        "claim_id": "p11-peft-strict-adapter-check",
+        "content_sha256": "c54944c6b78268944d482769c3a21881286a0a6774d40bb6ef636bb007937642",
+        "current_ref": "artifacts/385ec8dddc8a2d3eb7c0979d2561f19ccebc87e5e60f3a59b5fe990d6ffc9b6e.json",
+        "families": [
+          "peft-adapter-serving"
+        ],
+        "outcome_reviews": [],
+        "sources": [
+          {
+            "sha256": "240b95031ebff2e9c212e0c352c75f05cd97dd4c8dc42d41477e596d4b5927c8",
+            "source": "https://raw.githubusercontent.com/huggingface/peft/v0.22.0/src/peft/peft_model.py"
+          }
+        ],
+        "status": "source_supported",
+        "updated_at": 1796582468.473332,
+        "version": 1,
+        "versions": [
+          "artifacts/385ec8dddc8a2d3eb7c0979d2561f19ccebc87e5e60f3a59b5fe990d6ffc9b6e.json"
+        ]
+      },
+      "observations": [
+        "artifacts/ecfbb1534cc54155a79a7b6d214938d59a1d06cd4b0eaa7659f834b24edd6a18.json",
+        "artifacts/420ddc4718f7aa5c6328f203770f2941ce20c6df8aef4fd67d679bf0049797f6.json"
+      ]
+    },
+    "root_hold": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077"
+    },
+    "root_live_token": "134410452943140077"
+  },
+  "method": {
+    "Python": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -X utf8",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "C:/hive-work/cmp/src"
+    },
+    "tests_models_torch_network_probes": false,
+    "CPU_heavy_work": false,
+    "scratch_or_native_workers": false,
+    "source_tests_config_canonical_control_mutations": false,
+    "private_evaluator_reserved_TV_brains": false,
+    "nested_agents_or_polling": false,
+    "owned_outputs": [
+      "cohesive/p11-upstream-runtime-independent-review.md",
+      "cohesive/p11-upstream-runtime-independent-review.json"
+    ]
+  },
+  "routing": {
+    "advisory": "Ruflo no-match 0.3 / Sonnet 0.733 heuristic supplied by root; not re-queried.",
+    "actual_reviewer": "Existing authorized Codex gpt-6.1-sol high independent reviewer; cheaper capable subscription route with prior P11 context",
+    "additional_spend_usd": 0,
+    "native_token_cache_usage": "unknown"
+  },
+  "hashes_before_after": [
+    {
+      "path": "C:/hive-work/cmp/src/hive/upstream_learning.py",
+      "before": "f2a909078f3439facf9b47eefcc0db24267baee89d5828cb7895f9bd7dd8e6e1",
+      "after": "f2a909078f3439facf9b47eefcc0db24267baee89d5828cb7895f9bd7dd8e6e1",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/tests/test_upstream_learning.py",
+      "before": "082612b3893741a422f591a14aec3d6e58bac7a8948c51cf120bfdace9695dd2",
+      "after": "082612b3893741a422f591a14aec3d6e58bac7a8948c51cf120bfdace9695dd2",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/maintenance.py",
+      "before": "fdc1b75e8606d1968c1f4a41f8ee42361f14c2d5af17ce3945a5b84aee97d34d",
+      "after": "fdc1b75e8606d1968c1f4a41f8ee42361f14c2d5af17ce3945a5b84aee97d34d",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/supervisor.py",
+      "before": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7",
+      "after": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/disk_admission.py",
+      "before": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+      "after": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/adapter_runtime.py",
+      "before": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "after": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/adapter_learning.py",
+      "before": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+      "after": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-runtime-implementation.md",
+      "before": "a2f8fb546fdc57b437e6258a545d440b1c0e5fc44cfb005530e53eeab6a8d7cc",
+      "after": "a2f8fb546fdc57b437e6258a545d440b1c0e5fc44cfb005530e53eeab6a8d7cc",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-runtime-implementation.json",
+      "before": "e61a2628518563b9b9c0fbedaa76f18923c6ce7ef9140157e4a3954f59a6bb2b",
+      "after": "e61a2628518563b9b9c0fbedaa76f18923c6ce7ef9140157e4a3954f59a6bb2b",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p11-upstream-independent-review.json",
+      "before": "f1b6da36b30752620bb6bdda0a624b99dde4b71e97988881af5db76fd39c0886",
+      "after": "f1b6da36b30752620bb6bdda0a624b99dde4b71e97988881af5db76fd39c0886",
+      "unchanged": true
+    },
+    {
+      "path": "D:/envs/soup-p02-gpu/Lib/site-packages/peft/peft_model.py",
+      "before": "c07bf9545b3b17ea0363263b11fc25d0a2ebe814e3f8083da3fa08adaa824879",
+      "after": "c07bf9545b3b17ea0363263b11fc25d0a2ebe814e3f8083da3fa08adaa824879",
+      "unchanged": true
+    }
+  ],
+  "created_at_epoch": 1796587595.4112105,
+  "output_before": {
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p11-upstream-runtime-independent-review.md": "ABSENT",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p11-upstream-runtime-independent-review.json": "ABSENT"
+  },
+  "hold_before_markdown_write": {
+    "at_epoch": 1796587595.42586,
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_start_token": "134410452943140077",
+    "ReadOnlyStore_explicitly_closed": true,
+    "canonical_legacy_head_unchanged": true,
+    "watch_index": null
+  },
+  "markdown_sha256": "f1d9568ac150fbb8395d8ac2a0ac69728f66d41c87ccbe0e7b3667d513bf4373",
+  "hold_before_json_write": {
+    "at_epoch": 1796587595.4360323,
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_start_token": "134410452943140077",
+    "ReadOnlyStore_explicitly_closed": true,
+    "canonical_legacy_head_unchanged": true,
+    "watch_index": null
+  }
+}

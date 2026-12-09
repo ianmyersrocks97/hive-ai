@@ -1,0 +1,768 @@
+{
+  "schema": "pa-root-integrated-receipt-v1",
+  "at": 1796603947.0260918,
+  "workstream": "P09-P12-PA-20261206-bde864c5",
+  "status": "INTEGRATED_SCOPED_ENGINEERING",
+  "learning_status": "OPEN_UNMEASURED",
+  "target": "C:\\hive-work\\cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "source_manifest": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-pa-integrated-source-manifest.json",
+  "source_manifest_sha256": "5de29dfdc336861bd3dfcb4a8050cc1c1b300d874f9781d76dead2ac53bef171",
+  "delivery_workspace": "C:\\hive-work\\amendment-20261206-bde864c5",
+  "delivery_pins": {
+    "AMENDMENT_RECONCILIATION.md": "5c9645d15ec03400882f17e03e809498ce6f26a77a0d62728e1d72a5c4149b9e",
+    "RESEARCH_ADOPTION_REGISTRY.jsonl": "0dee9fc025bc66c8de440627c12809f3890d75046eab0d26c235e3c651179757",
+    "LEARNING_EXPERIMENT_MANIFEST.json": "a405edc9f812744e905b92a8e0099d6e073f12ffd0e34c7171995e1fe7e23e45",
+    "LEARNING_COMPARISONS.md": "dd0d19ad4171c05425cb126c85dd82c427170ef40f14dcdc88079d62f3ac7c21",
+    "INTEGRATED_AMENDMENT_RECEIPT.md": "c35e008a90cd2b8e0b6fda653a8443327260e395a12b20f791b7b9b1b8a0d93c",
+    "NEXT_ACTIONS.md": "2fe1598da53a053ba82c37044872ba78e73098400dfcfb5cd6747a2ee22981c2",
+    "RESOURCE_CLOSURE.json": "a306337847544030fa3cc6e2477929b5b62ab251919170ac82eba9719067e1d6",
+    "PATCH_HANDOFF.json": "2a1b971e6d7989a1051205b7f91522a72a833cfc4524c02a762fd37af6182d59",
+    "INTEGRATION_PROPOSAL.md": "3cb05d3d9454a5be687423aa4e02466f8c31d50ae28c5e3e10f10cefd788d6a9",
+    "AGENT_RETURN.json": "6b7bd3855df01a2b10d78c0d87ffca32fabe1a7af9d693130023440d82e59739",
+    "receipts/pa09/FOLLOWUP_REVIEW.json": "d304ffea7ce4361502cc8e16ed407cdea5407d3901d83368c0549451b4ee53ae",
+    "receipts/x3/x3p-20261206T154448-d74962/receipt.json": "d53e22b1ffde17f497019a1f354c643e0c104368258a14b77077db287b4dd84a"
+  },
+  "independent_review_scope": "Frozen 12 runtime modules unchanged. Root corrected one test source-location line; all original assertions retained.",
+  "portability_correction": {
+    "kind": "test-source-location-correction",
+    "target": "tests/test_learning_foundations.py",
+    "before_sha256": "3298d6cb3c8a84dc1c2eeb18b8fb2f789764b6201dff050e932926a55cea8296",
+    "after_sha256": "1b54b06da15a4c1fce4ebca289ca54688b3e03ef2fe76fa67f1f447735593970",
+    "patch_sha256": "2d8aca40cd6a21443e6070a44c18f98b5ba5108ebbb821d9e4c3f4abfe2e831f",
+    "failure_receipt": "C:/hive-work/p09-checks/pa-root-stage-1796602970277174300/receipt.json",
+    "failure_receipt_sha256": "d763cf2a0827f9eda8df2b50310ac6c8c46d3c8775e54e66ab2f2bcb4a5b8138",
+    "change": "Read the loaded M/P/R module files instead of the amendment-only overlay path. Assertions and runtime modules unchanged."
+  },
+  "source_files_added": 12,
+  "test_files_added": 11,
+  "parent_files_unchanged": 466,
+  "tested_source_count": 489,
+  "receipts": {
+    "C:\\hive-work\\p09-checks\\pa-root-stage-1796603377839470600\\receipt.json": "33166998435e5e6e9c5d47466fa5b9ff2d2a30c8cd225b92dad8180f782dca64",
+    "C:\\hive-work\\p09-checks\\pa-root-land-1796603531870009400\\receipt.json": "ae115f981f0f3cb371ec0b6c37bbe8fa2810bbeb75e5f2198447ce149905f6f3",
+    "C:\\hive-work\\p09-checks\\pa-root-status-1796603774838553800\\receipt.json": "4552c20af15614c61ab23a43e393d75e40590c32407f756df01a0dd0f4b7c281"
+  },
+  "stage": {
+    "passed": 216,
+    "failed": 0,
+    "skip": 0,
+    "rollback": "both source patches reversed after exact-byte check"
+  },
+  "landed": {
+    "passed": 280,
+    "portable": 216,
+    "existing_affected": 64,
+    "failed": 0,
+    "skip": 0,
+    "imported_modules": 72,
+    "tests": {
+      "tests/test_learning_backend.py": "a11955a80cb5d09878d0c37f178df4b8726587ab1e6ac242510f3eab16eb893d",
+      "tests/test_learning_custody.py": "faf6059e1e3c968d9b2cd25791b6c7c36de498d89276e20bf37962faedb283b3",
+      "tests/test_learning_fixtures.py": "553dcd696aa8455f67cea906159b3555e49dec8a166aa2839cc0f4b611c274f0",
+      "tests/test_learning_foundations.py": "1b54b06da15a4c1fce4ebca289ca54688b3e03ef2fe76fa67f1f447735593970",
+      "tests/test_learning_lineage.py": "dfcfdb2585f17565fe7702991aa5915d2ed6ee43a9c72343a38259de3c21f37f",
+      "tests/test_learning_memory.py": "1387bd08c8b0053fc0c862d87a741ce5bcf56171ed4668de1d6070846b9f05fd",
+      "tests/test_learning_observer.py": "694740c7e28934bf092dba92d5e1e6d45d9ced534dfb87565241a8040a925839",
+      "tests/test_learning_research.py": "2883b9973e43c470b1ff5ddd2f1b3e96b82f094b18959fe5c45eb3544cb6b56b",
+      "tests/test_learning_skills.py": "44b9061096dea293e0908c3bdba728e54e978ebd3eb30eb9e15b6438167c5683",
+      "tests/test_learning_status.py": "3a0dc7fe33dcc001aeb5ee4addffcfd018481ddf2521164eef581ff627b1fc78",
+      "tests/test_x3_review_regressions.py": "4fbfec57538b945e2289f885b71147eb8261b095f5fef80210df4e101185f9cf",
+      "tests/test_selection_pipeline.py": "465ed113206af0eb189fde8551adca0a3391291408ad49db372fcb8c226ab716",
+      "tests/test_executable_skills.py": "0cd4cadb29e4eba8f6ffd81e02dcc8ad009a633c7b1b50c7c28fcb6cf3a48408",
+      "tests/test_lineage.py": "dcff4a93fc6dcd6820a490ee59ecc4dcf199cc988a49b8cc3073b1d59d0c0091",
+      "tests/test_adapter_selection.py": "1ccd863c3ce5244059ec8192ad0594b04f35d3209cd28c247d28fb921c441968",
+      "tests/unit/test_storage.py": "c4057f8e78c0d147b46323d61f2096827c7dda6d472e6ec8667a818d7b86b329"
+    }
+  },
+  "canonical_smoke": {
+    "schema": "pa-root-readonly-status-smoke-v1",
+    "canonical": "C:\\hive-work\\demo\\c5d",
+    "before_sha256": "931ef2918009e2311ae8faa47f3f7b7f3a0900abffe2c9de25151c51283a874b",
+    "after_sha256": "931ef2918009e2311ae8faa47f3f7b7f3a0900abffe2c9de25151c51283a874b",
+    "unchanged": true,
+    "comparison_count": 7,
+    "projections": [
+      {
+        "schema": "hive-receipt-status-v1",
+        "comparison_id": "20cd0c2e2c3c08f188504b2f67afe86682a0c1578c7228c29b264b67413ceca0",
+        "status": "unverified",
+        "read_only": true,
+        "learning_accepted": false,
+        "acceptance_scope": [],
+        "reasons": [
+          "source_manifest_binding_missing"
+        ],
+        "evidence_class": "controlled_fixture"
+      },
+      {
+        "schema": "hive-receipt-status-v1",
+        "comparison_id": "52cb29514a43173d287c4fb61f884bd974ad5c21eac849aaa4ac9dedb4ddd450",
+        "status": "unverified",
+        "read_only": true,
+        "learning_accepted": false,
+        "acceptance_scope": [],
+        "reasons": [
+          "source_manifest_binding_missing"
+        ],
+        "evidence_class": "controlled_fixture"
+      },
+      {
+        "schema": "hive-receipt-status-v1",
+        "comparison_id": "54d5491a1cc1490fd4b792ba5394cdf52bad38a39af164a85527ef7726ac88c2",
+        "status": "unverified",
+        "read_only": true,
+        "learning_accepted": false,
+        "acceptance_scope": [],
+        "reasons": [
+          "source_manifest_binding_missing"
+        ],
+        "evidence_class": "controlled_fixture"
+      },
+      {
+        "schema": "hive-receipt-status-v1",
+        "comparison_id": "57a385363bacbf1e56b97c380b5e5bca947f85ed7ab79ed2df933054f83d0c6d",
+        "status": "unverified",
+        "read_only": true,
+        "learning_accepted": false,
+        "acceptance_scope": [],
+        "reasons": [
+          "source_manifest_binding_missing"
+        ],
+        "evidence_class": "controlled_fixture"
+      },
+      {
+        "schema": "hive-receipt-status-v1",
+        "comparison_id": "a326b691d42519905013328671f7590c1aa4e16a7510f7bac675e436d82011fb",
+        "status": "unverified",
+        "read_only": true,
+        "learning_accepted": false,
+        "acceptance_scope": [],
+        "reasons": [
+          "source_manifest_binding_missing"
+        ],
+        "evidence_class": "controlled_fixture"
+      },
+      {
+        "schema": "hive-receipt-status-v1",
+        "comparison_id": "db14727dd9bda4f3d36d73bf10c9aff43c5cf13d95f0f4f1d576de5a9fa982ce",
+        "status": "unverified",
+        "read_only": true,
+        "learning_accepted": false,
+        "acceptance_scope": [],
+        "reasons": [
+          "source_manifest_binding_missing"
+        ],
+        "evidence_class": "controlled_fixture"
+      },
+      {
+        "schema": "hive-receipt-status-v1",
+        "comparison_id": "f1669a47c598ef77cef1c86eb7915cbfa4f0e15b071155c58303067708c3c931",
+        "status": "unverified",
+        "read_only": true,
+        "learning_accepted": false,
+        "acceptance_scope": [],
+        "reasons": [
+          "source_manifest_binding_missing"
+        ],
+        "evidence_class": "controlled_fixture"
+      }
+    ],
+    "scope": "query-only status projection on existing comparisons; no migration or acceptance"
+  },
+  "canonical_controls": {
+    "maintenance_hold": true,
+    "maintenance_scope": null,
+    "pause": true,
+    "stop": false
+  },
+  "canonical_checkpoint": null,
+  "candidate_evaluations": 0,
+  "learning_acceptance": false,
+  "model_calls": 0,
+  "runtime_activation": false,
+  "supervisor_restarted": false,
+  "production_deployment": false,
+  "registry_records": 57,
+  "agenda_ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "B09",
+    "B10",
+    "B11",
+    "B12",
+    "B13",
+    "B14",
+    "B15",
+    "B16",
+    "B17",
+    "C18",
+    "C19",
+    "C20",
+    "C21",
+    "C22",
+    "C23",
+    "C24",
+    "C25",
+    "C26",
+    "D27",
+    "D28",
+    "D29",
+    "D30",
+    "D31",
+    "D32",
+    "D33",
+    "D34",
+    "E35",
+    "E36",
+    "E37",
+    "E38"
+  ],
+  "protected_baseline_pins": {
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-p12-capability-delta-final.json": "830de04697bdf176a1293161f5bf3c27ce1002a1a2e6451c058cd421d657bcfc",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-allowance-r1b-root-review.json": "47d6ebb47404e08c786046aaae5fd2d8e87beae787b3adc8b97aa81637b6e65d",
+    "C:\\hive-work\\p10-obs\\run-004\\receipt.json": "58f7f77290322abc08b9c03b517396444bc70b202092e4a3b9234263d6a13536"
+  },
+  "bytecode": {
+    "scope": "src/scripts/tests",
+    "files": 372,
+    "added": 0,
+    "removed": 0,
+    "changed": 0,
+    "historical_writers": "remain unknown; this does not revise earlier campaign attribution"
+  },
+  "retained_attempts": [
+    {
+      "receipt": "C:/hive-work/p09-checks/pa-root-stage-1796602970277174300/receipt.json",
+      "outcome": "215 passed, one nonportable test failed; import inventory also incomplete"
+    },
+    {
+      "receipt": "C:/hive-work/p09-checks/pa-root-stage-1796603198801793000/receipt.json",
+      "outcome": "216 passed; harness omitted six nested packages from before-hashes, so closure refused"
+    },
+    {
+      "receipt": "C:\\hive-work\\p09-checks\\pa-root-land-1796603531870009400\\receipt.json",
+      "outcome": "280 passed; initial smoke harness required query_only from a mode=ro helper; later fresh smoke fixed the harness only"
+    }
+  ],
+  "resources": {
+    "dk-51c25a764dd2": {
+      "admission": {
+        "2321877076": {
+          "available": 12562436096,
+          "free": 13497765888,
+          "held": 398458880,
+          "held_by": [
+            "p09-coordinator-source-reports-brain"
+          ],
+          "label": "c:",
+          "need": 272629760,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 4194304,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 268435456,
+          "kind": "temp",
+          "observe_growth": true,
+          "path": "c:\\hive-work\\p09-checks\\pa-root-stage-1796602970277174300",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\demo\\c5d": null,
+        "c:\\hive-work\\p09-checks\\pa-root-stage-1796602970277174300": null
+      },
+      "op_key": "pa-root-stage-1796602970277174300",
+      "outcome": "error",
+      "pid": 21936,
+      "released_at": 1796603111.088279,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796602970.285797,
+      "rid": "dk-51c25a764dd2",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410765695002509"
+    },
+    "dk-4d4ca5a9adb3": {
+      "admission": {
+        "2321877076": {
+          "available": 12499365888,
+          "free": 13434695680,
+          "held": 398458880,
+          "held_by": [
+            "p09-coordinator-source-reports-brain"
+          ],
+          "label": "c:",
+          "need": 272629760,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 4194304,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 268435456,
+          "kind": "temp",
+          "observe_growth": true,
+          "path": "c:\\hive-work\\p09-checks\\pa-root-stage-1796603198801793000",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\demo\\c5d": null,
+        "c:\\hive-work\\p09-checks\\pa-root-stage-1796603198801793000": null
+      },
+      "op_key": "pa-root-stage-1796603198801793000",
+      "outcome": "error",
+      "pid": 37716,
+      "released_at": 1796603340.232205,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796603198.803801,
+      "rid": "dk-4d4ca5a9adb3",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410767980344169"
+    },
+    "dk-c59b4bd57541": {
+      "admission": {
+        "2321877076": {
+          "available": 12457492480,
+          "free": 13392822272,
+          "held": 398458880,
+          "held_by": [
+            "p09-coordinator-source-reports-brain"
+          ],
+          "label": "c:",
+          "need": 272629760,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 4194304,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 268435456,
+          "kind": "temp",
+          "observe_growth": true,
+          "path": "c:\\hive-work\\p09-checks\\pa-root-stage-1796603377839470600",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\demo\\c5d": null,
+        "c:\\hive-work\\p09-checks\\pa-root-stage-1796603377839470600": null
+      },
+      "op_key": "pa-root-stage-1796603377839470600",
+      "outcome": "ok",
+      "pid": 38164,
+      "released_at": 1796603521.3245435,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796603377.8415613,
+      "rid": "dk-c59b4bd57541",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410769770462861"
+    },
+    "dk-72dc42e480fe": {
+      "admission": {
+        "2321877076": {
+          "available": 12396146688,
+          "free": 13331476480,
+          "held": 398458880,
+          "held_by": [
+            "p09-coordinator-source-reports-brain"
+          ],
+          "label": "c:",
+          "need": 272629760,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 4194304,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 268435456,
+          "kind": "temp",
+          "observe_growth": true,
+          "path": "c:\\hive-work\\p09-checks\\pa-root-land-1796603531870009400",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\demo\\c5d": null,
+        "c:\\hive-work\\p09-checks\\pa-root-land-1796603531870009400": null
+      },
+      "op_key": "pa-root-land-1796603531870009400",
+      "outcome": "error",
+      "pid": 29412,
+      "released_at": 1796603698.9717884,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796603531.8720381,
+      "rid": "dk-72dc42e480fe",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410771311060194"
+    },
+    "dk-0d630f6a88b7": {
+      "admission": {
+        "2321877076": {
+          "available": 12333764608,
+          "free": 13269094400,
+          "held": 398458880,
+          "held_by": [
+            "p09-coordinator-source-reports-brain"
+          ],
+          "label": "c:",
+          "need": 20971520,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 4194304,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 16777216,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "c:\\hive-work\\p09-checks\\pa-root-status-1796603774838553800",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\demo\\c5d": null,
+        "c:\\hive-work\\p09-checks\\pa-root-status-1796603774838553800": 39542
+      },
+      "op_key": "pa-root-status-1796603774838553800",
+      "outcome": "ok",
+      "pid": 37612,
+      "released_at": 1796603775.8559191,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796603774.8415601,
+      "rid": "dk-0d630f6a88b7",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410773741286537"
+    },
+    "dk-3c93d48a9a98": {
+      "admission": {
+        "2321877076": {
+          "available": 12896788480,
+          "free": 13832118272,
+          "held": 398458880,
+          "held_by": [
+            "p09-coordinator-source-reports-brain"
+          ],
+          "label": "c:",
+          "need": 268435456,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": 0,
+          "bytes": 268435456,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "c:\\hive-work\\amendment-20261206-bde864c5",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\amendment-20261206-bde864c5": null
+      },
+      "op_key": "pa-amendment-bde864c5-isolated-cpu",
+      "outcome": "ok",
+      "pid": 1272,
+      "released_at": 1796602355.7305727,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796598201.8038049,
+      "rid": "dk-3c93d48a9a98",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410718015826449"
+    },
+    "dk-ea2c5759ea15": {
+      "admission": {
+        "2321877076": {
+          "available": 12366585856,
+          "free": 13637459968,
+          "held": 734003200,
+          "held_by": [
+            "p09-coordinator-source-reports-brain",
+            "pa-amendment-bde864c5-isolated-cpu",
+            "p10-obs-allowance-r1b-mut-record-none-not-stopped"
+          ],
+          "label": "c:",
+          "need": 16777216,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 16777216,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\demo\\c5d": null
+      },
+      "op_key": "pa-amendment-bde864c5-own-accounting-20261206",
+      "outcome": "ok",
+      "pid": 39312,
+      "released_at": 1796602355.5663855,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796599057.9563367,
+      "rid": "dk-ea2c5759ea15",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410726572151714"
+    },
+    "dk-6bdbb300c9b1": {
+      "admission": {
+        "2321877076": {
+          "available": 12277575680,
+          "free": 13498118144,
+          "held": 683671552,
+          "held_by": [
+            "p09-coordinator-source-reports-brain",
+            "pa-amendment-bde864c5-isolated-cpu",
+            "pa-amendment-bde864c5-own-accounting-20261206"
+          ],
+          "label": "c:",
+          "need": 6291456,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 2097152,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\amendment-20261206-bde864c5",
+          "volume": 2321877076
+        },
+        {
+          "baseline": null,
+          "bytes": 4194304,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\amendment-20261206-bde864c5": null,
+        "c:\\hive-work\\demo\\c5d": null
+      },
+      "op_key": "pa-amendment-bde864c5-finalize-20261206",
+      "outcome": "ok",
+      "pid": 3396,
+      "released_at": 1796602355.9267683,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796602355.1291254,
+      "rid": "dk-6bdbb300c9b1",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410759541183791"
+    },
+    "dk-5f830f4c9a48": {
+      "admission": {
+        "2321877076": {
+          "available": 12424581120,
+          "free": 13645123584,
+          "held": 683671552,
+          "held_by": [
+            "p09-coordinator-source-reports-brain",
+            "pa-amendment-bde864c5-isolated-cpu",
+            "pa-amendment-bde864c5-own-accounting-20261206"
+          ],
+          "label": "c:",
+          "need": 109051904,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 100663296,
+          "kind": "temp",
+          "observe_growth": false,
+          "path": "c:\\users\\ianmy\\appdata\\local\\docker",
+          "volume": 2321877076
+        },
+        {
+          "baseline": null,
+          "bytes": 4194304,
+          "kind": "temp",
+          "observe_growth": false,
+          "path": "c:\\users\\ianmy\\appdata\\roaming\\docker",
+          "volume": 2321877076
+        },
+        {
+          "baseline": null,
+          "bytes": 4194304,
+          "kind": "temp",
+          "observe_growth": false,
+          "path": "c:\\users\\ianmy\\appdata\\roaming\\docker desktop",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\users\\ianmy\\appdata\\local\\docker": null,
+        "c:\\users\\ianmy\\appdata\\roaming\\docker": null,
+        "c:\\users\\ianmy\\appdata\\roaming\\docker desktop": null
+      },
+      "op_key": "pa09-x3-docker-probe-x3p-20261206T153739-16ba50",
+      "outcome": "ok",
+      "pid": 15368,
+      "released_at": 1796600266.7480745,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796600260.1600397,
+      "rid": "dk-5f830f4c9a48",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410738594991156"
+    },
+    "dk-4f0497ddfa4f": {
+      "admission": {
+        "2321877076": {
+          "available": 12332957696,
+          "free": 13553500160,
+          "held": 683671552,
+          "held_by": [
+            "p09-coordinator-source-reports-brain",
+            "pa-amendment-bde864c5-isolated-cpu",
+            "pa-amendment-bde864c5-own-accounting-20261206"
+          ],
+          "label": "c:",
+          "need": 109051904,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 100663296,
+          "kind": "temp",
+          "observe_growth": false,
+          "path": "c:\\users\\ianmy\\appdata\\local\\docker",
+          "volume": 2321877076
+        },
+        {
+          "baseline": null,
+          "bytes": 4194304,
+          "kind": "temp",
+          "observe_growth": false,
+          "path": "c:\\users\\ianmy\\appdata\\roaming\\docker",
+          "volume": 2321877076
+        },
+        {
+          "baseline": null,
+          "bytes": 4194304,
+          "kind": "temp",
+          "observe_growth": false,
+          "path": "c:\\users\\ianmy\\appdata\\roaming\\docker desktop",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\users\\ianmy\\appdata\\local\\docker": null,
+        "c:\\users\\ianmy\\appdata\\roaming\\docker": null,
+        "c:\\users\\ianmy\\appdata\\roaming\\docker desktop": null
+      },
+      "op_key": "pa09-x3-docker-probe-x3p-20261206T154448-d74962",
+      "outcome": "ok",
+      "pid": 30652,
+      "released_at": 1796600696.2482626,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796600688.8217638,
+      "rid": "dk-4f0497ddfa4f",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410742880960669"
+    }
+  },
+  "root_hold_at_receipt": "RESERVED; released only after final report/brain writes; canonical disk record is terminal authority",
+  "independent_descendant_extinction": null,
+  "native_provider_usage": null,
+  "additional_paid_api_calls": 0,
+  "logical_output_bytes_before_receipts": {
+    "C:\\hive-work\\p09-checks\\pa-root-stage-1796603377839470600\\receipt.json": 25226171,
+    "C:\\hive-work\\p09-checks\\pa-root-land-1796603531870009400\\receipt.json": 23161357
+  },
+  "allocated_growth": null,
+  "canonical_growth": null,
+  "remaining": [
+    "No measured campaign candidate, learning acceptance or canonical promotion; shared source integration is now scoped PASS.",
+    "X3 native evidence proves the retained hostile fixture boundary; output-flood strict bound is untested, commit-before-launch uses custodian timestamps rather than an independently bound event order, and some terminal booleans remain trusted-custodian assertions.",
+    "Resident gpt-oss identity is logical only; physical file/GPU binding unknown. No model swap or GPU/trainer permitted.",
+    "T-X4-01 uses a simulated transaction, not a real process kill; T-X4-02 measured rollback smoke is not covered. Patch round-trip is source rollback only.",
+    "PA03 skill source-review adapter to the production PA02 trusted registry is unwired. It cannot create training eligibility or live acceptance.",
+    "PA07 status refuses hidden case refs/artifacts and unmapped extra arms. project_status requires a trusted read-only caller; status_from_root enforces query_only.",
+    "PA06 outcome candidate binding is experiment/goal/family based; the current PA02 episode schema has no candidate_id. run_trials is Bernoulli synthetic. Successive halving and curriculum/transfer are not implemented.",
+    "PA04 structured readers and whitespace-token budgets are synthetic; M3 is deterministic consolidation, not outcome-informed learning. No LongMemEval reproduction.",
+    "A5 has no real measured descendants or quality/retention comparison. A3 has no runtime adapter compatibility or weight-learning evidence.",
+    "Store-guarded receipts/registries assume evaluator-owned custody. In-process Store ownership is not an OS isolation boundary.",
+    "Runner confirms direct children and job-close containment; independent descendant extinction and provider usage remain unknown."
+  ]
+}

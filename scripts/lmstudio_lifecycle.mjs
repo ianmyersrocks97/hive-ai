@@ -10,7 +10,15 @@ export async function execute(request, client) {
     throw new Error('explicit action and model required');
   if (action === 'capture') {
     const handle = client.llm.createDynamicHandle(model);
-    return { config: await handle.getLoadConfig() };
+    const config = await handle.getLoadConfig();
+    if (request.include_info !== true) return { config };
+    // Read-only logical identity of the CURRENT instance (instanceReference is immutable per load) and the
+    // exact LLM-resident list. Neither maps to a physical GGUF file; callers must not treat them as one.
+    const info = await handle.getModelInfo();
+    if (!info) throw new Error('model is not loaded');
+    const { lastUsedTime, ...stable } = info;
+    const loaded = (await client.llm.listLoaded()).map(m => ({ identifier: m.identifier, path: m.path }));
+    return { config, info: stable, loaded };
   }
   if (action === 'estimate') {
     if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('load config required');
@@ -37,8 +45,9 @@ export async function execute(request, client) {
 
 async function main() {
   const requestIndex = process.argv.indexOf('--request');
-  if (requestIndex < 0 || !process.argv[requestIndex + 1]) throw new Error('--request JSON file required');
-  const request = JSON.parse(readFileSync(process.argv[requestIndex + 1], 'utf8'));
+  if (requestIndex < 0 || !process.argv[requestIndex + 1]) throw new Error('--request JSON file or - for stdin required');
+  const requestSource = process.argv[requestIndex + 1];
+  const request = JSON.parse(readFileSync(requestSource === '-' ? 0 : requestSource, 'utf8'));
   const sdkRoot = request.sdk_root || process.env.HIVE_LMSTUDIO_SDK_ROOT;
   const require = createRequire(resolve(sdkRoot || dirname(fileURLToPath(import.meta.url)), 'package.json'));
   const entry = require.resolve('@lmstudio/sdk');

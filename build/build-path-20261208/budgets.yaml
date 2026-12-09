@@ -1,0 +1,33 @@
+# P0-8 budgets, from machine-baseline.json (measured 2026-12-08). Build Path §6.1.
+# Status: BLOCKED. Both drives are below the 15% reserve, so usable space is negative
+# and every tier cap computes to 0. Recompute after space is freed.
+measured: 2026-12-08
+source: machine-baseline.json
+reserve_pct: 15
+split_pct: {MODELS: 35, CACHE: 20, COLD: 20, HOT: 15, SLACK: 10}
+drives:
+  C:  # Samsung PM9A1 NVMe SSD. HOT, CACHE and the queue DB belong here.
+    total_gib: 460.2
+    free_gib: 29.5
+    reserve_gib: 69.0
+    usable_gib: -39.6
+  D:  # WD10EZEX SATA HDD (slow). COLD and MODELS fit here; HOT should not.
+    total_gib: 931.4
+    free_gib: 5.1
+    reserve_gib: 139.7
+    usable_gib: -134.6
+caps_gib: {MODELS: 0, CACHE: 0, COLD: 0, HOT: 0, SLACK: 0}
+status: blocked_reserve_breached
+to_unblock:
+  C_free_needed_gib: 39.6   # to reach 0 usable; more to get any HOT room
+  D_free_needed_gib: 134.6
+# Current weight already in these categories (not counted against caps until they exist):
+current_gib:
+  MODELS: {lmstudio: 38.3, d_models: 19.8, wan2gp: 56.4, comfyui: 13.1, hf_cache: 19.7}
+  CACHE: {gradle: 1.0, pnpm_store: 1.7, d_caches: 3.0, docker_wsl_vhdx: 13.5}
+  TOOLCHAIN: {jdk21: 0.3, docker_program: 3.9, android_sdk_d_tools_android: 23.4}
+per_task_defaults:  # P1-4; founder sets paid limits (Build Path §12.2)
+  wall_clock_h: null
+  retries: 2          # Spec v4 DEC-16: two failures of one class change the method
+  paid_spend_usd: 0   # Spec v4 DEC-29: 0 until the founder sets one
+  disk_gib: null

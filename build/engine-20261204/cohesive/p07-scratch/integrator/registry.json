@@ -1,0 +1,12 @@
+{
+  "capabilities": {
+    "media_review": {
+      "file": "media-review.zip",
+      "expect": "One staged editable media review bundle combining both verified child outputs with the native MP4 and its editable recipe; every member hash-bound.",
+      "actions": {"bundle": ["{python}", "integrate.py", "body"]},
+      "verify": ["{python}", "integrate.py", "verify"],
+      "repeat_safe": true,
+      "timeout_s": 120
+    }
+  }
+}

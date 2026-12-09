@@ -1,0 +1,1012 @@
+{
+  "at": 1796594438.342848,
+  "baseline_source_aggregate": "d05dac2446c2b9cd8e6919d24a3d1f75e139928a8d9aed57a71664bdcb4b9b95",
+  "branch": "build/prototype",
+  "canonical_work_ids": [
+    "sj-106ff9f84c6e",
+    "sj-1d99fba7bbc6",
+    "sj-2eb15f915929",
+    "sj-3ff304b61808",
+    "sj-6b8e03b50336",
+    "sj-8f1bf11ee1ac",
+    "sj-b5e23e47217a",
+    "sj-bddbc30736d9",
+    "sj-f732ca364858",
+    "sj-fb0d146b1ce4"
+  ],
+  "capability_dispositions": 48,
+  "coordinator_admission": "dk-bb2e4055a3ec",
+  "coordinator_attempts": [
+    {
+      "at": 1796586957.62356,
+      "error": "AttributeError: existing routing field is a string; retained it and appended new routing_events list",
+      "status": "failed_before_write"
+    },
+    {
+      "action": "read-only root hold query",
+      "at": 1796588249.20554,
+      "failure": "ReadOnlyStore.conn nonexistent; corrected to .get/.db; no writes"
+    },
+    {
+      "action": "terminal-v2 ingestion precheck",
+      "at": 1796588249.20554,
+      "failure": "case input_refs nonexistent; corrected to frozen refs before any writes"
+    },
+    {
+      "action": "p11 real-tree focused tests attempt1",
+      "at": 1796593564.6130643,
+      "evidence": "p11-scope-v2-root-tests.json",
+      "failure": "nonexistent test_control_yield.py; zero tests; corrected name to test_supervisor_control_yield.py;242PASS;bothholdsreleased"
+    },
+    {
+      "action": "readonly prelaunch inventory",
+      "at": 1796593564.6130643,
+      "evidence": "p11-runtime-scope-control-readonly-fix.json",
+      "failure": "WO.next_runnable requires Store and rejected ReadOnlyStore; no mutation. Controller switched to exact read predicate; new RO regression;30PASS"
+    },
+    {
+      "at": 1796595876.4491835,
+      "action": "root OBS preflight read-only",
+      "failure": "KeyError ok from treating local_profile.check return as boolean; returns measurement or raises. Corrected before any write or dispatch.",
+      "evidence": "p10-obs-marker-root-review-1796595380863423500.json"
+    },
+    {
+      "at": 1796595876.4491835,
+      "action": "fresh final staging payload scope correction",
+      "failure": "125 Python-only payload smoke passed but omitted console.html/windows_speech.ps1; preserved and superseded by fresh127-file source-layout stage. No source changed.",
+      "evidence": "p12-clean-stage-final-20261206T142158.json"
+    },
+    {
+      "action": "combined output-path review/preflight/launch invocation",
+      "outcome": "tool approval rejected before execution",
+      "reason": "approval required by policy; sandbox_approval disabled",
+      "resolution": "Separated same-tool review/read-only preflight/normal detached launch were allowed; no runtime effect from refused command."
+    },
+    {
+      "action": "separated readiness metadata update attempt1",
+      "outcome": "KeyError supervised_capture before any write",
+      "resolution": "Inspected existing launch_procedure key, updated only that wrapper pin under live hold."
+    }
+  ],
+  "current_supervisor": {
+    "heartbeat_at": 1796593564.3674889,
+    "owner": "sup-3416-b8004d",
+    "pid": 3416,
+    "token": "134410670836214207"
+  },
+  "deviations": "p09-procedure-deviations.json",
+  "directive": {
+    "path": "C:/Users/ianmy/.t3/userdata/attachments/f70b321c-e41e-47c7-862f-a51db9f388ad-f1597f8f-a1a8-4c4e-975b-89779b57368f-md.md",
+    "sha256": "2905e65ef2c07191422c4611ce61a72388180fcee753fcf421187f111a3fe8f0"
+  },
+  "extra_provider_spend_usd": 0,
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "lanes": {
+    "A_E": {
+      "canonical_checkpoint": null,
+      "comparison": "a87b9f7dff2730463455567eec00879ce717d633d2dddbf9fc01cf08e417a6a7",
+      "config": "83cf4c0a6fb4beead6e7bbd8b904073cc56ee0559be0d996121413148f6a13a9",
+      "diagnosis": "Installed Qwen3-0.6B HF base and soup-p02-gpu trainer found; no download required; only one enumerated GPU, current GPU headroom insufficient",
+      "gated_evaluation_seam_task": "ea7dfcbe-529c-4858-998d-f0fda9287f40",
+      "gated_evidence": "p09-adapter-gated-run003-evidence.json",
+      "gated_qualification": "p09-adapter-gated-run003-qualification.json",
+      "gated_readback": "p09-adapter-gated-run003-root-readback.json",
+      "gated_run_process": "p09-adapter-gated-run003-process.json",
+      "gated_seam": "PASS_SCOPED_INDEPENDENT_REVIEW",
+      "gated_seam_review": "p09-adapter-eval-seam-independent-review.json",
+      "gated_wrapper_review": "p09-adapter-gated-independent-review.json",
+      "gated_wrapper_review_fixes": "p09-adapter-gated-review-fixes.json",
+      "gated_wrapper_review_task": "5f51a0dc-bf6c-4f38-9ff8-6d424a876284",
+      "gated_wrapper_sha256": "1b093f2e7ace3502d3b45e905ff53a3286a39fd9a5c06f7afb95ad7a705763b3",
+      "gated_wrapper_task": "d5386851-0852-4f7c-aa59-9dd8c8a82cce",
+      "gated_wrapper_tests": "53 passed in 18.50s; admitted runner19.0s; dk-5d0c7c03f159 RELEASED",
+      "independent_review_task": "9a656df9-c20b-4c3a-b65f-aef53ff361d7",
+      "new_real_torch_run": true,
+      "ownership": "adapter runtime, registry, learning; parent owns physical demand/selection/dispatch",
+      "plumbing": {
+        "actual_optimizer_updates": 7,
+        "adapter_bytes": 9204512,
+        "serving": "real PEFT HTTP through Model(stub=True); ordinary gated path not yet exercised",
+        "specialist": false,
+        "status": "historical run002, not qualified by current runtime"
+      },
+      "plumbing_run003": {
+        "actual_optimizer_updates": 7,
+        "base_unchanged": true,
+        "case_verdicts": {
+          "adapter/marker": "PASS",
+          "adapter/retention": "PASS",
+          "base/marker": "FAIL",
+          "base/retention": "PASS"
+        },
+        "changed_lora_tensors": 224,
+        "gated_calls": 7,
+        "gated_tokens": {
+          "input": 168,
+          "output": 43
+        },
+        "parent_active_s": 161.14,
+        "scope": "controlled_fixture",
+        "serve_load_s": 12.53,
+        "serve_peak_rss_mib": 3655.8,
+        "specialist": false,
+        "total_lora_tensors": 224,
+        "train_peak_rss_mib": 4225.8,
+        "train_wall_s": 74.8
+      },
+      "provider": "claudeAgent",
+      "requested_model": "claude-sonnet-5-5",
+      "resources_released": true,
+      "review": "PASS_SUPERVISED_FRESH_CPU_FIXTURE",
+      "review_ref": "p09-adapter-lifecycle-final-review.json",
+      "runtime_sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "status": "PASS_CONTROLLED_FIXTURE_GATED",
+      "task_suffix": "37f6bee8-d874-4bf9-9b8e-99c3131215be",
+      "tests": "214 integrated affected passed on final m2/SW/AR bytes; 274 gateway tests/2skips separately; not additive broad suite"
+    },
+    "B_F": {
+      "actual_calls": 7,
+      "defect_job": "sj-1ac6d27be306",
+      "independent_review_task": "bcbd328c-eaf2-4950-860d-4d89dd47c8b9",
+      "independent_verdicts": {
+        "sj-1d99fba7bbc6": "failed, unchanged",
+        "sj-bddbc30736d9": "accepted development only",
+        "sj-fb0d146b1ce4": "rejected whole-result: exponential history growth and missing source documentation"
+      },
+      "new_independent_groups": false,
+      "new_jobs": [
+        "sj-1d99fba7bbc6",
+        "sj-bddbc30736d9",
+        "sj-fb0d146b1ce4"
+      ],
+      "observed_tokens": {
+        "input": 10206,
+        "output": 1487
+      },
+      "ownership": "read-only outcome/data/ordinary task/self-improvement discovery",
+      "provider": "claudeAgent",
+      "raw_outcomes": [
+        "FAILED",
+        "DELIVERED",
+        "DELIVERED"
+      ],
+      "requested_model": "claude-sonnet-5-5",
+      "review": "p09-residual-independent-review.json",
+      "review_addendum": "p09-residual-independent-review-addendum.json",
+      "status": "REVIEWED_NO_DEFENSIBLE_SPECIALIST",
+      "task_suffix": "1d9b2772-ae25-42f5-a575-6814a014e25d",
+      "training_gaps": [
+        "cheaper fixes remain",
+        "three correlated development groups, no untouched holdout/retention",
+        "no verified natural-task declarations",
+        "target model differs from trainable base"
+      ],
+      "training_target": null
+    },
+    "B_QWEN": {
+      "all_model_leases_settled": true,
+      "backend": "hive/qwen3-0.6b-base-only",
+      "calls": 3,
+      "gateway_active_s": 96.656,
+      "input_tokens": 3609,
+      "job_id": "sj-2eb15f915929",
+      "next": "Reviewed line_edit_v1 integrated at fabce357; measure packets and rerun same correlated task through registered supervisor, 2048/512/default two repairs.",
+      "output_tokens": 286,
+      "parent_active_s": 126.97,
+      "parent_link_correction": "p09-qwen-base-first-parent-field-correction.json",
+      "review": "p09-qwen-base-first-independent.json",
+      "review_task": "258f887e-7ff3-48be-9323-2cca3065ef57",
+      "reviewer_actual": "Claude Opus 5.5; prior Sonnet attribution corrected",
+      "root_readback": "p09-qwen-base-first-root-readback.json",
+      "service_disk_released": true,
+      "source_disk": "dk-5b97cc8534d7 RELEASED/confirmed after positive writer reconciliation",
+      "source_disk_proof": "p09-qwen-base-first-source-disk-released.json",
+      "specialist_eligible": false,
+      "status": "REAL_ORDINARY_GATED_BASE_SERVING_TASK_FAILED",
+      "task_class": "unknown",
+      "time_intervals_overlap": true,
+      "useful_task_accepted": false
+    },
+    "B_QWEN_LINE_FORMAT": {
+      "apply_count": 0,
+      "checks_run": 0,
+      "contract": "p09-public-log-line-edit.contract.json",
+      "contract_sha256": "4e20b0c30a2dea74a5536734e9872e4be0772ea33e60ba1d9e63cb703198c310",
+      "control": {
+        "maintenance_hold": true,
+        "pause": true,
+        "stop": false
+      },
+      "effective_harness_required": null,
+      "integration": "p09-line-reply-root-integration.json",
+      "job_id": "sj-3ff304b61808",
+      "packet_bounds": [
+        1567,
+        1891,
+        1651
+      ],
+      "packet_fit": "p09-line-reply-packet-fit.json",
+      "parse_count": 1,
+      "readback": "p09-qwen-line-root-readback.json",
+      "readback_sha256": "1571f2e7d30a55b3455dc882fcdbe4494f6bc53ad5e71259a8079e5bb9e17e32",
+      "review": "p09-line-reply-independent-review.json",
+      "same_source_group": true,
+      "service_disk": {
+        "outcome": "ok",
+        "rid": "dk-bc990fcccd7f",
+        "state": "RELEASED"
+      },
+      "source_disk": {
+        "automatic": true,
+        "outcome": "error",
+        "rid": "dk-05c4414e89a1",
+        "state": "RELEASED"
+      },
+      "source_sha256": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e",
+      "specialist_label": false,
+      "state": "FAILED",
+      "status": "REAL_QUEUED_SERVING_PASS_USEFUL_TASK_FAILED",
+      "submit": "p09-qwen-line-submit.json",
+      "task_class": "unknown",
+      "usage": {
+        "cache_native_usage": "unknown",
+        "calls": 3,
+        "input_tokens": 3580,
+        "model_latency_s": 249.671,
+        "nested_not_additive": true,
+        "output_tokens": 889,
+        "parent_active_s": 312.7
+      },
+      "useful_success": false
+    },
+    "B_qwen_base_only": {
+      "backend_applied": false,
+      "fix_report": "p09-base-route-fixes-report.md",
+      "limits": "Fake/isolated verification only; B1/I1 rereview underway. Real task classification UNKNOWN; no specialist claim.",
+      "ordinary_queue_run": false,
+      "source_hashes": {
+        "src\\hive\\m2_model.py": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba",
+        "src\\hive\\source_model_service.py": "bc86d8f3dfe95602f7294e923e1ea4921eedabfd278b77dbc12b5170630ad8c9",
+        "src\\hive\\source_workflow.py": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+        "src\\hive\\supervisor.py": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7"
+      },
+      "state": "AWAITING_FIX_REREVIEW",
+      "tests": {
+        "discrimination_failures_on_old_source": 12,
+        "focused": 68,
+        "related": 107
+      }
+    },
+    "B_source_context": {
+      "change": "source contract resident_context reuses existing foreground live admission",
+      "first_run": "66 pass, 1 test indexing error; repair pending rerun",
+      "owner": "coordinator",
+      "status": "PASS_SCOPED_REVIEW",
+      "tests": "7 new pass after retained assertion-index failure; preceding affected run66pass"
+    },
+    "B_trainable_base_route": {
+      "checker_v1_status": "DISCRIMINATING_INFRA_BLOCKED_FILE_SYMLINK_WINERROR_1314",
+      "checker_v2_scope": "actual junction plus simulated file symlink read-spy; actual file symlink UNKNOWN; v1 preserved",
+      "checker_worker": "a9a6fef9-022c-49fd-b8a0-499de8e37143 ordinal3",
+      "diagnosis": "p09-trainable-base-route-diagnosis.json",
+      "dispatched": false,
+      "first_useful_defect": "three retained public reserved-vram logs wrongly excluded from read-only outcome collection",
+      "implementation_model": "claude-sonnet-5-5",
+      "implementation_worker": "132955f2-3839-48a5-b2e0-b535b883a2b1",
+      "model": "gpt-6.1-sol",
+      "purpose": "Find minimal ordinary queued Qwen base path under canonical gate and exact ownership, before useful baseline tasks. No specialist eligibility claimed.",
+      "status": "IMPLEMENTATION_AND_INDEPENDENT_CHECKER_ACTIVE",
+      "worker": "a9a6fef9-022c-49fd-b8a0-499de8e37143"
+    },
+    "C": {
+      "specialist": null,
+      "status": "OPEN_NO_ELIGIBLE_SPECIALIST_TARGET_DATA"
+    },
+    "D_OpenGame": {
+      "build_attempts": 10,
+      "dependency_packages": 1406,
+      "evidence": "p09-opengame-acceptance-result.json",
+      "failed_build_attempts": 9,
+      "finished_game": false,
+      "independent_review": "p12-reader-opengame-independent-review.json",
+      "independent_review_task": "1f54ceb2-de93-4f23-b84a-24b8d89e0285",
+      "native_project": "d0b4b198-f152-40bd-8e04-35a233ce1b39",
+      "report": "p09-opengame-native-acceptance-report.md",
+      "resources_released": true,
+      "result_scope": "native scaffold + text write/read; fresh-process reopen and served-byte hashes",
+      "source_scope": "pinned sparse official checkout",
+      "status": "PASS_SCOPED_NATIVE_PERSISTENCE_REVIEWED",
+      "visual_acceptance": false
+    },
+    "D_media": {
+      "closure_sha256": "b4dd47ec9da3127f0f46c8a44f7f9dbf7e61c1ceda0cc3f434a4e939d2274e60",
+      "comparison": "54d5491a1cc1490fd4b792ba5394cdf52bad38a39af164a85527ef7726ac88c2",
+      "decision": "INCONCLUSIVE",
+      "ownership": [
+        "cohesive/p09-evaluator-private",
+        "cohesive/p09-evaluator-public-v1.json",
+        "cohesive/p09-media-*",
+        "cohesive/p09-evaluator-public-receipts",
+        "C:/hive-work/p09-media-apps"
+      ],
+      "promoted": false,
+      "provider": "claudeAgent",
+      "qualified_cap_check": "PASS",
+      "qualified_cases_pass": 4,
+      "requested_model": "claude-sonnet-5-5",
+      "status": "CANONICAL_QUALIFIED_TIE",
+      "task_suffix": "7dd06f38-648a-4d02-9352-52ff09481a4d",
+      "unknown": [],
+      "winner": null
+    },
+    "D_memory": {
+      "attempts": "CLI and MCP both refuse unsafe native-WAL/sql.js bridge; exact permitted pointer absent on readback",
+      "blocker": "CLI now resolves but refuses unsafe sql.js whole-image write to active native WAL database; native Windows bridge disabled after #3024",
+      "owner": "coordinator",
+      "ownership": [
+        "D:/Tools/studio-brain/memory.py",
+        "D:/Tools/studio-brain/brain.py",
+        "D:/Tools/studio-brain/profiles.json",
+        "D:/Tools/studio-brain/test_brain.py"
+      ],
+      "pending_count": 222,
+      "status": "SELECTIVE_RETRY_TESTED_LIVE_POINTER_PENDING",
+      "tests": "2 passed; earlier wrong-class invocation retained"
+    },
+    "D_other": {
+      "app_preservation_unverified": false,
+      "banner_blocker": "No valid signed update manifest newer than versionCode8",
+      "config_exact_original": true,
+      "jobs_awaiting_check": [
+        "sj-206f16fc3b21",
+        "sj-ad0176f5abf1"
+      ],
+      "native_t3_attempt": "native side/resume/cache remain OPEN; ordinary delegation is separate",
+      "native_writers_ended": true,
+      "new_native_pids": [
+        32148,
+        4040
+      ],
+      "old_native_pids_exited": true,
+      "opengame_followup": "Dependency closure and native persistence accepted within frozen scope; no visual or finished-game acceptance.",
+      "opengame_result": "p09-opengame-native-result.json",
+      "opengame_status": "PASS_SCOPED_NATIVE_PERSISTENCE_REVIEWED",
+      "opengame_task": "99357d46-49df-47b5-8a8b-20c3ac4a4009",
+      "prior_holds_confirmed_released": [
+        "dk-18469bc874f5",
+        "dk-57b4231bf8aa"
+      ],
+      "qualification_report": "p09-android-recovered-qualification.md",
+      "recovery_hold": "RELEASED",
+      "recovery_report": "p09-android-recovery-diagnosis.json",
+      "restoration_scope": "Original APK and 09:27 pre-test prefs restored; install timestamp changed; pre-boot prefs unknown; broader data not byte-compared",
+      "status": "EXACT_APKS_INSTALL_LAUNCH_PASS_BANNER_UNKNOWN",
+      "task_suffix": "74005beb-f546-497b-ad34-3f9513212a2d"
+    },
+    "E_resource": {
+      "change": "explicit CPU RAM/thread demand, existing slot count per device, same-owner bound service requests with individual accounting and unknown occupancy",
+      "log": "C:/hive-work/p09-checks/operational-20261206T082309/pytest.log",
+      "review_ref": "p09-adapter-shared-review.json",
+      "status": "SHARED_BOUNDARY_REVIEWED_WITH_TARGETED_G2_S1_FIXES",
+      "tests": "214 affected integration passed; 274 gateway tests/2skips; 53 wrapper/seam tests, separate overlapping runs"
+    },
+    "F": {
+      "activated": false,
+      "author_check": "PASS_NON_CERTIFYING",
+      "checker": "p09-path-preflight-check-v2.py",
+      "comparison": "db14727dd9bda4f3d36d73bf10c9aff43c5cf13d95f0f4f1d576de5a9fa982ce",
+      "compatible_revert": true,
+      "current_blocker": null,
+      "first_candidate": "sj-8f1bf11ee1ac",
+      "first_candidate_outcome": "FAILED_PREPARE_LINE_ENDINGS",
+      "first_hypothesis": "ol-a3c9433a43001d4a",
+      "hypothesis": "ol-d67c8ab8f10b5455",
+      "independent_evaluator_task": "aa604dbe-c6a4-4c4c-9344-1e3b11fbd40d",
+      "independent_review": "p09-path-preflight-independent-review.json",
+      "integration": "p09-path-preflight-source-integration.json",
+      "job_id": "sj-b5e23e47217a",
+      "native_author_task": "28970048-e607-4fc3-a4da-029684d8237a",
+      "native_invocation": "8c405fccb0954e688945a5f6b71875bb",
+      "next_checker_task": "fc4db4b9-da99-49ef-8bd1-cf54e7af9918",
+      "next_defect": "completed synchronous source failure leaves disk UNKNOWN; must preserve uncertainty for unconfirmed native writers",
+      "production_promoted": false,
+      "review": "PASS_SCOPED plus tested root follow-ups",
+      "runtime_evaluation": "coordinator-triggered existing OL.tick; supervisor owned submit/body/watch; development integration by coordinator",
+      "runtime_trace": "p09-runtime-advance-1796576958696902300.json",
+      "runtime_work_created": true,
+      "selection": "p09-path-preflight-selection.json",
+      "source_sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+      "source_snapshot_verification": "p09-source-overlay-r3-verification.json",
+      "status": "SELECTED_AND_REVIEWED_DEVELOPMENT_SOURCE_INTEGRATED",
+      "task_suffix": "3be75f13-15c3-427e-9c0d-639c7f1cb540"
+    },
+    "F_TERMINAL_V2": {
+      "activated": false,
+      "active_source_sha256": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+      "boundary": "p09-terminal-v2-root-boundary-decision.json",
+      "candidate_passed": 16,
+      "comparison": "f1669a47c598ef77cef1c86eb7915cbfa4f0e15b071155c58303067708c3c931",
+      "compatibility": "p09-terminal-v2-parent-review.json",
+      "compatible_stage_task": "f4ff7242-09b4-4387-8996-cec0cf4ca65c",
+      "evidence_class": "controlled_fixture",
+      "first_real_failed_job_release": {
+        "disk": "dk-05c4414e89a1",
+        "evidence": "p09-qwen-line-root-readback.json",
+        "job_id": "sj-3ff304b61808",
+        "outcome": "error",
+        "state": "RELEASED"
+      },
+      "hypothesis": "ol-89aae1f5f8dc5bdb",
+      "incumbent_failed": 5,
+      "incumbent_passed": 11,
+      "ingest": "p09-terminal-v2-independent-ingest.json",
+      "integration": "p09-terminal-v2-source-integration.json",
+      "job_id": "sj-6b8e03b50336",
+      "limits": "Broker-created writers outside Job Object contract; all ordinary descendants terminated even on passing checks. POSIX unexercised. v1 remains NONPROMOTED.",
+      "local_source_integrated": true,
+      "note": "Source later includes separately reviewed line-format integration. No policy activation/checkpoint.",
+      "paired_receipts": 32,
+      "retention_mode": "same_source_mechanism",
+      "runtime_evaluation_cycle": 33,
+      "runtime_hypothesis_state": "SELECTED_AWAITING_ACTIVATION",
+      "state": "LOCAL_DEVELOPMENT_INTEGRATED"
+    },
+    "F_terminal_disk": {
+      "activation_decision": "REFUSED",
+      "candidate_sha256": "76c4c2655b09c2651b5f7cb84bc594ad00e64e48b2f7e8585350917ac452077c",
+      "comparison": "20cd0c2e2c3c08f188504b2f67afe86682a0c1578c7228c29b264b67413ceca0",
+      "coordinator_helper_correction": "Pending own host hook must be consumed before treating a parked job as stopped; old helper refusal and no-op trace retained.",
+      "frozen_comparison_decision": "SELECTED",
+      "hook": "p09-terminal-host-hook.json",
+      "host_callback": "p09-terminal-native-callback-result.json",
+      "hypothesis": "ol-6016c644f585de41",
+      "independent_evaluator_task": "fc4db4b9-da99-49ef-8bd1-cf54e7af9918 ordinal3",
+      "independent_review": "p09-terminal-independent-review.json",
+      "job": "sj-f732ca364858",
+      "limitation": "A detached check grandchild wrote 9 seconds after candidate release; incumbent held UNCERTAIN.",
+      "own_checker": "PASS, 71.06s, non-certifying",
+      "paired_case_receipts": 24,
+      "retention_api": {
+        "canonical_api_used": false,
+        "report": "p09-operational-reviewed-retention-report.json",
+        "status": "FOCUSED_TESTS_PASS_AWAITING_INDEPENDENT_REVIEW"
+      },
+      "retention_record": "p09-terminal-retention-decision.json",
+      "retention_ref": "artifacts/32294a27340f2fe3cdbf1aba327e4fe0512b5771243862d6a324b6ac55bc175f.json",
+      "runtime_trace": "p09-runtime-advance-1796582092413260400.json",
+      "source_integrated": false,
+      "status": "NONPROMOTED_AFTER_OUT_OF_GATE_WRITER_REGRESSION",
+      "successor_acceptance_task": "fc4db4b9-da99-49ef-8bd1-cf54e7af9918 ordinal4"
+    },
+    "F_terminal_v2": {
+      "candidate_activated": false,
+      "comparison": "f1669a47c598ef77cef1c86eb7915cbfa4f0e15b071155c58303067708c3c931",
+      "evidence_class": "controlled_fixture",
+      "frozen_comparison_report": "p09-terminal-v2-comparison-freeze.json",
+      "hypothesis": "ol-89aae1f5f8dc5bdb",
+      "hypothesis_state": "SELECTED_AWAITING_ACTIVATION",
+      "job_id": "sj-6b8e03b50336",
+      "job_state": "DELIVERED",
+      "parent_compatibility": "16 frozen cases and 89 nearby tests PASS on labelled parent compatibility bytes; source locally integrated.",
+      "retention_mode": "same_source_mechanism",
+      "runtime_check": "PASS_NONCERTIFYING",
+      "state": "LOCAL_SOURCE_INTEGRATED_RUNTIME_EVALUATED_NOT_POLICY_ACTIVATED"
+    },
+    "P10_OBS_PREP": {
+      "controller_sha256": "17f8ab02e4b2906717b02ef8679212734de6257ac7fefde3c3fad1141a448104",
+      "controller_tests": 97,
+      "job_control_review": "p10-obs-job-control-review.json",
+      "job_control_state": "CLEARED_SUPERVISED_ONLY",
+      "packet_bounds": [
+        1508,
+        1832
+      ],
+      "packet_fit": "p10-obs-useful-packet-fit.json",
+      "preflight": "p10-obs-root-preflight-1796594354369216300.json",
+      "real_obs": true,
+      "report": "p10-obs-prep-report.md",
+      "requirements_sha256": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+      "review": "p10-obs-final-independent-review.json",
+      "review_task": "node:delegated-task:command%3Amcp%3Aeb334797-2b06-4a94-97a2-8f84db184ad2%3Athread-send%3Ap10-obs-independent-review-20261206-root",
+      "source_submitted": true,
+      "state": "ACCEPTED_MECHANICAL_REAL_RUN004",
+      "status": "CAPTURE_PASS_SOURCE_TASK_FAILED",
+      "submitted": true,
+      "tests": {
+        "failed": 0,
+        "fake_only": 36,
+        "real_obs": false
+      },
+      "useful_contract": "p10-obs-public-log.contract.json",
+      "wrapper_blockers": [],
+      "wrapper_sha256": "3a42903dd4551baee8d82a3585ea318fc6d2d4b09208611fa326a83615dc6bc2",
+      "wrapper_tests": 49,
+      "real_capture": true,
+      "job_id": "sj-106ff9f84c6e",
+      "next": "Future long-recording R1 guard repair; actual run004 accepted mechanical and useful job failed. No rerun.",
+      "actual_attempts": [
+        {
+          "root": "C:/hive-work/p10-obs/run-001",
+          "outcome": "FAILED_BEFORE_SPAWN",
+          "model_calls": 0,
+          "disk": "RELEASED/error",
+          "receipt": "p10-obs-run001-root-closure.json"
+        },
+        {
+          "root": "C:/hive-work/p10-obs/run-002",
+          "outcome": "FORCED_STOP_AFTER_GETVERSION_NOT_READY",
+          "native_obs": true,
+          "capture": false,
+          "model_calls": 0,
+          "disk": "RELEASED/error",
+          "receipt": "p10-obs-run002-root-closure.json"
+        },
+        {
+          "run": "run-003",
+          "closure": "p10-obs-run003-root-closure.json",
+          "sha256": "0486513e670e1b140ee0dd25e811a45b22cfbd8da852754246c3287adc345b18",
+          "status": "FAILED_PRE_TASK",
+          "OBS_ready": true,
+          "source_filter_readback": true,
+          "recording": "bad output path",
+          "exit": "graceful0",
+          "disk": "dk-6aa45e4501f4 RELEASED/error"
+        },
+        {
+          "run": "run-004",
+          "root": "C:/hive-work/p10-obs/run-004",
+          "status": "CLOSED_CLEAN",
+          "mechanical": "C01-C16 PASS",
+          "source_job": "sj-106ff9f84c6e FAILED",
+          "model_calls": 3,
+          "recording_seconds": 63.733,
+          "recording_bytes": 3781234,
+          "decoded_frames": 1912,
+          "stop": "graceful exit0",
+          "capture_disk": "dk-f7de58f91ce6 RELEASED/ok",
+          "source_disk": "dk-483b1abc28b3 RELEASED/error"
+        }
+      ],
+      "marker_fix_review": "p10-obs-marker-root-review-1796595380863423500.json",
+      "readiness_fix_task": "p10-obs-real-readiness-fix-20261206-root",
+      "supervised_duties": [
+        "C1 nonempty abort marker if controller exits pre-start",
+        "C2 restrict registered owner pause/hold if wrapper exits first"
+      ],
+      "job_state": "FAILED",
+      "model_calls": 3,
+      "source_checks": 3,
+      "source_checks_passed": 0,
+      "accepted_source_output": false,
+      "mechanical_check": "p10-obs-run004-mechanical-check.json",
+      "closure": "p10-obs-run004-root-closure.json",
+      "independent_review": "p10-obs-run004-independent-review.json"
+    },
+    "P10_residency": {
+      "arms": {
+        "full_reload_wall_s": 63.5966,
+        "resident_wall_s": 17.3959
+      },
+      "direct_http_calls": 10,
+      "direct_http_tokens": {
+        "input": 240,
+        "output": 56
+      },
+      "evidence": "p10-residency-pass1-evidence.json",
+      "lease_tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "limits": [
+        "One CPU host, one arm order; file-cache warmth confounded.",
+        "Direct server path, not ordinary gated requests.",
+        "No GPU/cache/general efficiency or useful-specialist claim.",
+        "Peak working-set samples do not prove simultaneous or uniquely resident physical memory."
+      ],
+      "matched_reply_pairs": 5,
+      "resources_released": true,
+      "review": "p10-residency-pass1-independent-review.json",
+      "root_readback": "p10-residency-pass1-root-readback.json",
+      "status": "PASS_SCOPED_INDEPENDENT_RECONCILIATION"
+    },
+    "P11_MAINTENANCE_SCOPE": {
+      "controller": "p11-runtime-scope-control.py",
+      "controller_review": "p11-runtime-scope-control-rereview.json",
+      "controller_review_pending": false,
+      "controller_sha256": "81b16f80b4869aa1ab2d3bb1476bde106ec7d1a252215def7292741882d15ed6",
+      "controller_tests": 30,
+      "fix_task": "2692bea1-4881-495e-b8bb-5f751719153a",
+      "integration": "p11-scope-v2-root-integration.json",
+      "orphan_evidence": "p11-maintenance-scope-orphan-released.json",
+      "orphan_reservation": "dk-aeb2ee46a28c",
+      "orphan_state": "RELEASED_CONFIRMED",
+      "reason": "Unrelated legacy composition pairs pending in ordinary full cycle; preserve no accepted-effect replay.",
+      "review": "p11-maintenance-scope-v2-independent-review.json",
+      "review_verdict": "C1_CLOSED_STATIC",
+      "status": "INTEGRATED_242_TESTS_PASS_FOUR_SCOPED_CYCLES_RECONCILED",
+      "supervisor_restart": "p09-runtime-restart-1796593484465600400.json",
+      "task": "b6934061-6b39-4576-b174-22f627b1e6e1",
+      "tests": "p11-scope-v2-root-tests.json"
+    },
+    "P11_RUNTIME_SCOPED": {
+      "actions": 1,
+      "cycles": [
+        32,
+        33,
+        34,
+        35
+      ],
+      "independent_review": "p11-runtime-scoped-independent-review.json",
+      "limits": [
+        "unattended recurrence not proven",
+        "strict loader behavior OPEN",
+        "full P11 OPEN",
+        "fetch/identity child counts inferred"
+      ],
+      "observe": {
+        "coalesced": 14,
+        "new_signatures": 3,
+        "quarantined": 0
+      },
+      "operational_state": "SELECTED_AWAITING_ACTIVATION",
+      "promoted": false,
+      "readback": "p11-runtime-scoped-readback.json",
+      "registered_runtime": true,
+      "review_sha256": "abf2574354fa24c2334deacc1616751aba068c9283422f1d13a38808c2682d34",
+      "same_scope_not_due": "p11-runtime-scope-cycle-1796593892097953800.json",
+      "scope_operator_directed": true,
+      "status": "PASS_SCOPED",
+      "watch_observations": 4,
+      "watch_origins": {
+        "operator_script_legacy": 2,
+        "supervisor_step": 2
+      }
+    },
+    "P11_UPSTREAM_RUNTIME": {
+      "blockers": [],
+      "fix_task": "07c676ff-623c-4bb9-bb13-00229f5f71b0",
+      "integration": "p11-upstream-root-integration.json",
+      "live_cycle": true,
+      "next": "Strict-loader qualification remains OPEN; unattended recurrence is not claimed.",
+      "registered": true,
+      "review": "p11-upstream-fixes-independent-review.json",
+      "runtime_review": "p11-runtime-scoped-independent-review.json",
+      "status": "TWO_SUPERVISED_RUNTIME_WATCH_CYCLES_PASS_SCOPED",
+      "strict_loader_qualification": "OPEN",
+      "tests": "p11-upstream-root-tests.json"
+    },
+    "P11_independent_review": {
+      "report": "p11-upstream-independent-review.json",
+      "runtime_recurrence": "Two supervisor-numbered cycles independently reconciled under root-directed scope changes; unattended recurrence unproven.",
+      "runtime_report": "p11-runtime-scoped-independent-review.json",
+      "state": "PASS_SCOPED_SUPERVISED_RUNTIME_RECONCILIATION",
+      "strict_loader_qualification": "OPEN"
+    },
+    "P11_upstream": {
+      "action_ref": "artifacts/4e26533a925d51d368f69a76a18910391026560f97a48feddcf4cae5e9bf6939.json",
+      "automatic_schedule": "Existing maintenance cadence integrated; real cycles supervised, unattended operation unproven",
+      "automatic_upgrade": false,
+      "canonical_key": "maintenance/upstream/peft-adapter-key-compatibility",
+      "claim_is_upstream_only": true,
+      "fixture_disk_readback": [
+        {
+          "observed_growth": {
+            "c:\\hive-work\\demo\\c5d": null,
+            "c:\\hive-work\\p11-checks\\upstream-20261206-a": 43279
+          },
+          "op_key": "p11-upstream-watch-check-20261206-a",
+          "outcome": "ok",
+          "rid": "dk-47ee6b54fb2b",
+          "state": "RELEASED"
+        }
+      ],
+      "installed_peft": "0.20.0",
+      "latest_report": "p11-runtime-scoped-readback.json",
+      "legacy_operator_observations": 2,
+      "published_at": "2026-11-19T15:30:52Z",
+      "registered_runtime_watch": true,
+      "report": "p11-upstream-readback.json",
+      "status": "PASS_SCOPED_RUNTIME_DEDUP_READBACK",
+      "supervisor_observations": 2,
+      "watch": "p11-upstream-watch.py"
+    },
+    "P12": {
+      "provider": "codex",
+      "requested_model": "gpt-6.1-sol",
+      "scope": "Actual consumer consolidation, 477 source bytes removed; no installed reclamation; final integrated qualification pending.",
+      "status": "SHARED_READER_CONSOLIDATED_INDEPENDENT_SCOPED_PASS",
+      "task_suffix": "370b7e81-1c44-4d9a-93ac-c0dde91cb022"
+    },
+    "P12_BROAD_SCOPE": {
+      "actual_worker": "Codex gpt-6.1-sol high",
+      "dependency_gap": "PyYAML imported by CLI startup but absent from project dependencies",
+      "dependency_gap_status": "Closed for staged core source layout: pinned PyYAML6.0.3 declared and independently reconciled. Optional host dependencies remain outside scope.",
+      "report": "p12-integrated-scope.json",
+      "router": "tester .95 / Sonnet .874 complexity .402",
+      "scope_files": 92,
+      "static_definitions": 1289,
+      "status": "PASS_AFFECTED_PUBLIC_SCOPE",
+      "task": "a91b147a-9a03-4ad6-bc55-052cddc08870",
+      "tests_not_run": false,
+      "final_freeze": "p12-final-test-freeze-integrated-20261206T141941.json",
+      "run": "C:/hive-work/p12-checks/integrated-20261206T141941",
+      "deselections": 6,
+      "result": "p12-integrated-result-integrated-20261206T141941.json",
+      "result_sha256": "54c9ac7553a6127474b05ee86cfa4086dc56305257a3e0f52e7d7b57a87fe395",
+      "passed": 1779,
+      "skipped": 6,
+      "deselected": 8,
+      "warnings": 2,
+      "wall_s": 749.6266183853149,
+      "source_drift": [],
+      "independent_review": "p12-integrated-independent-review.json",
+      "review_task": "p12-final-integrated-independent-review-20261206-root",
+      "independent_review_sha256": "759baf86d84e55df08cd9c46c9c745144792ba2727abc82788a81df6765706e7"
+    },
+    "P12_CLEAN_STAGE": {
+      "bytecode_files": 0,
+      "children_confirmed_exited": true,
+      "final_sync_required": false,
+      "installed_distribution_bytes": 483079,
+      "payload_files": 127,
+      "report": "p12-clean-stage-final-20261206T142158.json",
+      "reservation": "dk-8d1da8f4c317",
+      "reservation_state": "RELEASED/ok",
+      "runtime_dependency": "PyYAML==6.0.3",
+      "source_layout_not_wheel": true,
+      "stage": "C:/hive-work/p12-final-stage-20261206T142158",
+      "state": "PASS_SCOPED_FINAL_CORE_SOURCE_LAYOUT",
+      "wheel_sha256": "9f3bfb4965eb874431221a3ff3fdcddc7e74e3b07799e0e84ca4a0f867d449bf",
+      "review_task": "p12-final-clean-stage-independent-review-20261206-root",
+      "prior_preliminary_report": "p12-clean-stage-20261206T130959-38792.json",
+      "independent_review": "p12-final-clean-stage-independent-review.json",
+      "final_logical_bytes": 6449321,
+      "limits": [
+        "source layout not a built wheel",
+        "only selection status and shared read-only artifact CLI exercised",
+        "other scripts/configs/optional host runtimes outside staging"
+      ],
+      "independent_review_sha256": "797e396d30de9cd3d836b8390f4241f576a32e3b2636b7a2c2a383c3bd73edcf"
+    },
+    "P12_shared_reader": {
+      "checks": "28 pass/2 Windows symlink skips before and after;33 affected tests pass;20 evidence entries (18 ok,2 protected unopened),14 unique artifacts independently read",
+      "correction": "p12-artifact-reader-count-correction.json",
+      "full_P12_complete": false,
+      "implementations_after": 1,
+      "implementations_before": 2,
+      "independent_review": "p12-reader-opengame-independent-review.json",
+      "independent_review_task": "1f54ceb2-de93-4f23-b84a-24b8d89e0285",
+      "installed_bytes_reclaimed": 0,
+      "report": "p12-artifact-reader-integration.json",
+      "retained_backup_bytes": 85900,
+      "source_bytes_removed": 477,
+      "source_sha256": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381",
+      "status": "PASS_SCOPED_CONSOLIDATION_REVIEWED"
+    }
+  },
+  "native_token_cache_subscription_usage": "unknown",
+  "objectives": 12,
+  "principles": 15,
+  "production_promoted": false,
+  "publication": false,
+  "routing": "Ruflo hooks no-match/default; model route heuristic Opus recommendation; scoped Sonnet subscription selected per amended directive. Laya down/advisory only. Initial projectId delegate request rejected, no invocation; same provider retried shared with explicit repo cwd.",
+  "routing_events": [
+    {
+      "actual": "same Opus 5.5 reviewer, continuity with reproduced blocker",
+      "at": 1796586957.62356,
+      "extra_spend_usd": 0,
+      "router": "tester .95; Sonnet .709 heuristic",
+      "task": "CPU service B1/I1 rereview"
+    },
+    {
+      "actual": "existing Claude Sonnet 5.5 subscription",
+      "advisory": "tester .95; Sonnet .871662 complexity .405",
+      "at": 1796588249.20554,
+      "extra_spend_usd": 0,
+      "task": "P11 U1/U2 fixes"
+    },
+    {
+      "actual": "existing Claude Opus 5.5 subscription (T3 metadata)",
+      "advisory": "weak semantic memory-specialist .50; Sonnet .752 complexity .330",
+      "at": 1796588249.20554,
+      "correction": "Prior Sonnet label was incorrect; no measured native token usage.",
+      "extra_spend_usd": 0,
+      "prior_actual_label": "existing Claude Sonnet 5.5 subscription",
+      "task": "Qwen first run independent reconciliation"
+    },
+    {
+      "actual": "existing qualified Sonnet evaluator for mechanical compatibility; separate Opus judgment completed",
+      "advisory": "tester .95; weak Opus .499 uncertainty .741 complexity .432",
+      "at": 1796588249.20554,
+      "extra_spend_usd": 0,
+      "task": "Terminal v2 parent compatibility"
+    },
+    {
+      "actual": "reused Codex gpt-6.1-sol high",
+      "advisory": "architect .85 / Sonnet .983 complexity .572",
+      "at": 1796589911.8402526,
+      "extra_spend_usd": 0,
+      "result": "PASS_SCOPED",
+      "task": "Line decoder independent review"
+    },
+    {
+      "actual": "existing Claude Sonnet 5.5 subscription",
+      "advisory": "weak memory .49 / Sonnet .721 complexity .462",
+      "at": 1796589911.8402526,
+      "extra_spend_usd": 0,
+      "task": "OBS preparation"
+    },
+    {
+      "actual": "existing Claude Sonnet 5.5 subscription",
+      "advisory": "tester .95 / Sonnet .745 complexity .474",
+      "at": 1796589911.8402526,
+      "extra_spend_usd": 0,
+      "task": "Restrictive maintenance scope"
+    },
+    {
+      "actual_choice": "existing Sonnet 5.5 author",
+      "at": 1796591019.9531972,
+      "model_route": "weak Opus .50134, uncertainty .73695, complexity .45628",
+      "reason": "Bounded fix specified by independent Opus review; separate re-review retained",
+      "route": "tester .95",
+      "task": "maintenance scope C1 cadence repair",
+      "task_suffix": "2692bea1-4881-495e-b8bb-5f751719153a"
+    },
+    {
+      "actual": "reused authorized Claude Opus 5.5 review thread; execution metadata pending",
+      "at": 1796591959.6587164,
+      "extra_spend_usd": 0,
+      "model_route": {
+        "complexity": 0.556,
+        "confidence": 0.58385,
+        "model": "opus",
+        "uncertainty": 0.51047
+      },
+      "semantic": {
+        "agent": "performance",
+        "confidence": 0.43,
+        "weak": true
+      },
+      "task": "P10 OBS independent pre-run review"
+    },
+    {
+      "actual": "reused Sonnet 5.5",
+      "at": 1796593564.6130643,
+      "extra_spend_usd": 0,
+      "model_route": "Sonnet .8826 heuristic",
+      "route": "tester .95",
+      "task": "OBS root controller fixes"
+    },
+    {
+      "actual": "reused Codex gpt-6.1-sol high",
+      "at": 1796593564.6130643,
+      "extra_spend_usd": 0,
+      "model_route": "Sonnet .7153 heuristic",
+      "route": "tester .95",
+      "task": "P11 controller independent re-review"
+    },
+    {
+      "actual": "reused authorized Claude Opus 5.5 high for independent judgment and reviewer continuity",
+      "at": 1796594438.342848,
+      "extra_spend_usd": 0,
+      "model_route": "Opus .59834 uncertainty .39961 heuristic",
+      "route": "tester .95 keyword fallback",
+      "task": "OBS final wrapper/controller independent review"
+    },
+    {
+      "at": 1796595876.4491835,
+      "task": "OBS real-readiness fix",
+      "router": "tester .95; weak heuristic Opus .657 uncertainty .494",
+      "actual": "Reused Sonnet5.5 high author continuity",
+      "extra_cost_usd": 0
+    },
+    {
+      "at": 1796595876.4491835,
+      "task": "Final stage independent read-only review",
+      "router": "no-match coder .3; Opus .764 uncertainty .162",
+      "actual": "Reused Opus5.5 high, separate from stage author",
+      "extra_cost_usd": 0
+    },
+    {
+      "task": "p12-final-integrated-independent-review-20261206-root",
+      "router": "tester .95 / Sonnet .840 heuristic",
+      "actual": "reused gpt-6.1-sol high, bounded hash/arithmetic review; authorized subscription $0 extra"
+    },
+    {
+      "task": "p10-obs-real-output-path-fix-20261206-root",
+      "router": "coder .85 / Opus .856 uncertainty .219 heuristic",
+      "actual": "reused Sonnet 5.5 high author continuity; narrow serialization fix; authorized subscription $0 extra"
+    },
+    {
+      "task": "p10-obs-run004-independent-reconciliation-20261206-root",
+      "router": "no-match .3 / Sonnet .881 heuristic",
+      "actual": "Reused Opus5.5 high subscription for existing reviewer cross-ledger/cleanup judgment; $0 extra, native usage unknown."
+    },
+    {
+      "task": "p09-p12-capability-final-20261206-root",
+      "router": "tester .95 / Sonnet .805 heuristic",
+      "actual": "Reused gpt-6.1-sol high subscription for bounded existing inventory finalization; $0 extra, native usage unknown."
+    },
+    {
+      "at": 1796598267.4009385,
+      "task": "future OBS open-file allowance R1 repair",
+      "recommendation": {
+        "role": "coder",
+        "confidence": 0.85,
+        "model": "Sonnet",
+        "model_confidence": 0.93
+      },
+      "actual": "existing claude-sonnet-5-5 subscription author37f6bee8 ordinal11",
+      "extra_spend_usd": 0,
+      "native_usage": "unknown"
+    }
+  ],
+  "schema": "hive-p09-work-ledger-v1",
+  "source_disk_confirmation": "p09-terminal-source-disk-release-1796579403033249800.json",
+  "source_root": "C:\\hive-work\\cmp",
+  "state": "EXISTING_CHECKPOINT_RECONCILIATION_WITH_ADDITIVE_PA_ACTIVE",
+  "status": "OPEN",
+  "supervisor_current": {
+    "control": {
+      "maintenance_hold": true,
+      "maintenance_scope": null,
+      "pause": true,
+      "stop": false
+    },
+    "heartbeat_at": 1796594438.3162405,
+    "owner": "sup-3416-b8004d",
+    "pid": 3416,
+    "token": "134410670836214207"
+  },
+  "trained": true,
+  "trained_scope": "controlled plumbing fixture",
+  "updated_at": 1796598603.7753174,
+  "useful_specialist_trained": false,
+  "source_aggregate_sha256": "4bcb357857575ff19d28123784b1e11e765aa3adb390ae1cc7f82bb922463bcd",
+  "final_source_manifest": {
+    "path": "p09-p12-final-source-manifest.json",
+    "sha256": "52bcd2669485337ccba164cbbf08f167c91045abbfb2e2141d2327bb41b6e015"
+  },
+  "accounting": {
+    "path": "p09-p12-final-accounting.json",
+    "sha256": "94ed9ae32f57c0b6307a9fa9b66016a56bf1867a7a0841f4e181f28477219fcd",
+    "native_usage": "unknown",
+    "canonical_requests": 23,
+    "occupancy_records": 6,
+    "input_tokens": 21398,
+    "output_tokens": 3536
+  },
+  "preservation": {
+    "snapshot": "autonomous/operational-snapshots/cohesive-p09-final-audit-1796597528091250200/snapshot.json",
+    "sha256": "5ef49cf87d14b612f603c80f4a8feaf18361ca4af2f28985e0b0302ec5a28dbd",
+    "all_recorded_checks": true,
+    "model_config_equal": true,
+    "root_hold": "RESERVED at cutoff; release LAST after reports/memory"
+  },
+  "amendment_workstreams": {
+    "P09-P12-PA-20261206-bde864c5": {
+      "registration": "p09-p12-pa-amendment-registration.json",
+      "sha256": "ad8ddef61baf5d3f6f09a1426ebf794d6dc1f23caaec4b5a32ad49c19a2ead79",
+      "coordinator_thread": "bde864c5-0e8b-4ccb-84f0-4cfbe716d6d8",
+      "status": "ACTIVE_ISOLATED_IMPLEMENTATION",
+      "workspace": "C:/hive-work/amendment-20261206-bde864c5",
+      "duplicate_assignments": false
+    }
+  },
+  "capability_inventory": {
+    "path": "p09-p12-capability-delta-final.json",
+    "sha256": "830de04697bdf176a1293161f5bf3c27ce1002a1a2e6451c058cd421d657bcfc",
+    "root_reconciliation": "p09-p12-capability-delta-root-reconciliation.json",
+    "status": "FINAL_SCOPED_EVIDENCE_INVENTORY",
+    "original_rows": [
+      48,
+      15,
+      12
+    ],
+    "extensions": [
+      "X12",
+      "X14",
+      "X15"
+    ]
+  }
+}

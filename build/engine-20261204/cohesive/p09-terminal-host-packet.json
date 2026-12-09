@@ -1,0 +1,126 @@
+{
+  "pending": {
+    "invocation_id": "a92e4b9be9ee4bdaaa920aaaae8d7077",
+    "operation_id": "sj-f732ca364858/r1/propose#1",
+    "task_id": "sj-f732ca364858",
+    "route": "t3-claude",
+    "requirement_revision": 1,
+    "native_request_digest": "48e3a25e10c17ce96bcfcfbf0e12838708765fd2aa8a621e548ed00f87971093",
+    "request_ref": "artifacts/e86d9481d719a27ff30814d900ec4924fb76deea25c4501c81e93097ff817b38.json",
+    "host_request": {
+      "brief": "HIVE invocation a92e4b9be9ee4bdaaa920aaaae8d7077 (operation sj-f732ca364858/r1/propose#1, requirement r1). Work ONLY on: src/hive/source_workflow.py in your own checkout of the pinned base (base hash 7da0ff3f626730257ac9620e1cc5d68e375c8ed01d7bec4c9a7651804ac968c2). Reply with ONE JSON object: {\"request_digest\": \"48e3a25e10c17ce96bcfcfbf0e12838708765fd2aa8a621e548ed00f87971093\", \"files\": {\"src/hive/source_workflow.py\": \"<complete final text>\"}, \"summary\": \"<text>\"}. Echo request_digest exactly. Do not touch other files, start other sessions, or push anything.\n\nThe task packet below is authoritative and digest-bound (sha256 1455c8989c7b76ea13f2ba56e13f8d4719c3de20af2cfef8a839ca2998891f0f); follow its objective, every amendment and its current instructions. Its run/check wording describes HIVE's own checks: you return final file contents only.\n--- HIVE TASK PACKET sha256 1455c8989c7b76ea13f2ba56e13f8d4719c3de20af2cfef8a839ca2998891f0f ---\nHIVE source task: job sj-f732ca364858, operation sj-f732ca364858/r1/propose#1, requirement revision 1, pinned base 561aa33f0887cd6b1d135939e04327a4ba83fd87.\nWork directly in this workspace with the read, grep, glob and edit tools. Do NOT reply with JSON edits; change the file with the edit tool, keeping it syntactically valid.\nEditable files (only these): src/hive/source_workflow.py.\nRead these API files BEFORE editing (read-only, never edit them): src/hive/disk_admission.py.\nAfter editing, run EXACTLY the declared check command(s), from the workspace root, and use the output as feedback; fix and re-run until it passes:\n    C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -B -X utf8 -c \"import base64,json,os,subprocess,sys;c=json.loads(base64.b64decode(sys.argv[1]));raise SystemExit(subprocess.call(c['argv'],env=dict(os.environ,**c['env'])))\" eyJhcmd2IjpbIkM6L1VzZXJzL2lhbm15L0FwcERhdGEvTG9jYWwvUHJvZ3JhbXMvUHl0aG9uL1B5dGhvbjMxMS9weXRob24uZXhlIiwiLUIiLCItWCIsInV0ZjgiLCIuLy5oaXZlLWNoZWNrcy9jaGVja190ZXJtaW5hbF9kaXNrLnB5IiwiLiIsIi4vLi4vdGVybWluYWwtZGlzay1jaGVja3MiLCItLWV4cGVjdC1zaGEyNTYiLCJiZTVmMjJiYjhhZDk4OWIzNGNjNjM0OTliNDMyMjc1YmIzMzU0YWU3NDg2NWQ0MGI3YzI3NDA1ZGE2MmYzYTRhIl0sImVudiI6eyJQWVRIT05ET05UV1JJVEVCWVRFQ09ERSI6IjEifX0=\nDo not modify the checker or any other file. The 'N| ' prefixes in the source excerpt below are display-only line numbers, not file text.\n\n--- SOURCE PACKET ---\nOBJECTIVE: Fix the disk-hold leak in source_workflow.py: a source job that fails terminally after only positively completed synchronous operations leaves its disk hold UNCERTAIN (outcome unknown) although no writer remains, because _run_claimed's catch-all releases 'unknown' for every exception once started. Release the job's own hold with outcome 'error' in exactly two known-no-writer classes: (1) the drive loop gives up with no verified change after all allowed attempts, every attempt having completed; (2) a git subprocess in preparation completed with a non-zero exit (CalledProcessError). Use a typed signal or a recorded completion state, never message text, job ids or fixture names. KEEP 'unknown' (UNCERTAIN) for everything else: unclassified model/native-harness errors, NeedsReconciliation, Fenced, TimeoutExpired and any case where a writer or child may remain. Preserve success=ok, PreparationRepairable/Blocked=error, failure reasons and diagnostics.\nCONSTRAINT: Only edit src/hive/source_workflow.py (a small typed helper beside the failing code is fine). Never edit the checker, tests, config, assets or parent checkout; the checker is frozen.\nCONSTRAINT: Do NOT turn unknown into error for every exception: five checker cases (unclassified model exception, native harness exception, needs-reconciliation, fenced late writer, timed-out git subprocess) must stay UNCERTAIN/unknown and keep refusing re-admission.\nCONSTRAINT: Keep other disk_admission, lease, fence, step-receipt and park behaviour unchanged. Return the complete updated allowed file through the HIVE host callback; HIVE alone applies and checks it. No model calls, GPU, downloads or installs.\nALLOWED FILES: src/hive/source_workflow.py\nOmissions are marked; text outside the shown lines exists but is not shown.\n=== src/hive/source_workflow.py (lines 733-782 of 1854; omitted: 1-732, 783-1854)\n  733| def _run_claimed(s, job_id, j, c, stub_endpoint, until):\n  734|     if True:\n  735|         from . import disk_admission as DA\n  736|         dlease, outcome, started = None, \"error\", False\n  737|         try:\n  738|             if stub_endpoint and j.get(\"data_kind\") != \"stub\":\n  739|                 _mut(s, job_id, lambda x: x.update(data_kind=\"stub\"))\n  740|             fx = bool(stub_endpoint)\n  741|             RL.ensure_amendment(s, fixture=fx); RL.reconcile(s, fixture=fx)\n  742|             ok, why = RL.eligible(s, 1, 1, 1, category=\"local_inference\", fixture=fx)\n  743|             wl = j.get(\"work_lease\")\n  744|             now = time.time()\n  745|             if not wl or wl[\"expires_at\"] <= now:\n  746|                 if not ok: return _park(s, job_id, \"BLOCKED\", f\"resource envelope: {why}\", \"wait for resource availability or inspect campaign authority (`hive work grant` when authorized)\", \"resource\")\n  747|                 _mut(s, job_id, lambda x: x.__setitem__(\"work_lease\", {\"started_at\": now, \"expires_at\": now + LEASE_S, \"renewals\": (wl or {}).get(\"renewals\", -1) + 1}))\n  748|             dlease, jd = _admit_disk(s, job_id, c, fx)\n  749|             _mut(s, job_id, lambda x: x.update(disk_wake=None, disk_lease=dlease[\"rid\"], **({\"placement\": dlease[\"placement\"]} if \"placement\" in dlease else {})))\n  750|             jd.mkdir(parents=True, exist_ok=True)\n  751|             outcome, started = \"unknown\", True\n  752|             _drive(s, job_id, c, jd, stub_endpoint, until)\n  753|             finalize(s, job_id)\n  754|             outcome = \"ok\"\n  755|         except DA.DiskRefused as e:\n  756|             outcome = \"error\"   # admission refuses BEFORE any writer starts (also the harness route's first effect, recorded REFUSED by the bridge): the job's own hold is released, not left UNCERTAIN\n  757|             _mut(s, job_id, lambda x: x.update(disk_wake=e.wake))\n  758|             return _park(s, job_id, \"BLOCKED\", f\"disk admission: {e}\", \"automatic: recheck current free space and active reservations; uncertain writers need `hive work disk-release` evidence\", \"disk\")\n  759|         except PreparationRepairable as e:\n  760|             outcome = \"error\"\n  761|             return _park(s, job_id, \"PREPARATION_REPAIRABLE\", str(e), e.next_action, \"preparation\", items=e.items)\n  762|         except Blocked as e:\n  763|             outcome = \"error\"  # resource/model refusals have no native disk writer\n  764|             return _park(s, job_id, \"BLOCKED\", str(e), e.next_action, e.kind)\n  765|         except NeedsReconciliation as e: return _park(s, job_id, \"NEEDS_RECONCILIATION\", str(e), e.next_action, \"reconciliation\")\n  766|         except Paused as e:\n  767|             outcome = \"ok\"\n  768|             return _park(s, job_id, \"PAUSED\", str(e) or \"paused at a step boundary\", \"`hive work resume` then run again\", None)\n  769|         except Refence:\n  770|             outcome = \"ok\"   # clean step boundary: no writer is active\n  771|             raise\n  772|         except Fenced:\n  773|             raise   # stale owner: never park/fail a job another owner now holds\n  774|         except Exception as e:\n  775|             outcome = \"unknown\" if started else \"error\"\n  776|             return _park(s, job_id, \"FAILED\", f\"{type(e).__name__}: {str(e)[:300]}\", \"inspect the job's steps and logs; a new contract is needed for a different approach\", \"failed\", terminal=True)\n  777|         finally:\n  778|             if dlease: DA.release(s, dlease[\"rid\"], outcome)\n  779|         return s.get(JOB + job_id)\n  780| \n  781| \n  782| def _park(s, jid, state, reason, next_action, kind, items=None, terminal=False):\n=== src/hive/source_workflow.py (lines 869-873 of 1854; omitted: 1-868, 874-1854)\n  869|         diag = ck[\"diagnostic\"]\n  870|     else:\n  871|         _mut(s, jid, lambda x: x.update(last_diag=diag))\n  872|         raise RuntimeError(f\"no verified change after {max_att} attempts; last diagnostic: {diag['summary'] if diag else '-'}\")\n  873|     stop_here(\"behavior\")\n\n--- END HIVE TASK PACKET ---",
+      "deadline_ts": 1796583132.1101587,
+      "execution_owner": "t3",
+      "packet_sha256": "1455c8989c7b76ea13f2ba56e13f8d4719c3de20af2cfef8a839ca2998891f0f",
+      "provider": "claudeAgent",
+      "request_digest": "48e3a25e10c17ce96bcfcfbf0e12838708765fd2aa8a621e548ed00f87971093",
+      "result_schema": {
+        "files": {
+          "src/hive/source_workflow.py": "<complete final text>"
+        },
+        "request_digest": "48e3a25e10c17ce96bcfcfbf0e12838708765fd2aa8a621e548ed00f87971093",
+        "summary": "<text>"
+      }
+    },
+    "created_at": 1796581359.7806244
+  },
+  "artifact": {
+    "base_texts_ref": "artifacts/728f9b3525f2a109059210400935e3f6f80ead7e4c12de59645b9321e7528483.json",
+    "check_commands": [
+      "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -B -X utf8 -c \"import base64,json,os,subprocess,sys;c=json.loads(base64.b64decode(sys.argv[1]));raise SystemExit(subprocess.call(c['argv'],env=dict(os.environ,**c['env'])))\" eyJhcmd2IjpbIkM6L1VzZXJzL2lhbm15L0FwcERhdGEvTG9jYWwvUHJvZ3JhbXMvUHl0aG9uL1B5dGhvbjMxMS9weXRob24uZXhlIiwiLUIiLCItWCIsInV0ZjgiLCIuLy5oaXZlLWNoZWNrcy9jaGVja190ZXJtaW5hbF9kaXNrLnB5IiwiLiIsIi4vLi4vdGVybWluYWwtZGlzay1jaGVja3MiLCItLWV4cGVjdC1zaGEyNTYiLCJiZTVmMjJiYjhhZDk4OWIzNGNjNjM0OTliNDMyMjc1YmIzMzU0YWU3NDg2NWQ0MGI3YzI3NDA1ZGE2MmYzYTRhIl0sImVudiI6eyJQWVRIT05ET05UV1JJVEVCWVRFQ09ERSI6IjEifX0="
+    ],
+    "contract_ref": "artifacts/f732ca36485842f8160060b78c877306322dd639c87431b98b687013d09640d3.json",
+    "kind": "harness_bridge_request",
+    "native_config": {
+      "call_timeout_s": 180.0,
+      "context_length": 32768,
+      "global_paths": [],
+      "max_out": 4096,
+      "model": "claude-sonnet-5-5",
+      "read_files": [
+        "src/hive/disk_admission.py"
+      ],
+      "route": "t3-claude",
+      "sdk_root": "C:/hive-tools",
+      "state_root": "D:/hive-work/harness",
+      "timeout_s": 1800.0,
+      "upstream": [
+        "127.0.0.1",
+        1234
+      ]
+    },
+    "native_request": {
+      "allowed_files": [
+        "src/hive/source_workflow.py"
+      ],
+      "base_hash": "7da0ff3f626730257ac9620e1cc5d68e375c8ed01d7bec4c9a7651804ac968c2",
+      "deadline_ts": 1796583132.1101587,
+      "execution_owner": "",
+      "generation": 1,
+      "invocation_id": "a92e4b9be9ee4bdaaa920aaaae8d7077",
+      "model": "claude-sonnet-5-5",
+      "operation_id": "sj-f732ca364858/r1/propose#1",
+      "owner": "sw-29664-e96e5e",
+      "packet_digest": "1455c8989c7b76ea13f2ba56e13f8d4719c3de20af2cfef8a839ca2998891f0f",
+      "packet_ref": "artifacts/88493e51356311935c15093356ba4c24313756b42b8feda0b9cce132cd8ad535.json",
+      "requirement_revision": "r1",
+      "route": "t3-claude",
+      "source_tree_hash": "5f5ee8d5304661764c18addecdb72062c44001a91cf7e07613ad203d9cc00562",
+      "task_id": "sj-f732ca364858",
+      "workspace": "D:\\hive-jobs\\sj-f732ca364858\\work"
+    },
+    "native_request_digest": "48e3a25e10c17ce96bcfcfbf0e12838708765fd2aa8a621e548ed00f87971093",
+    "packet_text_ref": "artifacts/9361eff24e704fe7a0959c4bf588e5cc3a50e9776e9dcecc4f577461c598f7f0.json",
+    "packet_text_sha256": "1455c8989c7b76ea13f2ba56e13f8d4719c3de20af2cfef8a839ca2998891f0f",
+    "read_only_files": [
+      "src/hive/disk_admission.py"
+    ],
+    "requirement_revision": 1,
+    "requirement_revision_harness": "r1",
+    "schema": "hive-harness-bridge-request-v1",
+    "source_packet_ref": "artifacts/88493e51356311935c15093356ba4c24313756b42b8feda0b9cce132cd8ad535.json",
+    "source_request": {
+      "allowed_files": [
+        "src/hive/source_workflow.py"
+      ],
+      "base": {
+        "commit": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+        "workspace": "D:\\hive-jobs\\sj-f732ca364858\\work"
+      },
+      "deadline_unix": 1796583132.1101587,
+      "execution_owner": "t3-claude",
+      "fence": {
+        "generation": 1,
+        "owner": "sw-29664-e96e5e",
+        "requirement_revision": 1
+      },
+      "harness": {
+        "call_timeout_s": 180,
+        "context_length": 32768,
+        "max_out": 4096,
+        "model": "claude-sonnet-5-5",
+        "read_files": [
+          "src/hive/disk_admission.py"
+        ],
+        "route": "t3-claude",
+        "sdk_root": "C:/hive-tools",
+        "state_root": "D:/hive-work/harness",
+        "timeout_s": 1800
+      },
+      "harness_request_digest": "88585035acaadfec1a1d697e9c4f240cf028891f5cc379242200ef9f73278b57",
+      "invocation_id": "a92e4b9be9ee4bdaaa920aaaae8d7077",
+      "legacy_op_key": "sj-f732ca364858:propose#1:1",
+      "operation_id": "sj-f732ca364858/r1/propose#1",
+      "packet_ref": "artifacts/88493e51356311935c15093356ba4c24313756b42b8feda0b9cce132cd8ad535.json",
+      "requirement_revision": 1,
+      "schema": "hive-harness-request-v1",
+      "source_request_digest": "ce3e4776dd048bac899a0ade121cc74a749f553a292d85fbbbf736fb39ccee1b",
+      "task_id": "sj-f732ca364858"
+    },
+    "source_tree_hash": "5f5ee8d5304661764c18addecdb72062c44001a91cf7e07613ad203d9cc00562"
+  },
+  "task_text": "HIVE source task: job sj-f732ca364858, operation sj-f732ca364858/r1/propose#1, requirement revision 1, pinned base 561aa33f0887cd6b1d135939e04327a4ba83fd87.\nWork directly in this workspace with the read, grep, glob and edit tools. Do NOT reply with JSON edits; change the file with the edit tool, keeping it syntactically valid.\nEditable files (only these): src/hive/source_workflow.py.\nRead these API files BEFORE editing (read-only, never edit them): src/hive/disk_admission.py.\nAfter editing, run EXACTLY the declared check command(s), from the workspace root, and use the output as feedback; fix and re-run until it passes:\n    C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -B -X utf8 -c \"import base64,json,os,subprocess,sys;c=json.loads(base64.b64decode(sys.argv[1]));raise SystemExit(subprocess.call(c['argv'],env=dict(os.environ,**c['env'])))\" eyJhcmd2IjpbIkM6L1VzZXJzL2lhbm15L0FwcERhdGEvTG9jYWwvUHJvZ3JhbXMvUHl0aG9uL1B5dGhvbjMxMS9weXRob24uZXhlIiwiLUIiLCItWCIsInV0ZjgiLCIuLy5oaXZlLWNoZWNrcy9jaGVja190ZXJtaW5hbF9kaXNrLnB5IiwiLiIsIi4vLi4vdGVybWluYWwtZGlzay1jaGVja3MiLCItLWV4cGVjdC1zaGEyNTYiLCJiZTVmMjJiYjhhZDk4OWIzNGNjNjM0OTliNDMyMjc1YmIzMzU0YWU3NDg2NWQ0MGI3YzI3NDA1ZGE2MmYzYTRhIl0sImVudiI6eyJQWVRIT05ET05UV1JJVEVCWVRFQ09ERSI6IjEifX0=\nDo not modify the checker or any other file. The 'N| ' prefixes in the source excerpt below are display-only line numbers, not file text.\n\n--- SOURCE PACKET ---\nOBJECTIVE: Fix the disk-hold leak in source_workflow.py: a source job that fails terminally after only positively completed synchronous operations leaves its disk hold UNCERTAIN (outcome unknown) although no writer remains, because _run_claimed's catch-all releases 'unknown' for every exception once started. Release the job's own hold with outcome 'error' in exactly two known-no-writer classes: (1) the drive loop gives up with no verified change after all allowed attempts, every attempt having completed; (2) a git subprocess in preparation completed with a non-zero exit (CalledProcessError). Use a typed signal or a recorded completion state, never message text, job ids or fixture names. KEEP 'unknown' (UNCERTAIN) for everything else: unclassified model/native-harness errors, NeedsReconciliation, Fenced, TimeoutExpired and any case where a writer or child may remain. Preserve success=ok, PreparationRepairable/Blocked=error, failure reasons and diagnostics.\nCONSTRAINT: Only edit src/hive/source_workflow.py (a small typed helper beside the failing code is fine). Never edit the checker, tests, config, assets or parent checkout; the checker is frozen.\nCONSTRAINT: Do NOT turn unknown into error for every exception: five checker cases (unclassified model exception, native harness exception, needs-reconciliation, fenced late writer, timed-out git subprocess) must stay UNCERTAIN/unknown and keep refusing re-admission.\nCONSTRAINT: Keep other disk_admission, lease, fence, step-receipt and park behaviour unchanged. Return the complete updated allowed file through the HIVE host callback; HIVE alone applies and checks it. No model calls, GPU, downloads or installs.\nALLOWED FILES: src/hive/source_workflow.py\nOmissions are marked; text outside the shown lines exists but is not shown.\n=== src/hive/source_workflow.py (lines 733-782 of 1854; omitted: 1-732, 783-1854)\n  733| def _run_claimed(s, job_id, j, c, stub_endpoint, until):\n  734|     if True:\n  735|         from . import disk_admission as DA\n  736|         dlease, outcome, started = None, \"error\", False\n  737|         try:\n  738|             if stub_endpoint and j.get(\"data_kind\") != \"stub\":\n  739|                 _mut(s, job_id, lambda x: x.update(data_kind=\"stub\"))\n  740|             fx = bool(stub_endpoint)\n  741|             RL.ensure_amendment(s, fixture=fx); RL.reconcile(s, fixture=fx)\n  742|             ok, why = RL.eligible(s, 1, 1, 1, category=\"local_inference\", fixture=fx)\n  743|             wl = j.get(\"work_lease\")\n  744|             now = time.time()\n  745|             if not wl or wl[\"expires_at\"] <= now:\n  746|                 if not ok: return _park(s, job_id, \"BLOCKED\", f\"resource envelope: {why}\", \"wait for resource availability or inspect campaign authority (`hive work grant` when authorized)\", \"resource\")\n  747|                 _mut(s, job_id, lambda x: x.__setitem__(\"work_lease\", {\"started_at\": now, \"expires_at\": now + LEASE_S, \"renewals\": (wl or {}).get(\"renewals\", -1) + 1}))\n  748|             dlease, jd = _admit_disk(s, job_id, c, fx)\n  749|             _mut(s, job_id, lambda x: x.update(disk_wake=None, disk_lease=dlease[\"rid\"], **({\"placement\": dlease[\"placement\"]} if \"placement\" in dlease else {})))\n  750|             jd.mkdir(parents=True, exist_ok=True)\n  751|             outcome, started = \"unknown\", True\n  752|             _drive(s, job_id, c, jd, stub_endpoint, until)\n  753|             finalize(s, job_id)\n  754|             outcome = \"ok\"\n  755|         except DA.DiskRefused as e:\n  756|             outcome = \"error\"   # admission refuses BEFORE any writer starts (also the harness route's first effect, recorded REFUSED by the bridge): the job's own hold is released, not left UNCERTAIN\n  757|             _mut(s, job_id, lambda x: x.update(disk_wake=e.wake))\n  758|             return _park(s, job_id, \"BLOCKED\", f\"disk admission: {e}\", \"automatic: recheck current free space and active reservations; uncertain writers need `hive work disk-release` evidence\", \"disk\")\n  759|         except PreparationRepairable as e:\n  760|             outcome = \"error\"\n  761|             return _park(s, job_id, \"PREPARATION_REPAIRABLE\", str(e), e.next_action, \"preparation\", items=e.items)\n  762|         except Blocked as e:\n  763|             outcome = \"error\"  # resource/model refusals have no native disk writer\n  764|             return _park(s, job_id, \"BLOCKED\", str(e), e.next_action, e.kind)\n  765|         except NeedsReconciliation as e: return _park(s, job_id, \"NEEDS_RECONCILIATION\", str(e), e.next_action, \"reconciliation\")\n  766|         except Paused as e:\n  767|             outcome = \"ok\"\n  768|             return _park(s, job_id, \"PAUSED\", str(e) or \"paused at a step boundary\", \"`hive work resume` then run again\", None)\n  769|         except Refence:\n  770|             outcome = \"ok\"   # clean step boundary: no writer is active\n  771|             raise\n  772|         except Fenced:\n  773|             raise   # stale owner: never park/fail a job another owner now holds\n  774|         except Exception as e:\n  775|             outcome = \"unknown\" if started else \"error\"\n  776|             return _park(s, job_id, \"FAILED\", f\"{type(e).__name__}: {str(e)[:300]}\", \"inspect the job's steps and logs; a new contract is needed for a different approach\", \"failed\", terminal=True)\n  777|         finally:\n  778|             if dlease: DA.release(s, dlease[\"rid\"], outcome)\n  779|         return s.get(JOB + job_id)\n  780| \n  781| \n  782| def _park(s, jid, state, reason, next_action, kind, items=None, terminal=False):\n=== src/hive/source_workflow.py (lines 869-873 of 1854; omitted: 1-868, 874-1854)\n  869|         diag = ck[\"diagnostic\"]\n  870|     else:\n  871|         _mut(s, jid, lambda x: x.update(last_diag=diag))\n  872|         raise RuntimeError(f\"no verified change after {max_att} attempts; last diagnostic: {diag['summary'] if diag else '-'}\")\n  873|     stop_here(\"behavior\")\n",
+  "read_only_source_root": "D:\\hive-jobs\\sj-f732ca364858\\work",
+  "result_file": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-native-result.json",
+  "classification": "T3 native host assistance; runtime HIVE alone applies and checks"
+}

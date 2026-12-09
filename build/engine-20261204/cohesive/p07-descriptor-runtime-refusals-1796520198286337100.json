@@ -1,0 +1,138 @@
+{
+  "cases": [
+    {
+      "case": "changed",
+      "preparation": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-descriptor-changed-prepared-1796520168629695500.json",
+      "job": {
+        "amendments": [],
+        "binding_ref": null,
+        "blocker": "IntegrityError: registered tool changed since submission: C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\descriptor-changed\\registry.json",
+        "controls": [],
+        "created_at": "2026-12-06T01:22:48+00:00",
+        "cursor": 0,
+        "definition_ref": "artifacts/e27ff52db79a676bb1e436f625fdd6c908797194a4bcb07147bf7eead7557dbb.json",
+        "desired_state": "RUNNING",
+        "event_cursor": 766,
+        "generation": 1,
+        "goal": "Prompt07 changed tool refusal: inspect the bound local review only if the authorized descriptor and registry are still current.",
+        "history": [
+          {
+            "at": "2026-12-06T01:22:50+00:00",
+            "lease": {
+              "at": 1796520170.445778,
+              "generation": 1,
+              "owner": "ac662c18799c4c98b503675a506d669e",
+              "pid": 416,
+              "token": "134409937680653564"
+            },
+            "reason": "execution claimed from QUEUED",
+            "state": "RUNNING"
+          },
+          {
+            "at": "2026-12-06T01:22:50+00:00",
+            "reason": "IntegrityError: registered tool changed since submission: C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\descriptor-changed\\registry.json",
+            "state": "BLOCKED"
+          }
+        ],
+        "job_id": "wo-cdab80ee2ae356ab",
+        "kind": "work_order",
+        "lease": null,
+        "requirement_revision": 1,
+        "state": "BLOCKED",
+        "steps": [],
+        "tools": {
+          "authorized": [
+            "hive.goal",
+            "site.audit",
+            "site.preview",
+            "speech.transcribe",
+            "staged_app"
+          ],
+          "expansions": [],
+          "projection_ref": "artifacts/80e6cc4d45f1584ac3ada7611ccd896432a7ff32c40fee231be3f8956013cd93.json",
+          "registry_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\descriptor-changed\\registry.json",
+          "schema": "hive-tool-projection-v1",
+          "snapshot_revision": "b8780ba4e040a53179f9a94580ba8686fd692b1bc2a7b3c9a3af64c2bf740f30"
+        },
+        "usage": {
+          "active_s": 0.0,
+          "cached_tokens": 0,
+          "input_tokens": 0,
+          "model_calls": 0,
+          "output_tokens": 0
+        }
+      },
+      "zero_tool_attempts": true,
+      "controller": "terminal transition occurred before claim poll; safe hold/incomplete receipt retained; no observed claim-timing assertion"
+    },
+    {
+      "case": "removed",
+      "preparation": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-descriptor-removed-prepared-1796520196360038900.json",
+      "run": {
+        "controller_refusal": "terminal transition preceded claim observation; safely held; do not claim one observed invocation",
+        "no_claim_timing_assertion": true
+      },
+      "job": {
+        "amendments": [],
+        "binding_ref": null,
+        "blocker": "IntegrityError: registered tool changed since submission: C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\descriptor-removed\\registry.json",
+        "controls": [],
+        "created_at": "2026-12-06T01:23:16+00:00",
+        "cursor": 0,
+        "definition_ref": "artifacts/847906ba2410a53adf7a2b68ad456ab40c5751e429b4d6bb47f7749b8f5bf455.json",
+        "desired_state": "RUNNING",
+        "event_cursor": 770,
+        "generation": 1,
+        "goal": "Prompt07 removed tool refusal: inspect the bound local review only if the authorized descriptor and registry are still current.",
+        "history": [
+          {
+            "at": "2026-12-06T01:23:18+00:00",
+            "lease": {
+              "at": 1796520198.2440557,
+              "generation": 1,
+              "owner": "402c1d233045409d938fa77312909022",
+              "pid": 32448,
+              "token": "134409937958892224"
+            },
+            "reason": "execution claimed from QUEUED",
+            "state": "RUNNING"
+          },
+          {
+            "at": "2026-12-06T01:23:18+00:00",
+            "reason": "IntegrityError: registered tool changed since submission: C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\descriptor-removed\\registry.json",
+            "state": "BLOCKED"
+          }
+        ],
+        "job_id": "wo-1b519618af97a8dc",
+        "kind": "work_order",
+        "lease": null,
+        "requirement_revision": 1,
+        "state": "BLOCKED",
+        "steps": [],
+        "tools": {
+          "authorized": [
+            "hive.goal",
+            "site.audit",
+            "site.preview",
+            "speech.transcribe",
+            "staged_app"
+          ],
+          "expansions": [],
+          "projection_ref": "artifacts/da00fc50a4ed58137c7bc4283e2516361e1715ca67072f3313e82192f69b5be9.json",
+          "registry_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\descriptor-removed\\registry.json",
+          "schema": "hive-tool-projection-v1",
+          "snapshot_revision": "1a9e13103c25255df46f4fa7046eed6ece372c362ebc08571169eadd7a11420d"
+        },
+        "usage": {
+          "active_s": 0.0,
+          "cached_tokens": 0,
+          "input_tokens": 0,
+          "model_calls": 0,
+          "output_tokens": 0
+        }
+      },
+      "zero_tool_attempts": true
+    }
+  ],
+  "scope": "Actual queued jobs refused changed/removed isolated registry before any tool attempt. Fast terminal controller refusal is retained, not relabelled observed claim. No accepted effect rerun."
+}

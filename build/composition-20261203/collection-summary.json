@@ -1,0 +1,155 @@
+﻿{
+  "jobs": [
+    [
+      "coach",
+      "VERIFIED"
+    ],
+    [
+      "gala",
+      "VERIFIED"
+    ],
+    [
+      "research",
+      "BLOCKED"
+    ],
+    [
+      "research-required",
+      "BLOCKED"
+    ],
+    [
+      "research-bounded",
+      "BLOCKED"
+    ],
+    [
+      "later",
+      "VERIFIED"
+    ]
+  ],
+  "runtime": {
+    "actual_provider_calls": 27,
+    "reservation_settlements": 28,
+    "processed_tokens": 22960,
+    "input_tokens": 18308,
+    "output_tokens": 4652,
+    "active_s": 210.357,
+    "remaining_tokens": 1040,
+    "window_end": "2026-12-04T04:55:27Z",
+    "additional_paid_api_spend": 0,
+    "development_tokens_used": null,
+    "development_remainder": null,
+    "development_meter": "unavailable; no fabricated total",
+    "codex_worker_dispatches": 5,
+    "pre_dispatch_reconciliation": {
+      "active_s": 6.347,
+      "category": "local_inference",
+      "desktop_profile": {
+        "limits": {
+          "disk_reserve_mib": 512,
+          "gpu_reserve_mib": 1024,
+          "incremental_request_mib": 512,
+          "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+          "ram_reserve_mib": 2048,
+          "schema": 1
+        },
+        "measured": {
+          "at": 1796358882.7667985,
+          "disk_free_mib": 3710,
+          "gpu_free_mib": 3061,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 13242,
+          "obs_running": true,
+          "ram_available_mib": 7910
+        },
+        "profile": "interactive_obs",
+        "resident_policy": "keep current base; one heavy lease; no automatic model swaps"
+      },
+      "expires_at": 1796360682.414082,
+      "fixture": false,
+      "in": 970,
+      "op_key": "wo-15490bd1f889e959:composition:choose:0:1:0:0",
+      "out": 1024,
+      "outcome": "not_dispatched",
+      "pid": 32116,
+      "reserved_at": 1796358882.414082,
+      "rid": "rl-849f0948a4a7",
+      "settled_at": 1796358887.0124805,
+      "settled_usage": {
+        "in": 0,
+        "out": 0,
+        "active_s": 6.347
+      },
+      "state": "SETTLED",
+      "timeout_s": 120,
+      "token": "134408324818326173",
+      "reconciliations": [
+        {
+          "before": {
+            "active_s": 120.0,
+            "in": 970,
+            "out": 1024
+          },
+          "after": {
+            "in": 0,
+            "out": 0,
+            "active_s": 6.347
+          },
+          "authority": "Operator correction from verified pre-dispatch evidence; no increase to authorized 24000 token cap",
+          "evidence": {
+            "job": "wo-15490bd1f889e959",
+            "reason": "campaign day 5 attempt cap reached",
+            "model_calls_file_exists": false,
+            "spend_ledger": [
+              {
+                "cost_usd": 0.0,
+                "kind": "reservation",
+                "model": "openai/gpt-oss-20b",
+                "prev_sha256": "",
+                "reservation_id": "1adca5e6c5164ce4859ae51034a9ea23",
+                "run_id": "m2-1796358882-7bd0",
+                "seq": 0,
+                "task_id": "source_edit#1"
+              },
+              {
+                "kind": "release",
+                "prev_sha256": "8cf3f6f5ec678ff78c656c597acf4234db143416335ff45c3557bc174b10a6d9",
+                "reservation_id": "1adca5e6c5164ce4859ae51034a9ea23",
+                "seq": 1
+              }
+            ],
+            "bugfix": "source_call now checks dispatch_ticket.used"
+          },
+          "at": "2026-12-04T04:39:47+00:00"
+        }
+      ]
+    },
+    "legacy_source_job_tokens": 10425
+  },
+  "continuity": {
+    "checkpoint_state": "PAUSED",
+    "checkpoint_cursor": 1,
+    "completed_step_unchanged": true,
+    "old_supervisor_pid": 28172,
+    "restarted_supervisor_pid": 5588,
+    "later_request_used_retained_recipe": true,
+    "later_process": true,
+    "host_reboot": false,
+    "rollback": {
+      "from": "artifacts/56d3c7ab85bc5ffeeea993e5243a6dac51d0069e616802609762b3c1fc40a32b.json",
+      "to": "artifacts/bdc8a7e45d18b35ec928786e34fe09de88514682cfc9bc61cd386d247a9609b9.json",
+      "reason": "Verify restoration after accepted recipe was used on ordinary work; keep recorded comparisons",
+      "at": "2026-12-04T04:44:08+00:00"
+    },
+    "final_supervisor": {
+      "control": {
+        "pause": false,
+        "stop": false
+      },
+      "pid": 3240,
+      "alive": true,
+      "heartbeat_at": 1796359881.7284906,
+      "episodes": 13,
+      "maintenance_runs": 9,
+      "source_jobs": 7
+    }
+  }
+}

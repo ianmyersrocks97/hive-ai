@@ -1,0 +1,32 @@
+........F....                                                            [100%]
+================================== FAILURES ===================================
+________________ test_reconcile_keeps_unknown_runner_attached _________________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/body2/test_reconcile_keeps_unknown_r0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216F00726D0>
+
+    def test_reconcile_keeps_unknown_runner_attached(tmp_path, monkeypatch):
+        root, jid, counter = fixture(tmp_path, "3")
+        m = mind(root, jid)
+        wait_for(lambda: (r := body_rec(root, jid))[1] and r[1].get("adapter"))
+        m.kill(); m.wait(10)
+        monkeypatch.setattr(B, "_start_token", lambda pid: None)               # runner becomes inaccessible
+        s = Store(root)
+        out = B.reconcile(s, job_key=W.JOB + jid, fence=None, operation_id=f"{jid}/r1/step-1")
+        assert out["state"] == "RUNNING" and out["readback"] is None           # no readback while identity is unknown
+        s.close()
+        monkeypatch.undo()
+        done = W.run_job(root, jid)
+>       assert done["state"] == "VERIFIED", done["blocker"]
+E       AssertionError: no remaining action: Refused: tests must not touch the real canonical accounting store: pass fixture=True / set HIVE_RESOURCE_FIXTURE=1, or point AMEND_FILE at a temporary canonical store
+E       assert 'BLOCKED' == 'VERIFIED'
+E         
+E         - VERIFIED
+E         + BLOCKED
+
+tests\test_body_jobs.py:248: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_body_jobs.py::test_reconcile_keeps_unknown_runner_attached
+1 failed, 12 passed in 21.06s
+
+--- stderr ---

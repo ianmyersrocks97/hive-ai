@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="18" time="2.800" timestamp="2026-12-05T18:23:36.619419-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_outcome_learning" name="test_collect_and_readiness_leave_the_filesystem_and_store_unchanged" time="0.214" /><testcase classname="tests.test_outcome_learning" name="test_missing_store_is_refused_not_created" time="0.031" /><testcase classname="tests.test_outcome_learning" name="test_readonly_store_cannot_write" time="0.113" /><testcase classname="tests.test_outcome_learning" name="test_readonly_dataset_is_the_same_label_definition_as_the_trainer" time="0.163" /><testcase classname="tests.test_outcome_learning" name="test_labels_come_from_canonical_receipts_not_invocation_rows_and_infra_is_not_a_negative" time="0.156" /><testcase classname="tests.test_outcome_learning" name="test_annotations_never_certify_a_label_and_need_provenance" time="0.123" /><testcase classname="tests.test_outcome_learning" name="test_tampered_or_missing_outcome_evidence_removes_the_label" time="0.181" /><testcase classname="tests.test_outcome_learning" name="test_check_log_hash_is_verified_independently_with_crlf_normalisation" time="0.129" /><testcase classname="tests.test_outcome_learning" name="test_protected_paths_are_never_opened" time="0.063" /><testcase classname="tests.test_outcome_learning" name="test_every_attempt_failed_rejected_and_superseded_is_kept_with_exact_effort" time="0.098" /><testcase classname="tests.test_outcome_learning" name="test_unknown_usage_stays_null_and_native_is_never_double_counted" time="0.112" /><testcase classname="tests.test_outcome_learning" name="test_unsettled_lease_is_not_a_measurement" time="0.095" /><testcase classname="tests.test_outcome_learning" name="test_related_copies_and_ancestry_share_one_group_and_callers_cannot_separate_them" time="0.215" /><testcase classname="tests.test_outcome_learning" name="test_transitive_ancestry_links_through_an_uncollected_job" time="0.173" /><testcase classname="tests.test_outcome_learning" name="test_fixture_data_is_labelled_and_never_counts_as_real" time="0.156" /><testcase classname="tests.test_outcome_learning" name="test_stub_jobs_are_not_real" time="0.095" /><testcase classname="tests.test_outcome_learning" name="test_thresholds_are_unchanged_and_two_labels_stay_collecting_data" time="0.180" /><testcase classname="tests.test_outcome_learning" name="test_work_order_outputs_are_hash_checked_and_usage_rows_dedup" time="0.100"><failure message="KeyError: 'state'">w = &lt;test_outcome_learning.W object at 0x0000015DE228FAD0&gt;
+tmp_path = WindowsPath('C:/hive-work/p08-checks/p08-outcome1-63595bd6/pytest/test_work_order_outputs_are_ha0')
+
+    def test_work_order_outputs_are_hash_checked_and_usage_rows_dedup(w, tmp_path):
+        out = tmp_path / "out" / "step-1" / "attempt-1"
+        out.mkdir(parents=True)
+        (out / "audit.md").write_bytes(b"report")
+        d = w.s.put_artifact({"input_manifest": {"index.html": "ab" * 32}, "order": {"goal": "g", "composition": {"backend": "openai/gpt-oss-20b"}, "steps": [{"capability": "site.audit"}]}})
+        steps = [{"capability": "site.audit", "accepted": str(out / "audit.md"), "output_manifest": {"audit.md": sha(b"report")},
+                  "attempts": [{"state": "REJECTED", "reserved_s": 120}, {"state": "ACCEPTED", "reserved_s": 120, "observation": {"ok": True}}]}]
+        w.s.set("workorder/job/wo-1", {"job_id": "wo-1", "kind": "work_order", "state": "VERIFIED", "definition_ref": d, "steps": steps, "goal": "audit", "composition": {"family": "fam-1"}, "usage": {}})
+        w.s.set("workorder/job/wo-2", {"job_id": "wo-2", "kind": "work_order", "state": "BLOCKED", "definition_ref": d, "steps": [], "blocker": {"kind": "resource"}, "composition": {}})
+        w.close()
+        row = lambda att, model: {"task_id": "wo-1", "step": 0, "attempt": att, "model": model, "model_calls": 1 if model != "local-tool" else 0, "fresh_input_tokens": 10, "output_tokens": 4, "active_s": 0.5, "observation_ref": f"artifacts/{att:064x}.json", "seq": att}
+        lines = [row(1, "local-tool"), row(2, "openai/gpt-oss-20b"), dict(row(2, "openai/gpt-oss-20b"), seq=7, prev_sha256="x")]  # the last repeats attempt 2's identical evidence
+        (w.root / "workorder-usage.jsonl").write_text("\n".join(json.dumps(x) for x in lines), encoding="utf-8")
+        doc = OL.collect(w.root, ["wo-1", "wo-2"])
+        r, b = doc["records"]
+        assert r["outcome"]["class"] == "verified_work_order" and r["outcome"]["skill_applicability_label"] is None and b["outcome"]["class"] == "blocked"
+&gt;       assert [a["state"] for a in r["attempts"]] == ["REJECTED", "ACCEPTED"] and r["total_effort"]["in"]["value"] == 20 and r["total_effort"]["calls"]["value"] == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_outcome_learning.py:319: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = &lt;list_iterator object at 0x0000015DE22D5570&gt;
+
+&gt;   assert [a["state"] for a in r["attempts"]] == ["REJECTED", "ACCEPTED"] and r["total_effort"]["in"]["value"] == 20 and r["total_effort"]["calls"]["value"] == 1
+            ^^^^^^^^^^
+E   KeyError: 'state'
+
+tests\test_outcome_learning.py:319: KeyError</failure></testcase></testsuite></testsuites>

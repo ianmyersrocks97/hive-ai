@@ -1,0 +1,58 @@
+{
+  "schema": "hive-p04-review-routing-v1",
+  "primary": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Fresh independent Sol read-only acceptance audit of P04 actual canonical handoff wo-530e2eece0b4e727 VERIFIED at revision2: routed side requests while actual main inference, in-flight cancellation late result discarded, two rejected misleading answers preserved, focused third useful answer reviewed/promoted once, late amendment and stale resume refusal, exact five-member ZIP reopened via CLI/HTTP. Identify overclaims or missing evidence; no writes/tests/inference/live controls/private evaluators.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.26080000028014183,\n    \"throughput\": \"3834 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.36\n    },\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.34\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.32\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.965216390493433,\n  \"uncertainty\": 0,\n  \"complexity\": 0.6222881355932203,\n  \"reasoning\": \"Complexity: 62% | High-complexity indicators: audit | Confidence: 97% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.9334322033898304\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0\n    }\n  ],\n  \"inferenceTimeUs\": 155.2999997511506,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "supplement": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Supplement the existing P04 runtime acceptance audit read-only: verify new p04-stale-promotion-check.json and canonical task.promotion_rejected evidence, unpromoted deterministic child sq-372dfd9129317a5b to parent wo-530e2eece0b4e727 expected1/current2. No implementation, tests, model calls or controls. Keep prior PASS_SCOPED_RUNTIME quality/native T3 limits.\",\n  \"routing\": {\n    \"method\": \"semantic-native\",\n    \"backend\": \"native VectorDb (HNSW)\",\n    \"latencyMs\": 0.35429999977350235,\n    \"throughput\": \"2822 routes/s\"\n  },\n  \"matchedPattern\": \"feature-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.46\n    },\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.43\n    },\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.37\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"architect\",\n    \"confidence\": 0.46,\n    \"reason\": \"Semantic similarity to \\\"feature-task\\\" pattern (46%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.36,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.26,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.46,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"architect\",\n      \"coder\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.8114380009585371,\n  \"uncertainty\": 0.4958059755462656,\n  \"complexity\": 0.6618857142857143,\n  \"reasoning\": \"Complexity: 66% | High-complexity indicators: audit | Confidence: 81% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.2172114285714286\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0\n    }\n  ],\n  \"inferenceTimeUs\": 129.30000014603138,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual_model": "gpt-6.1-sol",
+  "choice_reason": "Ian requested fresh Sol inspection; continue same read-only acceptance review for scoped missing-evidence addendum. Routing is advisory, semantic similarity weak; not route qualification.",
+  "usage": null
+}

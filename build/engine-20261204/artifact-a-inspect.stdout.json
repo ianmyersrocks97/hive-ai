@@ -1,0 +1,181 @@
+{
+  "blocker": null,
+  "composition": {
+    "brief_sha256": "80dedae01502a0c594dc5582c72d804d7379d7d1a0def62ecd6a149289933b90",
+    "calls": {
+      "check:0:1": {
+        "generation": 0,
+        "lease": "rl-0ecb783b2ea4",
+        "raw_ref": "artifacts/666e83d2d32b6eaf629cebcf3330876801aea4d5fae98e84a2ab1e4d69071725.json",
+        "reply_ref": "artifacts/fdb899f682acd1aaebab54a5db6224881a807d4c49a3bf2df66a984817519f34.json",
+        "request_ref": "artifacts/67656177ef2c24367c85efcdcb298db1614afed0dcc237f4d93a29390a7ca522.json",
+        "reserved_s": 120,
+        "reserved_tokens": 2111,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 70,
+          "completion_tokens_details": {
+            "reasoning_tokens": 41
+          },
+          "prompt_tokens": 730,
+          "total_tokens": 800
+        }
+      },
+      "choose:0:1:0": {
+        "generation": 1,
+        "lease": "rl-d8a645a4ae17",
+        "raw_ref": "artifacts/81f566f16db7a425e529fad46b7d6b50a0156c00031a98b30ff5408e40585910.json",
+        "reply_ref": "artifacts/a086a34a09fb8d552e1f6c49d4f642096272c7c65450b369a6d623a671f57725.json",
+        "request_ref": "artifacts/b3a287da7120ebab832e0a5c2aab42735e5db0922b28848fb12e419042b181a9.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1972,
+        "state": "complete",
+        "usage": {
+          "completion_tokens": 87,
+          "completion_tokens_details": {
+            "reasoning_tokens": 39
+          },
+          "prompt_tokens": 426,
+          "total_tokens": 513
+        }
+      }
+    },
+    "decisions": [
+      {
+        "action": "studio_softbox",
+        "attempt": 1,
+        "evidence": [],
+        "reason": "The goal specifies using softbox lighting for the 2.5D Prompt Emperor caller studio template.",
+        "step": 0
+      },
+      {
+        "attempt": 1,
+        "checker_ref": "artifacts/4e6f5bd2eec121fea118a379c1179cf6fff6634771e80bc437054489b7995b2b.json",
+        "step": 0
+      }
+    ],
+    "episode_ref": "artifacts/8340a07cbdbba5e7015032c07fc66ce65038bcca6beb2e5b2205482ee7d2649f.json",
+    "evidence": [],
+    "family": "13294572121e713ec4132155",
+    "recipe_ref": "artifacts/ee8b04a3403806a83be3af8698f29980481b17f4c132f55e2614b6b42dfa967d.json",
+    "refusals": [
+      {
+        "generation": 0,
+        "key": "choose:0:1:0",
+        "reason": "campaign day 6 attempt cap reached",
+        "request_ref": "artifacts/b3a287da7120ebab832e0a5c2aab42735e5db0922b28848fb12e419042b181a9.json",
+        "reserved_s": 120,
+        "reserved_tokens": 1972,
+        "state": "not_dispatched"
+      }
+    ],
+    "retained_update": "artifacts/7646add8a90799a71475189ab06d93e8d7994bf312c262e4c0b92cf50620e930.json",
+    "retrieved": [],
+    "reuse": "untried",
+    "usage": {
+      "model_calls": 2,
+      "source_reads": 0,
+      "tokens": 1313,
+      "tool_actions": 1
+    },
+    "used_evidence": []
+  },
+  "created_at": "2026-12-04T18:00:55+00:00",
+  "cursor": 1,
+  "definition_ref": "artifacts/3a2f8a379a7f03c28ffe64f7facef75dda7a961bfe82b6a21d7147c1538a406e.json",
+  "goal": "Create editable 2.5D Prompt Emperor caller studio template from the existing cutout. Use softbox lighting, a purple accent and tight shoulders-up framing, preserving full crown and face. Save native scene and720x1280 preview.",
+  "history": [
+    {
+      "at": "2026-12-04T18:01:15+00:00",
+      "reason": "Refused: campaign day 6 attempt cap reached",
+      "state": "BLOCKED"
+    },
+    {
+      "at": "2026-12-04T18:01:57+00:00",
+      "reason": "Authorized day-6 allocation recorded within unchanged total; prior refusal dispatched no inference or engine action.",
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-12-04T18:02:33+00:00",
+      "reason": null,
+      "state": "VERIFIED"
+    }
+  ],
+  "job_id": "wo-84e9610e90cd7d03",
+  "kind": "work_order",
+  "lease": null,
+  "state": "VERIFIED",
+  "steps": [
+    {
+      "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-84e9610e90cd7d03\\step-1\\attempt-1\\engine-receipt.json",
+      "attempts": [
+        {
+          "action": "studio_softbox",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-84e9610e90cd7d03\\step-1\\attempt-1\\engine-receipt.json",
+          "body_ref": "artifacts/aaccdff956fee577ac9e04d49524b540fd284aef4da52d0642e7d2364598941b.json",
+          "observation": {
+            "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-84e9610e90cd7d03\\step-1\\attempt-1\\engine-receipt.json",
+            "discrepancy": "",
+            "facts": {
+              "accent": "purple",
+              "blender_version": "4.5.10 LTS",
+              "camera_scale": 2.799999952316284,
+              "cpu_only": true,
+              "dimensions": [
+                720,
+                1280
+              ],
+              "first_observation_sha256": "6b4781fc1c71768f403966e6e49034dc555b8d1fae8606c3609f25a5cdeed6d5",
+              "framing": "tight",
+              "fresh_blender_process": true,
+              "image_dependencies": 1,
+              "inference_calls": 0,
+              "lighting_action": "studio_softbox",
+              "lighting_objects": [
+                "Fill softbox",
+                "Key softbox"
+              ],
+              "native_observation_sha256": "a5a5c695eef16cac374453947dfb450ad1fc994ce33c6e32ef1012e14da4214a",
+              "native_scene_sha256": "15feea35b71c61a461391f63396b9ae537ac2e0de153efb0f6524fb1555edde5",
+              "native_seed": 42,
+              "observer_script_sha256": "49b49b6ee432ad9bb9da1c9fc753ac21c5cf42f976bb8da59e16f3840e963db5",
+              "packed_asset_sha256": "db1e69fb7e51d363995c8bdf732c9597fa794198c95c2f36e4cb205ee6dd33fc",
+              "reopened_native": true,
+              "subject_dimensions": [
+                2.450000047683716,
+                2.9284656047821045,
+                0.0
+              ],
+              "visual_review_pending": true
+            },
+            "ok": true
+          },
+          "observation_ref": "artifacts/bf8595c97c2b1a242aaeeed129b5ce057e88e60516376929f2201119558ba708.json",
+          "packet_ref": "artifacts/03782f1aa3ce35c8322369c9623aef8d4aa313010c3dfdbbf9f44ebaff085c9e.json",
+          "reserved_s": 600,
+          "state": "ACCEPTED"
+        }
+      ],
+      "capability": "engine.blender.studio",
+      "output_manifest": {
+        "0245ad01.request.json": "98111db8b2d98d9d8d5f9fc7998be96f6b93e2f85bc6f5840db266735fc3d639",
+        "0245ad01.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "0245ad01.stdout": "e7f5b6a062461aba4adf8baaf9765923b445dbc603ed95eb0746eff717494fd9",
+        "28c11292.request.json": "626a0a6bf6f968aaaaa5f65e6a8407d85a107d7ffb54a73ffd5da02f382649ce",
+        "28c11292.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "28c11292.stdout": "fce4358e1a57d61cd7293cc1c96d540d52c78076e70b45d3045253558f9e64b6",
+        "engine-receipt.json": "44be039d05d24766c6e90cffc73e4cdf0d5206749ae85a464f5c3514b992e6a3",
+        "preview.png": "8652f6b3b207d697a3076ef1b31915613b9344419ccaa8f2a2e263220b8a3282",
+        "scene.blend": "15feea35b71c61a461391f63396b9ae537ac2e0de153efb0f6524fb1555edde5"
+      }
+    }
+  ],
+  "usage": {
+    "active_s": 35.0469999999935,
+    "cached_tokens": null,
+    "external_accounting": "see adapter receipts; not measured by the tool runner",
+    "input_tokens": null,
+    "model_calls": null,
+    "output_tokens": null
+  }
+}

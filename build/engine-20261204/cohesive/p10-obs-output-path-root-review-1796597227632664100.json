@@ -1,0 +1,21 @@
+{
+  "schema": "p10-narrow-root-review-v1",
+  "at": 1796597227.632664,
+  "verdict": "PASS_SCOPED_OUTPUT_PATH_REPAIR",
+  "reviewed": {
+    "p10-obs-capture.py": "3a42903dd4551baee8d82a3585ea318fc6d2d4b09208611fa326a83615dc6bc2",
+    "p10-obs-tests.py": "fa282fde6a1224c274a717b2bf50ba68fb2387922f8144de3505e1365c05939d",
+    "p10-obs-output-path-fix.md": "4e28d948b99fd0de9760f088dda0e9ada0de6e8dcbec790e94d1c51bf0890846",
+    "p10-obs-output-path-fix.json": "9fe46fd3fe01c52503e998dbec83d53c633f8efa0f2620b5d217af975200b562"
+  },
+  "delta": "Only ini_path doubles backslashes and basic.ini FilePath calls it; previous lifecycle and marker/readiness repairs preserved.",
+  "primary_source": "https://raw.githubusercontent.com/obsproject/obs-studio/32.2.2/libobs/util/config-file.c",
+  "source_review": "OBS 32.2.2 config_parse unescapes backslash, r and n; config_save doubles backslashes. No tab escape in that parser.",
+  "validation": "Author 8 targeted fake/model tests pass; historical wrapper fails 6/8. Not independently rerun.",
+  "real_proof_pending": "Fresh run-004 must reach recording active, first bytes, and an output file before any source dispatch.",
+  "supervision": "Keep C1 early abort and C2 restrictive control duties; no lifecycle, budget, source or acceptance changes.",
+  "attempts": [
+    "Earlier combined tool invocation rejected before execution: approval required, sandbox_approval disabled.",
+    "First separated review writer read a nonexistent readiness key and stopped before any write."
+  ]
+}

@@ -1,0 +1,26 @@
+# P04 independent review resolution
+
+Prompt04 is **ACCEPTED_SCOPED** for the canonical operator bridge and real composed result, bound to `f76604adc4c77456296812aec25e6544887893871ef213a2cba16923477a2175`. [Acceptance](p04-acceptance-summary.json) and [final checks](p04-final-checks.json) define the limits. Core/resource Claude assignments executed as Opus5.5; surface/intent assignments as Sonnet5.5. Fresh Sol `gpt-6.1-sol` performed independent reviews. All ownership is released; subscription usage remains unknown.
+
+| Finding | Final resolution and evidence |
+|---|---|
+| R1 uncertain side inference releases occupancy | Opt-in until-completion leases retain occupancy across timeout, expiry and owner death. Idle inventory cannot release an unknown send. Positive owner completion releases; general invocation-bound recovery stays unqualified. Review2's RESERVED admission race is fixed by conservative physical-hold checks inside admission. |
+| R2 repeated cancel clears an in-flight lease | Repeated cancel keeps invocation, state and lease. Focused tests and actual cancelled sq-9b2f119563b11ac3 retain positive late completion as evidence without answer adoption. |
+| R3 dead invocation reports zero usage | Unknown call/token fields are null and retain operation, lease and original owner. Actual returned cancellation usage is retained. |
+| R4 revision zero bypasses addressing | Positive integer validation in facade/surface; explicit None fallback in work/source controls. Focused tests cover every present revision field. |
+| R5 concurrent PREPARED retry erases claim | Claim token/content hash/replay count, post-error canonical reconciliation, conditional DONE and atomic submission mapping. Reconciliation failure keeps the claim. Deterministic concurrency cases and the actual once-only promotion/retry pass. |
+| R6 source/composition dispatch misses current promotion | Source packet rebuild plus transactional basis check; composition performs equivalent final check and rebuild. Stale packets do not book usage. Actual later dispatch carries revision2 selected evidence and latest amendment. |
+| Review3 rebuild resets an operation deadline | Original monotonic deadline is preserved across context rebuilds, with remaining timeout clamped before/inside usage admission. Review4 PASS_SCOPED_STATIC; affected 19 tests pass at v4, including90s-to30s remainder and121s refusal. |
+| Runtime review lacked stale-destination promotion | New canonical attempt expected1/current2 refused with evidence event286; parent/child records unchanged, zero calls. Independent addendum confirms the stale gate ran before terminal-state refusal after main completion. |
+
+Reviews1/2/3 remain REQUEST_CHANGES at their original source. Review4 is PASS_SCOPED_STATIC for v4. The independent [runtime review](p04-independent-runtime-review.json) is PASS_SCOPED_RUNTIME, not whole R1/R2 native-surface acceptance.
+
+The preliminary integrated run remains142 passes/30 failures/2 skips with changing source. Stale amendment/fake-facade expectations were corrected. Independent Sol proved all 16 supervisor failures were pre-execution disk refusal at generation0/checkpoint null. Only isolated Body/work/supervisor fixtures and their spawned test processes pin plentiful disk. Canonical admission and512MiB floor stayed unchanged; actual outer scratch reservations still applied. A later 42-pass/1-failure run exposed a nested transaction in no-lease reconciliation, now fixed by a read-only lookup. Earlier e2e output-path configuration failed before tests; the corrected two journeys pass. Failed/refused receipts are preserved.
+
+Final focused runs pass 176+89 on v3. Only compositions.py subsequently changed; its whole affected composition/context modules pass 19 on v4. The latest case union is 266 passed/2 Windows link-permission skips. Two separate-process CLI journeys pass at v4 with zero model calls. No unrelated broad repeat or full-suite claim.
+
+The core worker normalized mixed work_orders.py endings to LF; original accepted bytes were not recoverable from searched copies. Content and new bytes are checked as this candidate. Resource-lease edits preserve untouched original line bytes.
+
+Actual main wo-530e2eece0b4e727 is VERIFIED rev2, audit/preview one attempt each; ZIP `97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89` matches all five input members. Actual pause/restart/resume, side route fallback, independent in-flight cancel, late discard, once-only promotion, stale controls and current dispatch were exercised. Native effect outputs from P02/P03 were reused, not rerun.
+
+Two broad side answers were inaccurate and rejected. The accepted narrower answer was generated while the parent was deliberately held and requires its recorded correction:3/3 means three public cases in one rerun; local resume qualification is unknown, not an absent-product-feature claim. No new quality/evaluator labels or general intelligence claim follows. Native T3 /side, full A01/R1/R2 surface scope, OpenCode resume, two-harness continuation and training remain open. No cleanup, publication, private evaluator read, model swap or added provider spend occurred.

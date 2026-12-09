@@ -1,0 +1,78 @@
+{
+  "schema": "hive-p08-registered-qualified-execution-v1",
+  "phases": [
+    {
+      "phase": "restart-before",
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-runtime.py",
+        "restart"
+      ],
+      "cwd": "C:\\hive-work\\cmp",
+      "pid": 20756,
+      "started_at": 1796528726.916821,
+      "ended_at": 1796528730.4714086,
+      "exit": 0,
+      "stdout": "{\n  \"before\": {\n    \"heartbeat_at\": 1796528726.464351,\n    \"owner\": \"sup-13540-0488e5\",\n    \"pid\": 13540,\n    \"token\": \"134410006993706214\"\n  },\n  \"after\": {\n    \"heartbeat_at\": 1796528730.3623483,\n    \"owner\": \"sup-29788-9a305b\",\n    \"pid\": 29788,\n    \"token\": \"134410023301085748\"\n  },\n  \"registered_task\": \"HIVE-supervisor-c5d\",\n  \"old_dead\": true,\n  \"after_alive_paused\": true\n}\n",
+      "stderr": ""
+    },
+    {
+      "phase": "submit",
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-runtime.py",
+        "submit",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-procedure-qualified.order.json"
+      ],
+      "cwd": "C:\\hive-work\\cmp",
+      "pid": 40556,
+      "started_at": 1796528730.4714086,
+      "ended_at": 1796528731.5932605,
+      "exit": 0,
+      "stdout": "{\n  \"job_id\": \"wo-54f60d9a8866303f\",\n  \"state\": \"QUEUED\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "phase": "run",
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-runtime.py",
+        "run"
+      ],
+      "cwd": "C:\\hive-work\\cmp",
+      "pid": 13404,
+      "started_at": 1796528731.5942602,
+      "ended_at": 1796528736.8240228,
+      "exit": 0,
+      "stdout": "{\n  \"job_id\": \"wo-54f60d9a8866303f\",\n  \"state\": \"VERIFIED\",\n  \"blocker\": null,\n  \"receipt\": \"C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p08-registered-run-1796528736781503000.json\",\n  \"owner_dead\": true\n}\n",
+      "stderr": ""
+    },
+    {
+      "phase": "restart-held",
+      "argv": [
+        "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-runtime.py",
+        "restart"
+      ],
+      "cwd": "C:\\hive-work\\cmp",
+      "pid": 756,
+      "started_at": 1796528736.8250225,
+      "ended_at": 1796528739.424788,
+      "exit": 0,
+      "stdout": "{\n  \"before\": {},\n  \"after\": {\n    \"heartbeat_at\": 1796528739.3431664,\n    \"owner\": \"sup-27660-80aade\",\n    \"pid\": 27660,\n    \"token\": \"134410023390666883\"\n  },\n  \"registered_task\": \"HIVE-supervisor-c5d\",\n  \"old_dead\": true,\n  \"after_alive_paused\": true\n}\n",
+      "stderr": ""
+    }
+  ]
+}

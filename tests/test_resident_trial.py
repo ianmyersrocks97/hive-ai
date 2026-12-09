@@ -63,7 +63,8 @@ def test_two_named_residents_share_but_every_other_heavy_work_stays_exclusive(en
     assert len(state["live_leases"]) == 2 and state["reserved"]["in"] == 1024
     assert second["desktop_profile"]["outstanding_requests"] == 2
     for category in RL.LOCAL:
-        with pytest.raises(RL.Refused, match="another lease is live"):
+        reason = "only by reserve_harness" if category == "coding_harness" else "another lease is live"
+        with pytest.raises(RL.Refused, match=reason):
             RL.reserve(None, "exclusive-" + category, 0, 0, 60, category=category)
     with pytest.raises(RL.Refused, match="slots occupied"):
         reserve(MODELS[0], "duplicate-model")
@@ -284,6 +285,7 @@ def test_gateway_transport_timeout_preserves_uncertain_trial_occupancy(env, tmp_
     class TimedOut:
         hosted = False
         endpoint = "http://127.0.0.1:1/v1"
+        pol = {"model": {"id": MODELS[0]}}   # production Model identity contract; timeout semantics are the subject
         def __init__(self, *args, **kwargs): pass
         def list_models(self): pass
         def ledger(self): return [{"status": "timeout"}]

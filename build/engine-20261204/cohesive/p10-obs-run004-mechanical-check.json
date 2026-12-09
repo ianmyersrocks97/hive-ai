@@ -1,0 +1,827 @@
+{
+  "schema": "hive-p10-obs-check-v1",
+  "verdict": "ACCEPTED_MECHANICAL",
+  "failed": [],
+  "unchecked": [],
+  "wrapper_status": "CLOSED_CLEAN",
+  "checks": [
+    {
+      "id": "C01 requirements_pinned",
+      "ok": true,
+      "detail": {
+        "file": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+        "expected": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+        "receipt": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025"
+      }
+    },
+    {
+      "id": "C02 owner_recorded_first",
+      "ok": true,
+      "detail": {
+        "session_mtime": 1796597279.1939602,
+        "earliest_other": 1796597280.2527397,
+        "owner_mtime": 1796597294.4367347,
+        "first_websocket_evidence": 1796597295.9955156
+      }
+    },
+    {
+      "id": "C03 runtime_exact",
+      "ok": true,
+      "detail": {
+        "extra": [],
+        "missing": [],
+        "mismatch": [],
+        "exe_ok": true
+      }
+    },
+    {
+      "id": "C04 config_isolated",
+      "ok": true,
+      "detail": {
+        "argv0_in_run": true,
+        "argv_leaks": [],
+        "text_leaks": []
+      }
+    },
+    {
+      "id": "C05 sources_exact",
+      "ok": true,
+      "detail": {
+        "items": [
+          "P10 background",
+          "P10 scroll",
+          "P10 sequence"
+        ],
+        "forbidden_kinds": []
+      }
+    },
+    {
+      "id": "C06 no_stream",
+      "ok": true,
+      "detail": {
+        "rows_not_false": []
+      }
+    },
+    {
+      "id": "C07 interval_covered",
+      "ok": true,
+      "detail": {
+        "record_started": 1796597297.2875323,
+        "dispatched": 1796597326.5222132,
+        "finished": 1796597360.3340101,
+        "record_stopped": 1796597361.0276263,
+        "rows_pre": 15,
+        "rows_within": 17,
+        "rows_post": 1
+      }
+    },
+    {
+      "id": "C08 samples_honest",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "C09 positive_stop",
+      "ok": true,
+      "detail": {
+        "method": "graceful",
+        "reason": "job_finished",
+        "owned_gone_now": true
+      }
+    },
+    {
+      "id": "C10 output_flushed",
+      "ok": true,
+      "detail": {
+        "decoded_frames": 1912,
+        "duration_s": 63.733,
+        "dims": [
+          720,
+          1280
+        ],
+        "bytes": 3781234
+      }
+    },
+    {
+      "id": "C11 outputs_bound",
+      "ok": true,
+      "detail": {
+        "rows_receipt": 33,
+        "rows_file": 33
+      }
+    },
+    {
+      "id": "C12 protected_unchanged",
+      "ok": true,
+      "detail": {
+        "changed_vs_now": [],
+        "classification": null
+      }
+    },
+    {
+      "id": "C13 job_bound",
+      "ok": true,
+      "detail": {
+        "job_id": "sj-106ff9f84c6e",
+        "terminal_state": "FAILED",
+        "model_identity": [
+          "openai/gpt-oss-20b"
+        ]
+      }
+    },
+    {
+      "id": "C14 reservation_settled",
+      "ok": true,
+      "detail": {
+        "rid": "dk-f7de58f91ce6",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "status": "CLOSED_CLEAN"
+      }
+    },
+    {
+      "id": "C15 no_leftovers_live",
+      "ok": true,
+      "detail": {
+        "obs_processes": [],
+        "listeners": [],
+        "live_owner_files": []
+      }
+    },
+    {
+      "id": "C16 governor_recorded",
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    }
+  ],
+  "observations": {
+    "windows": {
+      "whole": {
+        "rows": 33,
+        "render_total": 1865,
+        "render_skipped": 0,
+        "output_total": 1865,
+        "output_skipped": 0,
+        "cpuUsage": {
+          "n": 33,
+          "min": 0.9271535596525557,
+          "mean": 1.5945,
+          "max": 2.9291997882352585
+        },
+        "memoryUsage": {
+          "n": 33,
+          "min": 375.28515625,
+          "mean": 414.6716,
+          "max": 418.94140625
+        },
+        "activeFps": {
+          "n": 33,
+          "min": 30.000000300000007,
+          "mean": 30.0,
+          "max": 30.000000300000007
+        },
+        "averageFrameRenderTime": {
+          "n": 33,
+          "min": 0.342577,
+          "mean": 0.4277,
+          "max": 0.568229
+        },
+        "ws_roundtrip_GetStats_ms": {
+          "n": 33,
+          "min": 0.378,
+          "mean": 0.4485,
+          "max": 0.565
+        },
+        "gpu_mem_used_mib": {
+          "n": 33,
+          "min": 12932.0,
+          "mean": 12937.4242,
+          "max": 12950.0
+        },
+        "gpu_free_mib": {
+          "n": 33,
+          "min": 3353.0,
+          "mean": 3365.5758,
+          "max": 3371.0
+        },
+        "gpu_util_pct": {
+          "n": 33,
+          "min": 1.0,
+          "mean": 5.697,
+          "max": 83.0
+        },
+        "encoder_sessions": {
+          "n": 33,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "encoder_fps": {
+          "n": 33,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "encoder_latency_us": {
+          "n": 33,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "ram_available_mib": {
+          "n": 33,
+          "min": 15265,
+          "mean": 15527.4848,
+          "max": 15665
+        },
+        "obs_working_set_bytes": {
+          "n": 33,
+          "min": 397377536,
+          "mean": 434983532.6061,
+          "max": 439291904
+        },
+        "out_bytes": {
+          "n": 33,
+          "min": 0,
+          "mean": 332396.6061,
+          "max": 421888
+        },
+        "disk_free_bytes": {
+          "n": 33,
+          "min": 13884874752,
+          "mean": 14118452875.6364,
+          "max": 14188785664
+        }
+      },
+      "pre_job": {
+        "rows": 15,
+        "render_total": 785,
+        "render_skipped": 0,
+        "output_total": 785,
+        "output_skipped": 0,
+        "cpuUsage": {
+          "n": 15,
+          "min": 1.0251361349544974,
+          "mean": 1.6109,
+          "max": 2.499766421825545
+        },
+        "memoryUsage": {
+          "n": 15,
+          "min": 375.28515625,
+          "mean": 409.6294,
+          "max": 418.94140625
+        },
+        "activeFps": {
+          "n": 15,
+          "min": 30.000000300000007,
+          "mean": 30.0,
+          "max": 30.000000300000007
+        },
+        "averageFrameRenderTime": {
+          "n": 15,
+          "min": 0.342577,
+          "mean": 0.4182,
+          "max": 0.568229
+        },
+        "ws_roundtrip_GetStats_ms": {
+          "n": 15,
+          "min": 0.392,
+          "mean": 0.4541,
+          "max": 0.565
+        },
+        "gpu_mem_used_mib": {
+          "n": 15,
+          "min": 12932.0,
+          "mean": 12932.8667,
+          "max": 12941.0
+        },
+        "gpu_free_mib": {
+          "n": 15,
+          "min": 3362.0,
+          "mean": 3370.1333,
+          "max": 3371.0
+        },
+        "gpu_util_pct": {
+          "n": 15,
+          "min": 1.0,
+          "mean": 1.7333,
+          "max": 2.0
+        },
+        "encoder_sessions": {
+          "n": 15,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "encoder_fps": {
+          "n": 15,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "encoder_latency_us": {
+          "n": 15,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "ram_available_mib": {
+          "n": 15,
+          "min": 15465,
+          "mean": 15554.4,
+          "max": 15643
+        },
+        "obs_working_set_bytes": {
+          "n": 15,
+          "min": 397377536,
+          "mean": 429898956.8,
+          "max": 439291904
+        },
+        "out_bytes": {
+          "n": 15,
+          "min": 0,
+          "mean": 225006.9333,
+          "max": 421888
+        },
+        "disk_free_bytes": {
+          "n": 15,
+          "min": 14186172416,
+          "mean": 14187137433.6,
+          "max": 14188785664
+        }
+      },
+      "job": {
+        "rows": 17,
+        "render_total": 960,
+        "render_skipped": 0,
+        "output_total": 960,
+        "output_skipped": 0,
+        "cpuUsage": {
+          "n": 17,
+          "min": 0.9271535596525557,
+          "mean": 1.6052,
+          "max": 2.9291997882352585
+        },
+        "memoryUsage": {
+          "n": 17,
+          "min": 418.84765625,
+          "mean": 418.8718,
+          "max": 418.90234375
+        },
+        "activeFps": {
+          "n": 17,
+          "min": 30.000000300000007,
+          "mean": 30.0,
+          "max": 30.000000300000007
+        },
+        "averageFrameRenderTime": {
+          "n": 17,
+          "min": 0.363561,
+          "mean": 0.4308,
+          "max": 0.527596
+        },
+        "ws_roundtrip_GetStats_ms": {
+          "n": 17,
+          "min": 0.378,
+          "mean": 0.4444,
+          "max": 0.555
+        },
+        "gpu_mem_used_mib": {
+          "n": 17,
+          "min": 12941.0,
+          "mean": 12941.6471,
+          "max": 12950.0
+        },
+        "gpu_free_mib": {
+          "n": 17,
+          "min": 3353.0,
+          "mean": 3361.3529,
+          "max": 3362.0
+        },
+        "gpu_util_pct": {
+          "n": 17,
+          "min": 1.0,
+          "mean": 9.4706,
+          "max": 83.0
+        },
+        "encoder_sessions": {
+          "n": 17,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "encoder_fps": {
+          "n": 17,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "encoder_latency_us": {
+          "n": 17,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "ram_available_mib": {
+          "n": 17,
+          "min": 15265,
+          "mean": 15514.2941,
+          "max": 15665
+        },
+        "obs_working_set_bytes": {
+          "n": 17,
+          "min": 439193600,
+          "mean": 439218898.8235,
+          "max": 439250944
+        },
+        "out_bytes": {
+          "n": 17,
+          "min": 421888,
+          "mean": 421888.0,
+          "max": 421888
+        },
+        "disk_free_bytes": {
+          "n": 17,
+          "min": 13953400832,
+          "mean": 14071588743.5294,
+          "max": 14186020864
+        }
+      },
+      "post_job": {
+        "rows": 1,
+        "render_total": null,
+        "render_skipped": null,
+        "output_total": null,
+        "output_skipped": null,
+        "cpuUsage": {
+          "n": 1,
+          "min": 1.1680377041324987,
+          "mean": 1.168,
+          "max": 1.1680377041324987
+        },
+        "memoryUsage": {
+          "n": 1,
+          "min": 418.90234375,
+          "mean": 418.9023,
+          "max": 418.90234375
+        },
+        "activeFps": {
+          "n": 1,
+          "min": 30.000000300000007,
+          "mean": 30.0,
+          "max": 30.000000300000007
+        },
+        "averageFrameRenderTime": {
+          "n": 1,
+          "min": 0.517309,
+          "mean": 0.5173,
+          "max": 0.517309
+        },
+        "ws_roundtrip_GetStats_ms": {
+          "n": 1,
+          "min": 0.437,
+          "mean": 0.437,
+          "max": 0.437
+        },
+        "gpu_mem_used_mib": {
+          "n": 1,
+          "min": 12934.0,
+          "mean": 12934.0,
+          "max": 12934.0
+        },
+        "gpu_free_mib": {
+          "n": 1,
+          "min": 3369.0,
+          "mean": 3369.0,
+          "max": 3369.0
+        },
+        "gpu_util_pct": {
+          "n": 1,
+          "min": 1.0,
+          "mean": 1.0,
+          "max": 1.0
+        },
+        "encoder_sessions": {
+          "n": 1,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "encoder_fps": {
+          "n": 1,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "encoder_latency_us": {
+          "n": 1,
+          "min": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "ram_available_mib": {
+          "n": 1,
+          "min": 15348,
+          "mean": 15348.0,
+          "max": 15348
+        },
+        "obs_working_set_bytes": {
+          "n": 1,
+          "min": 439250944,
+          "mean": 439250944.0,
+          "max": 439250944
+        },
+        "out_bytes": {
+          "n": 1,
+          "min": 421888,
+          "mean": 421888.0,
+          "max": 421888
+        },
+        "disk_free_bytes": {
+          "n": 1,
+          "min": 13884874752,
+          "mean": 13884874752.0,
+          "max": 13884874752
+        }
+      }
+    },
+    "sample_gaps_s": {
+      "n": 32,
+      "min": 0.15526390075683594,
+      "mean": 1.9431,
+      "max": 2.0070743560791016
+    },
+    "frames": {
+      "decoded_frames": 1912,
+      "output_total_delta_whole": 1865,
+      "difference_reported_not_judged": 47
+    },
+    "latency": {
+      "start_record_to_first_bytes_ms": 1507.429,
+      "stop_ack_ms": 0.504,
+      "record_inactive_after_ms": 1507.685,
+      "stop_to_exit_ms": 238.479,
+      "ws_roundtrip_ms_by_request": {
+        "CreateInput": {
+          "n": 3,
+          "min": 0.444,
+          "mean": 0.4883,
+          "max": 0.515
+        },
+        "CreateSourceFilter": {
+          "n": 1,
+          "min": 3.061,
+          "mean": 3.061,
+          "max": 3.061
+        },
+        "GetInputKindList": {
+          "n": 1,
+          "min": 0.356,
+          "mean": 0.356,
+          "max": 0.356
+        },
+        "GetInputList": {
+          "n": 1,
+          "min": 0.178,
+          "mean": 0.178,
+          "max": 0.178
+        },
+        "GetRecordStatus": {
+          "n": 47,
+          "min": 0.188,
+          "mean": 0.2601,
+          "max": 0.432
+        },
+        "GetSceneItemList": {
+          "n": 1,
+          "min": 0.313,
+          "mean": 0.313,
+          "max": 0.313
+        },
+        "GetSourceFilterKindList": {
+          "n": 1,
+          "min": 0.219,
+          "mean": 0.219,
+          "max": 0.219
+        },
+        "GetSourceFilterList": {
+          "n": 1,
+          "min": 0.166,
+          "mean": 0.166,
+          "max": 0.166
+        },
+        "GetStats": {
+          "n": 33,
+          "min": 0.378,
+          "mean": 0.4485,
+          "max": 0.565
+        },
+        "GetStreamStatus": {
+          "n": 33,
+          "min": 0.166,
+          "mean": 0.2102,
+          "max": 0.252
+        },
+        "GetVersion": {
+          "n": 1,
+          "min": 7.533,
+          "mean": 7.533,
+          "max": 7.533
+        },
+        "SetInputSettings": {
+          "n": 33,
+          "min": 0.17,
+          "mean": 0.2194,
+          "max": 0.307
+        },
+        "StartRecord": {
+          "n": 1,
+          "min": 0.362,
+          "mean": 0.362,
+          "max": 0.362
+        },
+        "StopRecord": {
+          "n": 1,
+          "min": 0.313,
+          "mean": 0.313,
+          "max": 0.313
+        }
+      },
+      "ordinary_job_wall_s_as_recorded_by_root": 33.81179690361023
+    },
+    "watched_working_sets": {},
+    "sampler_load": {
+      "cpu_self_s_end": 9.40625,
+      "cpu_self_s_start": 2.515625,
+      "ws_end": 43020288,
+      "ws_start": 40189952
+    },
+    "governor": {
+      "first": {
+        "cpu_demand": "ValueError: interactive OBS profile excludes concurrent CPU-heavy work",
+        "local_inference": "value",
+        "local_training": "ValueError: interactive OBS profile excludes concurrent training",
+        "measure": {
+          "at": 1796597296.244242,
+          "disk_free_mib": 13531,
+          "gpu_free_mib": 3067,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 12931,
+          "obs_running": true,
+          "ram_available_mib": 15709
+        }
+      },
+      "during": {
+        "cpu_demand": "ValueError: interactive OBS profile excludes concurrent CPU-heavy work",
+        "local_inference": "value",
+        "local_training": "ValueError: interactive OBS profile excludes concurrent training",
+        "measure": {
+          "at": 1796597327.2082322,
+          "disk_free_mib": 13528,
+          "gpu_free_mib": 3057,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 12941,
+          "obs_running": true,
+          "ram_available_mib": 15569
+        }
+      },
+      "after": {
+        "cpu_demand": "value",
+        "local_inference": "value",
+        "local_training": "value",
+        "measure": {
+          "at": 1796597364.8481932,
+          "disk_free_mib": 13241,
+          "gpu_free_mib": 3082,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 12916,
+          "obs_running": false,
+          "ram_available_mib": 15749
+        }
+      }
+    },
+    "predictions": {
+      "first_inference_reports_interactive_obs": true,
+      "first_training_and_cpu_refuse": true,
+      "stream_false_every_row": true
+    },
+    "governor_first_summary": {
+      "cpu_demand": "ValueError: interactive OBS profile excludes concurrent CPU-heavy work",
+      "local_inference": "value",
+      "local_training": "ValueError: interactive OBS profile excludes concurrent training",
+      "measure": {
+        "at": 1796597296.244242,
+        "disk_free_mib": 13531,
+        "gpu_free_mib": 3067,
+        "gpu_total_mib": 16303,
+        "gpu_used_mib": 12931,
+        "obs_running": true,
+        "ram_available_mib": 15709
+      }
+    },
+    "job_as_recorded": {
+      "started": {
+        "job_id": "sj-106ff9f84c6e",
+        "dispatched_wall": 1796597326.5222132,
+        "contract_sha256": "6b6ee5b3965c45dd41ab8222f645faf7ed268460ec457ec6ad0856b1e71a1993",
+        "supervisor": {
+          "heartbeat_at": 1796597325.7663481,
+          "owner": "sup-3416-b8004d",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      "finished": {
+        "job_id": "sj-106ff9f84c6e",
+        "finished_wall": 1796597360.3340101,
+        "terminal_state": "FAILED",
+        "observer_stop": "terminal",
+        "held_confirmed": true,
+        "checker": {
+          "checks": [
+            {
+              "argv": [
+                "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                "-B",
+                "-X",
+                "utf8",
+                "-c",
+                "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+                "{work}"
+              ],
+              "attempt": 1,
+              "clock": "monotonic",
+              "duration_s": 1.41,
+              "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+              "exit": 1,
+              "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\1-independent-public-log-check-v2.log",
+              "log_bytes": 23594,
+              "log_sha256": "a3cab6afe9e085727c1a6137d3ece55d9b7eedb43baa8acce178a53ce67a9f4e",
+              "name": "independent-public-log-check-v2",
+              "status": "CHECK_FAILED",
+              "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.41s)",
+              "timeout_s": 60
+            },
+            {
+              "argv": [
+                "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                "-B",
+                "-X",
+                "utf8",
+                "-c",
+                "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+                "{work}"
+              ],
+              "attempt": 2,
+              "clock": "monotonic",
+              "duration_s": 1.3,
+              "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+              "exit": 1,
+              "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\2-independent-public-log-check-v2.log",
+              "log_bytes": 23595,
+              "log_sha256": "5afa7fee1e2ec8e0d9ee836339b596463d4a3d91c608b01648fa4042fb5b9cc6",
+              "name": "independent-public-log-check-v2",
+              "status": "CHECK_FAILED",
+              "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.3s)",
+              "timeout_s": 60
+            },
+            {
+              "argv": [
+                "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                "-B",
+                "-X",
+                "utf8",
+                "-c",
+                "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+                "{work}"
+              ],
+              "attempt": 3,
+              "clock": "monotonic",
+              "duration_s": 1.31,
+              "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"ok\",\n          \"outcome_bearing\": false,\n          \"hash_basis\": \"crlf_to_lf\"\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": true,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",",
+              "exit": 1,
+              "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\3-independent-public-log-check-v2.log",
+              "log_bytes": 24716,
+              "log_sha256": "e2859ebf8643de9d69c69c0189e1c45dcb911810128bc7db8a250740fb2f05e2",
+              "name": "independent-public-log-check-v2",
+              "status": "CHECK_FAILED",
+              "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)",
+              "timeout_s": 60
+            }
+          ],
+          "status": "RECORDED",
+          "by_status": {
+            "CHECK_FAILED": 3
+          }
+        },
+        "model_identity": [
+          "openai/gpt-oss-20b"
+        ],
+        "notes": "Checker records are runtime evidence; independent whole-result evaluation remains separate."
+      }
+    }
+  },
+  "claims": "mechanical acceptance only: no performance finding, no slowdown/benefit claim, no pass band"
+}

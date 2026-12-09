@@ -1,0 +1,934 @@
+{
+  "owner": {
+    "heartbeat_at": 1796587459.2471333,
+    "owner": "sup-26040-0b7b05",
+    "pid": 26040,
+    "token": "134410610508866080"
+  },
+  "started_at": 1796587460.2152715,
+  "before": null,
+  "transitions": [
+    {
+      "at": 1796587460.246742,
+      "hypothesis_state": null,
+      "job_state": "QUEUED",
+      "job_event_cursor": 1133,
+      "job_lease": {
+        "generation": 0,
+        "owner": null,
+        "pid": null,
+        "token": null
+      }
+    },
+    {
+      "at": 1796587475.5128472,
+      "hypothesis_state": null,
+      "job_state": "RUNNING",
+      "job_event_cursor": 1134,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-26040-c7767d",
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    },
+    {
+      "at": 1796587475.6481652,
+      "hypothesis_state": null,
+      "job_state": "RUNNING",
+      "job_event_cursor": 1136,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-26040-c7767d",
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    },
+    {
+      "at": 1796587475.7824159,
+      "hypothesis_state": null,
+      "job_state": "RUNNING",
+      "job_event_cursor": 1138,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-26040-c7767d",
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    },
+    {
+      "at": 1796587490.6148496,
+      "hypothesis_state": null,
+      "job_state": "RUNNING",
+      "job_event_cursor": 1143,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-26040-c7767d",
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    },
+    {
+      "at": 1796587490.7435076,
+      "hypothesis_state": null,
+      "job_state": "RUNNING",
+      "job_event_cursor": 1145,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-26040-c7767d",
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    },
+    {
+      "at": 1796587519.185736,
+      "hypothesis_state": null,
+      "job_state": "RUNNING",
+      "job_event_cursor": 1148,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-26040-c7767d",
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    },
+    {
+      "at": 1796587519.3210483,
+      "hypothesis_state": null,
+      "job_state": "RUNNING",
+      "job_event_cursor": 1153,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-26040-c7767d",
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    },
+    {
+      "at": 1796587549.1150281,
+      "hypothesis_state": null,
+      "job_state": "RUNNING",
+      "job_event_cursor": 1160,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-26040-c7767d",
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    },
+    {
+      "at": 1796587549.2513182,
+      "hypothesis_state": null,
+      "job_state": "RUNNING",
+      "job_event_cursor": 1161,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-26040-c7767d",
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    },
+    {
+      "at": 1796587589.3532882,
+      "hypothesis_state": null,
+      "job_state": "RUNNING",
+      "job_event_cursor": 1162,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-26040-c7767d",
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    },
+    {
+      "at": 1796587589.480542,
+      "hypothesis_state": null,
+      "job_state": "FAILED",
+      "job_event_cursor": 1167,
+      "job_lease": {
+        "generation": 1,
+        "owner": null,
+        "pid": 26040,
+        "token": "134410610508866080"
+      }
+    }
+  ],
+  "after_hypothesis": null,
+  "after_job": {
+    "amendments": [],
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": false,
+    "blocker": {
+      "items": [],
+      "kind": "failed",
+      "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply held no JSON object with an edits list"
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "contract_ref": "artifacts/2eb15f91592958ff26a55f54c91ee525459c20e7489a966feed08132690d83e5.json",
+    "controls": [],
+    "created_at": "2026-12-06T20:04:06+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-5b97cc8534d7",
+    "disk_wake": null,
+    "episode": {
+      "allowed_files": [
+        "src/hive/outcome_learning.py"
+      ],
+      "artifact_refs": {},
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [],
+      "diagnostics": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply held no JSON object with an edits list",
+      "failure_class": "WRONG_OUTPUT",
+      "job_id": "sj-2eb15f915929!FAILED:3",
+      "objective": "Hash-check actual receipt-bound public source check logs named reserved-vram. Keep protected ancestors/inputs denied. Trust only exact stored job receipts at that job placement, resolved containment and regular files; a role or basename cannot grant access. Preserve existing hash/status behavior and read-only labels.",
+      "outcome": "FAILED",
+      "provenance": {
+        "contract_ref": "artifacts/2eb15f91592958ff26a55f54c91ee525459c20e7489a966feed08132690d83e5.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "hive/qwen3-0.6b-base-only",
+        "model_calls": [
+          {
+            "provider_request_id": "p09-81af758e19b536c5",
+            "requested_model": "hive/qwen3-0.6b-base-only",
+            "response_model": "hive/qwen3-0.6b-base-only",
+            "step": "propose#1"
+          },
+          {
+            "provider_request_id": "p09-2a049cfdcc3742af",
+            "requested_model": "hive/qwen3-0.6b-base-only",
+            "response_model": "hive/qwen3-0.6b-base-only",
+            "step": "propose#2"
+          },
+          {
+            "provider_request_id": "p09-5d1cb9b75fffdb6e",
+            "requested_model": "hive/qwen3-0.6b-base-only",
+            "response_model": "hive/qwen3-0.6b-base-only",
+            "step": "propose#3"
+          }
+        ],
+        "model_identity_coverage": {
+          "missing_provider_identity_calls": 0,
+          "provider_reported_calls": 3,
+          "recorded_calls": 3
+        },
+        "model_identity_source": "proposal receipts",
+        "provider_reported_models": [
+          "hive/qwen3-0.6b-base-only"
+        ],
+        "reconciled_steps": [],
+        "requested_model_source": "proposal receipts",
+        "requested_models": [
+          "hive/qwen3-0.6b-base-only"
+        ],
+        "retrieved_skills": [
+          "none"
+        ],
+        "steps": {
+          "apply#1": "DONE",
+          "apply#2": "DONE",
+          "apply#3": "DONE",
+          "packet#1": "DONE",
+          "packet#2": "DONE",
+          "packet#3": "DONE",
+          "prepare": "DONE",
+          "propose#1": "DONE",
+          "propose#2": "DONE",
+          "propose#3": "DONE"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "C:/hive-work/cmp",
+      "resource_usage": {
+        "active_s": 96.656,
+        "calls": 3,
+        "in": 3609,
+        "out": 286
+      },
+      "source_group": "hive-outcome-check-log-protection",
+      "source_revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+    },
+    "episode_id": null,
+    "event_cursor": 1167,
+    "heartbeat_at": 1796587549.1054878,
+    "history": [
+      {
+        "at": "2026-12-06T20:04:06+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-06T20:04:35+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T20:06:29+00:00",
+        "detail": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply held no JSON object with an edits list",
+        "state": "FAILED"
+      }
+    ],
+    "job_id": "sj-2eb15f915929",
+    "kind": "source",
+    "last_diag": {
+      "attempt": 3,
+      "excerpt": "```json\n[\n  {\n    \"file\": \"src/hive/outcome_learning.py\",\n    \"find\": \"   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\",\n    \"replace\": \"   34| _PROTECTED = ('holdout', 'evaluation-reservation', 'evaluator', 'reserved')\"\n  }\n]",
+      "kind": "MODEL_REPLY",
+      "log": null,
+      "summary": "the reply held no JSON object with an edits list"
+    },
+    "lease": {
+      "generation": 1,
+      "owner": null,
+      "pid": 26040,
+      "token": "134410610508866080"
+    },
+    "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+    "objective": "Hash-check actual receipt-bound public source check logs named reserved-vram. Keep protected ancestors/inputs denied. Trust only exact stored job receipts at that job placement, resolved containment and regular files; a role or basename cannot grant access. Preserve existing hash/status behavior and read-only labels.",
+    "outcome": "FAILED",
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "none"
+      ]
+    },
+    "source_group": "hive-outcome-check-log-protection",
+    "state": "FAILED",
+    "steps": {
+      "apply#1": {
+        "op_key": "sj-2eb15f915929:apply#1:0",
+        "receipt": {
+          "diagnostic": {
+            "attempt": 1,
+            "excerpt": "```json\n[\n  {\n    \"file\": \"src/hive/outcome_learning.py\",\n    \"find\": \"   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\",\n    \"replace\": \"   34| _PROTECTED = ('holdout', 'evaluation-reservation', 'evaluator', 'reserved')\"\n  }\n]\n```",
+            "kind": "MODEL_REPLY",
+            "log": null,
+            "summary": "the reply held no JSON object with an edits list"
+          },
+          "rejected": true
+        },
+        "state": "DONE",
+        "tries": 0
+      },
+      "apply#2": {
+        "op_key": "sj-2eb15f915929:apply#2:0",
+        "receipt": {
+          "diagnostic": {
+            "attempt": 2,
+            "excerpt": "```json\n[\n  {\n    \"file\": \"src/hive/outcome_learning.py\",\n    \"find\": \"   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\",\n    \"replace\": \"   34| _PROTECTED = ('holdout', 'evaluation-reservation', 'evaluator', 'reserved')\"\n  }\n]",
+            "kind": "MODEL_REPLY",
+            "log": null,
+            "summary": "the reply held no JSON object with an edits list"
+          },
+          "rejected": true
+        },
+        "state": "DONE",
+        "tries": 0
+      },
+      "apply#3": {
+        "op_key": "sj-2eb15f915929:apply#3:0",
+        "receipt": {
+          "diagnostic": {
+            "attempt": 3,
+            "excerpt": "```json\n[\n  {\n    \"file\": \"src/hive/outcome_learning.py\",\n    \"find\": \"   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\",\n    \"replace\": \"   34| _PROTECTED = ('holdout', 'evaluation-reservation', 'evaluator', 'reserved')\"\n  }\n]",
+            "kind": "MODEL_REPLY",
+            "log": null,
+            "summary": "the reply held no JSON object with an edits list"
+          },
+          "rejected": true
+        },
+        "state": "DONE",
+        "tries": 0
+      },
+      "packet#1": {
+        "finished_at": "2026-12-06T20:04:50+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "50d40c2b61a8471185a084e0f351535d",
+            "op_key": "sj-2eb15f915929:packet#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T20:04:50+00:00",
+            "started_unix": 1796587490.59158
+          }
+        ],
+        "op_key": "sj-2eb15f915929:packet#1:1",
+        "operation_id": "sj-2eb15f915929/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "requirement_revision": 1
+          },
+          "est_in_tokens": 1508,
+          "limits": {
+            "in": 2048,
+            "out": 512
+          },
+          "packet_ref": "artifacts/a9054fa1e9f0045de068165507e3f296f0bb1fe3af3701510f1d69c30721afe0.json",
+          "packet_sha256": "fa4679d6748646f7abd79b32d66024086ba713611b8ce60ceef00ebbd0733ffa",
+          "path": "C:\\hive-jobs\\sj-2eb15f915929\\packets\\packet-1.txt"
+        },
+        "started_at": "2026-12-06T20:04:50+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "packet#2": {
+        "finished_at": "2026-12-06T20:05:19+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "b4d9ce4d244d4808987740a021e21170",
+            "op_key": "sj-2eb15f915929:packet#2:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T20:05:19+00:00",
+            "started_unix": 1796587519.1985269
+          }
+        ],
+        "op_key": "sj-2eb15f915929:packet#2:1",
+        "operation_id": "sj-2eb15f915929/r1/packet#2",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "requirement_revision": 1
+          },
+          "est_in_tokens": 1661,
+          "limits": {
+            "in": 2048,
+            "out": 512
+          },
+          "packet_ref": "artifacts/701441abff54f4896a698c191e84f05d813994b74a73ee163b28729ccbc6e83d.json",
+          "packet_sha256": "d85911e7f7dac5884ce4be9e3738930dfd75f4b26c072741de2a9ae1c37e3c63",
+          "path": "C:\\hive-jobs\\sj-2eb15f915929\\packets\\packet-2.txt"
+        },
+        "started_at": "2026-12-06T20:05:19+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "packet#3": {
+        "finished_at": "2026-12-06T20:05:49+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "ff3ecba0ae684455b937972e21497711",
+            "op_key": "sj-2eb15f915929:packet#3:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T20:05:49+00:00",
+            "started_unix": 1796587549.0618587
+          }
+        ],
+        "op_key": "sj-2eb15f915929:packet#3:1",
+        "operation_id": "sj-2eb15f915929/r1/packet#3",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "requirement_revision": 1
+          },
+          "est_in_tokens": 1659,
+          "limits": {
+            "in": 2048,
+            "out": 512
+          },
+          "packet_ref": "artifacts/67a25cdcac599a34051c686f8b91b7c3601fcbc6d03ff32c0843d10c89259728.json",
+          "packet_sha256": "8a7697339fc62ea41c15ec695edc1be819bc18d95cde94590ef4a645f0d7642e",
+          "path": "C:\\hive-jobs\\sj-2eb15f915929\\packets\\packet-3.txt"
+        },
+        "started_at": "2026-12-06T20:05:49+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-06T20:04:50+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "35786aacde63472a985641903e7fa057",
+            "op_key": "sj-2eb15f915929:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T20:04:35+00:00",
+            "started_unix": 1796587475.651911
+          }
+        ],
+        "op_key": "sj-2eb15f915929:prepare:1",
+        "operation_id": "sj-2eb15f915929/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "base_patch": null,
+          "baseline_sha256": "3b6bfac6a0574de0528e64e928fd86650bd4803f37d0710936301ab0f3fb8ef5",
+          "files": 1368,
+          "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+          "tree": "1b992bc68be2f68bc0b3e54d08386e80b22b9865",
+          "work": "C:\\hive-jobs\\sj-2eb15f915929\\work"
+        },
+        "started_at": "2026-12-06T20:04:35+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "finished_at": "2026-12-06T20:05:19+00:00",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "invocation_id": "2d0d6d42e4234ec8a0598800d57b8ade",
+            "op_key": "sj-2eb15f915929:propose#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T20:04:50+00:00",
+            "started_unix": 1796587490.6284046
+          }
+        ],
+        "op_key": "sj-2eb15f915929:propose#1:1",
+        "operation_id": "sj-2eb15f915929/r1/propose#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "active_s": 27.937,
+          "diagnostic": "the reply held no JSON object with an edits list",
+          "edits": null,
+          "finish": "stop",
+          "invocation_id": "2d0d6d42e4234ec8a0598800d57b8ade",
+          "lease": "rl-2a0dc02b85ea",
+          "operation_id": "sj-2eb15f915929/r1/propose#1",
+          "provider_request_id": "p09-81af758e19b536c5",
+          "reply_head": "```json\n[\n  {\n    \"file\": \"src/hive/outcome_learning.py\",\n    \"find\": \"   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\",\n    \"replace\": \"   34| _PROTECTED = ('holdout', 'evaluation-reservation', 'evaluator', 'reserved')\"\n  }\n]\n```",
+          "reply_ref": "artifacts/031a69344cfeebff7986ba95f3392d63fc9b13a2d48a3a0a0ad3c2c56c42bda6.json",
+          "requested_model": "hive/qwen3-0.6b-base-only",
+          "response_model": "hive/qwen3-0.6b-base-only",
+          "service": {
+            "adapter": null,
+            "backend": "hive/qwen3-0.6b-base-only",
+            "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+            "binding": {
+              "adapter_id": null,
+              "adapter_sha256": null,
+              "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+              "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+              "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+              "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+            },
+            "binding_verified": true,
+            "cache": {
+              "cached_tokens": null,
+              "invalidated_previous": false,
+              "native_cache_proof": false,
+              "prefill": "fresh",
+              "reason": "runtime exposes no native prefix cache",
+              "reuse": false
+            },
+            "call_lease": "rl-2a0dc02b85ea",
+            "engine": {
+              "adapter_state_after": "base",
+              "adapter_state_before": "base",
+              "adapter_state_during": "base",
+              "lock_wait_s": 0.0,
+              "wall_s": 26.265
+            },
+            "fence": {
+              "generation": 1,
+              "owner": "sw-26040-c7767d",
+              "pid": 26040,
+              "requirement_revision": 1,
+              "token": "134410610508866080"
+            },
+            "job_id": "sj-2eb15f915929",
+            "limits": {
+              "in": 2048,
+              "out": 512
+            },
+            "listener": {
+              "after": {
+                "at": 1796587519.0842736,
+                "label": "after",
+                "ok": true,
+                "pids": [
+                  32536
+                ]
+              },
+              "before": {
+                "at": 1796587490.6439567,
+                "label": "before",
+                "ok": true,
+                "pids": [
+                  32536
+                ]
+              }
+            },
+            "owner": {
+              "pid": 26040,
+              "token": "134410610508866080"
+            },
+            "parent_lease": "rl-220984473320",
+            "ready_identity_sha256": "4fd857e80fe475946b673253deb70558cbdbb41a2a877853f6432001a9ee7eb3",
+            "request_binding": {
+              "adapter_id": null,
+              "adapter_sha256": null,
+              "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+              "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+              "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+              "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+            },
+            "request_sha256": "f6b0e1bc048670db11add95efd3d618ca10c516f59a2972368461509fe262def",
+            "requested_model": "hive/qwen3-0.6b-base-only",
+            "response_binding": {
+              "adapter_id": null,
+              "adapter_sha256": null,
+              "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+              "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+              "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+              "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+            },
+            "response_model": "hive/qwen3-0.6b-base-only",
+            "response_sha256": "23b9299b74430955cca1a032a8d7174003cfcea3f261e756c4094bed9f8a885a",
+            "schema": "hive-base-only-call-v1",
+            "server": {
+              "pid": 7536,
+              "port": 27121,
+              "ready_pid": 32536,
+              "token": "134410610628368632"
+            },
+            "status": "ok",
+            "usage": {
+              "completion_tokens": 96,
+              "prompt_tokens": 1121,
+              "total_tokens": 1217
+            }
+          },
+          "source_request_digest": "5bb352645061b7ab56e66a02b01aa3d6d87b6ac216e2cdf4550a8b62c9626b83",
+          "usage": {
+            "completion_tokens": 96,
+            "prompt_tokens": 1121,
+            "total_tokens": 1217
+          }
+        },
+        "started_at": "2026-12-06T20:04:50+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#2": {
+        "finished_at": "2026-12-06T20:05:49+00:00",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "invocation_id": "df43402e03c04307954b21ce6f34953a",
+            "op_key": "sj-2eb15f915929:propose#2:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T20:05:19+00:00",
+            "started_unix": 1796587519.239348
+          }
+        ],
+        "op_key": "sj-2eb15f915929:propose#2:1",
+        "operation_id": "sj-2eb15f915929/r1/propose#2",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "active_s": 29.14,
+          "diagnostic": "the reply held no JSON object with an edits list",
+          "edits": null,
+          "finish": "stop",
+          "invocation_id": "df43402e03c04307954b21ce6f34953a",
+          "lease": "rl-1fe721a9eb67",
+          "operation_id": "sj-2eb15f915929/r1/propose#2",
+          "provider_request_id": "p09-2a049cfdcc3742af",
+          "reply_head": "```json\n[\n  {\n    \"file\": \"src/hive/outcome_learning.py\",\n    \"find\": \"   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\",\n    \"replace\": \"   34| _PROTECTED = ('holdout', 'evaluation-reservation', 'evaluator', 'reserved')\"\n  }\n]",
+          "reply_ref": "artifacts/d20f04a9ac07315392315174912e330952ce12dc4926754610d32946f0ac4349.json",
+          "requested_model": "hive/qwen3-0.6b-base-only",
+          "response_model": "hive/qwen3-0.6b-base-only",
+          "service": {
+            "adapter": null,
+            "backend": "hive/qwen3-0.6b-base-only",
+            "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+            "binding": {
+              "adapter_id": null,
+              "adapter_sha256": null,
+              "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+              "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+              "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+              "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+            },
+            "binding_verified": true,
+            "cache": {
+              "cached_tokens": null,
+              "invalidated_previous": true,
+              "native_cache_proof": false,
+              "prefill": "fresh",
+              "reason": "runtime exposes no native prefix cache",
+              "reuse": false
+            },
+            "call_lease": "rl-1fe721a9eb67",
+            "engine": {
+              "adapter_state_after": "base",
+              "adapter_state_before": "base",
+              "adapter_state_during": "base",
+              "lock_wait_s": 0.0,
+              "wall_s": 28.843
+            },
+            "fence": {
+              "generation": 1,
+              "owner": "sw-26040-c7767d",
+              "pid": 26040,
+              "requirement_revision": 1,
+              "token": "134410610508866080"
+            },
+            "job_id": "sj-2eb15f915929",
+            "limits": {
+              "in": 2048,
+              "out": 512
+            },
+            "listener": {
+              "after": {
+                "at": 1796587548.9366012,
+                "label": "after",
+                "ok": true,
+                "pids": [
+                  32536
+                ]
+              },
+              "before": {
+                "at": 1796587519.256411,
+                "label": "before",
+                "ok": true,
+                "pids": [
+                  32536
+                ]
+              }
+            },
+            "owner": {
+              "pid": 26040,
+              "token": "134410610508866080"
+            },
+            "parent_lease": "rl-220984473320",
+            "ready_identity_sha256": "4fd857e80fe475946b673253deb70558cbdbb41a2a877853f6432001a9ee7eb3",
+            "request_binding": {
+              "adapter_id": null,
+              "adapter_sha256": null,
+              "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+              "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+              "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+              "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+            },
+            "request_sha256": "c9fd408b452b5466116007fbda1d2d9caf959c59b61496d07e47b8f4a519deb7",
+            "requested_model": "hive/qwen3-0.6b-base-only",
+            "response_binding": {
+              "adapter_id": null,
+              "adapter_sha256": null,
+              "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+              "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+              "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+              "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+            },
+            "response_model": "hive/qwen3-0.6b-base-only",
+            "response_sha256": "78a548dfb8b33b5d23a675b9d0dcb8a6823a1c3999e3bbe5f9d9f8d9a430b0f1",
+            "schema": "hive-base-only-call-v1",
+            "server": {
+              "pid": 7536,
+              "port": 27121,
+              "ready_pid": 32536,
+              "token": "134410610628368632"
+            },
+            "status": "ok",
+            "usage": {
+              "completion_tokens": 95,
+              "prompt_tokens": 1245,
+              "total_tokens": 1340
+            }
+          },
+          "source_request_digest": "4d486175bb2938ccbedbf9614e138bc1099195552e8056f4a558458fbd47fa0b",
+          "usage": {
+            "completion_tokens": 95,
+            "prompt_tokens": 1245,
+            "total_tokens": 1340
+          }
+        },
+        "started_at": "2026-12-06T20:05:19+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#3": {
+        "finished_at": "2026-12-06T20:06:29+00:00",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "invocation_id": "a882d3e4411a47b68e3aaec2ecdf4888",
+            "op_key": "sj-2eb15f915929:propose#3:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T20:05:49+00:00",
+            "started_unix": 1796587549.1140277
+          }
+        ],
+        "op_key": "sj-2eb15f915929:propose#3:1",
+        "operation_id": "sj-2eb15f915929/r1/propose#3",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "active_s": 39.579,
+          "diagnostic": "the reply held no JSON object with an edits list",
+          "edits": null,
+          "finish": "stop",
+          "invocation_id": "a882d3e4411a47b68e3aaec2ecdf4888",
+          "lease": "rl-2fdfac66c597",
+          "operation_id": "sj-2eb15f915929/r1/propose#3",
+          "provider_request_id": "p09-5d1cb9b75fffdb6e",
+          "reply_head": "```json\n[\n  {\n    \"file\": \"src/hive/outcome_learning.py\",\n    \"find\": \"   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\",\n    \"replace\": \"   34| _PROTECTED = ('holdout', 'evaluation-reservation', 'evaluator', 'reserved')\"\n  }\n]",
+          "reply_ref": "artifacts/3cd2f20eccf5b8529ea137a056469aeae0c75001d4d9ebfb19c957a76113a085.json",
+          "requested_model": "hive/qwen3-0.6b-base-only",
+          "response_model": "hive/qwen3-0.6b-base-only",
+          "service": {
+            "adapter": null,
+            "backend": "hive/qwen3-0.6b-base-only",
+            "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+            "binding": {
+              "adapter_id": null,
+              "adapter_sha256": null,
+              "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+              "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+              "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+              "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+            },
+            "binding_verified": true,
+            "cache": {
+              "cached_tokens": null,
+              "invalidated_previous": true,
+              "native_cache_proof": false,
+              "prefill": "fresh",
+              "reason": "runtime exposes no native prefix cache",
+              "reuse": false
+            },
+            "call_lease": "rl-2fdfac66c597",
+            "engine": {
+              "adapter_state_after": "base",
+              "adapter_state_before": "base",
+              "adapter_state_during": "base",
+              "lock_wait_s": 0.0,
+              "wall_s": 39.219
+            },
+            "fence": {
+              "generation": 1,
+              "owner": "sw-26040-c7767d",
+              "pid": 26040,
+              "requirement_revision": 1,
+              "token": "134410610508866080"
+            },
+            "job_id": "sj-2eb15f915929",
+            "limits": {
+              "in": 2048,
+              "out": 512
+            },
+            "listener": {
+              "after": {
+                "at": 1796587589.273029,
+                "label": "after",
+                "ok": true,
+                "pids": [
+                  32536
+                ]
+              },
+              "before": {
+                "at": 1796587549.1419885,
+                "label": "before",
+                "ok": true,
+                "pids": [
+                  32536
+                ]
+              }
+            },
+            "owner": {
+              "pid": 26040,
+              "token": "134410610508866080"
+            },
+            "parent_lease": "rl-220984473320",
+            "ready_identity_sha256": "4fd857e80fe475946b673253deb70558cbdbb41a2a877853f6432001a9ee7eb3",
+            "request_binding": {
+              "adapter_id": null,
+              "adapter_sha256": null,
+              "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+              "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+              "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+              "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+            },
+            "request_sha256": "e13afedfe893b919bab3c9d9dcf6e1c5714c1c1c589ad783d299e2307049d8c2",
+            "requested_model": "hive/qwen3-0.6b-base-only",
+            "response_binding": {
+              "adapter_id": null,
+              "adapter_sha256": null,
+              "base_id": "bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+              "base_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+              "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+              "template_sha256": "9acd33ed049c93e72a5ff3647894d123b833727b32246ff2ccb4cd1a2c1d08e4",
+              "tokenizer_sha256": "4cab2e5acf1b438f223facb6cee31ec538c256d8486ce021a9b6fbaa933df7d9"
+            },
+            "response_model": "hive/qwen3-0.6b-base-only",
+            "response_sha256": "8a8b5c9d9d9d7e843d4e31fac7c883c14834027cb4b6048d55f8081f7ac5f8fc",
+            "schema": "hive-base-only-call-v1",
+            "server": {
+              "pid": 7536,
+              "port": 27121,
+              "ready_pid": 32536,
+              "token": "134410610628368632"
+            },
+            "status": "ok",
+            "usage": {
+              "completion_tokens": 95,
+              "prompt_tokens": 1243,
+              "total_tokens": 1338
+            }
+          },
+          "source_request_digest": "0aeafcfb051e06834dcd6a377408d7b04f98636317afff4baca0873dc660367c",
+          "usage": {
+            "completion_tokens": 95,
+            "prompt_tokens": 1243,
+            "total_tokens": 1338
+          }
+        },
+        "started_at": "2026-12-06T20:05:49+00:00",
+        "state": "DONE",
+        "tries": 1
+      }
+    },
+    "usage": {
+      "active_s": 96.656,
+      "calls": 3,
+      "in": 3609,
+      "out": 286
+    },
+    "work_lease": {
+      "expires_at": 1796589275.5330038,
+      "renewals": 0,
+      "started_at": 1796587475.5330038
+    }
+  },
+  "pending_host": [],
+  "ordinary_maintenance_unchanged": true,
+  "completed_at": 1796587589.4846184
+}

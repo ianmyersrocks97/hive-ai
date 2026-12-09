@@ -1,0 +1,164 @@
+{
+  "at": 1796578242.6637042,
+  "comparison": "db14727dd9bda4f3d36d73bf10c9aff43c5cf13d95f0f4f1d576de5a9fa982ce",
+  "decision": {
+    "comparison": "db14727dd9bda4f3d36d73bf10c9aff43c5cf13d95f0f4f1d576de5a9fa982ce",
+    "frozen_ref": "artifacts/db14727dd9bda4f3d36d73bf10c9aff43c5cf13d95f0f4f1d576de5a9fa982ce.json",
+    "evidence_class": "controlled_fixture",
+    "output_type": "code",
+    "incumbent": "b77e9a6bac5491d9b507bb9ff6c494c0c9a0b03e68eac38192082b4faea01860",
+    "effort": {
+      "attempts": 4,
+      "calls": 0,
+      "wall_s": 0.0,
+      "unknown_effort_attempts": 4
+    },
+    "unknown": [],
+    "retention_mode": "same_source_mechanism",
+    "independent_dataset_holdout": false,
+    "exposed_task_inputs": [
+      "artifacts/684a8456583dbe6452b6175a2d9c9a68e02f39296005b98d19ec54ffc50c0f20.json"
+    ],
+    "component_groups": {
+      "short-root-and-prepared-resume": [
+        "source-prepare-pathlength"
+      ]
+    },
+    "verdicts": [
+      {
+        "candidate": "a938e2f508d6514316801ed42039821f91c63478a3e37a772566524ddad753f7",
+        "case_id": "long-root-preflight",
+        "verdict": "PASS",
+        "value": 1.0,
+        "why": "1 independent keys, 0 ignored"
+      },
+      {
+        "candidate": "a938e2f508d6514316801ed42039821f91c63478a3e37a772566524ddad753f7",
+        "case_id": "short-root-and-prepared-resume",
+        "verdict": "PASS",
+        "value": 1.0,
+        "why": "1 independent keys, 0 ignored"
+      },
+      {
+        "candidate": "b77e9a6bac5491d9b507bb9ff6c494c0c9a0b03e68eac38192082b4faea01860",
+        "case_id": "long-root-preflight",
+        "verdict": "FAIL",
+        "value": 0.0,
+        "why": "1 independent keys, 0 ignored"
+      },
+      {
+        "candidate": "b77e9a6bac5491d9b507bb9ff6c494c0c9a0b03e68eac38192082b4faea01860",
+        "case_id": "short-root-and-prepared-resume",
+        "verdict": "PASS",
+        "value": 1.0,
+        "why": "1 independent keys, 0 ignored"
+      }
+    ],
+    "group_scores": {
+      "a938e2f508d6514316801ed42039821f91c63478a3e37a772566524ddad753f7": {
+        "short-root-and-prepared-resume": 1.0
+      },
+      "b77e9a6bac5491d9b507bb9ff6c494c0c9a0b03e68eac38192082b4faea01860": {
+        "short-root-and-prepared-resume": 0.0
+      }
+    },
+    "decision": "SELECTED",
+    "winner": "a938e2f508d6514316801ed42039821f91c63478a3e37a772566524ddad753f7",
+    "reasons": [],
+    "decision_ref": "artifacts/a194d26935d16ad6933d2b1d6344adda2f5c07dd2015040b698e7d1bd70ae8d4.json"
+  },
+  "learning_tick": {
+    "kind": "oplearn_evaluate",
+    "id": "ol-d67c8ab8f10b5455",
+    "did_work": true,
+    "outcome": "SELECTED -> SELECTED_AWAITING_ACTIVATION (promoted: False)",
+    "detail": {
+      "result_ref": "artifacts/f11d06c8f61ca1a6d8decbd5847fecefb3ac47067aeaad7061b0d19a5c54df61.json",
+      "unknown": 0,
+      "reasons": []
+    },
+    "status": null,
+    "next_action": "parent: selection_pipeline.decide then activate with the production review gate (not promoted)"
+  },
+  "hypothesis": {
+    "background": true,
+    "candidate": "a938e2f508d6514316801ed42039821f91c63478a3e37a772566524ddad753f7",
+    "claimed_at": "2026-12-06T16:47:54+00:00",
+    "comparison": "db14727dd9bda4f3d36d73bf10c9aff43c5cf13d95f0f4f1d576de5a9fa982ce",
+    "decision": "SELECTED",
+    "delivery": {
+      "author_receipts": {
+        "certify_acceptance": false,
+        "checks": [
+          {
+            "name": "independent-path-preflight",
+            "status": "PASS"
+          }
+        ],
+        "note": "the job's own checks/episode are informational; acceptance is only an independent selection_pipeline comparison"
+      },
+      "changed_files": [
+        "src/hive/source_workflow.py"
+      ],
+      "evidence_ref": "artifacts/fdacad579e31e701801ec265eec815b6e8cc6429762fbb442f9ed098a8242964.json",
+      "job_id": "sj-b5e23e47217a",
+      "manifest_ref": "artifacts/a7c475ae41d3f9086c9a777779405b26135c98436bc7cb89d2f2a84202e07ccf.json",
+      "patch_sha256": "903cb96983aeda787dd659e847ea69877659106a017359d970e4ff664e73cdf7"
+    },
+    "eval_key": "37da3bb5cca7f9af23e80f7d425534b03d4ec346804f65d515373d422289bb2d",
+    "evaluation_error": null,
+    "evidence_class": "controlled_fixture",
+    "expected_job_id": "sj-b5e23e47217a",
+    "family": "source-prepare-pathlength",
+    "hid": "ol-d67c8ab8f10b5455",
+    "history": [
+      {
+        "at": "2026-12-06T16:47:24+00:00",
+        "detail": null,
+        "state": "REGISTERED"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "SUBMITTING"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "SUBMITTED"
+      },
+      {
+        "at": "2026-12-06T17:09:18+00:00",
+        "detail": null,
+        "state": "AWAITING_COMPARISON"
+      },
+      {
+        "at": "2026-12-06T17:30:42+00:00",
+        "detail": null,
+        "state": "AWAITING_EVALUATION"
+      },
+      {
+        "at": "2026-12-06T17:30:42+00:00",
+        "detail": null,
+        "state": "SELECTED_AWAITING_ACTIVATION"
+      }
+    ],
+    "incumbent": "b77e9a6bac5491d9b507bb9ff6c494c0c9a0b03e68eac38192082b4faea01860",
+    "independent_dataset_holdout": false,
+    "intent_id": "oplearn:ol-d67c8ab8f10b5455",
+    "job_id": "sj-b5e23e47217a",
+    "next": "parent: selection_pipeline.decide then activate with the production review gate (not promoted)",
+    "promoted": false,
+    "result_ref": "artifacts/f11d06c8f61ca1a6d8decbd5847fecefb3ac47067aeaad7061b0d19a5c54df61.json",
+    "revision": 2,
+    "state": "SELECTED_AWAITING_ACTIVATION",
+    "submitted_at": "2026-12-06T16:47:54+00:00",
+    "unknown": 0
+  },
+  "invocation": "coordinator-triggered existing runtime tick, not supervisor cadence",
+  "canonical_checkpoint_before": null,
+  "canonical_checkpoint_after": null,
+  "production_promoted": false,
+  "review_sha256": "89b89aef2ad03900599e741704f694d96d522ad8bd51d8a59baf2b0d0a3a1de1",
+  "helper_sha256": "51ee4dd769479de0bb46eb9dd47068a6d34a49d091ba898800d32e1d6890f03f"
+}

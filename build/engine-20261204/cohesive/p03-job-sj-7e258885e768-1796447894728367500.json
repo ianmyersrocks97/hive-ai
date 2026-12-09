@@ -1,0 +1,146 @@
+{
+  "amendments": [],
+  "artifact_refs": {},
+  "attempts": 0,
+  "background": false,
+  "blocker": null,
+  "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+  "contract_ref": "artifacts/7e258885e768731eec9cfbf4a7343a61f52a10377661f8f0f7d4023e44ab0488.json",
+  "controls": [],
+  "created_at": "2026-12-05T05:13:59+00:00",
+  "desired_state": "RUNNING",
+  "disk_lease": "dk-8e82911d29b4",
+  "disk_wake": null,
+  "episode_id": null,
+  "event_cursor": 66,
+  "heartbeat_at": 1796447888.8871288,
+  "history": [
+    {
+      "at": "2026-12-05T05:13:59+00:00",
+      "detail": null,
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-12-05T05:17:54+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    }
+  ],
+  "job_id": "sj-7e258885e768",
+  "kind": "source",
+  "lease": {
+    "generation": 1,
+    "owner": "sw-4284-12b075",
+    "pid": 4284,
+    "token": "134409210008232856"
+  },
+  "next_action": null,
+  "objective": "Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.",
+  "outcome": null,
+  "requirement_revision": 1,
+  "skills": {
+    "invoked": null,
+    "retrieval": {
+      "ids": [],
+      "route": null,
+      "state": "ok"
+    },
+    "retrieved": [
+      "none"
+    ]
+  },
+  "source_group": "hive-maintenance-history",
+  "state": "RUNNING",
+  "steps": {
+    "packet#1": {
+      "finished_at": "2026-12-05T05:18:08+00:00",
+      "invocations": [
+        {
+          "generation": 1,
+          "invocation_id": "2f720c6889884071b2f603f774039536",
+          "op_key": "sj-7e258885e768:packet#1:1",
+          "requirement_revision": 1,
+          "started_at": "2026-12-05T05:18:08+00:00",
+          "started_unix": 1796447888.8621004
+        }
+      ],
+      "op_key": "sj-7e258885e768:packet#1:1",
+      "operation_id": "sj-7e258885e768/r1/packet#1",
+      "outbox_state": "RECONCILED",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 2288,
+        "limits": {
+          "in": 4096,
+          "out": 2048
+        },
+        "packet_ref": "artifacts/9aefa47e1bc3c68de7ba5b8922af179512206a3468019d427578dc9dbadf0785.json",
+        "packet_sha256": "27211f856e30777ec48caa5f7051c174511588e3b75d07e33d214c2439622efe",
+        "path": "C:\\hive-jobs\\sj-7e258885e768\\packets\\packet-1.txt"
+      },
+      "started_at": "2026-12-05T05:18:08+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "prepare": {
+      "finished_at": "2026-12-05T05:18:08+00:00",
+      "invocations": [
+        {
+          "generation": 1,
+          "invocation_id": "ae1398b1daf147bdb646dfd8c61a96fc",
+          "op_key": "sj-7e258885e768:prepare:1",
+          "requirement_revision": 1,
+          "started_at": "2026-12-05T05:17:54+00:00",
+          "started_unix": 1796447874.6038349
+        }
+      ],
+      "op_key": "sj-7e258885e768:prepare:1",
+      "operation_id": "sj-7e258885e768/r1/prepare",
+      "outbox_state": "RECONCILED",
+      "planned": null,
+      "receipt": {
+        "base_patch": null,
+        "baseline_sha256": "a879fcfbba2f10a74a15ceb9a9551c86ac9464e4b74b7da75a5bd08c50444a04",
+        "files": 1357,
+        "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+        "tree": "8bc781b9566d5c672347a3761d28cedf7ad155f6",
+        "work": "C:\\hive-jobs\\sj-7e258885e768\\work"
+      },
+      "started_at": "2026-12-05T05:17:54+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#1": {
+      "invocations": [
+        {
+          "generation": 1,
+          "harness_request_digest": "87fe1bb6bd1c3d5f2ac7a74fcce56e1f4494c299ede7985a7246541bc08cc260",
+          "invocation_id": "e501ed87b1c54de1a333a46cb6402910",
+          "op_key": "sj-7e258885e768:propose#1:1",
+          "requirement_revision": 1,
+          "source_request_digest": "6dca09b765ebb7e81f6719a62eeecea6af1f2e0685122934c3bd4eba8bde822e",
+          "started_at": "2026-12-05T05:18:08+00:00",
+          "started_unix": 1796447888.8941061
+        }
+      ],
+      "op_key": "sj-7e258885e768:propose#1:1",
+      "operation_id": "sj-7e258885e768/r1/propose#1",
+      "outbox_state": "DISPATCHED",
+      "planned": null,
+      "started_at": "2026-12-05T05:18:08+00:00",
+      "state": "STARTED",
+      "tries": 1
+    }
+  },
+  "usage": {
+    "active_s": 0.0,
+    "calls": 0,
+    "in": 0,
+    "out": 0
+  },
+  "work_lease": {
+    "expires_at": 1796449674.517051,
+    "renewals": 0,
+    "started_at": 1796447874.517051
+  }
+}

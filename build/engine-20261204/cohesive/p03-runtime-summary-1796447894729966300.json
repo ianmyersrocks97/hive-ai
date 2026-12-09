@@ -1,0 +1,89 @@
+{
+  "command": {
+    "command": "summary",
+    "job": "sj-7e258885e768"
+  },
+  "result": {
+    "job_id": "sj-7e258885e768",
+    "state": "RUNNING",
+    "blocker": null,
+    "next_action": null,
+    "requirement_revision": 1,
+    "generation": null,
+    "event_cursor": 66,
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "lease": {
+      "generation": 1,
+      "owner": "sw-4284-12b075",
+      "pid": 4284,
+      "token": "134409210008232856"
+    },
+    "disk_lease": "dk-8e82911d29b4",
+    "work_lease": {
+      "expires_at": 1796449674.517051,
+      "renewals": 0,
+      "started_at": 1796447874.517051
+    },
+    "placement": null,
+    "delivery": null,
+    "steps": {
+      "packet#1": {
+        "state": "DONE",
+        "tries": 1,
+        "operation_id": "sj-7e258885e768/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "error": null,
+        "receipt": {
+          "est_in_tokens": 2288,
+          "limits": {
+            "in": 4096,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/9aefa47e1bc3c68de7ba5b8922af179512206a3468019d427578dc9dbadf0785.json",
+          "packet_sha256": "27211f856e30777ec48caa5f7051c174511588e3b75d07e33d214c2439622efe",
+          "path": "C:\\hive-jobs\\sj-7e258885e768\\packets\\packet-1.txt"
+        }
+      },
+      "prepare": {
+        "state": "DONE",
+        "tries": 1,
+        "operation_id": "sj-7e258885e768/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "error": null,
+        "receipt": {
+          "base_patch": null,
+          "baseline_sha256": "a879fcfbba2f10a74a15ceb9a9551c86ac9464e4b74b7da75a5bd08c50444a04",
+          "files": 1357,
+          "revision": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+          "tree": "8bc781b9566d5c672347a3761d28cedf7ad155f6",
+          "work": "C:\\hive-jobs\\sj-7e258885e768\\work"
+        }
+      },
+      "propose#1": {
+        "state": "STARTED",
+        "tries": 1,
+        "operation_id": "sj-7e258885e768/r1/propose#1",
+        "outbox_state": "DISPATCHED",
+        "error": null,
+        "receipt": null
+      }
+    },
+    "supervisor_instance": {
+      "heartbeat_at": 1796447874.4591434,
+      "owner": "sup-4284-8a7271",
+      "pid": 4284,
+      "token": "134409210008232856"
+    },
+    "supervisor_control": {
+      "pause": false,
+      "stop": true
+    },
+    "full_job_snapshot": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p03-job-sj-7e258885e768-1796447894728367500.json"
+  },
+  "disk_rid": "dk-089f28059c65"
+}

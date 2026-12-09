@@ -1,0 +1,783 @@
+# HIVE slot registry (spec v4 sec. 4). Theme-neutral: plain names only; theme names live in configs/theme-packs/.
+# Slots are data; a change is a versioned file edit. Packs are cosmetic and cannot change lock, level or authority.
+version: 1
+namespaces:
+- ns: slot:position
+  ranges:
+  - {prefix: S, lo: 1, hi: 21, width: 2}
+- ns: slot:place
+  ranges:
+  - {prefix: P, lo: 1, hi: 14, width: 2}
+- ns: slot:domain
+  ranges:
+  - {prefix: D, lo: 1, hi: 9, width: 2}
+- ns: hive:cap
+  ranges:
+  - {prefix: C, lo: 1, hi: 26, width: 2}
+- ns: hive:sys
+  ranges:
+  - {prefix: SYS, lo: 1, hi: 11, width: 2}
+- ns: hive:rcp
+  ranges:
+  - {prefix: RCP, lo: 1, hi: 10, width: 2}
+- {ns: 'hive:family', pattern: '[a-z][a-z0-9_]*@v[0-9]+'}
+- {ns: 'hive:marker', pattern: '(OBS|VER|MEM|INF|HYP|SIM|DRM|DIS|UNK|REF)'}
+- ns: hive:risk
+  ranges:
+  - {prefix: R, lo: 0, hi: 3, width: 1}
+- {ns: 'hive:work', pattern: 'W(0[0-9]|1[0-5])[abc]?(-A)?'}
+- ns: hive:test
+  ranges:
+  - {prefix: T, lo: 1, hi: 55, width: 2}
+- ns: hive:lane
+  ranges:
+  - {prefix: L, lo: 0, hi: 11, width: 1}
+- ns: hive:rel
+  ranges:
+  - {prefix: REL, lo: 1, hi: 7, width: 1}
+- ns: hive:ms
+  ranges:
+  - {prefix: MS, lo: 1, hi: 4, width: 1}
+- ns: hive:gap
+  ranges:
+  - {prefix: G, lo: 1, hi: 30, width: 2}
+  - {prefix: CGX, lo: 1, hi: 37, width: 2}
+  - {prefix: N, lo: 1, hi: 13, width: 2}
+  - {prefix: Y, lo: 1, hi: 15, width: 2}
+- ns: hive:case
+  ranges:
+  - {prefix: AX, lo: 1, hi: 15, width: 2}
+- ns: hive:eq
+  ranges:
+  - {prefix: E, lo: 1, hi: 13, width: 1}
+- {ns: 'hive:rtx', pattern: 'RT-X0[1-7]'}
+- {ns: 'inv:cap', pattern: '(?:A0[1-8]|B(?:09|1[0-6])|C(?:1[7-9]|2[0-4])|D(?:2[5-9]|3[0-2])|E(?:3[3-9]|40)|F4[1-8])'}
+- ns: inv:principle
+  ranges:
+  - {prefix: P, lo: 1, hi: 15, width: 2}
+- {ns: 'inv:objective', pattern: '(0[1-9]|1[0-2])'}
+- {ns: 'inv:ext', pattern: X(12|14|15)}
+- {ns: note, pattern: '[A-Za-z0-9][A-Za-z0-9._-]*'}
+- ns: v2
+  ranges:
+  - {prefix: A, lo: 1, hi: 20, width: 2}
+  - {prefix: D, lo: 1, hi: 17, width: 1}
+- ns: web:chapter
+  ranges:
+  - {prefix: S, lo: 0, hi: 11, width: 2}
+- ns: web:demo
+  ranges:
+  - {prefix: D, lo: 1, hi: 23, width: 2}
+- ns: web:surface
+  ranges:
+  - {prefix: L, lo: 1, hi: 7, width: 1}
+- ns: web:an
+  ranges:
+  - {prefix: AN, lo: 1, hi: 12, width: 2}
+- ns: web:ch
+  ranges:
+  - {prefix: CH, lo: 1, hi: 7, width: 2}
+- {ns: edition, sep: ., pattern: (butler|genie|pantheon)}
+- {ns: profile, sep: ., pattern: '[a-z][a-z0-9_]*'}
+- {ns: device.role, sep: ., pattern: '[a-z][a-z0-9_]*'}
+- {ns: PRIO, sep: '', pattern: '[0-2]'}
+editions:
+  edition.butler: {ceiling: simple}
+  edition.genie: {ceiling: guided}
+  edition.pantheon: {ceiling: advanced}
+levels:
+  simple:
+    order: 1
+    domain_view: unnamed
+    character_sheet_adds: [name, look, voice, schedule, autonomy, memory_scope]
+  guided:
+    order: 2
+    domain_view: summary
+    character_sheet_adds: [freedom_preset, recipe_pin, checker_shown]
+  advanced:
+    order: 3
+    domain_view: full
+    character_sheet_adds: [training_slots_readonly, steering_slots_readonly, recipe_pane, evidence_pane]
+controls:
+- {id: stop, name: Stop, place: P02}
+- {id: permissions, name: Permissions, place: P10}
+- {id: activity, name: Activity, place: P02}
+- {id: memory, name: Memory, place: P05}
+- {id: data_export, name: Data and export, place: P06}
+- {id: limits, name: Limits, place: P12}
+- {id: why_result, name: 'Why this result?', place: P06}
+slots:
+- id: P01
+  kind: place
+  key: MEETING
+  plain_name: Home
+  job: Every position and its state; current job; the lead
+  menu:
+    shows: [Every position and its state, current job, the lead]
+    actions: [Talk to the lead, open any place, start a job]
+  region: above
+  required: true
+  min_level: simple
+  traits:
+    must: [Leaders of the world gather there, decisions are made there]
+    should: [Central or elevated, safe, iconic, anyone can be summoned]
+    avoid: [Enemy stronghold, place nobody returns from]
+  cardinality: one
+  constraints: []
+- id: P02
+  kind: place
+  key: BOARD
+  plain_name: Jobs
+  job: 'All jobs on a timeline: running, paused, waiting, done'
+  menu:
+    shows: ['All jobs on a timeline: running, paused, waiting, done']
+    actions: ['Pause, resume, cancel, reorder, open']
+  region: center
+  required: true
+  min_level: simple
+  traits:
+    must: ['Tied to plans, orders, fate or schedules']
+    should: ['Shows many things in motion: loom, map table, quest board, war room']
+    avoid: [Secret or private place]
+  cardinality: one
+  constraints: []
+- id: P03
+  kind: place
+  key: ASK
+  plain_name: Questions
+  job: Side questions and research answers with sources
+  menu:
+    shows: [Side questions and research answers with sources]
+    actions: [Ask without stopping the main job, send an answer into the job]
+  region: center
+  required: true
+  min_level: simple
+  traits:
+    must: [People travel there to get answers]
+    should: ['Oracle, sage, library desk, inn where news is traded']
+    avoid: [Known for misleading riddles or lies]
+  cardinality: one
+  constraints: []
+- id: P04
+  kind: place
+  key: WORKSHOP
+  plain_name: Workshop
+  job: Positions, tools, skills, looks, pending changes
+  menu:
+    shows: ['Positions, tools, skills, looks, pending changes']
+    actions: [Create or edit a position, build a tool, change the look, revert]
+  region: center
+  required: true
+  min_level: guided
+  traits:
+    must: [Things are made or repaired there]
+    should: ['Forge, lab, shipyard', tools and fire]
+    avoid: [Place of corrupted or forced making]
+  cardinality: one
+  constraints: []
+- id: P05
+  kind: place
+  key: ARCHIVE
+  plain_name: Memory
+  job: Facts, past jobs and skills, each with evidence
+  menu:
+    shows: ['Facts, past jobs and skills, each with evidence']
+    actions: ['Keep, fix, forget', search, open source]
+  region: center
+  required: true
+  min_level: simple
+  traits:
+    must: [Knowledge or records are kept there]
+    should: ['Library, hall of records, well of memory', has a keeper]
+    avoid: [Forbidden library nobody may enter]
+  cardinality: one
+  constraints: []
+- id: P06
+  kind: place
+  key: GALLERY
+  plain_name: Results
+  job: Finished, checked work and what produced it
+  menu:
+    shows: ['Finished, checked work and what produced it']
+    actions: ['Open, export, reuse, trace inputs']
+  region: above
+  required: true
+  min_level: simple
+  traits:
+    must: [Honoured or worthy things rest there]
+    should: ['Treasury, hall of heroes, trophy room, paradise']
+    avoid: [Hoard guarded against its owner]
+  cardinality: one
+  constraints: []
+- id: P07
+  kind: place
+  key: HOLDING
+  plain_name: Recently removed
+  job: Removed items and days left
+  menu:
+    shows: [Removed items and days left]
+    actions: [Restore, remove now, change retention]
+  region: below
+  required: true
+  min_level: simple
+  traits:
+    must: ['The departed or discarded wait there, and return is possible in the stories']
+    should: ['Realm of shades, lost-and-found, cellar, harbour']
+    avoid: [Place of punishment, final destruction]
+  cardinality: one
+  constraints: []
+- id: P08
+  kind: place
+  key: OBLIVION
+  plain_name: Erase
+  job: Items queued for permanent removal
+  menu:
+    shows: [Items queued for permanent removal]
+    actions: [Confirm, cancel]
+  region: below
+  required: false
+  min_level: advanced
+  traits:
+    must: [One-way and irreversible in the source]
+    should: ['River of forgetting, volcano, void, furnace']
+    avoid: [Anywhere things come back from]
+  cardinality: one
+  constraints: []
+  tab_in: P07
+- id: P09
+  kind: place
+  key: QUARANTINE
+  plain_name: Sandbox
+  job: Failed candidates, blocked actions, untrusted tools
+  menu:
+    shows: ['Failed candidates, blocked actions, untrusted tools']
+    actions: ['Inspect, release, discard']
+  region: below
+  required: false
+  min_level: advanced
+  traits:
+    must: [Dangerous things are sealed there and cannot leave unaided]
+    should: ['Prison, vault, sealed jar, warded pit']
+    avoid: [Place prisoners routinely escape]
+  cardinality: one
+  constraints: []
+  tab_in: P04
+- id: P10
+  kind: place
+  key: LEDGER
+  plain_name: Permissions
+  job: 'Every permission: holder, scope, date'
+  menu:
+    shows: ['Every permission: holder, scope, date']
+    actions: ['Grant, narrow, revoke']
+  region: edge
+  required: true
+  min_level: simple
+  traits:
+    must: [Binding promises are made or recorded there]
+    should: ['Place of oaths, treaties, contracts']
+    avoid: [Place known for broken oaths]
+  cardinality: one
+  constraints: []
+- id: P11
+  kind: place
+  key: GATE
+  plain_name: Permission request
+  job: 'One pending request: who, what, why'
+  menu:
+    shows: ['One pending request: who, what, why']
+    actions: [Allow once, allow always, deny]
+  region: edge
+  required: false
+  min_level: advanced
+  traits:
+    must: [A threshold where everyone is challenged]
+    should: ['Gate, bridge, door with a guardian or password']
+    avoid: [Gate famous for falling]
+  cardinality: one
+  constraints: []
+  tab_in: P10
+- id: P12
+  kind: place
+  key: GAUGE
+  plain_name: Resources
+  job: Memory, disk, what is loaded, what is protected, queue
+  menu:
+    shows: ['Memory, disk, what is loaded, what is protected, queue']
+    actions: [Protect an app, rest a position, change limits]
+  region: below
+  required: false
+  min_level: guided
+  traits:
+    must: [Bears the world's weight or powers it]
+    should: ['Pillars, roots, engine room, foundations']
+  cardinality: one
+  constraints: []
+  tab_in: P01
+- id: P13
+  kind: place
+  key: DEEP
+  plain_name: Background learning
+  job: Tonight's plan, progress, what was learned, past reports
+  menu:
+    shows: ['Tonight''s plan, progress, what was learned, past reports']
+    actions: [Set hours, reorder, pause, open a report]
+  region: below
+  required: true
+  min_level: guided
+  traits:
+    must: ['Hidden work or change happens there, unseen from above']
+    should: ['The deep, dream realm, roots, subconscious, night workshop']
+    avoid: [Pure torment with nothing produced]
+  cardinality: one
+  constraints: []
+- id: P14
+  kind: place
+  key: PROVING
+  plain_name: Trials
+  job: Candidates per position, scores, current winner
+  menu:
+    shows: ['Candidates per position, scores, current winner']
+    actions: [Run a trial, pin a winner, compare]
+  region: center
+  required: false
+  min_level: advanced
+  traits:
+    must: [Candidates are tested or trained there]
+    should: ['Arena, academy, dojo, training yard']
+    avoid: ['Fights to the death, where tone matters']
+  cardinality: one
+  constraints: []
+  tab_in: P13
+- id: S01
+  kind: position
+  key: LEAD
+  plain_name: Operator
+  job: Takes requests; decides who does what
+  lock: open
+  starts_as: RULES script, then SOLO once a model qualifies
+  core: true
+  min_level: simple
+  traits:
+    must: [Others in the world follow or answer to them, speaks with newcomers]
+    should: [Delegates more than acts, fair, widely known]
+    avoid: [Known mainly for betrayal or cruelty]
+  cardinality: one
+  constraints: [not S05]
+- id: S02
+  kind: position
+  key: CONTINUITY
+  plain_name: Overseer
+  job: Keeps every job alive across restarts; nothing lost or repeated
+  lock: locked
+  starts_as: RULES
+  core: true
+  min_level: guided
+  traits:
+    must: ['Tied to time, fate, endurance or unbroken watch']
+    should: ['Old, patient, always present, rarely speaks']
+    avoid: [Impulsive or forgetful]
+  cardinality: one
+  constraints: []
+- id: S03
+  kind: position
+  key: MESSENGER
+  plain_name: Courier
+  job: Carries work between positions; delivers side answers and notices
+  lock: locked
+  starts_as: RULES
+  core: true
+  min_level: guided
+  traits:
+    must: [Moves fast between places or groups, trusted to deliver]
+    should: [Crosses borders freely, winged or mounted]
+    avoid: [Known for losing or altering messages]
+  cardinality: group_ok
+  constraints: []
+- id: S04
+  kind: position
+  key: REMEMBERER
+  plain_name: Memory keeper
+  job: Stores what happened; hands each position what it needs
+  lock: split
+  starts_as: RULES store
+  core: true
+  min_level: guided
+  traits:
+    must: ['Keeps records, history or lore']
+    should: ['Scribe, historian, bard, elder']
+    avoid: [Hoards or hides knowledge]
+  cardinality: one
+  constraints: []
+- id: S05
+  kind: position
+  key: JUDGE
+  plain_name: Checker
+  job: Checks results against the request; sends defects back
+  lock: split
+  starts_as: RULES exact checks
+  core: true
+  min_level: guided
+  traits:
+    must: ['Reputation for truth, fairness or exactness']
+    should: [Independent of rulers, incorruptible]
+    avoid: [Easily flattered or bribed]
+  cardinality: one
+  constraints: [not S01, not a domain head]
+- id: S06
+  kind: position
+  key: CLEARER
+  plain_name: Cleanup
+  job: Clears temporary things; moves removed items to P07
+  lock: locked
+  starts_as: RULES
+  core: true
+  min_level: guided
+  traits:
+    must: ['Tends endings, the departed or the household''s waste']
+    should: ['Orderly, calm, dutiful']
+    avoid: [Destroys for pleasure]
+  cardinality: one
+  constraints: [only holder of Remove]
+- id: S07
+  kind: position
+  key: BEARER
+  plain_name: Resources
+  job: Decides what fits in memory; protects named apps
+  lock: locked
+  starts_as: RULES
+  core: true
+  min_level: guided
+  traits:
+    must: ['Known for strength, endurance or keeping engines running']
+    should: ['Carries, holds up, rations']
+    avoid: [Reckless with strength]
+  cardinality: one
+  constraints: []
+- id: S08
+  kind: position
+  key: GUARD
+  plain_name: Gatekeeper
+  job: Blocks any action outside granted permissions
+  lock: locked
+  starts_as: RULES
+  core: true
+  min_level: guided
+  traits:
+    must: [Guards a threshold, challenges all comers]
+    should: ['Loyal, vigilant, cannot be talked past']
+    avoid: [Famous for being tricked or bribed]
+  cardinality: group_ok
+  constraints: [not S01]
+- id: S09
+  kind: position
+  key: WATCHER
+  plain_name: Monitor
+  job: Counts cost and time; shows what is running
+  lock: locked
+  starts_as: RULES
+  core: true
+  min_level: guided
+  traits:
+    must: [Sees widely or always]
+    should: ['Lookout, far-seeing', reports without acting]
+    avoid: [Spies for an enemy]
+  cardinality: group_ok
+  constraints: []
+- id: S10
+  kind: position
+  key: MAKER
+  plain_name: Builder
+  job: Builds tools, skills and positions; applies look changes
+  lock: open
+  starts_as: SOLO
+  core: true
+  min_level: guided
+  traits:
+    must: [Makes things others rely on]
+    should: ['Smith, inventor, engineer']
+    avoid: [Makes cursed or treacherous objects]
+  cardinality: group_ok
+  constraints: []
+- id: S11
+  kind: position
+  key: DREAMER
+  plain_name: Background learner
+  job: Indexes new material; turns checked work into lessons
+  lock: open
+  starts_as: SOLO, sandbox only
+  core: true
+  min_level: guided
+  traits:
+    must: ['Tied to sleep, dreams, study or hidden change']
+    should: [Quiet, works unseen, wiser after rest]
+    avoid: [Brings nightmares]
+  cardinality: one
+  constraints: []
+- id: S12
+  kind: position
+  key: HERALD
+  plain_name: Reporter
+  job: Reports what was done, learned, removed and what needs the user
+  lock: split
+  starts_as: RULES from the ledger
+  core: true
+  min_level: guided
+  traits:
+    must: [Announces news at set times]
+    should: ['Crier, dawn figure, bell-ringer']
+    avoid: [Bearer of false news]
+  cardinality: one
+  constraints: []
+- id: S13
+  kind: position
+  key: ROUTER
+  plain_name: Router
+  job: Picks which composition handles each job
+  lock: split
+  starts_as: RULES
+  core: false
+  min_level: advanced
+  traits:
+    must: [Guides travellers or chooses paths]
+    should: [Stands at crossroads, 'pathfinder, pilot']
+  cardinality: one
+  constraints: []
+- id: S14
+  kind: position
+  key: RULEKEEPER
+  plain_name: Rule keeper
+  job: Holds standing instructions every position follows
+  lock: locked
+  starts_as: RULES
+  core: false
+  min_level: advanced
+  traits:
+    must: ['Upholds law, custom or household order']
+    should: ['Steward, lawgiver']
+  cardinality: one
+  constraints: []
+- id: S15
+  kind: position
+  key: TRAINER
+  plain_name: Trainer
+  job: Runs Trials; trains specialists
+  lock: locked
+  starts_as: RULES trial harness
+  core: false
+  min_level: advanced
+  traits:
+    must: [Teaches or tests the world's heroes]
+    should: ['Mentor, drill master, tournament judge']
+  cardinality: one
+  constraints: []
+- id: S16
+  kind: position
+  key: MENDER
+  plain_name: Repairer
+  job: Runs self-checks; repairs failed work
+  lock: open
+  starts_as: RULES, then SOLO; recommends only
+  core: false
+  min_level: advanced
+  traits:
+    must: [Heals or repairs]
+    should: ['Physician, mender']
+  cardinality: one
+  constraints: []
+- id: S17
+  kind: position
+  key: ARCHITECT
+  plain_name: Architect
+  job: Proposes changes to HIVE itself
+  lock: open
+  starts_as: SOLO; proposes only
+  core: false
+  min_level: advanced
+  traits:
+    must: [Designs great structures or systems]
+    should: ['Builder of cities, mazes, ships']
+  cardinality: one
+  constraints: []
+- id: S18
+  kind: position
+  key: BRINGER
+  plain_name: Updater
+  job: Fetches new models and updates from outside
+  lock: split
+  starts_as: RULES acquisition pipeline
+  core: false
+  min_level: advanced
+  traits:
+    must: [Brings gifts or goods from outside]
+    should: ['Trader, explorer, fire-bringer']
+  cardinality: one
+  constraints: []
+- id: S19
+  kind: position
+  key: THREADS
+  plain_name: Job lifecycle
+  job: Starts, measures and ends each job
+  lock: locked
+  starts_as: RULES, inside the S02 service
+  core: false
+  min_level: advanced
+  traits:
+    must: ['Governs beginnings, spans and endings']
+    should: ['Fate figures, clerks', often a trio]
+  cardinality: group_ok
+  constraints: []
+- id: S20
+  kind: position
+  key: FERRY
+  plain_name: Mover
+  job: Moves unfinished work between brains without loss
+  lock: locked
+  starts_as: RULES
+  core: false
+  min_level: advanced
+  traits:
+    must: [Carries passengers across a boundary]
+    should: ['Ferryman, pilot between realms']
+  cardinality: one
+  constraints: []
+- id: S21
+  kind: position
+  key: CONTEST
+  plain_name: Challenger
+  job: Runs competing approaches; keeps the best
+  lock: locked
+  starts_as: RULES tournament harness
+  core: false
+  min_level: advanced
+  traits:
+    must: [Sets rivals against each other]
+    should: ['Tournament host, trickster without malice']
+  cardinality: one
+  constraints: []
+- id: D01
+  kind: domain
+  key: MEDIA
+  plain_name: Media
+  job: Video, audio, images
+  covers: Video, audio, images
+  min_level: simple
+  activities: [RESEARCH, PRACTICE, EXPERIMENT]
+  traits:
+    must: [The world associates this figure with the craft]
+    should: ['Has students, companions or a workshop; these become named sub-specialists']
+    avoid: [Antagonists]
+  cardinality: one
+  constraints: []
+- id: D02
+  kind: domain
+  key: WRITING
+  plain_name: Writing
+  job: Drafts, scripts, long documents
+  covers: Drafts, scripts, long documents
+  min_level: simple
+  activities: [RESEARCH, PRACTICE, EXPERIMENT]
+  traits:
+    must: [The world associates this figure with the craft]
+    should: ['Has students, companions or a workshop; these become named sub-specialists']
+    avoid: [Antagonists]
+  cardinality: one
+  constraints: []
+- id: D03
+  kind: domain
+  key: FIND
+  plain_name: Search
+  job: Files, drives, finding anything local
+  covers: Files, drives, finding anything local
+  min_level: simple
+  activities: [RESEARCH, PRACTICE, EXPERIMENT]
+  traits:
+    must: [The world associates this figure with the craft]
+    should: ['Has students, companions or a workshop; these become named sub-specialists']
+    avoid: [Antagonists]
+  cardinality: one
+  constraints: []
+- id: D04
+  kind: domain
+  key: RESEARCH
+  plain_name: Research
+  job: Outside sources, citations
+  covers: Outside sources, citations
+  min_level: simple
+  activities: [RESEARCH, PRACTICE, EXPERIMENT]
+  traits:
+    must: [The world associates this figure with the craft]
+    should: ['Has students, companions or a workshop; these become named sub-specialists']
+    avoid: [Antagonists]
+  cardinality: one
+  constraints: []
+- id: D05
+  kind: domain
+  key: CODE
+  plain_name: Code
+  job: Building and fixing software
+  covers: Building and fixing software
+  min_level: simple
+  activities: [RESEARCH, PRACTICE, EXPERIMENT]
+  traits:
+    must: [The world associates this figure with the craft]
+    should: ['Has students, companions or a workshop; these become named sub-specialists']
+    avoid: [Antagonists]
+  cardinality: one
+  constraints: []
+- id: D06
+  kind: domain
+  key: NUMBERS
+  plain_name: Numbers
+  job: Maths, logic, data
+  covers: Maths, logic, data
+  min_level: simple
+  activities: [RESEARCH, PRACTICE, EXPERIMENT]
+  traits:
+    must: [The world associates this figure with the craft]
+    should: ['Has students, companions or a workshop; these become named sub-specialists']
+    avoid: [Antagonists]
+  cardinality: one
+  constraints: []
+- id: D07
+  kind: domain
+  key: WATCHES
+  plain_name: Routines
+  job: Schedules, recurring checks, periodic reports
+  covers: Schedules, recurring checks, periodic reports
+  min_level: simple
+  activities: [RESEARCH, PRACTICE, EXPERIMENT]
+  traits:
+    must: [The world associates this figure with the craft]
+    should: ['Has students, companions or a workshop; these become named sub-specialists']
+    avoid: [Antagonists]
+  cardinality: one
+  constraints: []
+- id: D08
+  kind: domain
+  key: STYLE
+  plain_name: Design
+  job: Themes, layout, visual design
+  covers: Themes, layout, visual design
+  min_level: simple
+  activities: [RESEARCH, PRACTICE, EXPERIMENT]
+  traits:
+    must: [The world associates this figure with the craft]
+    should: ['Has students, companions or a workshop; these become named sub-specialists']
+    avoid: [Antagonists]
+  cardinality: one
+  constraints: []
+- id: D09
+  kind: domain
+  key: LIVE
+  plain_name: Live
+  job: Streaming, voice, camera, screen
+  covers: Streaming, voice, camera, screen
+  min_level: simple
+  activities: [RESEARCH, PRACTICE, EXPERIMENT]
+  traits:
+    must: [The world associates this figure with the craft]
+    should: ['Has students, companions or a workshop; these become named sub-specialists']
+    avoid: [Antagonists]
+  cardinality: one
+  constraints: []

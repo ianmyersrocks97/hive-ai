@@ -1,0 +1,444 @@
+{
+ "requirement": "hive-cohesive-20261204-r1 / Prompt07 Unity row",
+ "worker": "Claude Sonnet 5.5 (requested claude-sonnet-5-5, subscription); tokens/cache/usage unknown",
+ "cmp": {
+  "root": "C:/hive-work/cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+ },
+ "holds": {
+  "dk-d08a7945009f": "RESERVED live pid 33036 verified before writes",
+  "dk-e0c585c87318": "RESERVED live pid 27980 verified"
+ },
+ "editor": {
+  "path": "C:/Users/ianmy/Unity/Hub/Editor/6000.6.8f1/Editor/Unity.exe",
+  "version": "6000.6.8f1"
+ },
+ "source_unchanged": {
+  "at": "2026-12-05T16:22:17-0800",
+  "files": 153,
+  "changed_or_added_or_removed": [],
+  "tool_sha256_equal": true,
+  "scene_sha256": "29e7eca110f8ba6fff734797ef3cd4fc29384c42cf8f3600132fbb35079dfbd7"
+ },
+ "staged_harness_delta": {
+  "staged_modified_originals": [],
+  "staged_added": [
+   [
+    "Assets/P07Rehearsal.cs",
+    "a8c1f2465b14caf42daed8b74ea25ad9234e44923f87d9c7dbf9385d27b45015"
+   ],
+   [
+    "Assets/P07Rehearsal.cs.meta",
+    "6584a90aa964b8ea16819a3f4042cd233237cf994f517c45ca54d7c3fec8c2be"
+   ],
+   [
+    "Assets/Editor/P07Qualify.cs",
+    "5cb8808c79c53181b9ae490134fc6a8fe49078ad304ccd8fafcf323ea8211216"
+   ],
+   [
+    "Assets/Editor/P07Qualify.cs.meta",
+    "dafd53f251af0864b45266646e46a92ddae13087870aa90b8596b3f420de383d"
+   ],
+   [
+    "Assets/Resources/BillingMode.json",
+    "7b15cfeef90aebae19207b130175fbc1726b66f7d42d105abc0426cee002ba92"
+   ],
+   [
+    "Assets/Resources/BillingMode.json.meta",
+    "72412b16b40c0657059be08cc6ea6129ccc195b13b67aba49faa548c420c6aac"
+   ],
+   [
+    "Assets/Scenes/Studio_P07_resave.unity",
+    "29e7eca110f8ba6fff734797ef3cd4fc29384c42cf8f3600132fbb35079dfbd7"
+   ],
+   [
+    "Assets/Scenes/Studio_P07_resave.unity.meta",
+    "d1954dc0684dfae3b67a5bca1d94630bcdc8141b029da73f300b65e0bf29b67c"
+   ]
+  ]
+ },
+ "scene": {
+  "path": "Assets/Scenes/Studio.unity",
+  "hasStudioComponent": true,
+  "open1": "Bestiary Studio[Transform;Studio;]",
+  "reopen": "Bestiary Studio[Transform;Studio;]",
+  "resaveCopy": "Bestiary Studio[Transform;Studio;]",
+  "reopenEqual": true,
+  "resaveEqual": true,
+  "resaveSaved": true,
+  "sceneSha256": "29e7eca110f8ba6fff734797ef3cd4fc29384c42cf8f3600132fbb35079dfbd7",
+  "resaveSha256": "29e7eca110f8ba6fff734797ef3cd4fc29384c42cf8f3600132fbb35079dfbd7"
+ },
+ "existing_checks": [
+  {
+   "name": "StudioPart2Checks",
+   "result": "passed",
+   "error": ""
+  },
+  {
+   "name": "StudioPhase2CameraChecks",
+   "result": "passed",
+   "error": ""
+  },
+  {
+   "name": "StudioWorldSurfaceChecks",
+   "result": "passed",
+   "error": ""
+  },
+  {
+   "name": "StudioStageCompositeChecks",
+   "result": "threw",
+   "error": "DirectoryNotFoundException: Could not find a part of the path \"C:\\hive-work\\p07-apps\\unity\\stage\\assets\\bestiary\\locations\\scene_0e2942219daa\\B_Foreground_Sides.png\"."
+  }
+ ],
+ "existing_check_dependency": "StudioStageCompositeChecks throws at its LAST step (reads ../../assets/bestiary/locations/scene_0e2942219daa/B_Foreground_Sides.png, absent from the selected source/stage); all earlier asserts passed (no final OK marker). Wake: coordinator admits copying that one PNG to C:/hive-work/p07-apps/unity/stage/assets/bestiary/locations/scene_0e2942219daa/.",
+ "runs": {
+  "A1-scene-checks": {
+   "method": "P07Qualify.SceneAndChecks",
+   "exit": 1,
+   "timedOutKilled": false,
+   "start": "2026-12-05T16:02:19.8505401-08:00",
+   "end": "2026-12-05T16:03:32.1773556-08:00",
+   "seconds": 72.3,
+   "editorPid": 20688,
+   "ownedStillAliveAfter": [
+    "26004 conhost.exe",
+    "3356 python.exe"
+   ],
+   "cFreeBefore": 25834164224,
+   "cFreeAfter": 25643376640,
+   "stageBytes": [
+    180902780,
+    329087179
+   ],
+   "ownedProcessCount": 166
+  },
+  "A2-scene-checks": {
+   "method": "P07Qualify.SceneAndChecks",
+   "exit": 0,
+   "timedOutKilled": false,
+   "start": "2026-12-05T16:04:01.8244183-08:00",
+   "end": "2026-12-05T16:04:31.3349264-08:00",
+   "seconds": 29.5,
+   "editorPid": 11088,
+   "ownedStillAliveAfter": [],
+   "cFreeBefore": 25696030720,
+   "cFreeAfter": 25502195712,
+   "stageBytes": [
+    329098439,
+    506123732
+   ],
+   "ownedProcessCount": 34
+  },
+  "B1-rehearsal": {
+   "method": "P07Qualify.PlayRehearsal",
+   "exit": -1,
+   "timedOutKilled": true,
+   "start": "2026-12-05T16:04:51.4251401-08:00",
+   "end": "2026-12-05T16:14:53.7069767-08:00",
+   "seconds": 602.3,
+   "editorPid": 34548,
+   "ownedStillAliveAfter": [],
+   "cFreeBefore": 25498292224,
+   "cFreeAfter": 25415368704,
+   "stageBytes": [
+    506127889,
+    506158215
+   ],
+   "ownedProcessCount": 20
+  },
+  "B2-rehearsal": {
+   "method": "P07Qualify.PlayRehearsal",
+   "exit": 0,
+   "timedOutKilled": false,
+   "start": "2026-12-05T16:15:31.9748173-08:00",
+   "end": "2026-12-05T16:16:28.7013135-08:00",
+   "seconds": 56.7,
+   "editorPid": 36560,
+   "ownedStillAliveAfter": [],
+   "cFreeBefore": 25387917312,
+   "cFreeAfter": 25402302464,
+   "stageBytes": [
+    506161722,
+    517486585
+   ],
+   "ownedProcessCount": 28
+  },
+  "B3-rehearsal": {
+   "method": "P07Qualify.PlayRehearsal",
+   "exit": 0,
+   "timedOutKilled": false,
+   "start": "2026-12-05T16:19:59.9608866-08:00",
+   "end": "2026-12-05T16:20:49.6617254-08:00",
+   "seconds": 49.7,
+   "editorPid": 29808,
+   "ownedStillAliveAfter": [],
+   "cFreeBefore": 25423458304,
+   "cFreeAfter": 25421082624,
+   "stageBytes": [
+    516843287,
+    528712643
+   ],
+   "ownedProcessCount": 29
+  },
+  "B4-rehearsal": {
+   "method": "P07Qualify.PlayRehearsal",
+   "exit": 0,
+   "timedOutKilled": false,
+   "start": "2026-12-05T16:21:00.4298966-08:00",
+   "end": "2026-12-05T16:21:45.8584467-08:00",
+   "seconds": 45.4,
+   "editorPid": 37636,
+   "ownedStillAliveAfter": [],
+   "cFreeBefore": 25420828672,
+   "cFreeAfter": 25395044352,
+   "stageBytes": [
+    528713477,
+    539683198
+   ],
+   "ownedProcessCount": 21
+  }
+ },
+ "rehearsal_phases_B3": {
+  "widescreen_standing": {
+   "frames": 90,
+   "distance": [
+    8.78783,
+    8.78783
+   ],
+   "framing": [
+    1.0,
+    1.0
+   ],
+   "roll": [
+    0.15033,
+    1.11451
+   ],
+   "route": [
+    0.0,
+    0.0
+   ],
+   "ambient_seen": [
+    "HighShelf"
+   ]
+  },
+  "ambient_listening": {
+   "frames": 360,
+   "distance": [
+    1.67807,
+    8.78783
+   ],
+   "framing": [
+    1.0,
+    5.23687
+   ],
+   "roll": [
+    -0.83593,
+    1.73575
+   ],
+   "route": [
+    0.0,
+    0.97462
+   ],
+   "ambient_seen": [
+    "FaceZoom",
+    "HighShelf",
+    "LowShelf",
+    "Pacing"
+   ]
+  },
+  "full_face": {
+   "frames": 90,
+   "distance": [
+    1.67768,
+    2.16271
+   ],
+   "framing": [
+    4.06334,
+    5.2381
+   ],
+   "roll": [
+    -0.8856,
+    1.05716
+   ],
+   "route": [
+    0.97473,
+    0.97473
+   ],
+   "ambient_seen": [
+    "Pacing"
+   ]
+  },
+  "walk_pacing": {
+   "frames": 240,
+   "distance": [
+    2.17677,
+    8.78783
+   ],
+   "framing": [
+    1.0,
+    4.0371
+   ],
+   "roll": [
+    -0.34098,
+    1.34036
+   ],
+   "route": [
+    -1.05238,
+    1.19999
+   ],
+   "ambient_seen": [
+    "Pacing"
+   ]
+  },
+  "reduced_motion": {
+   "frames": 60,
+   "distance": [
+    8.78783,
+    8.78783
+   ],
+   "framing": [
+    1.0,
+    1.0
+   ],
+   "roll": [
+    0.0,
+    0.0
+   ],
+   "route": [
+    -1.11204,
+    -1.05985
+   ],
+   "ambient_seen": [
+    "Pacing"
+   ]
+  }
+ },
+ "reproducibility": {
+  "live_trace_B3_sha256": "94aa2be99f293f467e62a92b695d25160bff15c3a5079337152aaa8fcfdf0257",
+  "live_trace_B4_sha256": "923a58c12b31a1885dc931689c7cb0f9e166fd584bdf50e0a5fda7da5cd6e4e9",
+  "live_traces_identical": false,
+  "reason": "Studio.SelfieUpdate uses wall-clock Time.unscaledDeltaTime (Time.captureFramerate did not fix it; first frames up to 0.4s)",
+  "fixed_dt_replay_sha256_B3_a_b_and_B4": "2f5dce9e67746a88fbb4416095d8cccedd973e40a975c756adceda496d4ba9cd",
+  "fixed_dt_replay_identical_across_two_editor_launches": true,
+  "replay_scope": "same SelfieCameraController+WorldDirector classes, dt=1/30, same phase inputs; NOT the Studio component"
+ },
+ "command": "run-unity.ps1 -Label B3-rehearsal -Method P07Qualify.PlayRehearsal => Unity.exe -batchmode -force-d3d11 -projectPath C:/hive-work/p07-apps/unity/stage/UnityProject -logFile ...logs/B3-rehearsal.log -executeMethod P07Qualify.PlayRehearsal -p07-run ...trace/B3-rehearsal --program --session C:/hive-work/p07-apps/unity/session ; env TEMP=TMP=C:/hive-work/p07-apps/tmp/unity-p07 BESTIARY_DATA_DIR=C:/hive-work/p07-apps/unity/data",
+ "artifacts": {
+  "trace/B3-rehearsal/driver.json": {
+   "sha256": "45052bbab9a415df9e56ac23be69ef2e262ac841bce6975f7cd26f90e79dc24a",
+   "bytes": 947
+  },
+  "trace/B3-rehearsal/progress.txt": {
+   "sha256": "d25247389c81e00a44ba4d07628a8e55ea5f99556cebe5549d8de7ddcf92affe",
+   "bytes": 24
+  },
+  "trace/B3-rehearsal/replay-a.csv": {
+   "sha256": "2f5dce9e67746a88fbb4416095d8cccedd973e40a975c756adceda496d4ba9cd",
+   "bytes": 92492
+  },
+  "trace/B3-rehearsal/replay-b.csv": {
+   "sha256": "2f5dce9e67746a88fbb4416095d8cccedd973e40a975c756adceda496d4ba9cd",
+   "bytes": 92492
+  },
+  "trace/B3-rehearsal/trace.csv": {
+   "sha256": "94aa2be99f293f467e62a92b695d25160bff15c3a5079337152aaa8fcfdf0257",
+   "bytes": 124870
+  },
+  "trace/B3-rehearsal/render/0089_widescreen_standing_graded.png": {
+   "sha256": "203f0ba906f4a0bfb66a8bb73017ea84f4f9aa1761536cd5fd6a7283d6f8e0c3",
+   "bytes": 1310210
+  },
+  "trace/B3-rehearsal/render/0089_widescreen_standing_raw.png": {
+   "sha256": "6d0d0b05d4202f104cea01ff5331d414db23312c76f45559178abc37abb764cc",
+   "bytes": 65424
+  },
+  "trace/B3-rehearsal/render/0200_ambient_listening_graded.png": {
+   "sha256": "dc972726e06f3942ba68719602f9a35781956d7adfd2ec468f9a8574e7e94dde",
+   "bytes": 1314306
+  },
+  "trace/B3-rehearsal/render/0200_ambient_listening_raw.png": {
+   "sha256": "84c7795355d801c1a82f900a43ad0d85c58faa23de0cd30cb8ca3c03e8102e39",
+   "bytes": 18836
+  },
+  "trace/B3-rehearsal/render/0330_ambient_listening_graded.png": {
+   "sha256": "c3eba7361b07d32c8f80e09993b73d15500d2510977be883e632c29df0ceb159",
+   "bytes": 1305957
+  },
+  "trace/B3-rehearsal/render/0330_ambient_listening_raw.png": {
+   "sha256": "7ce1c81863f9abf5677a1e85b89d9d5f325408cbd720465595b376ff36700936",
+   "bytes": 49388
+  },
+  "trace/B3-rehearsal/render/0449_ambient_listening_graded.png": {
+   "sha256": "85f998ee304fdd5851e48fef056d60b4e5dd78d5d9273de781751580c86a1a4c",
+   "bytes": 1307981
+  },
+  "trace/B3-rehearsal/render/0449_ambient_listening_raw.png": {
+   "sha256": "8473483d61d7e3548ed3f12ada5be722bf5416bc47ef327f3671a1a2b7ee8b3e",
+   "bytes": 37073
+  },
+  "trace/B3-rehearsal/render/0540_walk_pacing_graded.png": {
+   "sha256": "60bb595984503c15bd85e07faaca0e1959e4bfd27cc9c6c243520733d1ba6257",
+   "bytes": 1312498
+  },
+  "trace/B3-rehearsal/render/0540_walk_pacing_raw.png": {
+   "sha256": "35a891b152c5b5ff639252bd8630c185a5db942bafacee66b8a54711726815a8",
+   "bytes": 22940
+  },
+  "trace/B3-rehearsal/render/0689_walk_pacing_graded.png": {
+   "sha256": "a7a88c45d490b772d8e6a82fcdb8a462017500cf9116540ec353d2753eb1fec9",
+   "bytes": 1309994
+  },
+  "trace/B3-rehearsal/render/0689_walk_pacing_raw.png": {
+   "sha256": "ebeb87254c8855d9aa0d3a2008621983ed415d5e60818987fede9c3ef9dad270",
+   "bytes": 70291
+  },
+  "trace/B3-rehearsal/render/0780_reduced_motion_graded.png": {
+   "sha256": "850223e5198f4fee6bb271fde44abc819b3c77d72555b956f0972cafe317eb27",
+   "bytes": 1309719
+  },
+  "trace/B3-rehearsal/render/0780_reduced_motion_raw.png": {
+   "sha256": "b1d592a70f2efe47e492e9dfa28378f09cd639c3ab07caf4fd087234d02562fd",
+   "bytes": 42452
+  },
+  "trace/B3-rehearsal/render/0839_reduced_motion_graded.png": {
+   "sha256": "cf859349b4c6762de6bb40e83ac4e210f36621d3783ffcb639140a99ee253693",
+   "bytes": 1309902
+  },
+  "trace/B3-rehearsal/render/0839_reduced_motion_raw.png": {
+   "sha256": "06aa8a421e515209313e710225be2fdfd672fd229004bc5efd5f1f46e50c5765",
+   "bytes": 42236
+  },
+  "trace/B4-rehearsal/replay-a.csv": {
+   "sha256": "2f5dce9e67746a88fbb4416095d8cccedd973e40a975c756adceda496d4ba9cd",
+   "bytes": 92492
+  },
+  "trace/B4-rehearsal/trace.csv": {
+   "sha256": "923a58c12b31a1885dc931689c7cb0f9e166fd584bdf50e0a5fda7da5cd6e4e9",
+   "bytes": 124844
+  },
+  "trace/A2-scene-checks/scene-and-checks.json": {
+   "sha256": "fbf5e559208f2b6944398f4cfd78db31a4c5e945d13287f9c9965265f53d18aa",
+   "bytes": 994
+  }
+ },
+ "limitations": [
+  "Staging-only harness injects a fixed State and procedural (non-Bestiary, non-private) art into the real Studio component in --program mode; no worker, no network, no private memory, no MOM streaming; not full Bestiary/MOM.",
+  "OnGUI never repainted in the batchmode editor (onGUI_repaints=0): PNGs come from the real SelfieWorldSurface.Render + Studio.ProjectSelfie + BestiaryStageComposite (raw+graded) called by the harness, not the IMGUI DrawSelfieStage/screen path; HUD/text panel not rendered.",
+  "Harness body texture appears vertically flipped (mouth above eyes) - harness art quirk, not evidenced as a Studio bug.",
+  "Raw frame 0200 (FaceZoom) shows no world behind the body in the raw PNG; graded 0449 shows a thin world strip; world coverage in close-zoom frames not investigated.",
+  "No player build; inherited native OpenGame is separate and not qualified here.",
+  "Pixels: I viewed 0089 graded, 0200 raw, 0449 graded only; coordinator must inspect the rest."
+ ],
+ "disclosures": [
+  "Unity created C:/Users/ianmy/AppData/LocalLow/Unity/Caches/GiCache (~365KB incl. other Unity data; LocalLow not an admitted destination, unavoidable editor cache).",
+  "Run B1 hung 600s (WaitForEndOfFrame never fires in batchmode); my own editor pid was killed by the run script at timeout; ownedStillAliveAfter=[]. Run A1 failed to compile (my harness error), fixed.",
+  "Source Library/PackageCache (134MB, 43 packages) copied into stage so UPM resolves offline; project manifest unmodified; Unity may still contact the registry on its own, not verified/blocked.",
+  "Foreign BestiaryStudio.exe pid 10844 (D:/Bestiary-Studio/build, started 16:21:19, not mine) running at finish - normal Director launches a worker; I did not start or stop it."
+ ],
+ "disk": {
+  "stage_bytes_growth": "329MB->517MB across all runs (admitted 3GiB)",
+  "c_free_bytes_after": null
+ }
+}

@@ -1,0 +1,292 @@
+{
+  "schema": "hive-p04-acceptance-v1",
+  "requirement": "hive-cohesive-20261204-r1",
+  "prompt": "04",
+  "state": "ACCEPTED_SCOPED",
+  "at": 1796492147.2888334,
+  "source": {
+    "root": "C:\\hive-work\\cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "aggregate_sha256": "f76604adc4c77456296812aec25e6544887893871ef213a2cba16923477a2175",
+    "manifest": "p04-candidate-manifest-v4.json",
+    "python_files": 111,
+    "console_html_sha256": "f93c9ae3dc2e056548f49a3aba7695fd2aff4006c68c1b5d2fc13ae8a33380cd",
+    "changes_uncommitted": true,
+    "publication": false
+  },
+  "acceptance": "First usable composed R1/R2 behavior through canonical CLI/HTTP bridge. Full native T3 surface scope remains open.",
+  "main": {
+    "task_id": "wo-530e2eece0b4e727",
+    "state": "VERIFIED",
+    "requirement_revision": 2,
+    "tools": [
+      "site.audit",
+      "site.preview"
+    ],
+    "attempts_per_step": [
+      1,
+      1
+    ],
+    "export": {
+      "task_id": "wo-530e2eece0b4e727",
+      "name": "step1/preview.zip",
+      "bytes": 1026303,
+      "sha256": "97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89",
+      "out": "D:\\hive-work\\p04-checks\\p04-verified-wo-530e2eece0b4e727.zip",
+      "disk_reservation": "dk-d6a7239a4edc"
+    },
+    "zip_members": {
+      "change.patch.txt": "c272c9f8a2b96d0045ab0d1a09a1e7138ba7f2002f581f4df4aa365b6181d48f",
+      "evidence.json": "cc507ca86b2a8bcf5bc97bf36f6642fe8816287902b997d7adaa6ba4dbe3b317",
+      "index.html": "b37df25564c6e028e9287a1bc4d508aeb10815f316857f4801ad883e4b738829",
+      "preview.png": "be8dd97ec73bb14c5e66762c277e5a02f492873611c4578356268021b3c551a0",
+      "rollback.patch.txt": "4020bc4d5a9c9fbd0097ed117e6bc9bfba0b658200a077741320eca418ea8f20"
+    },
+    "exact_bound_input": true,
+    "accepted_upstream_effects_replayed": false,
+    "upstream": [
+      "P02 wo-0ab27e440c0e0a7d same-Body Blender recovery and accepted preview",
+      "P03 sj-0ca26f96a515 ordinary runtime repair with forward/rollback patches"
+    ]
+  },
+  "protocol": {
+    "held_pause_across_registered_restart": true,
+    "wrong_and_stale_resumes_refused": true,
+    "route_before_first_generation": true,
+    "deterministic_status_zero_calls": true,
+    "side_cancel": {
+      "task_id": "sq-9b2f119563b11ac3",
+      "scope": "inflight boundary-emulated discard",
+      "native_abort": false,
+      "positive_late_completion": true,
+      "late_evidence_retained": true,
+      "adopted_result": null,
+      "lease": "rl-f0999a341429"
+    },
+    "selected_side": {
+      "task_id": "sq-9bb1fc6db2897147",
+      "answer_sha256": "c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e",
+      "context": "Parent held during selected generation; narrower third question after two retained rejected answers",
+      "review": "p04-side-answer-review.json",
+      "correction_required": true
+    },
+    "promotion": {
+      "intent_id": "p04-once-promotion",
+      "parent_cursor": 262,
+      "child_cursor": 263,
+      "committed_once": true,
+      "replay_same_receipt": true,
+      "changed_payload_refused": true,
+      "stale_destination": {
+        "receipt": "p04-stale-promotion-check.json",
+        "event_cursor": 286,
+        "scope": "After main completion; stale gate before terminal gate; unchanged parent/child"
+      }
+    },
+    "late_correction_in_dispatch": true,
+    "selected_context_in_later_request_artifacts": 4,
+    "earlier_without_side_context": 3,
+    "rejected_and_cancelled_evidence_excluded": true,
+    "surface": "Canonical CLI and loopback HTTP; no native T3 /side claim"
+  },
+  "quality": {
+    "rejected": [
+      "sq-f2138fae5b4ef49d",
+      "sq-fd2254884160a897"
+    ],
+    "rejected_reasons": "False coupling/authorship of Blender and repair evidence, recovery overclaims; retained and never promoted",
+    "coordinator_packet_correction": "Earlier v2 context said human image inspection imprecisely; final evidence identifies coordinator inspection.",
+    "selected_corrections": [
+      "3/3 is three public cases in one independent rerun, not three reruns",
+      "Locally unqualified resume does not establish that product resume support is absent"
+    ]
+  },
+  "checks": {
+    "schema": "hive-p04-final-checks-v1",
+    "source_aggregate_sha256": "f76604adc4c77456296812aec25e6544887893871ef213a2cba16923477a2175",
+    "runs": [
+      {
+        "receipt": "p04-stable-60748f7a.json",
+        "xml": "p04-stable-60748f7a.xml",
+        "counts": {
+          "passed": 176,
+          "skipped": 2,
+          "failed": 0
+        },
+        "source": "v3",
+        "admitted_bytes": 67108864,
+        "observed_logical_bytes": 16720817,
+        "reservation": "dk-65b20e277ca4",
+        "unchanged_during_run": true
+      },
+      {
+        "receipt": "p04-resources-7e46f8ce.json",
+        "xml": "p04-resources-7e46f8ce.xml",
+        "counts": {
+          "passed": 89,
+          "skipped": 0,
+          "failed": 0
+        },
+        "source": "v3",
+        "admitted_bytes": 16777216,
+        "observed_logical_bytes": 1914599,
+        "reservation": "dk-bb1551e17164",
+        "unchanged_during_run": true
+      },
+      {
+        "receipt": "p04-final-composition-077909b4.json",
+        "xml": "p04-final-composition-077909b4.xml",
+        "counts": {
+          "passed": 19,
+          "skipped": 0,
+          "failed": 0
+        },
+        "source": "v4",
+        "admitted_bytes": 16777216,
+        "observed_logical_bytes": 2838222,
+        "reservation": "dk-5f44a95cfa2d",
+        "unchanged_during_run": true
+      }
+    ],
+    "distinct_latest_test_cases": {
+      "passed": 266,
+      "skipped": 2,
+      "failed": 0
+    },
+    "final_delta": {
+      "from_source": "94188ae96ce5aac851047a37fbddc7e25973d0708939601d442f8927109abfe2",
+      "changed_source": [
+        "src/hive/compositions.py"
+      ],
+      "verification": "Entire changed composition and context/deadline modules rerun: 19 passes at v4. Other tested source bytes identical to v3."
+    },
+    "e2e": {
+      "receipt": "p04-e2e-9bea028b.json",
+      "report": "p04-e2e-9bea028b/report.json",
+      "cases": 2,
+      "passed": 2,
+      "model_calls": 0,
+      "source": "v4",
+      "scope": "Existing separate-process CLI journeys; tools-only trace unsupported by installed Tester Army0.21.1"
+    },
+    "skips": "Two Windows link-permission skips; never claimed exercised",
+    "prior_failures_preserved": [
+      "p04-integrated-a8bee9eb.json",
+      "p04-fixes-9b4e4e54.json",
+      "p04-revisions-intents-f8c339c1.json",
+      "p04-e2e-3df211ba.json"
+    ],
+    "no_final_broad_suite_claim": true
+  },
+  "reviews": {
+    "static": "PASS_SCOPED_STATIC",
+    "runtime": "PASS_SCOPED_RUNTIME",
+    "actual_model": "gpt-6.1-sol",
+    "evidence": "p04-independent-runtime-review.json"
+  },
+  "usage": {
+    "main": {
+      "calls": 5,
+      "input": 3601,
+      "output": 293,
+      "active_s": 61.672
+    },
+    "side": {
+      "calls": 4,
+      "input": 4984,
+      "output": 1618,
+      "active_s": 29.954
+    },
+    "total": {
+      "calls": 9,
+      "input": 8585,
+      "output": 1911,
+      "active_s": 91.626
+    },
+    "cache": "Side cache fields unknown/null",
+    "subscription_usage": null,
+    "semantics": "Reported completion includes reasoning; no duplicate addition; active_s is gateway accounting, not GPU-only time"
+  },
+  "timing": {
+    "selected_response_s": 11.966,
+    "selected_queue_s": 2.418,
+    "first_rejected_response_s": 16.769,
+    "first_rejected_queue_s": 13.592,
+    "scope": "Non-streaming completion times; main elapsed includes disk wait and coordinator review holds; no no-slowdown claim"
+  },
+  "preservation": {
+    "snapshot": "../autonomous/operational-snapshots/cohesive-p04-audit-1796491849412041500/snapshot.json",
+    "sha256": "db32c97e9446aa64328c461af68aa7e8757522cdffe17a7f960b05afee2fda79",
+    "full_original_loaded_model_config_equal": true,
+    "all_seven_plans_and_bindings_equal": true,
+    "original_and_p02_artifacts_unchanged": true,
+    "p03_delivery_unchanged": true,
+    "android": "Both AWAITING_CHECK",
+    "historical_source_cohort": {
+      "delivered": 3,
+      "failed": 9
+    },
+    "supervisor": {
+      "pid": 34108,
+      "token": "134409643628698887",
+      "state": "alive and paused at snapshot; re-observe before controls"
+    },
+    "unsettled_model_leases": [],
+    "other_disk_holds": [],
+    "report_reservation": {
+      "rid": "dk-767305795b42",
+      "at_snapshot": "RESERVED for final reports",
+      "canonical_release_record": "resources/disk/dk-767305795b42"
+    },
+    "disk_free_at_snapshot": {
+      "C": 17519382528,
+      "D": 14163738624
+    }
+  },
+  "disk": {
+    "initial_runtime_refusal": "20,899,192 required; 557,338,624 free; 2,162,688 held; 536,870,912 floor; shortfall2,594,168",
+    "wake": "Same canonical job woke after observed headroom increased externally; no deletion/floor change or attribution to this work",
+    "all_check_input_export_demands_admitted": true
+  },
+  "limitations": [
+    "Native T3 /side pre-generation HIVE interception and full A01/R1/R2 native-surface qualification remain open; CLI/HTTP substitute establishes only its own exercised scope.",
+    "The original broad question was submitted during actual parent inference but its answer was rejected. The selected third, narrower answer was generated while the parent was held and is accepted only with its explicit correction.",
+    "No simultaneous GPU execution, token-streaming timing, zero slowdown or broad resident-model answer-quality claim.",
+    "OpenCode -s resume, generic two-harness semantic continuation and actual model-weight training remain open.",
+    "Unknown side sends stay held without invocation-bound terminal completion proof. An idle server snapshot cannot release them; general operator recovery for that case remains unqualified.",
+    "Artifact serving is manifest-only, 32MiB maximum, allowed-root and reparse checks; no browser visual or native T3 UI inspection was performed in P04.",
+    "Side cache counters and subscription worker/reviewer usage are unknown. Completion token figures already include reasoning.",
+    "Current context dispatch is bounded to the latest three amendments and four attached evidence entries; portable older context and compaction belong to P05.",
+    "Held source evaluator inputs and reserved TV evaluation were not opened for implementation or repair."
+  ],
+  "retained_history": "Earlier failed source proposals, preliminary test failures, refused admissions and two poor side answers remain intact",
+  "next": "Prompt05 after fresh coordinator entry; no new permission gate; no P05 implementation started",
+  "evidence": {
+    "p04-candidate-manifest-v4.json": "696543ed499bb8a42f3dcfb71a081eb27b89a039f12e401c6fd6509e6b22977e",
+    "p04-ready.json": "f50e2256edae0909aa6409546809b0f2924a7a2e9fe58710996b349881ea7684",
+    "p04-final-checks.json": "31e6f0247fb5e55e30f50c3c6b89e99fc58cdbd732b3b27b5594429e090fa395",
+    "p04-independent-review-1.json": "5aebb846036997abbb7165ee44155c297377ec14db399f83d732edd12085ead2",
+    "p04-independent-review-2.json": "9ed9f71cfe5768bf3b43098204c4c57a137eca93640b1449a235fb24336fd607",
+    "p04-independent-review-3.json": "4416f1ae7a4f815e7be434c25381d3f8307ddad4a8b46b218ae91ef1c3b7fb1e",
+    "p04-independent-review-4.json": "a7691a5234e3b385a29299b4c624b496df7a85f18931d803faea7a83df9c19e9",
+    "p04-independent-runtime-review.json": "9cc4957dd3834df8aa46581602828aba38440535e74a83ad098ceafa82cf5d1d",
+    "p04-runtime-review-routing.json": "a085b8cfd3ca3b9970240caafde431622eb45386b491e3ea218b1f621394cca9",
+    "p04-handoff-input.json": "d7e353e4f99d73e5b14e574952b4a8e73d06f852aa519fe26f0bbb7136d5c898",
+    "p04-handoff.order.json": "e20688a94bef1da3746118a35420b3bfdc71630ed23ea2e7657ff5f2718eb2cc",
+    "p04-runtime-submitted.json": "73d8ea8429957e786253af661225460229b46e2e104d4b55107a4c24bf081afe",
+    "p04-runtime-restart.json": "208ddd044009c31e46dd7a1aeb9e5d14dacc24559ec8cc98247c5ce723e2f524",
+    "p04-runtime-events.json": "cbf457276ceb4d472a52a86ecb59e81b5b2213ab1815138f1ce3e7566c308666",
+    "p04-runtime-final-record.json": "e4665ee06cff1b2cdc1f9fbe4c630cfb3cc6310665ef29d740601d5a7fbdf64a",
+    "p04-runtime-verification.json": "c734045efc22692412241300e90f1b6e7e2cea6ece119c1a4f641cbd6cc1dce5",
+    "p04-side-answer-rejected.json": "55b71f2536db60545a577a83be39548da1b284af8246e423cd4a5007dedef2bf",
+    "p04-side-answer-rejected-v2.json": "996335b5be27aaa9a36fa2969ff524cfe471f3cc269e08ac7347f73ee6830e64",
+    "p04-side-answer-review.json": "12f1399536c1cc9765b1b842d71ec8962b6343f5995d728f4f191e834bfc73ba",
+    "p04-stale-promotion-check.json": "12fb016dba125937384a8694a36045167046aaeff824028cb8a6e32cb76b48ae",
+    "p04-surface-runtime.json": "eafc579270c88229fa5c7b8efb4bc231dfc368cac062eaef61bf902c656204c7",
+    "p04-existing-surface-readback.json": "a8cc41fd81da7b4c12c9518851965fe60e541c2234d1294024c69768c25559b6",
+    "p04-blocked-control-checks.json": "b49bfafe70ea576ecb9003b16a5a5771cfe7d1449ce15a9b2681927a27024bcf",
+    "p04-route-coverage.json": "d929327f4a1c8f4fee072782a4a83c721dd49bcff128a738e529694fa798f65e",
+    "p04-t3-host-observation.json": "063af228c748116289e728fc7ed78c2b5e6ba8d7076ac7ad4e1ced742d89f589"
+  }
+}

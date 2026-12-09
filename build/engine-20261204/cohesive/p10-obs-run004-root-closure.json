@@ -1,0 +1,461 @@
+{
+  "schema": "p10-obs-run004-root-closure-v1",
+  "at": 1796597775.8819506,
+  "run_root": "C:\\hive-work\\p10-obs\\run-004",
+  "receipt_sha256": "58f7f77290322abc08b9c03b517396444bc70b202092e4a3b9234263d6a13536",
+  "mechanical_check": {
+    "path": "p10-obs-run004-mechanical-check.json",
+    "sha256": "5600f2a575aa23ead19df2a651c8793e1cf74608bdb388d3d89748d3db1521d0",
+    "verdict": "ACCEPTED_MECHANICAL"
+  },
+  "controller_receipt": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-useful-run-1796597360368144700.json",
+    "sha256": "df4d59560e6c93ac27516c50d147e9e058ee1386ae11947468b28847c599fcc2"
+  },
+  "recording": {
+    "bytes_after_exit": 3781234,
+    "bytes_after_hash": 3781234,
+    "decode_ok": true,
+    "decoded_frames": 1912,
+    "duration_s": 63.733,
+    "height": 1280,
+    "path": "C:\\hive-work\\p10-obs\\run-004\\out\\2026-12-06 14-48-17.mkv",
+    "sha256": "c479e670f3a5bcc25bbfd57c9982ce40f2f9a9b2bd496660aca7b7305d52f1cd",
+    "stable": true,
+    "video_streams": 1,
+    "width": 720
+  },
+  "stop": {
+    "exit_code": 0,
+    "exit_confirmed": true,
+    "job_closed": true,
+    "job_closed_after_confirmed_exit": true,
+    "listener_after": [],
+    "method": "graceful",
+    "reason": "job_finished",
+    "record_inactive_after_ms": 1507.685,
+    "record_inactive_observed": true,
+    "stop_ack_ms": 0.504,
+    "stop_called_wall": 1796597361.0271223,
+    "stop_to_close_started_wall": 1796597362.5351295,
+    "stop_to_exit_ms": 238.479
+  },
+  "processes": [
+    {
+      "pid": 28828,
+      "token": "134410708773874265",
+      "state": "dead"
+    },
+    {
+      "pid": 22524,
+      "token": "134410708944251656",
+      "state": "dead"
+    },
+    {
+      "pid": 9616,
+      "token": "134410709251858802",
+      "state": "dead"
+    }
+  ],
+  "listeners": [],
+  "protected": {
+    "added": [],
+    "changed": [],
+    "classification_if_changed": "UNATTRIBUTED: writer identity is not established by this wrapper",
+    "removed": [],
+    "unchanged": true
+  },
+  "job_id": "sj-106ff9f84c6e",
+  "job_state": "FAILED",
+  "useful_output": "NOT_ACCEPTED: all three independent check attempts failed. No delivery, promotion or parent source edit.",
+  "job_interpretation": "Actual ordinary registered-supervisor execution, not useful specialist evidence.",
+  "controls": {
+    "maintenance_hold": true,
+    "maintenance_scope": null,
+    "pause": true,
+    "stop": false
+  },
+  "supervisor": {
+    "heartbeat_at": 1796597774.768019,
+    "owner": "sup-3416-b8004d",
+    "pid": 3416,
+    "token": "134410670836214207"
+  },
+  "checkpoint_unchanged": true,
+  "leases": [
+    {
+      "active_s": 3.609,
+      "campaign_authorization_id": "hive-autonomous-20261204",
+      "category": "local_inference",
+      "context_length": 32768,
+      "desktop_profile": {
+        "limits": {
+          "disk_reserve_mib": 512,
+          "gpu_reserve_mib": 2048,
+          "incremental_request_mib": 512,
+          "lmstudio_sdk_root": "C:/hive-tools",
+          "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+          "ram_reserve_mib": 2048,
+          "schema": 1
+        },
+        "measured": {
+          "at": 1796597347.098901,
+          "disk_free_mib": 13436,
+          "gpu_free_mib": 3048,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 12950,
+          "obs_running": true,
+          "ram_available_mib": 15647
+        },
+        "profile": "interactive_obs",
+        "resident_policy": "keep current base; one heavy lease; no automatic model swaps"
+      },
+      "dispatch_claim": {
+        "at": 1796597347.4013262,
+        "invocation_id": "sj-106ff9f84c6e:propose#1:1",
+        "pid": 3416,
+        "token": "134410670836214207"
+      },
+      "expires_at": 1796599147.098901,
+      "fixture": false,
+      "in": 1508,
+      "invocation_id": "sj-106ff9f84c6e:propose#1:1",
+      "model_id": "openai/gpt-oss-20b",
+      "occupancy": "until_completion",
+      "occupancy_model": "openai/gpt-oss-20b",
+      "op_key": "sj-106ff9f84c6e:propose#1:1",
+      "out": 30720,
+      "outcome": "ok",
+      "parallel": 4,
+      "pid": 3416,
+      "reserved_at": 1796597347.098901,
+      "resident_capture_ref": "artifacts/95c2a83c400d1783f6baa748a6f56f857454e35e5b9fb29c5f3e011563a9bbfe.json",
+      "resident_config_sha256": "8305818b6efb1c8435a9f03730e42e5182315aa7e6f29b7635dec51534f759db",
+      "resident_context": true,
+      "resident_identity_sha256": "e39372b75535d0ac435e1ba29832e6fd6cd6bf5a380f0863256d4fe702751cda",
+      "resident_physical_binding": "unverified",
+      "resident_proof_scope": "LM Studio API logical identity + full load config of the single resident instance (lms ps + SDK 2.1.0 getModelInfo/getLoadConfig/listLoaded, read twice around the capture); NOT a GPU byte attestation and, for a logical bundle, NOT a physical-file binding (the supported interface exposes no file mapping)",
+      "rid": "rl-4b279873f63f",
+      "settled_at": 1796597350.758108,
+      "settled_usage": {
+        "active_s": 3.609,
+        "in": 1074,
+        "out": 565
+      },
+      "state": "SETTLED",
+      "timeout_s": 240,
+      "token": "134410670836214207"
+    },
+    {
+      "active_s": 1.079,
+      "campaign_authorization_id": "hive-autonomous-20261204",
+      "category": "local_inference",
+      "context_length": 32768,
+      "desktop_profile": {
+        "limits": {
+          "disk_reserve_mib": 512,
+          "gpu_reserve_mib": 2048,
+          "incremental_request_mib": 512,
+          "lmstudio_sdk_root": "C:/hive-tools",
+          "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+          "ram_reserve_mib": 2048,
+          "schema": 1
+        },
+        "measured": {
+          "at": 1796597353.7205665,
+          "disk_free_mib": 13372,
+          "gpu_free_mib": 3057,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 12941,
+          "obs_running": true,
+          "ram_available_mib": 15462
+        },
+        "profile": "interactive_obs",
+        "resident_policy": "keep current base; one heavy lease; no automatic model swaps"
+      },
+      "dispatch_claim": {
+        "at": 1796597353.8658743,
+        "invocation_id": "sj-106ff9f84c6e:propose#2:1",
+        "pid": 3416,
+        "token": "134410670836214207"
+      },
+      "expires_at": 1796599153.7205665,
+      "fixture": false,
+      "in": 1830,
+      "invocation_id": "sj-106ff9f84c6e:propose#2:1",
+      "model_id": "openai/gpt-oss-20b",
+      "occupancy": "until_completion",
+      "occupancy_model": "openai/gpt-oss-20b",
+      "op_key": "sj-106ff9f84c6e:propose#2:1",
+      "out": 30720,
+      "outcome": "ok",
+      "parallel": 4,
+      "pid": 3416,
+      "reserved_at": 1796597353.7205665,
+      "resident_capture_ref": "artifacts/95c2a83c400d1783f6baa748a6f56f857454e35e5b9fb29c5f3e011563a9bbfe.json",
+      "resident_config_sha256": "8305818b6efb1c8435a9f03730e42e5182315aa7e6f29b7635dec51534f759db",
+      "resident_context": true,
+      "resident_identity_sha256": "e39372b75535d0ac435e1ba29832e6fd6cd6bf5a380f0863256d4fe702751cda",
+      "resident_physical_binding": "unverified",
+      "resident_proof_scope": "LM Studio API logical identity + full load config of the single resident instance (lms ps + SDK 2.1.0 getModelInfo/getLoadConfig/listLoaded, read twice around the capture); NOT a GPU byte attestation and, for a logical bundle, NOT a physical-file binding (the supported interface exposes no file mapping)",
+      "rid": "rl-e097db3cd24f",
+      "settled_at": 1796597354.8345673,
+      "settled_usage": {
+        "active_s": 1.079,
+        "in": 1383,
+        "out": 130
+      },
+      "state": "SETTLED",
+      "timeout_s": 240,
+      "token": "134410670836214207"
+    },
+    {
+      "active_s": 1.031,
+      "campaign_authorization_id": "hive-autonomous-20261204",
+      "category": "local_inference",
+      "context_length": 32768,
+      "desktop_profile": {
+        "limits": {
+          "disk_reserve_mib": 512,
+          "gpu_reserve_mib": 2048,
+          "incremental_request_mib": 512,
+          "lmstudio_sdk_root": "C:/hive-tools",
+          "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+          "ram_reserve_mib": 2048,
+          "schema": 1
+        },
+        "measured": {
+          "at": 1796597357.6839054,
+          "disk_free_mib": 13307,
+          "gpu_free_mib": 3056,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 12942,
+          "obs_running": true,
+          "ram_available_mib": 15353
+        },
+        "profile": "interactive_obs",
+        "resident_policy": "keep current base; one heavy lease; no automatic model swaps"
+      },
+      "dispatch_claim": {
+        "at": 1796597357.8210785,
+        "invocation_id": "sj-106ff9f84c6e:propose#3:1",
+        "pid": 3416,
+        "token": "134410670836214207"
+      },
+      "expires_at": 1796599157.6839054,
+      "fixture": false,
+      "in": 1823,
+      "invocation_id": "sj-106ff9f84c6e:propose#3:1",
+      "model_id": "openai/gpt-oss-20b",
+      "occupancy": "until_completion",
+      "occupancy_model": "openai/gpt-oss-20b",
+      "op_key": "sj-106ff9f84c6e:propose#3:1",
+      "out": 30720,
+      "outcome": "ok",
+      "parallel": 4,
+      "pid": 3416,
+      "reserved_at": 1796597357.6839054,
+      "resident_capture_ref": "artifacts/95c2a83c400d1783f6baa748a6f56f857454e35e5b9fb29c5f3e011563a9bbfe.json",
+      "resident_config_sha256": "8305818b6efb1c8435a9f03730e42e5182315aa7e6f29b7635dec51534f759db",
+      "resident_context": true,
+      "resident_identity_sha256": "e39372b75535d0ac435e1ba29832e6fd6cd6bf5a380f0863256d4fe702751cda",
+      "resident_physical_binding": "unverified",
+      "resident_proof_scope": "LM Studio API logical identity + full load config of the single resident instance (lms ps + SDK 2.1.0 getModelInfo/getLoadConfig/listLoaded, read twice around the capture); NOT a GPU byte attestation and, for a logical bundle, NOT a physical-file binding (the supported interface exposes no file mapping)",
+      "rid": "rl-a8d4b29e5a56",
+      "settled_at": 1796597358.7655592,
+      "settled_usage": {
+        "active_s": 1.031,
+        "in": 1378,
+        "out": 136
+      },
+      "state": "SETTLED",
+      "timeout_s": 240,
+      "token": "134410670836214207"
+    }
+  ],
+  "disk_records": [
+    {
+      "admission": {
+        "2321877076": {
+          "available": 13804457984,
+          "free": 14739787776,
+          "held": 398458880,
+          "held_by": [
+            "p09-coordinator-source-reports-brain"
+          ],
+          "label": "c:",
+          "need": 1212247348,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 1225096,
+          "kind": "temp",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\p10-obs\\run-004",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 668725017,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "c:\\hive-work\\p10-obs\\run-004\\out",
+          "volume": 2321877076
+        },
+        {
+          "baseline": null,
+          "bytes": 542297235,
+          "kind": "build",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\p10-obs\\run-004\\portable",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\p10-obs\\run-004": null,
+        "c:\\hive-work\\p10-obs\\run-004\\out": 3781234,
+        "c:\\hive-work\\p10-obs\\run-004\\portable": null
+      },
+      "op_key": "p10-obs-run-004",
+      "outcome": "ok",
+      "pid": 28828,
+      "released_at": 1796597366.5859585,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796597279.1712973,
+      "rid": "dk-f7de58f91ce6",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410708773874265"
+    },
+    {
+      "admission": {
+        "2321877076": {
+          "available": 12038443724,
+          "free": 14186020864,
+          "held": 1610706228,
+          "held_by": [
+            "p09-coordinator-source-reports-brain",
+            "p10-obs-run-004"
+          ],
+          "label": "c:",
+          "need": 16777216,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 8388608,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 314200,
+          "bytes": 8388608,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "c:\\users\\ianmy\\.hive-spend",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-work\\demo\\c5d": null,
+        "c:\\users\\ianmy\\.hive-spend": 1284
+      },
+      "op_key": "p10-obs-global-ledger-1796597326451034000",
+      "outcome": "ok",
+      "pid": 9616,
+      "released_at": 1796597360.3641298,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796597326.45304,
+      "rid": "dk-d348bc45d879",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410709251858802"
+    },
+    {
+      "admission": {
+        "2321877076": {
+          "available": 12018922188,
+          "free": 14183276544,
+          "held": 1627483444,
+          "held_by": [
+            "p09-coordinator-source-reports-brain",
+            "p10-obs-run-004",
+            "p10-obs-global-ledger-1796597326451034000"
+          ],
+          "label": "c:",
+          "need": 533940292,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": 0,
+          "bytes": 67108864,
+          "kind": "build",
+          "observe_growth": true,
+          "path": "c:\\hive-jobs\\sj-106ff9f84c6e",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 366522304,
+          "kind": "build",
+          "observe_growth": true,
+          "path": "c:\\hive-jobs\\sj-106ff9f84c6e",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 289940,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "c:\\hive-jobs\\sj-106ff9f84c6e",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 91630576,
+          "kind": "temp",
+          "observe_growth": true,
+          "path": "c:\\hive-jobs\\sj-106ff9f84c6e",
+          "volume": 2321877076
+        },
+        {
+          "baseline": null,
+          "bytes": 8388608,
+          "kind": "output",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\demo\\c5d",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "observed_growth": {
+        "c:\\hive-jobs\\sj-106ff9f84c6e": 78157519,
+        "c:\\hive-work\\demo\\c5d": null
+      },
+      "op_key": "sj-106ff9f84c6e:disk",
+      "outcome": "error",
+      "pid": 3416,
+      "released_at": 1796597360.484223,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796597329.6218705,
+      "rid": "dk-483b1abc28b3",
+      "state": "RELEASED",
+      "supersedes": null,
+      "token": "134410670836214207"
+    }
+  ],
+  "nonroot_open_disks": [],
+  "unsettled_model_leases": [],
+  "independent_review": "pending p10-obs-run004-independent-review.json"
+}

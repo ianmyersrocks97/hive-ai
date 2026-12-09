@@ -1,0 +1,78 @@
+{
+  "schema": "hive-live-gateway-check-v1",
+  "purpose": "one real local development continuation, no hosted request or promotion",
+  "operation_key": "function-first:gateway-continuation-check:1",
+  "result": {
+    "op_key": "function-first:gateway-continuation-check:1",
+    "role": "curator",
+    "limits": {
+      "in": 3072,
+      "out": 1024,
+      "timeout_s": 60
+    },
+    "messages_ref": "artifacts/7245672ef0b62039c30ae1b0852854968c43da5017687c34a1c7dce43b698dff.json",
+    "est_in": 1461,
+    "stub": false,
+    "data_kind": "real",
+    "at": "2026-11-29T21:42:45+00:00",
+    "state": "DONE",
+    "content": "{\"next_variant\":\"revert-hunk-3\",\"reason\":\"The regex change in hunk 3 introduces complex matching that may incorrectly capture URLs, especially within data URLs, leading to regressions. Reverting it restores the simpler, more reliable logic.\",\"status\":\"awaiting_normal_checks\"}",
+    "usage": {
+      "prompt_tokens": 1038,
+      "completion_tokens": 126,
+      "total_tokens": 1164,
+      "completion_tokens_details": {
+        "reasoning_tokens": 58
+      }
+    },
+    "status": "ok",
+    "finish": "stop",
+    "lease": "rl-3c7c590d09ee",
+    "active_s": 7.195,
+    "outcome": "ok"
+  },
+  "before": {
+    "settled": {
+      "active_s": 126.787,
+      "calls": 22,
+      "in": 178857,
+      "out": 33321
+    },
+    "reserved": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "remaining": {
+      "in": 7821143,
+      "out": 966679,
+      "active_s": 773.213,
+      "tokens_calibration": 23483
+    }
+  },
+  "after": {
+    "settled": {
+      "active_s": 133.982,
+      "calls": 23,
+      "in": 179895,
+      "out": 33447
+    },
+    "reserved": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "remaining": {
+      "in": 7820105,
+      "out": 966553,
+      "active_s": 766.018,
+      "tokens_calibration": 22319
+    }
+  },
+  "canonical_accounting_store": "C:\\hive-work\\demo\\c5d",
+  "seconds": 7.258,
+  "quality_status": "UNVERIFIED: next variant still requires the unchanged normal evaluator",
+  "model": "openai/gpt-oss-20b"
+}

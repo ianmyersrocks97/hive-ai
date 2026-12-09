@@ -1,0 +1,32 @@
+{
+  "schema": "hive-p05-a05-disposition-v1",
+  "capability": "A05",
+  "disposition": "CONDITIONAL_NOT_REQUIRED_FOR_SELECTED_PROFILE",
+  "selected_profile": "T3-owned native Codex and Claude sessions through HIVE's existing host callback",
+  "basis": [
+    "P03 route coverage qualifies T3-owned Codex and Claude at their recorded scope.",
+    "The selected HIVE route emits a digest-bound host request. The coordinator invokes the host's delegate/read/control capability and returns observed receipts to supply_host_result.",
+    "T3 owns native sessions. HIVE has no authenticated callable T3 delegate endpoint and does not create one, a second session owner or an ACP client."
+  ],
+  "evidence": [
+    "p03-route-coverage.json",
+    "P05_SHARED_CONTRACT.md",
+    "../../../src/hive/harness_bridge.py",
+    "p05-phase1-host-packet.json",
+    "p05-phase1-native-receipts.json",
+    "p05-phase1retry-native-receipts.json",
+    "p05-phase2-native-receipts.json",
+    "p05-runtime-acceptance.json"
+  ],
+  "acp_negotiation_exercised": false,
+  "acp_streaming_exercised": false,
+  "acp_control_exercised": false,
+  "acp_reconnect_exercised": false,
+  "unresolved_dependency_for_other_profiles": "If a selected future native host requires ACP, qualify its installed authenticated endpoint, capability negotiation, streamed events, addressed controls and reconnect on that actual route. No ACP or generic adapter qualification is inferred from this host-callback scenario.",
+  "distinctions": {
+    "portable_new_session_transfer": "Actual same unfinished source task sj-f37f0b3aa94a through T3 Codex gpt-6.1-sol then T3 Claude claude-sonnet-5-5, HIVE DELIVERED/VERIFIED r2. Explicit host-callback profile; no ACP.",
+    "native_session_resume": "Not established by this transfer. Preserve P03 Codex control/continuation scope and OpenCode -s resume as unqualified.",
+    "ui_reconnect": "Canonical CLI/HTTP readback is separately exercised. Full native T3 surface and /side remain open.",
+    "cache_continuity": "Unreported and unknown; continuation must not rely on it."
+  }
+}

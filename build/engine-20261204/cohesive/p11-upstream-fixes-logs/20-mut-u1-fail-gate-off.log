@@ -1,0 +1,373 @@
+...............FFFFFFFFFFFFFFFF....F.F....                               [100%]
+================================== FAILURES ===================================
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-maintenance_hold] _
+
+w = <test_upstream_learning.World object at 0x0000026CE902D010>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE902E950>
+kind = 'unavailable', how = 'maintenance_hold'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-pause] _
+
+w = <test_upstream_learning.World object at 0x0000026CE995FA10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE995FDD0>
+kind = 'unavailable', how = 'pause'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-stop_file] _
+
+w = <test_upstream_learning.World object at 0x0000026CEB270C10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CEB273950>
+kind = 'unavailable', how = 'stop_file'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-foreground] _
+
+w = <test_upstream_learning.World object at 0x0000026CE9A343D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE9A37410>
+kind = 'unavailable', how = 'foreground'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-maintenance_hold] _
+
+w = <test_upstream_learning.World object at 0x0000026CE991DE50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE991CA10>
+kind = 'refused', how = 'maintenance_hold'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-pause] _
+
+w = <test_upstream_learning.World object at 0x0000026CE9C3F810>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE9C3E550>
+kind = 'refused', how = 'pause'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-stop_file] _
+
+w = <test_upstream_learning.World object at 0x0000026CE9C27F50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE9C31AD0>
+kind = 'refused', how = 'stop_file'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-foreground] _
+
+w = <test_upstream_learning.World object at 0x0000026CE9C25B90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE902DC90>
+kind = 'refused', how = 'foreground'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-maintenance_hold] _
+
+w = <test_upstream_learning.World object at 0x0000026CE98E2C50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE98E1C90>
+kind = 'identity', how = 'maintenance_hold'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-pause] _
+
+w = <test_upstream_learning.World object at 0x0000026CE98FE190>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE98FF290>
+kind = 'identity', how = 'pause'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-stop_file] _
+
+w = <test_upstream_learning.World object at 0x0000026CE9CE4790>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE9CE5E90>
+kind = 'identity', how = 'stop_file'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-foreground] _
+
+w = <test_upstream_learning.World object at 0x0000026CE9C66DD0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE9C65510>
+kind = 'identity', how = 'foreground'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-maintenance_hold] _
+
+w = <test_upstream_learning.World object at 0x0000026CE9C48A50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE9C65B90>
+kind = 'error', how = 'maintenance_hold'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-pause] _
+
+w = <test_upstream_learning.World object at 0x0000026CE9F88A90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE9F8B790>
+kind = 'error', how = 'pause'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-stop_file] _
+
+w = <test_upstream_learning.World object at 0x0000026CE9B9B9D0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE9B9B650>
+kind = 'error', how = 'stop_file'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-foreground] _
+
+w = <test_upstream_learning.World object at 0x0000026CEA016490>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CEA017790>
+kind = 'error', how = 'foreground'
+
+    @pytest.mark.parametrize("how", ["maintenance_hold", "pause", "stop_file", "foreground"])
+    @pytest.mark.parametrize("kind", list(EXPECT))
+    def test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing(w, monkeypatch, kind, how):
+        spec = register(w)
+        fg = []
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, kind, lambda: set_control(w, how, fg)))
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"], {"queue_waiting": lambda: bool(fg)})
+>       assert r["yielded"] and not r["did_work"] and r["suppressed_failure"] == EXPECT[kind] and "not recorded" in r["outcome"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:519: KeyError
+_ test_u1_hold_arriving_after_the_reservation_cancels_it_and_writes_nothing[failure] _
+
+w = <test_upstream_learning.World object at 0x0000026CE9E14890>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE9E14550>
+path = 'failure'
+
+    @pytest.mark.parametrize("path", ["failure", "success"])
+    def test_u1_hold_arriving_after_the_reservation_cancels_it_and_writes_nothing(w, monkeypatch, path):
+        spec = register(w)
+        if path == "failure":
+            w.failures[spec["source"]] = urllib.error.URLError("down")
+        real = DA.reserve
+    
+        def reserve_then_hold(*a, **k):
+            res = real(*a, **k)
+            set_control(w, "maintenance_hold", [])
+            return res
+        monkeypatch.setattr(DA, "reserve", reserve_then_hold)
+        before, n_art = kv_rows(w.root), w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"])
+>       assert r["yielded"] and not r["did_work"]
+               ^^^^^^^^^^^^
+E       KeyError: 'yielded'
+
+tests\test_upstream_learning.py:549: KeyError
+_ test_u1_held_during_retrieval_under_the_real_supervisor_marks_no_ordinal_and_stays_due _
+
+w = <test_upstream_learning.World object at 0x0000026CE9862090>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026CE9861FD0>
+
+    def test_u1_held_during_retrieval_under_the_real_supervisor_marks_no_ordinal_and_stays_due(w, monkeypatch):
+        mt = patched_maintenance()
+        monkeypatch.setitem(sys.modules, "hive.maintenance", mt)
+        spec = register(w)
+        monkeypatch.setattr(U, "RETRIEVE", failing_retrieval(w, "unavailable", lambda: set_control(w, "maintenance_hold", [])))
+        sv = SV.Supervisor(w.root, clock=lambda: 1e6)
+        seed(sv, 8)
+        assert sv.run(once=True) == "maintenance"
+>       assert w.kv("supervisor/maintenance/1")["state"] == "YIELDED" and w.kv(SV.MAINT)["n"] == 0  # the cycle yielded and stays due
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ('COMPLETE' == 'YIELDED'
+E         
+E         - YIELDED
+E         + COMPLETE)
+
+tests\test_upstream_learning.py:565: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-maintenance_hold]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-pause]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-stop_file]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[unavailable-foreground]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-maintenance_hold]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-pause]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-stop_file]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[refused-foreground]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-maintenance_hold]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-pause]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-stop_file]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[identity-foreground]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-maintenance_hold]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-pause]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-stop_file]
+FAILED tests/test_upstream_learning.py::test_u1_hold_or_foreground_arriving_during_a_failing_retrieval_writes_nothing[error-foreground]
+FAILED tests/test_upstream_learning.py::test_u1_hold_arriving_after_the_reservation_cancels_it_and_writes_nothing[failure]
+FAILED tests/test_upstream_learning.py::test_u1_held_during_retrieval_under_the_real_supervisor_marks_no_ordinal_and_stays_due
+18 failed, 24 passed in 8.79s
+{"hold_before": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "hold_before_release": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "rid": "dk-6b913c7ab4ef", "released": "RELEASED", "outcome": "ok", "observed_growth": {"c:\\hive-work\\p11-upstream-fixes-scratch": 1648810}, "exit": 1}

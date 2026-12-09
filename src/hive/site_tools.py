@@ -114,6 +114,13 @@ def _artifact(packet: dict, name: str, root: Path) -> Path:
     if not isinstance(raw, str) or not Path(raw).is_absolute():
         raise SiteToolError("artifact must be an absolute path")
     artifact = Path(os.path.abspath(raw))
+    for ancestor in (artifact, *artifact.parents):
+        if _is_link_or_junction(ancestor):
+            raise SiteToolError("artifact has a linked ancestor")
+    if packet.get("store_output_root"):
+        boundary = Path(packet["store_output_root"]).resolve(strict=True)
+        if not artifact.resolve().is_relative_to(boundary):
+            raise SiteToolError("artifact escapes Store output boundary")
     outdir = _resolved(artifact.parent)
     if _inside(outdir, root) or _inside(root, outdir):
         raise SiteToolError("artifact output directory must not overlap input")

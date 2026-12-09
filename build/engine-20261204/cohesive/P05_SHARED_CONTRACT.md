@@ -1,0 +1,53 @@
+# Prompt05 shared implementation contract
+
+Requirement hive-cohesive-20261204-r1. Target C:/hive-work/cmp, build/prototype, HEAD561aa33f0887cd6b1d135939e04327a4ba83fd87; preserve accepted dirty P04 aggregate f76604adc4c77456296812aec25e6544887893871ef213a2cba16923477a2175. Exact common directive/Prompt05 and R3 remain authoritative. All twelve objectives and 48/15 dispositions retained.
+
+## Ownership agreed before edits
+
+One Claude Opus integration owner: task_packet.py; new task_context.py; source_workflow.py, compositions.py; necessary work_orders.py/storage.py canonical event integration; side_tasks.py current dispatch basis and memory_store.py typed provenance metadata; harness_adapter.py/harness_bridge.py; task_control.py/task_cli.py/console.py project and provenance API; focused new test_task_context.py/test_p05_dispatch.py/test_p05_projects.py and necessary existing regression tests; docs/TASK_CONTEXT_RUNBOOK.md. Additive changes only. No console.html redesign. No resource_leases/disk_admission/model swapping changes.
+
+Claude Sonnet source worker: ONLY new src/hive/context_sources.py and tests/test_context_sources.py. Pure reads, no Store mutation. Existing pinned repo_intel semantics remain untouched.
+
+Claude Sonnet accounting worker: ONLY src/hive/usage_ledger.py, src/hive/harness_proxy.py, new tests/test_usage_semantics.py and necessary tests/test_usage_ledger.py/tests/test_harness_proxy.py. No resource settlement changes.
+
+Coordinator: cohesive scripts/reports, canonical runtime controls, acceptance scenario and all four campaign reports. No shared source edits until integrator releases ownership. Independent checker is read-only after source stabilizes. No nested delegation.
+
+## Instruction and retrieval API
+
+context_sources.resolve_instructions(project_root, worktree_root, touched_paths, user_refs=(), project_refs=(), skill_refs=()) -> dictionary with ordered entries {kind,origin,scope,applies_to,sha256,content/ref}, effective_fingerprint, root identities and discovery presence/absence. Explicit refs accept path strings or structured {path, content, scope}; document exact supported shape. User text/reference authority precedes project/root/nested/skill rules. Applicable nested AGENTS discovered for actual touched paths, deterministic precedence, sibling isolation. Fingerprint includes actual roots, touched-path applicability, ordered hashes AND existence/discovery state so adding/deleting nested instructions invalidates it. An unreadable required instruction is unknown/refused, never silently absent. Containment and reparse/symlink checks prevent foreign-project traversal; explicit selected user/skill refs can be outside repository and retain their own identity.
+
+context_sources.retrieve_current(root, exact_refs=(), query='', indexed_candidates=(), allowed_paths=()) -> dictionary with evidence entries {requested_ref,resolved_path,sha256,bytes,origin_id,method,revalidated,status,content/ref} and measured retrieval stats. References/candidates are paths or structured path/hash hints. Exact references first, then lexical direct search within allowed current paths; stale index and dirty rename revalidated against current bytes or explicitly missing. Source cache never overrides current instructions. Deduplicate same producing origin/hash, preserve aliases. Keep errors/missing distinct from valid empty results. No inference, new index/database, file writes or arbitrary context caps.
+
+## Canonical portable context
+
+Extend task_packet with a versioned portable dictionary rendered by task_context from existing source/job or workorder/job plus canonical events/artifacts. Context metadata belongs under that same task record; no second task table/queue/daemon. Required fields: task/branch and actual project/worktree identity; latest requirement and context revision; objective; scope/acceptance; committed cursor; all authoritative amendments; effective instruction fingerprint and current applicable entries; exact dispatched evidence/retrieval references; verified partial results; original operation/invocation/effect identities, unresolved effects and observed Body handles; next action; retrieval access; requested versus observed route; native session lineage and cache unknowns. Preserve original IDs; legitimate later attempts retain new existing operation/invocation IDs plus earlier lineage.
+
+Use the existing Store transaction/typed-event/artifact APIs. One context configuration/amendment API binds current root/touched paths/references/authorized route options and commits expected-revision checks. No mutation of immutable initial contract artifacts. A task may select a different already-authorized harness through a revision-bound route amendment; bridge validates that effective selection. Pinned edit/check baseline remains pinned; separately identified current worktree evidence is not a silent baseline replacement.
+
+At source/composition dispatch, render/revalidate current context and pass the exact recorded text/ref/hash. Remove P04 last-three-amendments/four-evidence limitation on this path. Existing context policy is reused, without introducing arbitrary token/campaign ceilings. Actual endpoint window and per-operation deadline remain. The T3 host brief must carry or mandatorily reference the exact digest-bound portable packet text; T3 owns execution and host callback supplies real delegate/read receipts. No HIVE callable authenticated T3 endpoint is claimed.
+
+## Compaction and branch merge
+
+Prepare immutable-prefix candidate with task/branch, through cursor, prefix digest, source identities, instruction fingerprint and destination requirement/context revision. Install only at a request boundary with fresh validations of all those fields; stale candidate is refused. New events after prefix are retained exactly once by canonical event identity. Authoritative amendments and current instructions live outside lossy summary. Rebuilding after late correction or changed source/instructions must retain those changes. Do not prune canonical history or replay effects. Ensure audit-only/context events do not create endless cursor self-invalidation.
+
+Merge a selected branch result against expected task/branch/current requirement/context revision and bound result digest. Exact replay returns existing receipt; changed same ID and stale destination refuse. Record stale result as evidence only. Merge evidence/partial results without executing tools or reapplying completed effects. Distinguish working context, episode refs, claims and skill refs and preserve contradictions/supersession/origin dedup; do not claim P08 learning.
+
+Project views are reference metadata over canonical task bindings, not another task authority. Two roots isolate instructions/tasks/artifacts. Removing a UI project reference only hides/detaches reference and never deletes source/artifacts or cancels work. CLI/HTTP inspectable provenance must resolve actual dispatched instruction/evidence/route and older artifact's exact producing input/check refs after restart.
+
+## Accounting API
+
+usage_ledger.normalize_usage(raw, *, endpoint_profile, invocation_id, request_id, observation_id, mode='per_request', scope='request', included_request_ids=(), prior=None) -> raw-preserving observation with nullable input_total/fresh_input/cache_read/cache_write/output/reasoning, per-field coverage, profile semantics and authority. Endpoint profiles state whether caches are input subsets/disjoint and reasoning is included in output. Absent is not zero, invalid counters not silently coerced.
+
+Add aggregate_usage(observations) for exact receipt dedup, distinct retries, cumulative latest observation with monotonic/reset handling, and explicit parent/child coverage without overlap double count. Extend existing UsageLedger append-only rows compatibly; never rewrite prior rows or introduce another usage authority. Conservative resource reservation estimates stay separate from measured-null counters. Preserve gateway authority and native added_to_gateway:false. Fix harness_proxy absent cached_tokens currently coerced to zero; cache coverage independent of input/output coverage. Preserve m2_model endpoint semantics unless integrator identifies a needed bridge change. No new billing route.
+
+## Verification and runtime scenario
+
+Use coordinator p05-check.py (same admitted wrapper as P04) for tests: python -X utf8 build/engine-20261204/cohesive/p05-check.py LABEL --mib N -- TESTS. It admits D:/hive-work/p05-checks unique scratch and sets temp/no-bytecode/no-pytest-cache. Shared C source/report/Store metadata hold p05-edit-admission.json is live. No unadmitted tests/debug output; actual native/harness destinations require separate P01 admission. Do not run canonical jobs or real model calls in implementation workers.
+
+Coordinator exercises one meaningful unfinished provenance/checker task via T3 Codex then T3 Claude host callbacks under the ordinary source job. First real partial result/check stays unfinished; second receives late correction, changed/renamed current evidence and nested instruction, a fresh compacted packet, original effect lineage and current objective. Test stale summary and late branch refusal and exact merge replay. Keep native resume, UI reconnect, portable new-session transfer and cache continuity distinct. A05 is conditional for this selected host-callback profile (no ACP needed); other ACP profile negotiation/stream/control/reconnect remains unexercised dependency. No accepted P02/P03 effects replayed.
+
+Preserve held source evaluator and reserved TV inputs unopened; original/P02 manifests, Android AWAITING_CHECK jobs, P03 DELIVERED and historical cohort3/9 unchanged. Local staging and $0 extra spend, no push/publication/live MOM change/model swap/broad deletion/unrelated interruption.
+
+## Sol diagnosis acceptance addendum
+
+Fresh gpt-6.1-sol completed read-only diagnosis. Evidence-only events do not update job event_cursor: bind actual task event head including evidence, paginate beyond default1000, and let compatible suffix growth coexist with summary installation. Callback freshness must check live context/source/instruction basis, not echoed request hashes alone. Preserve stale callback payload as immutable evidence. First partial source result should honestly fail unfinished checker, then new attempt keeps original operation/effect lineage without forcing identity reuse. Predeclare every output file in pinned baseline. Required policy text must not be silently dropped or whitespace-flattened. Current context uses no legacy6000-token cap.

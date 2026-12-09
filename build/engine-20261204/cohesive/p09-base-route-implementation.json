@@ -1,0 +1,53 @@
+{
+  "schema": "p09-base-route-implementation-v1",
+  "status": "IMPLEMENTED_UNIT_TESTED_WITH_FAKES_NOT_RUN_REAL",
+  "p09": "OPEN",
+  "target": {"cwd": "C:/hive-work/cmp", "git_root": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "owned_files": {
+    "src/hive/m2_model.py": {"before": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861", "after": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba"},
+    "src/hive/source_workflow.py": {"before": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14", "after": "6aae7c3904f2cabf63542d74300c8fc8f270a381a449ae9170fca0cd112fe454"},
+    "src/hive/supervisor.py": {"before": "05c5ea5715abcc4768613dd6a03b72e8e133d41ee16d1e949ccfd22d9218663e", "after": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7"},
+    "src/hive/source_model_service.py": {"before": null, "after": "e1e8bafb59956cda238c8f9bea4da7496d4e68bbb4b86e7814e661b758f4c6f8", "bytes": 19046},
+    "tests/test_source_model_service.py": {"before": null, "after": "f0b026c7982597a2e51be4b146eda2721258e5f90eae84f54c3a8ed40fd197d8", "bytes": 36257}
+  },
+  "unchanged_verified_after_edits": {
+    "src/hive/adapter_runtime.py (AR)": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "src/hive/adapter_learning.py (AL)": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+    "src/hive/resource_leases.py": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638"
+  },
+  "seams": {
+    "m2_model": ["BASE_ONLY_SCOPE", "BASE_ONLY_IN=2048", "BASE_ONLY_OUT=512", "ServiceRequired(Refused)", "ServiceError(Invalidated)", "_base_only_backend", "Model._adapter_binding base-only guard", "source_call(service=None) base-only path + result['service']"],
+    "source_workflow": ["_propose forwards service only when bound; BLOCKED park on ServiceRequired/ServiceError; service in model_identity/source_reply/receipt", "_recover_reply attaches SMS.recovered for bound requests only"],
+    "supervisor": ["run_source_job: with SMS.job_service(self.s, jid): run_job"],
+    "source_model_service": ["ServiceContext", "service_for", "recovered", "_resolve", "_launch", "_finalize", "_close", "job_service"]
+  },
+  "reused_frozen_primitives": ["adapter_runtime.Operation", "ChildJob", "YieldMonitor", "owned_listener", "worker_argv", "child_env", "cpu_plan", "host_sample", "binding_mismatch", "_demands", "serve_worker (child)", "resource_leases joined-parent rules", "m2_model ticket/_gated_fetch/Model binding echo"],
+  "never_used": ["run_fixture", "train_worker", "GPU", "adapters", "stub transport", "resident_context", "LM Studio stats"],
+  "engine_caps": {"in": 2048, "out": 512, "clipped": false, "lifted": false},
+  "tests": {
+    "runner": "python -m hive.adapter_runtime scratch-run (own DA, kill-on-close job)",
+    "final_run": {"scratch": "C:/hive-work/p09-checks/p09-base-impl-20261206T111042", "da_rid": "dk-ec959c0872a9", "files": 23, "tests": 525, "passed": 519, "skipped": 2, "failed": 4, "seconds": 172.4},
+    "new_file_tests": 51,
+    "other_scratch_runs": [
+      {"scratch": "p09-base-impl-20261206T110929", "da_rid": "dk-5c367e4e2c32", "note": "first 51/51 run before two later m2_model/test edits; superseded"},
+      {"scratch": "p09-base-impl-dbg-20261206T111414", "da_rid": "dk-d26a467d8368", "note": "diagnostic of non-owned failure"},
+      {"scratch": "p09-base-impl-dbg2-20261206T111500", "da_rid": "dk-e7e0396efb26", "note": "diagnostic of non-owned failure"}
+    ],
+    "all_own_da_reservations": "RELEASED",
+    "failures": [
+      {"test": "tests/test_adapter_gated_fixture.py::test_requirements_are_frozen_declarations_and_pin_the_four_frozen_sources", "class": "expected_stale_frozen_pin", "detail": "pins m2_model b7d0a441... and source_workflow 0894096e..."},
+      {"test": "tests/test_adapter_gated_fixture.py::test_preflight_passes_when_every_pin_gate_approval_and_hold_is_in_order", "class": "expected_stale_frozen_pin"},
+      {"test": "tests/test_adapter_gated_fixture.py::test_an_uncertain_disk_hold_of_another_job_does_not_block_but_is_reported", "class": "expected_stale_frozen_pin"},
+      {"test": "tests/test_campaign_integration_review.py::test_postdispatch_model_id_error_retains_unknown_charge_and_blocks_replay", "class": "pre_existing_by_analysis", "detail": "compositions passes resident_context=True, service=None, backend=None; unchanged hold branch computes sent from model._source_dispatch_started which the test fake never sets; no pristine baseline run possible"}
+    ]
+  },
+  "procedure_deviations": ["two m2_model.py edits (Model kwargs, collect_stats refusal) written without a fresh immediately-prior admission check; hold verified True immediately before and after, and before all later writes", "first scratch-run invocation as a script failed with ImportError before any reservation"],
+  "root_actions": [
+    "independent review of the five owned files",
+    "re-pin or retire run003 frozen pins for m2_model and source_workflow (AR unchanged)",
+    "create base-only backend entry (adapter_scope base_only_baseline, zero pricing), hash-bound ACTIVE approval with adapter_slot+adapter_scope, fresh unlabelled slot Store with the exact base record, window directory with admission headroom",
+    "decide CPU-aware source eligibility: add occupancy_parent to resource_leases.eligible and pass physical_demand CPU0 + SMS.CURRENT.parent_rid from _run_claimed (outside my ownership); otherwise release only with no live GPU lease",
+    "restart/release the registered supervisor onto reviewed code and prove the real queued path; token/native usage for this worker is unknown"
+  ],
+  "verified_write_authority": {"rid": "dk-bb2e4055a3ec", "pid": 21792, "token": "134410452943140077", "live_token": "134410452943140077", "checked": "before each write group (see report for the one noted deviation)"}
+}

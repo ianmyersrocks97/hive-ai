@@ -1,0 +1,225 @@
+[
+  {
+    "check": "packaged registry, interface, guide, verifier inventory from hostile unrelated cwd",
+    "details": {
+      "counts": {
+        "position": 21,
+        "place": 14,
+        "domain": 9
+      },
+      "acts": 12,
+      "controls": 7,
+      "verifiers": 3,
+      "no_store_created": true
+    }
+  },
+  {
+    "check": "catalog metadata remains unobserved and ineligible",
+    "details": {
+      "models": 338,
+      "conflicts": 1,
+      "evidence_hints": {
+        "candidate; source/size needs recheck": 218,
+        "primary listing checked; weights not tested": 120
+      },
+      "eligible": 0
+    }
+  },
+  {
+    "check": "six installed operators submit/halt/resume/checkpoint/run/inspect/replay with S05 and S08",
+    "details": {
+      "store": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-ix_gs0ci\\installed-acceptance\\six-store",
+      "job": "wo-5a408c8f752419fd",
+      "tools": [
+        "pantheon.arith",
+        "pantheon.pyast",
+        "pantheon.lexrank",
+        "pantheon.fields",
+        "pantheon.contradict",
+        "pantheon.docparse"
+      ],
+      "markers": [
+        "OBS",
+        "VER"
+      ],
+      "counts": {
+        "pantheon/verdict/": 6,
+        "pantheon/policy/": 6,
+        "invocation/": 0
+      },
+      "issue_events": 6,
+      "query_store_bytes_unchanged": true,
+      "no_new_sidecars": true,
+      "zero_model_calls_declared": true,
+      "qualification": "UNKNOWN"
+    }
+  },
+  {
+    "check": "wrong hand reference produces durable REF",
+    "details": {
+      "job": "wo-8875903e6c4aa1af",
+      "markers": [
+        "OBS",
+        "REF"
+      ],
+      "acceptance": {
+        "evaluated": true,
+        "met": false,
+        "checks": [
+          {
+            "required_output": "envelope.json",
+            "present": true
+          }
+        ],
+        "verification": [
+          {
+            "step": 1,
+            "output": "envelope.json",
+            "verifier": "verifier:operator-envelope-reference@v1",
+            "status": "valid",
+            "outcome": "refuted",
+            "receipt_id": "hive:verdict:fe27eb2d904d9a95f6c6e4bb68ca6ceebfeb2a80446915221efc2dc236900dbe"
+          }
+        ],
+        "verified": false,
+        "note": "mechanical presence check against re-hashed outputs; plus every requested S05 exact check must be a valid accepted verdict (a refused operator, a REF, pending or invalid check is NOT accepted)"
+      }
+    }
+  },
+  {
+    "check": "installed trials initialize/validate/freeze/run/inspect/fixture activate/later disjoint reuse/rollback",
+    "details": {
+      "store": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-ix_gs0ci\\installed-acceptance\\trial-store",
+      "comparison": "7cb998647f70eac22c94e11e173b55a213e3d45a4120856dd03eebf4e82e82d8",
+      "source_identity": {
+        "dirty": null,
+        "git_commit": null,
+        "layout": "installed_byte_snapshot",
+        "note": "Immutable byte manifest; repository source is dirty, installed bytes have no repository revision. Neither is a clean accepted learning source.",
+        "schema": "hive-trial-source-snapshot-v1",
+        "source_files": {
+          "configs/agent_context_policy.yaml": "9c559cfc34b16e99420655bd441826b885f41bd313054130496cceea0b584cea",
+          "configs/pantheon-capabilities.yaml": "97757a95443e49ae9a7f4a34ef0c690c91f3b48c6ecd50453fa392a3909ac6b4",
+          "configs/pantheon-verifiers.yaml": "67c7fbd05c81038f6e7b98110e13d2c6bc1e4f95bc23f0a99265e249bb36b34f",
+          "configs/slots.yaml": "b77cfc4787360f38c9a6478fef4fe044d8c30faf5ac0fc5b020a759aafdd61c1",
+          "src/hive/body_jobs.py": "1127deccce446c9bcb21423fc1b44b6b4bfede2e0a6dfb1234f520bbbc5f9c0d",
+          "src/hive/bounded.py": "73946a2075795b664f38d718bc82ec06692dc1f0948a45bad0da3d7363291aff",
+          "src/hive/checkpoint_manager.py": "c06438131f72b69a41446cf67e09639d70fd65d23d7eac04f8a0e180d780c0b4",
+          "src/hive/context_policy.py": "fe8e7bb038652ada682272e5bbb554fd52658742740d3eb7ea234cf6b801a613",
+          "src/hive/disk_admission.py": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+          "src/hive/lineage.py": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3",
+          "src/hive/operator_runtime.py": "d3a4885f1d35b066f748c6b0cb7bd24243eb6a2c29cc7a08689504ee875da91e",
+          "src/hive/pantheon_contracts.py": "602062b4c9e4d0900e88f5a832f04c131a9765f209f2586166e2f6d402035d2a",
+          "src/hive/pantheon_operator_adapter.py": "3c802a97371d1a625f641f6eb718b9ffa6db3a818cbd9207b7b6a708a431c015",
+          "src/hive/pantheon_operators.py": "ade80c5f04ef597633ce105c6a8bb1adab3b283d20b880dcedceeff287c2c9d1",
+          "src/hive/pantheon_policy.py": "4f061184a6c624db7bc0ed60558af36da90e3e2660193501c577a49b23dd90ba",
+          "src/hive/pantheon_runtime.py": "8401c851e78fe9c2f0777a074035a4a2d07b47c8a02f10c1d9e9819411b03782",
+          "src/hive/pantheon_selection_bridge.py": "18fa1c7182851b417cad5c225b8d25b5ae08c0871dba5ef362544e4fb5a0c258",
+          "src/hive/pantheon_trials.py": "76e44600ca8efd1f379247bc1008888f0bac01ee1938cdd1f9cf700debe48d0c",
+          "src/hive/pantheon_verification.py": "cd65f589e6d15401f42e888f8780eac4f0e82066a875b2cd680caff0171178fd",
+          "src/hive/resource_leases.py": "ad80a38b0fb108f1582f06e33c09b4aa91ef7fee1016c1a47a9dc70815e5a993",
+          "src/hive/resources.py": "d4bd9ce995433d70a462cbe3d2229cf35721ae4d5c0095a36284eed639a7640a",
+          "src/hive/run_state.py": "f9c9534f14a7f885fe187e871a9750b40ed2f594b85d937697579f8cf82eda6b",
+          "src/hive/selection_pipeline.py": "db33926faeb7661a27ae2a33c95c0be52d2753db8140f5617636302e9bb8e802",
+          "src/hive/slot_registry.py": "b540727bd8c4121f0f478ac4d814957c2fb15e3e9941e312ff2f76db17ec86fe",
+          "src/hive/storage.py": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+          "src/hive/task_control.py": "eb8cb9a174ff7df612a48549a8ea5544d8c885e496e64681f58ba7499bf03688",
+          "src/hive/task_packet.py": "23c9c8ea34f83a1104aa486128532ecdace54a516fc70281d42957e1ef8baafc",
+          "src/hive/tool_descriptors.py": "7c50c174d3e0d18b178af23df2ab29528454c9d0d9529042d657ba0c1bfc97d0",
+          "src/hive/usage_ledger.py": "e701cd8f90fd8639a6cddc6b257b1632a9602b7a639fd0becb84491e2cef1d83",
+          "src/hive/work_orders.py": "47725be7d83b7a8b789eae3fa1b7436610a8bb46e64b3f559a8da0d19bbd325c",
+          "src/hive/workflow_graph.py": "d76cd79bdeacf6a89fdc2ad28766ec6421fa20f49ea4dc89e6a6bad5757bab0d"
+        },
+        "source_sha256": "80d9f2711ba74cbf57ab5bb67c03e2df22c49170833161ba4c4116bc76272e31"
+      },
+      "metrics": {
+        "baseline": {
+          "assigned": 2,
+          "accepted_exact_reference": 1,
+          "rejected_exact_reference": 1,
+          "unknown": 0,
+          "p_correct_completed": 0.5,
+          "wall_s": 0.8109999999999999,
+          "wall_s_per_correct_completion": 0.8109999999999999,
+          "meaning": "Only exact reference property on this public synthetic engineering fixture."
+        },
+        "challenger": {
+          "assigned": 2,
+          "accepted_exact_reference": 2,
+          "rejected_exact_reference": 0,
+          "unknown": 0,
+          "p_correct_completed": 1.0,
+          "wall_s": 0.6719999999999999,
+          "wall_s_per_correct_completion": 0.33599999999999997,
+          "meaning": "Only exact reference property on this public synthetic engineering fixture."
+        }
+      },
+      "activation": {
+        "checkpoint": "artifacts/c869b2abae1ced54ebdbf57ece3dbffd44a35b43f19a5535cffb06a7ce9eee73.json",
+        "incumbent_checkpoint": "artifacts/46c2afb4905f430d7d90d5147de68108def6434a57e0db2ec0b910aaa11a428f.json",
+        "promoted": true,
+        "fixture_only": true
+      },
+      "reuse_job": "wo-cd43445f1a118da5",
+      "rollback": {
+        "restored": "artifacts/46c2afb4905f430d7d90d5147de68108def6434a57e0db2ec0b910aaa11a428f.json",
+        "active": "a79dbae9584a39eb1233b652477d7e71722cc15b07c9d4bf44c890b8a5c547f8"
+      },
+      "natural_learning_acceptance": false,
+      "qualification": "UNKNOWN",
+      "inspect_store_bytes_unchanged": true,
+      "replay_new_usage": false
+    }
+  },
+  {
+    "check": "installed coverage smoke (hive pantheon coverage == python -m hive.pantheon_coverage), no Store created",
+    "details": {
+      "rows": 37,
+      "tools": [
+        "pantheon.arith",
+        "pantheon.contradict",
+        "pantheon.docparse",
+        "pantheon.fields",
+        "pantheon.lexrank",
+        "pantheon.pyast"
+      ],
+      "catalog_candidates": 338,
+      "conflicts": 1,
+      "eligible": 0,
+      "authority": "NONE",
+      "inventory": {
+        "file": "C:\\hive-work\\cmp\\build\\unified-v4-20261208\\public-evidence\\implementation\\cohesive-20261206\\capability-inventory.json",
+        "sha256": "3924cfff1f078aa4dac00575f54b21cce9ccfc89338d72f7e3dba28ce992c56b",
+        "rows": 48,
+        "counts": {
+          "capability_rows": 48,
+          "principle_rows": 15,
+          "objective_rows": 12,
+          "conditional_extensions": 3
+        }
+      }
+    }
+  },
+  {
+    "check": "installed coverage JSON (default and public inventory) semantically equals the previously accepted wheel output",
+    "details": {
+      "default_equal": true,
+      "inventory_equal": true,
+      "old_logs": "C:\\hive-work\\cmp\\build\\unified-v4-20261208\\final-package-20261208-045717-accepted\\acceptance-commands"
+    }
+  },
+  {
+    "check": "installed F1 detachment probe: mutating the returned report leaves the operator registry and the next report unchanged",
+    "details": {
+      "modules": {
+        "hive": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-ix_gs0ci\\venv\\Lib\\site-packages\\hive\\__init__.py",
+        "coverage": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-ix_gs0ci\\venv\\Lib\\site-packages\\hive\\pantheon_coverage.py",
+        "operators": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\hive-final-v4-20261208-ix_gs0ci\\venv\\Lib\\site-packages\\hive\\pantheon_operators.py"
+      },
+      "probe": {
+        "registry_unchanged": true,
+        "second_report_unchanged": true
+      }
+    }
+  }
+]

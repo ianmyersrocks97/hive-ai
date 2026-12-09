@@ -1,0 +1,149 @@
+{
+  "task_status": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"taskId\":\"node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732\",\"childThreadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732\",\"link\":\"[P07 live descriptor helpers](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732)\",\"childRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1\",\"childNodeId\":\"node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732\",\"status\":\"completed\",\"workState\":\"result_available\",\"hasPendingChildRuns\":false,\"latestTerminalRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1\",\"latestTerminalStatus\":\"completed\",\"latestTerminalSummary\":null,\"latestTerminalResultContextTransferId\":null,\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-sonnet-5-5\",\"executedModel\":\"claude-sonnet-5-5\",\"options\":[{\"id\":\"effort\",\"value\":\"high\"}],\"summary\":\"The P07 descriptor helper is built, and its 12 tests pass. I ran them through `p07-check.py` with `--mib 24`: exit 0, `same_source` true, and the disk reservation released. The receipt is `cohesive/p07-descriptors-8ac8cdca.json`. I ran nothing else.\\n\\n**Target proof (first command):** the working directory was `C:\\\\hive-work\\\\cmp`, the git root `C:/hive-work/cmp`, the branch `build/prototype`, and HEAD `561aa33f0887cd6b1d135939e04327a4ba83fd87`. I checked admission `dk-e0c585c87318` before writing. Owner pid 27980 was live and its start token matched the file. I did not reset or touch the dirty P06 aggregate.\\n\\n**Files written** (under `C:/hive-work/cmp`, nothing else touched):\\n- `src/hive/tool_descriptors.py`: sha256 `aa90676eca8af44237754cd966d53d6647a572524fcadaf952da9ff8156ea2ba`\\n- `tests/test_tool_descriptors.py`: sha256 `096889e622d35b857f5038a8caa8f2706b5864cd3bc4aadb3ccf24298234fac3`\\n- `build/engine-20261204/cohesive/p07-descriptors-worker.md`: the report. It has the full interface, the hashes and the limits.\\n\\n**What the helper does:**\\n- **Functions:** `snapshot`, `project`, `expand`, `assert_current` and `DescriptorStale(ValueError)` match the contract. The schema is `hive-tool-descriptors-v1`, with `revision` and `tools` by ID.\\n- **Descriptor contents:** each one keeps a canonical copy of the actual spec, plus argv, verify, file, expectations and timeout. It also carries the repeat semantics, `source_pins`, `semantics_sha256` and `descriptor_sha256`.\\n- **No MCP schema:** parameters are explicitly `{\\\"status\\\":\\\"unavailable\\\",\\\"contract\\\":\\\"legacy-packet-v1\\\",\\\"schema\\\":null}`. Nothing is negotiated or invented.\\n- **Refusals:**\\n  - Unauthorized selection or expansion raises `ValueError`.\\n  - A removed, changed or stale-projection descriptor raises `DescriptorStale`.\\n  - A tampered or forged descriptor, projection or snapshot raises `ValueError`.\\n- **Purity:** inputs are never mutated and the output is deterministic. A test checks the source for any Store, file, subprocess or network use.\\n\\n**Interface choices for Opus** (none blocking; the report lists these plus two more):\\n- **Revision binding:** a projection is bound to one snapshot revision. Any registry change makes `expand` on an old projection raise `DescriptorStale`, even for an unrelated tool. The fix is to re-`project`, and unchanged descriptors stay identical. If you want staleness per tool instead, that is a small relaxation in `expand`.\\n- **`expand` scope:** it refuses IDs outside the projection's `expandable_ids`, so pass the same authorized set you used at `project`.\\n- **No file re-hashing:** the helper does not re-hash pinned files, so dispatch still needs `work_orders._pins`.\\n\\nSource ownership of the two source files and the report is released to the coordinator. The requested model was claude-sonnet-5-5; its token usage is unknown. I made no API calls, spawned no delegates and did no deletions.\",\"resultContextTransferId\":\"context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:target-thread:07c008c6-d6d5-4566-b450-21a4bbe2268e:532475dc-76a7-42c1-a65f-5bd3d193df0d\",\"hasPendingQuestion\":false,\"pendingApproval\":null,\"waitTimedOut\":false}"
+        }
+      ],
+      "structuredContent": {
+        "taskId": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732",
+        "childThreadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732",
+        "link": "[P07 live descriptor helpers](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732)",
+        "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1",
+        "childNodeId": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732",
+        "status": "completed",
+        "workState": "result_available",
+        "hasPendingChildRuns": false,
+        "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1",
+        "latestTerminalStatus": "completed",
+        "latestTerminalSummary": null,
+        "latestTerminalResultContextTransferId": null,
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-sonnet-5-5",
+        "executedModel": "claude-sonnet-5-5",
+        "options": [
+          {
+            "id": "effort",
+            "value": "high"
+          }
+        ],
+        "summary": "The P07 descriptor helper is built, and its 12 tests pass. I ran them through `p07-check.py` with `--mib 24`: exit 0, `same_source` true, and the disk reservation released. The receipt is `cohesive/p07-descriptors-8ac8cdca.json`. I ran nothing else.\n\n**Target proof (first command):** the working directory was `C:\\hive-work\\cmp`, the git root `C:/hive-work/cmp`, the branch `build/prototype`, and HEAD `561aa33f0887cd6b1d135939e04327a4ba83fd87`. I checked admission `dk-e0c585c87318` before writing. Owner pid 27980 was live and its start token matched the file. I did not reset or touch the dirty P06 aggregate.\n\n**Files written** (under `C:/hive-work/cmp`, nothing else touched):\n- `src/hive/tool_descriptors.py`: sha256 `aa90676eca8af44237754cd966d53d6647a572524fcadaf952da9ff8156ea2ba`\n- `tests/test_tool_descriptors.py`: sha256 `096889e622d35b857f5038a8caa8f2706b5864cd3bc4aadb3ccf24298234fac3`\n- `build/engine-20261204/cohesive/p07-descriptors-worker.md`: the report. It has the full interface, the hashes and the limits.\n\n**What the helper does:**\n- **Functions:** `snapshot`, `project`, `expand`, `assert_current` and `DescriptorStale(ValueError)` match the contract. The schema is `hive-tool-descriptors-v1`, with `revision` and `tools` by ID.\n- **Descriptor contents:** each one keeps a canonical copy of the actual spec, plus argv, verify, file, expectations and timeout. It also carries the repeat semantics, `source_pins`, `semantics_sha256` and `descriptor_sha256`.\n- **No MCP schema:** parameters are explicitly `{\"status\":\"unavailable\",\"contract\":\"legacy-packet-v1\",\"schema\":null}`. Nothing is negotiated or invented.\n- **Refusals:**\n  - Unauthorized selection or expansion raises `ValueError`.\n  - A removed, changed or stale-projection descriptor raises `DescriptorStale`.\n  - A tampered or forged descriptor, projection or snapshot raises `ValueError`.\n- **Purity:** inputs are never mutated and the output is deterministic. A test checks the source for any Store, file, subprocess or network use.\n\n**Interface choices for Opus** (none blocking; the report lists these plus two more):\n- **Revision binding:** a projection is bound to one snapshot revision. Any registry change makes `expand` on an old projection raise `DescriptorStale`, even for an unrelated tool. The fix is to re-`project`, and unchanged descriptors stay identical. If you want staleness per tool instead, that is a small relaxation in `expand`.\n- **`expand` scope:** it refuses IDs outside the projection's `expandable_ids`, so pass the same authorized set you used at `project`.\n- **No file re-hashing:** the helper does not re-hash pinned files, so dispatch still needs `work_orders._pins`.\n\nSource ownership of the two source files and the report is released to the coordinator. The requested model was claude-sonnet-5-5; its token usage is unknown. I made no API calls, spawned no delegates and did no deletions.",
+        "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:target-thread:07c008c6-d6d5-4566-b450-21a4bbe2268e:532475dc-76a7-42c1-a65f-5bd3d193df0d",
+        "hasPendingQuestion": false,
+        "pendingApproval": null,
+        "waitTimedOut": false
+      },
+      "isError": false
+    }
+  },
+  "thread_read": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"thread\":{\"threadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732\",\"projectId\":\"3b11b8d1-435f-4a96-a791-355c84f0a75c\",\"title\":\"P07 live descriptor helpers\",\"link\":\"[P07 live descriptor helpers](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732)\",\"createdBy\":\"agent\",\"creationSource\":\"mcp\",\"status\":\"completed\",\"latestRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1\",\"activeRunId\":null,\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-sonnet-5-5\",\"runtimeMode\":\"full-access\",\"interactionMode\":\"default\",\"linkedPullRequest\":null,\"pullRequests\":[],\"pullRequestCount\":0,\"openPullRequestCount\":0,\"titleRegeneration\":null,\"lastTitleRegeneration\":null,\"branch\":\"master\",\"worktreePath\":null,\"parentThreadId\":\"07c008c6-d6d5-4566-b450-21a4bbe2268e\",\"relationshipToParent\":\"subagent\",\"runCount\":1,\"itemCount\":32,\"pendingRequestCount\":0,\"archived\":false,\"settled\":false,\"settledAt\":null,\"snoozed\":false,\"snoozedUntil\":null,\"pinned\":false,\"blockedOnThreadWait\":false,\"pendingBackgroundTasks\":[],\"createdAt\":\"2026-12-05T23:39:48.361Z\",\"updatedAt\":\"2026-12-05T23:42:53.386Z\"},\"recentRuns\":[{\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1\",\"ordinal\":1,\"status\":\"completed\",\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-sonnet-5-5\",\"executedModel\":\"claude-sonnet-5-5\",\"requestedAt\":\"2026-12-05T23:39:48.363Z\",\"startedAt\":\"2026-12-05T23:39:48.427Z\",\"completedAt\":\"2026-12-05T23:42:22.961Z\"}],\"items\":[{\"position\":28,\"visibility\":\"local\",\"sourceThreadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732\",\"itemId\":\"turn-item:provider:claudeAgent:native-item:msg_011ChjTtk8zKga3x56wKdW1J%3Atext%3A0\",\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1\",\"messageId\":\"message:provider:claudeAgent:native-item:msg_011ChjTtk8zKga3x56wKdW1J%3Atext%3A0\",\"createdBy\":\"agent\",\"creationSource\":\"provider\",\"type\":\"assistant_message\",\"status\":\"completed\",\"title\":null,\"text\":\"Writing the report.\",\"textTruncated\":false,\"nextTextOffset\":null,\"updatedAt\":\"2026-12-05T23:41:57.996Z\"},{\"position\":30,\"visibility\":\"local\",\"sourceThreadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732\",\"itemId\":\"turn-item:provider:claudeAgent:native-item:msg_011ChjTuxvTeqxXDGQr4MS5L%3Atext%3A0\",\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1\",\"messageId\":\"message:provider:claudeAgent:native-item:msg_011ChjTuxvTeqxXDGQr4MS5L%3Atext%3A0\",\"createdBy\":\"agent\",\"creationSource\":\"provider\",\"type\":\"assistant_message\",\"status\":\"completed\",\"title\":null,\"text\":\"The P07 descriptor helper is built, and its 12 tests pass. I ran them through `p07-check.py` with `--mib 24`: exit 0, `same_source` true, and the disk reservation released. The receipt is `cohesive/p07-descriptors-8ac8cdca.json`. I ran nothing else.\\n\\n**Target proof (first command):** the working directory was `C:\\\\hive-work\\\\cmp`, the git root `C:/hive-work/cmp`, the branch `build/prototype`, and HEAD `561aa33f0887cd6b1d135939e04327a4ba83fd87`. I checked admission `dk-e0c585c87318` before writing. Owner pid 27980 was live and its start token matched the file. I did not reset or touch the dirty P06 aggregate.\\n\\n**Files written** (under `C:/hive-work/cmp`, nothing else touched):\\n- `src/hive/tool_descriptors.py`: sha256 `aa90676eca8af44237754cd966d53d6647a572524fcadaf952da9ff8156ea2ba`\\n- `tests/test_tool_descriptors.py`: sha256 `096889e622d35b857f5038a8caa8f2706b5864cd3bc4aadb3ccf24298234fac3`\\n- `build/engine-20261204/cohesive/p07-descriptors-worker.md`: the report. It has the full interface, the hashes and the limits.\\n\\n**What the helper does:**\\n- **Functions:** `snapshot`, `project`, `expand`, `assert_current` and `DescriptorStale(ValueError)` match the contract. The schema is `hive-tool-descriptors-v1`, with `revision` and `tools` by ID.\\n- **Descriptor contents:** each one keeps a canonical copy of the actual spec, plus argv, verify, file, expectations and timeout. It also carries the repeat semantics, `source_pins`, `semantics_sha256` and `descriptor_sha256`.\\n- **No MCP schema:** parameters are explicitly `{\\\"status\\\":\\\"unavailable\\\",\\\"contract\\\":\\\"legacy-packet-v1\\\",\\\"schema\\\":null}`. Nothing is negotiated or invented.\\n- **Refusals:**\\n  - Unauthorized selection or expansion raises `ValueError`.\\n  - A removed, changed or stale-projection descriptor raises `DescriptorStale`.\\n  - A tampered or forged descriptor, projection or snapshot raises `ValueError`.\\n- **Purity:** inputs are never mutated and the output is deterministic. A test checks the source for any Store, file, subprocess or network use.\\n\\n**Interface choices for Opus** (none blocking; the report lists these plus two more):\\n- **Revision binding:** a projection is bound to one snapshot revision. Any registry change makes `expand` on an old projection raise `DescriptorStale`, even for an unrelated tool. The fix is to re-`project`, and unchanged descriptors stay identical. If you want staleness per tool instead, that is a small relaxation in `expand`.\\n- **`expand` scope:** it refuses IDs outside the projection's `expandable_ids`, so pass the same authorized set you used at `project`.\\n- **No file re-hashing:** the helper does not re-hash pinned files, so dispatch still needs `work_orders._pins`.\\n\\nSource ownership of the two source files and the report is released to the coordinator. The requested model was claude-sonnet-5-5; its token usage is unknown. I made no API calls, spawned no delegates and did no deletions.\",\"textTruncated\":false,\"nextTextOffset\":null,\"updatedAt\":\"2026-12-05T23:42:22.366Z\"}],\"nextPosition\":30,\"hasMore\":false,\"earlierPosition\":28}"
+        }
+      ],
+      "structuredContent": {
+        "thread": {
+          "threadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732",
+          "projectId": "3b11b8d1-435f-4a96-a791-355c84f0a75c",
+          "title": "P07 live descriptor helpers",
+          "link": "[P07 live descriptor helpers](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732)",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "status": "completed",
+          "latestRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1",
+          "activeRunId": null,
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-sonnet-5-5",
+          "runtimeMode": "full-access",
+          "interactionMode": "default",
+          "linkedPullRequest": null,
+          "pullRequests": [],
+          "pullRequestCount": 0,
+          "openPullRequestCount": 0,
+          "titleRegeneration": null,
+          "lastTitleRegeneration": null,
+          "branch": "master",
+          "worktreePath": null,
+          "parentThreadId": "07c008c6-d6d5-4566-b450-21a4bbe2268e",
+          "relationshipToParent": "subagent",
+          "runCount": 1,
+          "itemCount": 32,
+          "pendingRequestCount": 0,
+          "archived": false,
+          "settled": false,
+          "settledAt": null,
+          "snoozed": false,
+          "snoozedUntil": null,
+          "pinned": false,
+          "blockedOnThreadWait": false,
+          "pendingBackgroundTasks": [],
+          "createdAt": "2026-12-05T23:39:48.361Z",
+          "updatedAt": "2026-12-05T23:42:53.386Z"
+        },
+        "recentRuns": [
+          {
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1",
+            "ordinal": 1,
+            "status": "completed",
+            "providerInstanceId": "claudeAgent",
+            "model": "claude-sonnet-5-5",
+            "executedModel": "claude-sonnet-5-5",
+            "requestedAt": "2026-12-05T23:39:48.363Z",
+            "startedAt": "2026-12-05T23:39:48.427Z",
+            "completedAt": "2026-12-05T23:42:22.961Z"
+          }
+        ],
+        "items": [
+          {
+            "position": 28,
+            "visibility": "local",
+            "sourceThreadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732",
+            "itemId": "turn-item:provider:claudeAgent:native-item:msg_011ChjTtk8zKga3x56wKdW1J%3Atext%3A0",
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1",
+            "messageId": "message:provider:claudeAgent:native-item:msg_011ChjTtk8zKga3x56wKdW1J%3Atext%3A0",
+            "createdBy": "agent",
+            "creationSource": "provider",
+            "type": "assistant_message",
+            "status": "completed",
+            "title": null,
+            "text": "Writing the report.",
+            "textTruncated": false,
+            "nextTextOffset": null,
+            "updatedAt": "2026-12-05T23:41:57.996Z"
+          },
+          {
+            "position": 30,
+            "visibility": "local",
+            "sourceThreadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ad07863b8-4cd8-428c-9945-26b908103732",
+            "itemId": "turn-item:provider:claudeAgent:native-item:msg_011ChjTuxvTeqxXDGQr4MS5L%3Atext%3A0",
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253Ad07863b8-4cd8-428c-9945-26b908103732:ordinal:1",
+            "messageId": "message:provider:claudeAgent:native-item:msg_011ChjTuxvTeqxXDGQr4MS5L%3Atext%3A0",
+            "createdBy": "agent",
+            "creationSource": "provider",
+            "type": "assistant_message",
+            "status": "completed",
+            "title": null,
+            "text": "The P07 descriptor helper is built, and its 12 tests pass. I ran them through `p07-check.py` with `--mib 24`: exit 0, `same_source` true, and the disk reservation released. The receipt is `cohesive/p07-descriptors-8ac8cdca.json`. I ran nothing else.\n\n**Target proof (first command):** the working directory was `C:\\hive-work\\cmp`, the git root `C:/hive-work/cmp`, the branch `build/prototype`, and HEAD `561aa33f0887cd6b1d135939e04327a4ba83fd87`. I checked admission `dk-e0c585c87318` before writing. Owner pid 27980 was live and its start token matched the file. I did not reset or touch the dirty P06 aggregate.\n\n**Files written** (under `C:/hive-work/cmp`, nothing else touched):\n- `src/hive/tool_descriptors.py`: sha256 `aa90676eca8af44237754cd966d53d6647a572524fcadaf952da9ff8156ea2ba`\n- `tests/test_tool_descriptors.py`: sha256 `096889e622d35b857f5038a8caa8f2706b5864cd3bc4aadb3ccf24298234fac3`\n- `build/engine-20261204/cohesive/p07-descriptors-worker.md`: the report. It has the full interface, the hashes and the limits.\n\n**What the helper does:**\n- **Functions:** `snapshot`, `project`, `expand`, `assert_current` and `DescriptorStale(ValueError)` match the contract. The schema is `hive-tool-descriptors-v1`, with `revision` and `tools` by ID.\n- **Descriptor contents:** each one keeps a canonical copy of the actual spec, plus argv, verify, file, expectations and timeout. It also carries the repeat semantics, `source_pins`, `semantics_sha256` and `descriptor_sha256`.\n- **No MCP schema:** parameters are explicitly `{\"status\":\"unavailable\",\"contract\":\"legacy-packet-v1\",\"schema\":null}`. Nothing is negotiated or invented.\n- **Refusals:**\n  - Unauthorized selection or expansion raises `ValueError`.\n  - A removed, changed or stale-projection descriptor raises `DescriptorStale`.\n  - A tampered or forged descriptor, projection or snapshot raises `ValueError`.\n- **Purity:** inputs are never mutated and the output is deterministic. A test checks the source for any Store, file, subprocess or network use.\n\n**Interface choices for Opus** (none blocking; the report lists these plus two more):\n- **Revision binding:** a projection is bound to one snapshot revision. Any registry change makes `expand` on an old projection raise `DescriptorStale`, even for an unrelated tool. The fix is to re-`project`, and unchanged descriptors stay identical. If you want staleness per tool instead, that is a small relaxation in `expand`.\n- **`expand` scope:** it refuses IDs outside the projection's `expandable_ids`, so pass the same authorized set you used at `project`.\n- **No file re-hashing:** the helper does not re-hash pinned files, so dispatch still needs `work_orders._pins`.\n\nSource ownership of the two source files and the report is released to the coordinator. The requested model was claude-sonnet-5-5; its token usage is unknown. I made no API calls, spawned no delegates and did no deletions.",
+            "textTruncated": false,
+            "nextTextOffset": null,
+            "updatedAt": "2026-12-05T23:42:22.366Z"
+          }
+        ],
+        "nextPosition": 30,
+        "hasMore": false,
+        "earlierPosition": 28
+      },
+      "isError": false
+    }
+  },
+  "tokens": "unknown",
+  "cache": "unknown",
+  "subscription_usage": "unknown"
+}

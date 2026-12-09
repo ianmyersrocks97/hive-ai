@@ -1,0 +1,102 @@
+{
+  "schema": "p09-failed-qwen-job-writer-confirmation-v1",
+  "at": 1796588535.6173818,
+  "job_id": "sj-2eb15f915929",
+  "job_state": "FAILED",
+  "job_owner": null,
+  "all_steps_reconciled": true,
+  "check_processes_started": 0,
+  "edits_applied": 0,
+  "basis": "Independent reply/packet/work-byte reconciliation; no reply parsed, every step DONE. All actual service children confirmed exited and model leases settled. Supervisor paused; source job claim released.",
+  "service_report_path": "C:\\hive-work\\demo\\service-c7c5ebde05\\out\\report.json",
+  "service_report_sha256": "0d7c1974e4773d4d6cdf42e492d24371a4dbbc7d2ceccd7368e88faa9e9ff684",
+  "service_closing": {
+    "active_s": 126.97,
+    "exited": true,
+    "joined_children": [],
+    "joined_error": null,
+    "outcome": "ok"
+  },
+  "service_pids_absent": [
+    7536,
+    32536
+  ],
+  "non_coordinator_processes_referencing_owned_paths": [],
+  "independent_review_sha256": "b1841fc207fa55a06a83a8cbdbb6d2692689607fd026b97ab2077316d22a0218",
+  "parent_field_correction": "p09-qwen-base-first-parent-field-correction.json",
+  "disk_before": {
+    "admission": {
+      "2321877076": {
+        "available": 19474681856,
+        "free": 20682641408,
+        "held": 671088640,
+        "held_by": [
+          "p09-coordinator-source-reports-brain",
+          "p09-base-service-sj-2eb15f915929-3fb64b13:disk"
+        ],
+        "label": "c:",
+        "need": 533940292,
+        "reserve": 536870912
+      }
+    },
+    "demands": [
+      {
+        "baseline": 0,
+        "bytes": 67108864,
+        "kind": "build",
+        "observe_growth": true,
+        "path": "c:\\hive-jobs\\sj-2eb15f915929",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 366522304,
+        "kind": "build",
+        "observe_growth": true,
+        "path": "c:\\hive-jobs\\sj-2eb15f915929",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 289940,
+        "kind": "output",
+        "observe_growth": true,
+        "path": "c:\\hive-jobs\\sj-2eb15f915929",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 91630576,
+        "kind": "temp",
+        "observe_growth": true,
+        "path": "c:\\hive-jobs\\sj-2eb15f915929",
+        "volume": 2321877076
+      },
+      {
+        "baseline": null,
+        "bytes": 8388608,
+        "kind": "output",
+        "observe_growth": false,
+        "path": "c:\\hive-work\\demo\\c5d",
+        "volume": 2321877076
+      }
+    ],
+    "fixture": false,
+    "observed_growth": {
+      "c:\\hive-jobs\\sj-2eb15f915929": 78085365,
+      "c:\\hive-work\\demo\\c5d": null
+    },
+    "op_key": "sj-2eb15f915929:disk",
+    "outcome": "unknown",
+    "pid": 26040,
+    "released_at": 1796587589.6976402,
+    "reserve_bytes": 536870912,
+    "reserved_at": 1796587475.6077492,
+    "rid": "dk-5b97cc8534d7",
+    "state": "UNCERTAIN",
+    "supersedes": null,
+    "token": "134410610508866080",
+    "uncertain": "owner reported outcome unknown: a child may still be writing"
+  },
+  "scope": "Only this finished job writer; unrelated canonical writers continue under their own reservations. No automatic release-rule change."
+}

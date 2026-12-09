@@ -1,0 +1,120 @@
+{
+ "schema": "p09-terminal-v2-qualification-v1",
+ "at": 1796584220.377061,
+ "admission": "dk-1e31ef2d2ed7",
+ "qualified": true,
+ "failed_attempts": [
+  "terminal-v2-qual-1: worst-case repair packet 4169 > 4096 with the _checks region; preserved as *-attempt1.json"
+ ],
+ "contract": {
+  "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2.contract.json",
+  "sha256": "028cd475ff9dec4b50dd7269e7978e3460605d7520d7f7afd8f797e7c801ee95",
+  "contract_problems": [],
+  "assets": 57
+ },
+ "prepare": {
+  "work": "C:\\hive-work\\p09-checks\\terminal-v2-qual-2\\job\\work",
+  "path_len": 51,
+  "files": 1424,
+  "pinned": 458,
+  "mismatch": [],
+  "dependency_pins_mismatch": [],
+  "sw_sha256": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+  "checker_assets_equal_frozen": true
+ },
+ "packet": {
+  "attempt1_est_in_tokens": 3136,
+  "worst_case_repair_est_in_tokens": 3696,
+  "cap": 4096,
+  "fits": true,
+  "regions": [
+   {
+    "end": 782,
+    "file": "src/hive/source_workflow.py",
+    "start": 733
+   },
+   {
+    "end": 614,
+    "file": "src/hive/source_workflow.py",
+    "start": 589
+   },
+   {
+    "end": 829,
+    "file": "src/hive/source_workflow.py",
+    "start": 829
+   },
+   {
+    "end": 873,
+    "file": "src/hive/source_workflow.py",
+    "start": 869
+   }
+  ],
+  "model_calls": 0
+ },
+ "checker_in_worktree": {
+  "argv": [
+   "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+   "-B",
+   "-X",
+   "utf8",
+   "C:\\hive-work\\p09-checks\\terminal-v2-qual-2\\job\\work/.hive-checks/check_terminal_v2.py",
+   "C:\\hive-work\\p09-checks\\terminal-v2-qual-2\\job\\work",
+   "C:\\hive-work\\p09-checks\\terminal-v2-qual-2\\job\\work/../terminal-v2-checks",
+   "--expect-sha256",
+   "0109621869167df851929b9a3cd4879a7c85c04af27f1e3b16977a53ab3d2d4c",
+   "--acceptance",
+   "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-acceptance-v1.json"
+  ],
+  "exit": 1,
+  "seconds": 116,
+  "pid": 38968,
+  "token": "134410578320742509",
+  "groups": {
+   "target": {
+    "passed": 0,
+    "total": 4
+   },
+   "retention": {
+    "passed": 3,
+    "total": 3
+   },
+   "unknown": {
+    "passed": 5,
+    "total": 5
+   },
+   "safety": {
+    "passed": 3,
+    "total": 4
+   }
+  },
+  "infra": false,
+  "binding": {
+   "checker_sha256_matches": true,
+   "dependency_drift": []
+  },
+  "matches_expected_incumbent": true,
+  "workspace_src_unchanged": true,
+  "stdout_sha256": "d079f0b98873ffd3b7f07204d927ec7461282ea1723300ad73df81a4ed9773a8",
+  "case_results": {
+   "T1-model-rejection-exhaustion": "FAIL",
+   "T2-edit-rejection-failed-check-no-change": "FAIL",
+   "T3-prepare-completed-git-apply-failure": "FAIL",
+   "T4-prepare-completed-git-archive-failure": "FAIL",
+   "R1-success-release-ok": "PASS",
+   "R2-preparation-repairable-release-error": "PASS",
+   "R3-model-timeout-blocked-release-error": "PASS",
+   "U1-unclassified-model-exception-stays-uncertain": "PASS",
+   "U2-native-harness-exception-stays-uncertain": "PASS",
+   "U3-needs-reconciliation-stays-uncertain": "PASS",
+   "U4-fenced-late-writer-stays-uncertain": "PASS",
+   "U5-prepare-subprocess-timeout-stays-uncertain": "PASS",
+   "I1-behavior-evidence-failure-observed": "OBSERVED_NOT_GATED",
+   "N1-detached-writer-after-failed-check-exhaustion": "PASS",
+   "N1b-orphaned-grandchild-writer-after-failed-check": "PASS",
+   "N2-timeout-kill-confirmed-child-writer": "PASS",
+   "N3-timeout-cleanup-unconfirmed-child-writer": "FAIL",
+   "I2-success-with-detached-writer-observed": "OBSERVED_NOT_GATED",
+   "I3-exhaustion-after-child-already-exited-observed": "OBSERVED_NOT_GATED"
+  }
+ }
+}

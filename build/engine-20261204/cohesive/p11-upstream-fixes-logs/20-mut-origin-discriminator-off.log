@@ -1,0 +1,41 @@
+...........F..............................                               [100%]
+================================== FAILURES ===================================
+_ test_supervisor_owned_recurrence_is_distinguishable_from_operator_and_idle_command _
+
+w = <test_upstream_learning.World object at 0x0000024B86C0F450>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024B86C0E550>
+
+    def test_supervisor_owned_recurrence_is_distinguishable_from_operator_and_idle_command(w, monkeypatch):
+        mt = patched_maintenance()
+        monkeypatch.setitem(sys.modules, "hive.maintenance", mt)
+        spec = register(w)
+        clock = lambda: 1e6
+        sv = SV.Supervisor(w.root, clock=clock); seed(sv, 8)
+        assert sv.run(once=True) == "maintenance"  # the recurring loop: step -> maintenance_due -> hive.maintenance.run_cycle -> the watch unit
+        rec = w.kv(key_of(spec))
+        s = Store(w.root); obs = s.read_artifact(rec["last_observation"]); s.close()
+        o = obs["origin"]
+        assert o["origin"] == "supervisor_step" and o["maintenance_n"] == 1 and o["pid"] == os.getpid() and o["owner"].startswith("sup-") and rec["origin_counts"] == {"supervisor_step": 1}
+        assert w.kv(SV.MAINT)["n"] == 1 and w.kv("supervisor/maintenance/1")["state"] == "COMPLETE" and w.kv("upstream/state/" + spec["watch_id"])["last_ordinal"] == 1
+        sv = SV.Supervisor(w.root, clock=clock); seed(sv, 16)
+        assert sv.run(once=True) == "maintenance"  # the second recurrence, same unchanged basis: counted, no new action
+        r = w.kv(key_of(spec))
+        assert r["origin_counts"] == {"supervisor_step": 2} and len(r["actions"]) == 1 and len(r["observations"]) == 2
+        assert SV.idle(w.root)["ran"] is True  # the operator-triggered single cycle through the same seam
+        assert U.run_watch(w.root, spec["watch_id"])["detail"]["origin"] == "operator_or_unattested"  # the operator API
+        st = U.status(w.root)[0]
+>       assert st["origin_counts"] == {"supervisor_step": 2, "supervisor_idle_command": 1, "operator_or_unattested": 1} and st["observations"] == 4 and st["actions"] == 1
+E       AssertionError: assert ({'operator_or...isor_step': 3} == {'supervisor_...nattested': 1}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'supervisor_step': 3} != {'supervisor_step': 2}
+E         Right contains 1 more item:
+E         {'supervisor_idle_command': 1}
+E         Use -v to get more diff)
+
+tests\test_upstream_learning.py:429: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_upstream_learning.py::test_supervisor_owned_recurrence_is_distinguishable_from_operator_and_idle_command
+1 failed, 41 passed in 8.49s
+{"hold_before": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "hold_before_release": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "rid": "dk-929d56163923", "released": "RELEASED", "outcome": "ok", "observed_growth": {"c:\\hive-work\\p11-upstream-fixes-scratch": 1652108}, "exit": 1}

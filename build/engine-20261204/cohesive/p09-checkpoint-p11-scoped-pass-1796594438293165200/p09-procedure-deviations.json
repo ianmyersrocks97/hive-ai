@@ -1,0 +1,142 @@
+{
+  "schema": "p09-procedure-deviations-v1",
+  "at": 1796572809.3810592,
+  "no_retroactive_admission": true,
+  "diagnosis_B": {
+    "task": "1d9b2772-ae25-42f5-a575-6814a014e25d",
+    "scope": "read-only",
+    "reported_writes": [
+      "system TEMP/q1.py",
+      "system TEMP/q2.py"
+    ],
+    "retained": true
+  },
+  "diagnosis_A": {
+    "task": "17aa051f-f47f-43e9-9b8a-a0319666e3ca",
+    "scope": "read-only inventory",
+    "reported_effects": [
+      "Two brief CUDA context probes",
+      "Fetched official docs/converter into provider scratch",
+      "D:/tmp/_ollama_import.txt written then deleted by worker"
+    ],
+    "deleted_bytes_unknown": true,
+    "no_package_or_weight_download": true
+  },
+  "observed_files": [
+    {
+      "path": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\q1.py",
+      "exists": true,
+      "sha256": "8b07023ae6f0d5449ee178f434a5863ba76ba1682a07641be18451ede98a3d97",
+      "bytes": 500,
+      "mtime_ns": 1796571779487610300
+    },
+    {
+      "path": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\q2.py",
+      "exists": true,
+      "sha256": "7421c372dc4aa2d028a8a7e2a26d85a849e1b98add40705cf3de3027373359c6",
+      "bytes": 727,
+      "mtime_ns": 1796571813435698300
+    },
+    {
+      "path": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\92761269-04b4-4ae0-9c84-2273e34b4fa4\\scratchpad\\convert_lora.py",
+      "exists": true,
+      "sha256": "9d278b02b1a7a848372f893015c078d150b5c0590859310c1a133440e772ff95",
+      "bytes": 23274,
+      "mtime_ns": 1796572047987520200
+    },
+    {
+      "path": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\92761269-04b4-4ae0-9c84-2273e34b4fa4\\scratchpad\\llama_server_readme.md",
+      "exists": true,
+      "sha256": "561ff89392ba6874d11f6a7fed401c02a5f65e3a7afee11f01ff79b0f8f0c3c5",
+      "bytes": 145658,
+      "mtime_ns": 1796572047523730900
+    },
+    {
+      "path": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\92761269-04b4-4ae0-9c84-2273e34b4fa4\\scratchpad\\modelfile.html",
+      "exists": true,
+      "sha256": "12c54d56e6f55364a8dbc7ccdedeb08085ee88b536fc59149e0b78e082e3e29a",
+      "bytes": 216104,
+      "mtime_ns": 1796572028978964300
+    },
+    {
+      "path": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\92761269-04b4-4ae0-9c84-2273e34b4fa4\\scratchpad\\modelfile.mdx",
+      "exists": true,
+      "sha256": "ffc9a0e50ceb51054e721bdabba3fa063cd86f851060d5c5bcfb344911962128",
+      "bytes": 13006,
+      "mtime_ns": 1796572047380649800
+    },
+    {
+      "path": "C:\\hive-work\\p09-adapter\\run-002.stdout.txt",
+      "exists": true,
+      "bytes": 91,
+      "sha256": "059a52a857ae9928f949278f853d746e65479d39b87c076e26c80b1e4333f657",
+      "mtime_ns": 1796573179903071500
+    },
+    {
+      "path": "C:\\hive-work\\p09-adapter\\run-001\\out\\run-001.stdout.txt",
+      "exists": false
+    }
+  ],
+  "subsequent_workers_instructed_no_system_temp_scripts": true,
+  "adapter_author": {
+    "task": "42e19bbb-7355-41bc-8eb9-b571dcb8032c",
+    "reported": "Two stdout files were outside admitted run subpaths; run001 moved by worker into out; no retroactive admission"
+  },
+  "updated_at": 1796591959.6824982,
+  "operational_fixer": {
+    "task": "3be75f13-15c3-427e-9c0d-639c7f1cb540",
+    "reported_bare_python": "3.12 text editing and read-only lookups, no hive imports reported",
+    "bytecode_writes_observed": "checkpoint_manager, model_registry, m2_model at 08:24:28 and resource_leases at 08:24:40; exact writer unknown",
+    "readback": "p09-bytecode-review-fixes-readback.json",
+    "cleanup": false
+  },
+  "android_qualification": {
+    "task": "74005beb-f546-497b-ad34-3f9513212a2d",
+    "guest_reboot": "Worker rebooted guest while already unstable, later offline then crash-looping",
+    "console_token_partial_echo": "Worker reported partial local emulator auth token in tool output; token contents not retained here",
+    "uncertain_holds": "Both confirmed released only after actual launcher/qemu exit, p09-android-stopped-and-cold-config.json",
+    "exact_apks_not_installed": true
+  },
+  "adapter_final_fixer": {
+    "task": "37f6bee8-d874-4bf9-9b8e-99c3131215be",
+    "reported_writes_outside_admission": [
+      "C:/hive-work/p09-checks/final-fixes-20261206-a.out.txt",
+      "C:/hive-work/p09-checks/final-fixes-20261206-b.out.txt",
+      "provider session scratch source fragments"
+    ],
+    "bytecode": "checkpoint_manager/resource_leases pyc mtime09:05:49 reported; writer not proven; all root interpreters explicitly-B; no attribution inferred",
+    "cleanup": false
+  },
+  "root_transient_failures": [
+    {
+      "thread_read_serialization": "functions btoa undefined before any writes; retried literal-safe JSON",
+      "host_retry_signature": "wrong reason keyword refused before mutation; corrected exact why signature",
+      "android_stop": "first close with no panel had no effect; second returned communication error but OS proved actual process exit; no direct process kill"
+    },
+    {
+      "at": 1796591019.9807837,
+      "scope": "latest integration/readback",
+      "evidence": [
+        "p09-line-reply-integration-attempt1.json",
+        "p09-qwen-line-root-readback.json"
+      ],
+      "items": [
+        "Exact git apply check refused line-ending context before source write; reviewed hunks then reproduced expected source hash exactly.",
+        "Get-NetTCPConnection returned exit 1 for absent port; that attempt wrote no readback report and supplied no absence conclusion; existing netstat reader supplied the positive absence readback."
+      ],
+      "no_retroactive_admission": true
+    }
+  ],
+  "obs_prep_author": {
+    "report": "p10-obs-prep-report.md",
+    "reported_writes_outside_admission": [
+      "initial scratch mkdir",
+      "some log appends",
+      "one test tweak after group-9 hold proof"
+    ],
+    "own_reservations_reported_released": 21,
+    "real_obs_started": false,
+    "cleanup": false,
+    "no_retroactive_admission": true
+  }
+}

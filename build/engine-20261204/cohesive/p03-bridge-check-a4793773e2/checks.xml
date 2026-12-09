@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="18" skipped="0" tests="21" time="4.598" timestamp="2026-12-04T20:34:09.869530-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_harness_bridge" name="test_canon_matches_source_and_request_identity_is_preserved_and_accepted_by_source_receipt" time="0.084"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_canon_matches_source_and_0')
+
+    def test_canon_matches_source_and_request_identity_is_preserved_and_accepted_by_source_receipt(tmp_path):
+        assert B._canon({"b": [1, "é"], "a": 1}) == SW._canon({"b": [1, "é"], "a": 1}) and B._sha("x") == SW._sha("x")
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w)
+                                                                ^^^^^^^^^
+
+tests\test_harness_bridge.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AEE6050&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AD52DD0&gt;, mode = 'ok'
+usage = None, status = 'OK', new = 'def add(a, b):\n    return a + b\n'
+during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_same_invocation_is_never_dispatched_twice" time="0.064"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_same_invocation_is_never_0')
+
+    def test_same_invocation_is_never_dispatched_twice(tmp_path):
+&gt;       w = World(tmp_path); call, _ = w.source_call(); r = Runner(w)
+                                                            ^^^^^^^^^
+
+tests\test_harness_bridge.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367ADA4A10&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367ADA4590&gt;, mode = 'ok'
+usage = None, status = 'OK', new = 'def add(a, b):\n    return a + b\n'
+during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_crash_after_route_result_recovers_exact_invocation_under_fresh_generation_without_new_run" time="0.063"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_crash_after_route_result_0')
+
+    def test_crash_after_route_result_recovers_exact_invocation_under_fresh_generation_without_new_run(tmp_path):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w, "crash_after_result")
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x00000236780F9750&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367A1A2BD0&gt;
+mode = 'crash_after_result', usage = None, status = 'OK'
+new = 'def add(a, b):\n    return a + b\n', during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_tampered_or_foreign_durable_result_is_refused_and_not_rerun[edit]" time="0.065"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_tampered_or_foreign_durab0')
+tamper = 'edit'
+
+    @pytest.mark.parametrize("tamper", ["edit", "request_digest", "invocation", "revision"])
+    def test_tampered_or_foreign_durable_result_is_refused_and_not_rerun(tmp_path, tamper):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w, "crash_after_result")
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AC80BD0&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AC82210&gt;
+mode = 'crash_after_result', usage = None, status = 'OK'
+new = 'def add(a, b):\n    return a + b\n', during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_tampered_or_foreign_durable_result_is_refused_and_not_rerun[request_digest]" time="0.065"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_tampered_or_foreign_durab1')
+tamper = 'request_digest'
+
+    @pytest.mark.parametrize("tamper", ["edit", "request_digest", "invocation", "revision"])
+    def test_tampered_or_foreign_durable_result_is_refused_and_not_rerun(tmp_path, tamper):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w, "crash_after_result")
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AC6C5D0&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AC6F050&gt;
+mode = 'crash_after_result', usage = None, status = 'OK'
+new = 'def add(a, b):\n    return a + b\n', during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_tampered_or_foreign_durable_result_is_refused_and_not_rerun[invocation]" time="0.064"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_tampered_or_foreign_durab2')
+tamper = 'invocation'
+
+    @pytest.mark.parametrize("tamper", ["edit", "request_digest", "invocation", "revision"])
+    def test_tampered_or_foreign_durable_result_is_refused_and_not_rerun(tmp_path, tamper):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w, "crash_after_result")
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AC0BE90&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AC09790&gt;
+mode = 'crash_after_result', usage = None, status = 'OK'
+new = 'def add(a, b):\n    return a + b\n', during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_tampered_or_foreign_durable_result_is_refused_and_not_rerun[revision]" time="0.063"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_tampered_or_foreign_durab3')
+tamper = 'revision'
+
+    @pytest.mark.parametrize("tamper", ["edit", "request_digest", "invocation", "revision"])
+    def test_tampered_or_foreign_durable_result_is_refused_and_not_rerun(tmp_path, tamper):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w, "crash_after_result")
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AAA2350&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AAA1F90&gt;
+mode = 'crash_after_result', usage = None, status = 'OK'
+new = 'def add(a, b):\n    return a + b\n', during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_lost_result_is_needs_reconciliation_never_redispatched" time="0.065"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_lost_result_is_needs_reco0')
+
+    def test_lost_result_is_needs_reconciliation_never_redispatched(tmp_path):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w, "crash_before_result")
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AD6EB10&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AD6C910&gt;
+mode = 'crash_before_result', usage = None, status = 'OK'
+new = 'def add(a, b):\n    return a + b\n', during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_source_and_full_digest_mismatches_block_before_any_intent" time="0.067"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_source_and_full_digest_mi0')
+
+    def test_source_and_full_digest_mismatches_block_before_any_intent(tmp_path):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w)
+                                                                ^^^^^^^^^
+
+tests\test_harness_bridge.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AD42B50&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AD41C10&gt;, mode = 'ok'
+usage = None, status = 'OK', new = 'def add(a, b):\n    return a + b\n'
+during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_request_must_equal_canonical_contract_not_its_own_copy" time="0.065"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_request_must_equal_canoni0')
+
+    def test_request_must_equal_canonical_contract_not_its_own_copy(tmp_path):
+&gt;       w = World(tmp_path); call, _ = w.source_call(); r = Runner(w)
+                                                            ^^^^^^^^^
+
+tests\test_harness_bridge.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AA41B10&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AA3A790&gt;, mode = 'ok'
+usage = None, status = 'OK', new = 'def add(a, b):\n    return a + b\n'
+during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_displaced_generation_before_dispatch_changes_nothing" time="0.073"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_displaced_generation_befo0')
+
+    def test_displaced_generation_before_dispatch_changes_nothing(tmp_path):
+&gt;       w = World(tmp_path); call, _ = w.source_call(); r = Runner(w); w.bump_generation()
+                                                            ^^^^^^^^^
+
+tests\test_harness_bridge.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AA5E190&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AA9AE10&gt;, mode = 'ok'
+usage = None, status = 'OK', new = 'def add(a, b):\n    return a + b\n'
+during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_generation_displaced_during_run_records_result_and_fresh_generation_adopts_it" time="0.070"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_generation_displaced_duri0')
+
+    def test_generation_displaced_during_run_records_result_and_fresh_generation_adopts_it(tmp_path):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w, during=w.bump_generation)
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AA23C90&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AA21810&gt;, mode = 'ok'
+usage = None, status = 'OK', new = 'def add(a, b):\n    return a + b\n'
+during = &lt;bound method World.bump_generation of &lt;test_harness_bridge.World object at 0x000002367AA21810&gt;&gt;
+raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_amendment_rejected_before_dispatch_and_late_after_dispatch" time="0.064"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_amendment_rejected_before0')
+
+    def test_amendment_rejected_before_dispatch_and_late_after_dispatch(tmp_path):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w); w.amend()
+                                                                ^^^^^^^^^
+
+tests\test_harness_bridge.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AA64790&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AA61E90&gt;, mode = 'ok'
+usage = None, status = 'OK', new = 'def add(a, b):\n    return a + b\n'
+during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_same_operation_second_invocation_needs_supersede_and_never_reuses_results" time="0.065"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_same_operation_second_inv0')
+
+    def test_same_operation_second_invocation_needs_supersede_and_never_reuses_results(tmp_path):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r1 = Runner(w, "crash_after_result")
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AD79AD0&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AD79C50&gt;
+mode = 'crash_after_result', usage = None, status = 'OK'
+new = 'def add(a, b):\n    return a + b\n', during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_runner_failures_classified_refused_only_when_provably_no_effect" time="0.064"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_runner_failures_classifie0')
+
+    def test_runner_failures_classified_refused_only_when_provably_no_effect(tmp_path):
+        w = World(tmp_path); call, ident = w.source_call()
+&gt;       with pytest.raises(SW.Blocked, match="before any model or native effect"): B.propose(w.s, call, runner=Runner(w, raises=HA.RequestInvalid("isolation proof failed")))
+                                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AAD59D0&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AAD7F50&gt;, mode = 'ok'
+usage = None, status = 'OK', new = 'def add(a, b):\n    return a + b\n'
+during = None, raises = RequestInvalid('isolation proof failed')
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_t3_route_persists_host_request_and_accepts_only_validated_receipts" time="0.146" /><testcase classname="tests.test_harness_bridge" name="test_t3_good_supply_duplicate_conflict_and_stale_callbacks" time="0.257" /><testcase classname="tests.test_harness_bridge" name="test_unknown_usage_stays_unknown_and_zero_calls_are_proven_zero" time="0.064"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_unknown_usage_stays_unkno0')
+
+    def test_unknown_usage_stays_unknown_and_zero_calls_are_proven_zero(tmp_path):
+        w = World(tmp_path); call, ident = w.source_call()
+        part = {"coverage": "partial", "in": None, "out": None, "calls": 3, "known_in": 900, "known_out": 10, "authoritative": "gateway", "unknown_calls": 1}
+&gt;       out = B.propose(w.s, call, runner=Runner(w, usage=part))
+                                          ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AA1B2D0&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AA198D0&gt;, mode = 'ok'
+usage = {'coverage': 'partial', 'in': None, 'out': None, 'calls': 3, ...}
+status = 'OK', new = 'def add(a, b):\n    return a + b\n', during = None
+raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_gateway_and_native_usage_are_not_summed_and_replays_book_nothing" time="0.073"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_gateway_and_native_usage_0')
+
+    def test_gateway_and_native_usage_are_not_summed_and_replays_book_nothing(tmp_path):
+&gt;       w = World(tmp_path); call, ident = w.source_call(); r = Runner(w, "crash_after_result")
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367ACD62D0&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367ACD4C50&gt;
+mode = 'crash_after_result', usage = None, status = 'OK'
+new = 'def add(a, b):\n    return a + b\n', during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_crlf_native_vs_source_planned_hash_are_labelled_separately" time="0.065"><failure message="ValueError: not enough values to unpack (expected 9, got 8)">tmp_path = WindowsPath('C:/hive-work/cmp/build/engine-20261204/cohesive/p03-bridge-check-a4793773e2/tmp/pytest/test_crlf_native_vs_source_pla0')
+
+    def test_crlf_native_vs_source_planned_hash_are_labelled_separately(tmp_path):
+        w = World(tmp_path, target=TARGET.replace("\n", "\r\n")); call, _ = w.source_call()
+&gt;       out = B.propose(w.s, call, runner=Runner(w, new=NEW))                                                          # the native output is LF-only
+                                          ^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_bridge.py:323: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;test_harness_bridge.Runner object at 0x000002367AA77F10&gt;
+w = &lt;test_harness_bridge.World object at 0x000002367AA77390&gt;, mode = 'ok'
+usage = None, status = 'OK', new = 'def add(a, b):\n    return a + b\n'
+during = None, raises = None
+
+    def __init__(self, w, mode="ok", usage=None, status="OK", new=NEW, during=None, raises=None):
+&gt;       self.w, self.mode, self.usage, self.status, self.new, self.during, self.raises, self.calls, self.seen = w, mode, usage, status, new, during, [], []
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: not enough values to unpack (expected 9, got 8)
+
+tests\test_harness_bridge.py:76: ValueError</failure></testcase><testcase classname="tests.test_harness_bridge" name="test_default_route_missing_boundaries_become_blocked_with_no_intent" time="2.247" /></testsuite></testsuites>

@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sqlite3
 import sys
 import time
 import uuid
@@ -55,9 +56,38 @@ def _words(text): return [w for w in re.findall(r"[a-z][a-z0-9_]{2,}", str(text)
 def _exts(files): return sorted({Path(f).suffix.lower() for f in files if Path(f).suffix})
 
 
+def artifact_ref(value):
+    """The content address put_artifact WOULD return for `value` (pure: nothing is written)."""
+    return "artifacts/" + hashlib.sha256(_json(value).encode("utf-8")).hexdigest() + ".json"
+
+
+class ReadOnlyStore:
+    """Observation-only view of an EXISTING Store (P08): sqlite `mode=ro` + query_only, never creates the root/db/tables/WAL mode, never writes an artifact.
+    A cleanly closed store (no -wal/-shm) opens `immutable=1` so not even sidecar files appear; a live store (sidecars present) opens plain `mode=ro` and reads through its WAL.
+    Exposes the read half of Store: get, db (SELECT only), read_artifact (digest-verified), artifact_ref (pure)."""
+    def __init__(self, root):
+        self.root = Path(root.root if hasattr(root, "db") else root)
+        path = self.root / "hive.sqlite3"
+        if not path.is_file():
+            raise FileNotFoundError(f"no store database at {path}")
+        live = path.with_name(path.name + "-wal").exists() or path.with_name(path.name + "-shm").exists()
+        self.db = sqlite3.connect(path.resolve().as_uri() + ("?mode=ro" if live else "?mode=ro&immutable=1"), uri=True, timeout=30)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA query_only=ON")
+        self.artifacts = self.root / "artifacts"
+    def get(self, key, default=None):
+        row = self.db.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
+        return json.loads(row["value"]) if row else default
+    def keys(self, prefix):
+        return [r[0] for r in self.db.execute("SELECT key FROM kv WHERE substr(key,1,?)=? ORDER BY key", (len(prefix), prefix))]
+    read_artifact = Store.read_artifact
+    artifact_ref = staticmethod(artifact_ref)
+    def close(self): self.db.close()
+
+
 class _S:
-    def __init__(self, root): self.root = root
-    def __enter__(self): self.s = Store(self.root); return self.s
+    def __init__(self, root, readonly=False): self.root, self.readonly = root, readonly
+    def __enter__(self): self.s = ReadOnlyStore(self.root) if self.readonly else Store(self.root); return self.s
     def __exit__(self, *_): self.s.close()
 
 
@@ -75,7 +105,7 @@ def mark_fixture_store(store_root, label, note=None, retroactive=False):
             return rec
 
 
-def data_kind(store_root, provenance=None, job_id=None):
+def data_kind(store_root, provenance=None, job_id=None, readonly=False):
     """real | fixture | stub | synthetic | bootstrap. An explicit provenance statement wins; then a per-job label (stub-model runs); then the store's fixture marker; else real."""
     pv = provenance or {}
     if pv.get("data_kind") in DATA_KINDS:
@@ -83,7 +113,7 @@ def data_kind(store_root, provenance=None, job_id=None):
     for flag in ("bootstrap", "synthetic", "stub", "fixture"):
         if pv.get(flag):
             return flag
-    with _S(store_root) as s:
+    with _S(store_root, readonly) as s:
         jk = s.get(K_JOBKIND + re.split(r"[!#]", str(job_id), maxsplit=1)[0]) if job_id else None
         if jk in DATA_KINDS:
             return jk
@@ -119,19 +149,29 @@ def _visual_accepted(job, store=None):
         return False
 
 
-def grounded_episode(store_root, job_id):
+def _required_contract(s, j):
+    """-> (contract, None) or (None, why). The shared prerequisite of EVERY grounded label (success, failure, trainer export, outcome reader): the job's immutable contract must be present, digest-verified
+    and an object. Without requirement evidence a check receipt alone cannot vouch for what was asked, so nothing is labelled (no positive, no negative)."""
+    try:
+        c = s.read_artifact(j.get("contract_ref"))
+    except Exception as e:
+        return None, f"contract unreadable: {type(e).__name__}"
+    return (c, None) if isinstance(c, dict) else (None, "contract is not an object")
+
+
+def grounded_episode(store_root, job_id, readonly=False):
     """Does the Store itself vouch for this job's VERIFIED episode? -> {ok, state, why, episode, episode_ref}. Requires the source job record (DELIVERED/VERIFIED), its prepare/
     behaviour/deliver steps DONE, a check step whose every check PASSED, the readable immutable delivery evidence, the stored episode, and -- when the contract demands visual
-    evidence -- an accepted visual check. A caller-supplied dict or status string is never evidence."""
+    evidence -- an accepted visual check. A caller-supplied dict or status string is never evidence.
+    readonly=True (P08): the SAME grounding decision from a ReadOnlyStore; episode_ref is then the pure content address (artifact_ref) and nothing is persisted."""
     base = re.split(r"[!#]", str(job_id), maxsplit=1)[0]
-    with _S(store_root) as s:
+    with _S(store_root, readonly) as s:
         j = s.get(SRC_JOB + base)
         if not j:
             return {"ok": False, "state": "NO_JOB", "why": f"no source job record {base}"}
-        try:
-            c = s.read_artifact(j["contract_ref"])
-        except Exception as e:
-            return {"ok": False, "state": "NO_CONTRACT", "why": f"contract unreadable: {type(e).__name__}"}
+        c, why = _required_contract(s, j)
+        if c is None:
+            return {"ok": False, "state": "NO_CONTRACT", "why": why}
         awaiting = {"ok": False, "state": "AWAITING_CHECK", "why": "the contract requires visual evidence that no accepted visual check has provided"}
         if j.get("state") == "AWAITING_CHECK" or (j.get("state") == "DELIVERED" and _visual_required(c) and not _visual_accepted(j, s)):
             return awaiting
@@ -153,7 +193,7 @@ def grounded_episode(store_root, job_id):
             ok_ev = False
         if not ok_ev:
             return {"ok": False, "state": "NO_EVIDENCE", "why": "delivery evidence missing or does not verify"}
-        return {"ok": True, "state": "GROUNDED", "episode": ep, "episode_ref": s.put_artifact(ep), "evidence_ref": evid, "visual_required": _visual_required(c)}
+        return {"ok": True, "state": "GROUNDED", "episode": ep, "episode_ref": artifact_ref(ep) if readonly else s.put_artifact(ep), "evidence_ref": evid, "visual_required": _visual_required(c)}
 
 
 def _check_receipts(steps):
@@ -165,13 +205,16 @@ def _check_receipts(steps):
 _NOT_SKILL_DIAG = {"TIMEOUT", "TOOL", "CHECKER", "ENV", "SPAWN"}
 
 
-def grounded_failure(store_root, job_id):
+def grounded_failure(store_root, job_id, readonly=False):
     """A skill-relevant failure the Store can vouch for: a project check, behaviour assertion or filed visual review actually failed. Model, timeout, tool or checker problems are not."""
     base = str(job_id).split("!")[0]
-    with _S(store_root) as s:
+    with _S(store_root, readonly) as s:
         j = s.get(SRC_JOB + base)
         if not j:
             return {"ok": False, "why": f"no source job record {base}"}
+        c, why = _required_contract(s, j)
+        if c is None:  # a failure is only a skill-relevant negative against a verified requirement
+            return {"ok": False, "state": "NO_CONTRACT", "why": why}
         v = j.get("visual") or {}
         if j.get("state") == "FAILED" and v.get("state") == "FAILED" and v.get("passed") is False and v.get("receipt_ref"):
             try:
@@ -428,8 +471,8 @@ def capture_episode(store_root, episode):
         return out
 
 
-def get_skill(store_root, skill_id, version=None):
-    with _S(store_root) as s:
+def get_skill(store_root, skill_id, version=None, readonly=False):
+    with _S(store_root, readonly) as s:
         rec = s.get(K_REC + skill_id)
         if not rec:
             raise SkillRefused("unknown skill " + skill_id)

@@ -1,0 +1,24 @@
+{
+  "schema": "hive-p04-stale-destination-check-v1",
+  "at": 1796491811.7376125,
+  "request": {
+    "kind": "promote",
+    "task_id": "sq-372dfd9129317a5b",
+    "destination_task_id": "wo-530e2eece0b4e727",
+    "expected_revision": 1,
+    "intent_id": "p04-stale-destination-promotion",
+    "evidence": [
+      {
+        "ref": "artifacts/530b0c51623a9cf218ec0878655eaa59a084702e2d160aef333f170063aff10b.json",
+        "sha256": "530b0c51623a9cf218ec0878655eaa59a084702e2d160aef333f170063aff10b"
+      }
+    ],
+    "mode": "attach_evidence"
+  },
+  "refused": "destination is at revision 2, the promotion expected 1",
+  "parent_record_unchanged": true,
+  "child_record_unchanged": true,
+  "model_calls": 0,
+  "source_aggregate_sha256": "f76604adc4c77456296812aec25e6544887893871ef213a2cba16923477a2175",
+  "scope": "Actual canonical facade after main completion; stale revision refused before terminal-state gate; rejection evidence event only"
+}

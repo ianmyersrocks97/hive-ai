@@ -1,0 +1,78 @@
+{
+  "kind": "p11-upstream-fixes",
+  "schema": 1,
+  "date": "2026-12-06",
+  "fixes": [
+    "U1",
+    "U2"
+  ],
+  "base": {
+    "cwd": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "route": "existing Sonnet 5.5 subscription, $0 extra; no children; no model/network/torch/GPU/serve; no canonical watch registration; no live supervisor",
+  "files": {
+    "src/hive/upstream_learning.py": "db9649e46e3ec9128faafb2f4abad548767b83875d0a37960223f7a493916759",
+    "tests/test_upstream_learning.py": "64abf01d4105a785d4cf14f4e9950a22583dfff6f05c49c64c72d66cd48b5ed0"
+  },
+  "unchanged_inputs": {
+    "src/hive/maintenance.py": "fdc1b75e8606d1968c1f4a41f8ee42361f14c2d5af17ce3945a5b84aee97d34d",
+    "src/hive/supervisor.py": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7",
+    "src/hive/disk_admission.py": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+    "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841"
+  },
+  "superseded_artifacts_kept": {
+    "p11-upstream-runtime-implementation.md": "a2f8fb546fdc57b437e6258a545d440b1c0e5fc44cfb005530e53eeab6a8d7cc",
+    "p11-upstream-runtime-implementation.json": "e61a2628518563b9b9c0fbedaa76f18923c6ce7ef9140157e4a3954f59a6bb2b",
+    "module_before_fix": "f2a909078f3439facf9b47eefcc0db24267baee89d5828cb7895f9bd7dd8e6e1",
+    "tests_before_fix": "082612b3893741a422f591a14aec3d6e58bac7a8948c51cf120bfdace9695dd2"
+  },
+  "u1": {
+    "defect": "_fail persisted failure/last_attempt/last_ordinal without a fresh hold/foreground gate after a failed retrieval",
+    "fix": "one fresh gate (_blocked: pause/stop/STOP/maintenance_hold + queue_waiting read now) passed to every canonical write: _reserved checks it before the reservation record and again after the reservation, before the write (reservation released \"cancelled\"); _fail and _record both route through _reserved; a _Yield returns did_work False, yielded True, suppressed_failure=<kind> with no watch/state/ordinal/claim/action/accounting write",
+    "unchanged": "seven-field basis, dedup, origin evidence, per-watch isolation; strict missing/unexpected/incompatible-key behavior remains OPEN (never claimed exercised)"
+  },
+  "u2": {
+    "defect": "hook hunk 2 imported hive.upstream_learning unguarded for every upstream_* kind, including the import-failure sentinel",
+    "fix": "hunk 1 wraps find_spec+import+units() in one try and emits the local upstream_inspect sentinel; hunk 2 handles upstream_inspect LOCALLY (no import) and wraps import/dispatch in try/except -> did_work False, status NEEDS_INPUT, visible outcome; early yield and did_work return unchanged"
+  },
+  "hook": {
+    "file": "src/hive/maintenance.py (NOT edited; current sha256 above)",
+    "hunks": 2,
+    "patch": [
+      [
+        "    return sorted(units, key=lambda u: (u[\"tier\"], u[\"id\"]))\n",
+        "    try:  # P11: registered installed-component upstream watches are ordinary tier-2 units (one per supervisor-numbered cycle)\n        if importlib.util.find_spec(\"hive.upstream_learning\"):\n            from . import upstream_learning as UL\n            units += UL.units(store_root)\n    except Exception as e:  # visible, never silent and never fatal; a failed module is NOT imported again by the dispatch below\n        units.append({\"tier\": 2, \"kind\": \"upstream_inspect\", \"id\": \"!error\", \"need\": (0, 0, 0), \"category\": \"maintenance\", \"error\": f\"{type(e).__name__}: {str(e)[:160]}\"})\n    return sorted(units, key=lambda u: (u[\"tier\"], u[\"id\"]))\n"
+      ],
+      [
+        "        if u[\"kind\"] == \"cap_continuation\":\n",
+        "        if u[\"kind\"].startswith(\"upstream_\"):  # P11: a failing, unchanged or unimportable watch reports did_work False and never aborts or starves the units behind it\n            try:\n                if u[\"kind\"] == \"upstream_inspect\":  # local: this unit exists BECAUSE importing/enumerating the module failed; it is never imported again here\n                    r = dict(base, outcome=u.get(\"error\", \"upstream watch enumeration failed\"), status=\"NEEDS_INPUT\", next_action=\"repair hive.upstream_learning; other maintenance continues\")\n                else:\n                    from . import upstream_learning as UL\n                    r = dict(base, **UL.run_unit(store_root, u, ctx))\n            except Exception as e:  # an import or dispatch failure is visible, did_work False, and never aborts later units\n                r = dict(base, outcome=f\"upstream watch dispatch failed: {type(e).__name__}: {str(e)[:160]}\", status=\"NEEDS_INPUT\", next_action=\"repair hive.upstream_learning; other maintenance continues\")\n            if r[\"did_work\"]:\n                return r\n            if r.get(\"yielded\"):\n                return None\n            blocked = blocked or r\n            continue\n        if u[\"kind\"] == \"cap_continuation\":\n"
+      ]
+    ],
+    "superseded_dispatch_hunk": [
+      "        if u[\"kind\"] == \"cap_continuation\":\n",
+      "        if u[\"kind\"].startswith(\"upstream_\"):\n            from . import upstream_learning as UL\n            r = dict(base, **UL.run_unit(store_root, u, ctx))\n            if r[\"did_work\"]:\n                return r\n            if r.get(\"yielded\"):\n                return None\n            blocked = blocked or r\n            continue\n        if u[\"kind\"] == \"cap_continuation\":\n"
+    ],
+    "meaning": "replace the final line of _skill_units with hunk 1 and insert hunk 2 immediately before the cap_continuation branch of learning_unit; both anchors must occur exactly once in the then-current maintenance.py (a test asserts it on the current file)"
+  },
+  "logs_dir": "p11-upstream-fixes-logs",
+  "logs": {
+    "00-baseline.log": "e72d3c39602b8d9ae39c58a907c74136a13ad59953218a8103785340bba780bc",
+    "01-hold-proofs.log": "3e89cd7cd5c423165a29b35512671282fc41178fea8cce6252b73c0b836f7c1e",
+    "10-focused-a.log": "a2cdae90e4a0cf53a4fd3329dff64e98c6dbba8c517e70138391cf038e7de300",
+    "20-mut-baseline.log": "031767aad331cb04054718d4c52e0fdef65a523ded59e910695cd9cf17a069ee",
+    "20-mut-dedup-off.log": "82bcb3dab3c9d5ec492790107246c13fcfc93235bf24ffafa47942023e78cf36",
+    "20-mut-due-ordinal-off.log": "598a8432041914e9a864d8da149514b5088fb39eda28b6cbad9505fc027a9d76",
+    "20-mut-interface-ignored.log": "e33ab13f30566d9dc1cd7200dd242c51737271b3d8be273fc512fa016605ec5f",
+    "20-mut-isolation-off.log": "b3c91083d9166df36c15d4462b6ca92f6905cdd1bec5a1d156d91cadde1ed23e",
+    "20-mut-origin-discriminator-off.log": "dcf64868e9334096e2692fc25b670810334e3e1562f478d4ac5f945803d6a623",
+    "20-mut-u1-fail-gate-off.log": "6ecbe74d4a5d96a76fc9aab50578fc48a4ccb657212c4367161918bde1ea4edd",
+    "20-mut-u1-postreserve-gate-off.log": "9c595fc3bdae43f84fbf423d8a489453e2795f552b5175eaec28319511b1bd66",
+    "20-mut-u1-prereserve-gate-off.log": "5ea9871bf09049449dd4e5b5689b528b45b9f49f3ed6bdb6dc644569c07bc1e4",
+    "21-prefix-module-red.log": "9569336094f145cb11e3a9dd9c6e0fa64aafcca60c4048abd55f20fab19ca4f4",
+    "30-neighbors.log": "8eac7667f81c19b9c464a221f3126ebafdd8d33e736c205125d8a47365e5c185"
+  },
+  "scratch_retained": "C:/hive-work/p11-upstream-fixes-scratch (before-fix copies, mutation tree, mutate.py, mutrun.sh, patch_block.py, new_tests.py, pytest basetemps): NOT cleaned"
+}

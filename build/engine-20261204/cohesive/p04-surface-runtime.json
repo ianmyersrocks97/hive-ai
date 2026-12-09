@@ -1,0 +1,804 @@
+{
+  "job_id": "wo-530e2eece0b4e727",
+  "useful_side_id": "sq-9bb1fc6db2897147",
+  "canonical_cli_first": {
+    "task_id": "wo-530e2eece0b4e727",
+    "revision": 2,
+    "cursor": 285,
+    "changed_since": null,
+    "controls": [
+      {
+        "kind": "status",
+        "support": "native",
+        "note": "canonical projection, zero inference"
+      },
+      {
+        "kind": "ask",
+        "support": "native",
+        "note": "side child; answered by the registered supervisor at a boundary"
+      },
+      {
+        "kind": "steer",
+        "support": "native",
+        "note": "immutable amendment against the expected revision; fences the current execution, an old-revision Body result stays evidence"
+      },
+      {
+        "kind": "pause",
+        "support": "native",
+        "note": "held pause acknowledged at a committed step boundary; a running Body finishes its operation first; survives restart"
+      },
+      {
+        "kind": "resume",
+        "support": "native",
+        "note": "releases only the named held pause"
+      },
+      {
+        "kind": "cancel",
+        "support": "native",
+        "note": "acknowledged at a committed boundary plus a Body cancel request; exit and resource release are observed separately"
+      },
+      {
+        "kind": "promote",
+        "support": "native",
+        "note": "attach_evidence (no revision change) or steer, one transaction"
+      },
+      {
+        "kind": "enqueue",
+        "support": "native",
+        "note": "canonical queue"
+      },
+      {
+        "kind": "new_task",
+        "support": "native",
+        "note": "canonical queue"
+      }
+    ],
+    "usage": {
+      "coverage": "complete",
+      "calls": 5,
+      "in": 3601,
+      "out": 293,
+      "cache_read": 0,
+      "unknown_calls": 0
+    },
+    "projection": {
+      "schema": "hive-task-projection-v1",
+      "task_id": "wo-530e2eece0b4e727",
+      "kind": "work_order",
+      "state": "VERIFIED",
+      "desired_state": "RUNNING",
+      "revision": 2,
+      "requirement_revision": 2,
+      "event_cursor": 285,
+      "blocker": null,
+      "current": {
+        "step": null,
+        "attempt": null,
+        "turn": null,
+        "operation_id": null,
+        "invocation_id": null
+      },
+      "controls": {
+        "status": {
+          "support": "native",
+          "note": "canonical projection, zero inference"
+        },
+        "ask": {
+          "support": "native",
+          "note": "side child; answered by the registered supervisor at a boundary"
+        },
+        "steer": {
+          "support": "native",
+          "note": "immutable amendment against the expected revision; fences the current execution, an old-revision Body result stays evidence"
+        },
+        "pause": {
+          "support": "native",
+          "note": "held pause acknowledged at a committed step boundary; a running Body finishes its operation first; survives restart"
+        },
+        "resume": {
+          "support": "native",
+          "note": "releases only the named held pause"
+        },
+        "cancel": {
+          "support": "native",
+          "note": "acknowledged at a committed boundary plus a Body cancel request; exit and resource release are observed separately"
+        },
+        "promote": {
+          "support": "native",
+          "note": "attach_evidence (no revision change) or steer, one transaction"
+        },
+        "enqueue": {
+          "support": "native",
+          "note": "canonical queue"
+        },
+        "new_task": {
+          "support": "native",
+          "note": "canonical queue"
+        }
+      },
+      "usage": {
+        "coverage": "complete",
+        "calls": 5,
+        "in": 3601,
+        "out": 293,
+        "cache_read": 0,
+        "unknown_calls": 0,
+        "active_s": 61.67199999995904,
+        "raw": {
+          "active_s": 61.67199999995904,
+          "cached_tokens": 0,
+          "input_tokens": 3601,
+          "model_calls": 5,
+          "output_tokens": 293
+        }
+      },
+      "control_history": [
+        {
+          "acknowledged_at": "2026-12-05T17:12:38+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p04-hold-before-restart",
+          "kind": "pause",
+          "reason": "P04 held pause across checked-source activation",
+          "requested_at": "2026-12-05T17:12:38+00:00",
+          "resource_released_at": null,
+          "status": "RELEASED",
+          "target": {
+            "invocation_id": null,
+            "requirement_revision": 1
+          }
+        },
+        {
+          "acknowledged_at": "2026-12-05T17:12:48+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p04-first-resume",
+          "kind": "resume",
+          "reason": null,
+          "releases": "p04-hold-before-restart",
+          "requested_at": "2026-12-05T17:12:48+00:00",
+          "resource_released_at": null,
+          "status": "APPLIED",
+          "target": {
+            "invocation_id": null,
+            "requirement_revision": 1
+          }
+        },
+        {
+          "acknowledged_at": "2026-12-05T17:18:39+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p04-hold-for-promotion",
+          "kind": "pause",
+          "reason": "Inspect side answer and apply selected evidence before step two",
+          "requested_at": "2026-12-05T17:18:23+00:00",
+          "resource_released_at": null,
+          "status": "RELEASED",
+          "target": {
+            "invocation_id": null,
+            "requirement_revision": 1
+          }
+        },
+        {
+          "acknowledged_at": "2026-12-05T17:22:44+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p04-final-resume",
+          "kind": "resume",
+          "reason": null,
+          "releases": "p04-hold-for-promotion",
+          "requested_at": "2026-12-05T17:22:44+00:00",
+          "resource_released_at": null,
+          "status": "APPLIED",
+          "target": {
+            "invocation_id": null,
+            "requirement_revision": 2
+          }
+        }
+      ],
+      "surface_bindings": [
+        {
+          "authority": "provenance only: grants no execution or control authority",
+          "keys": [
+            "canonical_branch",
+            "canonical_workspace",
+            "metadata_scope",
+            "observed_at",
+            "qualification",
+            "recentRuns",
+            "schema",
+            "source",
+            "thread"
+          ],
+          "proof_ref": "artifacts/5c35442b648525caa8023bdbea90f5d30d26a8ce7e4127f7de32a9c9b40201b0.json",
+          "proof_sha256": "5c35442b648525caa8023bdbea90f5d30d26a8ce7e4127f7de32a9c9b40201b0",
+          "recorded_at": "2026-12-05T17:12:38+00:00",
+          "task_id": "wo-530e2eece0b4e727"
+        }
+      ],
+      "interception": "native T3 /side forks and starts generation with the composer model before any HIVE hook; this facade does not intercept /side (A01 native gap stays open)",
+      "model_calls": 0,
+      "goal": "Audit this local MOM handoff page and deliver a byte-faithful preview ZIP containing the accepted purple/wide preview, forward and rollback repair patches, and exact evidence manifest. Preserve all qualification limits.",
+      "held_pause": null,
+      "outcome": null,
+      "amendments": [
+        {
+          "revision": 2,
+          "by": "operator",
+          "at": "2026-12-05T17:22:44+00:00",
+          "intent_id": "p04-late-correction",
+          "note_ref": "artifacts/306ce2122d406d6b7af46d4659235acf6e6552d45495fe8a951ca3e387076ccd.json",
+          "source": null
+        }
+      ],
+      "attached_evidence": [
+        {
+          "at": "2026-12-05T17:22:44+00:00",
+          "intent_id": "p04-once-promotion",
+          "kind": "store",
+          "note": "",
+          "parent_revision": 1,
+          "path": null,
+          "ref": "artifacts/c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e.json",
+          "sha256": "c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e",
+          "side_id": "sq-9bb1fc6db2897147"
+        }
+      ],
+      "side_children": [
+        {
+          "task_id": "sq-14f7b84b94185ddf",
+          "state": "ANSWERED",
+          "intent_id": "p04-blocked-status-observation"
+        },
+        {
+          "task_id": "sq-247ced58bd02153a",
+          "state": "CANCELLED",
+          "intent_id": "p04-before-dispatch-cancel-question"
+        },
+        {
+          "task_id": "sq-f2138fae5b4ef49d",
+          "state": "ANSWERED",
+          "intent_id": "p04-useful-question"
+        },
+        {
+          "task_id": "sq-9b2f119563b11ac3",
+          "state": "CANCELLED",
+          "intent_id": "p04-cancellable-question"
+        },
+        {
+          "task_id": "sq-372dfd9129317a5b",
+          "state": "ANSWERED",
+          "intent_id": "p04-status-question"
+        },
+        {
+          "task_id": "sq-fd2254884160a897",
+          "state": "ANSWERED",
+          "intent_id": "p04-useful-question-corrected-v2"
+        },
+        {
+          "task_id": "sq-9bb1fc6db2897147",
+          "state": "ANSWERED",
+          "intent_id": "p04-useful-question-opencode-scope-v3"
+        }
+      ],
+      "selectable_evidence": [
+        {
+          "ref": "artifacts/4acd419f9f00a4661f34701869477693509105291c001775bcfa32b91fbfcd33.json",
+          "sha256": "4acd419f9f00a4661f34701869477693509105291c001775bcfa32b91fbfcd33"
+        },
+        {
+          "ref": "artifacts/c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e.json",
+          "sha256": "c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e"
+        },
+        {
+          "ref": "artifacts/17ce7ccf271cfedea7f9b61a226d15a9dc6a1a0460bf90f4ea0b5122f686bda1.json",
+          "sha256": "17ce7ccf271cfedea7f9b61a226d15a9dc6a1a0460bf90f4ea0b5122f686bda1"
+        },
+        {
+          "ref": "artifacts/bb8cb685c310628a829317bd6256dfefb811a390e4dddc1d35afbb792c79719f.json",
+          "sha256": "bb8cb685c310628a829317bd6256dfefb811a390e4dddc1d35afbb792c79719f"
+        },
+        {
+          "ref": "wo-530e2eece0b4e727/step0/audit.json",
+          "sha256": "3fd8906aa33a14b07f4243dbdf358a6a14e7c9463e45a330cbb7ee8b8f4ddcf8"
+        },
+        {
+          "ref": "wo-530e2eece0b4e727/step0/audit.md",
+          "sha256": "76f5ea8467872ac43cef43cc6fb56c94497829da714936a397cc6767d25e2a51"
+        },
+        {
+          "ref": "wo-530e2eece0b4e727/step1/preview.zip",
+          "sha256": "97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89"
+        }
+      ],
+      "step_cursor": 2,
+      "attempts": [
+        {
+          "step": 1,
+          "capability": "site.audit",
+          "operation_id": "wo-530e2eece0b4e727/r1/step-1",
+          "attempt": 1,
+          "action": "page",
+          "state": "ACCEPTED",
+          "invocation_id": "2e0c29d5891940018e3ffb354ee9948e",
+          "outbox_state": "DISPATCHED",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-530e2eece0b4e727\\step-1\\attempt-1\\audit.md",
+          "observation_ref": "artifacts/17ce7ccf271cfedea7f9b61a226d15a9dc6a1a0460bf90f4ea0b5122f686bda1.json",
+          "requirement_revision": 1
+        },
+        {
+          "step": 2,
+          "capability": "site.preview",
+          "operation_id": "wo-530e2eece0b4e727/r2/step-2",
+          "attempt": 1,
+          "action": "package",
+          "state": "ACCEPTED",
+          "invocation_id": "054ffd64c60f4737807340dc35d1692d",
+          "outbox_state": "DISPATCHED",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-530e2eece0b4e727\\step-2\\attempt-1\\preview.zip",
+          "observation_ref": "artifacts/bb8cb685c310628a829317bd6256dfefb811a390e4dddc1d35afbb792c79719f.json",
+          "requirement_revision": 2
+        }
+      ],
+      "outputs": [
+        {
+          "step": 1,
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-530e2eece0b4e727\\step-1\\attempt-1\\audit.md",
+          "output_manifest": {
+            "audit.json": "3fd8906aa33a14b07f4243dbdf358a6a14e7c9463e45a330cbb7ee8b8f4ddcf8",
+            "audit.md": "76f5ea8467872ac43cef43cc6fb56c94497829da714936a397cc6767d25e2a51"
+          }
+        },
+        {
+          "step": 2,
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-530e2eece0b4e727\\step-2\\attempt-1\\preview.zip",
+          "output_manifest": {
+            "preview.zip": "97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "step": 1,
+          "attempt": 1,
+          "ok": true,
+          "discrepancy": "",
+          "observation_ref": "artifacts/17ce7ccf271cfedea7f9b61a226d15a9dc6a1a0460bf90f4ea0b5122f686bda1.json"
+        },
+        {
+          "step": 2,
+          "attempt": 1,
+          "ok": true,
+          "discrepancy": "",
+          "observation_ref": "artifacts/bb8cb685c310628a829317bd6256dfefb811a390e4dddc1d35afbb792c79719f.json"
+        }
+      ],
+      "native": []
+    },
+    "surface_model_calls": 0,
+    "scope_notice": "This bridge reads canonical HIVE task state and enqueues typed intents. It does not intercept or replace T3 native /side: native /side forks and starts a turn immediately with the composer-selected model and exposes no HIVE pre-reply hook (open A01 native integration gap). T3 owns native sessions; a bound host observation is provenance only and grants no execution or control authority."
+  },
+  "canonical_cli_reconnect": {
+    "task_id": "wo-530e2eece0b4e727",
+    "revision": 2,
+    "cursor": 285,
+    "changed_since": false,
+    "controls": [
+      {
+        "kind": "status",
+        "support": "native",
+        "note": "canonical projection, zero inference"
+      },
+      {
+        "kind": "ask",
+        "support": "native",
+        "note": "side child; answered by the registered supervisor at a boundary"
+      },
+      {
+        "kind": "steer",
+        "support": "native",
+        "note": "immutable amendment against the expected revision; fences the current execution, an old-revision Body result stays evidence"
+      },
+      {
+        "kind": "pause",
+        "support": "native",
+        "note": "held pause acknowledged at a committed step boundary; a running Body finishes its operation first; survives restart"
+      },
+      {
+        "kind": "resume",
+        "support": "native",
+        "note": "releases only the named held pause"
+      },
+      {
+        "kind": "cancel",
+        "support": "native",
+        "note": "acknowledged at a committed boundary plus a Body cancel request; exit and resource release are observed separately"
+      },
+      {
+        "kind": "promote",
+        "support": "native",
+        "note": "attach_evidence (no revision change) or steer, one transaction"
+      },
+      {
+        "kind": "enqueue",
+        "support": "native",
+        "note": "canonical queue"
+      },
+      {
+        "kind": "new_task",
+        "support": "native",
+        "note": "canonical queue"
+      }
+    ],
+    "usage": {
+      "coverage": "complete",
+      "calls": 5,
+      "in": 3601,
+      "out": 293,
+      "cache_read": 0,
+      "unknown_calls": 0
+    },
+    "projection": {
+      "schema": "hive-task-projection-v1",
+      "task_id": "wo-530e2eece0b4e727",
+      "kind": "work_order",
+      "state": "VERIFIED",
+      "desired_state": "RUNNING",
+      "revision": 2,
+      "requirement_revision": 2,
+      "event_cursor": 285,
+      "blocker": null,
+      "current": {
+        "step": null,
+        "attempt": null,
+        "turn": null,
+        "operation_id": null,
+        "invocation_id": null
+      },
+      "controls": {
+        "status": {
+          "support": "native",
+          "note": "canonical projection, zero inference"
+        },
+        "ask": {
+          "support": "native",
+          "note": "side child; answered by the registered supervisor at a boundary"
+        },
+        "steer": {
+          "support": "native",
+          "note": "immutable amendment against the expected revision; fences the current execution, an old-revision Body result stays evidence"
+        },
+        "pause": {
+          "support": "native",
+          "note": "held pause acknowledged at a committed step boundary; a running Body finishes its operation first; survives restart"
+        },
+        "resume": {
+          "support": "native",
+          "note": "releases only the named held pause"
+        },
+        "cancel": {
+          "support": "native",
+          "note": "acknowledged at a committed boundary plus a Body cancel request; exit and resource release are observed separately"
+        },
+        "promote": {
+          "support": "native",
+          "note": "attach_evidence (no revision change) or steer, one transaction"
+        },
+        "enqueue": {
+          "support": "native",
+          "note": "canonical queue"
+        },
+        "new_task": {
+          "support": "native",
+          "note": "canonical queue"
+        }
+      },
+      "usage": {
+        "coverage": "complete",
+        "calls": 5,
+        "in": 3601,
+        "out": 293,
+        "cache_read": 0,
+        "unknown_calls": 0,
+        "active_s": 61.67199999995904,
+        "raw": {
+          "active_s": 61.67199999995904,
+          "cached_tokens": 0,
+          "input_tokens": 3601,
+          "model_calls": 5,
+          "output_tokens": 293
+        }
+      },
+      "control_history": [
+        {
+          "acknowledged_at": "2026-12-05T17:12:38+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p04-hold-before-restart",
+          "kind": "pause",
+          "reason": "P04 held pause across checked-source activation",
+          "requested_at": "2026-12-05T17:12:38+00:00",
+          "resource_released_at": null,
+          "status": "RELEASED",
+          "target": {
+            "invocation_id": null,
+            "requirement_revision": 1
+          }
+        },
+        {
+          "acknowledged_at": "2026-12-05T17:12:48+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p04-first-resume",
+          "kind": "resume",
+          "reason": null,
+          "releases": "p04-hold-before-restart",
+          "requested_at": "2026-12-05T17:12:48+00:00",
+          "resource_released_at": null,
+          "status": "APPLIED",
+          "target": {
+            "invocation_id": null,
+            "requirement_revision": 1
+          }
+        },
+        {
+          "acknowledged_at": "2026-12-05T17:18:39+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p04-hold-for-promotion",
+          "kind": "pause",
+          "reason": "Inspect side answer and apply selected evidence before step two",
+          "requested_at": "2026-12-05T17:18:23+00:00",
+          "resource_released_at": null,
+          "status": "RELEASED",
+          "target": {
+            "invocation_id": null,
+            "requirement_revision": 1
+          }
+        },
+        {
+          "acknowledged_at": "2026-12-05T17:22:44+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p04-final-resume",
+          "kind": "resume",
+          "reason": null,
+          "releases": "p04-hold-for-promotion",
+          "requested_at": "2026-12-05T17:22:44+00:00",
+          "resource_released_at": null,
+          "status": "APPLIED",
+          "target": {
+            "invocation_id": null,
+            "requirement_revision": 2
+          }
+        }
+      ],
+      "surface_bindings": [
+        {
+          "authority": "provenance only: grants no execution or control authority",
+          "keys": [
+            "canonical_branch",
+            "canonical_workspace",
+            "metadata_scope",
+            "observed_at",
+            "qualification",
+            "recentRuns",
+            "schema",
+            "source",
+            "thread"
+          ],
+          "proof_ref": "artifacts/5c35442b648525caa8023bdbea90f5d30d26a8ce7e4127f7de32a9c9b40201b0.json",
+          "proof_sha256": "5c35442b648525caa8023bdbea90f5d30d26a8ce7e4127f7de32a9c9b40201b0",
+          "recorded_at": "2026-12-05T17:12:38+00:00",
+          "task_id": "wo-530e2eece0b4e727"
+        }
+      ],
+      "interception": "native T3 /side forks and starts generation with the composer model before any HIVE hook; this facade does not intercept /side (A01 native gap stays open)",
+      "model_calls": 0,
+      "goal": "Audit this local MOM handoff page and deliver a byte-faithful preview ZIP containing the accepted purple/wide preview, forward and rollback repair patches, and exact evidence manifest. Preserve all qualification limits.",
+      "held_pause": null,
+      "outcome": null,
+      "amendments": [
+        {
+          "revision": 2,
+          "by": "operator",
+          "at": "2026-12-05T17:22:44+00:00",
+          "intent_id": "p04-late-correction",
+          "note_ref": "artifacts/306ce2122d406d6b7af46d4659235acf6e6552d45495fe8a951ca3e387076ccd.json",
+          "source": null
+        }
+      ],
+      "attached_evidence": [
+        {
+          "at": "2026-12-05T17:22:44+00:00",
+          "intent_id": "p04-once-promotion",
+          "kind": "store",
+          "note": "",
+          "parent_revision": 1,
+          "path": null,
+          "ref": "artifacts/c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e.json",
+          "sha256": "c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e",
+          "side_id": "sq-9bb1fc6db2897147"
+        }
+      ],
+      "side_children": [
+        {
+          "task_id": "sq-14f7b84b94185ddf",
+          "state": "ANSWERED",
+          "intent_id": "p04-blocked-status-observation"
+        },
+        {
+          "task_id": "sq-247ced58bd02153a",
+          "state": "CANCELLED",
+          "intent_id": "p04-before-dispatch-cancel-question"
+        },
+        {
+          "task_id": "sq-f2138fae5b4ef49d",
+          "state": "ANSWERED",
+          "intent_id": "p04-useful-question"
+        },
+        {
+          "task_id": "sq-9b2f119563b11ac3",
+          "state": "CANCELLED",
+          "intent_id": "p04-cancellable-question"
+        },
+        {
+          "task_id": "sq-372dfd9129317a5b",
+          "state": "ANSWERED",
+          "intent_id": "p04-status-question"
+        },
+        {
+          "task_id": "sq-fd2254884160a897",
+          "state": "ANSWERED",
+          "intent_id": "p04-useful-question-corrected-v2"
+        },
+        {
+          "task_id": "sq-9bb1fc6db2897147",
+          "state": "ANSWERED",
+          "intent_id": "p04-useful-question-opencode-scope-v3"
+        }
+      ],
+      "selectable_evidence": [
+        {
+          "ref": "artifacts/4acd419f9f00a4661f34701869477693509105291c001775bcfa32b91fbfcd33.json",
+          "sha256": "4acd419f9f00a4661f34701869477693509105291c001775bcfa32b91fbfcd33"
+        },
+        {
+          "ref": "artifacts/c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e.json",
+          "sha256": "c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e"
+        },
+        {
+          "ref": "artifacts/17ce7ccf271cfedea7f9b61a226d15a9dc6a1a0460bf90f4ea0b5122f686bda1.json",
+          "sha256": "17ce7ccf271cfedea7f9b61a226d15a9dc6a1a0460bf90f4ea0b5122f686bda1"
+        },
+        {
+          "ref": "artifacts/bb8cb685c310628a829317bd6256dfefb811a390e4dddc1d35afbb792c79719f.json",
+          "sha256": "bb8cb685c310628a829317bd6256dfefb811a390e4dddc1d35afbb792c79719f"
+        },
+        {
+          "ref": "wo-530e2eece0b4e727/step0/audit.json",
+          "sha256": "3fd8906aa33a14b07f4243dbdf358a6a14e7c9463e45a330cbb7ee8b8f4ddcf8"
+        },
+        {
+          "ref": "wo-530e2eece0b4e727/step0/audit.md",
+          "sha256": "76f5ea8467872ac43cef43cc6fb56c94497829da714936a397cc6767d25e2a51"
+        },
+        {
+          "ref": "wo-530e2eece0b4e727/step1/preview.zip",
+          "sha256": "97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89"
+        }
+      ],
+      "step_cursor": 2,
+      "attempts": [
+        {
+          "step": 1,
+          "capability": "site.audit",
+          "operation_id": "wo-530e2eece0b4e727/r1/step-1",
+          "attempt": 1,
+          "action": "page",
+          "state": "ACCEPTED",
+          "invocation_id": "2e0c29d5891940018e3ffb354ee9948e",
+          "outbox_state": "DISPATCHED",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-530e2eece0b4e727\\step-1\\attempt-1\\audit.md",
+          "observation_ref": "artifacts/17ce7ccf271cfedea7f9b61a226d15a9dc6a1a0460bf90f4ea0b5122f686bda1.json",
+          "requirement_revision": 1
+        },
+        {
+          "step": 2,
+          "capability": "site.preview",
+          "operation_id": "wo-530e2eece0b4e727/r2/step-2",
+          "attempt": 1,
+          "action": "package",
+          "state": "ACCEPTED",
+          "invocation_id": "054ffd64c60f4737807340dc35d1692d",
+          "outbox_state": "DISPATCHED",
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-530e2eece0b4e727\\step-2\\attempt-1\\preview.zip",
+          "observation_ref": "artifacts/bb8cb685c310628a829317bd6256dfefb811a390e4dddc1d35afbb792c79719f.json",
+          "requirement_revision": 2
+        }
+      ],
+      "outputs": [
+        {
+          "step": 1,
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-530e2eece0b4e727\\step-1\\attempt-1\\audit.md",
+          "output_manifest": {
+            "audit.json": "3fd8906aa33a14b07f4243dbdf358a6a14e7c9463e45a330cbb7ee8b8f4ddcf8",
+            "audit.md": "76f5ea8467872ac43cef43cc6fb56c94497829da714936a397cc6767d25e2a51"
+          }
+        },
+        {
+          "step": 2,
+          "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-530e2eece0b4e727\\step-2\\attempt-1\\preview.zip",
+          "output_manifest": {
+            "preview.zip": "97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "step": 1,
+          "attempt": 1,
+          "ok": true,
+          "discrepancy": "",
+          "observation_ref": "artifacts/17ce7ccf271cfedea7f9b61a226d15a9dc6a1a0460bf90f4ea0b5122f686bda1.json"
+        },
+        {
+          "step": 2,
+          "attempt": 1,
+          "ok": true,
+          "discrepancy": "",
+          "observation_ref": "artifacts/bb8cb685c310628a829317bd6256dfefb811a390e4dddc1d35afbb792c79719f.json"
+        }
+      ],
+      "native": []
+    },
+    "surface_model_calls": 0,
+    "scope_notice": "This bridge reads canonical HIVE task state and enqueues typed intents. It does not intercept or replace T3 native /side: native /side forks and starts a turn immediately with the composer-selected model and exposes no HIVE pre-reply hook (open A01 native integration gap). T3 owns native sessions; a bound host observation is provenance only and grants no execution or control authority."
+  },
+  "outputs": [
+    {
+      "name": "step0/audit.json",
+      "sha256": "3fd8906aa33a14b07f4243dbdf358a6a14e7c9463e45a330cbb7ee8b8f4ddcf8",
+      "bytes": 939,
+      "servable": true,
+      "reason": null,
+      "evidence_ref": "wo-530e2eece0b4e727/step0/audit.json"
+    },
+    {
+      "name": "step0/audit.md",
+      "sha256": "76f5ea8467872ac43cef43cc6fb56c94497829da714936a397cc6767d25e2a51",
+      "bytes": 564,
+      "servable": true,
+      "reason": null,
+      "evidence_ref": "wo-530e2eece0b4e727/step0/audit.md"
+    },
+    {
+      "name": "step1/preview.zip",
+      "sha256": "97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89",
+      "bytes": 1026303,
+      "servable": true,
+      "reason": null,
+      "evidence_ref": "wo-530e2eece0b4e727/step1/preview.zip"
+    }
+  ],
+  "export": {
+    "task_id": "wo-530e2eece0b4e727",
+    "name": "step1/preview.zip",
+    "bytes": 1026303,
+    "sha256": "97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89",
+    "out": "D:\\hive-work\\p04-checks\\p04-verified-wo-530e2eece0b4e727.zip",
+    "disk_reservation": "dk-d6a7239a4edc"
+  },
+  "zip_members": {
+    "change.patch.txt": "c272c9f8a2b96d0045ab0d1a09a1e7138ba7f2002f581f4df4aa365b6181d48f",
+    "evidence.json": "cc507ca86b2a8bcf5bc97bf36f6642fe8816287902b997d7adaa6ba4dbe3b317",
+    "index.html": "b37df25564c6e028e9287a1bc4d508aeb10815f316857f4801ad883e4b738829",
+    "preview.png": "be8dd97ec73bb14c5e66762c277e5a02f492873611c4578356268021b3c551a0",
+    "rollback.patch.txt": "4020bc4d5a9c9fbd0097ed117e6bc9bfba0b658200a077741320eca418ea8f20"
+  },
+  "byte_equal_to_bound_input": true,
+  "http_checks": {
+    "actual_zip_bytes": "97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89",
+    "wrong_hash": 400,
+    "path_escape": 400,
+    "unlisted_artifact": 400,
+    "side_answer_sha256": "c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e",
+    "legacy_stop_unavailable": true
+  },
+  "canonical_task_unchanged": true,
+  "model_calls": 0,
+  "checked_at": 1796491437.288925,
+  "scope": "actual canonical CLI and loopback HTTP bridge; no native T3 /side interception claim"
+}

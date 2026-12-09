@@ -1,0 +1,109 @@
+{
+  "schema": "p10-root-measurement-readback-v1",
+  "at": 1796583841.3835902,
+  "status": "PASS_SCOPED_RECONCILIATION",
+  "evidence_sha256": "86c3340a25ecc1d738a9a41d9ca399c1787c136f46a000e2a920bb7a43b75d3f",
+  "report_file_sha256": "2fe9389cf7508cea45b0edeb3d27693a34a7c235a2d7f7cda1b407b7470b8c05",
+  "report_canonical_json_sha256": "9f73257be4a19a2f9e910eeb9cdfe49deb461b00d97e6d08ba1677c723b8cf6d",
+  "qualification_sha256": "5d0a35d90e11b8855804c912d07b44a04a09ada6c9528c2dafcf6bd8df6af04f",
+  "request_pairs": 5,
+  "actual_http_requests": 10,
+  "response_usage": {
+    "input": 240,
+    "output": 56
+  },
+  "response_content_equal": true,
+  "owned_processes": 6,
+  "fresh_process_tokens": {
+    "3000": null,
+    "5816": null,
+    "9592": null,
+    "9736": null,
+    "11316": null,
+    "15968": null,
+    "21608": null,
+    "22120": null,
+    "24544": null,
+    "25528": null,
+    "31320": null,
+    "31724": null,
+    "31848": null,
+    "33036": null,
+    "33300": null,
+    "36388": null,
+    "36460": null,
+    "40264": null,
+    "40284": null
+  },
+  "ports_without_listeners": [
+    49239,
+    64568,
+    64842,
+    65022,
+    65247,
+    65423
+  ],
+  "canonical_lease": {
+    "rid": "rl-4c2b5ee40a75",
+    "state": "SETTLED",
+    "outcome": "ok",
+    "settled_usage": {
+      "active_s": 81.19,
+      "in": 0,
+      "out": 0
+    }
+  },
+  "canonical_disk": {
+    "rid": "dk-a0f5b63a849c",
+    "state": "RELEASED",
+    "outcome": "ok",
+    "observed_growth": {
+      "c:\\hive-work\\p10-residency\\run-001\\out": 168149,
+      "c:\\hive-work\\p10-residency\\run-001\\tmp": 0
+    }
+  },
+  "closing": {
+    "active_s": 81.19,
+    "exited": true,
+    "joined_children": [],
+    "joined_error": null,
+    "outcome": "ok"
+  },
+  "arm_wall_s": {
+    "A_resident": 17.3959,
+    "B_full_reload": 63.5966
+  },
+  "peak_basis": "largest observed SUM of per-process lifetime peak working sets over the ready and request samples; not a simultaneous tree peak, shared pages may be counted twice",
+  "observed_peak_working_set_mib": {
+    "A_resident": 3674.0,
+    "B_full_reload": 3673.8
+  },
+  "outputs": {
+    "A_resident": [
+      "2",
+      "Marker: P09 Plumbing Fixture.",
+      "2",
+      "P09-PLUMBING-MARKER-7",
+      "2"
+    ],
+    "B_full_reload": [
+      "2",
+      "Marker: P09 Plumbing Fixture.",
+      "2",
+      "P09-PLUMBING-MARKER-7",
+      "2"
+    ]
+  },
+  "canonical_checkpoint": null,
+  "limits": [
+    "file cache and arm order are confounded and unobserved; one pass cannot identify an order-independent benefit, a reverse pass is also descriptive",
+    "RSS peaks are sums of per-process lifetime peaks at sample points, not a simultaneous or concurrent tree peak; shared pages may count twice",
+    "the two arms are different serving SHAPES (resident keeps disabled LoRA wrappers on base requests; base-only processes have none), not a pure switch-only experiment",
+    "no first-token time and no isolated adapter switch/reset time: server wall bundles selection, generation and reset; spawn-to-ready bundles interpreter start, identity hashing, model and adapter load",
+    "peak working set >= weights bytes is a plausibility floor only, not attestation of a storage read, an uncached load or allocation ownership",
+    "'full reload' means reloading this same base in a fresh process, not swapping a different specialist checkpoint",
+    "no GPU, native cache, general efficiency, latency, throughput, ordinary m2 gating or specialist claim; qualification is same-process derivation, not independent review"
+  ],
+  "prior_root_readback_attempt": "An inline readback wrongly compared canonical JSON digest to the formatted report file digest and stopped before writes. Both distinct hashes are now explicit. No model run was repeated.",
+  "independence": "Root rederived retained raw requests/responses and fresh canonical/process readback; no requests or models rerun. Author qualification remains same-process evidence."
+}

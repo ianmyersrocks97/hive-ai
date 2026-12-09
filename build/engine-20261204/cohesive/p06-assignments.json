@@ -1,0 +1,128 @@
+{
+  "requirement": "hive-cohesive-20261204-r1",
+  "base_source": "a9b6fdbb7a421aff8f31d24a544487be0786bc33bdf7275d789364b8c1cf44cb",
+  "source_root": "C:/hive-work/cmp",
+  "contract": "P06_SHARED_CONTRACT.md",
+  "sol": {
+    "native_task": "/root/p06_sol_diagnosis",
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "state": "completed_read_only",
+    "tokens": null,
+    "cache": null
+  },
+  "integrator": {
+    "task_id": "node:delegated-task:command%3Amcp%3A73556f67-b41e-463a-89bb-b207576494db%3Adelegate-task%3A41bda28d-ba49-441a-b1b5-0ff571bb1159",
+    "thread_id": "thread:delegated-task:command%3Amcp%3A73556f67-b41e-463a-89bb-b207576494db%3Adelegate-task%3A41bda28d-ba49-441a-b1b5-0ff571bb1159",
+    "requested_provider": "claudeAgent",
+    "requested_model": "claude-opus-5-5",
+    "actual_model": "claude-opus-5-5",
+    "tokens": null,
+    "cache": null,
+    "actual_provider": "claudeAgent",
+    "startup_receipt": "p06-native-startup.json",
+    "first_cwd_proved": true,
+    "state": "completed",
+    "ownership_released": true,
+    "completion_receipt": "p06-integrator-completion.json"
+  },
+  "reader": {
+    "task_id": "node:delegated-task:command%3Amcp%3A73556f67-b41e-463a-89bb-b207576494db%3Adelegate-task%3A1d7b27fc-e1d5-4171-a989-5e4638a98137",
+    "thread_id": "thread:delegated-task:command%3Amcp%3A73556f67-b41e-463a-89bb-b207576494db%3Adelegate-task%3A1d7b27fc-e1d5-4171-a989-5e4638a98137",
+    "requested_provider": "claudeAgent",
+    "requested_model": "claude-sonnet-5-5",
+    "actual_model": "claude-sonnet-5-5",
+    "tokens": null,
+    "cache": null,
+    "actual_provider": "claudeAgent",
+    "startup_receipt": "p06-native-startup.json",
+    "first_cwd_proved": true,
+    "state": "completed",
+    "ownership_released": true,
+    "completion_receipt": "p06-reader-completion.json"
+  },
+  "extra_spend": 0,
+  "subscription_allocation_cost": null,
+  "native_session_owner": "T3",
+  "coordinator_disk_hold": "dk-fed42464c8e7",
+  "pre_runtime_reviewer": {
+    "native_task": "/root/p06_pre_runtime_review",
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "state": "completed_read_only",
+    "result": "p06-pre-runtime-review.md",
+    "tokens": null,
+    "cache": null,
+    "ownership_released": true
+  },
+  "final_static_reviewer": {
+    "task": "/root/p06_final_static_review",
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "state": "completed_read_only",
+    "findings": [
+      "unbound verified value/kind",
+      "dispatch claim/tool revalidation",
+      "ignored claim applicability"
+    ],
+    "tokens": null,
+    "cache": null
+  },
+  "context_author": {
+    "task_id": "node:delegated-task:command%3Amcp%3A73556f67-b41e-463a-89bb-b207576494db%3Adelegate-task%3Ab55a88ab-aa01-4e11-acfa-09e57ffbe191",
+    "thread_id": "thread:delegated-task:command%3Amcp%3A73556f67-b41e-463a-89bb-b207576494db%3Adelegate-task%3Ab55a88ab-aa01-4e11-acfa-09e57ffbe191",
+    "requested_provider": "claudeAgent",
+    "requested_model": "claude-sonnet-5-5",
+    "state": "completed",
+    "tokens": null,
+    "cache": null,
+    "ownership": [
+      "src/hive/resource_leases.py",
+      "src/hive/m2_model.py",
+      "tests/test_p06_resident_context.py",
+      "p06-context-author-result.md"
+    ],
+    "actual_provider": "claudeAgent",
+    "actual_model": "claude-sonnet-5-5",
+    "ownership_released": true,
+    "first_cwd_proved": true,
+    "completion_receipt": "p06-context-author-completion.json"
+  },
+  "context_final_reviewer": {
+    "task": "/root/p06_context_final_review",
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "state": "completed_read_only",
+    "tokens": null,
+    "cache": null,
+    "result": "p06-context-final-review-r1.md"
+  },
+  "context_recheck": {
+    "task": "/root/p06_context_recheck",
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "state": "completed_read_only",
+    "result": "p06-context-final-review-r2.md",
+    "tokens": null,
+    "cache": null
+  },
+  "output_reviewer": {
+    "task": "/root/p06_output_review",
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "state": "completed_read_only",
+    "result": "p06-output-review-r1.md",
+    "tokens": null,
+    "cache": null
+  },
+  "runtime_reviewer": {
+    "task": "/root/p06_runtime_final_review",
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "state": "completed_read_only",
+    "tokens": null,
+    "cache": null,
+    "result": "p06-independent-runtime-review.json",
+    "ownership_released": true
+  }
+}

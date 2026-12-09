@@ -1,0 +1,29 @@
+{
+  "schema": "hive-p04-independent-review-v1",
+  "candidate": "532aa025c0307f87d53e55c71c510d60a4c45714fb0b85eda73b60b7ac693deb",
+  "reviewer": "native gpt-6.1-sol high fresh context",
+  "usage": "unknown",
+  "verdict": "REQUEST_CHANGES",
+  "scope": "Static source and all manifest hashes; no tests/inference/writes/runtime acceptance",
+  "findings": [
+    {
+      "id": "R1.2",
+      "severity": "P1",
+      "file": "src/hive/resource_leases.py",
+      "finding": "RESERVED until-completion lease excluded by _live_leases if expires/dies between _reconcile and reserve transaction"
+    },
+    {
+      "id": "R6.2",
+      "severity": "P2",
+      "file": "src/hive/compositions.py",
+      "finding": "Promotion can commit after context snapshot and before start transaction without revision change; stale dispatch basis not compared"
+    },
+    {
+      "id": "R1.3",
+      "severity": "P3",
+      "file": "src/hive/side_tasks.py",
+      "finding": "HOLD_LABEL still promised idle-server reconciliation release"
+    }
+  ],
+  "other_findings": "R2-R5 and source-specific R6 appear resolved in scoped static inspection"
+}

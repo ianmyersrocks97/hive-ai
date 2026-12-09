@@ -1,0 +1,155 @@
+{
+  "schema": "hive-p08-closeout-helpers-review-v1",
+  "status": "PASS_SCOPED_CLOSEOUT_HELPERS_STATIC",
+  "created_at": 1796528083.7060149,
+  "target": {
+    "root": "C:\\hive-work\\cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "reviewed_sha256": {
+    "p08-selection-closeout.py": "e3e614eb1aaa9368a0a3125e70453564bb1d8e4557f4185993a1a157248bdd5a",
+    "p08-media-refreeze.py": "0258b3da3d1f1db575508ca323abfa301d0be626a1c8d2ec636cdf358ccde01f",
+    "p08-audit.py": "92b29f889a75a8de5c75f6c63c191cd90deb977c978df3868cdf87cd1d05cda3",
+    "p08-procedure-qualified.order.json": "08ff11a3e420210440b3d0125e42c9829d05f90fca6a085ed310f8b33bf1803e",
+    "p08-procedure-fresh.order.json": "4f55f659c9f701a320d08c49526ceae5a05bef976482282cc210cedbc64db836",
+    "p08-procedure-v4-preparation.json": "67229b86d90bcc28340d39966c2dc500695e11822b1111878ef23271f1c66ae1",
+    "p08-evaluator-public-v3.json": "ed22c3eb3bd280b45fafa63ed80bfa9cfe1a1ed9c80a7088a16759a13cd9e90f",
+    "p08-media-comparison-freeze.json": "fb44cfc678430e84d30adf0b68ff9d9cfca6f2cb1851c305f2d6fd8492198505",
+    "p08-fixture-comparison-freeze.json": "2c40dfb3680d5be180b4def5e446971aa14bf9b49aea1008accc89df91d4dc0f",
+    "p08-media-export-map.json": "9ab49626f6543518a6843883c0dde1434a00238efd025222a22bd8ae77e9da1d",
+    "p08-fixture-export-map.json": "8c8c5bd4a452aac9cedb6506f646add611ce8db1121f1a6efe0f1f0083545f1c",
+    "p08-evaluator-public-receipts/fixture-001/export-summary.json": "7e4f0f073907bd18b2a47476d4e8b041cdbced72b71dcb383f7964eedc31436a",
+    "p08-evaluator-public-receipts/native-attempts-001/manifest.json": "b521607e2cc815f91c3bad07e56aeb366734e19a262ca03a49acccddff6eeb80"
+  },
+  "checks": [
+    {
+      "id": "preflight_and_writes",
+      "result": "PASS_STATIC",
+      "detail": "Both helpers load current p08-runtime.checked before mutating comparison metadata, require pause, and use canonical fixed root. Closeout snapshots canonical checkpoint before and rechecks afterward. Command output is checked as admitted p08 basename before save; failure receipts are exclusive timestamped evidence. Updated source/helper manifest and ready pins remain required; source edits in compositions/tests are outside this review."
+    },
+    {
+      "id": "public_receipt_binding",
+      "result": "PASS_SCOPED_STATIC",
+      "detail": "ingest_public checks comparison, map digest, evaluator descriptor/manifest, controlled class, exact frozen candidate output ref/digest, immutable public receipt bytes and private run receipt hash-only. SP.ingest then enforces canonical candidate/case/output/evaluator tuple and frozen pins. Actual public fixture summary60receipts cover2?30pairs; all hashes and two shared run records verify. Private outcomes/answers were not inspected."
+    },
+    {
+      "id": "accounting_unknowns",
+      "result": "PASS_WITH_EXPLICIT_SCOPE",
+      "detail": "Per-case report effort=None preserves unknown attribution. Shared run effort keyed by actual attempt_id is retained exactly once and must be identical across replicated per-case receipts. Pipeline zero measured effort is explicitly not total. Actual public receipt run elapsed values are internal evaluator-run scope; outer process phases, environment and export overhead remain separately retained in native manifest, not a claimed complete total."
+    },
+    {
+      "id": "wrong_majority",
+      "result": "PASS_WITH_REPORTING_LIMIT",
+      "detail": "For each ignored-range case the helper appends five explicitly unsupported claim checks with one correlated origin and the author checker, outside whole_result scope. They are ignored by SP arbitration and assertions require5ignored per ignored candidate case. Across30cases this creates150case-scoped replicas of5origin claims; it must not be described as150independent claims or only5stored check artifacts. Independent actual60checks remain verdict basis."
+    },
+    {
+      "id": "old_infrastructure_closeout",
+      "result": "PASS_STATIC",
+      "detail": "Old media branch pins exact public native-attempt manifestb521607e..., checks actual first media-range-001 failed/incomplete attempt and no browser start, hash-verifies private native result without reading it, records FAILED_INFRA for attempted range candidate only, leaves bounded-blob unattempted unknown, and requires INCONCLUSIVE. Full public native manifest remains immutable evidence; no failed result is invented for unattempted alternative."
+    },
+    {
+      "id": "refreeze_bindings_repaired",
+      "result": "PASS_STATIC",
+      "detail": "Original export-map digest must match old freeze before clone. New pure validation requires original canonical candidate?case pair set, exact output artifact refs/digests, media lane, original binding hashes/aliases and comparison spec/evaluator binding. Actual current old map/output registrations were independently read-only checked against immutable canonical comparison/candidate metadata and match. All prior declared evaluator pins are retained unchanged; exact case pins, requirement path/hash and public assigned IDs excluding supplementalCAP must remain. New descriptor33pins hash-verify; private contents not inspected."
+    },
+    {
+      "id": "refreeze_ordering",
+      "result": "PASS_PROSPECTIVE_STATIC",
+      "detail": "Versioned v3 descriptor digest is explicit CLI input; new paths refuse preexisting outputs. Prior comparison is preserved, old infra decision must identify it and INCONCLUSIVE, old native binary pins reverify, prior source/exposed/hidden/cases/requirement/candidates/incumbent/mode are reused. V3 creates a new comparison ID, fresh empty outcomes and new mapping/freezereceipts; no original candidate/output/case artifact is replaced. Compatibility change is declared in operating conditions. No viewer/native launch occurs."
+    },
+    {
+      "id": "fixture_activation_read_revert",
+      "result": "PASS_PROSPECTIVE_STATIC",
+      "detail": "Activation Store is fixed isolated fixture path and must match freeze.store. Shared SP fixture gate/candidate acceptance/predecessor checks remain; canonical checkpoint never switched. Separate read-active/read-restored command invocations are intended as fresh-process readback. Revert checks stale and incompatible refusals keep current pointer unchanged, then restores recorded incumbent. Actual fresh processes/refusals/restoration must be observed later; flags alone are not execution proof."
+    },
+    {
+      "id": "audit_allowlist_delta",
+      "result": "PASS_SCOPED_STATIC",
+      "detail": "Audit extends authorized procedure history advances only to known P08 VERIFIED jobs with content-addressed definition order equal to one of exactly original freshorder or new qualifiedorder. Ordered old-version/application prefixes, immutable old bytes, checked linked new versions and contract digest reconstruction remain unchanged. Qualified order explicitly names retained17c518... procedure andb076c929... recipe, uses gala-v4 and existing model/source/tool guards. Independent hash readback shows original v3input unchanged and v4 differs only p08-review-note.txt. Compositions bypass repair itself remains separately owned/unreviewed here."
+    }
+  ],
+  "blocking_findings": [],
+  "resolved_during_review": [
+    {
+      "id": "REFREEZE-MAP",
+      "detail": "Initial refreeze read mutable old map without verifying original pin/fullpair bindings. Repaired by exact map hash and validate_retained_inputs before SP.freeze."
+    },
+    {
+      "id": "REFREEZE-CASE-PINS",
+      "detail": "Initial refreeze did not prove same private case/requirement lineage. Repaired by retention of every old pin, exact case pin set, required requirement data pin and unchanged public case IDs;33v3pins verify hash-only."
+    }
+  ],
+  "actual_public_evidence_readback": {
+    "fixture_summary": "7e4f0f073907bd18b2a47476d4e8b041cdbced72b71dcb383f7964eedc31436a",
+    "public_receipts": 60,
+    "unique_candidate_case_pairs": 60,
+    "shared_runs": 2,
+    "pass": 37,
+    "fail": 23,
+    "no_new_execution_by_reviewer": true,
+    "stage_preparation": {
+      "source": {
+        "files": 36,
+        "manifest_matches_preparation": true
+      },
+      "destination": {
+        "files": 36,
+        "manifest_matches_preparation": true
+      }
+    },
+    "changed_input_files": [
+      "p08-review-note.txt"
+    ],
+    "v3_dependency_pins": 33,
+    "all_hash_only_match": true
+  },
+  "accounting_limits": {
+    "per_case_effort": null,
+    "pipeline_zero_is_total": false,
+    "shared_run_scope": "Internal observed evaluator-run elapsed retained once; per-case and full process attribution unknown",
+    "outer_phase_environment_export_overhead": "Retained in separate public native-attempt manifest; not folded into shared_runs_once or claimed complete",
+    "claims": "Five correlated origin claims replicated across30case wrappers;150unsupported check artifacts, one origin; none qualifies as independent evidence."
+  },
+  "pre_write_live_admission": {
+    "at": 1796528083.7060149,
+    "access": "SQLite mode=ro plus query_only, _start_token process time read",
+    "holds": [
+      {
+        "name": "coordinator",
+        "rid": "dk-62d21e5abd16",
+        "state": "RESERVED",
+        "pid": 38048,
+        "token": "134409963067554557",
+        "actual_start_token": "134409963067554557"
+      },
+      {
+        "name": "apps",
+        "rid": "dk-8a095228a25f",
+        "state": "RESERVED",
+        "pid": 39740,
+        "token": "134409970420700796",
+        "actual_start_token": "134409970420700796"
+      }
+    ]
+  },
+  "routing": {
+    "requested_model": "Existing independent Sol reviewer (explicit user instruction)",
+    "actual_provider_model": "unknown; not independently exposed",
+    "native_token_cache_subscription_usage": "unknown",
+    "hooks": "Both Ruflo route and model_route completed before dispatch per coordinator; advisory not qualification; no delegates by reviewer."
+  },
+  "limitations": [
+    "This pass covers exact closeout/refreeze helpers and bounded audit/order delta only. Updated manifest/ready pins and source closure are required before execution. Compositions/tests repair is active outside this review; no integrated-source readiness is granted.",
+    "V3 descriptor and all original private inputs are byte-pinned; semantic evaluator correctness and writer authenticity remain independent evaluator responsibility. No private code/case/result/trace contents were read. Only actual public summaries/receipts and immutable comparison metadata were inspected; private files were hashed only.",
+    "No helper main, canonical mutation, comparison ingest/decide/freeze, model/native launch, fixture activation/revert, source edit, new test or delegate was performed by reviewer. Actual runtime proofs remain prospective.",
+    "Individual helper phases are not globally transactional/idempotent. Partial failure retains already-appended canonical evidence and refuses fresh ingestion on rerun; reconcile retained failure rather than overwrite/pretend completion.",
+    "Fresh_process:true means intended separate CLI invocation and must be backed by actual process invocation/readback. No fresh process proof was executed here.",
+    "Prior no-graph bootstrap, current live resource/model/owner/config/source guards, native destination bounds and all earlier preservation conditions remain. New helper hashes, audit and both allowlisted orders need to be bound by coordinator manifest/ready.",
+    "No route fit, natural dataset independence, production promotion, canonical checkpoint switch or publication is authorized/claimed."
+  ],
+  "authorizes_full_source": false,
+  "authorizes_execution_now": false,
+  "needs_updated_manifest_and_ready": true,
+  "new_tests_run": false
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "p11-maintenance-scope-independent-review-v1",
+  "verdict": "NOT_ACCEPTED_FOR_RECURRING_RUNTIME; acceptable only as one held observed cycle; blocker C1 has a small exact fix",
+  "target": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "hashes": {
+    "maintenance_patch": "5cd176ab3d8ba24fe66f6616cc09a499397adff038b3e31c2959df65633a3509",
+    "supervisor_patch": "2eb5eb727c9d1c9ce3f858f019957515c78191779b42580f402be7c086a16d67",
+    "live_maintenance_before": "7576d1eb5790bed10b170746ab1b2a95f5d7df6aa3dcf03107e2addedcda819c",
+    "live_supervisor_before": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7",
+    "expected_after": {"maintenance": "74f50c30c93351408c98325aefaff2ae02d33fd56276f4b52a934d6fa4e1e171", "supervisor": "5f8adabf760a9d53786ff48f7a9d2ea798445d749ee4825620610d95c67f0581"},
+    "test_maintenance_scope": "f5e999e47a7feb92db5c13d58a5c3f61a33758974f7bd44fb21c6d9842276fbc",
+    "source_workflow_not_reviewed": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e"
+  },
+  "root_hold": {"key": "resources/disk/dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_token_equal": true, "checked": "immediately before writing these files"},
+  "evidence_basis": {"tests_executed": false, "author_tests": "46 patched tests retained, not rerun", "partial_copy_regression": "12F/135P/42E identical baseline vs patch: no-difference, NOT a clean pass", "live_readonly_read": true},
+  "verified_correct": ["validator exact kinds/non-empty/unique; absent/null does not import hive.maintenance", "scope consulted after stop/pause/STOP/recover/hooks/jobs/source/orders/side/_operational_cycle/maintenance_hold; invalid recorded once (sha key, fenced) then idle", "_maintenance refuses invalid scope before numbering/CM/unit; instance fence and RL.background_work unchanged", "default path identical (only scope-conditional guards)", "OL.units accepts kinds; UL.units never raises; enumeration failures visible as non-working units; final kind filter", "yield: no MAINT write, ordinal reused, history archived"],
+  "findings": [
+    {"id": "C1", "severity": "blocker_for_recurring_runtime", "evidence_class": "static + live read-only counters",
+     "summary": "scoped completion consumes full-cycle last_count/last_at but not last_composition_count; _due also counts expired EVALUATING composition cycles that a scope never resolves",
+     "consequences": ["hot loop at poll rate when composition backlog >= EVERY_N(8) or an EVALUATING composition cycle expires; FAILED scoped cycles loop too; each iteration numbers a record and UL re-fetches every upstream watch over the network (watch units keyed to MAINT.n)", "perpetual EVERY_S(4h) recurrence for backlog 1..7", "steals full-cycle episode trigger and resets last_at; switching back delays unrun full cycle up to 4h (frozen by test line 188)"],
+     "live_counters": {"maint_n": 31, "last_count": 13, "last_composition_count": 242, "episodes": 13, "new_episodes": 0, "composition_episodes": 244, "new_composition": 2, "age_h": 19.63, "expired_evaluating": 0, "due_now": true, "ctl": {"maintenance_hold": true, "pause": true, "maintenance_scope": null}},
+     "live_implication": "first scoped cycle would not loop immediately but would recur every 4h; hot-loops once 6 more composition episodes land or an evaluation deadline passes",
+     "fix": {
+       "_due": "scope = self._maintenance_scope()[0]; if scope: base = m['scoped'] if m.get('scoped',{}).get('scope') == list(scope) else m; new from base counters (same formula); due = new >= EVERY_N or (new >= 1 and now - base['last_at'] >= EVERY_S) (no expired term for a scope); return (m, due); numbering still m['n']",
+       "_maintenance_scoped_completion": "MAINT = {**prior, 'n': n, 'scoped': {'scope': list(scope), 'last_at': now, 'last_count': len(ctx['episodes']), 'last_composition_count': len(CM.episodes(self.s))}}; full-cycle fields untouched; full completion keeps today's exact write",
+       "tests": ["update line 188: full-cycle fields unchanged, scoped sub-dict consumed", "backlog>=8 + expired EVALUATING: not due after one scoped cycle", "clearing scope: full cycle due with original triggers and runs CM", "different scope list due immediately; same scope not due until new triggers"],
+       "properties": ["no timer/quota/authority; existing EVERY_N/EVERY_S/counters", "no hot loop or perpetual recurrence", "no full-cycle trigger consumed; switching back exact", "yield/ordinal unchanged; network watch at most once per due scoped cycle"]
+     }}
+  ],
+  "bounded_run_limits": [
+    {"id": "L1", "summary": "one cycle runs units in (tier,id) order and stops at first did_work unit: OL evaluate (tier1) before tier2 (observe vs watch ids); scope list order ignored; for upstream-then-OL use two observed cycles with two scopes"},
+    {"id": "L2", "summary": "after C1 fix, pending scoped work is not itself a due trigger (intentional, no invented timer); extra cycles are operator-driven"},
+    {"id": "L3", "summary": "scope read in _step/_maintenance (and _due after fix); _maintenance's single read governs; acceptable"},
+    {"id": "L4", "summary": "first run: live pause true must be cleared; set scope, release hold, observe one step()=='maintenance' with rec.scope/result.unit, re-hold; never leave hold released with scope set on the current patch"},
+    {"id": "L5", "summary": "oplearn_inspect units hidden in scoped cycles (disclosed); tuple refusal only for non-list stored shapes"}
+  ],
+  "recommendation": "author applies C1 fix to both patches + test; root re-reviews that diff only; root runs real-tree regression after integration; until then only one held observed cycle",
+  "not_touched": ["orphaned hold dk-aeb2ee46a28c (root parent reconciliation)", "running Qwen CPU job sj-3ff304b61808", "source/test/config/canonical writes", "prior reports"],
+  "worker": {"model": "Claude Opus 5.5", "billing": "authorized subscription, $0 extra", "native_tokens": "unknown", "cache": "unknown", "nested_agents": 0, "polling": false}
+}

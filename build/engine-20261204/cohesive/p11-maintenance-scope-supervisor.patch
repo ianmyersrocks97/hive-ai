@@ -1,0 +1,78 @@
+diff --git a/src/hive/supervisor.py b/src/hive/supervisor.py
+index e21d953..d72dd31 100644
+--- a/src/hive/supervisor.py
++++ b/src/hive/supervisor.py
+@@ -386,6 +386,10 @@ class Supervisor:
+             return "maintenance"
+         if self.s.get(CTL, {}).get("maintenance_hold"):
+             return "idle"
++        scope, bad = self._maintenance_scope()
++        if bad:   # an invalid restrictive scope is recorded once and idles: nothing is numbered, composed or dispatched
++            self._scope_refused(bad)
++            return "idle"
+         if self.maintenance_due():
+             try:
+                 self.maintenance()
+@@ -623,6 +627,20 @@ class Supervisor:
+     def maintenance_due(self):
+         return self._due()[1]
+ 
++    def _maintenance_scope(self):
++        """-> (scope tuple | None, problem | None) from the control key `maintenance_scope`. Absent/null = the unchanged complete cycle (hive.maintenance is not even consulted); a present
++        value is validated by maintenance.maintenance_scope. A scope only restricts maintenance: pause/stop/STOP/maintenance_hold/foreground work and instance ownership still decide first."""
++        raw = (self.s.get(CTL, {}) or {}).get("maintenance_scope")
++        if raw is None: return None, None
++        return importlib.import_module("hive.maintenance").maintenance_scope(raw)
++
++    def _scope_refused(self, bad):
++        key = "supervisor/maintenance-scope-errors/" + _sha(bad)   # one visible record per distinct refusal, never one per poll
++        try:
++            if self.s.get(key) is None: self._inst_set((key, {"owner": self.owner, "at": self.clock(), "error": bad}))
++        except Stale: pass
++        return {"n": (self.s.get(MAINT) or {}).get("n", 0), "state": "REFUSED_SCOPE", "error": bad}
++
+     def _queue_waiting(self):
+         # Maintenance uses this callback between bounded units. Leave stop
+         # consumption to step(), after the current unit has returned safely.
+@@ -655,23 +673,28 @@ class Supervisor:
+             return self._maintenance()
+ 
+     def _maintenance(self):
++        scope, bad = self._maintenance_scope()   # restrictive optional control scope: an invalid one is refused visibly before numbering, CM or any unit
++        if bad: return self._scope_refused(bad)
+         with O._txn(self.s):  # number the record and write it in one txn, fenced to the instance lease
+             if (self.s.get(INST) or {}).get("owner") != self.owner:
+                 raise Stale("supervisor instance")
+-            n = self._due()[0]["n"] + 1
++            prior = self._due()[0]
++            n = prior["n"] + 1
+             key = f"supervisor/maintenance/{n}"
+             previous = self.s.get(key)
+             if previous is not None:
+                 # Yield keeps the cadence due, so its ordinal is reused. Archive
+                 # the prior snapshot atomically before replacing that slot.
+                 self.s.set(key + "/history", self.s.get(key + "/history", []) + [previous])
+-            rec = {"n": n, "state": "MAINTENANCE", "started_at": self.clock(), "episodes": len(self.s.get(EPI, []))}
++            rec = {"n": n, "state": "MAINTENANCE", "started_at": self.clock(), "episodes": len(self.s.get(EPI, [])), **({"scope": list(scope)} if scope else {})}
+             self.s.set(key, rec)
+         ctx = {"clock": self.clock, "queue_waiting": self._queue_waiting, "episodes": self.s.get(EPI, []), "resources": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)
+         try:
+             from . import composition_maintenance as CM
+-            composition = CM.run_cycle(self.s, ctx)
+-            if (composition and composition.get("yielded")) or self._queue_waiting():
++            composition = None if scope else CM.run_cycle(self.s, ctx)   # a scoped cycle never runs the composition comparison cycle
++            if scope:
++                out = importlib.import_module("hive.maintenance").run_scoped_cycle(self.root, ctx, scope)
++            elif (composition and composition.get("yielded")) or self._queue_waiting():
+                 out = {"yielded": True, "composition": composition}
+             elif importlib.util.find_spec("hive.maintenance"):
+                 out = importlib.import_module("hive.maintenance").run_cycle(self.root, ctx)
+@@ -685,7 +708,7 @@ class Supervisor:
+         pairs = [(key, rec)]
+         if rec["state"] != "YIELDED":  # a yielded cycle stays due and runs at the next empty-queue boundary
+             pairs.append((MAINT, {"n": n, "last_at": self.clock(), "last_count": len(ctx["episodes"]),
+-                                  "last_composition_count": len(CM.episodes(self.s))}))
++                                  "last_composition_count": prior.get("last_composition_count", 0) if scope else len(CM.episodes(self.s))}))   # a scoped cycle does not consume the composition cadence
+         self._inst_set(*pairs)
+         return rec
+ 

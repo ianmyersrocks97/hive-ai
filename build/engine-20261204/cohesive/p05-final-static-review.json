@@ -1,0 +1,241 @@
+{
+  "schema": "hive-p05-final-static-review-v1",
+  "status": "PASS_SCOPED_STATIC",
+  "reviewed_at_utc": "2026-12-05T20:37:06.364265+00:00",
+  "reviewer": {
+    "provider": "Codex",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "independent_fresh_review": true,
+    "usage": "unknown",
+    "subagents": false
+  },
+  "target": {
+    "cwd": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "first_command_proved_root_branch_head": true,
+    "dirty_P04_P05_preserved": true,
+    "worktree_or_rebind": false
+  },
+  "source": {
+    "aggregate_sha256": "a9b6fdbb7a421aff8f31d24a544487be0786bc33bdf7275d789364b8c1cf44cb",
+    "source_file_count": 113,
+    "aggregate_method": "SHA256(UTF8(json.dumps({repo-relative POSIX path: SHA256(file bytes) for sorted src/hive/**/*.py}, sort_keys=True, separators=(comma,colon))))",
+    "both_candidate_manifests_match_every_source_file": true,
+    "extra_source_files": [],
+    "test_file_count": 212,
+    "test_files_aggregate_sha256": "408e08e1252484fb80a15d347305663408dbf6b2fbe39141598d78bc6b8d65c7",
+    "all_manifest_test_hashes_match": true,
+    "console_html_hash_matches": true
+  },
+  "findings": [],
+  "five_issue_recheck": [
+    {
+      "id": "P05-STATIC-01",
+      "result": "PASS_SCOPED_STATIC",
+      "implementation": [
+        "src/hive/source_workflow.py:769",
+        "src/hive/source_workflow.py:773",
+        "src/hive/source_workflow.py:781",
+        "src/hive/source_workflow.py:785",
+        "src/hive/source_workflow.py:789",
+        "src/hive/source_workflow.py:801",
+        "src/hive/source_workflow.py:540"
+      ],
+      "evidence": "Real driver calls the live saved-attempt guard before apply/check/behavior/deliver. New in-memory probes independently refused r1 saved proposals at all four r2 boundaries, retained operation/invocation identities, preserved already-applied receipt/effect, and superseded stale behavior. Same-revision changed-instruction probe also refused. New operation ids and op keys preserve superseded lineage.",
+      "tests": [
+        "tests/test_p05_static_fixes.py:48",
+        "tests/test_p05_static_fixes.py:71",
+        "tests/test_p05_static_fixes.py:93"
+      ],
+      "limits": "Filesystem regressions were inspected and verified in existing receipts, not rerun. Interrupted apply is reconciled before later guards; stale applied attempts consume repair attempts. Redelivery exemption was only directly guard-tested in the existing regression."
+    },
+    {
+      "id": "P05-STATIC-02",
+      "result": "PASS_SCOPED_STATIC",
+      "implementation": [
+        "src/hive/task_context.py:96",
+        "src/hive/task_context.py:113",
+        "src/hive/task_packet.py:332"
+      ],
+      "evidence": "Suffix retains canonical evidence/before/after refs, deduplicates by event identity, and exposes task-bound digest-verified payload retrieval. New memory probe retrieved unique late payload, counted its event once, and refused a candidate ref absent from the selected event. CLI/HTTP wiring and existing public-facade regression inspected.",
+      "tests": [
+        "tests/test_p05_static_fixes.py:133"
+      ]
+    },
+    {
+      "id": "P05-STATIC-03",
+      "result": "PASS_SCOPED_STATIC",
+      "implementation": [
+        "src/hive/harness_adapter.py:368",
+        "src/hive/harness_adapter.py:394",
+        "src/hive/harness_adapter.py:414",
+        "src/hive/task_context.py:779"
+      ],
+      "evidence": "New parser-to-observation probes preserve absent/partial counters as null, explicit cache zero as measured zero, invalid native counters as invalid, and native added_to_gateway=false. Existing regression additionally checks raw native steps and no-step input.",
+      "tests": [
+        "tests/test_p05_static_fixes.py:163",
+        "tests/test_task_context.py:107"
+      ]
+    },
+    {
+      "id": "P05-STATIC-04",
+      "result": "PASS_SCOPED_STATIC",
+      "implementation": [
+        "src/hive/task_context.py:414",
+        "src/hive/task_context.py:436",
+        "src/hive/task_context.py:475",
+        "src/hive/task_context.py:481",
+        "src/hive/source_workflow.py:825"
+      ],
+      "evidence": "New memory probes validated immutable prefix while allowing later suffix growth, rebuilt a pre-install unproposed packet, refused STARTED request installation, and refused a changed instruction fingerprint. Existing regression checks HOST_PENDING refusal, summary in actual fixture brief, unchanged context revision, and absence of audit-only packet churn.",
+      "tests": [
+        "tests/test_p05_static_fixes.py:110",
+        "tests/test_task_context.py:114",
+        "tests/test_p05_dispatch.py:71"
+      ]
+    },
+    {
+      "id": "P05-STATIC-05",
+      "result": "PASS_SCOPED_STATIC",
+      "implementation": [
+        "src/hive/source_workflow.py:1096",
+        "src/hive/source_workflow.py:1116",
+        "src/hive/task_context.py:601",
+        "src/hive/task_context.py:645",
+        "src/hive/task_context.py:680",
+        "src/hive/task_context.py:695"
+      ],
+      "evidence": "New memory probes resolved an explicitly recorded old source delivery attempt despite a newer passing check, by manifest/hash/path, with original packet/reply/check/invocation/instruction/route refs. Work-order probe resolved producing r1 versus current r2, re-derived input digest, immutable request, amendments, route and verifier refs. Existing tests reopen the real fixture Store and query CLI/Surface.",
+      "tests": [
+        "tests/test_p05_static_fixes.py:181",
+        "tests/test_p05_static_fixes.py:198"
+      ],
+      "probe_note": "First virtual work-order fixture used an invalid 12-hex id and was correctly refused by parent_key; corrected to required wo-16hex shape and passed. This was a review-fixture error, not an implementation finding."
+    }
+  ],
+  "additional_recheck": [
+    {
+      "area": "Instructions and retrieval",
+      "locations": [
+        "src/hive/context_sources.py:171",
+        "src/hive/context_sources.py:242",
+        "src/hive/context_sources.py:320",
+        "src/hive/context_sources.py:599",
+        "src/hive/task_context.py:263",
+        "src/hive/task_packet.py:318"
+      ],
+      "evidence": "Real resolver with a virtual instruction tree independently preserved per-path duplicate precedence (a nested root duplicate cannot lend authority to sibling b), exact CRLF text, applicability and changed fingerprint. Real explicit-project-ref resolution remained worktree-relative and rejected traversal. Real read-only retrieval of only named context_sources.py revalidated a stale hash hint against current bytes. Portable consumer retains applies_to/order rather than collapsing by SHA; capture fails closed for required exact source/instruction failures."
+    },
+    {
+      "area": "Merge producing basis and dedup",
+      "locations": [
+        "src/hive/task_context.py:499",
+        "src/hive/task_context.py:526"
+      ],
+      "evidence": "Real memory-backed merge accepted one digest-bound current envelope; exact same-intent replay changed no KV/event state; same-branch replay added no merge/effect; changed branch payload refused; old producing revision became evidence only. Canonical harness basis is derived through immutable request/packet and cannot be relabelled by caller. Existing fixture tests cover actual harness-result relabel refusal and explicit supersession."
+    },
+    {
+      "area": "Accounting component interaction and coordinator retention",
+      "locations": [
+        "src/hive/usage_ledger.py:605",
+        "src/hive/usage_ledger.py:646",
+        "src/hive/usage_ledger.py:690",
+        "src/hive/usage_ledger.py:764",
+        "src/hive/task_context.py:805"
+      ],
+      "evidence": "Eight selected existing pure accounting assertions were directly executed in memory: missing usage; distinct retry versus duplicate; regression across missing snapshot; missing epoch; cumulative receipt redelivery; native/gateway coverage separation; malformed/edited observation refusal; full-profile cumulative identity. Separate context_work probe selected superseded plus two retried invocations from existing ledger observations, counted all three exactly once, exposed missing invocation id, and kept all unreported totals null. Existing final-source regression verifies both calls survive actual proposal supersession.",
+      "tests": [
+        "tests/test_usage_semantics.py:28",
+        "tests/test_usage_semantics.py:97",
+        "tests/test_usage_semantics.py:228",
+        "tests/test_usage_semantics.py:237",
+        "tests/test_usage_semantics.py:256",
+        "tests/test_usage_semantics.py:274",
+        "tests/test_usage_semantics.py:292",
+        "tests/test_usage_semantics.py:310",
+        "tests/test_p05_static_fixes.py:64"
+      ]
+    },
+    {
+      "area": "Dispatch and project surfaces",
+      "locations": [
+        "src/hive/source_workflow.py:392",
+        "src/hive/compositions.py:175",
+        "src/hive/harness_adapter.py:569",
+        "src/hive/harness_bridge.py:350",
+        "src/hive/harness_bridge.py:481",
+        "src/hive/task_context.py:746"
+      ],
+      "evidence": "Inspected digest-bound exact packet host brief, complete authoritative amendments, current-context basis and callback/adoption live checks. Project detach changes reference metadata only. Read supplied late-context/suffix/provenance/project surface reports as coordinator evidence; no actual author status was queried and these reports do not establish completed runtime acceptance."
+    }
+  ],
+  "verification": {
+    "existing_receipts_and_xml_independently_checked": [
+      {
+        "receipt": "p05-integ5-a7f22e52.json",
+        "passed": 280,
+        "skipped": 3,
+        "source": "7d646fff9dcffca12d2220a937ac02f87ad28230b39f6e1b86c14f3c273e552f"
+      },
+      {
+        "receipt": "p05-integ6-cfc4fe57.json",
+        "passed": 432,
+        "skipped": 1,
+        "source": "7d646fff9dcffca12d2220a937ac02f87ad28230b39f6e1b86c14f3c273e552f"
+      },
+      {
+        "receipt": "p05-staticfix6-c0a60e5f.json",
+        "passed": 240,
+        "skipped": 1,
+        "source": "6516899928e7c250a695649e05699371c50f33ace4649c729fb63c406cdc89d2"
+      },
+      {
+        "receipt": "p05-accounting-final-92a315c9.json",
+        "passed": 94,
+        "skipped": 0,
+        "source": "a9b6fdbb7a421aff8f31d24a544487be0786bc33bdf7275d789364b8c1cf44cb"
+      }
+    ],
+    "all_four_receipts_exit_zero_stable_before_after_and_xml_no_failures": true,
+    "latest_case_union": {
+      "passed": 761,
+      "skipped": 4,
+      "failed": 0,
+      "meaning": "Latest testcase outcome across the four runs; not one broad suite on final source."
+    },
+    "skips": "Four unique symlink privilege/environment skips: console, two context_sources cases, export_snapshot.",
+    "fresh_execution": "Only stdin Python -B with PYTHONDONTWRITEBYTECODE=1; in-memory fake records/artifacts/transactions, effect writers replaced or absent; eight no-fixture accounting assertions directly called. One named current-source retrieval read. No pytest/filesystem test rerun, canonical task execution, real model/native call or network.",
+    "runtime_acceptance": "PENDING_SEPARATE_REVIEW_AFTER_DELIVERY; current native Claude author was pending per task instruction and was not polled."
+  },
+  "remaining_limits": [
+    "Static and in-memory scope only. Actual same-task two-native-harness continuation, final useful delivery, restart/recovery and current runtime acceptance remain separate.",
+    "No native session resume, UI reconnect, ACP negotiation/stream/control/reconnect or native cache continuity verified here; conditional A05 host-callback disposition is not ACP coverage.",
+    "Existing tools-only CLI e2e report is from aggregate 6516899928e7c250a695649e05699371c50f33ace4649c729fb63c406cdc89d2; it is not a final-source/native/device acceptance claim.",
+    "Unknown or late-refused native usage remains unknown until invocation-bound terminal evidence supports reconciliation. This review performed no ledger booking or reconciliation.",
+    "Cumulative identical-payload reset without declared epoch is indistinguishable from receipt redelivery; signed/authenticated endpoint truth is not proven by self-contained observation hashes.",
+    "Filesystem symlink branches skipped in supplied checks remain unexercised; memory probes do not establish concurrency or process-crash correctness beyond inspected tests."
+  ],
+  "constraints": {
+    "only_report_written": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p05-final-static-review.json",
+    "source_or_test_edits": false,
+    "canonical_store_writes": false,
+    "canonical_access": "Only exact reservation KV row queried with SQLite mode=ro; no Store constructor, task/job/control/artifact reads.",
+    "held_evaluator_reserved_TV_private_brains_read": false,
+    "whole_research_corpus_read": false,
+    "delegation": false,
+    "native_author_polling": false
+  },
+  "write_admission": {
+    "rid": "dk-5cfc068307e2",
+    "required_state": "RESERVED",
+    "pid": 22340,
+    "required_token": "134409690458419886",
+    "positively_verified_via": "storage._start_token immediately before report write",
+    "observed_state": "RESERVED",
+    "observed_token": "134409690458419886",
+    "positive_match": true
+  },
+  "report_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p05-final-static-review.json"
+}

@@ -1,0 +1,1761 @@
+{
+  "before_owner": {
+    "instance": {
+      "heartbeat_at": 1796519064.5966382,
+      "owner": "sup-21512-56eeac",
+      "pid": 21512,
+      "token": "134409926642201858"
+    },
+    "command": "python  -m hive --store C:\\hive-work\\demo\\c5d supervisor run"
+  },
+  "before": {
+    "wo-810fe9d12c628b0f": {
+      "amendments": [],
+      "binding_ref": "artifacts/7c751b34c32eea7b19f05ae930c4d20f621d33e80a52429530c3d906a6bf6f5a.json",
+      "blocker": null,
+      "controls": [
+        {
+          "acknowledged_at": "2026-12-06T01:02:00+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p07-interrupt-wo-810fe9d12c628b0f",
+          "kind": "pause",
+          "reason": "Prompt07 interruption requested after first adapter start; retain accepted effect",
+          "requested_at": "2026-12-06T01:01:46+00:00",
+          "resource_released_at": null,
+          "status": "RELEASED",
+          "target": {
+            "invocation_id": "130ec4fc8cc94d5ba1057ff29d863ca6",
+            "requirement_revision": 1
+          }
+        },
+        {
+          "acknowledged_at": "2026-12-06T01:02:52+00:00",
+          "exit_observed_at": null,
+          "intent_id": "p07-matched-resume-after-registered-restart",
+          "kind": "resume",
+          "reason": "Continue step 2 with accepted step 1 bytes and exact operation/invocation retained",
+          "releases": "p07-interrupt-wo-810fe9d12c628b0f",
+          "requested_at": "2026-12-06T01:02:52+00:00",
+          "resource_released_at": null,
+          "status": "APPLIED",
+          "target": {
+            "invocation_id": null,
+            "requirement_revision": 1
+          }
+        }
+      ],
+      "created_at": "2026-12-06T01:01:43+00:00",
+      "cursor": 2,
+      "definition_ref": "artifacts/31646dad1d71aa39d1f89889ee15d7483bbda25041baf01843b82aa4fcf14f1d.json",
+      "desired_state": "RUNNING",
+      "disk_lease": "dk-91f8cc91637b",
+      "disk_wake": null,
+      "event_cursor": 691,
+      "generation": 2,
+      "goal": "Capture and package the frozen counterfactual crash-case native replay. Resume after the first accepted capture without repeating it.",
+      "held_pause": null,
+      "history": [
+        {
+          "at": "2026-12-06T01:01:46+00:00",
+          "lease": {
+            "at": 1796518906.286016,
+            "generation": 1,
+            "owner": "30ac3f33b6404e7e851ef49dd9f19a8b",
+            "pid": 27540,
+            "token": "134409925018867209"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:01:46+00:00",
+          "reason": "operator pause intent p07-interrupt-wo-810fe9d12c628b0f: Prompt07 interruption requested after first adapter start; retain accepted effect",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:02:00+00:00",
+          "reason": "held operator pause acknowledged at a committed step boundary",
+          "state": "PAUSED"
+        },
+        {
+          "at": "2026-12-06T01:02:52+00:00",
+          "reason": "operator resume intent p07-matched-resume-after-registered-restart: Continue step 2 with accepted step 1 bytes and exact operation/invocation retained",
+          "state": "PAUSED"
+        },
+        {
+          "at": "2026-12-06T01:02:54+00:00",
+          "lease": {
+            "at": 1796518974.1740072,
+            "generation": 2,
+            "owner": "93fcc9f5c900439895ce4f79f7ed13d4",
+            "pid": 16328,
+            "token": "134409925718187695"
+          },
+          "reason": "execution claimed from PAUSED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:02:54+00:00",
+          "reason": null,
+          "state": "VERIFIED"
+        }
+      ],
+      "job_id": "wo-810fe9d12c628b0f",
+      "kind": "work_order",
+      "lease": null,
+      "requirement_revision": 1,
+      "state": "VERIFIED",
+      "steps": [
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-1\\attempt-1\\capture-receipt.json",
+          "attempts": [
+            {
+              "action": "capture",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-1\\attempt-1\\capture-receipt.json",
+              "body": true,
+              "body_handle": {
+                "adapter": {
+                  "at": 1796518906.7065432,
+                  "pid": 13008,
+                  "token": "134409925067016055"
+                },
+                "cancel": null,
+                "disk_released": {
+                  "at": 1796518918.643125,
+                  "outcome": "ok"
+                },
+                "exit": {
+                  "at": 1796518918.6165242,
+                  "code": 0,
+                  "confirmed": true,
+                  "reason": null
+                },
+                "invocation_id": "130ec4fc8cc94d5ba1057ff29d863ca6",
+                "launch": {
+                  "at": 1796518906.3801024,
+                  "pid": 31952,
+                  "token": "134409925063744250"
+                },
+                "native": null,
+                "operation_id": "wo-810fe9d12c628b0f/r1/step-1",
+                "outcome": "ok",
+                "preflight": {
+                  "at": 1796518906.665623,
+                  "problems": [],
+                  "refused": false,
+                  "runner": "2d55d9183689473da4f274f82ad7fbb1"
+                },
+                "readback": null,
+                "result_ref": "artifacts/4ccc02273f86f8b454ac8457e70bf02d52c5001600225164f5d515ed04087790.json",
+                "runner": {
+                  "at": 1796518906.6101813,
+                  "nonce": "2d55d9183689473da4f274f82ad7fbb1",
+                  "pid": 31952,
+                  "token": "134409925063744250"
+                },
+                "state": "EXITED"
+              },
+              "body_ref": "artifacts/4ccc02273f86f8b454ac8457e70bf02d52c5001600225164f5d515ed04087790.json",
+              "generation": 1,
+              "input_digest": "633d392b52fcbbc3e014040e9547ed947a2eb6c57fd32e1b8e1b28e52e9c6552",
+              "invocation_id": "130ec4fc8cc94d5ba1057ff29d863ca6",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-1\\attempt-1\\capture-receipt.json",
+                "discrepancy": "",
+                "facts": {
+                  "editable": {
+                    "editable_reopened": true,
+                    "event": {
+                      "phase": "crashed",
+                      "powder": 0,
+                      "score": 0
+                    },
+                    "final": {
+                      "phase": "crashed",
+                      "powder": 0,
+                      "score": 0
+                    },
+                    "initial": {
+                      "phase": "running",
+                      "powder": 0,
+                      "score": 0
+                    }
+                  },
+                  "opengame": "not connected",
+                  "oracles": [
+                    "untouched original engine",
+                    "independent Live Coach engine copy"
+                  ],
+                  "video": {
+                    "dimensions": [
+                      320,
+                      420
+                    ],
+                    "duration": 5,
+                    "frames": 150,
+                    "full_decode": true,
+                    "sample_mean_rgb_errors": [
+                      1.679888,
+                      1.959258,
+                      1.953812,
+                      1.949062
+                    ]
+                  }
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/c86867d0e86eac78ea34ae09bea9e342c0bbe64627aacf370ed01bc6ae5f412e.json",
+              "operation_id": "wo-810fe9d12c628b0f/r1/step-1",
+              "outbox_state": "RECONCILED",
+              "packet_ref": "artifacts/3a184b2cdd28291524837546b8ef7d0d71052cd11708b3c86e08bce069754c81.json",
+              "request_ref": "artifacts/3a184b2cdd28291524837546b8ef7d0d71052cd11708b3c86e08bce069754c81.json",
+              "requirement_revision": 1,
+              "reserved_s": 360,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "mom.capture",
+          "operation_id": "wo-810fe9d12c628b0f/r1/step-1",
+          "output_manifest": {
+            "6cf0d084.request.json": "38f95e1ea767c8460ed60dd5bc28a8394d344f88a37b34c7900b8c19a0dd0c15",
+            "6cf0d084.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "6cf0d084.stdout": "1aa9142cc6505927ae93dc4df22961414c460998c1390cc2dbe8455e5d4bcdf6",
+            "Tub-Flight.mp4": "c2e49689230d9dcae6b325a679275d217e9f223477a73bca22f45edb34f4c164",
+            "capture-receipt.json": "31feb3fb77e0d88cd91deaa97a5845e07b07c52f5f06dc22e06c30cf41b9b682",
+            "frame-0.png": "554bcc79be879e82a47a7568dcf10d7515f97607e69ceed8326799dead423e97",
+            "frame-112.png": "5e5c59cc581b1c7cf3ed62f5e31810853540363fb971de5daab6d1c07e72cf59",
+            "frame-113.png": "5e5c59cc581b1c7cf3ed62f5e31810853540363fb971de5daab6d1c07e72cf59",
+            "frame-149.png": "5e5c59cc581b1c7cf3ed62f5e31810853540363fb971de5daab6d1c07e72cf59",
+            "project.html": "5db43f6eaf5025745f09206188c0a76395bcdd139de76d49fb3e7067adcb5c55",
+            "project.json": "bdeba7047cf712ab7897120e483ebd437d3b990ebbe3b54ad02d67855895fbd9",
+            "recipe.json": "a073323b4969db266990770e582ae69164de86010f8afa1a0772d8da78f29e32",
+            "replay.json": "6f3528c359599567805ffb8293c2cbb8926217db858db26d4aed0c247bd5dca3",
+            "report.json": "4d3f64015910e594b31ba6699dd4b73737b85511a4b0ec44e66804ea3762cb85"
+          }
+        },
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-2\\attempt-1\\native-replay.zip",
+          "attempts": [
+            {
+              "action": "package",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-2\\attempt-1\\native-replay.zip",
+              "body": false,
+              "body_ref": "artifacts/ed1c8a433d5234705ca0f9bea68678fa429472344c70934086ca6ef545e9143f.json",
+              "generation": 2,
+              "input_digest": "038545c3d9dc682cc572ff9763ed819444ddcba1e6aa681b1e5f9031ae83d9ba",
+              "invocation_id": "c69d369f6ab74300a6604f5fd41fd601",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-810fe9d12c628b0f\\step-2\\attempt-1\\native-replay.zip",
+                "discrepancy": "",
+                "facts": {
+                  "exact_bytes": true,
+                  "members": 12,
+                  "native_editable": [
+                    "project.html",
+                    "project.json",
+                    "recipe.json",
+                    "replay.json"
+                  ]
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/19b7d3f848fc7951c7ee0f3c8972c002c908d552c8b60ac0fc147cb08156aeec.json",
+              "operation_id": "wo-810fe9d12c628b0f/r1/step-2",
+              "outbox_state": "DISPATCHED",
+              "packet_ref": "artifacts/22d1afbe4b056568b87e0a68c02e52fcc5b47357360080009b6ae6168913db50.json",
+              "request_ref": "artifacts/22d1afbe4b056568b87e0a68c02e52fcc5b47357360080009b6ae6168913db50.json",
+              "requirement_revision": 1,
+              "reserved_s": 60,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "capture_package",
+          "operation_id": "wo-810fe9d12c628b0f/r1/step-2",
+          "output_manifest": {
+            "3cff6435.request.json": "80d39c1d8acfe3c55d3091f6377508cbb673617689d7e15a17588db39fd97f2d",
+            "3cff6435.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "3cff6435.stdout": "d3da656611d51b313a4dc45c8756b0886599de17b9475bcb7b146f38d51ccdf2",
+            "44272172.request.json": "038545c3d9dc682cc572ff9763ed819444ddcba1e6aa681b1e5f9031ae83d9ba",
+            "44272172.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "44272172.stdout": "d5f38ccb7806b6b6f63c861a909fb63f2f287256aa9137692626d2f121701ad2",
+            "native-replay.zip": "4e8fc47fac54c1e8dae36ab744abf93517483df702efe6098b056ce4b80d34ca"
+          }
+        }
+      ],
+      "tools": {
+        "authorized": [
+          "capture_package",
+          "hive.goal",
+          "mom.capture",
+          "site.audit",
+          "site.preview",
+          "speech.transcribe"
+        ],
+        "expansions": [],
+        "projection_ref": "artifacts/cee88fa2f2e2fb339a5047a21da80fe589f3316af7dd321c23fbf85f335d5f3b.json",
+        "registry_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\recipe\\registry.json",
+        "schema": "hive-tool-projection-v1",
+        "snapshot_revision": "8e3d7fb191aa03e514f6ef8af981c9ea7d0b1249aacaa1de7adb301fef6070c7"
+      },
+      "usage": {
+        "active_s": 14.63739555166103,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      }
+    },
+    "sj-8335d5fdbf8c": {
+      "amendments": [],
+      "artifact_refs": {
+        "evidence_ref": "artifacts/ad09ebd36efebbd37ca4b5b201300b58747150f0a171958911896cd7853ea48d.json",
+        "manifest_ref": "artifacts/a7630e963787740150dc209861e85e396b112022e27793a79b504fef2926fe68.json"
+      },
+      "attempts": 0,
+      "background": false,
+      "blocker": null,
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "capture": {
+        "data_kind": "real",
+        "episode_ref": "artifacts/3e79e5b33bd7b42c198689479ef6714de39b10226a89fbe9bc38ed7b2f6f463b.json",
+        "grounded": true,
+        "skill_id": "sk-8dddaedb32f0",
+        "skill_ref": "artifacts/6c3b40f82dfcecfeda60bcd0d7a9bc2f05275ad57a0cec958086207f276b5442.json",
+        "state": "CAPTURED",
+        "version": 1
+      },
+      "contract_ref": "artifacts/8335d5fdbf8c2c350458226a8f7aa1a8d1b1447b46cfb622b1f2e162ba310aa1.json",
+      "controls": [],
+      "created_at": "2026-12-06T00:53:41+00:00",
+      "desired_state": "RUNNING",
+      "disk_lease": "dk-38573d4259f7",
+      "disk_wake": null,
+      "episode": {
+        "allowed_files": [
+          "viewer.js"
+        ],
+        "artifact_refs": {
+          "deliver_dir": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\deliver",
+          "evidence_ref": "artifacts/ad09ebd36efebbd37ca4b5b201300b58747150f0a171958911896cd7853ea48d.json",
+          "manifest_ref": "artifacts/a7630e963787740150dc209861e85e396b112022e27793a79b504fef2926fe68.json",
+          "patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\deliver\\change.patch",
+          "rollback_patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\deliver\\rollback.patch"
+        },
+        "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+        "checks": [
+          {
+            "exit": 0,
+            "log": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\logs\\1-viewer-js-behavior.log",
+            "name": "viewer-js-behavior",
+            "status": "PASS"
+          }
+        ],
+        "job_id": "sj-8335d5fdbf8c",
+        "objective": "Implement the accessible replay transport behavior in viewer.js as specified by TASK.md and current authoritative amendments.",
+        "outcome": "VERIFIED",
+        "provenance": {
+          "contract_ref": "artifacts/8335d5fdbf8c2c350458226a8f7aa1a8d1b1447b46cfb622b1f2e162ba310aa1.json",
+          "data_kind": "real",
+          "invoked_skill": null,
+          "model": "claude-sonnet-5-5",
+          "model_calls": [
+            {
+              "provider_request_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ab545f374-8f5d-4730-9806-6d2f02171164:1",
+              "requested_model": "claude-sonnet-5-5",
+              "response_model": "claude-sonnet-5-5",
+              "step": "propose#1"
+            }
+          ],
+          "model_identity_coverage": {
+            "missing_provider_identity_calls": 0,
+            "provider_reported_calls": 1,
+            "recorded_calls": 1
+          },
+          "model_identity_source": "proposal receipts",
+          "provider_reported_models": [
+            "claude-sonnet-5-5"
+          ],
+          "reconciled_steps": [
+            "propose#1"
+          ],
+          "requested_model_source": "proposal receipts",
+          "requested_models": [
+            "claude-sonnet-5-5"
+          ],
+          "retrieved_skills": [
+            "none"
+          ],
+          "steps": {
+            "apply#1": "DONE",
+            "behavior": "DONE",
+            "check#1": "DONE",
+            "deliver": "DONE",
+            "packet#1": "DONE",
+            "prepare": "DONE",
+            "propose#1": "DONE"
+          },
+          "workflow": "source_workflow"
+        },
+        "repository": "C:\\hive-work\\p07-apps\\media\\runtime-project",
+        "resource_usage": {
+          "active_s": 0.0,
+          "calls": 0,
+          "harness_invocations": 1,
+          "in": 0,
+          "out": 0,
+          "unknown": [
+            {
+              "coverage": "unknown",
+              "dimensions": [
+                "active_s",
+                "calls",
+                "in",
+                "out"
+              ],
+              "invocation_id": "f444f244388c4129805da298a3f19770"
+            }
+          ]
+        },
+        "source_group": "hive-p07-viewer-js",
+        "source_revision": "2c4a97d8029ce13c81036ba4a63988d7332c94d5"
+      },
+      "episode_id": "sj-8335d5fdbf8c",
+      "event_cursor": 631,
+      "heartbeat_at": 1796518731.1584034,
+      "history": [
+        {
+          "at": "2026-12-06T00:53:41+00:00",
+          "detail": null,
+          "state": "QUEUED"
+        },
+        {
+          "at": "2026-12-06T00:53:42+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:53:42+00:00",
+          "detail": "paused before prepare",
+          "state": "PAUSED"
+        },
+        {
+          "at": "2026-12-06T00:54:21+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:54:21+00:00",
+          "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation f444f244388c4129805da298a3f19770)",
+          "state": "BLOCKED"
+        },
+        {
+          "at": "2026-12-06T00:58:50+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:58:51+00:00",
+          "detail": "verified by existing checks and behaviour assertions",
+          "state": "DELIVERED"
+        }
+      ],
+      "job_id": "sj-8335d5fdbf8c",
+      "kind": "source",
+      "lease": {
+        "generation": 3,
+        "owner": null,
+        "pid": 37920,
+        "token": "134409923283149237"
+      },
+      "next_action": null,
+      "objective": "Implement the accessible replay transport behavior in viewer.js as specified by TASK.md and current authoritative amendments.",
+      "outcome": "VERIFIED",
+      "requirement_revision": 1,
+      "skills": {
+        "invoked": null,
+        "retrieval": {
+          "ids": [],
+          "route": null,
+          "state": "ok"
+        },
+        "retrieved": [
+          "none"
+        ]
+      },
+      "source_group": "hive-p07-viewer-js",
+      "state": "DELIVERED",
+      "steps": {
+        "apply#1": {
+          "finished_at": "2026-12-06T00:58:50+00:00",
+          "invocations": [
+            {
+              "generation": 3,
+              "invocation_id": "7cb8ed9a7fdd4b208ed7b9441b3a039e",
+              "op_key": "sj-8335d5fdbf8c:apply#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:58:50+00:00",
+              "started_unix": 1796518730.9608283
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:apply#1:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/apply#1",
+          "outbox_state": "RECONCILED",
+          "planned": {
+            "post": {
+              "viewer.js": "4b498468b871dcff491e4420971bdc6a88beb4bb3fe892952aac65834d4b3420"
+            },
+            "pre": {
+              "viewer.js": "a09e810b81b2264245ba7f915e01d5b05842bb4778f7530508b80fe06b9d3eed"
+            }
+          },
+          "receipt": {
+            "files": {
+              "viewer.js": {
+                "post": "4b498468b871dcff491e4420971bdc6a88beb4bb3fe892952aac65834d4b3420",
+                "pre": "a09e810b81b2264245ba7f915e01d5b05842bb4778f7530508b80fe06b9d3eed"
+              }
+            },
+            "rejected": false
+          },
+          "started_at": "2026-12-06T00:58:50+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "behavior": {
+          "finished_at": "2026-12-06T00:58:51+00:00",
+          "invocations": [
+            {
+              "generation": 3,
+              "invocation_id": "84caf2a37238464fa8c11708e7daebf1",
+              "op_key": "sj-8335d5fdbf8c:behavior:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:58:51+00:00",
+              "started_unix": 1796518731.1010404
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:behavior:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/behavior",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "assertions": [
+              {
+                "detail": "changed files ['viewer.js']",
+                "id": "boundary",
+                "passed": true
+              }
+            ],
+            "changed_files": [
+              "viewer.js"
+            ],
+            "passed": true
+          },
+          "started_at": "2026-12-06T00:58:51+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "check#1": {
+          "finished_at": "2026-12-06T00:58:51+00:00",
+          "invocations": [
+            {
+              "generation": 3,
+              "invocation_id": "f5992271d21340148b34297471cb9c09",
+              "op_key": "sj-8335d5fdbf8c:check#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:58:51+00:00",
+              "started_unix": 1796518731.0008326
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:check#1:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/check#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "checks": [
+              {
+                "argv": [
+                  "C:/Program Files/nodejs/node.exe",
+                  "{work}/.hive-checks/check.cjs",
+                  "js",
+                  "{work}"
+                ],
+                "attempt": 1,
+                "clock": "monotonic",
+                "duration_s": 0.06,
+                "excerpt": "",
+                "exit": 0,
+                "log": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\logs\\1-viewer-js-behavior.log",
+                "log_bytes": 85,
+                "log_sha256": "efbd4a81c46535ed84acc7dc0258abeb5b87c2c5146bbb75d1ace9df929cfe18",
+                "name": "viewer-js-behavior",
+                "status": "PASS",
+                "summary": "viewer-js-behavior PASS (exit 0, 0.06s)",
+                "timeout_s": 30
+              }
+            ],
+            "passed": true
+          },
+          "started_at": "2026-12-06T00:58:51+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "deliver": {
+          "finished_at": "2026-12-06T00:58:51+00:00",
+          "invocations": [
+            {
+              "generation": 3,
+              "invocation_id": "da34ae2f1137499cbf94eea6ecc3b411",
+              "op_key": "sj-8335d5fdbf8c:deliver:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:58:51+00:00",
+              "started_unix": 1796518731.1673267
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:deliver:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/deliver",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "attempt": 1,
+            "deliver_dir": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\deliver",
+            "evidence_ref": "artifacts/ad09ebd36efebbd37ca4b5b201300b58747150f0a171958911896cd7853ea48d.json",
+            "manifest_ref": "artifacts/a7630e963787740150dc209861e85e396b112022e27793a79b504fef2926fe68.json",
+            "patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\deliver\\change.patch",
+            "patch_sha256": "d3de32f73ab2e80e7597d9110ce3cdee830329d61649d195d85e3ddf6cb7a4eb",
+            "preview": [],
+            "rollback_patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\deliver\\rollback.patch"
+          },
+          "started_at": "2026-12-06T00:58:51+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "packet#1": {
+          "finished_at": "2026-12-06T00:54:21+00:00",
+          "invocations": [
+            {
+              "generation": 2,
+              "invocation_id": "555c2ce3623f446192237f5804a64be7",
+              "op_key": "sj-8335d5fdbf8c:packet#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:54:21+00:00",
+              "started_unix": 1796518461.794947
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:packet#1:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/packet#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "est_in_tokens": 1087,
+            "limits": {
+              "in": 4096,
+              "out": 2048
+            },
+            "packet_ref": "artifacts/2721e70dfb4b7c73db78ab7cdb8e9ebf5753117ededf580818c6d78bed544cfa.json",
+            "packet_sha256": "e314e6a3daa727fdc7e0ddb41fd3b0672090924a3c736c2dbf1ba2abe463e399",
+            "path": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\packets\\packet-1.txt"
+          },
+          "started_at": "2026-12-06T00:54:21+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "prepare": {
+          "finished_at": "2026-12-06T00:54:21+00:00",
+          "invocations": [
+            {
+              "generation": 2,
+              "invocation_id": "e137de4f4e8b4399b0b911a77ced697c",
+              "op_key": "sj-8335d5fdbf8c:prepare:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:54:21+00:00",
+              "started_unix": 1796518461.5296688
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:prepare:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/prepare",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "base_patch": null,
+            "baseline_sha256": "34ce9b497069005c83ce585698118c207e1b23f72db7b692c4fac32aa6a99ee1",
+            "files": 4,
+            "revision": "2c4a97d8029ce13c81036ba4a63988d7332c94d5",
+            "tree": "319628d0efde104e3ed769ded6b24090ad7026aa",
+            "work": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\work"
+          },
+          "started_at": "2026-12-06T00:54:21+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "propose#1": {
+          "error": "Blocked: T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation f444f244388c4129805da298a3f19770)",
+          "finished_at": "2026-12-06T00:58:50+00:00",
+          "invocations": [
+            {
+              "dispatch_basis": {
+                "attached": 0,
+                "requirement_revision": 1
+              },
+              "generation": 2,
+              "harness_request_digest": "c715ed1cdc6a7203b23035be4410e340cecaef697656ad2e1870cf2a106f723b",
+              "invocation_id": "f444f244388c4129805da298a3f19770",
+              "op_key": "sj-8335d5fdbf8c:propose#1:1",
+              "reply_ref": "artifacts/69f1bd7b3964ad58010544de748840e45104cf13fe87c294f0812c0554a63650.json",
+              "requirement_revision": 1,
+              "source_request_digest": "1914e3810ed1ef4220a1f4c33d72b97c064f67affad42343147dda413be53955",
+              "started_at": "2026-12-06T00:54:21+00:00",
+              "started_unix": 1796518461.829225,
+              "usage_booked": true,
+              "usage_observations": [
+                "f444f244388c4129805da298a3f19770:t3"
+              ]
+            }
+          ],
+          "op_key": "sj-8335d5fdbf8c:propose#1:1",
+          "operation_id": "sj-8335d5fdbf8c/r1/propose#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "active_s": null,
+            "check_refs": [],
+            "edits": [
+              {
+                "file": "viewer.js",
+                "find": "// HIVE P07 viewer behavior placeholder\r\n",
+                "replace": "// Tub Flight replay transport: accessible play/pause/restart/seek around the existing #clip video.\n(function () {\n  'use strict';\n\n  function init() {\n    var video = document.getElementById('clip');\n    if (!video || document.getElementById('replay-seek')) return;\n    var parent = video.parentNode || document.body;\n\n    // Native controls stay; never autoplay.\n    if (video.getAttribute('controls') === null) video.setAttribute('controls', '');\n\n    function make(tag, props, text) {\n      var e = document.createElement(tag);\n      if (props) for (var k in props) e.setAttribute(k, props[k]);\n      if (text) e.textContent = text;\n      return e;\n    }\n\n    var heading = make('h1', null, 'Tub Flight replay');\n    var section = make('section', { 'class': 'review-controls', 'aria-label': 'Replay controls' });\n    var playBtn = make('button', { id: 'replay-play', type: 'button' }, 'Play');\n    var pauseBtn = make('button', { id: 'replay-pause', type: 'button' }, 'Pause');\n    var restartBtn = make('button', { id: 'replay-restart', type: 'button' }, 'Restart');\n    var field = make('div', { 'class': 'replay-seek-field' });\n    var label = make('label', { 'for': 'replay-seek' }, 'Seek (seconds)');\n    var seek = make('input', { id: 'replay-seek', type: 'range', min: '0', max: '0', step: '0.01', value: '0' });\n    var status = make('p', { id: 'replay-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });\n\n    field.append(label, seek);\n    section.append(playBtn, pauseBtn, restartBtn, field, status);\n    parent.insertBefore(heading, video);\n    parent.insertBefore(section, video.nextSibling);\n\n    function duration() {\n      var d = Number(video.duration);\n      return Number.isFinite(d) && d > 0 ? d : 0;\n    }\n    function now() {\n      var t = Number(video.currentTime);\n      var d = duration();\n      if (!Number.isFinite(t) || t < 0) t = 0;\n      return d && t > d ? d : t;\n    }\n    function fmt(n) { return (Math.round(n * 10) / 10).toFixed(1); }\n\n    var lastText = '';\n    function sync() {\n      var d = duration(), t = now(), text;\n      seek.disabled = !d;\n      seek.setAttribute('max', String(d));\n      seek.max = String(d);\n      seek.value = String(t);\n      if (!d) {\n        text = 'Loading replay\\u2026';\n        seek.setAttribute('aria-valuetext', 'Not loaded yet');\n      } else {\n        var playing = !video.paused && !video.ended;\n        // Whole seconds while playing so the live region is not read out ten times a second.\n        var at = playing ? String(Math.floor(t)) : fmt(t);\n        var state = video.ended ? 'Ended' : playing ? 'Playing' : 'Paused';\n        text = state + ': ' + at + ' of ' + fmt(d) + ' seconds';\n        seek.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(d) + ' seconds');\n      }\n      if (text !== lastText) { lastText = text; status.textContent = text; }\n    }\n    function say(text) { lastText = text; status.textContent = text; }\n\n    playBtn.addEventListener('click', function () {\n      var p;\n      try { p = video.play(); } catch (e) { say('Playback could not start. Use the video controls.'); return; }\n      if (p && typeof p.catch === 'function') {\n        p.catch(function () { say('Playback could not start. Use the video controls.'); });\n      }\n    });\n    pauseBtn.addEventListener('click', function () { video.pause(); sync(); });\n    restartBtn.addEventListener('click', function () {\n      video.pause();\n      video.currentTime = 0;\n      sync();\n    });\n    seek.addEventListener('input', function () {\n      var t = Number(seek.value), d = duration();\n      if (!Number.isFinite(t) || t < 0) t = 0;\n      if (d && t > d) t = d;\n      video.currentTime = t;\n      sync();\n    });\n\n    ['timeupdate', 'durationchange', 'loadedmetadata', 'play', 'playing', 'pause', 'ended', 'seeked', 'emptied']\n      .forEach(function (name) { video.addEventListener(name, sync); });\n    video.addEventListener('error', function () { say('This replay could not be loaded.'); });\n\n    sync();\n  }\n\n  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);\n  else init();\n})();\n"
+              }
+            ],
+            "finish": "stop",
+            "harness_request_digest": "c715ed1cdc6a7203b23035be4410e340cecaef697656ad2e1870cf2a106f723b",
+            "invocation_id": "f444f244388c4129805da298a3f19770",
+            "lease": null,
+            "lease_ids": [],
+            "native": {
+              "cursor": 19,
+              "provider_request_ids": [],
+              "session_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ab545f374-8f5d-4730-9806-6d2f02171164",
+              "task_id": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ab545f374-8f5d-4730-9806-6d2f02171164",
+              "turn": 1,
+              "turn_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ab545f374-8f5d-4730-9806-6d2f02171164:1"
+            },
+            "operation_id": "sj-8335d5fdbf8c/r1/propose#1",
+            "output_refs": [],
+            "patch_ref": null,
+            "provider": "claudeAgent",
+            "provider_request_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3Ab545f374-8f5d-4730-9806-6d2f02171164:1",
+            "reply_head": "",
+            "reply_ref": "artifacts/69f1bd7b3964ad58010544de748840e45104cf13fe87c294f0812c0554a63650.json",
+            "requested_model": "claude-sonnet-5-5",
+            "resident_identity_sha256": [],
+            "response_model": "claude-sonnet-5-5",
+            "source_request_digest": "1914e3810ed1ef4220a1f4c33d72b97c064f67affad42343147dda413be53955",
+            "usage": {
+              "added_to_gateway": false,
+              "calls": null,
+              "coverage": "unknown",
+              "in": null,
+              "known_in": null,
+              "known_out": null,
+              "out": null,
+              "semantics": "t3_thread_usage_not_booked_as_local_model_usage",
+              "t3_reported": null
+            },
+            "usage_unknown": [
+              "active_s",
+              "calls",
+              "in",
+              "out"
+            ]
+          },
+          "reconciled": true,
+          "started_at": "2026-12-06T00:54:21+00:00",
+          "state": "DONE",
+          "tries": 1
+        }
+      },
+      "usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "harness_invocations": 1,
+        "in": 0,
+        "out": 0,
+        "unknown": [
+          {
+            "coverage": "unknown",
+            "dimensions": [
+              "active_s",
+              "calls",
+              "in",
+              "out"
+            ],
+            "invocation_id": "f444f244388c4129805da298a3f19770"
+          }
+        ]
+      },
+      "work_lease": {
+        "expires_at": 1796520222.0928764,
+        "renewals": 0,
+        "started_at": 1796518422.0928764
+      }
+    },
+    "sj-5c315bae62fd": {
+      "amendments": [
+        {
+          "at": "2026-12-06T00:56:06+00:00",
+          "by": "operator",
+          "expected_revision": 1,
+          "intent_id": "p07-addressed-purple-correction-v2",
+          "note_ref": "artifacts/7d26551103c104939e3229a7c5b5d7985f28b3768848f774f9f48cb060a5d0fc.json",
+          "revision": 2
+        }
+      ],
+      "artifact_refs": {
+        "evidence_ref": "artifacts/216354ffaa65d7b06f06a423e45778bb0ad3af30b45bbcc8d0d63988d060f5a8.json",
+        "manifest_ref": "artifacts/c939d310a72c572d61f437bf0cdd5bab478a88feb0d868d2f688e43c95fd5693.json"
+      },
+      "attempts": 0,
+      "background": false,
+      "blocker": null,
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "capture": {
+        "data_kind": "real",
+        "episode_ref": "artifacts/3c0c9cbd6c975af15b82e397b53ba33e8ad48436fe082cec2af4088982e51e87.json",
+        "grounded": true,
+        "skill_id": "sk-1e49bc868653",
+        "skill_ref": "artifacts/edd18c703d9ed4e1e1a9731614b5f10ab738fb001d2e605e8c9c1a74b0fde525.json",
+        "state": "CAPTURED",
+        "version": 1
+      },
+      "contract_ref": "artifacts/5c315bae62fd441caa6c4618ec6c0c84d53ada35ab33e15f8dbbe93af3653b0b.json",
+      "controls": [],
+      "created_at": "2026-12-06T00:53:41+00:00",
+      "desired_state": "RUNNING",
+      "disk_lease": "dk-a5fadbaded47",
+      "disk_wake": null,
+      "episode": {
+        "allowed_files": [
+          "viewer.css"
+        ],
+        "artifact_refs": {
+          "deliver_dir": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\deliver",
+          "evidence_ref": "artifacts/216354ffaa65d7b06f06a423e45778bb0ad3af30b45bbcc8d0d63988d060f5a8.json",
+          "manifest_ref": "artifacts/c939d310a72c572d61f437bf0cdd5bab478a88feb0d868d2f688e43c95fd5693.json",
+          "patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\deliver\\change.patch",
+          "rollback_patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\deliver\\rollback.patch"
+        },
+        "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+        "checks": [
+          {
+            "exit": 0,
+            "log": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\logs\\1-viewer-css-behavior.log",
+            "name": "viewer-css-behavior",
+            "status": "PASS"
+          }
+        ],
+        "job_id": "sj-5c315bae62fd",
+        "objective": "Implement the responsive amber replay review styling in viewer.css as specified by TASK.md and current authoritative amendments.",
+        "outcome": "VERIFIED",
+        "provenance": {
+          "contract_ref": "artifacts/5c315bae62fd441caa6c4618ec6c0c84d53ada35ab33e15f8dbbe93af3653b0b.json",
+          "data_kind": "real",
+          "invoked_skill": null,
+          "model": "claude-sonnet-5-5",
+          "model_calls": [
+            {
+              "provider_request_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A5e4cba1e-588a-46d0-8d67-af757a00fe0b:1",
+              "requested_model": "claude-sonnet-5-5",
+              "response_model": "claude-sonnet-5-5",
+              "step": "propose#1"
+            }
+          ],
+          "model_identity_coverage": {
+            "missing_provider_identity_calls": 0,
+            "provider_reported_calls": 1,
+            "recorded_calls": 1
+          },
+          "model_identity_source": "proposal receipts",
+          "provider_reported_models": [
+            "claude-sonnet-5-5"
+          ],
+          "reconciled_steps": [
+            "propose#1"
+          ],
+          "requested_model_source": "proposal receipts",
+          "requested_models": [
+            "claude-sonnet-5-5"
+          ],
+          "retrieved_skills": [
+            "none"
+          ],
+          "steps": {
+            "apply#1": "DONE",
+            "behavior": "DONE",
+            "check#1": "DONE",
+            "deliver": "DONE",
+            "packet#1": "DONE",
+            "prepare": "DONE",
+            "propose#1": "DONE"
+          },
+          "workflow": "source_workflow"
+        },
+        "repository": "C:\\hive-work\\p07-apps\\media\\runtime-project",
+        "resource_usage": {
+          "active_s": 0.0,
+          "calls": 0,
+          "harness_invocations": 1,
+          "in": 0,
+          "out": 0,
+          "unknown": [
+            {
+              "coverage": "unknown",
+              "dimensions": [
+                "active_s",
+                "calls",
+                "in",
+                "out"
+              ],
+              "invocation_id": "17a8fb7c25224deea873099611b8af00"
+            }
+          ]
+        },
+        "source_group": "hive-p07-viewer-css",
+        "source_revision": "2c4a97d8029ce13c81036ba4a63988d7332c94d5"
+      },
+      "episode_id": "sj-5c315bae62fd",
+      "event_cursor": 719,
+      "heartbeat_at": 1796519006.9021463,
+      "history": [
+        {
+          "at": "2026-12-06T00:53:41+00:00",
+          "detail": null,
+          "state": "QUEUED"
+        },
+        {
+          "at": "2026-12-06T00:54:31+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:54:32+00:00",
+          "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation cdb7da1f43e84f3d806f919092a2e1ee)",
+          "state": "BLOCKED"
+        },
+        {
+          "at": "2026-12-06T00:56:06+00:00",
+          "detail": "requirement amended to revision 2 by operator (intent p07-addressed-purple-correction-v2)",
+          "state": "BLOCKED"
+        },
+        {
+          "at": "2026-12-06T00:59:05+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:59:05+00:00",
+          "detail": "invocation cdb7da1f43e84f3d806f919092a2e1ee awaits a T3 host callback (request 80e9cfec7429) and is not dispatched again",
+          "state": "NEEDS_RECONCILIATION"
+        },
+        {
+          "at": "2026-12-06T01:00:10+00:00",
+          "detail": "operator redo for step propose#1",
+          "state": "NEEDS_RECONCILIATION"
+        },
+        {
+          "at": "2026-12-06T01:00:15+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:00:15+00:00",
+          "detail": "source context changed before retrying a prior proposal",
+          "state": "NEEDS_RECONCILIATION"
+        },
+        {
+          "at": "2026-12-06T01:00:47+00:00",
+          "detail": "operator redo for step packet#1",
+          "state": "NEEDS_RECONCILIATION"
+        },
+        {
+          "at": "2026-12-06T01:00:52+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:00:52+00:00",
+          "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 17a8fb7c25224deea873099611b8af00)",
+          "state": "BLOCKED"
+        },
+        {
+          "at": "2026-12-06T01:03:26+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T01:03:27+00:00",
+          "detail": "verified by existing checks and behaviour assertions",
+          "state": "DELIVERED"
+        }
+      ],
+      "job_id": "sj-5c315bae62fd",
+      "kind": "source",
+      "lease": {
+        "generation": 5,
+        "owner": null,
+        "pid": 35328,
+        "token": "134409926041625591"
+      },
+      "next_action": null,
+      "objective": "Implement the responsive amber replay review styling in viewer.css as specified by TASK.md and current authoritative amendments.",
+      "outcome": "VERIFIED",
+      "requirement_revision": 2,
+      "skills": {
+        "invoked": null,
+        "retrieval": {
+          "ids": [],
+          "route": null,
+          "state": "ok"
+        },
+        "retrieved": [
+          "none"
+        ]
+      },
+      "source_group": "hive-p07-viewer-css",
+      "state": "DELIVERED",
+      "steps": {
+        "apply#1": {
+          "finished_at": "2026-12-06T01:03:26+00:00",
+          "invocations": [
+            {
+              "generation": 5,
+              "invocation_id": "3c34ccc3cf5a4afeaa12a2fcbdbcf6a6",
+              "op_key": "sj-5c315bae62fd:apply#1:1",
+              "requirement_revision": 2,
+              "started_at": "2026-12-06T01:03:26+00:00",
+              "started_unix": 1796519006.7291527
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:apply#1:1",
+          "operation_id": "sj-5c315bae62fd/r2/apply#1",
+          "outbox_state": "RECONCILED",
+          "planned": {
+            "post": {
+              "viewer.css": "21098a782283f7a0d23d29a83b0391ebfeac10a132a1bb6b1c3173fae0326d9a"
+            },
+            "pre": {
+              "viewer.css": "e93abc29f4e7dbae06867c0494e6ea9b921710191ce2f84fbdfb4f8391da6edf"
+            }
+          },
+          "receipt": {
+            "files": {
+              "viewer.css": {
+                "post": "21098a782283f7a0d23d29a83b0391ebfeac10a132a1bb6b1c3173fae0326d9a",
+                "pre": "e93abc29f4e7dbae06867c0494e6ea9b921710191ce2f84fbdfb4f8391da6edf"
+              }
+            },
+            "rejected": false
+          },
+          "started_at": "2026-12-06T01:03:26+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "behavior": {
+          "finished_at": "2026-12-06T01:03:26+00:00",
+          "invocations": [
+            {
+              "generation": 5,
+              "invocation_id": "60d6f180d81c46e99b2fc1c04bd2c41f",
+              "op_key": "sj-5c315bae62fd:behavior:1",
+              "requirement_revision": 2,
+              "started_at": "2026-12-06T01:03:26+00:00",
+              "started_unix": 1796519006.8681254
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:behavior:1",
+          "operation_id": "sj-5c315bae62fd/r2/behavior",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "assertions": [
+              {
+                "detail": "changed files ['viewer.css']",
+                "id": "boundary",
+                "passed": true
+              }
+            ],
+            "changed_files": [
+              "viewer.css"
+            ],
+            "passed": true
+          },
+          "started_at": "2026-12-06T01:03:26+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "check#1": {
+          "finished_at": "2026-12-06T01:03:26+00:00",
+          "invocations": [
+            {
+              "generation": 5,
+              "invocation_id": "ce38b34c43d6481fbd990e04bdd7a99f",
+              "op_key": "sj-5c315bae62fd:check#1:1",
+              "requirement_revision": 2,
+              "started_at": "2026-12-06T01:03:26+00:00",
+              "started_unix": 1796519006.7681987
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:check#1:1",
+          "operation_id": "sj-5c315bae62fd/r2/check#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "checks": [
+              {
+                "argv": [
+                  "C:/Program Files/nodejs/node.exe",
+                  "{work}/.hive-checks/check.cjs",
+                  "css",
+                  "{work}"
+                ],
+                "attempt": 1,
+                "clock": "monotonic",
+                "duration_s": 0.05,
+                "excerpt": "",
+                "exit": 0,
+                "log": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\logs\\1-viewer-css-behavior.log",
+                "log_bytes": 70,
+                "log_sha256": "e1974ae6252be77749543ca0c842a484d6d54caff71e4d90a550cb3f7d141a0d",
+                "name": "viewer-css-behavior",
+                "status": "PASS",
+                "summary": "viewer-css-behavior PASS (exit 0, 0.05s)",
+                "timeout_s": 30
+              }
+            ],
+            "passed": true
+          },
+          "started_at": "2026-12-06T01:03:26+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "deliver": {
+          "finished_at": "2026-12-06T01:03:27+00:00",
+          "invocations": [
+            {
+              "generation": 5,
+              "invocation_id": "47320975314f4255904793aec07debbc",
+              "op_key": "sj-5c315bae62fd:deliver:1",
+              "requirement_revision": 2,
+              "started_at": "2026-12-06T01:03:26+00:00",
+              "started_unix": 1796519006.9096665
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:deliver:1",
+          "operation_id": "sj-5c315bae62fd/r2/deliver",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "attempt": 1,
+            "deliver_dir": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\deliver",
+            "evidence_ref": "artifacts/216354ffaa65d7b06f06a423e45778bb0ad3af30b45bbcc8d0d63988d060f5a8.json",
+            "manifest_ref": "artifacts/c939d310a72c572d61f437bf0cdd5bab478a88feb0d868d2f688e43c95fd5693.json",
+            "patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\deliver\\change.patch",
+            "patch_sha256": "bed5b4fa142a4fe173af0d57351ceb5b67b826181d0ace0e267eba77f1e679ae",
+            "preview": [],
+            "rollback_patch": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\deliver\\rollback.patch"
+          },
+          "started_at": "2026-12-06T01:03:26+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "packet#1": {
+          "finished_at": "2026-12-06T01:00:52+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "2c066caf61694b2e8020cbc7592ebdd3",
+              "op_key": "sj-5c315bae62fd:packet#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:54:32+00:00",
+              "started_unix": 1796518472.5048854
+            },
+            {
+              "generation": 4,
+              "invocation_id": "cc073513ddf24fe5aaf14228e7316276",
+              "op_key": "sj-5c315bae62fd:packet#1:2",
+              "requirement_revision": 2,
+              "started_at": "2026-12-06T01:00:52+00:00",
+              "started_unix": 1796518852.119726
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:packet#1:2",
+          "operation_id": "sj-5c315bae62fd/r1/packet#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "basis": {
+              "attached": 0,
+              "requirement_revision": 2
+            },
+            "est_in_tokens": 1223,
+            "limits": {
+              "in": 4096,
+              "out": 2048
+            },
+            "packet_ref": "artifacts/cf087ed99286c4e37d66b401f3b9c48b26507bfcbbcead27178ea6ed04af55c6.json",
+            "packet_sha256": "4e82a9dd9d0bf9327013461a42321a38a8eb0ef68740421766f0ce246fcc76ec",
+            "path": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\packets\\packet-1.txt"
+          },
+          "started_at": "2026-12-06T01:00:52+00:00",
+          "state": "DONE",
+          "tries": 2
+        },
+        "prepare": {
+          "finished_at": "2026-12-06T00:54:32+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "32e24a8edcc542539055996db6b632ee",
+              "op_key": "sj-5c315bae62fd:prepare:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T00:54:32+00:00",
+              "started_unix": 1796518472.213438
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:prepare:1",
+          "operation_id": "sj-5c315bae62fd/r1/prepare",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "base_patch": null,
+            "baseline_sha256": "34ce9b497069005c83ce585698118c207e1b23f72db7b692c4fac32aa6a99ee1",
+            "files": 4,
+            "revision": "2c4a97d8029ce13c81036ba4a63988d7332c94d5",
+            "tree": "319628d0efde104e3ed769ded6b24090ad7026aa",
+            "work": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-5c315bae62fd\\work"
+          },
+          "started_at": "2026-12-06T00:54:32+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "propose#1": {
+          "error": "Blocked: T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 17a8fb7c25224deea873099611b8af00)",
+          "finished_at": "2026-12-06T01:03:26+00:00",
+          "invocations": [
+            {
+              "dispatch_basis": {
+                "attached": 0,
+                "requirement_revision": 1
+              },
+              "generation": 1,
+              "harness_request_digest": "c33f84a568fb58a4d524c53b8439e7590f8071548d9b90b55801aaaab95d9e97",
+              "invocation_id": "cdb7da1f43e84f3d806f919092a2e1ee",
+              "op_key": "sj-5c315bae62fd:propose#1:1",
+              "requirement_revision": 1,
+              "source_request_digest": "71cf5cbe90cf628540ea73c39ceb9e9977b9dc5c81f9fb90754e935c1ae49f9c",
+              "started_at": "2026-12-06T00:54:32+00:00",
+              "started_unix": 1796518472.537017
+            },
+            {
+              "dispatch_basis": {
+                "attached": 0,
+                "requirement_revision": 2
+              },
+              "generation": 4,
+              "harness_request_digest": "d70a57d50e4f303f90f3c57d08a743547cf7dce75688d1131604ad99805ea45a",
+              "invocation_id": "17a8fb7c25224deea873099611b8af00",
+              "op_key": "sj-5c315bae62fd:propose#1:2",
+              "reply_ref": "artifacts/419c3f3fc0c47f60d6da73e39bdffeb08425d9e63a9127ff0d3de8e73fd64f9d.json",
+              "requirement_revision": 2,
+              "source_request_digest": "b128bd85e009f3992e209afa04a2fefd2c1084a726b2805e2cc2a926370b6e82",
+              "started_at": "2026-12-06T01:00:52+00:00",
+              "started_unix": 1796518852.1625419,
+              "usage_booked": true,
+              "usage_observations": [
+                "17a8fb7c25224deea873099611b8af00:t3"
+              ]
+            }
+          ],
+          "op_key": "sj-5c315bae62fd:propose#1:2",
+          "operation_id": "sj-5c315bae62fd/r1/propose#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "active_s": null,
+            "check_refs": [],
+            "edits": [
+              {
+                "file": "viewer.css",
+                "find": "/* HIVE P07 viewer style placeholder */\r\n",
+                "replace": "/* Tub Flight replay review: dark, responsive, keyboard-friendly */\n:root {\n  --accent: #b794f4;\n  --surface: #16121f;\n  --bg: #0d0a14;\n  --raised: #241d33;\n  --line: #3b3252;\n  --text: #f3eefc;\n  --muted: #bdb3d1;\n  --focus: #ffffff;\n  color-scheme: dark;\n}\n\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\nhtml {\n  -webkit-text-size-adjust: 100%;\n  text-size-adjust: 100%;\n}\n\nbody {\n  max-width: 680px;\n  min-height: 100vh;\n  margin: 0 auto;\n  padding: 24px 16px 40px;\n  background: var(--bg);\n  color: var(--text);\n  font: 16px/1.5 system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n}\n\nh1,\nh2 {\n  margin: 0 0 16px;\n  padding-left: 12px;\n  border-left: 4px solid var(--accent);\n  font-size: clamp(1.4rem, 5vw, 1.9rem);\n  line-height: 1.2;\n  overflow-wrap: anywhere;\n}\n\n/* natural 320x420 frame: never cropped, hidden or stretched */\nvideo {\n  display: block;\n  width: min(100%, 320px);\n  max-width: 100%;\n  height: auto;\n  aspect-ratio: 320 / 420;\n  margin: 0 auto;\n  background: #000;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  object-fit: contain;\n}\n\n.review-controls {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 12px;\n  margin-top: 16px;\n  padding: 16px;\n  background: var(--surface);\n  border: 1px solid var(--line);\n  border-radius: 12px;\n}\n\n.review-controls label {\n  display: flex;\n  flex: 1 1 100%;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px 12px;\n  min-width: 0;\n  color: var(--muted);\n  font-weight: 600;\n}\n\n.review-controls button {\n  flex: 0 1 auto;\n  min-width: 44px;\n  min-height: 44px;\n  padding: 0 20px;\n  background: var(--raised);\n  color: var(--text);\n  border: 2px solid var(--accent);\n  border-radius: 10px;\n  font: inherit;\n  font-weight: 600;\n  cursor: pointer;\n  touch-action: manipulation;\n  transition: background-color 0.15s ease, color 0.15s ease;\n}\n\n.review-controls button:hover {\n  background: var(--accent);\n  color: var(--surface);\n}\n\n.review-controls button:active {\n  transform: translateY(1px);\n}\n\n#replay-play {\n  background: var(--accent);\n  color: var(--surface);\n}\n\n#replay-play:hover {\n  background: #cdb2ff;\n}\n\n.review-controls button:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n\n.review-controls input[type=\"range\"] {\n  flex: 1 1 220px;\n  min-width: 0;\n  min-height: 44px;\n  margin: 0;\n  accent-color: var(--accent);\n  cursor: pointer;\n  touch-action: manipulation;\n}\n\n#replay-status {\n  flex: 1 1 100%;\n  min-height: 1.5em;\n  margin: 0;\n  color: var(--muted);\n  font-variant-numeric: tabular-nums;\n  overflow-wrap: anywhere;\n}\n\n/* keyboard focus must stay visible on filled and outlined controls alike */\n:focus-visible {\n  outline: 3px solid var(--focus);\n  outline-offset: 3px;\n}\n\nvideo:focus-visible {\n  outline-color: var(--accent);\n}\n\n@media (max-width: 400px) {\n  body {\n    padding: 16px 12px 32px;\n  }\n\n  .review-controls {\n    padding: 12px;\n  }\n\n  .review-controls button {\n    flex: 1 1 100%;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .review-controls button {\n    transition: none;\n  }\n}\n"
+              }
+            ],
+            "finish": "stop",
+            "harness_request_digest": "d70a57d50e4f303f90f3c57d08a743547cf7dce75688d1131604ad99805ea45a",
+            "invocation_id": "17a8fb7c25224deea873099611b8af00",
+            "lease": null,
+            "lease_ids": [],
+            "native": {
+              "cursor": 13,
+              "provider_request_ids": [],
+              "session_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A5e4cba1e-588a-46d0-8d67-af757a00fe0b",
+              "task_id": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A5e4cba1e-588a-46d0-8d67-af757a00fe0b",
+              "turn": 1,
+              "turn_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A5e4cba1e-588a-46d0-8d67-af757a00fe0b:1"
+            },
+            "operation_id": "sj-5c315bae62fd/r1/propose#1",
+            "output_refs": [],
+            "patch_ref": null,
+            "provider": "claudeAgent",
+            "provider_request_id": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A5e4cba1e-588a-46d0-8d67-af757a00fe0b:1",
+            "reply_head": "",
+            "reply_ref": "artifacts/419c3f3fc0c47f60d6da73e39bdffeb08425d9e63a9127ff0d3de8e73fd64f9d.json",
+            "requested_model": "claude-sonnet-5-5",
+            "resident_identity_sha256": [],
+            "response_model": "claude-sonnet-5-5",
+            "source_request_digest": "b128bd85e009f3992e209afa04a2fefd2c1084a726b2805e2cc2a926370b6e82",
+            "usage": {
+              "added_to_gateway": false,
+              "calls": null,
+              "coverage": "unknown",
+              "in": null,
+              "known_in": null,
+              "known_out": null,
+              "out": null,
+              "semantics": "t3_thread_usage_not_booked_as_local_model_usage",
+              "t3_reported": null
+            },
+            "usage_unknown": [
+              "active_s",
+              "calls",
+              "in",
+              "out"
+            ]
+          },
+          "reconciled": true,
+          "started_at": "2026-12-06T01:00:52+00:00",
+          "state": "DONE",
+          "tries": 2
+        }
+      },
+      "usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "harness_invocations": 1,
+        "in": 0,
+        "out": 0,
+        "unknown": [
+          {
+            "coverage": "unknown",
+            "dimensions": [
+              "active_s",
+              "calls",
+              "in",
+              "out"
+            ],
+            "invocation_id": "17a8fb7c25224deea873099611b8af00"
+          }
+        ]
+      },
+      "work_lease": {
+        "expires_at": 1796520272.0438986,
+        "renewals": 0,
+        "started_at": 1796518472.0438986
+      }
+    },
+    "wo-cca2c8227dde2293": {
+      "amendments": [],
+      "binding_ref": null,
+      "blocker": null,
+      "controls": [],
+      "created_at": "2026-12-06T00:56:21+00:00",
+      "cursor": 2,
+      "definition_ref": "artifacts/9499da23d6a209046e920fb31597f87e3d7c326562454afadf4880397a3ea38d.json",
+      "desired_state": "RUNNING",
+      "disk_lease": "dk-d37224ad2f6b",
+      "disk_wake": null,
+      "event_cursor": 597,
+      "generation": 1,
+      "goal": "Produce the positive Tub Flight native replay and a complete exact-byte editable bundle as the checked basis for a counterfactual crash-case typed recipe. Preserve every accepted stage through interruption.",
+      "history": [
+        {
+          "at": "2026-12-06T00:56:23+00:00",
+          "lease": {
+            "at": 1796518583.9149885,
+            "generation": 1,
+            "owner": "1ce553149b674fbdae769a22bc9ee793",
+            "pid": 9580,
+            "token": "134409921795153767"
+          },
+          "reason": "execution claimed from QUEUED",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T00:56:40+00:00",
+          "reason": null,
+          "state": "VERIFIED"
+        }
+      ],
+      "job_id": "wo-cca2c8227dde2293",
+      "kind": "work_order",
+      "lease": null,
+      "requirement_revision": 1,
+      "state": "VERIFIED",
+      "steps": [
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-1\\attempt-1\\capture-receipt.json",
+          "attempts": [
+            {
+              "action": "capture",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-1\\attempt-1\\capture-receipt.json",
+              "body": true,
+              "body_handle": {
+                "adapter": {
+                  "at": 1796518584.4254048,
+                  "pid": 3152,
+                  "token": "134409921844196063"
+                },
+                "cancel": null,
+                "disk_released": {
+                  "at": 1796518597.762251,
+                  "outcome": "ok"
+                },
+                "exit": {
+                  "at": 1796518597.7345023,
+                  "code": 0,
+                  "confirmed": true,
+                  "reason": null
+                },
+                "invocation_id": "b5811455625b47a5937ecdae3c4bff8d",
+                "launch": {
+                  "at": 1796518584.0409749,
+                  "pid": 38968,
+                  "token": "134409921840350010"
+                },
+                "native": null,
+                "operation_id": "wo-cca2c8227dde2293/r1/step-1",
+                "outcome": "ok",
+                "preflight": {
+                  "at": 1796518584.3744695,
+                  "problems": [],
+                  "refused": false,
+                  "runner": "ca8e3b88122741e49ace870f780dbcbe"
+                },
+                "readback": null,
+                "result_ref": "artifacts/711defe926b6484a82f767d22c549547f0c16a7c8a7a212aedaf57812eb0aa8a.json",
+                "runner": {
+                  "at": 1796518584.3042576,
+                  "nonce": "ca8e3b88122741e49ace870f780dbcbe",
+                  "pid": 38968,
+                  "token": "134409921840350010"
+                },
+                "state": "EXITED"
+              },
+              "body_ref": "artifacts/711defe926b6484a82f767d22c549547f0c16a7c8a7a212aedaf57812eb0aa8a.json",
+              "generation": 1,
+              "input_digest": "ac7b2ceef047f45d3af3239cae2c6bef166f4d08e1d072dce6b5529a602d7c5a",
+              "invocation_id": "b5811455625b47a5937ecdae3c4bff8d",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-1\\attempt-1\\capture-receipt.json",
+                "discrepancy": "",
+                "facts": {
+                  "editable": {
+                    "editable_reopened": true,
+                    "event": {
+                      "phase": "running",
+                      "powder": 1,
+                      "score": 1
+                    },
+                    "final": {
+                      "phase": "running",
+                      "powder": 1,
+                      "score": 1
+                    },
+                    "initial": {
+                      "phase": "running",
+                      "powder": 0,
+                      "score": 0
+                    }
+                  },
+                  "opengame": "not connected",
+                  "oracles": [
+                    "untouched original engine",
+                    "independent Live Coach engine copy"
+                  ],
+                  "video": {
+                    "dimensions": [
+                      320,
+                      420
+                    ],
+                    "duration": 5,
+                    "frames": 150,
+                    "full_decode": true,
+                    "sample_mean_rgb_errors": [
+                      1.679888,
+                      2.121694,
+                      2.062728,
+                      2.180342
+                    ]
+                  }
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/98798dad9108bb1e58e63998c9877c8c145c689b0706877d29b47d6e767861c6.json",
+              "operation_id": "wo-cca2c8227dde2293/r1/step-1",
+              "outbox_state": "RECONCILED",
+              "packet_ref": "artifacts/5eb7d3b3810698f0ea913be5fde8061b55959dfa5694c43cf2fef3580fc2fea1.json",
+              "request_ref": "artifacts/5eb7d3b3810698f0ea913be5fde8061b55959dfa5694c43cf2fef3580fc2fea1.json",
+              "requirement_revision": 1,
+              "reserved_s": 360,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "mom.capture",
+          "operation_id": "wo-cca2c8227dde2293/r1/step-1",
+          "output_manifest": {
+            "72b431cc.request.json": "9cb16992f6c4a367a1dc329cdcbce83bb366c3d3df1709ba39b62f4fa5b356a3",
+            "72b431cc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "72b431cc.stdout": "1789b86485d7bccda227b9294724e252119702b2a953f9731bda3caa8bdbb7e4",
+            "Tub-Flight.mp4": "9b9f1b082a23b16558b51a7fcc696a151f344c004150307c3820af38dee97d12",
+            "capture-receipt.json": "28ce29297f00556f0608ce315e798bf03577d9e5748cd644b0232500c554eac8",
+            "frame-0.png": "554bcc79be879e82a47a7568dcf10d7515f97607e69ceed8326799dead423e97",
+            "frame-112.png": "8911209a5b8bfb21c984a3a913134ca99fcdcbbdb6c1dede844b9c3d3a7048e0",
+            "frame-113.png": "1d07b4620568edbcf9d470dc0a0d4ea767f5ddc525d1c32991077fa185ad4dbd",
+            "frame-149.png": "82112f390d991aadb395b444be1ab5e0208d0ee8b0d0bbbad9c606a19ca68c60",
+            "project.html": "e82df91ae65db4eae1b3827884f9e1e7a881079b802f79dad9c47afd611ed27c",
+            "project.json": "3164d1089ca94073aac374db63cfbe21481e4fcc44371157c608495e41eb77b9",
+            "recipe.json": "50db617a9daae338b5a2dbc79bfff2d2569fc1f4a5bf17f263024d6e5f9c4e57",
+            "replay.json": "a261b31062872654fe1d9ba28cde3fa2fb7883ac3f2079e8f49ed61de4897ede",
+            "report.json": "8585701b221decc2d5561e354b624f2c2d65855e7f9af3b038bffcf650f84f05"
+          }
+        },
+        {
+          "accepted": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-2\\attempt-1\\native-replay.zip",
+          "attempts": [
+            {
+              "action": "package",
+              "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-2\\attempt-1\\native-replay.zip",
+              "body": false,
+              "body_ref": "artifacts/ed1c8a433d5234705ca0f9bea68678fa429472344c70934086ca6ef545e9143f.json",
+              "generation": 1,
+              "input_digest": "25d990c37b2e6047ca5b6a0d13d721c7ce51fe3f4369b861b8d27d5ac2662f42",
+              "invocation_id": "e99f87266fea4c88972e9ddcbea164b3",
+              "observation": {
+                "artifact": "C:\\hive-work\\demo\\c5d\\output\\workorders\\wo-cca2c8227dde2293\\step-2\\attempt-1\\native-replay.zip",
+                "discrepancy": "",
+                "facts": {
+                  "exact_bytes": true,
+                  "members": 12,
+                  "native_editable": [
+                    "project.html",
+                    "project.json",
+                    "recipe.json",
+                    "replay.json"
+                  ]
+                },
+                "ok": true
+              },
+              "observation_ref": "artifacts/e2fcc4cc3423d2104a1d9d88bf8cd50e61d5effdf00a92cb5612699995a05931.json",
+              "operation_id": "wo-cca2c8227dde2293/r1/step-2",
+              "outbox_state": "DISPATCHED",
+              "packet_ref": "artifacts/95b86d18d9f05b82a3740e521973bff682d1fdf31584a05f5158000a0e5ac575.json",
+              "request_ref": "artifacts/95b86d18d9f05b82a3740e521973bff682d1fdf31584a05f5158000a0e5ac575.json",
+              "requirement_revision": 1,
+              "reserved_s": 60,
+              "state": "ACCEPTED"
+            }
+          ],
+          "capability": "capture_package",
+          "operation_id": "wo-cca2c8227dde2293/r1/step-2",
+          "output_manifest": {
+            "84e3c4d7.request.json": "26b1ea2e6ea34ce5cd783959c3cbd3f597b6e57390b7ad0b4f6fa081092246fa",
+            "84e3c4d7.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "84e3c4d7.stdout": "d3da656611d51b313a4dc45c8756b0886599de17b9475bcb7b146f38d51ccdf2",
+            "a9c648b3.request.json": "25d990c37b2e6047ca5b6a0d13d721c7ce51fe3f4369b861b8d27d5ac2662f42",
+            "a9c648b3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "a9c648b3.stdout": "d5f38ccb7806b6b6f63c861a909fb63f2f287256aa9137692626d2f121701ad2",
+            "native-replay.zip": "40691d6f88690ef4fccd1a9fc5c8429f7f481843a449ba04bf9e0ae03bbb5609"
+          }
+        }
+      ],
+      "tools": {
+        "authorized": [
+          "capture_package",
+          "hive.goal",
+          "mom.capture",
+          "site.audit",
+          "site.preview",
+          "speech.transcribe"
+        ],
+        "expansions": [],
+        "projection_ref": "artifacts/cee88fa2f2e2fb339a5047a21da80fe589f3316af7dd321c23fbf85f335d5f3b.json",
+        "registry_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\recipe\\registry.json",
+        "schema": "hive-tool-projection-v1",
+        "snapshot_revision": "8e3d7fb191aa03e514f6ef8af981c9ea7d0b1249aacaa1de7adb301fef6070c7"
+      },
+      "usage": {
+        "active_s": 16.11117018701043,
+        "cached_tokens": null,
+        "external_accounting": "see adapter receipts; not measured by the tool runner",
+        "input_tokens": null,
+        "model_calls": null,
+        "output_tokens": null
+      }
+    },
+    "wo-04ddd7d3a1fdf14e": {
+      "amendments": [],
+      "binding_ref": null,
+      "blocker": null,
+      "controls": [],
+      "created_at": "2026-12-06T00:43:08+00:00",
+      "cursor": 0,
+      "definition_ref": "artifacts/e46b38ec0588eef61a5de3c4b90865675f5ae1ebf3a24bc3c18ead0f5b25f4f6.json",
+      "desired_state": "RUNNING",
+      "event_cursor": 665,
+      "generation": 0,
+      "goal": "Build one local Tub Flight media review from the two independently checked viewer contributions and existing byte-bound native capture. Bundle all native editable media and use the fixed bundle action with empty args. Browser/pixel acceptance follows independently.",
+      "graph": {
+        "combine": "review",
+        "expected_heads": null,
+        "history": [
+          {
+            "at": "2026-12-06T00:43:08+00:00",
+            "revision": 1,
+            "state": "PENDING"
+          }
+        ],
+        "integrated": null,
+        "nodes": {
+          "review": {
+            "child": "self",
+            "child_job_id": null,
+            "deps": [
+              "viewer_js",
+              "viewer_css"
+            ],
+            "head": null,
+            "input_manifest": null,
+            "invocation_ref": null,
+            "output_manifest": null,
+            "producing": null,
+            "reason": null,
+            "state": "PENDING",
+            "type": "combine"
+          },
+          "viewer_css": {
+            "child": {
+              "source_contract": "artifacts/5c315bae62fd441caa6c4618ec6c0c84d53ada35ab33e15f8dbbe93af3653b0b.json"
+            },
+            "child_job_id": "sj-5c315bae62fd",
+            "deps": [],
+            "head": null,
+            "input_manifest": null,
+            "invocation_ref": null,
+            "output_manifest": null,
+            "producing": null,
+            "reason": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 17a8fb7c25224deea873099611b8af00)",
+            "state": "WAITING",
+            "type": "execute"
+          },
+          "viewer_js": {
+            "child": {
+              "source_contract": "artifacts/8335d5fdbf8c2c350458226a8f7aa1a8d1b1447b46cfb622b1f2e162ba310aa1.json"
+            },
+            "child_job_id": "sj-8335d5fdbf8c",
+            "deps": [],
+            "head": {
+              "context_revision": 0,
+              "job_id": "sj-8335d5fdbf8c",
+              "output_sha256": "e8a3bea711cf86dee2d9218a1bc63ed670af666f4ce9fda0aeafa66ca92c3148",
+              "path": "C:\\hive-work\\p07-apps\\media\\hive-jobs\\sj-8335d5fdbf8c\\deliver",
+              "requirement_revision": 1,
+              "state": "DELIVERED",
+              "upstream_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+            },
+            "input_manifest": "artifacts/8335d5fdbf8c2c350458226a8f7aa1a8d1b1447b46cfb622b1f2e162ba310aa1.json",
+            "invocation_ref": "f444f244388c4129805da298a3f19770",
+            "output_manifest": "e8a3bea711cf86dee2d9218a1bc63ed670af666f4ce9fda0aeafa66ca92c3148",
+            "producing": {
+              "context_revision": 0,
+              "requirement_revision": 1
+            },
+            "reason": null,
+            "state": "DONE",
+            "type": "execute"
+          }
+        },
+        "order": [
+          "viewer_js",
+          "viewer_css",
+          "review"
+        ],
+        "revision": 1,
+        "schema": "hive-workflow-graph-v1",
+        "state": "PENDING"
+      },
+      "history": [],
+      "job_id": "wo-04ddd7d3a1fdf14e",
+      "kind": "work_order",
+      "lease": null,
+      "requirement_revision": 1,
+      "state": "QUEUED",
+      "steps": [],
+      "tools": {
+        "authorized": [
+          "hive.goal",
+          "media_review",
+          "site.audit",
+          "site.preview",
+          "speech.transcribe"
+        ],
+        "expansions": [],
+        "projection_ref": "artifacts/fe2360c2adc3c2e967a932dc0b118f9161a85a0d380ffa51f1e33f6fcbfb49f4.json",
+        "registry_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\integrator\\registry.json",
+        "schema": "hive-tool-projection-v1",
+        "snapshot_revision": "dc6d08a59ea6ed2229db24f97e4f86efe2c743005180634d7c48968735643b0e"
+      },
+      "usage": {
+        "active_s": 0.0,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  "started_at": 1796519066.048632,
+  "hook_only": {
+    "hk-28d27463289bf9448b80b1f2": {
+      "binding": {
+        "cursor": 15,
+        "invocation_id": "cdb7da1f43e84f3d806f919092a2e1ee",
+        "provider": "claudeAgent",
+        "task_id": "sj-5c315bae62fd",
+        "type": "host_result"
+      },
+      "consumed_at": "2026-12-06T01:04:26+00:00",
+      "consumed_by": "sup-21512-56eeac",
+      "event_cursor": 723,
+      "hook_id": "hk-28d27463289bf9448b80b1f2",
+      "outcome": {
+        "bridge": {
+          "accepted": false,
+          "duplicate": false,
+          "late": null,
+          "reason": "invocation is SUPERSEDED; its original result is immutable",
+          "result_ref": null,
+          "status": null
+        },
+        "type": "host_result"
+      },
+      "payload_ref": "artifacts/2056e6580e08096c8480aa14d567880694a72285802da25de5ab09821afaf6b7.json",
+      "payload_sha256": "be481148b0c6db75ea7bbb934cd08320ce92a577a8a998861922a511dd8ea723",
+      "received_at": "2026-12-06T01:04:20+00:00",
+      "schema": "hive-workflow-hook-v1",
+      "state": "CONSUMED"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+..............................F....................                      [100%]
+================================== FAILURES ===================================
+_ test_canon_matches_source_and_request_identity_is_preserved_and_accepted_by_source_receipt _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/review-fixes2/pytest/test_canon_matches_source_and_0')
+
+    def test_canon_matches_source_and_request_identity_is_preserved_and_accepted_by_source_receipt(tmp_path):
+        assert B._canon({"b": [1, "�"], "a": 1}) == SW._canon({"b": [1, "�"], "a": 1}) and B._sha("x") == SW._sha("x")
+        w = World(tmp_path); call, ident = w.source_call(); r = Runner(w)
+        out = B.propose(w.s, call, runner=r)
+        assert r.calls == ["inv-1"] and r.seen[0]["state"] == "DISPATCHED" and r.seen[0]["request_ref"]            # intent + immutable request existed BEFORE the native effect
+        assert (out["invocation_id"], out["operation_id"]) == ("inv-1", call["operation_id"]) and out["source_request_digest"] == ident["source_request_digest"] and out["harness_request_digest"] == call["harness_request_digest"]
+        assert out["native_request_digest"] not in (out["source_request_digest"], out["harness_request_digest"])        # three SEPARATE digests
+        assert (out["requirement_revision"], out["requirement_revision_harness"]) == (1, "r1") and rec_of(w)["fence"] == {"owner": "sw-A", "generation": 1, "requirement_revision": 1}
+        assert out["usage"] == dict(out["usage"], **{"in": 1200, "out": 300, "coverage": "complete"}) and out["native"]["turn_id"] == "ses_1:3" and out["native"]["cursor"] == 7 and out["model"] == "openai/gpt-oss-20b" and out["finish"] == "stop"
+        art = w.s.read_artifact(rec_of(w)["request_ref"]); text = w.s.read_artifact(art["packet_text_ref"])["text"]
+        assert HA.sha(text) == art["native_request"]["packet_digest"] == art["packet_text_sha256"] and art["source_tree_hash"] == art["native_request"]["source_tree_hash"]
+        assert SW.SYSTEM not in text and "ONE JSON object" not in text and "./check.py" in text and "{work}" not in text and "api.py" in text and "Editable files" in text and "OBJECTIVE:" in text
+        rc = SW._harness_receipt(w.s, w.jid, 1, ident, out)                                                        # the real source receipt path accepts the raw shape
+>       assert rc["edits"] == out["edits"] and rc["invocation_id"] == "inv-1" and w.job()["usage"]["in"] == 1200 and w.job()["usage"]["calls"] == 1
+E       AssertionError: assert ([{'file': 'ta...urn a + b\n'}] == [{'file': 'ta...urn a + b\n'}]
+E         
+E         Use -v to get more diff and 'inv-1' == 'inv-1'
+E         
+E           inv-1 and 1200 == 1200 and 4 == 1)
+
+tests\test_harness_bridge.py:116: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_harness_bridge.py::test_canon_matches_source_and_request_identity_is_preserved_and_accepted_by_source_receipt
+1 failed, 50 passed in 30.03s
+
+--- stderr ---

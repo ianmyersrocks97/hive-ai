@@ -1,0 +1,130 @@
+schema_version: 1
+# SHA-256 of the installed checker source. Updated only by an owner code release.
+implementation_sha256: cd65f589e6d15401f42e888f8780eac4f0e82066a875b2cd680caff0171178fd
+verifiers:
+  - id: verifier:json-required-fields@v1
+    status: active
+    implementation: hive.pantheon_verification
+    method: exact_scoped
+    supported_scope: Canonical JSON snapshot is an object containing the named top-level fields.
+    input_schema:
+      type: object
+      required: [artifact_ref, acceptance_ref, producer_receipt_ref]
+      properties:
+        artifact_ref: {type: string, pattern: '^artifacts/[0-9a-f]{64}\.json$'}
+        acceptance_ref: {type: string}
+        producer_receipt_ref: {type: string}
+      acceptance:
+        type: object
+        additionalProperties: false
+        required: [kind, required_fields]
+        properties:
+          kind: {const: json-required-fields}
+          required_fields: {type: array, minItems: 1, maxItems: 256, uniqueItems: true, items: {type: string, minLength: 1}}
+    output_schema:
+      type: object
+      required: [outcome, details]
+      properties:
+        outcome: {enum: [accepted, refuted]}
+        details: {type: object, required: [root_is_object, missing]}
+    reference_type: deterministic structural property
+    required_data: [immutable JSON snapshot, acceptance contract, actual work-order observation, live input/output/source pins]
+    fixture_author_lineage: hive:fixture:synthetic-development@v1
+    evaluator_lineage: hive:evaluator:s05@v1
+    blind_spots: [field values and semantics, arbitrary JSON Schema, factual truth, broad C03 or C20 capability]
+    tolerances: none; exact field names
+    calibration: null
+    cost: {model_calls: 0, spend: 0, wall_seconds: null}
+    failure_modes: [missing evidence, unsupported contract, non-object output, missing field]
+    invalidation: [verifier revocation, verifier code or dependency drift, registry drift, input or output or producer source drift]
+    allowed_promotion_scope: NONE; artifact property verdict only
+  - id: verifier:exact-json-reference@v1
+    status: active
+    implementation: hive.pantheon_verification
+    method: exact_scoped
+    supported_scope: Canonical JSON snapshot equals the one pinned reference; no assertion that the reference is true.
+    input_schema:
+      type: object
+      required: [artifact_ref, input_refs, acceptance_ref, producer_receipt_ref]
+      properties:
+        artifact_ref: {type: string}
+        input_refs: {type: array, minItems: 1, maxItems: 1, items: {type: string}}
+        acceptance_ref: {type: string}
+        producer_receipt_ref: {type: string}
+      acceptance:
+        type: object
+        additionalProperties: false
+        required: [kind, reference_ref, reference_kind]
+        properties:
+          kind: {const: exact-json-reference}
+          reference_ref: {type: string}
+          reference_kind: {enum: [synthetic_fixture, owner_supplied_reference]}
+    output_schema:
+      type: object
+      required: [outcome, details]
+      properties:
+        outcome: {enum: [accepted, refuted]}
+        details: {type: object, required: [equal_to_reference, reference_kind]}
+    reference_type: exact canonical JSON comparison to pinned reference
+    required_data: [one immutable reference, immutable JSON snapshot, acceptance contract, actual work-order observation, live input/output/source pins]
+    fixture_author_lineage: hive:fixture:synthetic-development@v1
+    evaluator_lineage: hive:evaluator:s05@v1
+    blind_spots: [reference correctness, semantic equivalence, numeric tolerance, real-world capability, hidden tests]
+    tolerances: none; JSON booleans and numbers remain distinct
+    calibration: null
+    cost: {model_calls: 0, spend: 0, wall_seconds: null}
+    failure_modes: [missing evidence, unsupported contract, reference mismatch]
+    invalidation: [verifier revocation, verifier code or dependency drift, registry drift, input or output or producer source drift]
+    allowed_promotion_scope: NONE; artifact equality verdict only
+  - id: verifier:operator-envelope-reference@v1
+    status: active
+    implementation: hive.pantheon_verification
+    method: exact_scoped
+    supported_scope: A known hive-pantheon-operator-result-v1 envelope of one named Pantheon operator is internally consistent (schema, tool identity, result hash recomputed here) and its status/result (or refusal code) projection equals, or is an element-wise subset of, one pinned reference. No assertion that the reference is true.
+    input_schema:
+      type: object
+      required: [artifact_ref, input_refs, acceptance_ref, producer_receipt_ref]
+      properties:
+        artifact_ref: {type: string}
+        input_refs: {type: array, minItems: 1, maxItems: 1, items: {type: string}}
+        acceptance_ref: {type: string}
+        producer_receipt_ref: {type: string}
+      acceptance:
+        type: object
+        additionalProperties: false
+        required: [kind, tool_id, reference_ref, reference_kind, compare]
+        properties:
+          kind: {const: operator-envelope-reference}
+          tool_id: {enum: [pantheon.arith, pantheon.pyast, pantheon.lexrank, pantheon.fields, pantheon.contradict, pantheon.docparse]}
+          reference_ref: {type: string}
+          reference_kind: {enum: [synthetic_fixture, owner_supplied_reference]}
+          compare: {enum: [exact, subset]}
+    output_schema:
+      type: object
+      required: [outcome, details]
+      properties:
+        outcome: {enum: [accepted, refuted]}
+        details: {type: object, required: [envelope_consistent, projection_matches, compare, reference_kind]}
+    reference_type: hand-written exact or subset reference for the operator's status/result projection (fixture expected blocks); never produced by running the operator
+    required_data: [one immutable reference, immutable JSON snapshot of the operator envelope, acceptance contract, actual work-order observation, live input/output/source pins including operator and adapter sources]
+    fixture_author_lineage: hive:fixture:synthetic-development@v1
+    evaluator_lineage: hive:evaluator:s05@v1
+    blind_spots: [reference correctness, capability outside the named fixture scope, semantic equivalence, numeric tolerance beyond exact JSON, whether the input was well chosen, held-out behaviour]
+    tolerances: none; exact canonical JSON, or recursive subset with equal-length lists
+    calibration: null
+    cost: {model_calls: 0, spend: 0, wall_seconds: null}
+    failure_modes: [missing evidence, unsupported contract, inconsistent envelope, projection mismatch, refused operator output]
+    invalidation: [verifier revocation, verifier code or dependency drift, registry drift, input or output or producer source drift]
+    allowed_promotion_scope: NONE; one operator-output property verdict only, qualification stays UNKNOWN
+unsupported:
+  model_verifiers: UNCALIBRATED
+  empirical_qualification: UNKNOWN; no adjudicated calibration measurements
+  arbitrary_json_schema: UNSUPPORTED
+  non_json_outputs: UNSUPPORTED
+  arithmetic_correctness: UNKNOWN; reference equality is the only numeric-related check
+  C03_broad_source_behavior: UNKNOWN
+  C20_semantic_recognition: UNKNOWN
+  consequential_effect_authority: NONE
+  capability_and_system_qualification: UNKNOWN; smoke checks do not qualify a capability
+
+

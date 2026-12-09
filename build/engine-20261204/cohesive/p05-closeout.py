@@ -1,0 +1,99 @@
+"""Coordinator report closeout. Run only after reading both fresh independent reviews."""
+import argparse, hashlib, json, re, subprocess, time
+from pathlib import Path
+from hive.storage import Store, _start_token
+from hive import disk_admission as D
+
+OUT=Path(__file__).resolve().parent
+ROOT=OUT.parents[2]
+CANON=Path('C:/hive-work/demo/c5d')
+def read(name):return json.loads((OUT/name).read_bytes())
+def write(name,value):(OUT/name).write_text(json.dumps(value,indent=2),encoding='utf-8')
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('--accept',action='store_true',required=True);a=ap.parse_args()
+    static=read('p05-final-static-review.json');runtime_review=read('p05-independent-runtime-review.json')
+    assert 'PASS_SCOPED_STATIC' in static.values(), 'Read the exact static verdict before accepting'
+    assert 'PASS_SCOPED_RUNTIME' in runtime_review.values(), 'Read the exact runtime verdict before accepting'
+    manifest=read('p05-candidate-manifest.json');current={p.relative_to(ROOT).as_posix():sha(p) for p in sorted((ROOT/'src/hive').rglob('*.py'))}
+    assert manifest['source_files']==current
+    s=Store(CANON);hold=s.get(D.REC+'dk-5cfc068307e2');assert hold['state']=='RESERVED' and _start_token(hold['pid'])==hold['token']
+    assert s.get(D.REC+'dk-359d30ed53c4')['state']=='RELEASED'
+    j=s.get('source/job/sj-f37f0b3aa94a');assert j['state']=='DELIVERED' and j['outcome']=='VERIFIED'
+    owner=s.get('supervisor/instance');assert _start_token(owner['pid'])==owner['token'] and s.get('supervisor/control')['pause'];s.close()
+    snaps=sorted((OUT.parent/'autonomous/operational-snapshots').glob('cohesive-p05-audit-*/snapshot.json'),key=lambda p:p.stat().st_mtime)
+    snap=snaps[-1];ss=json.loads(snap.read_bytes());assert ss['source_aggregate_sha256']==manifest['source_aggregate_sha256']
+    checks=read('p05-final-checks.json');runtime=read('p05-runtime-acceptance.json');metrics=read('p05-context-work.json');route=read('p05-route-coverage.json')
+    route['qualification']=route['qualification'].replace('Independent review pending.','Independent PASS_SCOPED_STATIC and PASS_SCOPED_RUNTIME; procedure deviation retained.');write('p05-route-coverage.json',route)
+    acceptance=dict(schema='hive-p05-acceptance-v1',requirement='hive-cohesive-20261204-r1',prompt='05',state='ACCEPTED_SCOPED',at=time.time(),
+        source=dict(root=str(ROOT),branch=manifest['branch'],head=manifest['head'],aggregate_sha256=manifest['source_aggregate_sha256'],manifest='p05-candidate-manifest.json',python_files=len(current),test_files=len(manifest['test_files']),console_html_sha256=manifest['console_html_sha256'],changes_uncommitted=True,publication=False),
+        acceptance='One portable current context path and actual same unfinished task through T3-owned Codex and Claude host callbacks, ordinary HIVE checked delivery; exact limits below.',
+        task=dict(task_id=j['job_id'],state=j['state'],outcome=j['outcome'],requirement_revision=2,context_revision=3,delivery=runtime['delivery'],effect_replay=False),
+        protocol=dict(runtime='p05-runtime-acceptance.json',late_context='p05-late-context.json',branch_merge='p05-branch-merge.json',suffix='p05-suffix-payload-surface.json',projects='p05-project-surface-proof.json',older_artifact='p05-provenance-surface.json',route='p05-route-coverage.json',a05='p05-a05-disposition.json'),
+        accounting=dict(measurements='p05-context-work.json',actual_native_author_calls=3,actual_gateway_calls=0,native_tokens=None,cache=None,subscription_usage=None,extra_provider_spend=0,late_refused_call_retained=True,operator_reconciliation='p05-late-native-usage.json',retained_actual_endpoint_semantics='p05-native-parser-actual.json'),
+        checks=dict(report='p05-final-checks.json',case_union=checks['latest_result_union'],cli_journeys=2,scope=checks['limits']),
+        independent_reviews=dict(static='p05-final-static-review.json',runtime='p05-independent-runtime-review.json',resolution='P05_REVIEW_RESOLUTION.md'),
+        preservation=dict(snapshot=str(snap),sha256=sha(snap),original_configuration_equal=True,original_and_p02_artifacts_unchanged=True,p03_delivery_unchanged=True,p04_zip_unchanged=True,android_awaiting_check=True,historical_cohort='3 DELIVERED / 9 FAILED',held_evaluators_unopened=True),
+        resources=dict(scenario_hold='dk-359d30ed53c4 RELEASED',final_report_hold='dk-5cfc068307e2',final_report_release_authority='Canonical resources/disk/dk-5cfc068307e2 after owner observes p05-edit.release; verify before future allocation',owner_observed=owner,supervisor_paused=True,floor_bytes=536870912,cleanup=False,deviation='p05-native-author-deviation.json'),
+        limits=['Conditional A05: selected T3 host callback needs no ACP; ACP negotiation/stream/control/reconnect unexercised', 'Full native T3 /side and A01/R1/R2 surface remains open', 'OpenCode -s resume unqualified; no native resume or cache continuity inferred from portable transfer', 'Actual model-weight training remains open', 'Current retrieval is exact/hash-rename plus lexical; renamed-and-edited required refs need explicit refresh or scoped query', 'File-symlink privilege tests skipped; junction escape tests pass', 'Undeclared identical counter reset versus identical payload redelivery is indistinguishable', 'Context metrics cover packet construction and immutable request payloads, excluding other callback/operator/native reads', 'Native author 15,926-byte scratch destination deviation retained; not retroactively admitted', 'No final whole-suite/browser/physical-device qualification claim'],
+        all_twelve_objectives_preserved=True,capability_dispositions=48,principle_dispositions=15,next_prompt='06',boundary='Fresh coordinator context after completed Prompt05; no new permission gate')
+    write('p05-acceptance-summary.json',acceptance)
+    summary=f'''Prompt05 is **ACCEPTED_SCOPED**. One unfinished task **sj-f37f0b3aa94a** is **DELIVERED/VERIFIED r2/c3** after actual T3 Codex gpt-6.1-sol partial work and T3 Claude Sonnet 5.5 continuation. The late correction, dirty renamed/edited qualification source, nested instruction v2, immutable-prefix summary, semantic event suffix and stale/duplicate merge checks all reached the same task. Original operations and accepted upstream effects were retained without replay. HIVE alone applied and checked the changes; forward and rollback patches reproduce/restore the bound bytes.
+
+Current source `{manifest['source_aggregate_sha256']}` at `{manifest['head']}`, C:/hive-work/cmp build/prototype, remains uncommitted. The exact 113 Python files and all 212 Python test files are in the candidate manifest; console HTML remains `{manifest['console_html_sha256']}`. Fresh independent Sol reviews passed scoped static and runtime acceptance. Latest-case union: 761 passed/4 skips across stable integration and affected reruns, plus two existing CLI journeys; this is not a single final broad-suite run.
+
+Three actual native author calls include one expired late-refused completion. All are retained with token/cache/subscription usage unknown. One useful accepted task used two rendered packets totaling 21,596 bytes; three actual dispatches totaling 30,218 portable bytes, with two repeated evidence entries. Packet-construction retrieval read 8 files totaling 16,893 bytes; other boundary/operator/native reads are excluded. No cache benefit inferred. Two project roots isolate instructions/tasks/artifacts and detach preserves source; old P04 ZIP and new patch resolve exact producing inputs/dispatched evidence through CLI/HTTP after reopen.
+
+A05 is conditional not required for this T3-owned host-callback profile; ACP was not exercised. Full native T3 /side/A01/R1/R2 surface, OpenCode -s resume, cache continuity and model-weight training remain open. A 15,926-byte native-author scratch write outside declared destinations is retained as a procedure deviation, not retroactively admitted. No cleanup, publication, live MOM change, model swap or held-evaluator access occurred.
+
+Preservation snapshot `{snap.parent.name}/snapshot.json`, SHA256 `{sha(snap)}`, confirms full original model configuration and accepted artifacts. Sole registered supervisor was alive/paused at PID {owner['pid']} / token {owner['token']}; re-observe before any control. D scenario hold is RELEASED. Final-report hold dk-5cfc068307e2 is released by its live owner after the closeout marker; its canonical release record is authority. All twelve objectives and 48/15 dispositions remain. Continue Prompt06 after fresh context without a new permission gate.
+'''
+    ledger=OUT/'PROMPT_LEDGER.md';text=ledger.read_text(encoding='utf-8');start=text.index('## Prompt05');end=text.index('## Accepted Prompt04',start);text=text[:start]+'## Accepted Prompt05 and next prompt\n\n'+summary+'\n[Acceptance](p05-acceptance-summary.json), [review resolution](P05_REVIEW_RESOLUTION.md), [route coverage](p05-route-coverage.json), [checks](p05-final-checks.json).\n\n'+text[end:]
+    text=re.sub(r'^\| 05 portable current context .*$', '| 05 portable current context | ACCEPTED_SCOPED | Actual same unfinished task Codex to Claude, current instructions/source/correction/compaction/stale merges, DELIVERED r2; exact acceptance and A05 limits in p05-acceptance-summary.json. |',text,flags=re.M)
+    text=text.replace('| 06 research to action | DEPENDS_05 |','| 06 research to action | READY_AFTER_05 |');assert len(re.findall(r'^\| (?:0[1-9]|1[0-2]) ',text,re.M))==12;ledger.write_text(text,encoding='utf-8')
+    review=OUT/'P05_REVIEW_RESOLUTION.md';rt=review.read_text(encoding='utf-8');rt=rt.replace('final independent review pending','ACCEPTED_SCOPED').replace('Fresh separate Sol static and runtime reviews are pending.','Fresh separate Sol reviews passed PASS_SCOPED_STATIC and PASS_SCOPED_RUNTIME; see p05-final-static-review.json and p05-independent-runtime-review.json.');review.write_text(rt,encoding='utf-8')
+    for name in ('ENGINE_BUILD_RESULT.md','HIVE_PRESSURE_TEST_RESULTS.md','HIVE_LEARNING_AND_MODEL_LIFECYCLE.md','HIVE_RESUME_HANDOFF.md'):
+        path=OUT.parent/name;body=path.read_text(encoding='utf-8');body=body.replace('## Current cohesive Prompt04 acceptance and prompt boundary','## Historical cohesive Prompt04 acceptance and prompt boundary',1);first,rest=body.split('\n',1)
+        if '## Current cohesive Prompt05 acceptance' not in body:path.write_text(first+'\n\n## Current cohesive Prompt05 acceptance and prompt boundary\n\n'+summary+'\n[Exact acceptance](cohesive/p05-acceptance-summary.json), [review](cohesive/P05_REVIEW_RESOLUTION.md), [route coverage](cohesive/p05-route-coverage.json).\n'+rest,encoding='utf-8')
+    nextp=OUT/'NEXT_PROMPT_PACKETS.md';prior=nextp.read_text(encoding='utf-8');prior=prior.replace('# Fresh coordinator entry', '# Historical coordinator entry',1)
+    entry='''# Fresh coordinator entry — Prompt06 after scoped Prompt05 acceptance
+
+Prompt05 is ACCEPTED_SCOPED and this coordinator halted at the completed prompt boundary for fresh context. Resume Prompt06; no new permission gate. Read PROMPT_LEDGER.md, p05-acceptance-summary.json, P05_REVIEW_RESOLUTION.md, p05-route-coverage.json, P05_SHARED_CONTRACT.md, docs/TASK_CONTEXT_RUNBOOK.md, P02/P03/P04 acceptance/review summaries, P02_SHARED_CONTRACT.md, DISK_POLICY.md and P01_BINDINGS.md. Preserve all 12 objectives and 48/15 dispositions.
+
+'''+summary+'''
+Read the exact seven paths/hashes in source-plans.json; Remaining Build Prompts common directive and exact Prompt06; master R3.1/R3.4, R4.1/R4.2, R5.1 and C22/F44 before assigning work. The source plan is authoritative. Prompt06 must make ordinary HIVE research produce supported claims, a useful checked follow-on action and a reusable versioned procedure exercised on a fresh related task, with correction/supersession and restart retrieval. Reuse existing Store/memory/queue/context; no separate research engine/database.
+
+Call studio-brain context and read only relevant named notes/skills. Use fresh Sol diagnosis then scoped authorized Claude workers, one shared integration owner and disjoint ownership. Both Ruflo hooks precede every delegate; default/heuristic advice is not qualification. Record actual provider/model and unknown usage. Every child's FIRST command uses explicit cwd C:/hive-work/cmp and proves root/branch/HEAD. T3 parent D metadata requires no rebind/worktree/provider switch. T3 owns its sessions; use host callback, no HIVE-authenticated callable T3 delegate endpoint or second owner.
+
+Re-observe actual dirty hashes, current owner/start token, disk, holds and complete loaded configuration before controls/allocation. P05 final-report release must be confirmed canonically. All new source/temp/output/scratch destinations require P01 admission at unchanged 512 MiB floor. Native authors must use stdin scripts or an admitted exact scratch destination; don't repeat the recorded scratch deviation. Historical PID is not signal authority. Preserve original/P02 A/B, P03 delivered repair, historical 3 DELIVERED / 9 FAILED cohort and Android AWAITING_CHECK. P04 ZIP 97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89 and selected side correction remain. Do not replay accepted effects. Held source evaluator and reserved TV inputs remain unopened. No push/publication/live MOM change/model swap/broad cleanup/unrelated interruption. Local staging/$0 extra spend. Existing four reports/ledger are evidence, not another task authority.
+
+'''
+    nextp.write_text(entry+prior,encoding='utf-8')
+    cap=OUT/'CAPABILITY_DELTA.md';ct=cap.read_text(encoding='utf-8');ct='# Cohesive capability delta — Prompt05 scoped acceptance\n\nPrompts01–05 are ACCEPTED_SCOPED. P05 establishes portable current context and one actual unfinished task through T3-owned Codex and Claude host callbacks (p05-acceptance-summary.json, p05-route-coverage.json). Native T3 /side/full native R1/R2 surface, OpenCode resume and actual weight training remain open. All 48 capability and 15 principle dispositions remain; the original baseline below is historical.\n\n'+ct[ct.index('Inspected source:'):]
+    updates={
+      'A02':('V T3-owned Codex start/observe/cancel, interruption and same-thread continuation (P03); actual partial current-context task continued in Claude (P05)','Raw provider session and usage remain unobservable; full native task UI and cache continuity remain open.'),
+      'A03':('V runtime T3 Claude host callback and ordinary checked HIVE delivery (P03); actual current-context continuation from Codex (P05)','General native UI controls and resume remain separate; worker usage unknown.'),
+      'B10':('V P04 once-only side promotion and P05 revision-checked branch merge, stale producing-basis refusal and immutable-prefix compaction','Full native T3 /side routing and controls remain open; CLI/HTTP coverage is scoped.'),
+      'B11':('V P04 separate side role packet and retained accounting; P05 useful new-session transfer of one unfinished task from Codex to Claude','No native-resume, fork-quality comparison or cache-continuity inference.'),
+      'A05':('CONDITIONAL_NOT_REQUIRED for actual selected T3-owned host-callback profile; p05-a05-disposition.json','No ACP negotiation/stream/control/reconnect exercised. Any future profile requiring ACP needs actual authenticated endpoint qualification.'),
+      'A06':('V two actual project roots isolate instructions/tasks/artifacts; CLI/HTTP detach and server reopen preserve source; p05-project-surface-proof.json','Full native project UI surface remains separate; no source deletion semantics inferred.'),
+      'A08':('V same unfinished task sj-f37f0b3aa94a via native T3 Codex then Claude, current r2/c3, ordinary DELIVERED/VERIFIED; p05-runtime-acceptance.json','Portable new-session transfer; native resume, UI reconnect and cache continuity remain distinct.'),
+      'B15':('V complete path-scoped instructions/fingerprints, actual dirty current source and selected route dispatched after restart; p05-phase2-host-packet.json','CLI strings truncate at 4000 characters; full packet remains available by portable_ref/Python facade.'),
+      'B16':('V versioned canonical portable handoff, exact duplicate no-op and stale producing-basis refusal without replay; actual p05-branch-merge.json','Typed claim/skill merge is infrastructure, not P06/P08 retained knowledge quality qualification.'),
+      'C17':('V immutable prefix through event 359, current-boundary install, stale source/revision refusal, semantic suffix event 361 once in actual second worker; p05-late-context.json','Summary is lossy; authoritative amendments and current instructions stay outside it. Native cache continuity unknown.'),
+      'C18':('V accepted P02 same healthy Body recovery plus P05 actual portable same-task continuation with original effects unchanged','Native sessions are not healthy Body handles; each other native family still needs qualification.'),
+      'C19':('V explicit refs then current-byte index validation/lexical retrieval; actual dirty renamed-and-edited source retrieved lexically','Rename detection is exact-hash only; required renamed-and-edited refs need explicit refresh/query. No semantic ranking claim.'),
+      'C20':('V endpoint missing/zero/retry/duplicate/cumulative/nested semantics, actual retained gateway/native counters, all 3 P05 author observations; p05-context-work.json','Cache benefit unknown. Metrics distinguish packet construction from 3 actual request dispatches; other reads unmeasured.'),
+      'C21':('V canonical task context/event suffix/provenance survives reopen and portable transfer; original operation/invocation lineage retained','No second task table or research authority; general learning/claim graph outcome remains P06/P08.'),
+      'C23':('V current user/project/nested/skill applicability and absent-probe fingerprints; actual nested v2 reached Claude after compaction','Two file-symlink tests skipped due privileges; directory-junction escapes tested.'),
+      'C24':('V boundary revalidation before effects/callback adoption; actual late source/correction and stale branch refusal without accepted-effect replay','Applied stale edits stay as evidence and consume existing attempt; uncertain effects still need positive reconciliation.'),
+      'F41':('V P02 Body recovery, P03 coding controls, P04 canonical bridge and P05 portable same-task two-harness delivery','Full native T3 R1/R2 surface and further native application families remain P07/P12.')}
+    for ident,(scope,gap) in updates.items():ct=re.sub(r'^\| '+ident+r' \|.*$',lambda _:f'| {ident} | {scope} | {gap} |',ct,flags=re.M)
+    ct=re.sub(r'^\| P03 \|.*$','| P03 | V actual side isolation/promotion plus P05 revision-checked branch merge, immutable-prefix compaction and semantic suffix; native UI scope remains separate. |',ct,flags=re.M)
+    ct=re.sub(r'^\| P05 \|.*$','| P05 | V all-attempt usage and endpoint semantics; native/gateway authorities separate, unknown counters explicit; P05 packet/request work measured per useful accepted task. |',ct,flags=re.M)
+    assert len(re.findall(r'^\| [A-F]\d\d \|',ct,re.M))==48 and len(re.findall(r'^\| P\d\d \|',ct,re.M))==15;cap.write_text(ct,encoding='utf-8')
+    write('p05-report-closeout.json',dict(at=time.time(),acceptance_sha256=sha(OUT/'p05-acceptance-summary.json'),ledger_sha256=sha(ledger),source_aggregate=manifest['source_aggregate_sha256'],snapshot=str(snap),snapshot_sha256=sha(snap),final_report_hold='dk-5cfc068307e2',release_authority='canonical resources/disk/dk-5cfc068307e2 after owner release'))
+    print(json.dumps(dict(state='ACCEPTED_SCOPED',source=manifest['source_aggregate_sha256'],acceptance_sha256=sha(OUT/'p05-acceptance-summary.json'),snapshot_sha256=sha(snap))))
+
+if __name__=='__main__':main()

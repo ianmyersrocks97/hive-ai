@@ -1,0 +1,45 @@
+{
+  "schema": "p10-obs-independent-review-v1",
+  "verdict": "NOT_READY_TO_LAUNCH: blockers B1,B2 + important I1 (all small, wrapper-only); rest preconditions/scope limits",
+  "executed": "nothing (reads + hashes + closed ReadOnlyStore hold checks only)",
+  "target": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "pins_verified": {
+    "requirements": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+    "wrapper": "82928438009e1f75a809ea62d78b414ff600488970205ea078addeb34facb8cf",
+    "checker": "808345e31f20a36d2e8e2da1a1cc96566a7c4c3e04ddbde3ef9a779e7907ce55",
+    "contract": "6b6ee5b3965c45dd41ab8222f645faf7ed268460ec457ec6ad0856b1e71a1993",
+    "fake": "a6a557755b028b72ffa1bf0caf9d3f628a38f28c3d578131ef95f1b5ea3ec43a",
+    "tests": "c6af85514212c8e77804d0279a645e16e7cb0c0a0dcb7ef6cb580d109e03917d",
+    "measure": "cd4ec73a7bada36de0a7c741da66ad7b7d31db30d0504e06024b05791962a77d",
+    "plan": "50e64275b8f9f3273eb18f328d75be3b5706b96417ab969e3e3ff63fcb63efd8"
+  },
+  "root_hold": {"key": "resources/disk/dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_token_equal": true, "checked": "immediately before writing these files"},
+  "blockers": [
+    {"id": "B1", "class": "lifecycle ownership", "evidence": "static",
+     "summary": "OBS spawned by plain Popen without kill-on-close Job Object; stop/allowance/root-death live only in the wrapper loop; wrapper death (harness timeout, TaskStop, crash) leaves an unowned recording OBS, unbounded out/ growth, port held, UNCERTAIN reservation with a live writer nobody may stop",
+     "fix": "CREATE_SUSPENDED + existing startupinfo/cwd; assign, close = hive.experiment_compare._new_job() (refuse if None); assign or kill+refuse; adapter_runtime._resume_process(p); keep close on Capture and call after confirmed graceful exit / as last resort (AR.ChildJob not drop-in: BELOW_NORMAL, NO_WINDOW, merged output, no cwd)",
+     "gate": "fake test: wrapper killed -> owned child gone; mutant without job survives"},
+    {"id": "B2", "class": "disk allowance arithmetic", "evidence": "static (arithmetic)",
+     "summary": "dynamic_run_bytes includes out/ but is compared to the run-only demand (rows+config_logs, e.g. 1225096 B for 1800 s lease); real recording trips RECORDING_ALLOWANCE_REACHED after ~130 s even at the 8814 B/s P07 static reference; tests masked it with run=5_000_000",
+     "fix": "stop when out_bytes >= demands.out or (dynamic_run_bytes - out_bytes) >= demands.run (or exclude out from dynamic_run_bytes); matches frozen disk text; no threshold change",
+     "gate": "fake test: out > run demand but < out demand -> no stop (fails on current code)"}
+  ],
+  "important": [
+    {"id": "I1", "evidence": "static",
+     "summary": "exception escaping stop() (e.g. ident None after unreadable start token -> TypeError in _exit_owned) still reaches release() with exit_confirmed True -> RELEASED/error while owned OBS alive",
+     "fix": "in run(): if stop() raises and proc alive (poll() is None) set exit_confirmed False -> unknown/UNCERTAIN; owned Popen handle termination is pid-reuse safe"}
+  ],
+  "verified_no_defect": ["mutex -> prior-owner/obs refusal (never kills) -> DA reserve -> mkdir(exist_ok=False) -> session.json; owner.json before any websocket request", "Guard re-reads owner.json and requires alive+exact token per request; listener must be exactly the owned pid (GetExtendedTcpTable)", "_start_token returns str; CLI tokens str; _alive exit-code based, inaccessible=alive; DA.KINDS includes build", "positive stop: StopRecord ack, inactive readback, WM_CLOSE all top-level windows, 20 s graceful, forced only via owned handle after token check -> FORCED_STOP not accepted", "flush: path inside out/, size stable across hash, one 720x1280 stream, full decode; settlement ok/error/unknown", "isolation: binding-exact runtime copy minus config, portable mode, own config, TEMP in run root, C04 leaks, C12 before==after==now UNATTRIBUTED", "interval: finish marker read before row; >=1 post row accepted by C07; precedence abort/root/exit/allowance before job_finished", "governor read-only verbatim first/during/after; C16 presence only", "checker verdict logic, C14 RELEASED with ok only for CLOSED_CLEAN, no thresholds"],
+  "preconditions": [
+    "do not redirect wrapper stdout into the run root (preflight/mkdir refuse); receipt.json authoritative; stdout via harness or root-reserved path",
+    "pass --root-pid/--root-token of a long-lived coordinator (e.g. 21792 + token), never a launching shell",
+    "run the wrapper detached with harness timeout > copy + T + finish/decode",
+    "target job the only runnable item (no other queued/paused/lease-expired jobs, side tasks, due operational cycle); keep maintenance_hold true; write job-finished or abort at any parked state too",
+    "no obs64.exe on the desktop (Ian/MOM OBS closed; wrapper refuses, never kills); do not start OBS during the window",
+    "during the window governor reports interactive_obs: local_training and CPU-demand (P09 base-only CPU route, adapter fixtures) refused; schedule none of them",
+    "C: ~0.54 GB runtime copy + out + run demands"
+  ],
+  "scope_limits": ["real OBS kind ids/settings, websocket shapes, scroll motion, WM_CLOSE with --minimize-to-tray, muxer flush timing, firewall prompt unverified; kind discovery refuses closed", "recording rate proxy; sampler load not subtracted; no slowdown/benefit/NVENC claim; no matched baseline", "C13 is a model-name string check only; useful-task acceptance needs root's independent canonical call/lease join + unchanged public-log checker v2", "websocket secret retained in run-root portable config (redact if shared)", "C15 checks obs64.exe/listener/owner files only; descendants covered by job close after B1"],
+  "recommendation": "author fixes B1,B2,I1 in the wrapper only with the named fake tests/mutants and re-pins the wrapper sha (requirements stay frozen); root re-reviews that diff and launches under preconditions",
+  "worker": {"model": "Claude Opus 5.5", "billing": "authorized subscription, $0 extra, no fresh API spend", "native_tokens": "unknown", "cache": "unknown", "nested_agents": 0, "polling": false}
+}

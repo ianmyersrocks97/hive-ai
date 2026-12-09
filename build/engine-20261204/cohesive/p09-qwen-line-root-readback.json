@@ -1,0 +1,630 @@
+{
+  "schema": "p09-qwen-line-run-readback-v1",
+  "at": 1796590541.339263,
+  "job_id": "sj-3ff304b61808",
+  "job_state": "FAILED",
+  "source_group": "hive-outcome-check-log-protection",
+  "task_class": "unknown",
+  "same_group_as": "sj-2eb15f915929",
+  "calls": [
+    {
+      "request_sha256": "f1dbb35559842ad3f40da4c187a34a7e1bce2f6d13630fbdfcfea33df3281720",
+      "response_sha256": "c790391bb5574cab3db017bb560ce068d39b12d6abcbfb94e2ee327b962e47c4",
+      "status": "ok",
+      "finish": "length",
+      "usage": {
+        "completion_tokens": 512,
+        "prompt_tokens": 1153,
+        "total_tokens": 1665
+      },
+      "latency_s": 138.718,
+      "request_bound": 1567,
+      "call_lease": "rl-b0851c50761f"
+    },
+    {
+      "request_sha256": "ee32bf16a22e26f4029e4dbbbfe80554c8cc3591f414b9c1baf9135150507534",
+      "response_sha256": "4734d83add763990893122f2d232cb7f6324bf53ea0ae101504c7f2ce586efcc",
+      "status": "ok",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 179,
+        "prompt_tokens": 1222,
+        "total_tokens": 1401
+      },
+      "latency_s": 50.625,
+      "request_bound": 1666,
+      "call_lease": "rl-8e497c9cd84e"
+    },
+    {
+      "request_sha256": "34b48e5cccf9d58065ed8c31f10f7acbfd259de2d1ca3dfc70f0edee76a1e8da",
+      "response_sha256": "f8526444e6abd0058517e375f94ed67a58cfc7eb09de9852c86d252966eb3f9e",
+      "status": "ok",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 198,
+        "prompt_tokens": 1205,
+        "total_tokens": 1403
+      },
+      "latency_s": 60.328,
+      "request_bound": 1642,
+      "call_lease": "rl-ea100321184e"
+    }
+  ],
+  "usage": {
+    "calls": 3,
+    "input_tokens": 3580,
+    "output_tokens": 889,
+    "model_latency_s": 249.671,
+    "parent_active_s": 312.7,
+    "nested_not_additive": true,
+    "cache_native_usage": "unknown"
+  },
+  "parse_count": 1,
+  "apply_count": 0,
+  "checks_run": 0,
+  "diagnostics": [
+    {
+      "attempt": 1,
+      "excerpt": "",
+      "kind": "MODEL_REPLY_FORMAT",
+      "log": null,
+      "summary": "cut_off: the reply was cut off at the output limit"
+    },
+    {
+      "attempt": 2,
+      "excerpt": "",
+      "kind": "EDIT_REJECTED",
+      "log": null,
+      "summary": "EDIT_REJECTED: src/hive/outcome_learning.py:70:1: replacement breaks previously valid Python: illegal target for annotation; preserve source indentation and syntax"
+    },
+    {
+      "attempt": 3,
+      "excerpt": "",
+      "kind": "MODEL_REPLY_FORMAT",
+      "log": null,
+      "summary": "text_before_header: the reply does not begin with an edit header"
+    }
+  ],
+  "target_unchanged_sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+  "service_report": "C:\\hive-work\\demo\\service-e3036347c6\\out\\report.json",
+  "service_report_sha256": "745121c82914cddd3d5f13daa0c683e07d136cef7c60dce0ec9b6b0565c2996e",
+  "closing": {
+    "active_s": 312.7,
+    "exited": true,
+    "joined_children": [],
+    "joined_error": null,
+    "outcome": "ok"
+  },
+  "leases": {
+    "rl-9084581c3447": {
+      "active_s": 312.7,
+      "campaign_authorization_id": "hive-autonomous-20261204",
+      "category": "local_training",
+      "desktop_profile": {
+        "limits": {
+          "disk_reserve_mib": 512,
+          "gpu_reserve_mib": 2048,
+          "incremental_request_mib": 512,
+          "lmstudio_sdk_root": "C:/hive-tools",
+          "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+          "ram_reserve_mib": 2048,
+          "schema": 1
+        },
+        "measured": {
+          "at": 1796590074.6243684,
+          "cpu_idle_cores": 10.666666666666666,
+          "cpu_logical": 16,
+          "cpu_sample_s": 0.2,
+          "disk_free_mib": 19014,
+          "gpu_free_mib": 3131,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 12867,
+          "obs_running": false,
+          "ram_available_mib": 15840
+        },
+        "physical_demand": {
+          "cpu_threads": 4,
+          "device": "cpu",
+          "ram_mib": 5017
+        },
+        "profile": "interactive",
+        "resident_policy": "keep current base; one heavy lease per device; no automatic model swaps"
+      },
+      "expires_at": 1796591874.8248134,
+      "fixture": false,
+      "in": 0,
+      "occupancy": "until_completion",
+      "occupancy_model": "peft:bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+      "op_key": "p09-base-service-sj-3ff304b61808-8561d898",
+      "out": 0,
+      "outcome": "ok",
+      "physical_demand": {
+        "cpu_threads": 4,
+        "device": "cpu",
+        "ram_mib": 5017
+      },
+      "pid": 11088,
+      "reserved_at": 1796590074.8248134,
+      "rid": "rl-9084581c3447",
+      "settled_at": 1796590387.6017125,
+      "settled_usage": {
+        "active_s": 312.7,
+        "in": 0,
+        "out": 0
+      },
+      "state": "SETTLED",
+      "timeout_s": 1800,
+      "token": "134410636329346762"
+    },
+    "rl-b0851c50761f": {
+      "active_s": 138.89,
+      "campaign_authorization_id": "hive-autonomous-20261204",
+      "category": "local_inference",
+      "desktop_profile": {
+        "limits": {
+          "disk_reserve_mib": 512,
+          "gpu_reserve_mib": 2048,
+          "incremental_request_mib": 512,
+          "lmstudio_sdk_root": "C:/hive-tools",
+          "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+          "ram_reserve_mib": 2048,
+          "schema": 1
+        },
+        "measured": {
+          "at": 1796590131.9637067,
+          "cpu_idle_cores": 10.196891191709845,
+          "cpu_logical": 16,
+          "cpu_sample_s": 0.2,
+          "disk_free_mib": 18874,
+          "gpu_free_mib": 3131,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 12867,
+          "obs_running": false,
+          "ram_available_mib": 11838
+        },
+        "physical_demand": {
+          "cpu_threads": 0,
+          "device": "cpu",
+          "ram_mib": 0
+        },
+        "profile": "interactive",
+        "resident_policy": "keep current base; one heavy lease per device; no automatic model swaps"
+      },
+      "dispatch_claim": {
+        "at": 1796590132.3153868,
+        "invocation_id": "sj-3ff304b61808:propose#1:1",
+        "pid": 11088,
+        "token": "134410636329346762"
+      },
+      "expires_at": 1796591932.1644874,
+      "fixture": false,
+      "in": 1567,
+      "occupancy": "until_completion",
+      "occupancy_model": "peft:bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+      "occupancy_parent": "rl-9084581c3447",
+      "op_key": "sj-3ff304b61808:propose#1:1",
+      "out": 512,
+      "outcome": "ok",
+      "physical_demand": {
+        "cpu_threads": 0,
+        "device": "cpu",
+        "ram_mib": 0
+      },
+      "pid": 11088,
+      "reserved_at": 1796590132.1644874,
+      "rid": "rl-b0851c50761f",
+      "settled_at": 1796590271.0838144,
+      "settled_usage": {
+        "active_s": 138.89,
+        "in": 1153,
+        "out": 512
+      },
+      "state": "SETTLED",
+      "timeout_s": 240,
+      "token": "134410636329346762"
+    },
+    "rl-8e497c9cd84e": {
+      "active_s": 54.031,
+      "campaign_authorization_id": "hive-autonomous-20261204",
+      "category": "local_inference",
+      "desktop_profile": {
+        "limits": {
+          "disk_reserve_mib": 512,
+          "gpu_reserve_mib": 2048,
+          "incremental_request_mib": 512,
+          "lmstudio_sdk_root": "C:/hive-tools",
+          "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+          "ram_reserve_mib": 2048,
+          "schema": 1
+        },
+        "measured": {
+          "at": 1796590271.5524933,
+          "cpu_idle_cores": 10.923076923076923,
+          "cpu_logical": 16,
+          "cpu_sample_s": 0.2,
+          "disk_free_mib": 18834,
+          "gpu_free_mib": 3131,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 12867,
+          "obs_running": false,
+          "ram_available_mib": 12100
+        },
+        "physical_demand": {
+          "cpu_threads": 0,
+          "device": "cpu",
+          "ram_mib": 0
+        },
+        "profile": "interactive",
+        "resident_policy": "keep current base; one heavy lease per device; no automatic model swaps"
+      },
+      "dispatch_claim": {
+        "at": 1796590275.1670566,
+        "invocation_id": "sj-3ff304b61808:propose#2:1",
+        "pid": 11088,
+        "token": "134410636329346762"
+      },
+      "expires_at": 1796592071.754376,
+      "fixture": false,
+      "in": 1666,
+      "occupancy": "until_completion",
+      "occupancy_model": "peft:bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+      "occupancy_parent": "rl-9084581c3447",
+      "op_key": "sj-3ff304b61808:propose#2:1",
+      "out": 512,
+      "outcome": "ok",
+      "physical_demand": {
+        "cpu_threads": 0,
+        "device": "cpu",
+        "ram_mib": 0
+      },
+      "pid": 11088,
+      "reserved_at": 1796590271.754376,
+      "rid": "rl-8e497c9cd84e",
+      "settled_at": 1796590325.832405,
+      "settled_usage": {
+        "active_s": 54.031,
+        "in": 1222,
+        "out": 179
+      },
+      "state": "SETTLED",
+      "timeout_s": 240,
+      "token": "134410636329346762"
+    },
+    "rl-ea100321184e": {
+      "active_s": 60.531,
+      "campaign_authorization_id": "hive-autonomous-20261204",
+      "category": "local_inference",
+      "desktop_profile": {
+        "limits": {
+          "disk_reserve_mib": 512,
+          "gpu_reserve_mib": 2048,
+          "incremental_request_mib": 512,
+          "lmstudio_sdk_root": "C:/hive-tools",
+          "note": "Conservative admission headroom; measured resident GPU usage includes the existing model and desktop. Request increment is an estimate, not a second copy of weights.",
+          "ram_reserve_mib": 2048,
+          "schema": 1
+        },
+        "measured": {
+          "at": 1796590326.3138106,
+          "cpu_idle_cores": 11.606217616580311,
+          "cpu_logical": 16,
+          "cpu_sample_s": 0.2,
+          "disk_free_mib": 18866,
+          "gpu_free_mib": 3153,
+          "gpu_total_mib": 16303,
+          "gpu_used_mib": 12845,
+          "obs_running": false,
+          "ram_available_mib": 12778
+        },
+        "physical_demand": {
+          "cpu_threads": 0,
+          "device": "cpu",
+          "ram_mib": 0
+        },
+        "profile": "interactive",
+        "resident_policy": "keep current base; one heavy lease per device; no automatic model swaps"
+      },
+      "dispatch_claim": {
+        "at": 1796590326.6867223,
+        "invocation_id": "sj-3ff304b61808:propose#3:1",
+        "pid": 11088,
+        "token": "134410636329346762"
+      },
+      "expires_at": 1796592126.5147753,
+      "fixture": false,
+      "in": 1642,
+      "occupancy": "until_completion",
+      "occupancy_model": "peft:bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+      "occupancy_parent": "rl-9084581c3447",
+      "op_key": "sj-3ff304b61808:propose#3:1",
+      "out": 512,
+      "outcome": "ok",
+      "physical_demand": {
+        "cpu_threads": 0,
+        "device": "cpu",
+        "ram_mib": 0
+      },
+      "pid": 11088,
+      "reserved_at": 1796590326.5147753,
+      "rid": "rl-ea100321184e",
+      "settled_at": 1796590387.0921428,
+      "settled_usage": {
+        "active_s": 60.531,
+        "in": 1205,
+        "out": 198
+      },
+      "state": "SETTLED",
+      "timeout_s": 240,
+      "token": "134410636329346762"
+    }
+  },
+  "source_disk": {
+    "admission": {
+      "2321877076": {
+        "available": 15705083904,
+        "free": 19899387904,
+        "held": 3657433088,
+        "held_by": [
+          "p09-coordinator-source-reports-brain",
+          "p11-scope-test4-20261206T124456",
+          "p09-base-service-sj-3ff304b61808-8561d898:disk",
+          "p11-scope-reg2-20261206T124801",
+          "p10-obs-prep-mut-no-owner-check"
+        ],
+        "label": "c:",
+        "need": 533940292,
+        "reserve": 536870912
+      }
+    },
+    "demands": [
+      {
+        "baseline": 0,
+        "bytes": 67108864,
+        "kind": "build",
+        "observe_growth": true,
+        "path": "c:\\hive-jobs\\sj-3ff304b61808",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 366522304,
+        "kind": "build",
+        "observe_growth": true,
+        "path": "c:\\hive-jobs\\sj-3ff304b61808",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 289940,
+        "kind": "output",
+        "observe_growth": true,
+        "path": "c:\\hive-jobs\\sj-3ff304b61808",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 91630576,
+        "kind": "temp",
+        "observe_growth": true,
+        "path": "c:\\hive-jobs\\sj-3ff304b61808",
+        "volume": 2321877076
+      },
+      {
+        "baseline": null,
+        "bytes": 8388608,
+        "kind": "output",
+        "observe_growth": false,
+        "path": "c:\\hive-work\\demo\\c5d",
+        "volume": 2321877076
+      }
+    ],
+    "fixture": false,
+    "observed_growth": {
+      "c:\\hive-jobs\\sj-3ff304b61808": 78087254,
+      "c:\\hive-work\\demo\\c5d": null
+    },
+    "op_key": "sj-3ff304b61808:disk",
+    "outcome": "error",
+    "pid": 11088,
+    "released_at": 1796590387.550381,
+    "reserve_bytes": 536870912,
+    "reserved_at": 1796590114.0449214,
+    "rid": "dk-05c4414e89a1",
+    "state": "RELEASED",
+    "supersedes": null,
+    "token": "134410636329346762"
+  },
+  "service_disk": {
+    "admission": {
+      "2321877076": {
+        "available": 18180694016,
+        "free": 19938107392,
+        "held": 1220542464,
+        "held_by": [
+          "p09-coordinator-source-reports-brain",
+          "p11-scope-test4-20261206T124456",
+          "p10-obs-prep-mut-forced-counts-clean"
+        ],
+        "label": "c:",
+        "need": 272629760,
+        "reserve": 536870912
+      }
+    },
+    "demands": [
+      {
+        "baseline": 0,
+        "bytes": 67108864,
+        "kind": "output",
+        "observe_growth": true,
+        "path": "c:\\hive-work\\demo\\service-e3036347c6\\out",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 4194304,
+        "kind": "export",
+        "observe_growth": true,
+        "path": "c:\\hive-work\\demo\\service-e3036347c6\\registry",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 201326592,
+        "kind": "temp",
+        "observe_growth": true,
+        "path": "c:\\hive-work\\demo\\service-e3036347c6\\tmp",
+        "volume": 2321877076
+      }
+    ],
+    "fixture": false,
+    "observed_growth": {
+      "c:\\hive-work\\demo\\service-e3036347c6\\out": 18200,
+      "c:\\hive-work\\demo\\service-e3036347c6\\registry": 0,
+      "c:\\hive-work\\demo\\service-e3036347c6\\tmp": 0
+    },
+    "op_key": "p09-base-service-sj-3ff304b61808-8561d898:disk",
+    "outcome": "ok",
+    "pid": 11088,
+    "released_at": 1796590387.615388,
+    "reserve_bytes": 536870912,
+    "reserved_at": 1796590074.3803165,
+    "rid": "dk-bc990fcccd7f",
+    "state": "RELEASED",
+    "supersedes": null,
+    "token": "134410636329346762"
+  },
+  "server_children_dead": [
+    {
+      "argv_sha256": "9ef5312399fa8e6760e35edd9c23501cc1b8ed1a02640093b303208f483d878b",
+      "at": 1796590075.0813167,
+      "created_suspended": true,
+      "env_CUDA_VISIBLE_DEVICES": "-1",
+      "exit_code": 0,
+      "job_assigned_before_resume": true,
+      "pid": 34392,
+      "resumed": true,
+      "role": "serve",
+      "start_token": "134410636757229801"
+    }
+  ],
+  "listener_absent": 27121,
+  "original_model_capture": {
+    "ok": true,
+    "sdk_version": "2.1.0",
+    "action": "capture",
+    "model": "openai/gpt-oss-20b",
+    "config": {
+      "autoFit": false,
+      "gpu": {
+        "splitStrategy": "evenly",
+        "disabledGpus": [],
+        "ratio": 1,
+        "numCpuExpertLayersRatio": "off"
+      },
+      "gpuStrictVramCap": false,
+      "maxParallelPredictions": 4,
+      "useUnifiedKvCache": true,
+      "offloadKVCacheToGpu": true,
+      "contextLength": 32768,
+      "promptTemplate": {
+        "type": "jinja",
+        "jinjaPromptTemplate": {
+          "template": "{#-\n  In addition to the normal inputs of `messages` and `tools`, this template also accepts the\n  following kwargs:\n  - \"builtin_tools\": A list, can contain \"browser\" and/or \"python\".\n  - \"model_identity\": A string that optionally describes the model identity.\n  - \"reasoning_effort\": A string that describes the reasoning effort, defaults to \"medium\".\n #}\n\n{#- Tool Definition Rendering ============================================== #}\n{%- macro render_typescript_type(param_spec, required_params, is_nullable=false) -%}\n    {%- if param_spec.type == \"array\" -%}\n        {%- if param_spec['items'] -%}\n            {%- if param_spec['items']['type'] == \"string\" -%}\n                {{- \"string[]\" }}\n            {%- elif param_spec['items']['type'] == \"number\" -%}\n                {{- \"number[]\" }}\n            {%- elif param_spec['items']['type'] == \"integer\" -%}\n                {{- \"number[]\" }}\n            {%- elif param_spec['items']['type'] == \"boolean\" -%}\n                {{- \"boolean[]\" }}\n            {%- else -%}\n                {%- set inner_type = render_typescript_type(param_spec['items'], required_params) -%}\n                {%- if inner_type == \"object | object\" or inner_type|length > 50 -%}\n                    {{- \"any[]\" }}\n                {%- else -%}\n                    {{- inner_type + \"[]\" }}\n                {%- endif -%}\n            {%- endif -%}\n            {%- if param_spec.nullable -%}\n                {{- \" | null\" }}\n            {%- endif -%}\n        {%- else -%}\n            {{- \"any[]\" }}\n            {%- if param_spec.nullable -%}\n                {{- \" | null\" }}\n            {%- endif -%}\n        {%- endif -%}\n    {%- elif param_spec.type is defined and param_spec.type is iterable and param_spec.type is not string and param_spec.type is not mapping and param_spec.type[0] is defined -%}\n        {#- Handle array of types like [\"object\", \"object\"] from Union[dict, list] #}\n        {%- if param_spec.type | length > 1 -%}\n            {{- param_spec.type | join(\" | \") }}\n        {%- else -%}\n            {{- param_spec.type[0] }}\n        {%- endif -%}\n    {%- elif param_spec.oneOf -%}\n        {#- Handle oneOf schemas - check for complex unions and fallback to any #}\n        {%- set has_object_variants = false -%}\n        {%- for variant in param_spec.oneOf -%}\n            {%- if variant.type == \"object\" -%}\n                {%- set has_object_variants = true -%}\n            {%- endif -%}\n        {%- endfor -%}\n        {%- if has_object_variants and param_spec.oneOf|length > 1 -%}\n            {{- \"any\" }}\n        {%- else -%}\n            {%- for variant in param_spec.oneOf -%}\n                {{- render_typescript_type(variant, required_params) -}}\n                {%- if variant.description %}\n                    {{- \"// \" + variant.description }}\n                {%- endif -%}\n                {%- if variant.default is defined %}\n                    {{ \"// default: \" + variant.default|tojson }}\n                {%- endif -%}\n                {%- if not loop.last %}\n                    {{- \" | \" }}\n                {% endif -%}\n            {%- endfor -%}\n        {%- endif -%}\n    {%- elif param_spec.type == \"string\" -%}\n        {%- if param_spec.enum -%}\n            {{- '\"' + param_spec.enum|join('\" | \"') + '\"' -}}\n        {%- else -%}\n            {{- \"string\" }}\n            {%- if param_spec.nullable %}\n                {{- \" | null\" }}\n            {%- endif -%}\n        {%- endif -%}\n    {%- elif param_spec.type == \"number\" -%}\n        {{- \"number\" }}\n    {%- elif param_spec.type == \"integer\" -%}\n        {{- \"number\" }}\n    {%- elif param_spec.type == \"boolean\" -%}\n        {{- \"boolean\" }}\n\n    {%- elif param_spec.type == \"object\" -%}\n        {%- if param_spec.properties -%}\n            {{- \"{\n\" }}\n            {%- for prop_name, prop_spec in param_spec.properties.items() -%}\n                {{- prop_name -}}\n                {%- if prop_name not in (param_spec.required or []) -%}\n                    {{- \"?\" }}\n                {%- endif -%}\n                {{- \": \" }}\n                {{ render_typescript_type(prop_spec, param_spec.required or []) }}\n                {%- if not loop.last -%}\n                    {{-\", \" }}\n                {%- endif -%}\n            {%- endfor -%}\n            {{- \"}\" }}\n        {%- else -%}\n            {{- \"object\" }}\n        {%- endif -%}\n    {%- else -%}\n        {{- \"any\" }}\n    {%- endif -%}\n{%- endmacro -%}\n\n{%- macro render_tool_namespace(namespace_name, tools) -%}\n    {{- \"## \" + namespace_name + \"\n\n\" }}\n    {{- \"namespace \" + namespace_name + \" {\n\n\" }}\n    {%- for tool in tools %}\n        {%- set tool = tool.function %}\n        {{- \"// \" + tool.description + \"\n\" }}\n        {{- \"type \"+ tool.name + \" = \" }}\n        {%- if tool.parameters and tool.parameters.properties %}\n            {{- \"(_: {\n\" }}\n            {%- for param_name, param_spec in tool.parameters.properties.items() %}\n                {%- if param_spec.description %}\n                    {{- \"// \" + param_spec.description + \"\n\" }}\n                {%- endif %}\n                {{- param_name }}\n                {%- if param_name not in (tool.parameters.required or []) -%}\n                    {{- \"?\" }}\n                {%- endif -%}\n                {{- \": \" }}\n                {{- render_typescript_type(param_spec, tool.parameters.required or []) }}\n                {%- if param_spec.default is defined -%}\n                    {%- if param_spec.enum %}\n                        {{- \", // default: \" + param_spec.default }}\n                    {%- elif param_spec.oneOf %}\n                        {{- \"// default: \" + param_spec.default }}\n                    {%- else %}\n                        {{- \", // default: \" + param_spec.default|tojson }}\n                    {%- endif -%}\n                {%- endif -%}\n                {%- if not loop.last %}\n                    {{- \",\n\" }}\n                {%- else %}\n                    {{- \"\n\" }}\n                {%- endif -%}\n            {%- endfor %}\n            {{- \"}) => any;\n\n\" }}\n        {%- else -%}\n            {{- \"() => any;\n\n\" }}\n        {%- endif -%}\n    {%- endfor %}\n    {{- \"} // namespace \" + namespace_name }}\n{%- endmacro -%}\n\n{%- macro render_builtin_tools(browser_tool, python_tool) -%}\n    {%- if browser_tool %}\n        {{- \"## browser\n\n\" }}\n        {{- \"// Tool for browsing.\n\" }}\n        {{- \"// The `cursor` appears in brackets before each browsing display: `[{cursor}]`.\n\" }}\n        {{- \"// Cite information from the tool using the following format:\n\" }}\n        {{- \"// `\u3010{cursor}\u2020L{line_start}(-L{line_end})?\u3011`, for example: `\u30106\u2020L9-L11\u3011` or `\u30108\u2020L3\u3011`.\n\" }}\n        {{- \"// Do not quote more than 10 words directly from the tool output.\n\" }}\n        {{- \"// sources=web (default: web)\n\" }}\n        {{- \"namespace browser {\n\n\" }}\n        {{- \"// Searches for information related to `query` and displays `topn` results.\n\" }}\n        {{- \"type search = (_: {\n\" }}\n        {{- \"query: string,\n\" }}\n        {{- \"topn?: number, // default: 10\n\" }}\n        {{- \"source?: string,\n\" }}\n        {{- \"}) => any;\n\n\" }}\n        {{- \"// Opens the link `id` from the page indicated by `cursor` starting at line number `loc`, showing `num_lines` lines.\n\" }}\n        {{- \"// Valid link ids are displayed with the formatting: `\u3010{id}\u2020.*\u3011`.\n\" }}\n        {{- \"// If `cursor` is not provided, the most recent page is implied.\n\" }}\n        {{- \"// If `id` is a string, it is treated as a fully qualified URL associated with `source`.\n\" }}\n        {{- \"// If `loc` is not provided, the viewport will be positioned at the beginning of the document or centered on the most relevant passage, if available.\n\" }}\n        {{- \"// Use this function without `id` to scroll to a new location of an opened page.\n\" }}\n        {{- \"type open = (_: {\n\" }}\n        {{- \"id?: number | string, // default: -1\n\" }}\n        {{- \"cursor?: number, // default: -1\n\" }}\n        {{- \"loc?: number, // default: -1\n\" }}\n        {{- \"num_lines?: number, // default: -1\n\" }}\n        {{- \"view_source?: boolean, // default: false\n\" }}\n        {{- \"source?: string,\n\" }}\n        {{- \"}) => any;\n\n\" }}\n        {{- \"// Finds exact matches of `pattern` in the current page, or the page given by `cursor`.\n\" }}\n        {{- \"type find = (_: {\n\" }}\n        {{- \"pattern: string,\n\" }}\n        {{- \"cursor?: number, // default: -1\n\" }}\n        {{- \"}) => any;\n\n\" }}\n        {{- \"} // namespace browser\n\n\" }}\n    {%- endif -%}\n\n    {%- if python_tool %}\n        {{- \"## python\n\n\" }}\n        {{- \"Use this tool to execute Python code in your chain of thought. The code will not be shown to the user. This tool should be used for internal reasoning, but not for code that is intended to be visible to the user (e.g. when creating plots, tables, or files).\n\n\" }}\n        {{- \"When you send a message containing Python code to python, it will be executed in a stateful Jupyter notebook environment. python will respond with the output of the execution or time out after 120.0 seconds. The drive at '/mnt/data' can be used to save and persist user files. Internet access for this session is UNKNOWN. Depends on the cluster.\n\n\" }}\n    {%- endif -%}\n{%- endmacro -%}\n\n{#- System Message Construction ============================================ #}\n{%- macro build_system_message() -%}\n    {%- if model_identity is not defined %}\n        {%- set model_identity = \"You are ChatGPT, a large language model trained by OpenAI.\" %}\n    {%- endif %}\n    {{- model_identity + \"\n\" }}\n    {{- \"Knowledge cutoff: 2024-06\n\" }}\n    {{- \"Current date: \" + strftime_now(\"%Y-%m-%d\") + \"\n\n\" }}\n    {%- if reasoning_effort is not defined %}\n        {%- set reasoning_effort = \"medium\" %}\n    {%- endif %}\n    {{- \"Reasoning: \" + reasoning_effort + \"\n\n\" }}\n    {%- if builtin_tools %}\n        {{- \"# Tools\n\n\" }}\n        {%- set available_builtin_tools = namespace(browser=false, python=false) %}\n        {%- for tool in builtin_tools %}\n            {%- if tool == \"browser\" %}\n                {%- set available_builtin_tools.browser = true %}\n            {%- elif tool == \"python\" %}\n                {%- set available_builtin_tools.python = true %}\n            {%- endif %}\n        {%- endfor %}\n        {{- render_builtin_tools(available_builtin_tools.browser, available_builtin_tools.python) }}\n    {%- endif -%}\n    {{- \"# Valid channels: analysis, commentary, final. Channel must be included for every message.\" }}\n    {%- if tools -%}\n        {{- \"\nCalls to these tools must go to the commentary channel: 'functions'.\" }}\n    {%- endif -%}\n{%- endmacro -%}\n\n{#- Main Template Logic ================================================= #}\n{#- Set defaults #}\n\n{#- Render system message #}\n{{- \"<|start|>system<|message|>\" }}\n{{- build_system_message() }}\n{{- \"<|end|>\" }}\n\n{#- Extract developer message #}\n{%- if messages[0].role == \"developer\" or messages[0].role == \"system\" %}\n    {%- set developer_message = messages[0].content %}\n    {%- set loop_messages = messages[1:] %}\n{%- else %}\n    {%- set developer_message = \"\" %}\n    {%- set loop_messages = messages %}\n{%- endif %}\n\n{#- Render developer message #}\n{%- if developer_message or tools %}\n    {{- \"<|start|>developer<|message|>\" }}\n    {%- if developer_message %}\n        {{- \"# Instructions\n\n\" }}\n        {{- developer_message }}\n    {%- endif %}\n    {%- if tools -%}\n        {{- \"\n\n\" }}\n        {{- \"# Tools\n\n\" }}\n        {{- render_tool_namespace(\"functions\", tools) }}\n    {%- endif -%}\n    {{- \"<|end|>\" }}\n{%- endif %}\n\n{#- Render messages #}\n{%- set last_tool_call = namespace(name=none) %}\n{%- for message in loop_messages -%}\n    {#- At this point only assistant/user/tool messages should remain #}\n    {%- if message.role == 'assistant' -%}\n        {#- Checks to ensure the messages are being passed in the format we expect #}\n        {%- if \"content\" in message %}\n            {%- if \"<|channel|>analysis<|message|>\" in message.content or \"<|channel|>final<|message|>\" in message.content %}\n                {{- raise_exception(\"You have passed a message containing <|channel|> tags in the content field. Instead of doing this, you should pass analysis messages (the string between '<|message|>' and '<|end|>') in the 'thinking' field, and final messages (the string between '<|message|>' and '<|end|>') in the 'content' field.\") }}\n            {%- endif %}\n        {%- endif %}\n        {%- if \"thinking\" in message %}\n            {%- if \"<|channel|>analysis<|message|>\" in message.thinking or \"<|channel|>final<|message|>\" in message.thinking %}\n                {{- raise_exception(\"You have passed a message containing <|channel|> tags in the thinking field. Instead of doing this, you should pass analysis messages (the string between '<|message|>' and '<|end|>') in the 'thinking' field, and final messages (the string between '<|message|>' and '<|end|>') in the 'content' field.\") }}\n            {%- endif %}\n        {%- endif %}\n        {%- if \"tool_calls\" in message %}\n            {#- We assume max 1 tool call per message, and so we infer the tool call name #}\n            {#- in \"tool\" messages from the most recent assistant tool call name #}\n            {%- set tool_call = message.tool_calls[0] %}\n            {%- if tool_call.function %}\n                {%- set tool_call = tool_call.function %}\n            {%- endif %}\n            {%- if message.content and message.thinking %}\n                {{- raise_exception(\"Cannot pass both content and thinking in an assistant message with tool calls! Put the analysis message in one or the other, but not both.\") }}\n            {%- elif message.content %}\n                {{- \"<|start|>assistant<|channel|>analysis<|message|>\" + message.content + \"<|end|>\" }}\n            {%- elif message.thinking %}\n                {{- \"<|start|>assistant<|channel|>analysis<|message|>\" + message.thinking + \"<|end|>\" }}\n            {%- endif %}\n            {{- \"<|start|>assistant to=\" }}\n            {{- \"functions.\" + tool_call.name + \"<|channel|>commentary \" }}\n            {{- (tool_call.content_type if tool_call.content_type is defined else \"json\") + \"<|message|>\" }}\n            {{- tool_call.arguments|tojson }}\n            {{- \"<|call|>\" }}\n            {%- set last_tool_call.name = tool_call.name %}\n        {%- elif loop.last and not add_generation_prompt %}\n            {#- Only render the CoT if the final turn is an assistant turn and add_generation_prompt is false #}\n            {#- This is a situation that should only occur in training, never in inference. #}\n            {%- if \"thinking\" in message %}\n                {{- \"<|start|>assistant<|channel|>analysis<|message|>\" + message.thinking + \"<|end|>\" }}\n            {%- endif %}\n            {#- <|return|> indicates the end of generation, but <|end|> does not #}\n            {#- <|return|> should never be an input to the model, but we include it as the final token #}\n            {#- when training, so the model learns to emit it. #}\n            {{- \"<|start|>assistant<|channel|>final<|message|>\" + message.content + \"<|return|>\" }}\n        {%- else %}\n            {#- CoT is dropped during all previous turns, so we never render it for inference #}\n            {{- \"<|start|>assistant<|channel|>final<|message|>\" + message.content + \"<|end|>\" }}\n            {%- set last_tool_call.name = none %}\n        {%- endif %}\n    {%- elif message.role == 'tool' -%}\n        {%- if last_tool_call.name is none %}\n            {{- raise_exception(\"Message has tool role, but there was no previous assistant message with a tool call!\") }}\n        {%- endif %}\n        {{- \"<|start|>functions.\" + last_tool_call.name }}\n        {{- \" to=assistant<|channel|>commentary<|message|>\" + message.content|tojson + \"<|end|>\" }}\n    {%- elif message.role == 'user' -%}\n        {{- \"<|start|>user<|message|>\" + message.content + \"<|end|>\" }}\n    {%- endif -%}\n{%- endfor -%}\n\n{#- Generation prompt #}\n{%- if add_generation_prompt -%}\n<|start|>assistant\n{%- endif -%}"
+        }
+      },
+      "ropeFrequencyBase": false,
+      "ropeFrequencyScale": false,
+      "evalBatchSize": 2048,
+      "physicalBatchSize": 512,
+      "flashAttention": true,
+      "contextCheckpoints": 32,
+      "reasoningBudgetMessage": "",
+      "speculativeDraftMtp": false,
+      "speculativeDraftSimple": false,
+      "speculativeDraftModel": "",
+      "speculativeDraftMaxTokens": 3,
+      "speculativeDraftMinTokens": 0,
+      "speculativeDraftMinContinueProbability": 0,
+      "keepModelInMemory": true,
+      "seed": false,
+      "useFp16ForKVCache": true,
+      "tryMmap": true,
+      "tryDirectIO": false,
+      "lazyMode": "auto",
+      "llamaCppArgumentsOverride": {
+        "enabled": false,
+        "disabledParameters": [],
+        "overrideParameters": [],
+        "excludeAllConfig": false
+      },
+      "numExperts": 4,
+      "llamaKCacheQuantizationType": false,
+      "llamaVCacheQuantizationType": false
+    },
+    "info": {
+      "type": "llm",
+      "modelKey": "openai/gpt-oss-20b",
+      "format": "gguf",
+      "displayName": "GPT-OSS 20B",
+      "publisher": "openai",
+      "path": "openai/gpt-oss-20b",
+      "sizeBytes": 12109664217,
+      "indexedModelIdentifier": "openai/gpt-oss-20b",
+      "deviceIdentifier": null,
+      "paramsString": "20B",
+      "architecture": "gpt-oss",
+      "quantization": {
+        "name": "MXFP4",
+        "bits": 4
+      },
+      "variants": [
+        "openai/gpt-oss-20b@mxfp4"
+      ],
+      "selectedVariant": "openai/gpt-oss-20b@mxfp4",
+      "identifier": "openai/gpt-oss-20b",
+      "instanceReference": "MMeDKMrj6o8UkqJyIyh4WuW8",
+      "ttlMs": null,
+      "vision": false,
+      "trainedForToolUse": true,
+      "maxContextLength": 131072,
+      "contextLength": 32768
+    },
+    "loaded": [
+      {
+        "identifier": "openai/gpt-oss-20b",
+        "path": "openai/gpt-oss-20b"
+      }
+    ]
+  },
+  "loaded_settings_unchanged": true,
+  "current_checkpoint": null,
+  "supervisor": {
+    "heartbeat_at": 1796590540.1907096,
+    "owner": "sup-11088-3233e5",
+    "pid": 11088,
+    "token": "134410636329346762"
+  },
+  "control": {
+    "maintenance_hold": true,
+    "pause": true,
+    "stop": false
+  },
+  "runtime_sources_stable": true,
+  "useful_task_accepted": false,
+  "specialist_label": false,
+  "selection": "none",
+  "basis": "Root independently joined raw request/response hashes, service proofs and canonical settlements; no rerun.",
+  "readback_attempts": [
+    {
+      "result": "failed before report write",
+      "operation": "Get-NetTCPConnection -LocalPort 27121 -State Listen",
+      "exit": 1,
+      "reason": "PowerShell cmdlet exits nonzero when no matching port; no listener conclusion used from that attempt"
+    },
+    {
+      "result": "pass",
+      "operation": "existing AR._netstat_listeners",
+      "listeners": []
+    }
+  ]
+}

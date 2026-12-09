@@ -1,0 +1,78 @@
+{
+  "schema": "hive-p09-adapter-lifecycle-final-review-v1",
+  "reviewer": {"model": "Sonnet 5.5 (high)", "independent": true, "extra_spend_usd": 0, "mode": "read-only; no tests, probes, torch, model, supervisor or canonical write"},
+  "repo": {"path": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87", "dirty_tree_preserved": true},
+  "root_hold": {"rid": "dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "matches_live_start_token": true, "read_via": "closed ReadOnlyStore C:/hive-work/demo/c5d", "checked": "at start and immediately before the report write"},
+  "hashes_sha256": {
+    "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+    "tests/test_adapter_lifecycle.py": "65f7c1e4088ec1b67004f4218f9e768d84f0a7e21fb8dac93fb561d22b28004f",
+    "tests/test_adapter_binding.py": "abcfec664cf647502891dcbc9e3deb17b73a113b63ec4ff9b255c2b7289fbc7a",
+    "src/hive/resource_leases.py": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638",
+    "src/hive/local_profile.py": "8b464290bbc256672bc31f2d6f9d77b01c82b5238e2b786fe265295bb6d3b972",
+    "src/hive/disk_admission.py": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+    "src/hive/m2_model.py": "24d31812aacfc849de8aeba208db8581dfb192bd41f4ea16c5e17c715a12cd50 (CHANGING: owned by another worker, not reviewed, not final)"
+  },
+  "runtime_hash_stable_during_review": true,
+  "verdict": {
+    "supervised_cpu_fixture_stub_probes": "NO BLOCKER FOUND in adapter_runtime.py / adapter_learning.py; safe to run supervised once conditions P1-P5 hold",
+    "same_process_gated_callback": "runtime side safe; conditional on boundaries not yet built (C1-C6); the normal gated path is NOT claimed tested",
+    "s3_owner_death_recovery_missing": "acceptable only for a supervised, operator-aware run; not for unattended use until O1",
+    "specialist_claim": false
+  },
+  "closure": {
+    "B1_report_before_release": {"status": "closed", "where": "adapter_runtime.py:662-690, 877-890", "tests": ["test_adapter_lifecycle.py:577", ":596", ":607", ":864"]},
+    "exact_active_s": {"status": "closed", "where": "adapter_runtime.py:674,655; adapter_learning.py:315", "tests": [":590", ":883"]},
+    "B2_no_reused_lease_or_old_out": {"status": "closed", "where": "adapter_runtime.py:610-628, 858, 867", "tests": [":618", ":895"]},
+    "B3_no_invented_target_criterion_deadline_diagnostics": {"status": "closed", "where": "adapter_runtime.py:245-264, 923; adapter_learning.py:221", "tests": [":704", ":710", ":720", ":728", ":734", ":910"], "residual": "torch do_step wiring not exercised with torch; read line by line, no defect found"},
+    "B4_exceptions_reach_close_report_first": {"status": "closed", "where": "adapter_runtime.py:972-974", "tests": [":922", ":930", ":953", ":981", ":1000"]},
+    "B5_hash_frozen": {"status": "closed (process)", "note": "any later byte change to adapter_runtime.py invalidates engine_sha256, bindings, approvals"},
+    "G1_same_owner_joined_children": {"status": "closed", "where": "adapter_runtime.py:630-648", "tests": [":644", ":662", ":683", ":963"], "behavior": "own RESERVED/UNKNOWN children settled error at FULL charge via RL.settle before the parent; foreign child untouched, parent UNKNOWN, disk UNCERTAIN"},
+    "S2_watchdog": {"status": "closed", "where": "adapter_runtime.py:549-595, 896-902", "tests": [":749", ":981"], "limit": "kills children only; cannot unstick a hung owner main thread"},
+    "S5_fixed_port_listener_identity": {"status": "closed for its claim", "where": "adapter_runtime.py:736-759, 946-960; adapter_learning.py:323-328", "tests": [":766", ":783", ":793"], "limit": "point checks (ready, after stub probes, after gated), not continuous"},
+    "S1_root": {"status": "seen", "where": "resource_leases.py:918"},
+    "G2_root_m2": {"status": "not reviewed (m2 bytes changing); runtime G1 settle independently covers a leaked child"}
+  },
+  "blockers_for_actual_run": [],
+  "launch_conditions": [
+    {"id": "P1", "text": "adapter_runtime.py and adapter_learning.py hashes unchanged (verified)"},
+    {"id": "P2", "text": "re-run focused + root shared tests on the FINAL m2_model.py bytes before launch; probe_all drives m2_model.Model(stub=True)"},
+    {"id": "P3", "text": "owner process must survive to close: do not run under a tool call or console whose timeout/kill can take the tree down (that is the S3 owner-death path)"},
+    {"id": "P4", "text": "pre-flight: no existing UNKNOWN CPU hold or UNCERTAIN disk hold besides the intended root hold"},
+    {"id": "P5", "text": "if the criterion is never met the run trains to about timeout_s - margin_s (1580 s default) then ends lease_deadline with an error settle; run-002 met it in 7 steps"}
+  ],
+  "s3_assessment": {
+    "arises_from": ["owner death", "unconfirmed child exit", "foreign joined child", "refused parent settle"],
+    "containment": "job kills children on owner death; CPU slot held per device only (GPU leases unaffected); disk hold about 260 MiB; maintenance keeps yielding while a live lease exists",
+    "recovery": "disk: DA.confirm_released (authority+evidence); lease: no sanctioned API (reconcile_occupancy refuses, settle refuses non-owner) so a canonical store edit needing Ian's go; agree it before the run",
+    "supervised_run_acceptable": true,
+    "unattended_acceptable": false
+  },
+  "gated_callback_conditions": [
+    {"id": "C1", "text": "callback must raise on failed gated assertions; the runtime records stages.gated.result but does not grade it (plumbing_complete can be true with a failing result dict)"},
+    {"id": "C2", "text": "Model(..., occupancy_parent=op.lease['rid']), short per-call timeout (~60 s), strictly sequential, no threads outliving the callback; each joined child books its full reservation against the active_s budget"},
+    {"id": "C3", "text": "do not call op.close / op.job.kill / op.job.start or mutate existing report keys from the callback (op.close would skip finalize, so report.json is never written)"},
+    {"id": "C4", "text": "for a fixed-port endpoint call public AR.owned_listener(port, serve pid, serve start_token from op.job.records(), ready['pid']) right before the first request; run with port=N equal to the dispatch endpoint"},
+    {"id": "C5", "text": "gate canonically active (HIVE_RESOURCE_FIXTURE=1 refuses live dispatch); m2 final bytes, the evaluation_candidate seam and test_adapter_selection need their own review"},
+    {"id": "C6", "text": "write approval, adapter_slot, runtime_sha256 pin and dispatch entry only after P1/P2 hold"}
+  ],
+  "optional_future_improvements": [
+    {"id": "O1", "text": "owner-dead reconcile (pid+token gone and children.jsonl identities gone, then settle error + confirm_released): closes S3"},
+    {"id": "O2", "text": "run_fixture returns normally and the CLI prints status complete even when close demotes the outcome to unknown; callers must check report.closing.outcome"},
+    {"id": "O3", "text": "confirm_exited waits direct children only; query job active-process count to prove descendants gone"},
+    {"id": "O4", "text": "serve_worker writes ready.json non-atomically; tiny partial-read chance causes a safe but wasteful spurious failure (changes engine hash: batch with another edit)"},
+    {"id": "O5", "text": "listener proof is point-in-time, not continuous"},
+    {"id": "O6", "text": "watchdog kills children but cannot unstick a hung owner main thread; bound callback calls"},
+    {"id": "O7", "text": "monitor can trip between the last check and halt(), flagging yield_control on an ok run (conservative, cosmetic)"},
+    {"id": "O8", "text": "TRAIN_SAVE_GRACE_S=30 may be too short for the trainer's post-stop digest/save; safe loss, non-criterion path only"},
+    {"id": "O9", "text": "netstat parse expects English LISTENING; localized OS fails closed"},
+    {"id": "O10", "text": "_settle_joined uses private RL._anchor"}
+  ],
+  "limitations": [
+    "nothing run; findings from source, the author's reports and retained tests; the 129+10 pass was not independently reproduced",
+    "torch/PEFT, real server, probe_all v3 and the gated seam never exercised end to end",
+    "m2_model.py, test_adapter_selection, G2 and selection/checkpoint boundaries not reviewed (bytes changing under another worker)",
+    "TOCTOU base hash vs load and loaded_template_matches may be False on a real run: author's earlier gaps, unchanged",
+    "no canonical writes, no disk admission (no probe), no files touched other than these two reports"
+  ]
+}

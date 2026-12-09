@@ -1,0 +1,1113 @@
+{
+  "outcomes": {
+    "annotation_rejections": [],
+    "conflicts": [],
+    "coverage": {
+      "attempts": 5,
+      "by_outcome_class": {
+        "infrastructure_failure": 1,
+        "verified": 1
+      },
+      "collected": 2,
+      "composition_gateway_calls_measured": 0,
+      "dedup": {
+        "invocations": 0,
+        "usage_observations": 0,
+        "usage_rows": 0
+      },
+      "effort_complete_records": 2,
+      "effort_incomplete_records": 0,
+      "evidence_classes": {
+        "unknown_task_class": 2
+      },
+      "excluded": 0,
+      "execution_data_kinds": {
+        "real": 2
+      },
+      "refs_checked": 20,
+      "refs_failed_or_missing": 0,
+      "requested": 2,
+      "skill_applicability_labels": {
+        "negative": 0,
+        "positive": 0,
+        "unknown": 2
+      },
+      "split_groups": 2,
+      "superseded_steps": 0,
+      "task_evidence_classes": {
+        "unknown": 2
+      }
+    },
+    "document_sha256": "74c4413c9bada9c9e77fc15fe3380c2a6024bcb03e6c71a2ec35ab3c83fea932",
+    "exclusions": [],
+    "limitations": [
+      "task_evidence_class is UNKNOWN for every canonical job unless a hash-backed declaration restricts it (controlled/synthetic/fixture); execution_data_kind=real only identifies the execution store, so no job is certified as natural task data",
+      "task_family and version identities are reported only where the record exposes them; null carries a reason",
+      "native token/cache usage is unknown unless a per-request observation exists",
+      "lineage merging is conservative: tasks sharing an immutable input hash or ancestry are one group",
+      "actual model identity of native harness work is unknown unless recorded"
+    ],
+    "read_only": {
+      "artifacts_put": 0,
+      "model_calls": 0,
+      "native_execution": 0,
+      "store_mode": "sqlite mode=ro, query_only",
+      "writes": 0
+    },
+    "records": [
+      {
+        "actual_runtime": {
+          "model": {
+            "source": "episode.provenance.model",
+            "value": "openai/gpt-oss-20b"
+          },
+          "providers": null,
+          "route": {
+            "source": "attempt leases/native invocations",
+            "value": "local gateway (m2_model.source_call)"
+          },
+          "workflow": {
+            "source": "episode.provenance.workflow",
+            "value": "source_workflow"
+          }
+        },
+        "attempts": [
+          {
+            "attempt": 1,
+            "ended_in": null,
+            "rejected": true,
+            "steps": [
+              {
+                "attempt": 1,
+                "kind": "apply",
+                "name": "apply#1",
+                "op_key": "sj-1d99fba7bbc6:apply#1:1",
+                "outcome": "rejected",
+                "receipt_sha256": "3633412f704e33a5f4734f8878ef0f409a986220c5ec5a041b8abc634df6f053",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 1,
+                "kind": "packet",
+                "name": "packet#1",
+                "op_key": "sj-1d99fba7bbc6:packet#1:1",
+                "outcome": "done",
+                "packet_sha256": "3513ff65e3bf56738669a4ba5edb6f92394222ee1c3b5455947ed456a4415761",
+                "receipt_sha256": "d84f818cab13cfd448f0829f4a014f4f74e133632214e63dc54ccd0b43130943",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 1,
+                "kind": "propose",
+                "lease_reserved": {
+                  "category": "local_inference",
+                  "fixture": false,
+                  "in": 2647,
+                  "out": 28672,
+                  "timeout_s": 180
+                },
+                "name": "propose#1",
+                "op_key": "sj-1d99fba7bbc6:propose#1:1",
+                "outcome": "finish:stop",
+                "receipt_sha256": "4ac769ef0c52e791d59e8141327b0ce33a12538385ab1e4d20012d00acb976fc",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "active_s": 2.844,
+                  "calls": 1,
+                  "in": 1863,
+                  "lease": "rl-1d7572fa25a6",
+                  "out": 417,
+                  "outcome": "ok",
+                  "source": "gateway lease via sj-1d99fba7bbc6:propose#1:1",
+                  "status": "known"
+                }
+              }
+            ],
+            "superseded_steps": 0
+          },
+          {
+            "attempt": 2,
+            "ended_in": null,
+            "rejected": true,
+            "steps": [
+              {
+                "attempt": 2,
+                "kind": "apply",
+                "name": "apply#2",
+                "op_key": "sj-1d99fba7bbc6:apply#2:1",
+                "outcome": "rejected",
+                "receipt_sha256": "71bdaddd1fb4d28961aca454505c71319d2630a284ef714870b27d6b3f50dd02",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 2,
+                "kind": "packet",
+                "name": "packet#2",
+                "op_key": "sj-1d99fba7bbc6:packet#2:1",
+                "outcome": "done",
+                "packet_sha256": "7623ea7d5cdf10de5a8a6a3987cae99b5d3df9c6ce91bc9b25d0a0dc3a4f0112",
+                "receipt_sha256": "726664e9f975a1d75c03ed8e2128bb0cb73546d42abe5eec429cdbe2e4780a94",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 2,
+                "kind": "propose",
+                "lease_reserved": {
+                  "category": "local_inference",
+                  "fixture": false,
+                  "in": 2717,
+                  "out": 28672,
+                  "timeout_s": 180
+                },
+                "name": "propose#2",
+                "op_key": "sj-1d99fba7bbc6:propose#2:1",
+                "outcome": "finish:stop",
+                "receipt_sha256": "86c7841f8e2de40fa39c833a15a1e606058047e46dcec70df5e526bb2311289a",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "active_s": 0.828,
+                  "calls": 1,
+                  "in": 1914,
+                  "lease": "rl-dd757ab606c8",
+                  "out": 118,
+                  "outcome": "ok",
+                  "source": "gateway lease via sj-1d99fba7bbc6:propose#2:1",
+                  "status": "known"
+                }
+              }
+            ],
+            "superseded_steps": 0
+          },
+          {
+            "attempt": 3,
+            "ended_in": null,
+            "rejected": true,
+            "steps": [
+              {
+                "attempt": 3,
+                "kind": "apply",
+                "name": "apply#3",
+                "op_key": "sj-1d99fba7bbc6:apply#3:1",
+                "outcome": "rejected",
+                "receipt_sha256": "a0d27b882a1e5e2a9d480c3f2895ddeff42359200c3d844da8082ab28b522c02",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 3,
+                "kind": "packet",
+                "name": "packet#3",
+                "op_key": "sj-1d99fba7bbc6:packet#3:1",
+                "outcome": "done",
+                "packet_sha256": "791b9ed6cc6456d53ea24a93e56427478c98b1c71b4393a2220ccdcd265b69f0",
+                "receipt_sha256": "c58a20c0efd4a941cac2e16ac6c8823309b2969a7502c32bf75b7694de7e7bf3",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 3,
+                "kind": "propose",
+                "lease_reserved": {
+                  "category": "local_inference",
+                  "fixture": false,
+                  "in": 2712,
+                  "out": 28672,
+                  "timeout_s": 180
+                },
+                "name": "propose#3",
+                "op_key": "sj-1d99fba7bbc6:propose#3:1",
+                "outcome": "finish:stop",
+                "receipt_sha256": "4a3f6dbbcc09109fe216965f382d713999d4a79e98ab6dded29a2b567d8af3cf",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "active_s": 0.937,
+                  "calls": 1,
+                  "in": 1915,
+                  "lease": "rl-2aa91dc50f5c",
+                  "out": 145,
+                  "outcome": "ok",
+                  "source": "gateway lease via sj-1d99fba7bbc6:propose#3:1",
+                  "status": "known"
+                }
+              }
+            ],
+            "superseded_steps": 0
+          }
+        ],
+        "corrections": [],
+        "data_kind": "real",
+        "episodes": [
+          {
+            "episode_key": "source/episode/sj-1d99fba7bbc6!FAILED:3",
+            "failure_class": "WRONG_OUTPUT",
+            "outcome": "FAILED"
+          }
+        ],
+        "evidence_class": "unknown_task_class",
+        "execution_data_kind": {
+          "scope": "identifies the execution store/job kind (executable_skills.data_kind), not the natural origin of the task input/data",
+          "value": "real"
+        },
+        "job_steps": [
+          {
+            "attempt": null,
+            "kind": "prepare",
+            "name": "prepare",
+            "op_key": "sj-1d99fba7bbc6:prepare:1",
+            "outcome": "done",
+            "receipt_sha256": "68766478518cdd720620481aefe23c34daff4a272ef9557e7c2a9d7266ba3c09",
+            "state": "DONE",
+            "superseded": false,
+            "tool_seconds": null,
+            "tries": 1,
+            "usage": {
+              "status": "not_model_step"
+            }
+          }
+        ],
+        "machine_demand": {
+          "source": "gateway leases (reservations, not measurements)",
+          "value": {
+            "leases": 3,
+            "max_timeout_s": 180,
+            "reserved_in": 8076,
+            "reserved_out": 86016
+          }
+        },
+        "native_invocations": [],
+        "operating_conditions": {
+          "background": false,
+          "fixture_lease": false,
+          "lease_categories": [
+            "local_inference"
+          ],
+          "machine_load": {
+            "unknown_reason": "no machine-load/thermal/queue telemetry is attached to the task record",
+            "value": null
+          }
+        },
+        "outcome": {
+          "basis": "FAILED/FAILED failure_class=MODEL: the run did not test the skill",
+          "class": "infrastructure_failure",
+          "grounding": {
+            "episode": "NOT_VERIFIED",
+            "failure": null
+          },
+          "job_outcome": "FAILED",
+          "job_state": "FAILED",
+          "label_note": "infrastructure failure is never a skill-applicability negative",
+          "skill_applicability_label": null
+        },
+        "refs": [
+          {
+            "outcome_bearing": true,
+            "ref": "artifacts/1d99fba7bbc65938cd945f5e970ad1359a4c1c5110cfa0b89c2966ef1f4985a0.json",
+            "role": "contract",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/6bd46f6ac37285e29a168fe8fe57e681d2a296f9a87f0d22b8531eed25830fd9.json",
+            "role": "packet:packet_ref",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/c25fd06e3f5668d5268399ee16fee597759f0b6ae5c55a34246096d384b6da4e.json",
+            "role": "propose:reply_ref",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/e200a63697575f1ded36f5a303accc9ae9982152282fa99f31d8d33423bda49a.json",
+            "role": "packet:packet_ref",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/de2152c92aa1fe5fa11e3019638c237027c38902c497f17d273b59db8d400827.json",
+            "role": "propose:reply_ref",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/94c7c8c48cc55c72f068d658307609233a63aa46d5b209225e99c9781783f0fa.json",
+            "role": "packet:packet_ref",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/869adb00153d721e1eac407735f15dcc5a591975f570bf29dfb52aa093045c74.json",
+            "role": "propose:reply_ref",
+            "status": "ok"
+          }
+        ],
+        "requirement": {
+          "contract_ref": "artifacts/1d99fba7bbc65938cd945f5e970ad1359a4c1c5110cfa0b89c2966ef1f4985a0.json",
+          "identity": {
+            "source": "contract artifact digest",
+            "value": "1d99fba7bbc65938cd945f5e970ad1359a4c1c5110cfa0b89c2966ef1f4985a0"
+          },
+          "revision": {
+            "source": "job record",
+            "value": 1
+          }
+        },
+        "skill_invocations": [],
+        "source_lineage": {
+          "ancestors": [],
+          "annotation_split_group": null,
+          "basis": "transitive merge of task, ancestor job ids, input CONTENT hashes (path/repo/filename provenance does not separate copies) and declared group names; family alone is not independence",
+          "conflict": false,
+          "declared_split_group": "hive-resource-readiness",
+          "group_members": [
+            "sj-1d99fba7bbc6"
+          ],
+          "input_content_hashes": [],
+          "input_fingerprints": [],
+          "split_group": "hive-resource-readiness"
+        },
+        "task_evidence_class": {
+          "unknown_reason": "no bound declaration of the task input/data class is recorded for this task (canonical jobs do not carry one)",
+          "value": null
+        },
+        "task_family": {
+          "source": "derived from the episode objective (skill family rule)",
+          "value": "measured-hive-readiness-mismatch-eligible-reported"
+        },
+        "task_id": "sj-1d99fba7bbc6",
+        "task_kind": "source_job",
+        "total_effort": {
+          "active_s": {
+            "known_attempts": 3,
+            "unknown_attempts": 0,
+            "value": 4.609
+          },
+          "calls": {
+            "known_attempts": 3,
+            "unknown_attempts": 0,
+            "value": 3
+          },
+          "complete": true,
+          "consistent_with_job_report": true,
+          "in": {
+            "known_attempts": 3,
+            "unknown_attempts": 0,
+            "value": 5692
+          },
+          "included_in_gateway": 0,
+          "model_attempts": 3,
+          "out": {
+            "known_attempts": 3,
+            "unknown_attempts": 0,
+            "value": 680
+          },
+          "reported_by_job": {
+            "active_s": 4.609,
+            "calls": 3,
+            "in": 5692,
+            "out": 680
+          },
+          "unknown_attempts": 0
+        },
+        "unchosen_alternatives": {
+          "outcome": "UNKNOWN",
+          "reason": "only the executed route/model/skill is observed; the unchosen alternatives were never run, so counterfactual outcomes are unknown (not negative)"
+        },
+        "versions": {
+          "checker": {
+            "source": "verified contract digest + its check/behavior definitions",
+            "value": {
+              "behavior_sha256": null,
+              "checks_sha256": "fea41c70d3b401652ad0c806cac954f761a8190af618e54a69699d94ee85d6be",
+              "contract_sha256": "1d99fba7bbc65938cd945f5e970ad1359a4c1c5110cfa0b89c2966ef1f4985a0"
+            }
+          },
+          "checker_names": {
+            "source": "contract.checks names (names only; not a version)",
+            "value": [
+              "independent-occupied-slot-check"
+            ]
+          },
+          "prompt": {
+            "source": "packet receipts (content digests)",
+            "value": [
+              "3513ff65e3bf56738669a4ba5edb6f92394222ee1c3b5455947ed456a4415761",
+              "7623ea7d5cdf10de5a8a6a3987cae99b5d3df9c6ce91bc9b25d0a0dc3a4f0112",
+              "791b9ed6cc6456d53ea24a93e56427478c98b1c71b4393a2220ccdcd265b69f0"
+            ]
+          },
+          "retrieval": {
+            "source": "job.skills + skill invocations",
+            "value": {
+              "invocations": [],
+              "skills": {
+                "invoked": null,
+                "retrieval": {
+                  "ids": [],
+                  "route": null,
+                  "state": "ok"
+                },
+                "retrieved": [
+                  "none"
+                ]
+              }
+            }
+          },
+          "skill": {
+            "unknown_reason": "no skill invoked",
+            "value": null
+          },
+          "tool": {
+            "unknown_reason": "no executable/code/descriptor pin is recorded for the check tools (unpinned executables: ['C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe'])",
+            "value": null
+          },
+          "tool_names": {
+            "source": "contract.checks argv[0] (names only; not a version)",
+            "value": [
+              "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe"
+            ]
+          },
+          "workflow": {
+            "source": "episode.provenance.workflow",
+            "value": "source_workflow"
+          }
+        }
+      },
+      {
+        "actual_runtime": {
+          "model": {
+            "source": "episode.provenance.model",
+            "value": "openai/gpt-oss-20b"
+          },
+          "providers": null,
+          "route": {
+            "source": "attempt leases/native invocations",
+            "value": "local gateway (m2_model.source_call)"
+          },
+          "workflow": {
+            "source": "episode.provenance.workflow",
+            "value": "source_workflow"
+          }
+        },
+        "attempts": [
+          {
+            "attempt": 1,
+            "ended_in": "failed:CHECK_FAILED",
+            "rejected": false,
+            "steps": [
+              {
+                "attempt": 1,
+                "kind": "apply",
+                "name": "apply#1",
+                "op_key": "sj-bddbc30736d9:apply#1:1",
+                "outcome": "applied",
+                "receipt_sha256": "657c811f6957bceb80447b4db5783a81a309e820cc3bd4f7f6d17b0a0226ec3b",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 1,
+                "kind": "check",
+                "name": "check#1",
+                "op_key": "sj-bddbc30736d9:check#1:1",
+                "outcome": "failed:CHECK_FAILED",
+                "receipt_sha256": "c1f0e49b13e17080a7ae5acde6e5f696a6280132a61383e98f4e2f142edb7f0f",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": 0.19,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 1,
+                "kind": "packet",
+                "name": "packet#1",
+                "op_key": "sj-bddbc30736d9:packet#1:1",
+                "outcome": "done",
+                "packet_sha256": "f6b9251efbfeba7e0fa2458b99b81b62ba5c9e02fec9959f9ad9d3e4fd19d673",
+                "receipt_sha256": "444f8fd9c1cd9962da852ade09e9f2eca18e1bb0cedb543771a7a7af2acb0ea8",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 1,
+                "kind": "propose",
+                "lease_reserved": {
+                  "category": "local_inference",
+                  "fixture": false,
+                  "in": 1281,
+                  "out": 28672,
+                  "timeout_s": 180
+                },
+                "name": "propose#1",
+                "op_key": "sj-bddbc30736d9:propose#1:1",
+                "outcome": "finish:stop",
+                "receipt_sha256": "07117efb6cd4f58be25a3f964f44e0217877ccbb6698ca9024a5a5dfe8ced453",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "active_s": 1.157,
+                  "calls": 1,
+                  "in": 800,
+                  "lease": "rl-090370fa4e33",
+                  "out": 133,
+                  "outcome": "ok",
+                  "source": "gateway lease via sj-bddbc30736d9:propose#1:1",
+                  "status": "known"
+                }
+              }
+            ],
+            "superseded_steps": 0
+          },
+          {
+            "attempt": 2,
+            "ended_in": "passed",
+            "rejected": false,
+            "steps": [
+              {
+                "attempt": 2,
+                "kind": "apply",
+                "name": "apply#2",
+                "op_key": "sj-bddbc30736d9:apply#2:1",
+                "outcome": "applied",
+                "receipt_sha256": "ee1a6065d0c02cb9d85ca8add4754937f972714b019ce93824b59ce24d515dee",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 2,
+                "kind": "check",
+                "name": "check#2",
+                "op_key": "sj-bddbc30736d9:check#2:1",
+                "outcome": "passed",
+                "receipt_sha256": "e08a70f5e8ccdc4a49e784b4b349ca84b05c12e57971a1b4b48d8f848d3519bd",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": 0.33,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 2,
+                "kind": "packet",
+                "name": "packet#2",
+                "op_key": "sj-bddbc30736d9:packet#2:1",
+                "outcome": "done",
+                "packet_sha256": "b9a1984b8cb0245f954d002ecc901dc7658e398be6a812083267cd246347fa68",
+                "receipt_sha256": "860eac79a3fefcc8b91becbbecad7532ac122255589069f558c64a268617edf5",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "status": "not_model_step"
+                }
+              },
+              {
+                "attempt": 2,
+                "kind": "propose",
+                "lease_reserved": {
+                  "category": "local_inference",
+                  "fixture": false,
+                  "in": 1369,
+                  "out": 28672,
+                  "timeout_s": 180
+                },
+                "name": "propose#2",
+                "op_key": "sj-bddbc30736d9:propose#2:1",
+                "outcome": "finish:stop",
+                "receipt_sha256": "948fc4854037ebe79c622519613742a0f19e7253970b7273c1130f26c1d53a8c",
+                "state": "DONE",
+                "superseded": false,
+                "tool_seconds": null,
+                "tries": 1,
+                "usage": {
+                  "active_s": 1.25,
+                  "calls": 1,
+                  "in": 881,
+                  "lease": "rl-fdd37ab6960d",
+                  "out": 194,
+                  "outcome": "ok",
+                  "source": "gateway lease via sj-bddbc30736d9:propose#2:1",
+                  "status": "known"
+                }
+              }
+            ],
+            "superseded_steps": 0
+          }
+        ],
+        "corrections": [],
+        "data_kind": "real",
+        "episodes": [
+          {
+            "episode_key": "source/episode/sj-bddbc30736d9",
+            "failure_class": null,
+            "outcome": "VERIFIED"
+          }
+        ],
+        "evidence_class": "unknown_task_class",
+        "execution_data_kind": {
+          "scope": "identifies the execution store/job kind (executable_skills.data_kind), not the natural origin of the task input/data",
+          "value": "real"
+        },
+        "job_steps": [
+          {
+            "attempt": null,
+            "kind": "behavior",
+            "name": "behavior",
+            "op_key": "sj-bddbc30736d9:behavior:1",
+            "outcome": "passed",
+            "receipt_sha256": "bd4c871a699d65a8b2c044d15b91fee2458b11fbbdc16086dd5c57da627281e5",
+            "state": "DONE",
+            "superseded": false,
+            "tool_seconds": null,
+            "tries": 1,
+            "usage": {
+              "status": "not_model_step"
+            }
+          },
+          {
+            "attempt": null,
+            "kind": "deliver",
+            "name": "deliver",
+            "op_key": "sj-bddbc30736d9:deliver:1",
+            "outcome": "done",
+            "receipt_sha256": "3aca8acdb1c1d22f3185b77c3af3fbc2dfd283ac41ef18d97e94e9a6b4f75cf9",
+            "state": "DONE",
+            "superseded": false,
+            "tool_seconds": null,
+            "tries": 1,
+            "usage": {
+              "status": "not_model_step"
+            }
+          },
+          {
+            "attempt": null,
+            "kind": "prepare",
+            "name": "prepare",
+            "op_key": "sj-bddbc30736d9:prepare:1",
+            "outcome": "done",
+            "receipt_sha256": "54d214e82a328b56a8d30de9e3a99b1c75c5b51033ebca8325653236a3604dc6",
+            "state": "DONE",
+            "superseded": false,
+            "tool_seconds": null,
+            "tries": 1,
+            "usage": {
+              "status": "not_model_step"
+            }
+          }
+        ],
+        "machine_demand": {
+          "source": "gateway leases (reservations, not measurements)",
+          "value": {
+            "leases": 2,
+            "max_timeout_s": 180,
+            "reserved_in": 2650,
+            "reserved_out": 57344
+          }
+        },
+        "native_invocations": [],
+        "operating_conditions": {
+          "background": false,
+          "fixture_lease": false,
+          "lease_categories": [
+            "local_inference"
+          ],
+          "machine_load": {
+            "unknown_reason": "no machine-load/thermal/queue telemetry is attached to the task record",
+            "value": null
+          }
+        },
+        "outcome": {
+          "basis": "grounded_episode: source job, passed steps/checks, readable delivery evidence",
+          "class": "verified",
+          "grounding": {
+            "episode": "GROUNDED",
+            "failure": null
+          },
+          "job_outcome": "VERIFIED",
+          "job_state": "DELIVERED",
+          "label_note": "no skill was invoked for this job",
+          "skill_applicability_label": null
+        },
+        "refs": [
+          {
+            "outcome_bearing": true,
+            "ref": "artifacts/bddbc30736d9797027a668bde2dbae925057541eb409bcc4dbab800a062a42f6.json",
+            "role": "contract",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": true,
+            "ref": "artifacts/a2a5d2415479deeebffeefd47f6e3390d66db71a542e722dacae3066ae030f22.json",
+            "role": "job:evidence_ref",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/9d51e82ee9ba58b8a70bec26de6e96cdf5d613273ffa5c333e89e877c6ba8540.json",
+            "role": "job:manifest_ref",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": true,
+            "ref": "artifacts/a2a5d2415479deeebffeefd47f6e3390d66db71a542e722dacae3066ae030f22.json",
+            "role": "deliver:evidence_ref",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/9d51e82ee9ba58b8a70bec26de6e96cdf5d613273ffa5c333e89e877c6ba8540.json",
+            "role": "deliver:manifest_ref",
+            "status": "ok"
+          },
+          {
+            "expected_sha256": "9276466dec01af4012a78751a8af71ae668eebfdc0e0e71fc5f7a30a597080e0",
+            "outcome_bearing": false,
+            "path": "C:\\hive-jobs\\sj-bddbc30736d9\\deliver\\change.patch",
+            "role": "deliver:patch",
+            "status": "ok"
+          },
+          {
+            "expected_sha256": "e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9",
+            "outcome_bearing": false,
+            "path": "C:\\hive-jobs\\sj-bddbc30736d9\\logs\\1-independent-reserved-vram-check.log",
+            "role": "check_log:independent-reserved-vram-check",
+            "status": "not_opened_protected_path"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/8f525b8e08a40859e6d2a3f017d650578530986061e197d6177927dcf9e7f816.json",
+            "role": "packet:packet_ref",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/5eae2b9d3399973949699b82ce043a6d0dcf4e427811f3cc62b2d81c0e60f790.json",
+            "role": "propose:reply_ref",
+            "status": "ok"
+          },
+          {
+            "expected_sha256": "0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f",
+            "outcome_bearing": false,
+            "path": "C:\\hive-jobs\\sj-bddbc30736d9\\logs\\2-independent-reserved-vram-check.log",
+            "role": "check_log:independent-reserved-vram-check",
+            "status": "not_opened_protected_path"
+          },
+          {
+            "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "outcome_bearing": false,
+            "path": "C:\\hive-jobs\\sj-bddbc30736d9\\logs\\2-compile-profile.log",
+            "role": "check_log:compile-profile",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/0a122127c286716c88cd84cd5352144623b8155b814a955bf772739521a2d4f3.json",
+            "role": "packet:packet_ref",
+            "status": "ok"
+          },
+          {
+            "outcome_bearing": false,
+            "ref": "artifacts/df3c559075cbd3fe0d2fb25da6187f2b9269607af1d973be0f9cca60f04e8793.json",
+            "role": "propose:reply_ref",
+            "status": "ok"
+          }
+        ],
+        "requirement": {
+          "contract_ref": "artifacts/bddbc30736d9797027a668bde2dbae925057541eb409bcc4dbab800a062a42f6.json",
+          "identity": {
+            "source": "contract artifact digest",
+            "value": "bddbc30736d9797027a668bde2dbae925057541eb409bcc4dbab800a062a42f6"
+          },
+          "revision": {
+            "source": "job record",
+            "value": 1
+          }
+        },
+        "skill_invocations": [],
+        "source_lineage": {
+          "ancestors": [],
+          "annotation_split_group": null,
+          "basis": "transitive merge of task, ancestor job ids, input CONTENT hashes (path/repo/filename provenance does not separate copies) and declared group names; family alone is not independence",
+          "conflict": false,
+          "declared_split_group": "hive-gpu-headroom",
+          "group_members": [
+            "sj-bddbc30736d9"
+          ],
+          "input_content_hashes": [
+            "f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac"
+          ],
+          "input_fingerprints": [
+            "in:c:/hive-work/cmp:src/hive/local_profile.py:f6bdaa08c3d5fd98a32f64d5d82b52e19b26d7eea7f7172a642ab230d13d0aac"
+          ],
+          "split_group": "hive-gpu-headroom"
+        },
+        "task_evidence_class": {
+          "unknown_reason": "no bound declaration of the task input/data class is recorded for this task (canonical jobs do not carry one)",
+          "value": null
+        },
+        "task_family": {
+          "source": "derived from the episode objective (skill family rule)",
+          "value": "correct-hive-gpu-headroom-measurement-nvidia"
+        },
+        "task_id": "sj-bddbc30736d9",
+        "task_kind": "source_job",
+        "total_effort": {
+          "active_s": {
+            "known_attempts": 2,
+            "unknown_attempts": 0,
+            "value": 2.407
+          },
+          "calls": {
+            "known_attempts": 2,
+            "unknown_attempts": 0,
+            "value": 2
+          },
+          "complete": true,
+          "consistent_with_job_report": true,
+          "in": {
+            "known_attempts": 2,
+            "unknown_attempts": 0,
+            "value": 1681
+          },
+          "included_in_gateway": 0,
+          "model_attempts": 2,
+          "out": {
+            "known_attempts": 2,
+            "unknown_attempts": 0,
+            "value": 327
+          },
+          "reported_by_job": {
+            "active_s": 2.407,
+            "calls": 2,
+            "in": 1681,
+            "out": 327
+          },
+          "unknown_attempts": 0
+        },
+        "unchosen_alternatives": {
+          "outcome": "UNKNOWN",
+          "reason": "only the executed route/model/skill is observed; the unchosen alternatives were never run, so counterfactual outcomes are unknown (not negative)"
+        },
+        "versions": {
+          "checker": {
+            "source": "verified contract digest + its check/behavior definitions",
+            "value": {
+              "behavior_sha256": null,
+              "checks_sha256": "ec4b872c8eb0b7c56259157f84a2584f36237556957a2e0006cca933eaa22cf4",
+              "contract_sha256": "bddbc30736d9797027a668bde2dbae925057541eb409bcc4dbab800a062a42f6"
+            }
+          },
+          "checker_names": {
+            "source": "contract.checks names (names only; not a version)",
+            "value": [
+              "independent-reserved-vram-check",
+              "compile-profile"
+            ]
+          },
+          "prompt": {
+            "source": "packet receipts (content digests)",
+            "value": [
+              "b9a1984b8cb0245f954d002ecc901dc7658e398be6a812083267cd246347fa68",
+              "f6b9251efbfeba7e0fa2458b99b81b62ba5c9e02fec9959f9ad9d3e4fd19d673"
+            ]
+          },
+          "retrieval": {
+            "source": "job.skills + skill invocations",
+            "value": {
+              "invocations": [],
+              "skills": {
+                "invoked": null,
+                "retrieval": {
+                  "ids": [
+                    "sk-94c4509a3d55"
+                  ],
+                  "route": null,
+                  "state": "ok"
+                },
+                "retrieved": [
+                  "sk-94c4509a3d55"
+                ]
+              }
+            }
+          },
+          "skill": {
+            "unknown_reason": "no skill invoked",
+            "value": null
+          },
+          "tool": {
+            "unknown_reason": "no executable/code/descriptor pin is recorded for the check tools (unpinned executables: ['C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe'])",
+            "value": null
+          },
+          "tool_names": {
+            "source": "contract.checks argv[0] (names only; not a version)",
+            "value": [
+              "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe"
+            ]
+          },
+          "workflow": {
+            "source": "episode.provenance.workflow",
+            "value": "source_workflow"
+          }
+        }
+      }
+    ],
+    "requested": [
+      "sj-1d99fba7bbc6",
+      "sj-bddbc30736d9"
+    ],
+    "root": "C:\\hive-work\\demo\\c5d",
+    "schema": "hive-grounded-outcomes-v1",
+    "split_groups": {
+      "hive-gpu-headroom": [
+        "sj-bddbc30736d9"
+      ],
+      "hive-resource-readiness": [
+        "sj-1d99fba7bbc6"
+      ]
+    },
+    "unchosen_alternatives": {
+      "outcome": "UNKNOWN",
+      "reason": "only the executed route/model/skill is observed; the unchosen alternatives were never run, so counterfactual outcomes are unknown (not negative)"
+    }
+  },
+  "readiness": {
+    "by_kind": {
+      "real": 2
+    },
+    "checkpoint": {
+      "campaign_qualified": false,
+      "evidence_class": null,
+      "ref": null,
+      "stale": false,
+      "trained_on": null
+    },
+    "counts": {
+      "bootstrap": 0,
+      "groups": 1,
+      "n": 2,
+      "negatives": 1,
+      "positives": 1,
+      "real": 2
+    },
+    "dataset_version": "4e1046a28dd29345",
+    "desired_work": [
+      {
+        "action": "execute_retained_skill",
+        "how": "retrieve_skills on a new contract, execute_skill, let the source workflow verify (real accepted episodes only)",
+        "need": 3
+      },
+      {
+        "action": "justify_declines",
+        "how": "declines whose reason is a grounded contract mismatch, or executed skill faults where a project check ran and failed",
+        "need": 3
+      },
+      {
+        "action": "new_source_groups",
+        "how": "use contracts from repositories/task groups not yet represented",
+        "need": 2
+      }
+    ],
+    "excluded": {},
+    "gaps": [
+      "10 more labelled examples",
+      "3 more verified skill executions (label 1): run retained skills on new contracts",
+      "3 more negatives: grounded-mismatch declines (record_decline_outcome) or executed skill faults",
+      "2 more source groups (grouped validation needs 3)",
+      "4 more real (non-fixture, non-stub, non-bootstrap) examples"
+    ],
+    "lineage_check": {
+      "conflicts": [],
+      "count": 1,
+      "declared_groups": 1,
+      "labelled_groups_after_lineage_merge": [
+        "mom-ui-layout"
+      ],
+      "note": "readiness thresholds above are unchanged; this only shows whether shared lineage would merge declared groups"
+    },
+    "read_only": {
+      "artifacts_put": 0,
+      "episode_refs": "computed content addresses (artifact_ref); not persisted",
+      "note": "no training, no checkpoint, no policy decision; unsupported readiness stays COLLECTING_DATA",
+      "proof_compatible": true,
+      "store_initialized": false,
+      "store_mode": "sqlite mode=ro, query_only"
+    },
+    "ready": false,
+    "schema": "hive-readiness-snapshot-v1",
+    "state": "COLLECTING_DATA",
+    "thresholds": {
+      "min_groups": 3,
+      "min_neg": 4,
+      "min_pos": 4,
+      "min_real": 6,
+      "min_total": 12
+    }
+  }
+}

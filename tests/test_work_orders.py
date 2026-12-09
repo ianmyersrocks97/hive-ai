@@ -9,6 +9,15 @@ import pytest
 
 from hive import work_orders as W
 from hive.storage import Store
+
+
+@pytest.fixture(autouse=True)
+def _fixture_disk_capacity(monkeypatch):
+    # These tests exercise tiny fake native effects, not volume admission.
+    # Their real scratch is independently admitted by the coordinator runner.
+    # Pin the isolated Store's capacity so desktop headroom cannot mask recovery.
+    from hive import disk_admission as disk
+    monkeypatch.setattr(disk, "free_bytes", lambda path: 8 << 30)
 from hive.supervisor import Supervisor
 
 
@@ -25,6 +34,7 @@ def order(path, **kw):
 
 
 def process(root, code):
+    code = "from hive import disk_admission as disk;disk.free_bytes=lambda path:8<<30;" + code
     env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / "src"))
     p = subprocess.run([sys.executable, "-c", code, str(root)], capture_output=True, text=True, env=env, timeout=30)
     assert p.returncode == 0, p.stderr

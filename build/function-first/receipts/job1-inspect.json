@@ -1,0 +1,109 @@
+{
+  "job_id": "sj-10b4b5a5cc5b",
+  "state": "DELIVERED",
+  "outcome": "VERIFIED",
+  "objective": "MOM's 2048 Reminder (Android, com.mominc.alarm2048): the in-app 'Update available' offer banner (the `banner` TextView in AlarmActivity.onCreate, gravity TOP over a FrameLayout) sits half under the status bar on this edge-to-edge app (targetSdk 37), so its upper half is hidden and only its lower edge can be tapped. Make the banner's TOP padding include the system status-bar inset so the whole banner and its tap target sit below the status bar. Keep the side and bottom padding (24 / 20), the colours, the text and every other behaviour unchanged.",
+  "blocker": null,
+  "next_action": null,
+  "steps": {
+    "apply#1": {
+      "state": "DONE",
+      "op_key": "sj-10b4b5a5cc5b:apply#1:1",
+      "tries": 1
+    },
+    "behavior": {
+      "state": "DONE",
+      "op_key": "sj-10b4b5a5cc5b:behavior:1",
+      "tries": 1
+    },
+    "check#1": {
+      "state": "DONE",
+      "op_key": "sj-10b4b5a5cc5b:check#1:1",
+      "tries": 1
+    },
+    "deliver": {
+      "state": "DONE",
+      "op_key": "sj-10b4b5a5cc5b:deliver:1",
+      "tries": 1
+    },
+    "packet#1": {
+      "state": "DONE",
+      "op_key": "sj-10b4b5a5cc5b:packet#1:1",
+      "tries": 1
+    },
+    "prepare": {
+      "state": "DONE",
+      "op_key": "sj-10b4b5a5cc5b:prepare:1",
+      "tries": 1
+    },
+    "propose#1": {
+      "state": "DONE",
+      "op_key": "sj-10b4b5a5cc5b:propose#1:2",
+      "tries": 2
+    }
+  },
+  "usage": {
+    "active_s": 18.805,
+    "calls": 1,
+    "in": 973,
+    "out": 296
+  },
+  "skills": {
+    "invoked": null,
+    "retrieved": [
+      "state",
+      "problems",
+      "candidates"
+    ]
+  },
+  "episode_id": "sj-10b4b5a5cc5b",
+  "deliver_dir": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b\\deliver",
+  "patch": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b\\deliver\\change.patch",
+  "rollback_patch": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b\\deliver\\rollback.patch",
+  "preview": [
+    {
+      "bytes": 18182491,
+      "name": "app-debug.apk",
+      "sha256": "08279b06f73d7baff2edd061afe0e1ae4d7c2812b6fcb60468dd2bc525cbc44e"
+    }
+  ],
+  "evidence_ref": "artifacts/cf4b3e10fbc3b917b4774bec9bbe68da16c4456347ea6d6c5132aca2a7360de1.json",
+  "work_lease": {
+    "expires_at": 1795986701.7527614,
+    "renewals": 0,
+    "started_at": 1795984901.7527614
+  },
+  "history": [
+    {
+      "at": "2026-11-29T20:41:36+00:00",
+      "detail": "retry: m2_model.source_call took the open Store where it needed a path (weights marker); fixed",
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-11-29T20:41:41+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-11-29T20:42:48+00:00",
+      "detail": "verified by existing checks and behaviour assertions",
+      "state": "DELIVERED"
+    },
+    {
+      "at": "2026-11-29T20:43:29+00:00",
+      "detail": "redeliver: first delivery used a newline-normalising diff; regenerate byte-exact (CRLF) patch",
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-11-29T20:43:29+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-11-29T20:43:29+00:00",
+      "detail": "verified by existing checks and behaviour assertions",
+      "state": "DELIVERED"
+    }
+  ],
+  "jobdir": "D:\\hive-source-jobs\\sj-10b4b5a5cc5b"
+}

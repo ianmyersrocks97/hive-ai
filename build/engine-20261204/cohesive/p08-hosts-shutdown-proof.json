@@ -1,0 +1,60 @@
+{
+  "at": 1796530809.729002,
+  "owned_pid": 39932,
+  "owned_token": "134410005993228503",
+  "current_token": null,
+  "process_exit_observed": true,
+  "native_session_exit": 0,
+  "ended_receipt": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-hosts-ended.json",
+    "sha256": "164dd43824bbb7f7b2c3cb9e2e54ee43587af1f4dcf71eaab94fe122b746b531"
+  },
+  "urls": [
+    {
+      "url": "http://127.0.0.1:27108",
+      "state": "unreachable",
+      "error": "timed out"
+    },
+    {
+      "url": "http://127.0.0.1:27109",
+      "state": "unreachable",
+      "error": "timed out"
+    }
+  ],
+  "no_external_process_signal": true,
+  "direct_loopback": [
+    {
+      "host": "127.0.0.1",
+      "port": 27108,
+      "connect_ex": 10035,
+      "no_listener_reached": true
+    },
+    {
+      "host": "127.0.0.1",
+      "port": 27109,
+      "connect_ex": 10035,
+      "no_listener_reached": true
+    }
+  ],
+  "prior_readback": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-hosts-shutdown-readback.json",
+    "sha256": "d5f8d9f7b00d3fa98446a40cb85473387246a9f30e52ee0d4df945c84a5563e6"
+  },
+  "listener_query": {
+    "argv": [
+      "powershell.exe",
+      "-NoProfile",
+      "-Command",
+      "@(Get-NetTCPConnection -State Listen -ErrorAction Stop | Where-Object { $_.LocalPort -in 27108,27109 } | Select-Object LocalAddress,LocalPort,OwningProcess) | ConvertTo-Json -Compress"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "listeners": [],
+    "at": 1796530872.8605099
+  },
+  "prior_final": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-hosts-shutdown-final.json",
+    "sha256": "fd16c78d7531a78486b1b4fcb457ede088716313a7fb89760e1aaeb9b44f84a7"
+  }
+}

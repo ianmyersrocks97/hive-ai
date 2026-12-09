@@ -1,0 +1,32 @@
+# P05 review resolution - ACCEPTED_SCOPED
+
+All five original integrated findings have implemented fixes and regression evidence in p05-static-fixes-result.json (240 passed/1 permission skip), followed by coordinator invocation-accounting correction p05-accounting-coordinator-fix.json (94 affected passes). Current exact aggregate is a9b6fdbb7a421aff8f31d24a544487be0786bc33bdf7275d789364b8c1cf44cb, bound in p05-candidate-manifest.json. Fresh separate Sol reviews passed PASS_SCOPED_STATIC and PASS_SCOPED_RUNTIME; see p05-final-static-review.json and p05-independent-runtime-review.json. Earlier failed runs/findings remain evidence; no full final-suite claim.
+
+| Finding | State and required evidence |
+|---|---|
+| P05-STATIC-01 saved stale proposal before effects | Fixed and regression-checked: validate saved producing basis before an unapplied action after requirement, instruction or evidence changes; preserve completed effects and original identities. |
+| P05-STATIC-02 suffix loses semantic retrieval | Fixed; actual event361 reached worker2 and CLI/HTTP resolves its semantic payload: retain digest-bound payload/state references and resolve a unique post-prefix evidence payload through the public facade. |
+| P05-STATIC-03 native absence becomes zero | Fixed; actual retained P03 native parser readback plus nullable per-field native coverage through parser and normalized observation, with explicit-zero and invalid-value regressions. |
+| P05-STATIC-04 installed summary misses dispatch | Fixed; actual summary through359 reached worker2: bind the installed prefix to packet freshness and enforce an actual request boundary. |
+| P05-STATIC-05 incomplete artifact provenance | Fixed; actual old P04 ZIP and new P05 delivery resolve through CLI/HTTP after reopen: resolve source delivery and work-order attempt inputs, dispatched evidence and checks after reopen through the public facade. |
+
+Earlier independent component findings are fixed and retained in [p05-components-review.md](p05-components-review.md) and [p05-component-fixes-result.json](p05-component-fixes-result.json). They cover per-path instruction deduplication, worktree-relative project refs, cumulative missing snapshots, cross-authority coverage, observation identity/semantics integrity, full-profile consistency and cumulative redelivery. The coordinator's additional missing-epoch reset correction has its own [receipt](p05-missing-epoch-fix.json). No finding or failed run is erased.
+
+Actual readback of retained P03 gateway and native receipts confirms the reasoning field path and exposes a historical cache default: gateway cache was absent, while native cache zero was explicitly reported. [Current normalization](p05-retained-actual-usage.json) appends this correction without rewriting historical usage or replaying model calls. Gateway input/output remain 85,389/1,118; the 476 reasoning tokens are already included in completion. Native totals stay separate.
+
+Two actual project roots passed instruction/task/evidence isolation, traversal refusal without reading the other root, project-reference removal with unchanged source/tasks/artifacts, and authenticated canonical HTTP close/reopen plus CLI readback in [p05-project-surface-proof.json](p05-project-surface-proof.json). This is not native T3 UI qualification.
+
+The same unfinished task sj-f37f0b3aa94a is now DELIVERED/VERIFIED r2/c3. Codex supplied useful inventory and HIVE applied it once, honestly failing the unchanged final checker. The controlled late correction grounded in accepted scope, dirty renamed/edited source/evidence, nested instruction v2, immutable summary and semantic suffix reached actual T3 Claude Sonnet5.5. HIVE alone applied/checks and verified forward/rollback bytes. Original partial/effect identities are unchanged; no upstream effect replay. p05-runtime-acceptance.json binds the result.
+
+Actual branch merge/replay and stale-producing-basis refusal passed. The actual changed-same-ID attempt also carried stale relabelled content, so its refusal proves the producing-basis guard; isolated tests separately cover changed same-ID content at a current basis. A first earlier Codex completion arrived after its deadline during review and stayed late evidence, then was retired only using invocation-bound terminal proof. Fresh same-operation retry finished phase1. All three actual calls are retained in the existing usage ledger with native counters/cache unknown, including the late-refused call. No clock override or accepted effect retry occurred.
+
+p05-context-work.json distinguishes two rendered packets/21596bytes from three actual request dispatches/30218bytes with two repeated evidence entries. Packet-construction retrieval read8files/16893bytes per one useful accepted task; other boundary/operator/native reads are outside those counters. No cache or speedup benefit is inferred. Latest-case union is761passed/4skipped across stable integration and affected reruns, plus two existing CLI journeys (p05-final-checks.json).
+
+p05-native-author-deviation.json retains a resource-procedure deviation: Claude wrote15926bytes of session scratch helpers outside its report-only brief and declared destinations, and positively stopped its own unnecessary broad file-name search. No unrelated process was interrupted. Those writes are not retroactively called admitted; no cleanup was done. Future native briefs must explicitly forbid scratch helpers or admit their exact destination. Canonical runtime/accepted artifacts remained intact.
+
+A05 remains [conditional for the selected host-callback profile](p05-a05-disposition.json). No ACP negotiation, stream, control or reconnect is claimed. Subscription usage and cache continuity remain unknown. P02/P03/P04 acceptance, all twelve objectives and all 48/15 dispositions are preserved.
+
+Coordinator closeout addendum
+
+Coordinator closeout addendum: the shared-brain service wrote a 7,945-byte revision backup and unmeasured cache/index/lock data outside its initially declared note folder. This is recorded in p05-brain-procedure-deviation.json after independent runtime review. Subsequent writes have separate admission for notes and service cache; earlier writes are not retroactively admitted. No source or delivery changed. Confirm release of dk-8f47f8c15c04 and dk-aa41d6af25c6 as well as the final report hold before future allocation.
+

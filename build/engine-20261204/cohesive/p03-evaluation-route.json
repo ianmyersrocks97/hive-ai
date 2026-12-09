@@ -1,0 +1,27 @@
+{
+  "hooks_route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"task\": \"Independent P03 evaluator after frozen runtime Claude delivery. Verify frozen public and held evaluator hashes, score only exact delivered isolated supervisor bytes on pinned defective base, report aggregate behavioral verdict without private inputs. No implementation, no model inference, no live source edits.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.2598999999463558,\n    \"throughput\": \"3848 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"database-task\",\n      \"score\": 0.26\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.26\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.26\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "hooks_model_route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.8932434716597107,\n  \"uncertainty\": 0.10282218692868622,\n  \"complexity\": 0.46018571428571425,\n  \"reasoning\": \"Complexity: 46% | Confidence: 89% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.6566685714285714\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.07962857142857149\n    }\n  ],\n  \"inferenceTimeUs\": 88.2999999448657,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "selected": {
+    "provider": "claudeAgent",
+    "model": "claude-sonnet-5-5",
+    "requested_effort": "high",
+    "reason": "bounded deterministic evaluation; independent of runtime author",
+    "task_id": "55813a7c-a019-408c-940b-f05b79b27b3b"
+  }
+}

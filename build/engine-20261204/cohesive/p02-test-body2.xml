@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="13" time="21.045" timestamp="2026-12-04T19:59:11.831846-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_body_jobs" name="test_fenced_commit_duplicate_crash_and_projection" time="0.109" /><testcase classname="tests.test_body_jobs" name="test_projection_rebuilds_work_order_from_history" time="1.233" /><testcase classname="tests.test_body_jobs" name="test_body_end_to_end_handles_and_disk_lifetime" time="1.188" /><testcase classname="tests.test_body_jobs" name="test_mind_replacement_reattaches_same_body" time="5.171" /><testcase classname="tests.test_body_jobs" name="test_lost_acknowledgement_is_reconciled_by_native_readback" time="1.313" /><testcase classname="tests.test_body_jobs" name="test_unprovable_lost_ack_stays_unknown_and_never_relaunches" time="1.120" /><testcase classname="tests.test_body_jobs" name="test_duplicate_runner_and_abandoned_launch" time="0.105" /><testcase classname="tests.test_body_jobs" name="test_identity_reuse_and_access_denied" time="0.022" /><testcase classname="tests.test_body_jobs" name="test_reconcile_keeps_unknown_runner_attached" time="3.950"><failure message="AssertionError: no remaining action: Refused: tests must not touch the real canonical accounting store: pass fixture=True / set HIVE_RESOURCE_FIXTURE=1, or point AMEND_FILE at a temporary canonical store&#10;assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/claude/0fa2f3b7e932577a/4057b90a-a456-43ce-b676-1b3c8398ec3b/scratchpad/p02-pytest/body2/test_reconcile_keeps_unknown_r0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000216F00726D0&gt;
+
+    def test_reconcile_keeps_unknown_runner_attached(tmp_path, monkeypatch):
+        root, jid, counter = fixture(tmp_path, "3")
+        m = mind(root, jid)
+        wait_for(lambda: (r := body_rec(root, jid))[1] and r[1].get("adapter"))
+        m.kill(); m.wait(10)
+        monkeypatch.setattr(B, "_start_token", lambda pid: None)               # runner becomes inaccessible
+        s = Store(root)
+        out = B.reconcile(s, job_key=W.JOB + jid, fence=None, operation_id=f"{jid}/r1/step-1")
+        assert out["state"] == "RUNNING" and out["readback"] is None           # no readback while identity is unknown
+        s.close()
+        monkeypatch.undo()
+        done = W.run_job(root, jid)
+&gt;       assert done["state"] == "VERIFIED", done["blocker"]
+E       AssertionError: no remaining action: Refused: tests must not touch the real canonical accounting store: pass fixture=True / set HIVE_RESOURCE_FIXTURE=1, or point AMEND_FILE at a temporary canonical store
+E       assert 'BLOCKED' == 'VERIFIED'
+E         
+E         - VERIFIED
+E         + BLOCKED
+
+tests\test_body_jobs.py:248: AssertionError</failure></testcase><testcase classname="tests.test_body_jobs" name="test_stale_generation_after_amendment_keeps_late_result_as_evidence" time="4.084" /><testcase classname="tests.test_body_jobs" name="test_held_pause_survives_restart_and_needs_matching_resume" time="0.805" /><testcase classname="tests.test_body_jobs" name="test_checkpoint_pause_is_not_held" time="0.602" /><testcase classname="tests.test_body_jobs" name="test_cancel_separates_request_ack_exit_and_resources" time="1.038" /></testsuite></testsuites>

@@ -1,0 +1,153 @@
+{
+  "schema": "hive-pantheon-trial-v1",
+  "family": "hive:family:public-lexical-trial@v1",
+  "capability_ids": [
+    "hive:cap:C07"
+  ],
+  "fixture_version": "public-synthetic-v1",
+  "regime": {
+    "mode": "practice",
+    "profile": "profile.cpu",
+    "latency": "batch"
+  },
+  "slot": "slot:position:S15",
+  "activity": "PRACTICE",
+  "arms": [
+    {
+      "id": "baseline",
+      "tool": "pantheon.lexrank",
+      "recipe": {
+        "template": "hive:rcp:RCP02",
+        "nodes": [
+          {
+            "id": "rank",
+            "operator": "hive:tool:pantheon.lexrank@1",
+            "operator_kind": "classical_search",
+            "inputs": {
+              "input": "schema:pantheon.lexrank.input@v1"
+            },
+            "outputs": {
+              "result": "schema:pantheon.lexrank.result@v1"
+            },
+            "settings": {
+              "work_order_step": 1
+            }
+          }
+        ],
+        "edges": [],
+        "combine": "sequential",
+        "run": "sequential",
+        "context_policy": {},
+        "verifier": "verifier:operator-envelope-reference@v1"
+      },
+      "payload_settings": {
+        "method": "naive_substring"
+      }
+    },
+    {
+      "id": "challenger",
+      "tool": "pantheon.lexrank",
+      "recipe": {
+        "template": "hive:rcp:RCP02",
+        "nodes": [
+          {
+            "id": "rank",
+            "operator": "hive:tool:pantheon.lexrank@1",
+            "operator_kind": "classical_search",
+            "inputs": {
+              "input": "schema:pantheon.lexrank.input@v1"
+            },
+            "outputs": {
+              "result": "schema:pantheon.lexrank.result@v1"
+            },
+            "settings": {
+              "work_order_step": 1
+            }
+          }
+        ],
+        "edges": [],
+        "combine": "sequential",
+        "run": "sequential",
+        "context_policy": {},
+        "verifier": "verifier:operator-envelope-reference@v1"
+      },
+      "payload_settings": {
+        "method": "tokenized_bm25"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "case-trap",
+      "split": "evaluation",
+      "input": {
+        "query": "Rock Concert",
+        "candidates": [
+          {
+            "id": "d1",
+            "text": "rock-concert tickets"
+          },
+          {
+            "id": "d2",
+            "text": "Rockford concert hall"
+          },
+          {
+            "id": "d3",
+            "text": "jazz night"
+          }
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "result": {
+          "ranking": [
+            {
+              "id": "d1",
+              "rank": 1
+            },
+            {
+              "id": "d2",
+              "rank": 2
+            },
+            {
+              "id": "d3",
+              "rank": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "case-retain",
+      "split": "retention",
+      "input": {
+        "query": "alpha",
+        "candidates": [
+          {
+            "id": "a",
+            "text": "alpha"
+          },
+          {
+            "id": "b",
+            "text": "beta"
+          }
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "result": {
+          "ranking": [
+            {
+              "id": "a",
+              "rank": 1
+            },
+            {
+              "id": "b",
+              "rank": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "requirement": "hive-cohesive-20261204-r1",
+  "at": "2026-12-05T05:31Z",
+  "routes": [
+    {
+      "route": "opencode-local",
+      "installed": "OpenCode 1.18.33",
+      "qualification": "OPEN",
+      "evidence": "Real installed CLI isolation and stub read/edit/check passed. Actual resident-model requests so far refused before send: SDK root missing, then logical artifact vs raw GGUF path mismatch. No inference/useful local repair claimed.",
+      "jobs": [
+        "sj-7e258885e768",
+        "sj-eca60817cde4"
+      ],
+      "usage": "0 actual model requests in the recorded refusals; native startup wall time separately retained.",
+      "pending": "Scoped actual-resident capture fix and real local read/edit/check."
+    },
+    {
+      "route": "t3-codex",
+      "qualification": "VERIFIED_SCOPED",
+      "evidence": "p03-codex-control-recovery.json",
+      "actual_provider": "codex",
+      "actual_model": "gpt-6.1-sol",
+      "start": true,
+      "observe": true,
+      "control_requested": true,
+      "interruption_observed": true,
+      "same_t3_thread_continued": true,
+      "raw_provider_session_id": null,
+      "usage_coverage": "unknown",
+      "scope": "T3-owned native read-only pinned defect diagnosis. No HIVE Codex source delivery is claimed."
+    },
+    {
+      "route": "t3-claude",
+      "qualification": "IN_PROGRESS",
+      "job_id": "sj-0ca26f96a515",
+      "operation_id": "sj-0ca26f96a515/r1/propose#1",
+      "invocation_id": "75b7b4adf1b047efb19cf0c39113d072",
+      "request_digest": "4e4f70d58d613bbbe8ca8e7bd5793443461532c4fcd661ea0e9164bd91663bee",
+      "native_owner": "T3",
+      "task_id": "node:delegated-task:command%3Amcp%3Ab67c6779-ad56-4cf1-b67e-1b164efbb1aa%3Adelegate-task%3A97a01fe6-7c52-45a5-a25f-800db3fd8afd",
+      "qualification_scope": "Native authenticated runtime host-callback author started; ordinary source delivery and independent check pending."
+    }
+  ],
+  "separation": "Historical 12-job 3 DELIVERED/9 FAILED cohort unchanged. New jobs listed separately; developer capture/adapter fixes are not runtime-generated maintenance repairs. Held evaluator remains unopened by parent/implementers.",
+  "coordinator_setup_errors": [
+    {
+      "job_id": "sj-e65ac5ad612a",
+      "outcome": "BLOCKED before harness intent",
+      "reason": "coordinator used unsupported alias claude-t3; corrected immutable contract uses t3-claude. No native execution or model usage."
+    }
+  ]
+}

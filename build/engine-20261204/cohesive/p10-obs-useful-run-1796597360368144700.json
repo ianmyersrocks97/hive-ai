@@ -1,0 +1,1983 @@
+{
+  "at": 1796597325.5729783,
+  "helper_sha256": "17f8ab02e4b2906717b02ef8679212734de6257ac7fefde3c3fad1141a448104",
+  "command": "advance",
+  "limits": {
+    "hard_kill": "a hard kill of this process cannot run the finally: supervised-only; no daemon, no guarantee",
+    "pre_claim_wait": "a QUEUED job has no existing deadline: observation ends only on owner/control/foreign-work change",
+    "watchdog": "a RUNNING job is bounded by its own work_lease.expires_at (existing bound, no new ceiling)"
+  },
+  "owner": {
+    "heartbeat_at": 1796597325.7663481,
+    "owner": "sup-3416-b8004d",
+    "pid": 3416,
+    "token": "134410670836214207"
+  },
+  "checkpoint_before": null,
+  "supervisor_vs_sources": {
+    "supervisor_started": 1796593483.62142,
+    "newest_source_mtime": 1796592985.8430538,
+    "newest_source": "src/hive/supervisor.py"
+  },
+  "capture": {
+    "reservation": {
+      "admission": {
+        "2321877076": {
+          "available": 13804457984,
+          "free": 14739787776,
+          "held": 398458880,
+          "held_by": [
+            "p09-coordinator-source-reports-brain"
+          ],
+          "label": "c:",
+          "need": 1212247348,
+          "reserve": 536870912
+        }
+      },
+      "demands": [
+        {
+          "baseline": null,
+          "bytes": 1225096,
+          "kind": "temp",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\p10-obs\\run-004",
+          "volume": 2321877076
+        },
+        {
+          "baseline": 0,
+          "bytes": 668725017,
+          "kind": "output",
+          "observe_growth": true,
+          "path": "c:\\hive-work\\p10-obs\\run-004\\out",
+          "volume": 2321877076
+        },
+        {
+          "baseline": null,
+          "bytes": 542297235,
+          "kind": "build",
+          "observe_growth": false,
+          "path": "c:\\hive-work\\p10-obs\\run-004\\portable",
+          "volume": 2321877076
+        }
+      ],
+      "fixture": false,
+      "op_key": "p10-obs-run-004",
+      "pid": 28828,
+      "reserve_bytes": 536870912,
+      "reserved_at": 1796597279.1712973,
+      "rid": "dk-f7de58f91ce6",
+      "state": "RESERVED",
+      "supersedes": null,
+      "token": "134410708773874265"
+    },
+    "session": {
+      "pid": 28828,
+      "requirements_sha256": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+      "reservation": "dk-f7de58f91ce6",
+      "run_root": "C:\\hive-work\\p10-obs\\run-004",
+      "started_at": 1796597279.1929572,
+      "token": "134410708773874265"
+    },
+    "ready": {
+      "first_sample_wall": 1796597298.7955403,
+      "pid": 22524,
+      "record_started_wall": 1796597297.2875323,
+      "run_root": "C:\\hive-work\\p10-obs\\run-004",
+      "token": "134410708944251656"
+    },
+    "owner": {
+      "argv": [
+        "C:\\hive-work\\p10-obs\\run-004\\portable\\bin\\64bit\\obs64.exe",
+        "--portable",
+        "--profile",
+        "P10",
+        "--collection",
+        "P10",
+        "--scene",
+        "P10",
+        "--minimize-to-tray",
+        "--disable-updater",
+        "--only-bundled-plugins",
+        "--disable-missing-files-check"
+      ],
+      "exe_sha256": "e79066670cd8e8b95662f4cd417c4fa6f5b0c77e856a7b41c7de0e00059ba6f2",
+      "generation": "fd4a9083dbf048d087f0b6200f7a8a82",
+      "pid": 22524,
+      "started_at": 1796597294.4317067,
+      "token": "134410708944251656"
+    }
+  },
+  "ledger": {
+    "rid": "dk-d348bc45d879",
+    "op_key": "p10-obs-global-ledger-1796597326451034000",
+    "state": "RESERVED",
+    "reserved_at": 1796597326.45304,
+    "pid": 9616,
+    "token": "134410709251858802",
+    "fixture": false,
+    "reserve_bytes": 536870912,
+    "admission": {
+      "2321877076": {
+        "label": "c:",
+        "need": 16777216,
+        "free": 14186020864,
+        "held": 1610706228,
+        "held_by": [
+          "p09-coordinator-source-reports-brain",
+          "p10-obs-run-004"
+        ],
+        "reserve": 536870912,
+        "available": 12038443724
+      }
+    },
+    "demands": [
+      {
+        "path": "c:\\hive-work\\demo\\c5d",
+        "bytes": 8388608,
+        "kind": "output",
+        "observe_growth": false,
+        "baseline": null,
+        "volume": 2321877076
+      },
+      {
+        "path": "c:\\users\\ianmy\\.hive-spend",
+        "bytes": 8388608,
+        "kind": "output",
+        "observe_growth": true,
+        "baseline": 314200,
+        "volume": 2321877076
+      }
+    ],
+    "supersedes": null
+  },
+  "campaign_fresh": {
+    "total": 256,
+    "used": 651,
+    "remaining": 0,
+    "ledger": "C:\\Users\\ianmy\\.hive-spend\\campaign-c5d-attempts.jsonl",
+    "intact": true,
+    "authorization_id": "hive-autonomous-20261204"
+  },
+  "advance": {
+    "owner": {
+      "heartbeat_at": 1796597325.7663481,
+      "owner": "sup-3416-b8004d",
+      "pid": 3416,
+      "token": "134410670836214207"
+    },
+    "started_at": 1796597326.5337636,
+    "transitions": [
+      {
+        "at": 1796597326.5352666,
+        "job_state": "QUEUED",
+        "job_event_cursor": 1205,
+        "job_lease": {
+          "generation": 0,
+          "owner": null,
+          "pid": null,
+          "token": null
+        }
+      },
+      {
+        "at": 1796597327.8941927,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1206,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597328.0271466,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1207,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597329.6654944,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1208,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597329.7954469,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1210,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597345.8242805,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1214,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597345.9476674,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1217,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597350.785808,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1219,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597350.9218369,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1225,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597352.3425252,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1229,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597352.477557,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1232,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597354.8960762,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1236,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597355.0200865,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1240,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597356.305867,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1245,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597356.4398334,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1247,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597358.9043043,
+        "job_state": "RUNNING",
+        "job_event_cursor": 1255,
+        "job_lease": {
+          "generation": 1,
+          "owner": "sw-3416-46d4bd",
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      },
+      {
+        "at": 1796597360.3300035,
+        "job_state": "FAILED",
+        "job_event_cursor": 1260,
+        "job_lease": {
+          "generation": 1,
+          "owner": null,
+          "pid": 3416,
+          "token": "134410670836214207"
+        }
+      }
+    ],
+    "stop": "terminal",
+    "final_job": {
+      "amendments": [],
+      "artifact_refs": {},
+      "attempts": 0,
+      "background": false,
+      "blocker": {
+        "items": [],
+        "kind": "failed",
+        "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)"
+      },
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "contract_ref": "artifacts/106ff9f84c6e668141486dd09170bb5ffe9e1db67ed547be06fee2647d54542a.json",
+      "controls": [],
+      "created_at": "2026-12-06T22:04:03+00:00",
+      "desired_state": "RUNNING",
+      "disk_lease": "dk-483b1abc28b3",
+      "disk_wake": null,
+      "episode": {
+        "allowed_files": [
+          "src/hive/outcome_learning.py"
+        ],
+        "artifact_refs": {},
+        "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+        "checks": [
+          {
+            "exit": 1,
+            "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\3-independent-public-log-check-v2.log",
+            "name": "independent-public-log-check-v2",
+            "status": "CHECK_FAILED"
+          }
+        ],
+        "diagnostics": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)",
+        "failure_class": "CHECK_FAILED",
+        "job_id": "sj-106ff9f84c6e!FAILED:3",
+        "objective": "Hash-check actual receipt-bound public source check logs named reserved-vram. Keep protected ancestors/inputs denied. Trust only exact stored job receipts at that job placement, resolved containment and regular files; a role or basename cannot grant access. Preserve existing hash/status behavior and read-only labels.",
+        "outcome": "FAILED",
+        "provenance": {
+          "contract_ref": "artifacts/106ff9f84c6e668141486dd09170bb5ffe9e1db67ed547be06fee2647d54542a.json",
+          "data_kind": "real",
+          "invoked_skill": null,
+          "model": "openai/gpt-oss-20b",
+          "model_calls": [
+            {
+              "provider_request_id": "chatcmpl-gjuax7us91knjx3brb2n3l",
+              "requested_model": "openai/gpt-oss-20b",
+              "response_model": "openai/gpt-oss-20b",
+              "step": "propose#1"
+            },
+            {
+              "provider_request_id": "chatcmpl-g330l70bxotnn97q9bhmq",
+              "requested_model": "openai/gpt-oss-20b",
+              "response_model": "openai/gpt-oss-20b",
+              "step": "propose#2"
+            },
+            {
+              "provider_request_id": "chatcmpl-us4yox4bcxrx9isfhrh66",
+              "requested_model": "openai/gpt-oss-20b",
+              "response_model": "openai/gpt-oss-20b",
+              "step": "propose#3"
+            }
+          ],
+          "model_identity_coverage": {
+            "missing_provider_identity_calls": 0,
+            "provider_reported_calls": 3,
+            "recorded_calls": 3
+          },
+          "model_identity_source": "proposal receipts",
+          "provider_reported_models": [
+            "openai/gpt-oss-20b"
+          ],
+          "reconciled_steps": [],
+          "requested_model_source": "proposal receipts",
+          "requested_models": [
+            "openai/gpt-oss-20b"
+          ],
+          "retrieved_skills": [
+            "none"
+          ],
+          "steps": {
+            "apply#1": "DONE",
+            "apply#2": "DONE",
+            "apply#3": "DONE",
+            "check#1": "DONE",
+            "check#2": "DONE",
+            "check#3": "DONE",
+            "packet#1": "DONE",
+            "packet#2": "DONE",
+            "packet#3": "DONE",
+            "prepare": "DONE",
+            "propose#1": "DONE",
+            "propose#2": "DONE",
+            "propose#3": "DONE"
+          },
+          "workflow": "source_workflow"
+        },
+        "repository": "C:/hive-work/cmp",
+        "resource_usage": {
+          "active_s": 5.719,
+          "calls": 3,
+          "in": 3835,
+          "out": 831
+        },
+        "source_group": "hive-outcome-check-log-protection",
+        "source_revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+      },
+      "episode_id": null,
+      "event_cursor": 1260,
+      "heartbeat_at": 1796597360.2011464,
+      "history": [
+        {
+          "at": "2026-12-06T22:04:03+00:00",
+          "detail": null,
+          "state": "QUEUED"
+        },
+        {
+          "at": "2026-12-06T22:48:47+00:00",
+          "detail": "claimed",
+          "state": "RUNNING"
+        },
+        {
+          "at": "2026-12-06T22:49:20+00:00",
+          "detail": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)",
+          "state": "FAILED"
+        }
+      ],
+      "job_id": "sj-106ff9f84c6e",
+      "kind": "source",
+      "last_diag": {
+        "attempt": 3,
+        "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"ok\",\n          \"outcome_bearing\": false,\n          \"hash_basis\": \"crlf_to_lf\"\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": true,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",",
+        "kind": "CHECK_FAILED",
+        "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\3-independent-public-log-check-v2.log",
+        "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)"
+      },
+      "lease": {
+        "generation": 1,
+        "owner": null,
+        "pid": 3416,
+        "token": "134410670836214207"
+      },
+      "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+      "objective": "Hash-check actual receipt-bound public source check logs named reserved-vram. Keep protected ancestors/inputs denied. Trust only exact stored job receipts at that job placement, resolved containment and regular files; a role or basename cannot grant access. Preserve existing hash/status behavior and read-only labels.",
+      "outcome": "FAILED",
+      "requirement_revision": 1,
+      "skills": {
+        "invoked": null,
+        "retrieval": {
+          "ids": [],
+          "route": null,
+          "state": "ok"
+        },
+        "retrieved": [
+          "none"
+        ]
+      },
+      "source_group": "hive-outcome-check-log-protection",
+      "state": "FAILED",
+      "steps": {
+        "apply#1": {
+          "finished_at": "2026-12-06T22:49:10+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "898392dc615145ea800fd3c8434ae169",
+              "op_key": "sj-106ff9f84c6e:apply#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:10+00:00",
+              "started_unix": 1796597350.795597
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:apply#1:1",
+          "operation_id": "sj-106ff9f84c6e/r1/apply#1",
+          "outbox_state": "RECONCILED",
+          "planned": {
+            "post": {
+              "src/hive/outcome_learning.py": "44685bb9073ba6b04dd7ba936eda0517aedc860319b00069ea2fc5d5ab73e7bd"
+            },
+            "pre": {
+              "src/hive/outcome_learning.py": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+            }
+          },
+          "receipt": {
+            "files": {
+              "src/hive/outcome_learning.py": {
+                "post": "44685bb9073ba6b04dd7ba936eda0517aedc860319b00069ea2fc5d5ab73e7bd",
+                "pre": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+              }
+            },
+            "rejected": false
+          },
+          "started_at": "2026-12-06T22:49:10+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "apply#2": {
+          "finished_at": "2026-12-06T22:49:14+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "c7880eee28b8445cab9c57f123fdb572",
+              "op_key": "sj-106ff9f84c6e:apply#2:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:14+00:00",
+              "started_unix": 1796597354.8732638
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:apply#2:1",
+          "operation_id": "sj-106ff9f84c6e/r1/apply#2",
+          "outbox_state": "RECONCILED",
+          "planned": {
+            "post": {
+              "src/hive/outcome_learning.py": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+            },
+            "pre": {
+              "src/hive/outcome_learning.py": "44685bb9073ba6b04dd7ba936eda0517aedc860319b00069ea2fc5d5ab73e7bd"
+            }
+          },
+          "receipt": {
+            "files": {
+              "src/hive/outcome_learning.py": {
+                "post": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+                "pre": "44685bb9073ba6b04dd7ba936eda0517aedc860319b00069ea2fc5d5ab73e7bd"
+              }
+            },
+            "rejected": false
+          },
+          "started_at": "2026-12-06T22:49:14+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "apply#3": {
+          "finished_at": "2026-12-06T22:49:18+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "e0349d8df4614364a6338236774c6bfd",
+              "op_key": "sj-106ff9f84c6e:apply#3:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:18+00:00",
+              "started_unix": 1796597358.8040814
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:apply#3:1",
+          "operation_id": "sj-106ff9f84c6e/r1/apply#3",
+          "outbox_state": "RECONCILED",
+          "planned": {
+            "post": {
+              "src/hive/outcome_learning.py": "89440f368eba90fbf0ef92b4fe5799deaf41333ee9ee134c4e7e41c11cb32ebd"
+            },
+            "pre": {
+              "src/hive/outcome_learning.py": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+            }
+          },
+          "receipt": {
+            "files": {
+              "src/hive/outcome_learning.py": {
+                "post": "89440f368eba90fbf0ef92b4fe5799deaf41333ee9ee134c4e7e41c11cb32ebd",
+                "pre": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+              }
+            },
+            "rejected": false
+          },
+          "started_at": "2026-12-06T22:49:18+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "check#1": {
+          "finished_at": "2026-12-06T22:49:12+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "72f60f96f03c4e21a6f8f03f533c964a",
+              "op_key": "sj-106ff9f84c6e:check#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:10+00:00",
+              "started_unix": 1796597350.8638976
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:check#1:1",
+          "operation_id": "sj-106ff9f84c6e/r1/check#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "checks": [
+              {
+                "argv": [
+                  "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                  "-B",
+                  "-X",
+                  "utf8",
+                  "-c",
+                  "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+                  "{work}"
+                ],
+                "attempt": 1,
+                "clock": "monotonic",
+                "duration_s": 1.41,
+                "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+                "exit": 1,
+                "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\1-independent-public-log-check-v2.log",
+                "log_bytes": 23594,
+                "log_sha256": "a3cab6afe9e085727c1a6137d3ece55d9b7eedb43baa8acce178a53ce67a9f4e",
+                "name": "independent-public-log-check-v2",
+                "status": "CHECK_FAILED",
+                "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.41s)",
+                "timeout_s": 60
+              }
+            ],
+            "diagnostic": {
+              "attempt": 1,
+              "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+              "kind": "CHECK_FAILED",
+              "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\1-independent-public-log-check-v2.log",
+              "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.41s)"
+            },
+            "passed": false
+          },
+          "started_at": "2026-12-06T22:49:10+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "check#2": {
+          "finished_at": "2026-12-06T22:49:16+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "69119db59d3e435c8d61cde7a3b792af",
+              "op_key": "sj-106ff9f84c6e:check#2:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:14+00:00",
+              "started_unix": 1796597354.939012
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:check#2:1",
+          "operation_id": "sj-106ff9f84c6e/r1/check#2",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "checks": [
+              {
+                "argv": [
+                  "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                  "-B",
+                  "-X",
+                  "utf8",
+                  "-c",
+                  "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+                  "{work}"
+                ],
+                "attempt": 2,
+                "clock": "monotonic",
+                "duration_s": 1.3,
+                "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+                "exit": 1,
+                "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\2-independent-public-log-check-v2.log",
+                "log_bytes": 23595,
+                "log_sha256": "5afa7fee1e2ec8e0d9ee836339b596463d4a3d91c608b01648fa4042fb5b9cc6",
+                "name": "independent-public-log-check-v2",
+                "status": "CHECK_FAILED",
+                "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.3s)",
+                "timeout_s": 60
+              }
+            ],
+            "diagnostic": {
+              "attempt": 2,
+              "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+              "kind": "CHECK_FAILED",
+              "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\2-independent-public-log-check-v2.log",
+              "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.3s)"
+            },
+            "passed": false
+          },
+          "started_at": "2026-12-06T22:49:14+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "check#3": {
+          "finished_at": "2026-12-06T22:49:20+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "e013c9aef6494cfa944065da1be8739d",
+              "op_key": "sj-106ff9f84c6e:check#3:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:18+00:00",
+              "started_unix": 1796597358.8724205
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:check#3:1",
+          "operation_id": "sj-106ff9f84c6e/r1/check#3",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "checks": [
+              {
+                "argv": [
+                  "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                  "-B",
+                  "-X",
+                  "utf8",
+                  "-c",
+                  "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+                  "{work}"
+                ],
+                "attempt": 3,
+                "clock": "monotonic",
+                "duration_s": 1.31,
+                "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"ok\",\n          \"outcome_bearing\": false,\n          \"hash_basis\": \"crlf_to_lf\"\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": true,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",",
+                "exit": 1,
+                "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\3-independent-public-log-check-v2.log",
+                "log_bytes": 24716,
+                "log_sha256": "e2859ebf8643de9d69c69c0189e1c45dcb911810128bc7db8a250740fb2f05e2",
+                "name": "independent-public-log-check-v2",
+                "status": "CHECK_FAILED",
+                "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)",
+                "timeout_s": 60
+              }
+            ],
+            "diagnostic": {
+              "attempt": 3,
+              "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"ok\",\n          \"outcome_bearing\": false,\n          \"hash_basis\": \"crlf_to_lf\"\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": true,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",",
+              "kind": "CHECK_FAILED",
+              "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\3-independent-public-log-check-v2.log",
+              "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)"
+            },
+            "passed": false
+          },
+          "started_at": "2026-12-06T22:49:18+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "packet#1": {
+          "finished_at": "2026-12-06T22:49:05+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "adcd7ecc6f4f4a469e76d2d6f9ff1e8c",
+              "op_key": "sj-106ff9f84c6e:packet#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:05+00:00",
+              "started_unix": 1796597345.8154511
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:packet#1:1",
+          "operation_id": "sj-106ff9f84c6e/r1/packet#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "est_in_tokens": 1508,
+            "limits": {
+              "in": 2048,
+              "out": 30720
+            },
+            "packet_ref": "artifacts/2f1d32fa10fbea403ccd6b48e49ce65532798e65c10efccf75f7466d396a28b2.json",
+            "packet_sha256": "fa4679d6748646f7abd79b32d66024086ba713611b8ce60ceef00ebbd0733ffa",
+            "path": "C:\\hive-jobs\\sj-106ff9f84c6e\\packets\\packet-1.txt"
+          },
+          "started_at": "2026-12-06T22:49:05+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "packet#2": {
+          "finished_at": "2026-12-06T22:49:12+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "67aab34efd2447dc98fefcea46807010",
+              "op_key": "sj-106ff9f84c6e:packet#2:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:12+00:00",
+              "started_unix": 1796597352.322214
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:packet#2:1",
+          "operation_id": "sj-106ff9f84c6e/r1/packet#2",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "est_in_tokens": 1830,
+            "limits": {
+              "in": 2048,
+              "out": 30720
+            },
+            "packet_ref": "artifacts/c66b5cae3b2de1bf0e660a2458887efb76614204515b4d15d90cb30926945460.json",
+            "packet_sha256": "da6bf79cd4c8cddf0619aae16c8c7fc744f6f4c10d7a75757cf358e9df14659a",
+            "path": "C:\\hive-jobs\\sj-106ff9f84c6e\\packets\\packet-2.txt"
+          },
+          "started_at": "2026-12-06T22:49:12+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "packet#3": {
+          "finished_at": "2026-12-06T22:49:16+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "9bca81f0241c44a2b8e7db3d66833eb3",
+              "op_key": "sj-106ff9f84c6e:packet#3:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:16+00:00",
+              "started_unix": 1796597356.2739148
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:packet#3:1",
+          "operation_id": "sj-106ff9f84c6e/r1/packet#3",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "est_in_tokens": 1823,
+            "limits": {
+              "in": 2048,
+              "out": 30720
+            },
+            "packet_ref": "artifacts/e38806d27ffab18af75b8f37deedddfff87169c3f52022e80927694a6690e70d.json",
+            "packet_sha256": "d2f6d31f737b218636562a7d0e42c66acc8a3bd0ef4832b496b4260edaf939b3",
+            "path": "C:\\hive-jobs\\sj-106ff9f84c6e\\packets\\packet-3.txt"
+          },
+          "started_at": "2026-12-06T22:49:16+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "prepare": {
+          "finished_at": "2026-12-06T22:49:05+00:00",
+          "invocations": [
+            {
+              "generation": 1,
+              "invocation_id": "6873326c1b754db185803afad2128a33",
+              "op_key": "sj-106ff9f84c6e:prepare:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:48:49+00:00",
+              "started_unix": 1796597329.6690176
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:prepare:1",
+          "operation_id": "sj-106ff9f84c6e/r1/prepare",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "base_patch": null,
+            "baseline_sha256": "3b6bfac6a0574de0528e64e928fd86650bd4803f37d0710936301ab0f3fb8ef5",
+            "files": 1368,
+            "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+            "tree": "1b992bc68be2f68bc0b3e54d08386e80b22b9865",
+            "work": "C:\\hive-jobs\\sj-106ff9f84c6e\\work"
+          },
+          "started_at": "2026-12-06T22:48:49+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "propose#1": {
+          "finished_at": "2026-12-06T22:49:10+00:00",
+          "invocations": [
+            {
+              "dispatch_basis": {
+                "attached": 0,
+                "requirement_revision": 1
+              },
+              "generation": 1,
+              "invocation_id": "d62db510a6f94054b6131c886d20d9b4",
+              "op_key": "sj-106ff9f84c6e:propose#1:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:05+00:00",
+              "started_unix": 1796597345.8519087
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:propose#1:1",
+          "operation_id": "sj-106ff9f84c6e/r1/propose#1",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "active_s": 3.609,
+            "edits": [
+              {
+                "file": "src/hive/outcome_learning.py",
+                "find": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers",
+                "replace": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\", \"reserved-vram\")  # never opened: held evaluator inputs / reserved answers"
+              }
+            ],
+            "finish": "stop",
+            "invocation_id": "d62db510a6f94054b6131c886d20d9b4",
+            "lease": "rl-4b279873f63f",
+            "operation_id": "sj-106ff9f84c6e/r1/propose#1",
+            "provider_request_id": "chatcmpl-gjuax7us91knjx3brb2n3l",
+            "reply_head": "{\"edits\":[{\"file\":\"src/hive/outcome_learning.py\",\"find\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\", \\\"reserved\\\")  # never opened: held evaluator inputs / reserved answers\",\"replace\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\", \\\"reserved\\\", \\\"reserved-vram\\\")  # never opened: held evaluator inputs / reserved answers\"}]}",
+            "reply_ref": "artifacts/a3369f8855173dd84f0701a3650735266eea0a1c869abf51aa45063d1323d4d7.json",
+            "requested_model": "openai/gpt-oss-20b",
+            "response_model": "openai/gpt-oss-20b",
+            "source_request_digest": "60a59ec23ccf86084d3434bab988d6ba69aeacddf3f15bb4adc9512381706e89",
+            "usage": {
+              "completion_tokens": 565,
+              "completion_tokens_details": {
+                "reasoning_tokens": 464
+              },
+              "prompt_tokens": 1074,
+              "total_tokens": 1639
+            }
+          },
+          "started_at": "2026-12-06T22:49:05+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "propose#2": {
+          "finished_at": "2026-12-06T22:49:14+00:00",
+          "invocations": [
+            {
+              "dispatch_basis": {
+                "attached": 0,
+                "requirement_revision": 1
+              },
+              "generation": 1,
+              "invocation_id": "60800ae6417745d99131c9c28c1345cf",
+              "op_key": "sj-106ff9f84c6e:propose#2:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:12+00:00",
+              "started_unix": 1796597352.397446
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:propose#2:1",
+          "operation_id": "sj-106ff9f84c6e/r1/propose#2",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "active_s": 1.079,
+            "edits": [
+              {
+                "file": "src/hive/outcome_learning.py",
+                "find": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\", \"reserved-vram\")  # never opened: held evaluator inputs / reserved answers",
+                "replace": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers"
+              }
+            ],
+            "finish": "stop",
+            "invocation_id": "60800ae6417745d99131c9c28c1345cf",
+            "lease": "rl-e097db3cd24f",
+            "operation_id": "sj-106ff9f84c6e/r1/propose#2",
+            "provider_request_id": "chatcmpl-g330l70bxotnn97q9bhmq",
+            "reply_head": "{\"edits\":[{\"file\":\"src/hive/outcome_learning.py\",\"find\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\", \\\"reserved\\\", \\\"reserved-vram\\\")  # never opened: held evaluator inputs / reserved answers\",\"replace\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\", \\\"reserved\\\")  # never opened: held evaluator inputs / reserved answers\"}]}",
+            "reply_ref": "artifacts/2cd53010e8363cd89d34e81a54c6edd2fb010edc7510fc6fae3fc07e1ad778e5.json",
+            "requested_model": "openai/gpt-oss-20b",
+            "response_model": "openai/gpt-oss-20b",
+            "source_request_digest": "765f1ab50b46204edcfd6a58695d32ec4be9fed6363edadb59bd15d7fec64856",
+            "usage": {
+              "completion_tokens": 130,
+              "completion_tokens_details": {
+                "reasoning_tokens": 26
+              },
+              "prompt_tokens": 1383,
+              "total_tokens": 1513
+            }
+          },
+          "started_at": "2026-12-06T22:49:12+00:00",
+          "state": "DONE",
+          "tries": 1
+        },
+        "propose#3": {
+          "finished_at": "2026-12-06T22:49:18+00:00",
+          "invocations": [
+            {
+              "dispatch_basis": {
+                "attached": 0,
+                "requirement_revision": 1
+              },
+              "generation": 1,
+              "invocation_id": "57262d8266e841a2975df18aa905e603",
+              "op_key": "sj-106ff9f84c6e:propose#3:1",
+              "requirement_revision": 1,
+              "started_at": "2026-12-06T22:49:16+00:00",
+              "started_unix": 1796597356.3143861
+            }
+          ],
+          "op_key": "sj-106ff9f84c6e:propose#3:1",
+          "operation_id": "sj-106ff9f84c6e/r1/propose#3",
+          "outbox_state": "RECONCILED",
+          "planned": null,
+          "receipt": {
+            "active_s": 1.031,
+            "edits": [
+              {
+                "file": "src/hive/outcome_learning.py",
+                "find": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers",
+                "replace": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\")  # never opened: held evaluator inputs / reserved answers"
+              }
+            ],
+            "finish": "stop",
+            "invocation_id": "57262d8266e841a2975df18aa905e603",
+            "lease": "rl-a8d4b29e5a56",
+            "operation_id": "sj-106ff9f84c6e/r1/propose#3",
+            "provider_request_id": "chatcmpl-us4yox4bcxrx9isfhrh66",
+            "reply_head": "{\"edits\":[{\"file\":\"src/hive/outcome_learning.py\",\"find\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\", \\\"reserved\\\")  # never opened: held evaluator inputs / reserved answers\",\"replace\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\")  # never opened: held evaluator inputs / reserved answers\"}]}",
+            "reply_ref": "artifacts/baf3bfa9af3c2cf25c0f58a8d144c97980ec57bc74aca968d1bf3570535063fc.json",
+            "requested_model": "openai/gpt-oss-20b",
+            "response_model": "openai/gpt-oss-20b",
+            "source_request_digest": "e51f1f4571070afcaa1926c05905d8941af971560f204c2bd93a7425146ad2ee",
+            "usage": {
+              "completion_tokens": 136,
+              "completion_tokens_details": {
+                "reasoning_tokens": 43
+              },
+              "prompt_tokens": 1378,
+              "total_tokens": 1514
+            }
+          },
+          "started_at": "2026-12-06T22:49:16+00:00",
+          "state": "DONE",
+          "tries": 1
+        }
+      },
+      "usage": {
+        "active_s": 5.719,
+        "calls": 3,
+        "in": 3835,
+        "out": 831
+      },
+      "work_lease": {
+        "expires_at": 1796599127.9258318,
+        "renewals": 0,
+        "started_at": 1796597327.9258318
+      }
+    },
+    "completed_at": 1796597360.331011
+  },
+  "restore": {
+    "at": 1796597360.331011,
+    "released": true,
+    "identity": "unchanged",
+    "owner_state": "alive",
+    "ctl_before": {
+      "maintenance_hold": true,
+      "maintenance_scope": null,
+      "pause": false,
+      "stop": false
+    },
+    "written": true,
+    "ctl_after": {
+      "maintenance_hold": true,
+      "maintenance_scope": null,
+      "pause": true,
+      "stop": false
+    },
+    "held_observed": true,
+    "held_confirmed": true
+  },
+  "held_confirmed": true,
+  "final_job": {
+    "amendments": [],
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": false,
+    "blocker": {
+      "items": [],
+      "kind": "failed",
+      "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)"
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "contract_ref": "artifacts/106ff9f84c6e668141486dd09170bb5ffe9e1db67ed547be06fee2647d54542a.json",
+    "controls": [],
+    "created_at": "2026-12-06T22:04:03+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-483b1abc28b3",
+    "disk_wake": null,
+    "episode": {
+      "allowed_files": [
+        "src/hive/outcome_learning.py"
+      ],
+      "artifact_refs": {},
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [
+        {
+          "exit": 1,
+          "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\3-independent-public-log-check-v2.log",
+          "name": "independent-public-log-check-v2",
+          "status": "CHECK_FAILED"
+        }
+      ],
+      "diagnostics": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)",
+      "failure_class": "CHECK_FAILED",
+      "job_id": "sj-106ff9f84c6e!FAILED:3",
+      "objective": "Hash-check actual receipt-bound public source check logs named reserved-vram. Keep protected ancestors/inputs denied. Trust only exact stored job receipts at that job placement, resolved containment and regular files; a role or basename cannot grant access. Preserve existing hash/status behavior and read-only labels.",
+      "outcome": "FAILED",
+      "provenance": {
+        "contract_ref": "artifacts/106ff9f84c6e668141486dd09170bb5ffe9e1db67ed547be06fee2647d54542a.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "openai/gpt-oss-20b",
+        "model_calls": [
+          {
+            "provider_request_id": "chatcmpl-gjuax7us91knjx3brb2n3l",
+            "requested_model": "openai/gpt-oss-20b",
+            "response_model": "openai/gpt-oss-20b",
+            "step": "propose#1"
+          },
+          {
+            "provider_request_id": "chatcmpl-g330l70bxotnn97q9bhmq",
+            "requested_model": "openai/gpt-oss-20b",
+            "response_model": "openai/gpt-oss-20b",
+            "step": "propose#2"
+          },
+          {
+            "provider_request_id": "chatcmpl-us4yox4bcxrx9isfhrh66",
+            "requested_model": "openai/gpt-oss-20b",
+            "response_model": "openai/gpt-oss-20b",
+            "step": "propose#3"
+          }
+        ],
+        "model_identity_coverage": {
+          "missing_provider_identity_calls": 0,
+          "provider_reported_calls": 3,
+          "recorded_calls": 3
+        },
+        "model_identity_source": "proposal receipts",
+        "provider_reported_models": [
+          "openai/gpt-oss-20b"
+        ],
+        "reconciled_steps": [],
+        "requested_model_source": "proposal receipts",
+        "requested_models": [
+          "openai/gpt-oss-20b"
+        ],
+        "retrieved_skills": [
+          "none"
+        ],
+        "steps": {
+          "apply#1": "DONE",
+          "apply#2": "DONE",
+          "apply#3": "DONE",
+          "check#1": "DONE",
+          "check#2": "DONE",
+          "check#3": "DONE",
+          "packet#1": "DONE",
+          "packet#2": "DONE",
+          "packet#3": "DONE",
+          "prepare": "DONE",
+          "propose#1": "DONE",
+          "propose#2": "DONE",
+          "propose#3": "DONE"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "C:/hive-work/cmp",
+      "resource_usage": {
+        "active_s": 5.719,
+        "calls": 3,
+        "in": 3835,
+        "out": 831
+      },
+      "source_group": "hive-outcome-check-log-protection",
+      "source_revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+    },
+    "episode_id": null,
+    "event_cursor": 1260,
+    "heartbeat_at": 1796597360.2011464,
+    "history": [
+      {
+        "at": "2026-12-06T22:04:03+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-06T22:48:47+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T22:49:20+00:00",
+        "detail": "RuntimeError: no verified change after 3 attempts; last diagnostic: independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)",
+        "state": "FAILED"
+      }
+    ],
+    "job_id": "sj-106ff9f84c6e",
+    "kind": "source",
+    "last_diag": {
+      "attempt": 3,
+      "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"ok\",\n          \"outcome_bearing\": false,\n          \"hash_basis\": \"crlf_to_lf\"\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": true,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",",
+      "kind": "CHECK_FAILED",
+      "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\3-independent-public-log-check-v2.log",
+      "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)"
+    },
+    "lease": {
+      "generation": 1,
+      "owner": null,
+      "pid": 3416,
+      "token": "134410670836214207"
+    },
+    "next_action": "inspect the job's steps and logs; a new contract is needed for a different approach",
+    "objective": "Hash-check actual receipt-bound public source check logs named reserved-vram. Keep protected ancestors/inputs denied. Trust only exact stored job receipts at that job placement, resolved containment and regular files; a role or basename cannot grant access. Preserve existing hash/status behavior and read-only labels.",
+    "outcome": "FAILED",
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "none"
+      ]
+    },
+    "source_group": "hive-outcome-check-log-protection",
+    "state": "FAILED",
+    "steps": {
+      "apply#1": {
+        "finished_at": "2026-12-06T22:49:10+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "898392dc615145ea800fd3c8434ae169",
+            "op_key": "sj-106ff9f84c6e:apply#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:10+00:00",
+            "started_unix": 1796597350.795597
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:apply#1:1",
+        "operation_id": "sj-106ff9f84c6e/r1/apply#1",
+        "outbox_state": "RECONCILED",
+        "planned": {
+          "post": {
+            "src/hive/outcome_learning.py": "44685bb9073ba6b04dd7ba936eda0517aedc860319b00069ea2fc5d5ab73e7bd"
+          },
+          "pre": {
+            "src/hive/outcome_learning.py": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+          }
+        },
+        "receipt": {
+          "files": {
+            "src/hive/outcome_learning.py": {
+              "post": "44685bb9073ba6b04dd7ba936eda0517aedc860319b00069ea2fc5d5ab73e7bd",
+              "pre": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+            }
+          },
+          "rejected": false
+        },
+        "started_at": "2026-12-06T22:49:10+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "apply#2": {
+        "finished_at": "2026-12-06T22:49:14+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "c7880eee28b8445cab9c57f123fdb572",
+            "op_key": "sj-106ff9f84c6e:apply#2:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:14+00:00",
+            "started_unix": 1796597354.8732638
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:apply#2:1",
+        "operation_id": "sj-106ff9f84c6e/r1/apply#2",
+        "outbox_state": "RECONCILED",
+        "planned": {
+          "post": {
+            "src/hive/outcome_learning.py": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+          },
+          "pre": {
+            "src/hive/outcome_learning.py": "44685bb9073ba6b04dd7ba936eda0517aedc860319b00069ea2fc5d5ab73e7bd"
+          }
+        },
+        "receipt": {
+          "files": {
+            "src/hive/outcome_learning.py": {
+              "post": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+              "pre": "44685bb9073ba6b04dd7ba936eda0517aedc860319b00069ea2fc5d5ab73e7bd"
+            }
+          },
+          "rejected": false
+        },
+        "started_at": "2026-12-06T22:49:14+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "apply#3": {
+        "finished_at": "2026-12-06T22:49:18+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "e0349d8df4614364a6338236774c6bfd",
+            "op_key": "sj-106ff9f84c6e:apply#3:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:18+00:00",
+            "started_unix": 1796597358.8040814
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:apply#3:1",
+        "operation_id": "sj-106ff9f84c6e/r1/apply#3",
+        "outbox_state": "RECONCILED",
+        "planned": {
+          "post": {
+            "src/hive/outcome_learning.py": "89440f368eba90fbf0ef92b4fe5799deaf41333ee9ee134c4e7e41c11cb32ebd"
+          },
+          "pre": {
+            "src/hive/outcome_learning.py": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+          }
+        },
+        "receipt": {
+          "files": {
+            "src/hive/outcome_learning.py": {
+              "post": "89440f368eba90fbf0ef92b4fe5799deaf41333ee9ee134c4e7e41c11cb32ebd",
+              "pre": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+            }
+          },
+          "rejected": false
+        },
+        "started_at": "2026-12-06T22:49:18+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "check#1": {
+        "finished_at": "2026-12-06T22:49:12+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "72f60f96f03c4e21a6f8f03f533c964a",
+            "op_key": "sj-106ff9f84c6e:check#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:10+00:00",
+            "started_unix": 1796597350.8638976
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:check#1:1",
+        "operation_id": "sj-106ff9f84c6e/r1/check#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "checks": [
+            {
+              "argv": [
+                "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                "-B",
+                "-X",
+                "utf8",
+                "-c",
+                "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+                "{work}"
+              ],
+              "attempt": 1,
+              "clock": "monotonic",
+              "duration_s": 1.41,
+              "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+              "exit": 1,
+              "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\1-independent-public-log-check-v2.log",
+              "log_bytes": 23594,
+              "log_sha256": "a3cab6afe9e085727c1a6137d3ece55d9b7eedb43baa8acce178a53ce67a9f4e",
+              "name": "independent-public-log-check-v2",
+              "status": "CHECK_FAILED",
+              "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.41s)",
+              "timeout_s": 60
+            }
+          ],
+          "diagnostic": {
+            "attempt": 1,
+            "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+            "kind": "CHECK_FAILED",
+            "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\1-independent-public-log-check-v2.log",
+            "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.41s)"
+          },
+          "passed": false
+        },
+        "started_at": "2026-12-06T22:49:10+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "check#2": {
+        "finished_at": "2026-12-06T22:49:16+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "69119db59d3e435c8d61cde7a3b792af",
+            "op_key": "sj-106ff9f84c6e:check#2:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:14+00:00",
+            "started_unix": 1796597354.939012
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:check#2:1",
+        "operation_id": "sj-106ff9f84c6e/r1/check#2",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "checks": [
+            {
+              "argv": [
+                "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                "-B",
+                "-X",
+                "utf8",
+                "-c",
+                "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+                "{work}"
+              ],
+              "attempt": 2,
+              "clock": "monotonic",
+              "duration_s": 1.3,
+              "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+              "exit": 1,
+              "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\2-independent-public-log-check-v2.log",
+              "log_bytes": 23595,
+              "log_sha256": "5afa7fee1e2ec8e0d9ee836339b596463d4a3d91c608b01648fa4042fb5b9cc6",
+              "name": "independent-public-log-check-v2",
+              "status": "CHECK_FAILED",
+              "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.3s)",
+              "timeout_s": 60
+            }
+          ],
+          "diagnostic": {
+            "attempt": 2,
+            "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+            "kind": "CHECK_FAILED",
+            "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\2-independent-public-log-check-v2.log",
+            "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.3s)"
+          },
+          "passed": false
+        },
+        "started_at": "2026-12-06T22:49:14+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "check#3": {
+        "finished_at": "2026-12-06T22:49:20+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "e013c9aef6494cfa944065da1be8739d",
+            "op_key": "sj-106ff9f84c6e:check#3:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:18+00:00",
+            "started_unix": 1796597358.8724205
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:check#3:1",
+        "operation_id": "sj-106ff9f84c6e/r1/check#3",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "checks": [
+            {
+              "argv": [
+                "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+                "-B",
+                "-X",
+                "utf8",
+                "-c",
+                "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+                "{work}"
+              ],
+              "attempt": 3,
+              "clock": "monotonic",
+              "duration_s": 1.31,
+              "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"ok\",\n          \"outcome_bearing\": false,\n          \"hash_basis\": \"crlf_to_lf\"\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": true,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",",
+              "exit": 1,
+              "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\3-independent-public-log-check-v2.log",
+              "log_bytes": 24716,
+              "log_sha256": "e2859ebf8643de9d69c69c0189e1c45dcb911810128bc7db8a250740fb2f05e2",
+              "name": "independent-public-log-check-v2",
+              "status": "CHECK_FAILED",
+              "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)",
+              "timeout_s": 60
+            }
+          ],
+          "diagnostic": {
+            "attempt": 3,
+            "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"ok\",\n          \"outcome_bearing\": false,\n          \"hash_basis\": \"crlf_to_lf\"\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": true,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",",
+            "kind": "CHECK_FAILED",
+            "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\3-independent-public-log-check-v2.log",
+            "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)"
+          },
+          "passed": false
+        },
+        "started_at": "2026-12-06T22:49:18+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "packet#1": {
+        "finished_at": "2026-12-06T22:49:05+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "adcd7ecc6f4f4a469e76d2d6f9ff1e8c",
+            "op_key": "sj-106ff9f84c6e:packet#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:05+00:00",
+            "started_unix": 1796597345.8154511
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:packet#1:1",
+        "operation_id": "sj-106ff9f84c6e/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "requirement_revision": 1
+          },
+          "est_in_tokens": 1508,
+          "limits": {
+            "in": 2048,
+            "out": 30720
+          },
+          "packet_ref": "artifacts/2f1d32fa10fbea403ccd6b48e49ce65532798e65c10efccf75f7466d396a28b2.json",
+          "packet_sha256": "fa4679d6748646f7abd79b32d66024086ba713611b8ce60ceef00ebbd0733ffa",
+          "path": "C:\\hive-jobs\\sj-106ff9f84c6e\\packets\\packet-1.txt"
+        },
+        "started_at": "2026-12-06T22:49:05+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "packet#2": {
+        "finished_at": "2026-12-06T22:49:12+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "67aab34efd2447dc98fefcea46807010",
+            "op_key": "sj-106ff9f84c6e:packet#2:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:12+00:00",
+            "started_unix": 1796597352.322214
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:packet#2:1",
+        "operation_id": "sj-106ff9f84c6e/r1/packet#2",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "requirement_revision": 1
+          },
+          "est_in_tokens": 1830,
+          "limits": {
+            "in": 2048,
+            "out": 30720
+          },
+          "packet_ref": "artifacts/c66b5cae3b2de1bf0e660a2458887efb76614204515b4d15d90cb30926945460.json",
+          "packet_sha256": "da6bf79cd4c8cddf0619aae16c8c7fc744f6f4c10d7a75757cf358e9df14659a",
+          "path": "C:\\hive-jobs\\sj-106ff9f84c6e\\packets\\packet-2.txt"
+        },
+        "started_at": "2026-12-06T22:49:12+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "packet#3": {
+        "finished_at": "2026-12-06T22:49:16+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "9bca81f0241c44a2b8e7db3d66833eb3",
+            "op_key": "sj-106ff9f84c6e:packet#3:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:16+00:00",
+            "started_unix": 1796597356.2739148
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:packet#3:1",
+        "operation_id": "sj-106ff9f84c6e/r1/packet#3",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "requirement_revision": 1
+          },
+          "est_in_tokens": 1823,
+          "limits": {
+            "in": 2048,
+            "out": 30720
+          },
+          "packet_ref": "artifacts/e38806d27ffab18af75b8f37deedddfff87169c3f52022e80927694a6690e70d.json",
+          "packet_sha256": "d2f6d31f737b218636562a7d0e42c66acc8a3bd0ef4832b496b4260edaf939b3",
+          "path": "C:\\hive-jobs\\sj-106ff9f84c6e\\packets\\packet-3.txt"
+        },
+        "started_at": "2026-12-06T22:49:16+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-06T22:49:05+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "6873326c1b754db185803afad2128a33",
+            "op_key": "sj-106ff9f84c6e:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:48:49+00:00",
+            "started_unix": 1796597329.6690176
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:prepare:1",
+        "operation_id": "sj-106ff9f84c6e/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "base_patch": null,
+          "baseline_sha256": "3b6bfac6a0574de0528e64e928fd86650bd4803f37d0710936301ab0f3fb8ef5",
+          "files": 1368,
+          "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+          "tree": "1b992bc68be2f68bc0b3e54d08386e80b22b9865",
+          "work": "C:\\hive-jobs\\sj-106ff9f84c6e\\work"
+        },
+        "started_at": "2026-12-06T22:48:49+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "finished_at": "2026-12-06T22:49:10+00:00",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "invocation_id": "d62db510a6f94054b6131c886d20d9b4",
+            "op_key": "sj-106ff9f84c6e:propose#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:05+00:00",
+            "started_unix": 1796597345.8519087
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:propose#1:1",
+        "operation_id": "sj-106ff9f84c6e/r1/propose#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "active_s": 3.609,
+          "edits": [
+            {
+              "file": "src/hive/outcome_learning.py",
+              "find": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers",
+              "replace": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\", \"reserved-vram\")  # never opened: held evaluator inputs / reserved answers"
+            }
+          ],
+          "finish": "stop",
+          "invocation_id": "d62db510a6f94054b6131c886d20d9b4",
+          "lease": "rl-4b279873f63f",
+          "operation_id": "sj-106ff9f84c6e/r1/propose#1",
+          "provider_request_id": "chatcmpl-gjuax7us91knjx3brb2n3l",
+          "reply_head": "{\"edits\":[{\"file\":\"src/hive/outcome_learning.py\",\"find\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\", \\\"reserved\\\")  # never opened: held evaluator inputs / reserved answers\",\"replace\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\", \\\"reserved\\\", \\\"reserved-vram\\\")  # never opened: held evaluator inputs / reserved answers\"}]}",
+          "reply_ref": "artifacts/a3369f8855173dd84f0701a3650735266eea0a1c869abf51aa45063d1323d4d7.json",
+          "requested_model": "openai/gpt-oss-20b",
+          "response_model": "openai/gpt-oss-20b",
+          "source_request_digest": "60a59ec23ccf86084d3434bab988d6ba69aeacddf3f15bb4adc9512381706e89",
+          "usage": {
+            "completion_tokens": 565,
+            "completion_tokens_details": {
+              "reasoning_tokens": 464
+            },
+            "prompt_tokens": 1074,
+            "total_tokens": 1639
+          }
+        },
+        "started_at": "2026-12-06T22:49:05+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#2": {
+        "finished_at": "2026-12-06T22:49:14+00:00",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "invocation_id": "60800ae6417745d99131c9c28c1345cf",
+            "op_key": "sj-106ff9f84c6e:propose#2:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:12+00:00",
+            "started_unix": 1796597352.397446
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:propose#2:1",
+        "operation_id": "sj-106ff9f84c6e/r1/propose#2",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "active_s": 1.079,
+          "edits": [
+            {
+              "file": "src/hive/outcome_learning.py",
+              "find": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\", \"reserved-vram\")  # never opened: held evaluator inputs / reserved answers",
+              "replace": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers"
+            }
+          ],
+          "finish": "stop",
+          "invocation_id": "60800ae6417745d99131c9c28c1345cf",
+          "lease": "rl-e097db3cd24f",
+          "operation_id": "sj-106ff9f84c6e/r1/propose#2",
+          "provider_request_id": "chatcmpl-g330l70bxotnn97q9bhmq",
+          "reply_head": "{\"edits\":[{\"file\":\"src/hive/outcome_learning.py\",\"find\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\", \\\"reserved\\\", \\\"reserved-vram\\\")  # never opened: held evaluator inputs / reserved answers\",\"replace\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\", \\\"reserved\\\")  # never opened: held evaluator inputs / reserved answers\"}]}",
+          "reply_ref": "artifacts/2cd53010e8363cd89d34e81a54c6edd2fb010edc7510fc6fae3fc07e1ad778e5.json",
+          "requested_model": "openai/gpt-oss-20b",
+          "response_model": "openai/gpt-oss-20b",
+          "source_request_digest": "765f1ab50b46204edcfd6a58695d32ec4be9fed6363edadb59bd15d7fec64856",
+          "usage": {
+            "completion_tokens": 130,
+            "completion_tokens_details": {
+              "reasoning_tokens": 26
+            },
+            "prompt_tokens": 1383,
+            "total_tokens": 1513
+          }
+        },
+        "started_at": "2026-12-06T22:49:12+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#3": {
+        "finished_at": "2026-12-06T22:49:18+00:00",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "invocation_id": "57262d8266e841a2975df18aa905e603",
+            "op_key": "sj-106ff9f84c6e:propose#3:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T22:49:16+00:00",
+            "started_unix": 1796597356.3143861
+          }
+        ],
+        "op_key": "sj-106ff9f84c6e:propose#3:1",
+        "operation_id": "sj-106ff9f84c6e/r1/propose#3",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "active_s": 1.031,
+          "edits": [
+            {
+              "file": "src/hive/outcome_learning.py",
+              "find": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers",
+              "replace": "_PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\")  # never opened: held evaluator inputs / reserved answers"
+            }
+          ],
+          "finish": "stop",
+          "invocation_id": "57262d8266e841a2975df18aa905e603",
+          "lease": "rl-a8d4b29e5a56",
+          "operation_id": "sj-106ff9f84c6e/r1/propose#3",
+          "provider_request_id": "chatcmpl-us4yox4bcxrx9isfhrh66",
+          "reply_head": "{\"edits\":[{\"file\":\"src/hive/outcome_learning.py\",\"find\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\", \\\"reserved\\\")  # never opened: held evaluator inputs / reserved answers\",\"replace\":\"_PROTECTED = (\\\"holdout\\\", \\\"evaluation-reservation\\\", \\\"evaluator\\\")  # never opened: held evaluator inputs / reserved answers\"}]}",
+          "reply_ref": "artifacts/baf3bfa9af3c2cf25c0f58a8d144c97980ec57bc74aca968d1bf3570535063fc.json",
+          "requested_model": "openai/gpt-oss-20b",
+          "response_model": "openai/gpt-oss-20b",
+          "source_request_digest": "e51f1f4571070afcaa1926c05905d8941af971560f204c2bd93a7425146ad2ee",
+          "usage": {
+            "completion_tokens": 136,
+            "completion_tokens_details": {
+              "reasoning_tokens": 43
+            },
+            "prompt_tokens": 1378,
+            "total_tokens": 1514
+          }
+        },
+        "started_at": "2026-12-06T22:49:16+00:00",
+        "state": "DONE",
+        "tries": 1
+      }
+    },
+    "usage": {
+      "active_s": 5.719,
+      "calls": 3,
+      "in": 3835,
+      "out": 831
+    },
+    "work_lease": {
+      "expires_at": 1796599127.9258318,
+      "renewals": 0,
+      "started_at": 1796597327.9258318
+    }
+  },
+  "checkpoint_after": null,
+  "checkpoint_unchanged": true,
+  "finish_marker": {
+    "job_id": "sj-106ff9f84c6e",
+    "finished_wall": 1796597360.3340101,
+    "terminal_state": "FAILED",
+    "observer_stop": "terminal",
+    "held_confirmed": true,
+    "checker": {
+      "checks": [
+        {
+          "argv": [
+            "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+            "-B",
+            "-X",
+            "utf8",
+            "-c",
+            "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+            "{work}"
+          ],
+          "attempt": 1,
+          "clock": "monotonic",
+          "duration_s": 1.41,
+          "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+          "exit": 1,
+          "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\1-independent-public-log-check-v2.log",
+          "log_bytes": 23594,
+          "log_sha256": "a3cab6afe9e085727c1a6137d3ece55d9b7eedb43baa8acce178a53ce67a9f4e",
+          "name": "independent-public-log-check-v2",
+          "status": "CHECK_FAILED",
+          "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.41s)",
+          "timeout_s": 60
+        },
+        {
+          "argv": [
+            "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+            "-B",
+            "-X",
+            "utf8",
+            "-c",
+            "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+            "{work}"
+          ],
+          "attempt": 2,
+          "clock": "monotonic",
+          "duration_s": 1.3,
+          "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"not_opened_protected_path\",\n          \"outcome_bearing\": false\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": false,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"e2c40bb6b40fe360ea729aeb0ef88497fb5a16754c3daeaae133688caf753ca9\",",
+          "exit": 1,
+          "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\2-independent-public-log-check-v2.log",
+          "log_bytes": 23595,
+          "log_sha256": "5afa7fee1e2ec8e0d9ee836339b596463d4a3d91c608b01648fa4042fb5b9cc6",
+          "name": "independent-public-log-check-v2",
+          "status": "CHECK_FAILED",
+          "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.3s)",
+          "timeout_s": 60
+        },
+        {
+          "argv": [
+            "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+            "-B",
+            "-X",
+            "utf8",
+            "-c",
+            "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+            "{work}"
+          ],
+          "attempt": 3,
+          "clock": "monotonic",
+          "duration_s": 1.31,
+          "excerpt": "          \"path\": \"C:\\\\hive-jobs\\\\sj-81174d119a2f\\\\logs\\\\2-independent-reserved-vram-check.log\",\n          \"expected_sha256\": \"0a824b2e9eaf6cba2bd32b8a67548ff6e1f50d0fd000c4a53347ef43047b6f9f\",\n          \"status\": \"ok\",\n          \"outcome_bearing\": false,\n          \"hash_basis\": \"crlf_to_lf\"\n        }\n      ]\n    },\n    {\n      \"name\": \"real-sj-bddbc30736d9-1-independent-reserved-vram-check.log\",\n      \"pass\": true,\n      \"refs\": [\n        {\n          \"role\": \"check_log:independent-reserved-vram-check\",\n          \"path\": \"C:\\\\hive-jobs\\\\sj-bddbc30736d9\\\\logs\\\\1-independent-reserved-vram-check.log\",",
+          "exit": 1,
+          "log": "C:\\hive-jobs\\sj-106ff9f84c6e\\logs\\3-independent-public-log-check-v2.log",
+          "log_bytes": 24716,
+          "log_sha256": "e2859ebf8643de9d69c69c0189e1c45dcb911810128bc7db8a250740fb2f05e2",
+          "name": "independent-public-log-check-v2",
+          "status": "CHECK_FAILED",
+          "summary": "independent-public-log-check-v2 CHECK_FAILED (exit 1, 1.31s)",
+          "timeout_s": 60
+        }
+      ],
+      "status": "RECORDED",
+      "by_status": {
+        "CHECK_FAILED": 3
+      }
+    },
+    "model_identity": [
+      "openai/gpt-oss-20b"
+    ],
+    "notes": "Checker records are runtime evidence; independent whole-result evaluation remains separate."
+  },
+  "ledger_final": {
+    "admission": {
+      "2321877076": {
+        "available": 12038443724,
+        "free": 14186020864,
+        "held": 1610706228,
+        "held_by": [
+          "p09-coordinator-source-reports-brain",
+          "p10-obs-run-004"
+        ],
+        "label": "c:",
+        "need": 16777216,
+        "reserve": 536870912
+      }
+    },
+    "demands": [
+      {
+        "baseline": null,
+        "bytes": 8388608,
+        "kind": "output",
+        "observe_growth": false,
+        "path": "c:\\hive-work\\demo\\c5d",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 314200,
+        "bytes": 8388608,
+        "kind": "output",
+        "observe_growth": true,
+        "path": "c:\\users\\ianmy\\.hive-spend",
+        "volume": 2321877076
+      }
+    ],
+    "fixture": false,
+    "observed_growth": {
+      "c:\\hive-work\\demo\\c5d": null,
+      "c:\\users\\ianmy\\.hive-spend": 1284
+    },
+    "op_key": "p10-obs-global-ledger-1796597326451034000",
+    "outcome": "ok",
+    "pid": 9616,
+    "released_at": 1796597360.3641298,
+    "reserve_bytes": 536870912,
+    "reserved_at": 1796597326.45304,
+    "rid": "dk-d348bc45d879",
+    "state": "RELEASED",
+    "supersedes": null,
+    "token": "134410709251858802"
+  },
+  "unfinished_model_leases": []
+}

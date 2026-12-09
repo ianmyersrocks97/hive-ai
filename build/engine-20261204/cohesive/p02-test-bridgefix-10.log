@@ -1,0 +1,44 @@
+.........FF.                                                             [100%]
+================================== FAILURES ===================================
+__________ test_body_plumbing_failure_keeps_mind_owned_disk_charged ___________
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/bridgefix-10/pytest/test_body_plumbing_failure_kee0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B317A06310>
+
+    def test_body_plumbing_failure_keeps_mind_owned_disk_charged(tmp_path, monkeypatch):
+        from test_body_jobs import fixture
+        root, jid, counter = fixture(tmp_path)
+        def fail_launch(*args): raise OSError('injected commit failure after launch boundary')
+        monkeypatch.setattr(B, 'launch', fail_launch)
+        result = W.run_job(root, jid)
+>       assert result['state'] == 'BLOCKED' and len(result['steps'][0]['attempts']) == 1
+                                                    ^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\test_body_recovery_regressions.py:144: IndexError
+_____ test_completed_body_result_retries_ack_without_second_native_start ______
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/bridgefix-10/pytest/test_completed_body_result_ret0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B3179FAF50>
+
+    def test_completed_body_result_retries_ack_without_second_native_start(tmp_path, monkeypatch):
+        from test_body_jobs import fixture, starts, body_rec
+        root, jid, counter = fixture(tmp_path)
+        original = W._mut; failed = []
+        def once(s, job_id, owner, fn):
+            if getattr(fn, 'event_type', '') == 'workorder.body_resolved' and not failed:
+                failed.append(True)
+                raise OSError('injected acknowledgement Store failure')
+            return original(s, job_id, owner, fn)
+        monkeypatch.setattr(W, '_mut', once)
+        interrupted = W.run_job(root, jid)
+>       first_invocation = interrupted['steps'][0]['attempts'][0]['invocation_id']
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\test_body_recovery_regressions.py:165: IndexError
+=========================== short test summary info ===========================
+FAILED tests/test_body_recovery_regressions.py::test_body_plumbing_failure_keeps_mind_owned_disk_charged
+FAILED tests/test_body_recovery_regressions.py::test_completed_body_result_retries_ack_without_second_native_start
+
+--- stderr ---

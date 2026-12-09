@@ -22,6 +22,12 @@ import sys
 import time
 import uuid
 
+try:
+    from .storage import _start_token
+except ImportError:  # executed as the pinned registry script, outside the package
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from hive.storage import _start_token
+
 BLENDER = Path("C:/Program Files/Blender Foundation/Blender 4.5/blender.exe")
 SCENE_SCRIPT = Path(__file__).with_name("blender_scene.py").resolve()
 LOCK_ROOT = Path("C:/hive-work/demo/c5d/engine-locks")
@@ -226,7 +232,10 @@ def _native(c, mode, timeout):
             if guard and not guard[0](proc):
                 proc.kill()
                 raise RuntimeError("Cannot attach Blender process guard")
-            _event(c, "native-start", mode=mode, native_pid=proc.pid, timeout_s=timeout)
+            # Native handle for the persistent Body runner: PID plus process start token (PID reuse is not ownership).
+            native = {"pid": proc.pid, "token": _start_token(proc.pid), "mode": mode, "at": time.time()}
+            (control / (mode + "-native.json")).write_text(_json(native), encoding="utf-8")
+            _event(c, "native-start", mode=mode, native_pid=proc.pid, native_token=native["token"], timeout_s=timeout)
             try:
                 code = proc.wait(timeout=timeout)
             except subprocess.TimeoutExpired:

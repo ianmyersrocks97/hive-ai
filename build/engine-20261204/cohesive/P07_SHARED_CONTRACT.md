@@ -1,0 +1,36 @@
+# Prompt07 shared integration contract
+
+Requirement hive-cohesive-20261204-r1; exact common directive/Prompt07/master R4.1-R4.4 and B13/E33/E34/E37/E40 from source-plans.json are authoritative. Source C:/hive-work/cmp, build/prototype, HEAD 561aa33f0887cd6b1d135939e04327a4ba83fd87. Base accepted P06 dirty aggregate a9a1bd7bbcad1dcbdf2f058c00948144e81ae6c705e4ba40a45cdbfd04f5eb39. Never reset. All12 objectives and48/15 dispositions retained.
+
+## Ownership agreed before parallel edits
+
+- Claude Opus is the ONE shared source/schema integration owner: work_orders.py, compositions.py, supervisor.py, harness_bridge.py, task_context.py; source_workflow.py, body_jobs.py, storage.py, task_cli.py, cli.py/task_facade.py only for necessary narrow integration; new workflow_graph.py and application target freshness code; tests/test_p07_workflows.py plus necessary affected tests; docs/APPLICATION_WORKFLOWS_RUNBOOK.md. He may refine the module layout without adding another queue, task table, database, supervisor or native session controller. Report cohesive/p07-integration-worker.md.
+- Claude Sonnet exclusively owns NEW src/hive/tool_descriptors.py and tests/test_tool_descriptors.py. Pure helper only, no Store/launch/network/API calls, no other source edits. Report cohesive/p07-descriptors-worker.md.
+- Coordinator owns cohesive scripts/contracts/acceptance/reports, configs and four engine reports, actual canonical scenario/controls and per-family qualification. No implementation worker controls canonical tasks/models/devices/apps or starts native scenario workers. Runtime workers receive separate HIVE packets.
+- Read-only reviewers get stable candidate hashes. No nested delegates. A released file returns to coordinator.
+
+## Pure descriptor interface
+
+Sonnet provides snapshot(registry, builtin_specs), project(snapshot, authorized_ids, wanted_ids), expand(snapshot, projection, requested_ids, authorized_ids), assert_current(selected_descriptor, current_snapshot). DescriptorStale is a ValueError subclass.
+Snapshot schema hive-tool-descriptors-v1 contains revision and tools by ID. Descriptor includes canonical normalized actual spec/argv/verify, file, expectations, timeout/repeat semantics and source_pins, with descriptor_sha256. Legacy missing parameter schema stays explicitly unavailable/legacy packet contract; do not invent a live remote MCP schema.
+Projection contains snapshot_revision, tool_ids, descriptors and expandable_ids. Unauthorized or removed IDs refuse. Expansion validates current snapshot/projection identity, keeps prior selected tools and explicitly requested additions. Canonical serialization deterministic; inputs unmodified.
+Opus reloads original authorized registry and built-in descriptors freshly at actual dispatch, binds dispatched subset/expansion and checks selected descriptors inside decision/dispatch transaction and immediately before native launch. Frozen registry remains historical identity; changed/removed tools block affected action instead of silently replacing. Pure helper never decides authorization. Independent authorized reads can run together; effects remain ordered.
+
+## Runtime graph and typed stages
+
+Extend canonical existing workorder/source task records, Store events, queue and supervisor; use existing native harness host callbacks. No competing task authority. Proven procedure compilation records exact procedure/check/source/tool identities and typed retrieve/reason/execute/verify/combine stages with dependencies, source/output types and immutable input/output manifests. Preserve failed reads. Valid identical reads may coalesce; reuse only unchanged accepted artifacts. Resume only unfinished stages; completed mutation operation/invocation identities and accepted bytes survive.
+Two native-owned independent workers must contribute to one coherent useful output with HIVE-declared dependencies, isolated source workspaces, addressed updates and one integrator. Existing source/work jobs can be child nodes, not duplicated jobs. T3 controls T3 sessions; HIVE persists/supplies host packets/results and alone applies/checks/delivers. Native runtime workers are separate from developer collaboration.
+Deduplicated hook receipt is a durable event consumed by CURRENT registered supervisor; duplicate identical delivery is harmless, conflicting same ID refuses, stale task/revision/generation/result never overwrites newer accepted output. Hook ingestion alone is not acceptance. Persist uncertain effects until existing readback resolves them.
+Bind application/device action identity to current target/session/build/reconnect generation. Reobserve current target before action. Stale action refusal must run at effect boundary. Tests cannot be reported as actual device use.
+
+## Per-family acceptance retained
+
+Media/assets needs exact native editable source/output + relevant independent reopen/full decode/pixels. Web needs a real staged requested interaction bound to source/dirty state. Android needs source/toolchain/recipe/APK provenance, separate install/update/runtime/visual results on explicit target; sj-206f16fc3b21 and sj-ad0176f5abf1 remain AWAITING_CHECK without their required pixels. OBS isolated rehearsal preserves existing scene/camera ownership. Unity/simulation needs exact scene/project/reproducible real behavior; inherited native OpenGame stays separate. Audio/image need timestamped actual acquisition and qualified semantic path given actual bytes/pixels, distinct from structural checks and coordinator review. One family never closes another. Continue available families and report exact dependency/wake condition for unavailable ones.
+
+## Admission, tests and unchanged evidence
+
+Live small-edit reservation dk-e0c585c87318 (p07-coordinator-admission.json) covers src/tests/docs/configs, build/engine-20261204 reports/scratch, canonical metadata and brain note/cache writes. Verify owner live before writes. Every child FIRST shell command uses explicit cwd C:/hive-work/cmp and proves root/branch/HEAD. T3 parent D:/ metadata does not require rebind/worktree/provider change.
+Use stdin scripts or only exact owned admitted scratch path build/engine-20261204/cohesive/p07-scratch/<worker>. No scratchpad/helpers elsewhere; do not delete prior scratch. Python always PYTHONPATH=C:/hive-work/cmp/src, PYTHONDONTWRITEBYTECODE=1 and -B.
+Tests only through python -X utf8 -B build/engine-20261204/cohesive/p07-check.py LABEL --mib N -- TESTS. Wrapper reserves unique C:/hive-work/p07-checks temp, leaves evidence; 512 MiB floor unchanged. No broad suite without affected risk. No real model/native canonical execution by authors. Source changing during disjoint author tests cannot establish stable whole-source qualification; coordinator reruns affected final checks.
+No publication/push/live MOM edits/model swap/unrelated interruption/broad cleanup/new billable API. All accepted original/P02 Blender A/B, P03 repair, P04 ZIP/side correction, P05 delivery, both P06 VERIFIED jobs/claims/procedures and historical3DELIVERED/9FAILED remain unchanged. sj-9df800a40983 stays PAUSED/desiredPAUSED. Held source evaluator and reserved TV inputs remain unopened. Record every actual provider/model and failed call; unknown tokens/cache/subscription usage stays unknown.
+

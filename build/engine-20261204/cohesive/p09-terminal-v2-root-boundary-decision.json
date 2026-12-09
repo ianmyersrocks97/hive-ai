@@ -1,0 +1,21 @@
+{
+  "schema": "p09-terminal-v2-root-boundary-decision-v1",
+  "at": 1796588153.6435003,
+  "authority": "p09-root-coordinator",
+  "comparison": "f1669a47c598ef77cef1c86eb7915cbfa4f0e15b071155c58303067708c3c931",
+  "review_path": "build\\engine-20261204\\cohesive\\p09-terminal-v2-activation-boundary.json",
+  "review_sha256": "527ed3beebd117313a0fcfe0923c976565c481312dcf5bd06b75c2784d8576e1",
+  "decision": "LIMITED_ACTIVATION_ELIGIBLE_AFTER_PARENT_COMPATIBILITY",
+  "scope": "A release after a check proves exit of its Job Object members, including normally created detached and orphaned descendants. Broker-created writers via WMI, Task Scheduler, services, DCOM, WSL/VM/container runtimes are outside this contract on every release path. Trusted native checks are not an OS sandbox.",
+  "known_observation": "P2 broker writers are a demonstrated exposure, not PASS.",
+  "behaviour_change": "Every check end terminates all of its descendants, including persistent daemons.",
+  "preserved": [
+    "16 frozen gated cases and old verdicts",
+    "v1 NONPROMOTED for detached descendant E5",
+    "POSIX unexercised",
+    "controlled same-source mechanism, not independent dataset holdout or natural training"
+  ],
+  "activation_performed": false,
+  "pending": "Current-parent compatibility and exact forward/rollback; no production policy promotion.",
+  "artifact_ref": "artifacts/2ce82711f902835db2355125cac00ed72d31cd6044dea9119c4e746917a0e096.json"
+}

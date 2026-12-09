@@ -1,0 +1,262 @@
+{
+  "schema": "hive-p05-independent-static-review-v1",
+  "status": "FINDINGS",
+  "reviewer": {
+    "provider": "Codex",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "independent": true,
+    "usage": "unknown",
+    "subagents": false
+  },
+  "reviewed_at_utc": "2026-12-05T19:29:48.287465+00:00",
+  "target": {
+    "cwd": "C:/hive-work/cmp",
+    "git_root": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "first_command_proved_target": true,
+    "accepted_dirty_work_preserved": true
+  },
+  "source": {
+    "aggregate_sha256": "7d646fff9dcffca12d2220a937ac02f87ad28230b39f6e1b86c14f3c273e552f",
+    "aggregate_method": "SHA256(UTF8(json.dumps({repo-relative POSIX path: SHA256(file bytes) for sorted src/hive/**/*.py}, sort_keys=True, separators=(comma,colon))))",
+    "source_file_count": 113,
+    "stable_through_report_write": true
+  },
+  "authorization": {
+    "read_only_except_this_report": true,
+    "ruflo_advice": "User reports both hooks already called: no-match-default.3, uncertain heuristicOpus.697; advice is not qualification. Not rerun.",
+    "no_canonical_store_access_or_mutation": true
+  },
+  "findings": [
+    {
+      "id": "P05-STATIC-01",
+      "priority": "P1",
+      "title": "Revalidate a saved proposal before applying it under changed requirements or current context",
+      "location": {
+        "path": "src/hive/source_workflow.py",
+        "start_line": 759,
+        "end_line": 760
+      },
+      "supporting_locations": [
+        "src/hive/source_workflow.py:544",
+        "src/hive/source_workflow.py:780",
+        "src/hive/harness_bridge.py:350"
+      ],
+      "problem": "After propose#n is DONE, pausing before apply and then steering/reconfiguring the task or changing instructions/evidence bypasses bridge freshness validation on resume. _rebase_packet returns whenever the propose step exists; _step returns its DONE receipt without recovery/adoption. A newly fenced current revision can therefore apply a proposal from the old revision. Callback/adoption checks protect results not yet adopted, but do not protect saved DONE proposals before their later effects.",
+      "repro": {
+        "method": "In memory: real SW._drive and SW._step; fake KV record; replace heartbeat/side-drain/transaction bookkeeping and replace _apply with a stop-before-effects spy. No Store/files/jobs/models.",
+        "setup": "Current source record r2/c2, current fence owner=new-owner/generation=2/r2; packet#1 basis r1/c1; propose#1 DONE with operation sj-0123456789ab/r1/propose#1 and old-objective edits; apply#1 absent.",
+        "observed": {
+          "calls": [
+            "APPLY_REACHED_WITH_R1_PROPOSAL"
+          ],
+          "current_requirement_revision": 2,
+          "producing_proposal_revision": 1
+        },
+        "additional_probe": "Same revisions with TC.live_problems patched to report an instruction fingerprint change: driver reached APPLY_REACHED and never called live_problems."
+      },
+      "requested_fix": "Before a not-yet-executed apply/check/delivery action reuses a proposal, compare its immutable dispatched basis with the current requirement/context/instructions/evidence. Refuse stale work or start a fresh proposal attempt while preserving earlier operation/invocation/effect identities. Do not replay already completed effects. Add a focused pause-after-propose then steer/change-instructions regression."
+    },
+    {
+      "id": "P05-STATIC-02",
+      "priority": "P2",
+      "title": "Keep retrievable payload references in the post-summary event suffix",
+      "location": {
+        "path": "src/hive/task_context.py",
+        "start_line": 96,
+        "end_line": 105
+      },
+      "supporting_locations": [
+        "src/hive/task_context.py:380",
+        "src/hive/task_packet.py:332",
+        "src/hive/task_cli.py:497",
+        "src/hive/storage.py:246"
+      ],
+      "problem": "suffix() drops the canonical envelope, including evidence_ref and before_ref/after_ref. Both the portable suffix and its advertised further-retrieval API, context events, expose only seq/type/id/evidence_only. A new evidence-only fact after compaction cannot be retrieved through that path; it is not recoverable from the current task record either. Event identity deduplication works, but the semantic suffix is lost.",
+      "repro": {
+        "method": "In-memory fake iter_events consumed by real TC.events/suffix.",
+        "canonical_event": {
+          "seq": 1,
+          "event_type": "task.new_observation",
+          "envelope": {
+            "event_id": "obs-1",
+            "evidence_only": true,
+            "evidence_ref": "artifacts/03d2fc909ba6c3aee44a12eaf4dc4b28351d7d69e482c00d45aa768f56af6dfe.json"
+          }
+        },
+        "payload": {
+          "observation": "critical new detail"
+        },
+        "observed_public_event": {
+          "seq": 1,
+          "event_type": "task.new_observation",
+          "event_id": "obs-1",
+          "evidence_only": true
+        },
+        "duplicate_event_id_counted_once": true
+      },
+      "requested_fix": "Retain digest-bound payload/state refs (or the envelope) for each suffix event and expose an actual way to resolve those refs from the packet/CLI facade. Test retrieving a unique evidence-only post-prefix payload, not only counting its event ID."
+    },
+    {
+      "id": "P05-STATIC-03",
+      "priority": "P2",
+      "title": "Preserve unknown native cache/reasoning counters before normalization",
+      "location": {
+        "path": "src/hive/harness_adapter.py",
+        "start_line": 370,
+        "end_line": 379
+      },
+      "supporting_locations": [
+        "src/hive/harness_adapter.py:490",
+        "src/hive/task_context.py:660"
+      ],
+      "problem": "parse_events initializes every native counter to zero and uses int(value or 0). The new observation consumer treats those fabricated values as reported measurements. This bypasses the repaired normalization semantics: absent native cache/reasoning fields become exact zeros (and a missing input/output from one step can be hidden by totals from other steps). Native remains separate from gateway, so this is false measurement rather than gateway double counting.",
+      "repro": {
+        "method": "Real HA.parse_events -> real TC.usage_observations, entirely in memory.",
+        "input_event": {
+          "type": "step_finish",
+          "part": {
+            "tokens": {
+              "input": 10,
+              "output": 2
+            }
+          }
+        },
+        "observed_native_tokens": {
+          "in": 10,
+          "out": 2,
+          "reasoning": 0,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "observed_normalized_presence": {
+          "cache_read": "reported",
+          "cache_write": "reported",
+          "reasoning": "reported"
+        },
+        "expected": "Missing cache_read/cache_write/reasoning remain null/unknown, independently of known input/output."
+      },
+      "requested_fix": "Track native presence/coverage per field across step_finish events, preserve raw values and distinguish absent/invalid from explicit zero. Pass nullable native measurements to normalize_usage; keep added_to_gateway false. Add absent, partial-step, explicit-zero and invalid-counter parser-to-observation cases."
+    },
+    {
+      "id": "P05-STATIC-04",
+      "priority": "P2",
+      "title": "Bind compaction installation to the packet used at the next request boundary",
+      "location": {
+        "path": "src/hive/source_workflow.py",
+        "start_line": 781,
+        "end_line": 785
+      },
+      "supporting_locations": [
+        "src/hive/task_context.py:414",
+        "src/hive/task_context.py:439",
+        "src/hive/task_context.py:443"
+      ],
+      "problem": "Installing a compaction candidate changes neither context revision nor the live basis checked by _rebase_packet. If packet#n was already built, installation before propose#n leaves that packet DONE and the next request uses its pre-install text. The candidate is reported installed but is absent from the actual next dispatch. install_compaction also has no active-request boundary guard (an in-flight STARTED proposal was accepted in memory).",
+      "repro": {
+        "method": "In-memory record passed to real SW._rebase_packet with unchanged live source/instruction basis; separate real prepare/install probe using memory artifacts and null transaction.",
+        "observed": {
+          "installed_candidate": "new-summary",
+          "next_packet_ref": "packet-rendered-before-install",
+          "packet_rebuilt": false
+        },
+        "boundary_probe": {
+          "proposal_state": "STARTED",
+          "installed": true,
+          "context_revision": 1
+        }
+      },
+      "requested_fix": "Stage/consume the validated candidate at a real request boundary, and bind the installed compaction identity/prefix to packet freshness so an unproposed packet is rebuilt. Avoid invalidating on every audit event or bumping the operator context revision for audit-only activity. Test install-after-packet/before-propose and install-during-in-flight-request."
+    },
+    {
+      "id": "P05-STATIC-05",
+      "priority": "P2",
+      "title": "Resolve producing inputs for delivery and work-order artifacts in the provenance facade",
+      "location": {
+        "path": "src/hive/task_context.py",
+        "start_line": 586,
+        "end_line": 596
+      },
+      "supporting_locations": [
+        "src/hive/task_context.py:561",
+        "src/hive/task_cli.py:422",
+        "src/hive/source_workflow.py:1061"
+      ],
+      "problem": "Producer lookup derives attempt n only from a step name containing #. A source delivery manifest/evidence artifact is found under deliver, so provenance returns found=true but null input_packet_ref, proposal_reply_ref and check_receipt despite the producing attempt being in the same record. Work-order steps are lists and are discarded entirely, so their actual Body/compiled request/input/check provenance is unavailable through this API. The coordinator older-artifact report contains such facts via a bespoke reconstruction, but the CLI/HTTP facade does not expose that path.",
+      "repro": {
+        "method": "Real TC.provenance over in-memory canonical-shaped records, context_work stubbed only to avoid ledger IO.",
+        "source_setup": "packet#2.packet_ref=packet2, propose#2.reply_ref=reply2, check#2.passed=true, deliver.manifest_ref=<queried artifact>.",
+        "observed_source": {
+          "found": true,
+          "producer_step": "deliver",
+          "input_packet_ref": null,
+          "proposal_reply_ref": null,
+          "check_receipt": null
+        },
+        "observed_workorder": {
+          "dispatches": [],
+          "artifact": {
+            "producers": [],
+            "found": false
+          }
+        },
+        "workorder_setup": "List-shaped canonical work-order steps with accepted output path/output_manifest and attempts containing the queried immutable request_ref, binding_ref, operation_id, invocation_id and gate receipt; provenance still returns found=false."
+      },
+      "requested_fix": "Persist or derive the exact producing attempt for delivery artifacts, and resolve work-order attempts/composition/Body dispatch records rather than dropping list-shaped steps. Expose immutable input, check and route refs for the selected artifact; test after reopening the Store and querying through the public facade."
+    }
+  ],
+  "checked": [
+    "Read the P05 shared contract, integration-worker result/caveats, prior component findings/repairs, missing-epoch repair and TASK_CONTEXT_RUNBOOK; Prompt05 lines 165-185 from exact source-plans.json remaining-prompts attachment.",
+    "Reviewed task_context/task_packet, source dispatch and side_tasks basis/complete amendments, compositions decision-key/start checks, harness bridge/adaptor callback/adoption, task_control/task_cli/console facade, focused P05 tests, component applicability and accounting consumer seams.",
+    "Portable instruction renderer and provenance retain precedence/applies_to; repaired per-path applicability is not collapsed by SHA in those consumers.",
+    "Live capture binds requirement/context revisions, project/worktree, instruction discovery fingerprint and current evidence fingerprint. Required exact missing/refused evidence fails closed.",
+    "Host briefs carry digest-checked packet text. Pending callbacks and bridge adoption re-capture live source/instructions and preserve stale callback payload artifacts.",
+    "Compaction validates immutable paginated prefix and live source/instruction/revision basis. Authoritative amendments remain outside summary; suffix IDs deduplicate; no canonical history prune is present.",
+    "Branch merge reads immutable result/canonical producing revisions, checks digest and destination revisions, rejects same-branch changed metadata, and returns exact replay without tool/effect execution. No additional merge finding established in this scope.",
+    "Usage observations retain native added_to_gateway=false, gateway/native coverage is partitioned, missing cumulative epoch repair is present, and booking has invocation-level replay markers.",
+    "Project detach writes reference metadata and preserves task/source authority."
+  ],
+  "existing_verification": [
+    {
+      "receipt": "build/engine-20261204/cohesive/p05-integ5-a7f22e52.json",
+      "xml": "build/engine-20261204/cohesive/p05-integ5-a7f22e52.xml",
+      "tests": 283,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3,
+      "same_source": true,
+      "current_matches_receipt_before_and_after": true,
+      "rerun": false
+    },
+    {
+      "receipt": "build/engine-20261204/cohesive/p05-integ6-cfc4fe57.json",
+      "xml": "build/engine-20261204/cohesive/p05-integ6-cfc4fe57.xml",
+      "tests": 433,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "same_source": true,
+      "current_matches_receipt_before_and_after": true,
+      "rerun": false
+    }
+  ],
+  "repro_execution": {
+    "python": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+    "arguments": "-X utf8 - (stdin scripts)",
+    "env": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "C:/hive-work/cmp/src"
+    },
+    "method": "Small process-memory probes with fake records/artifacts and unittest.mock; real relevant functions called, all effect writers replaced by spies. No temp files, Store, runtime jobs, native/model sessions or external calls."
+  },
+  "limitations": [
+    "Static and in-memory review only; this is not runtime acceptance or a real cross-harness continuation claim.",
+    "Coordinator-owned same unfinished T3 Codex -> Claude scenario, restart/recovery, and existing e2e were not executed here. Native resume, UI reconnect, ACP and cache continuity remain unverified.",
+    "Prior fixture tests passed but do not cover the reported inter-boundary and payload-retrieval cases. No broad repeat was performed.",
+    "No held evaluator, reserved TV inputs, private brains, canonical controls or Store were opened or changed. No commits/push/install/subagents/cleanup.",
+    "Only this report file was written. Source edits and fixes remain coordinator-owned."
+  ],
+  "report_path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p05-independent-static-review.json"
+}

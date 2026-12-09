@@ -1,0 +1,48 @@
+{
+  "schema": "hive-p04-review-v1",
+  "reviewer": "gpt-6.1-sol",
+  "candidate": "9a5ede70a2e7e872df2030603977822a2ed40ca54cd687db3b28fcd349936991",
+  "state": "REQUEST_CHANGES",
+  "findings": [
+    {
+      "id": "R1",
+      "priority": "P1",
+      "finding": "Uncertain side inference lacks persistent physical GPU occupancy",
+      "owner": "Opus30192b6d"
+    },
+    {
+      "id": "R2",
+      "priority": "P1",
+      "finding": "Second distinct cancellation falsely cancels and clears in-flight lease",
+      "owner": "Opus30192b6d"
+    },
+    {
+      "id": "R3",
+      "priority": "P2",
+      "finding": "Dead dispatched side invocation retains zero usage instead of unknown",
+      "owner": "Opus30192b6d"
+    },
+    {
+      "id": "R4",
+      "priority": "P2",
+      "finding": "Revision zero is replaced with current revision by truthy fallback",
+      "owner": "Sonnet facade; coordinator surface/canonical controls"
+    },
+    {
+      "id": "R5",
+      "priority": "P2",
+      "finding": "Concurrent PREPARED retries can erase durable claim after another commits",
+      "owner": "Sonnetd5b0a8f5"
+    },
+    {
+      "id": "R6",
+      "priority": "P2",
+      "finding": "Promotion during final source boundary can miss outgoing packet",
+      "owner": "coordinator"
+    }
+  ],
+  "test_note": "test_side_tasks amendment expectation needs intentional note_ref",
+  "runtime_acceptance": false,
+  "read_only": true,
+  "actual_provider_telemetry": "unavailable; native dispatch supplied gpt-6.1-sol"
+}

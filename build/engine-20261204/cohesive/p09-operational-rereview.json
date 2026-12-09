@@ -1,0 +1,38 @@
+{
+ "schema": "hive-p09-review-v1",
+ "review": "p09-operational-rereview",
+ "reviewer": "claude-opus-5-5 independent read-only",
+ "repo": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87", "dirty_tree_preserved": true},
+ "verdict": "PASS_SCOPED",
+ "safe_for": "maintenance_hold set -> unpause -> runtime submit + ordinary source job + watch -> idle",
+ "write_admission": {"reservation": "resources/disk/dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_start_token_match": true},
+ "root_test_run_reported": {"result": "61 passed", "rc": 0, "disk": "dk-d0a3bcc487b4 RELEASED", "log": "C:/hive-work/p09-checks/operational-20261206T083409/pytest.log", "run_by": "root"},
+ "reviewed_sha256_before_and_after_unchanged": {
+  "src/hive/operational_learning.py": "2347ff27305218fddd5060169471f544bbd0bee205393e736a68ebb78c44eb24",
+  "src/hive/source_workflow.py": "83a6c718a26be2be9ee514361fa2f0c3e316ae3813a11958cd40ae01967421e5",
+  "src/hive/supervisor.py": "93ce28b5f4d084bc42d3ea394ebc2ead75e3c1dda023b2e973153ccec3e5f492",
+  "build/engine-20261204/cohesive/p09-supervisor-before.py": "e103f5a04bcc5e977382f47b892860b4e95d08132899a37deb1dba05cf755239",
+  "src/hive/maintenance.py": "fdc1b75e8606d1968c1f4a41f8ee42361f14c2d5af17ce3945a5b84aee97d34d",
+  "tests/test_operational_learning.py": "c5ad77d89885169b3d3de1a43ac16df959a2fe08d672431a02266273f9add332",
+  "tests/test_operational_supervisor.py": "c3c1515a5009998e49881b628e03d4f336e900cc8ace89deb5370dc97c2b6bef",
+  "build/engine-20261204/cohesive/p09-operational-review-independent.md": "f1d86a24f089905374f973ced412074d041611107dfa89b952a556db68862819",
+  "build/engine-20261204/cohesive/p09-operational-review-independent.json": "7bb0d1866f4cd81597fd2bd328c491e4a8cb16e61b2efe2b92b9300ad1a95f91",
+  "build/engine-20261204/cohesive/p09-operational-fixes-report.md": "00090bf34a0569e0eefe32077d69e5e35eac241476ba24dd12a069219fb7d221",
+  "build/engine-20261204/cohesive/p09-supervisor-change.json": "2274263d4f835661dbed4d74341b6a88dfa83beb7f5ea4906324347aa633f504"
+ },
+ "observed_byte_compat": {"lines": "47-57", "sha256": "5ab99cc3f00bd265f1d9914cb09dce5ecd4b83967c70138080ea768d20e31726", "equals_registered_base_asset": true, "canonical_evidence_sha_match": true, "canonical_load_ok": true},
+ "prior_items": {"B1": "closed", "B2": "closed (no retry budget, by root decision)", "B3": "closed", "B4": "closed", "S1": "closed", "S2": "closed", "S3": "closed", "S4": "producers closed; priority claim not made (info)", "S5": "closed in-transaction by SW.submit(exclusive_intent=True)", "S6": "closed"},
+ "canonical_preflight_readonly": {"hypotheses": ["ol-a3c9433a43001d4a"], "state": "REGISTERED", "actionable": ["ol-a3c9433a43001d4a"], "expected_job": "sj-8f1bf11ee1ac", "expected_job_exists": false, "intent_key": null, "invoked_skill_id": null, "resident_context": null, "harness": {"route": "t3-claude", "model": "claude-sonnet-5-5"}, "control": {"pause": true, "stop": false}, "runnable_source_jobs": 0, "oplearn_obs": 0, "oplearn_bad": 0},
+ "findings": [
+  {"id": "M1", "severity": "medium", "blocks_scoped_run": false, "file": "src/hive/supervisor.py", "line": 408, "summary": "supervisor tick runs all unit kinds (evaluate/inspect), not only the submit/watch that actionable gates on", "fix": "add kinds filter to OL.units/tick; supervisor passes kinds=('oplearn_submit','oplearn_watch')"},
+  {"id": "L1", "severity": "low", "blocks_scoped_run": false, "file": "src/hive/operational_learning.py", "line": 315, "summary": "post-submit failure leaves the queued job unwatched; RUNTIME_REFUSED record has no job_id so S1 own-job successor cannot cite it", "fix": "_quarantine records job_id from task/submission/<intent> when present, or S1 accepts expected_job_id"},
+  {"id": "L2", "severity": "low", "blocks_scoped_run": false, "file": "src/hive/operational_learning.py", "line": 346, "summary": "one storage error (>30s busy) permanently refuses the hypothesis and spends its evidence", "fix": "document operator cost; accepted design"},
+  {"id": "N1", "severity": "nit", "file": "src/hive/operational_learning.py", "line": 666, "summary": "status reads dead transient_errors/last_error"},
+  {"id": "N2", "severity": "nit", "file": "src/hive/supervisor.py", "line": 414, "summary": "error-record writes inside except can raise out of _step", "fix": "wrap handler writes in try/except Exception: pass"},
+  {"id": "N3", "severity": "nit", "file": "src/hive/operational_learning.py", "line": 447, "summary": "pre-submit foreign-job check redundant with exclusive_intent; harmless"},
+  {"id": "I1", "severity": "info", "summary": "native t3-claude candidate is background-flagged but takes a normal-priority coding_harness slot and makes a real harness model call at step 2; do not call it low priority"}
+ ],
+ "expected_trace": ["hold set, unpause", "step1 submit REGISTERED->SUBMITTING->SUBMITTED, sj-8f1bf11ee1ac QUEUED background", "step2 run_source_job", "terminal -> watch -> AWAITING_COMPARISON or CANDIDATE_FAILED", "idle under hold"],
+ "constraints": {"edits": "none", "tests_run": "none", "model_calls": "none", "supervisor_control": "none", "canonical_access": "ReadOnlyStore, explicit close", "pyc_created": false},
+ "deviations": []
+}

@@ -67,6 +67,31 @@ def test_hash_recomputes_from_fields(tmp_path):
     assert L.register(s, "strip", [r], OP, EV, {"family": "csv"}) == c  # same fields, same hash, idempotent
 
 
+def test_metadata_genome_indexed_and_verified(tmp_path):
+    s = Store(tmp_path); r = root(s)
+    m = L.register_metadata(s, {"kind": "procedure"}, [r], EV, {"family": "p08"})
+    assert L.metadata_of(s, m) == {"kind": "procedure"} and L.children_of(s, r) == [m] and L.verify_lineage(s, m) == []
+    before = snap(s)
+    assert L.rebuild_index(s) == before
+    with pytest.raises(ValueError, match="P0 root or predecessor"):
+        L.register_metadata(s, {}, [], EV, {})
+    with pytest.raises(ValueError, match="unknown parent"):
+        L.register_metadata(s, {}, ["f" * 64], EV, {})
+
+
+def test_split_conflicts_transitive_and_through_ancestry(tmp_path):
+    items = [{"id": "a", "split": "train", "refs": ["x"]}, {"id": "b", "split": "train", "refs": ["x", "y"]},
+             {"id": "c", "split": "holdout", "refs": ["y"]}, {"id": "d", "split": "holdout", "refs": ["z"]}]
+    comp, conflicts, refs = L.split_conflicts(items)
+    assert comp["a"] == comp["b"] == comp["c"] != comp["d"] and len(conflicts) == 1 and refs[comp["a"]] == {"x", "y"}
+    s = Store(tmp_path); r = root(s); base = child(s, [r], "base"); v1 = child(s, [base], "v1"); v2 = child(s, [base], "v2")
+    x = child(s, [r], "unrelated")
+    assert not L.split_conflicts([{"id": "p", "split": "train", "refs": [v1]}, {"id": "q", "split": "holdout", "refs": [x]}], s)[1]  # P0 alone is not shared lineage
+    _, conflicts, _ = L.split_conflicts([{"id": "p", "split": "train", "refs": [v1]}, {"id": "q", "split": "holdout", "refs": [v2]}], s)
+    assert conflicts  # sibling parameter variants share their parent lineage
+    assert not L.split_conflicts([{"id": "p", "split": "train", "refs": [v1]}, {"id": "q", "split": "holdout", "refs": [v2]}])[1]
+
+
 def test_root_must_be_p0(tmp_path):
     s = Store(tmp_path)
     with pytest.raises(ValueError, match="P0"):

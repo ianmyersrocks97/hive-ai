@@ -1,0 +1,296 @@
+{
+  "owner": {
+    "heartbeat_at": 1796575670.6220658,
+    "owner": "sup-31832-6164b4",
+    "pid": 31832,
+    "token": "134410492482477839"
+  },
+  "started_at": 1796575672.8140564,
+  "before": {
+    "family": "source-prepare-pathlength",
+    "hid": "ol-d67c8ab8f10b5455",
+    "history": [
+      {
+        "at": "2026-12-06T16:47:24+00:00",
+        "detail": null,
+        "state": "REGISTERED"
+      }
+    ],
+    "next": "runtime submits the candidate source job at the next idle maintenance cycle",
+    "revision": 2,
+    "state": "REGISTERED"
+  },
+  "transitions": [
+    {
+      "at": 1796575672.8333273,
+      "hypothesis_state": "REGISTERED",
+      "job_state": null,
+      "job_event_cursor": null,
+      "job_lease": null
+    },
+    {
+      "at": 1796575674.8334355,
+      "hypothesis_state": "SUBMITTING",
+      "job_state": null,
+      "job_event_cursor": null,
+      "job_lease": null
+    },
+    {
+      "at": 1796575674.9573941,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 848,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-31832-cbdbc1",
+        "pid": 31832,
+        "token": "134410492482477839"
+      }
+    },
+    {
+      "at": 1796575675.0787065,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 849,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-31832-cbdbc1",
+        "pid": 31832,
+        "token": "134410492482477839"
+      }
+    },
+    {
+      "at": 1796575675.2052982,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 852,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-31832-cbdbc1",
+        "pid": 31832,
+        "token": "134410492482477839"
+      }
+    },
+    {
+      "at": 1796575688.915387,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 853,
+      "job_lease": {
+        "generation": 1,
+        "owner": "sw-31832-cbdbc1",
+        "pid": 31832,
+        "token": "134410492482477839"
+      }
+    },
+    {
+      "at": 1796575689.0380187,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "BLOCKED",
+      "job_event_cursor": 862,
+      "job_lease": {
+        "generation": 1,
+        "owner": null,
+        "pid": 31832,
+        "token": "134410492482477839"
+      }
+    }
+  ],
+  "after_hypothesis": {
+    "background": true,
+    "claimed_at": "2026-12-06T16:47:54+00:00",
+    "expected_job_id": "sj-b5e23e47217a",
+    "family": "source-prepare-pathlength",
+    "hid": "ol-d67c8ab8f10b5455",
+    "history": [
+      {
+        "at": "2026-12-06T16:47:24+00:00",
+        "detail": null,
+        "state": "REGISTERED"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "SUBMITTING"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "SUBMITTED"
+      }
+    ],
+    "intent_id": "oplearn:ol-d67c8ab8f10b5455",
+    "job_id": "sj-b5e23e47217a",
+    "next": "the source job runs through the ordinary supervisor; maintenance watches it",
+    "revision": 2,
+    "state": "SUBMITTED",
+    "submitted_at": "2026-12-06T16:47:54+00:00"
+  },
+  "after_job": {
+    "amendments": [],
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": true,
+    "blocker": {
+      "items": [],
+      "kind": "model",
+      "reason": "check independent-path-preflight needs its own cwd/env, which the isolated harness workspace cannot reproduce"
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "contract_ref": "artifacts/b5e23e47217a5cc9342da84d80360fca71ad34e2ca2829bedc7178754fbdd50a.json",
+    "controls": [],
+    "created_at": "2026-12-06T16:47:54+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-6dc356412e51",
+    "disk_wake": null,
+    "episode_id": null,
+    "event_cursor": 862,
+    "heartbeat_at": 1796575688.9856327,
+    "history": [
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T16:48:09+00:00",
+        "detail": "check independent-path-preflight needs its own cwd/env, which the isolated harness workspace cannot reproduce",
+        "state": "BLOCKED"
+      }
+    ],
+    "job_id": "sj-b5e23e47217a",
+    "kind": "source",
+    "lease": {
+      "generation": 1,
+      "owner": null,
+      "pid": 31832,
+      "token": "134410492482477839"
+    },
+    "next_action": "run the check through the ordinary source path or simplify the contract check",
+    "objective": "Fix the evidenced Windows MAX_PATH preparation failure: inspect every git-archive member destination before changing the work tree, refuse unsupported overlong destinations with PreparationRepairable listing offending members and actionable workdir_root guidance. Preserve safe short-root extraction and prepared resume, archive traversal/link checks, base_patch handling, source checks and all existing admission/ownership boundaries.",
+    "outcome": null,
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "none"
+      ]
+    },
+    "source_group": "hive-source-prepare-pathlength",
+    "state": "BLOCKED",
+    "steps": {
+      "packet#1": {
+        "finished_at": "2026-12-06T16:48:08+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "4d02a769cdd44585b09fa70fce3c85e4",
+            "op_key": "sj-b5e23e47217a:packet#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T16:48:08+00:00",
+            "started_unix": 1796575688.955918
+          }
+        ],
+        "op_key": "sj-b5e23e47217a:packet#1:1",
+        "operation_id": "sj-b5e23e47217a/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "requirement_revision": 1
+          },
+          "est_in_tokens": 2337,
+          "limits": {
+            "in": 4096,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/ac7345166d2e3aff45454125c6c4cb11b7dde692b683990986ea5e43c0e231bd.json",
+          "packet_sha256": "1eb8b0f16cf505087a795370874c4cbdcb0e568f8237fef5a1c37c80a6979032",
+          "path": "D:\\hive-jobs\\sj-b5e23e47217a\\packets\\packet-1.txt"
+        },
+        "started_at": "2026-12-06T16:48:08+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-06T16:48:08+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "96ff0622b87f4e578e9d899de516cdaf",
+            "op_key": "sj-b5e23e47217a:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T16:47:55+00:00",
+            "started_unix": 1796575675.1183157
+          }
+        ],
+        "op_key": "sj-b5e23e47217a:prepare:1",
+        "operation_id": "sj-b5e23e47217a/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "base_patch": "1e92313e99413342eaaaf516781201a7a48924c11aaf1df028c87e6a5c8089cc",
+          "baseline_sha256": "c868d0a8536d0cc6fc36d00f40791a78dc0f8f597987590c999219f4e0e8e74f",
+          "files": 1419,
+          "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+          "tree": "1b992bc68be2f68bc0b3e54d08386e80b22b9865",
+          "work": "D:\\hive-jobs\\sj-b5e23e47217a\\work"
+        },
+        "started_at": "2026-12-06T16:47:55+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "error": "Blocked: check independent-path-preflight needs its own cwd/env, which the isolated harness workspace cannot reproduce",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "harness_request_digest": "a0294f0f3a01eba641f63d11169824b6b6ff22212f11ba90004f9859a34d0450",
+            "invocation_id": "1db6020e0de24b7d986db8ae3d8ba7ae",
+            "op_key": "sj-b5e23e47217a:propose#1:1",
+            "requirement_revision": 1,
+            "source_request_digest": "f763c5e12172b7b5201e0a38a62369825dbac140170df3fdd4c71ff78eee2597",
+            "started_at": "2026-12-06T16:48:08+00:00",
+            "started_unix": 1796575688.9927335
+          }
+        ],
+        "op_key": "sj-b5e23e47217a:propose#1:1",
+        "operation_id": "sj-b5e23e47217a/r1/propose#1",
+        "outbox_state": "DISPATCHED",
+        "planned": null,
+        "started_at": "2026-12-06T16:48:08+00:00",
+        "state": "FAILED_RETRYABLE",
+        "tries": 1
+      }
+    },
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "work_lease": {
+      "expires_at": 1796577474.9815853,
+      "renewals": 0,
+      "started_at": 1796575674.9815853
+    }
+  },
+  "pending_host": [],
+  "ordinary_maintenance_unchanged": true,
+  "completed_at": 1796575689.0553217
+}

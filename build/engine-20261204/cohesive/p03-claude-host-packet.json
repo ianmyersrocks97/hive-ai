@@ -1,0 +1,135 @@
+{
+  "pending": {
+    "invocation_id": "75b7b4adf1b047efb19cf0c39113d072",
+    "operation_id": "sj-0ca26f96a515/r1/propose#1",
+    "task_id": "sj-0ca26f96a515",
+    "route": "t3-claude",
+    "requirement_revision": 1,
+    "native_request_digest": "4e4f70d58d613bbbe8ca8e7bd5793443461532c4fcd661ea0e9164bd91663bee",
+    "request_ref": "artifacts/e3c4f3a82a76d5ba4d1def6ed3652cb0a1b5922cc7aef43cf72063e21834de62.json",
+    "host_request": {
+      "brief": "HIVE invocation 75b7b4adf1b047efb19cf0c39113d072 (operation sj-0ca26f96a515/r1/propose#1, requirement r1). Work ONLY on: src/hive/supervisor.py in your own checkout of the pinned base (base hash fbe0cdfe4c09365b786af46b2e0bb2676791f2fe0c510278ad08da928b3f96f3). Reply with ONE JSON object: {\"request_digest\": \"4e4f70d58d613bbbe8ca8e7bd5793443461532c4fcd661ea0e9164bd91663bee\", \"files\": {\"src/hive/supervisor.py\": \"<complete final text>\"}, \"summary\": \"<text>\"}. Echo request_digest exactly. Do not touch other files, start other sessions, or push anything.",
+      "deadline_ts": 1796450360.9021432,
+      "execution_owner": "t3",
+      "provider": "claudeAgent",
+      "request_digest": "4e4f70d58d613bbbe8ca8e7bd5793443461532c4fcd661ea0e9164bd91663bee",
+      "result_schema": {
+        "files": {
+          "src/hive/supervisor.py": "<complete final text>"
+        },
+        "request_digest": "4e4f70d58d613bbbe8ca8e7bd5793443461532c4fcd661ea0e9164bd91663bee",
+        "summary": "<text>"
+      }
+    },
+    "created_at": 1796448576.349975
+  },
+  "artifact": {
+    "base_texts_ref": "artifacts/7739b5265a12457d5192e2b72b1d424f6d1edb62d92c02485c591f7c08c07fcf.json",
+    "check_commands": [
+      "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe ./.hive-checks/check_maintenance_history_source.py ."
+    ],
+    "contract_ref": "artifacts/0ca26f96a5152a6f30a52a134d92ab23e3583c037b9851ac12f8786c61a77596.json",
+    "kind": "harness_bridge_request",
+    "native_config": {
+      "call_timeout_s": 180.0,
+      "context_length": 32768,
+      "global_paths": [
+        "C:/Users/ianmy/.config/opencode/opencode.json",
+        "C:/Users/ianmy/.local/share/opencode/opencode.db"
+      ],
+      "max_out": 4096,
+      "model": "claude-sonnet-5-5",
+      "read_files": [
+        "src/hive/storage.py",
+        "src/hive/operator_runtime.py"
+      ],
+      "route": "t3-claude",
+      "sdk_root": "C:/hive-tools",
+      "state_root": "D:/hive-work/harness",
+      "timeout_s": 1800.0,
+      "upstream": [
+        "127.0.0.1",
+        1234
+      ]
+    },
+    "native_request": {
+      "allowed_files": [
+        "src/hive/supervisor.py"
+      ],
+      "base_hash": "fbe0cdfe4c09365b786af46b2e0bb2676791f2fe0c510278ad08da928b3f96f3",
+      "deadline_ts": 1796450360.9021432,
+      "execution_owner": "",
+      "generation": 1,
+      "invocation_id": "75b7b4adf1b047efb19cf0c39113d072",
+      "model": "claude-sonnet-5-5",
+      "operation_id": "sj-0ca26f96a515/r1/propose#1",
+      "owner": "sw-25280-f69541",
+      "packet_digest": "7d8e679822108c34f79cf85df0dcfa774d89b0e20ab4b10ebe3c2be57c695b29",
+      "packet_ref": "artifacts/1460c8cf6d9544e3cd806f6dabcf27cfb8c4993ce2648d8ecc53d5332f26a562.json",
+      "requirement_revision": "r1",
+      "route": "t3-claude",
+      "source_tree_hash": "dbfa374e0bfb24cff23836a76dfecc28c466e8ac79b8416782911b91aeb9bc7b",
+      "task_id": "sj-0ca26f96a515",
+      "workspace": "D:\\hive-jobs\\sj-0ca26f96a515\\work"
+    },
+    "native_request_digest": "4e4f70d58d613bbbe8ca8e7bd5793443461532c4fcd661ea0e9164bd91663bee",
+    "packet_text_ref": "artifacts/f60cbc798d772b2c135a6e9a82c4fb1ce798215f6707fb2ca43d01cb62a28862.json",
+    "packet_text_sha256": "7d8e679822108c34f79cf85df0dcfa774d89b0e20ab4b10ebe3c2be57c695b29",
+    "read_only_files": [
+      "src/hive/storage.py",
+      "src/hive/operator_runtime.py"
+    ],
+    "requirement_revision": 1,
+    "requirement_revision_harness": "r1",
+    "schema": "hive-harness-bridge-request-v1",
+    "source_packet_ref": "artifacts/1460c8cf6d9544e3cd806f6dabcf27cfb8c4993ce2648d8ecc53d5332f26a562.json",
+    "source_request": {
+      "allowed_files": [
+        "src/hive/supervisor.py"
+      ],
+      "base": {
+        "commit": "ce512f7b753b9b71bde61d92e40cc2f56b198d8b",
+        "workspace": "D:\\hive-jobs\\sj-0ca26f96a515\\work"
+      },
+      "deadline_unix": 1796450360.9021432,
+      "execution_owner": "t3-claude",
+      "fence": {
+        "generation": 1,
+        "owner": "sw-25280-f69541",
+        "requirement_revision": 1
+      },
+      "harness": {
+        "call_timeout_s": 180,
+        "context_length": 32768,
+        "global_paths": [
+          "C:/Users/ianmy/.config/opencode/opencode.json",
+          "C:/Users/ianmy/.local/share/opencode/opencode.db"
+        ],
+        "max_out": 4096,
+        "model": "claude-sonnet-5-5",
+        "read_files": [
+          "src/hive/storage.py",
+          "src/hive/operator_runtime.py"
+        ],
+        "route": "t3-claude",
+        "sdk_root": "C:/hive-tools",
+        "state_root": "D:/hive-work/harness",
+        "timeout_s": 1800
+      },
+      "harness_request_digest": "8f7746395d827b0637437f738b8388a4083113db1223ff255be227fb7af48cb9",
+      "invocation_id": "75b7b4adf1b047efb19cf0c39113d072",
+      "legacy_op_key": "sj-0ca26f96a515:propose#1:1",
+      "operation_id": "sj-0ca26f96a515/r1/propose#1",
+      "packet_ref": "artifacts/1460c8cf6d9544e3cd806f6dabcf27cfb8c4993ce2648d8ecc53d5332f26a562.json",
+      "requirement_revision": 1,
+      "schema": "hive-harness-request-v1",
+      "source_request_digest": "6dca09b765ebb7e81f6719a62eeecea6af1f2e0685122934c3bd4eba8bde822e",
+      "task_id": "sj-0ca26f96a515"
+    },
+    "source_tree_hash": "dbfa374e0bfb24cff23836a76dfecc28c466e8ac79b8416782911b91aeb9bc7b"
+  },
+  "task_text": "HIVE source task: job sj-0ca26f96a515, operation sj-0ca26f96a515/r1/propose#1, requirement revision 1, pinned base ce512f7b753b9b71bde61d92e40cc2f56b198d8b.\nWork directly in this workspace with the read, grep, glob and edit tools. Do NOT reply with JSON edits; change the file with the edit tool, keeping it syntactically valid.\nEditable files (only these): src/hive/supervisor.py.\nRead these API files BEFORE editing (read-only, never edit them): src/hive/storage.py, src/hive/operator_runtime.py.\nAfter editing, run EXACTLY the declared check command(s), from the workspace root, and use the output as feedback; fix and re-run until it passes:\n    C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe ./.hive-checks/check_maintenance_history_source.py .\nDo not modify the checker or any other file. The 'N| ' prefixes in the source excerpt below are display-only line numbers, not file text.\n\n--- SOURCE PACKET ---\nOBJECTIVE: Preserve the exact earlier YIELDED or interrupted MAINTENANCE snapshot when a maintenance cadence slot is reused. A real incoming-work yield at cycle 13 exposed that the next cycle overwrites its evidence. Keep original cadence and owner fencing. Retain all prior record fields durably under a stable documented path in supervisor/maintenance/; make the smallest change in _maintenance.\nCONSTRAINT: Edit only _maintenance in the shown source region. The independent executable checker is immutable. No model, service, physical-resource, job-claim or unrelated behavior changes.\nCONSTRAINT: Preserve exact previous record fields, original cadence n/last_count semantics and the singleton owner fence. History preservation and replacement must remain in the existing fenced transaction.\nCONSTRAINT: Document the stable history path in source. A history array at supervisor/maintenance/<n>/history is acceptable, but the checker accepts other durable layouts beneath that namespace. Never reset counters or discard earlier snapshots.\nCONSTRAINT: Concrete failing counterexample from earlier checked candidates: before the next cycle starts, the Store already holds an exact old YIELDED or interrupted MAINTENANCE record at the reused key. A fresh local rec constructed for the new cycle is a different object. Saving that new object at completion cannot preserve the earlier stored snapshot, which was overwritten at cycle start. Preserve the prior stored object before any replacement, inside the existing owner-fenced transaction. Keep later completion/cadence behavior intact.\nCONSTRAINT: Use the installed coding harness to read the pinned _maintenance code, Store.get/Store.set in src/hive/storage.py and _txn in src/hive/operator_runtime.py before editing. Run the declared immutable checker on the owned candidate and use its actual diagnostics. Do not read the current parent implementation or any private evaluator.\nALLOWED FILES: src/hive/supervisor.py\nOmissions are marked; text outside the shown lines exists but is not shown.\n=== src/hive/supervisor.py (lines 608-650 of 681; omitted: 1-607, 651-681)\n  608|     def _maintenance(self):\n  609|         with O._txn(self.s):  # number the record and write it in one txn, fenced to the instance lease\n  610|             if (self.s.get(INST) or {}).get(\"owner\") != self.owner:\n  611|                 raise Stale(\"supervisor instance\")\n  612|             n = self._due()[0][\"n\"] + 1\n  613|             key = f\"supervisor/maintenance/{n}\"\n  614|             rec = {\"n\": n, \"state\": \"MAINTENANCE\", \"started_at\": self.clock(), \"episodes\": len(self.s.get(EPI, []))}\n  615|             self.s.set(key, rec)\n  616|         ctx = {\"clock\": self.clock, \"queue_waiting\": self._queue_waiting, \"episodes\": self.s.get(EPI, []), \"resources\": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)\n  617|         try:\n  618|             from . import composition_maintenance as CM\n  619|             composition = CM.run_cycle(self.s, ctx)\n  620|             if (composition and composition.get(\"yielded\")) or self._queue_waiting():\n  621|                 out = {\"yielded\": True, \"composition\": composition}\n  622|             elif importlib.util.find_spec(\"hive.maintenance\"):\n  623|                 out = importlib.import_module(\"hive.maintenance\").run_cycle(self.root, ctx)\n  624|             else:\n  625|                 out = self._default_cycle(ctx)\n  626|             if composition:\n  627|                 out = {**(out or {}), \"composition\": composition}\n  628|             rec.update(state=\"YIELDED\" if (out or {}).get(\"yielded\") else \"COMPLETE\", result=out, finished_at=self.clock())\n  629|         except Exception as e:  # a broken cycle must not crash-loop the supervisor: record it and count it as run\n  630|             rec.update(state=\"FAILED\", error=f\"{type(e).__name__}: {str(e)[:300]}\", finished_at=self.clock())\n  631|         pairs = [(key, rec)]\n  632|         if rec[\"state\"] != \"YIELDED\":  # a yielded cycle stays due and runs at the next empty-queue boundary\n  633|             pairs.append((MAINT, {\"n\": n, \"last_at\": self.clock(), \"last_count\": len(ctx[\"episodes\"]),\n  634|                                   \"last_composition_count\": len(CM.episodes(self.s))}))\n  635|         self._inst_set(*pairs)\n  636|         return rec\n  637| \n  638|     def _default_cycle(self, ctx):\n  639|         \"\"\"Deterministic, no inference: rank failure signatures by frequency x impact / repair cost, record 'no justified change'. Yields to a queued job between steps.\"\"\"\n  640|         if ctx[\"queue_waiting\"]():\n  641|             return {\"yielded\": True, \"at_step\": \"rank\"}\n  642|         counts = {}\n  643|         for e in ctx[\"episodes\"]:\n  644|             if e[\"outcome\"] == \"FAILED\" and e.get(\"signature\"):\n  645|                 c = counts.setdefault(e[\"signature\"], {\"frequency\": 0, \"jobs\": set()})\n  646|                 c[\"frequency\"] += 1; c[\"jobs\"].add(e[\"job_id\"])\n  647|         rank = sorted(({\"signature\": k, \"frequency\": v[\"frequency\"], \"impact\": len(v[\"jobs\"]), \"repair_cost\": 1,\n  648|                         \"priority\": v[\"frequency\"] * len(v[\"jobs\"]) / (1 + 1e-9)} for k, v in counts.items()), key=lambda x: (-x[\"priority\"], x[\"signature\"]))\n  649|         if ctx[\"queue_waiting\"]():\n  650|             return {\"yielded\": True, \"at_step\": \"storage\"}\n",
+  "candidate_root": "D:\\hive-work\\p03-claude-candidate",
+  "result_file": "D:\\hive-work\\p03-claude-candidate\\p03-host-result.json",
+  "classification": "T3-owned runtime HIVE source proposal; only candidate _maintenance may change"
+}

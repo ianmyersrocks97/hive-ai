@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="24" time="8.593" timestamp="2026-12-05T15:55:11.648183-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_p07_workflows" name="test_graph_validation_refuses_cycles_bad_types_and_multiple_combines" time="0.035" /><testcase classname="tests.test_p07_workflows" name="test_two_independent_children_one_integrator_and_stale_result_refused" time="1.391" /><testcase classname="tests.test_p07_workflows" name="test_combine_whose_dependency_moves_mid_flight_is_evidence_then_explicit_rebind" time="1.039"><failure message="AssertionError: assert 'PENDING' == 'READY'&#10;  &#10;  - READY&#10;  + PENDING">tmp_path = WindowsPath('C:/hive-work/p07-checks/p07-integ2-fecae84e/pytest/test_combine_whose_dependency_0')
+
+    def test_combine_whose_dependency_moves_mid_flight_is_evidence_then_explicit_rebind(tmp_path):
+        root, reg = tmp_path / "state", _registry(tmp_path)
+        s = Store(root)
+        try:
+            owner = _register_supervisor(s)
+            probe = WG.submit(s, _parent(tmp_path), _graph(tmp_path, reg), reg)   # learn child ids first
+            WG.advance(s, owner)
+            a = WG.show(s, probe["job_id"])["graph"]["nodes"]["partA"]["child_job_id"]
+            for cid in (a, WG.show(s, probe["job_id"])["graph"]["nodes"]["partB"]["child_job_id"]):
+                W.run_job(s, cid)
+            WG.advance(s, owner)
+            part_a = Path(W.inspect(s, a)["steps"][0]["accepted"])
+            # a second parent whose integrator overwrites partA mid-run (a newer child result lands while combining)
+            tmp2 = tmp_path / "second"; tmp2.mkdir()
+            jid = WG.submit(s, _parent(tmp2, {"tamper": str(part_a)}), _graph(tmp_path, reg), reg)["job_id"]
+            WG.advance(s, owner)
+&gt;           assert WG.show(s, jid)["graph"]["state"] == "READY"
+E           AssertionError: assert 'PENDING' == 'READY'
+E             
+E             - READY
+E             + PENDING
+
+tests\test_p07_workflows.py:148: AssertionError</failure></testcase><testcase classname="tests.test_p07_workflows" name="test_dependent_child_is_submitted_only_after_its_dependency" time="0.597" /><testcase classname="tests.test_p07_workflows" name="test_hook_dedup_conflict_and_registered_supervisor_consumption" time="0.228" /><testcase classname="tests.test_p07_workflows" name="test_recipe_compiles_typed_stages_and_resumes_without_repeating_mutations" time="1.731" /><testcase classname="tests.test_p07_workflows" name="test_read_batch_coalesces_identical_reads_and_preserves_failures" time="0.037" /><testcase classname="tests.test_p07_workflows" name="test_builtin_identity_binds_executing_modules" time="0.022" /><testcase classname="tests.test_p07_workflows" name="test_selected_subset_in_packet_and_changed_descriptor_refuses_before_dispatch" time="0.685" /><testcase classname="tests.test_p07_workflows" name="test_expand_reprojects_on_unrelated_change_and_refuses_changed_selection" time="0.147" /><testcase classname="tests.test_p07_workflows" name="test_stale_target_after_reconnect_is_refused_at_the_effect_boundary" time="1.206" /><testcase classname="tests.test_p07_workflows" name="test_target_changing_between_dispatch_and_launch_refuses_before_effect" time="0.510" /><testcase classname="tests.test_tool_descriptors" name="test_snapshot_schema_deterministic_unmutated" time="0.023" /><testcase classname="tests.test_tool_descriptors" name="test_descriptor_preserves_spec_argv_verify_pins_semantics" time="0.025" /><testcase classname="tests.test_tool_descriptors" name="test_legacy_parameter_schema_explicitly_unavailable" time="0.023" /><testcase classname="tests.test_tool_descriptors" name="test_registry_cannot_shadow_builtin_and_bad_inputs_refuse" time="0.036" /><testcase classname="tests.test_tool_descriptors" name="test_real_work_order_registry_shapes" time="0.038" /><testcase classname="tests.test_tool_descriptors" name="test_project_selects_authorized_and_lists_expandable" time="0.022" /><testcase classname="tests.test_tool_descriptors" name="test_project_refuses_unauthorized_removed_and_tampered" time="0.021" /><testcase classname="tests.test_tool_descriptors" name="test_expand_keeps_prior_and_adds_requested" time="0.023" /><testcase classname="tests.test_tool_descriptors" name="test_expand_refuses_unauthorized_unexpandable_and_lost_authorization" time="0.025" /><testcase classname="tests.test_tool_descriptors" name="test_changed_and_removed_tool_makes_projection_stale" time="0.025" /><testcase classname="tests.test_tool_descriptors" name="test_assert_current_accepts_same_refuses_changed_missing_forged" time="0.026" /><testcase classname="tests.test_tool_descriptors" name="test_pure_no_side_effects" time="0.024" /></testsuite></testsuites>

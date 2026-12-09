@@ -1,0 +1,166 @@
+{
+  "status": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"taskId\":\"node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f\",\"childThreadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f\",\"link\":\"[P07 workflow integration](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f)\",\"childRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:1\",\"childNodeId\":\"node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f\",\"status\":\"completed\",\"workState\":\"result_available\",\"hasPendingChildRuns\":false,\"latestTerminalRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:2\",\"latestTerminalStatus\":\"completed\",\"latestTerminalSummary\":null,\"latestTerminalResultContextTransferId\":null,\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-opus-5-5\",\"executedModel\":\"claude-opus-5-5\",\"options\":[{\"id\":\"effort\",\"value\":\"high\"}],\"summary\":\"P07 shared integration is done and its final check passed: 278 passed and 1 skipped across 21 suites, with the source unchanged during the run (receipt `p07-final1-5ddfef0f.json`). The one skip is the speech file-symlink test, which this Windows user isn't permitted to run. Nothing touched the canonical store, the supervisor, models, devices or apps, and I made no publication. If other authors changed source meanwhile, you should rerun the affected checks.\\n\\n**Speech:** `speech.transcribe` is now a built-in, not your external-registry route. Its tool identity covers both `speech_tools.py` and `windows_speech.ps1`, a user registry can't replace it, and its native identity is recorded only on speech orders. That last point means the stored tool identity for existing site/goal and P06 procedures is unchanged, so they don't go stale. It makes no microphone or general speech-recognition claim.\\n\\n**What I built:**\\n- **Graph:** the dependency graph is extra metadata on one parent work order, and that order's own steps are the single integrator. Only the registered supervisor advances it: it submits ready children through the existing queues and freezes their outputs once all are done. A stale integrator result is kept as evidence and the parent parks BLOCKED. When a finished child's output changes, its pending dependents are marked stale rather than updated automatically; `workflow rebind` is the explicit way forward.\\n- **Hooks:** each native callback is stored once with a fingerprint of its content. An identical repeat does nothing; a changed one under the same callback identity is refused. Only the current supervisor consumes them, and a callback never accepts a result.\\n  - A good host result lets the normal source run pick the job back up and do its own checks.\\n  - A stale one (the child was updated mid-flight) parks the job for the existing `work reconcile --redo` step.\\n- **Recipes:** proven work compiles into typed retrieve/reason/execute/verify/combine stages. An interrupted run resumes and keeps the IDs of steps it already completed; the tests confirm nothing is repeated.\\n- **Tools:** at dispatch, the original registry and the code behind each built-in are reloaded and checked three times: before dispatch, inside the dispatch transaction, and just before launch. A changed or removed tool is refused. Expanding a job's tool list re-checks it after an unrelated change. Jobs submitted before this change behave as before.\\n- **App targets:** a process-safe probe re-reads the target's identity (staged build and server process start time). A rebuild or a replaced server refuses the stale action right before it runs.\\n\\n**For your scenario:** the sample integrator (`integrate.py`), its `registry.json` and `staged_app_probe.py` are in `p07-scratch/integrator`. The exact order/graph JSON and command sequence are in the report; I did not run any of it. I considered a separate graph record but kept the single-work-order design, because a separate record would be a second authority beside the job.\\n\\n**Before you run it:**\\n- The canonical supervisor (pid 34044) is still running the old code in memory, so it needs a restart under your control before graphs or hooks work.\\n- New `hive.goal` jobs pin `work_orders.py`, so editing that file between submit and dispatch refuses them as stale. That's by design.\\n- A graph whose child fails leaves the parent queued but never run; nothing cancels it automatically.\\n\\nThe integrator's own check only reopens the bundle and compares hashes; playback, pixels and interaction are still your per-family checks. The Android jobs, the OpenGame dependency and all accepted P02–P06 work were left untouched. I've released ownership of every file listed.\\n\\nFiles are in `C:/hive-work/cmp`:\\n- [p07-integration-worker.md](C:/hive-work/cmp/build/engine-20261204/cohesive/p07-integration-worker.md) — report with file hashes and the scenario example\\n- [APPLICATION_WORKFLOWS_RUNBOOK.md](C:/hive-work/cmp/docs/APPLICATION_WORKFLOWS_RUNBOOK.md)\\n- [workflow_graph.py](C:/hive-work/cmp/src/hive/workflow_graph.py)\\n- [test_p07_workflows.py](C:/hive-work/cmp/tests/test_p07_workflows.py)\",\"resultContextTransferId\":\"context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:target-thread:07c008c6-d6d5-4566-b450-21a4bbe2268e:f5462fd7-4cb7-4aed-87a6-55e48614e0c6\",\"hasPendingQuestion\":false,\"pendingApproval\":null,\"waitTimedOut\":false}"
+        }
+      ],
+      "structuredContent": {
+        "taskId": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f",
+        "childThreadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f",
+        "link": "[P07 workflow integration](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f)",
+        "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:1",
+        "childNodeId": "node:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f",
+        "status": "completed",
+        "workState": "result_available",
+        "hasPendingChildRuns": false,
+        "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:2",
+        "latestTerminalStatus": "completed",
+        "latestTerminalSummary": null,
+        "latestTerminalResultContextTransferId": null,
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-opus-5-5",
+        "executedModel": "claude-opus-5-5",
+        "options": [
+          {
+            "id": "effort",
+            "value": "high"
+          }
+        ],
+        "summary": "P07 shared integration is done and its final check passed: 278 passed and 1 skipped across 21 suites, with the source unchanged during the run (receipt `p07-final1-5ddfef0f.json`). The one skip is the speech file-symlink test, which this Windows user isn't permitted to run. Nothing touched the canonical store, the supervisor, models, devices or apps, and I made no publication. If other authors changed source meanwhile, you should rerun the affected checks.\n\n**Speech:** `speech.transcribe` is now a built-in, not your external-registry route. Its tool identity covers both `speech_tools.py` and `windows_speech.ps1`, a user registry can't replace it, and its native identity is recorded only on speech orders. That last point means the stored tool identity for existing site/goal and P06 procedures is unchanged, so they don't go stale. It makes no microphone or general speech-recognition claim.\n\n**What I built:**\n- **Graph:** the dependency graph is extra metadata on one parent work order, and that order's own steps are the single integrator. Only the registered supervisor advances it: it submits ready children through the existing queues and freezes their outputs once all are done. A stale integrator result is kept as evidence and the parent parks BLOCKED. When a finished child's output changes, its pending dependents are marked stale rather than updated automatically; `workflow rebind` is the explicit way forward.\n- **Hooks:** each native callback is stored once with a fingerprint of its content. An identical repeat does nothing; a changed one under the same callback identity is refused. Only the current supervisor consumes them, and a callback never accepts a result.\n  - A good host result lets the normal source run pick the job back up and do its own checks.\n  - A stale one (the child was updated mid-flight) parks the job for the existing `work reconcile --redo` step.\n- **Recipes:** proven work compiles into typed retrieve/reason/execute/verify/combine stages. An interrupted run resumes and keeps the IDs of steps it already completed; the tests confirm nothing is repeated.\n- **Tools:** at dispatch, the original registry and the code behind each built-in are reloaded and checked three times: before dispatch, inside the dispatch transaction, and just before launch. A changed or removed tool is refused. Expanding a job's tool list re-checks it after an unrelated change. Jobs submitted before this change behave as before.\n- **App targets:** a process-safe probe re-reads the target's identity (staged build and server process start time). A rebuild or a replaced server refuses the stale action right before it runs.\n\n**For your scenario:** the sample integrator (`integrate.py`), its `registry.json` and `staged_app_probe.py` are in `p07-scratch/integrator`. The exact order/graph JSON and command sequence are in the report; I did not run any of it. I considered a separate graph record but kept the single-work-order design, because a separate record would be a second authority beside the job.\n\n**Before you run it:**\n- The canonical supervisor (pid 34044) is still running the old code in memory, so it needs a restart under your control before graphs or hooks work.\n- New `hive.goal` jobs pin `work_orders.py`, so editing that file between submit and dispatch refuses them as stale. That's by design.\n- A graph whose child fails leaves the parent queued but never run; nothing cancels it automatically.\n\nThe integrator's own check only reopens the bundle and compares hashes; playback, pixels and interaction are still your per-family checks. The Android jobs, the OpenGame dependency and all accepted P02–P06 work were left untouched. I've released ownership of every file listed.\n\nFiles are in `C:/hive-work/cmp`:\n- [p07-integration-worker.md](C:/hive-work/cmp/build/engine-20261204/cohesive/p07-integration-worker.md) — report with file hashes and the scenario example\n- [APPLICATION_WORKFLOWS_RUNBOOK.md](C:/hive-work/cmp/docs/APPLICATION_WORKFLOWS_RUNBOOK.md)\n- [workflow_graph.py](C:/hive-work/cmp/src/hive/workflow_graph.py)\n- [test_p07_workflows.py](C:/hive-work/cmp/tests/test_p07_workflows.py)",
+        "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:target-thread:07c008c6-d6d5-4566-b450-21a4bbe2268e:f5462fd7-4cb7-4aed-87a6-55e48614e0c6",
+        "hasPendingQuestion": false,
+        "pendingApproval": null,
+        "waitTimedOut": false
+      },
+      "isError": false
+    }
+  },
+  "thread": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"thread\":{\"threadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f\",\"projectId\":\"3b11b8d1-435f-4a96-a791-355c84f0a75c\",\"title\":\"P07 workflow integration\",\"link\":\"[P07 workflow integration](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f)\",\"createdBy\":\"agent\",\"creationSource\":\"mcp\",\"status\":\"completed\",\"latestRunId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:2\",\"activeRunId\":null,\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-opus-5-5\",\"runtimeMode\":\"full-access\",\"interactionMode\":\"default\",\"linkedPullRequest\":null,\"pullRequests\":[],\"pullRequestCount\":0,\"openPullRequestCount\":0,\"titleRegeneration\":null,\"lastTitleRegeneration\":null,\"branch\":\"master\",\"worktreePath\":null,\"parentThreadId\":\"07c008c6-d6d5-4566-b450-21a4bbe2268e\",\"relationshipToParent\":\"subagent\",\"runCount\":2,\"itemCount\":147,\"pendingRequestCount\":0,\"archived\":false,\"settled\":false,\"settledAt\":null,\"snoozed\":false,\"snoozedUntil\":null,\"pinned\":false,\"blockedOnThreadWait\":false,\"pendingBackgroundTasks\":[],\"createdAt\":\"2026-12-05T23:40:24.966Z\",\"updatedAt\":\"2026-12-06T00:05:16.411Z\"},\"recentRuns\":[{\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:2\",\"ordinal\":2,\"status\":\"completed\",\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-opus-5-5\",\"executedModel\":\"claude-opus-5-5\",\"requestedAt\":\"2026-12-06T00:03:33.750Z\",\"startedAt\":\"2026-12-06T00:03:33.814Z\",\"completedAt\":\"2026-12-06T00:04:45.385Z\"},{\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:1\",\"ordinal\":1,\"status\":\"completed\",\"providerInstanceId\":\"claudeAgent\",\"model\":\"claude-opus-5-5\",\"executedModel\":\"claude-opus-5-5\",\"requestedAt\":\"2026-12-05T23:40:24.968Z\",\"startedAt\":\"2026-12-05T23:40:25.027Z\",\"completedAt\":\"2026-12-06T00:01:29.234Z\"}],\"items\":[{\"position\":145,\"visibility\":\"local\",\"sourceThreadId\":\"thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f\",\"itemId\":\"turn-item:provider:claudeAgent:native-item:msg_011ChjVcNdxabLmMdiUbhVq5%3Atext%3A0\",\"runId\":\"run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:2\",\"messageId\":\"message:provider:claudeAgent:native-item:msg_011ChjVcNdxabLmMdiUbhVq5%3Atext%3A0\",\"createdBy\":\"agent\",\"creationSource\":\"provider\",\"type\":\"assistant_message\",\"status\":\"completed\",\"title\":null,\"text\":\"P07 shared integration is done and its final check passed: 278 passed and 1 skipped across 21 suites, with the source unchanged during the run (receipt `p07-final1-5ddfef0f.json`). The one skip is the speech file-symlink test, which this Windows user isn't permitted to run. Nothing touched the canonical store, the supervisor, models, devices or apps, and I made no publication. If other authors changed source meanwhile, you should rerun the affected checks.\\n\\n**Speech:** `speech.transcribe` is now a built-in, not your external-registry route. Its tool identity covers both `speech_tools.py` and `windows_speech.ps1`, a user registry can't replace it, and its native identity is recorded only on speech orders. That last point means the stored tool identity for existing site/goal and P06 procedures is unchanged, so they don't go stale. It makes no microphone or general speech-recognition claim.\\n\\n**What I built:**\\n- **Graph:** the dependency graph is extra metadata on one parent work order, and that order's own steps are the single integrator. Only the registered supervisor advances it: it submits ready children through the existing queues and freezes their outputs once all are done. A stale integrator result is kept as evidence and the parent parks BLOCKED. When a finished child's output changes, its pending dependents are marked stale rather than updated automatically; `workflow rebind` is the explicit way forward.\\n- **Hooks:** each native callback is stored once with a fingerprint of its content. An identical repeat does nothing; a changed one under the same callback identity is refused. Only the current supervisor consumes them, and a callback never accepts a result.\\n  - A good host result lets the normal source run pick the job back up and do its own checks.\\n  - A stale one (the child was updated mid-flight) parks the job for the existing `work reconcile --redo` step.\\n- **Recipes:** proven work compiles into typed retrieve/reason/execute/verify/combine stages. An interrupted run resumes and keeps the IDs of steps it already completed; the tests confirm nothing is repeated.\\n- **Tools:** at dispatch, the original registry and the code behind each built-in are reloaded and checked three times: before dispatch, inside the dispatch transaction, and just before launch. A changed or removed tool is refused. Expanding a job's tool list re-checks it after an unrelated change. Jobs submitted before this change behave as before.\\n- **App targets:** a process-safe probe re-reads the target's identity (staged build and server process start time). A rebuild or a replaced server refuses the stale action right before it runs.\\n\\n**For your scenario:** the sample integrator (`integrate.py`), its `registry.json` and `staged_app_probe.py` are in `p07-scratch/integrator`. The exact order/graph JSON and command sequence are in the report; I did not run any of it. I considered a separate graph record but kept the single-work-order design, because a separate record would be a second authority beside the job.\\n\\n**Before you run it:**\\n- The canonical supervisor (pid 34044) is still running the old code in memory, so it needs a restart under your control before graphs or hooks work.\\n- New `hive.goal` jobs pin `work_orders.py`, so editing that file between submit and dispatch refuses them as stale. That's by design.\\n- A graph whose child fails leaves the parent queued but never run; nothing cancels it automatically.\\n\\nThe integrator's own check only reopens the bundle and compares hashes; playback, pixels and interaction are still your per-family checks. The Android jobs, the OpenGame dependency and all accepted P02–P06 work were left untouched. I've released ownership of every file listed.\\n\\nFiles are in `C:/hive-work/cmp`:\\n- [p07-integration-worker.md](C:/hive-work/cmp/build/engine-20261204/cohesive/p07-integration-worker.md) — report with file hashes and the scenario example\\n- [APPLICATION_WORKFLOWS_RUNBOOK.md](C:/hive-work/cmp/docs/APPLICATION_WORKFLOWS_RUNBOOK.md)\\n- [workflow_graph.py](C:/hive-work/cmp/src/hive/workflow_graph.py)\\n- [test_p07_workflows.py](C:/hive-work/cmp/tests/test_p07_workflows.py)\",\"textTruncated\":false,\"nextTextOffset\":null,\"updatedAt\":\"2026-12-06T00:04:44.434Z\"}],\"nextPosition\":145,\"hasMore\":false,\"earlierPosition\":145}"
+        }
+      ],
+      "structuredContent": {
+        "thread": {
+          "threadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f",
+          "projectId": "3b11b8d1-435f-4a96-a791-355c84f0a75c",
+          "title": "P07 workflow integration",
+          "link": "[P07 workflow integration](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f)",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "status": "completed",
+          "latestRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:2",
+          "activeRunId": null,
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-opus-5-5",
+          "runtimeMode": "full-access",
+          "interactionMode": "default",
+          "linkedPullRequest": null,
+          "pullRequests": [],
+          "pullRequestCount": 0,
+          "openPullRequestCount": 0,
+          "titleRegeneration": null,
+          "lastTitleRegeneration": null,
+          "branch": "master",
+          "worktreePath": null,
+          "parentThreadId": "07c008c6-d6d5-4566-b450-21a4bbe2268e",
+          "relationshipToParent": "subagent",
+          "runCount": 2,
+          "itemCount": 147,
+          "pendingRequestCount": 0,
+          "archived": false,
+          "settled": false,
+          "settledAt": null,
+          "snoozed": false,
+          "snoozedUntil": null,
+          "pinned": false,
+          "blockedOnThreadWait": false,
+          "pendingBackgroundTasks": [],
+          "createdAt": "2026-12-05T23:40:24.966Z",
+          "updatedAt": "2026-12-06T00:05:16.411Z"
+        },
+        "recentRuns": [
+          {
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:2",
+            "ordinal": 2,
+            "status": "completed",
+            "providerInstanceId": "claudeAgent",
+            "model": "claude-opus-5-5",
+            "executedModel": "claude-opus-5-5",
+            "requestedAt": "2026-12-06T00:03:33.750Z",
+            "startedAt": "2026-12-06T00:03:33.814Z",
+            "completedAt": "2026-12-06T00:04:45.385Z"
+          },
+          {
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:1",
+            "ordinal": 1,
+            "status": "completed",
+            "providerInstanceId": "claudeAgent",
+            "model": "claude-opus-5-5",
+            "executedModel": "claude-opus-5-5",
+            "requestedAt": "2026-12-05T23:40:24.968Z",
+            "startedAt": "2026-12-05T23:40:25.027Z",
+            "completedAt": "2026-12-06T00:01:29.234Z"
+          }
+        ],
+        "items": [
+          {
+            "position": 145,
+            "visibility": "local",
+            "sourceThreadId": "thread:delegated-task:command%3Amcp%3A75769fff-cc7a-45ff-a5fe-488fa5922ae8%3Adelegate-task%3A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f",
+            "itemId": "turn-item:provider:claudeAgent:native-item:msg_011ChjVcNdxabLmMdiUbhVq5%3Atext%3A0",
+            "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A75769fff-cc7a-45ff-a5fe-488fa5922ae8%253Adelegate-task%253A482ab131-0dbf-4ed7-a2c8-cdff7ba6625f:ordinal:2",
+            "messageId": "message:provider:claudeAgent:native-item:msg_011ChjVcNdxabLmMdiUbhVq5%3Atext%3A0",
+            "createdBy": "agent",
+            "creationSource": "provider",
+            "type": "assistant_message",
+            "status": "completed",
+            "title": null,
+            "text": "P07 shared integration is done and its final check passed: 278 passed and 1 skipped across 21 suites, with the source unchanged during the run (receipt `p07-final1-5ddfef0f.json`). The one skip is the speech file-symlink test, which this Windows user isn't permitted to run. Nothing touched the canonical store, the supervisor, models, devices or apps, and I made no publication. If other authors changed source meanwhile, you should rerun the affected checks.\n\n**Speech:** `speech.transcribe` is now a built-in, not your external-registry route. Its tool identity covers both `speech_tools.py` and `windows_speech.ps1`, a user registry can't replace it, and its native identity is recorded only on speech orders. That last point means the stored tool identity for existing site/goal and P06 procedures is unchanged, so they don't go stale. It makes no microphone or general speech-recognition claim.\n\n**What I built:**\n- **Graph:** the dependency graph is extra metadata on one parent work order, and that order's own steps are the single integrator. Only the registered supervisor advances it: it submits ready children through the existing queues and freezes their outputs once all are done. A stale integrator result is kept as evidence and the parent parks BLOCKED. When a finished child's output changes, its pending dependents are marked stale rather than updated automatically; `workflow rebind` is the explicit way forward.\n- **Hooks:** each native callback is stored once with a fingerprint of its content. An identical repeat does nothing; a changed one under the same callback identity is refused. Only the current supervisor consumes them, and a callback never accepts a result.\n  - A good host result lets the normal source run pick the job back up and do its own checks.\n  - A stale one (the child was updated mid-flight) parks the job for the existing `work reconcile --redo` step.\n- **Recipes:** proven work compiles into typed retrieve/reason/execute/verify/combine stages. An interrupted run resumes and keeps the IDs of steps it already completed; the tests confirm nothing is repeated.\n- **Tools:** at dispatch, the original registry and the code behind each built-in are reloaded and checked three times: before dispatch, inside the dispatch transaction, and just before launch. A changed or removed tool is refused. Expanding a job's tool list re-checks it after an unrelated change. Jobs submitted before this change behave as before.\n- **App targets:** a process-safe probe re-reads the target's identity (staged build and server process start time). A rebuild or a replaced server refuses the stale action right before it runs.\n\n**For your scenario:** the sample integrator (`integrate.py`), its `registry.json` and `staged_app_probe.py` are in `p07-scratch/integrator`. The exact order/graph JSON and command sequence are in the report; I did not run any of it. I considered a separate graph record but kept the single-work-order design, because a separate record would be a second authority beside the job.\n\n**Before you run it:**\n- The canonical supervisor (pid 34044) is still running the old code in memory, so it needs a restart under your control before graphs or hooks work.\n- New `hive.goal` jobs pin `work_orders.py`, so editing that file between submit and dispatch refuses them as stale. That's by design.\n- A graph whose child fails leaves the parent queued but never run; nothing cancels it automatically.\n\nThe integrator's own check only reopens the bundle and compares hashes; playback, pixels and interaction are still your per-family checks. The Android jobs, the OpenGame dependency and all accepted P02–P06 work were left untouched. I've released ownership of every file listed.\n\nFiles are in `C:/hive-work/cmp`:\n- [p07-integration-worker.md](C:/hive-work/cmp/build/engine-20261204/cohesive/p07-integration-worker.md) — report with file hashes and the scenario example\n- [APPLICATION_WORKFLOWS_RUNBOOK.md](C:/hive-work/cmp/docs/APPLICATION_WORKFLOWS_RUNBOOK.md)\n- [workflow_graph.py](C:/hive-work/cmp/src/hive/workflow_graph.py)\n- [test_p07_workflows.py](C:/hive-work/cmp/tests/test_p07_workflows.py)",
+            "textTruncated": false,
+            "nextTextOffset": null,
+            "updatedAt": "2026-12-06T00:04:44.434Z"
+          }
+        ],
+        "nextPosition": 145,
+        "hasMore": false,
+        "earlierPosition": 145
+      },
+      "isError": false
+    }
+  },
+  "routes": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Fresh independent Sol static review of stable P07 shared integration, graph hooks descriptor freshness typed recipe and target race fences, preservation of P06 procedure tool identities; read only, no canonical mutations.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.30670000007376075,\n    \"throughput\": \"3261 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.12\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.12\n    },\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.12\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.6022222087756638,\n  \"uncertainty\": 0.4864382239007589,\n  \"complexity\": 0.4412935483870967,\n  \"reasoning\": \"Complexity: 44% | High-complexity indicators: integration | Confidence: 60% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.5886567741935482\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.11741290322580655\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 287.6999997533858,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,1157 @@
+{
+  "schema": "p12-clean-stage-v1",
+  "status": "STAGE_READY_PRELIMINARY_FINAL_SYNC_PENDING",
+  "stage": "C:\\hive-work\\p12-stage-20261206T130959-38792",
+  "checks": [
+    {
+      "label": "before reservation",
+      "at": 1796591399.29669,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": null,
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "create admitted directories",
+      "at": 1796591399.3264449,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "snapshot source/config and installer",
+      "at": 1796591399.330958,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "child write batch 01-venv-without-pip",
+      "at": 1796591399.480708,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "child write batch 02-before-dependency-failure",
+      "at": 1796591399.6413698,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "download metadata and exact selected wheel",
+      "at": 1796591399.9104133,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "pyproject exact one dependency repair",
+      "at": 1796591400.224471,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "child write batch 03-install-hash-pinned-runtime",
+      "at": 1796591400.23209,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "child write batch 04-staged-cli-readonly-smoke",
+      "at": 1796591402.1979837,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "manifest and footprint evidence",
+      "at": 1796591403.313822,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "stage result and root reports",
+      "at": 1796591403.3760426,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "before own release",
+      "at": 1796591403.3806186,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": "dk-dee5a4ca0937",
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "final root report release receipt",
+      "at": 1796591403.3971677,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": null,
+      "ReadOnlyStore_closed": true
+    },
+    {
+      "label": "final report-only verification receipt",
+      "at": 1796591477.5862799,
+      "root_rid": "dk-bb2e4055a3ec",
+      "root_pid": 21792,
+      "root_token": "134410452943140077",
+      "own_rid": null,
+      "ReadOnlyStore_closed": true
+    }
+  ],
+  "steps": [
+    {
+      "label": "01-venv-without-pip",
+      "argv": [
+        "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-I",
+        "-m",
+        "venv",
+        "--without-pip",
+        "--copies",
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv"
+      ],
+      "exit": 0,
+      "seconds": 0.16,
+      "log": "C:\\hive-work\\p12-stage-20261206T130959-38792\\evidence\\01-venv-without-pip.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "02-before-dependency-failure",
+      "argv": [
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-I",
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\smoke.py",
+        "C:\\hive-work\\p12-stage-20261206T130959-38792"
+      ],
+      "exit": 1,
+      "seconds": 0.256,
+      "log": "C:\\hive-work\\p12-stage-20261206T130959-38792\\evidence\\02-before-dependency-failure.log",
+      "sha256": "f653dce042b0764ea858f7a5fd4aa4027e25b82172889063fcbc73aea36a5c89"
+    },
+    {
+      "label": "03-install-hash-pinned-runtime",
+      "argv": [
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-I",
+        "-c",
+        "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module('pip',run_name='__main__')",
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\bootstrap\\pip-24.0-py3-none-any.whl",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-compile",
+        "--require-hashes",
+        "--find-links",
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\wheels",
+        "-r",
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\requirements-runtime.lock"
+      ],
+      "exit": 0,
+      "seconds": 1.954,
+      "log": "C:\\hive-work\\p12-stage-20261206T130959-38792\\evidence\\03-install-hash-pinned-runtime.log",
+      "sha256": "420fa8a18b777b19f929a0fdc8d7d31634b617062d2ffe0dea60190b79c6431f"
+    },
+    {
+      "label": "04-staged-cli-readonly-smoke",
+      "argv": [
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-I",
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\smoke.py",
+        "C:\\hive-work\\p12-stage-20261206T130959-38792"
+      ],
+      "exit": 0,
+      "seconds": 1.107,
+      "log": "C:\\hive-work\\p12-stage-20261206T130959-38792\\evidence\\04-staged-cli-readonly-smoke.log",
+      "sha256": "4f0a712a18324445eba1de06e5bdcb6cf9df86804acee9038469e52e44e1cf62"
+    }
+  ],
+  "failures_preserved": [
+    {
+      "label": "02-before-dependency-failure",
+      "argv": [
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv\\Scripts\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-I",
+        "C:\\hive-work\\p12-stage-20261206T130959-38792\\smoke.py",
+        "C:\\hive-work\\p12-stage-20261206T130959-38792"
+      ],
+      "exit": 1,
+      "seconds": 0.256,
+      "log": "C:\\hive-work\\p12-stage-20261206T130959-38792\\evidence\\02-before-dependency-failure.log",
+      "sha256": "f653dce042b0764ea858f7a5fd4aa4027e25b82172889063fcbc73aea36a5c89"
+    }
+  ],
+  "preliminary": true,
+  "final_sync_required": true,
+  "target": {
+    "cwd": "C:\\hive-work\\cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "routing": {
+    "tester": 0.95,
+    "Sonnet": 0.768,
+    "complexity": 0.441,
+    "actual": "reused Codex gpt-6.1-sol high",
+    "extra_spend_usd": 0,
+    "native_usage": "unknown",
+    "subagents": 0
+  },
+  "local_wheel_search": "Only standard pip cache wheels subtree searched; no PyYAML wheel found",
+  "scope": "source/config layout, not a hive wheel install; initial evidence before final MT/SV sync",
+  "admission": {
+    "rid": "dk-dee5a4ca0937",
+    "op_key": "p12-clean-stage-20261206T130959-38792",
+    "state": "RESERVED",
+    "reserved_at": 1796591399.3012035,
+    "pid": 38792,
+    "token": "134410649990138281",
+    "fixture": false,
+    "reserve_bytes": 536870912,
+    "admission": {
+      "2321877076": {
+        "label": "c:",
+        "need": 150999040,
+        "free": 18722504704,
+        "held": 4710203392,
+        "held_by": [
+          "p09-coordinator-source-reports-brain",
+          "p11-scope-v2-20261206T130553"
+        ],
+        "reserve": 536870912,
+        "available": 13475430400
+      }
+    },
+    "demands": [
+      {
+        "path": "c:\\hive-work\\cmp\\pyproject.toml",
+        "bytes": 4096,
+        "kind": "output",
+        "observe_growth": true,
+        "baseline": 507,
+        "volume": 2321877076
+      },
+      {
+        "path": "c:\\hive-work\\demo\\c5d",
+        "bytes": 16777216,
+        "kind": "output",
+        "observe_growth": false,
+        "baseline": null,
+        "volume": 2321877076
+      },
+      {
+        "path": "c:\\hive-work\\p12-stage-20261206t130959-38792",
+        "bytes": 134217728,
+        "kind": "temp",
+        "observe_growth": true,
+        "baseline": 0,
+        "volume": 2321877076
+      }
+    ],
+    "supersedes": null
+  },
+  "child_environment": {
+    "PYTHONPATH": null,
+    "PYTHONHOME": null,
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "TEMP": "C:\\hive-work\\p12-stage-20261206T130959-38792\\tmp",
+    "TMP": "C:\\hive-work\\p12-stage-20261206T130959-38792\\tmp",
+    "TMPDIR": "C:\\hive-work\\p12-stage-20261206T130959-38792\\tmp",
+    "PIP_CONFIG_FILE": "nul",
+    "PIP_CACHE_DIR": "C:\\hive-work\\p12-stage-20261206T130959-38792\\cache"
+  },
+  "pyproject_before": {
+    "sha256": "8805c915170a8b1f0e71fc889c6cdc19aa999fa0892efd4465479c6e58e5602a",
+    "text": "[build-system]\r\nrequires = [\"setuptools>=68\"]\r\nbuild-backend = \"setuptools.build_meta\"\r\n\r\n[project]\r\nname = \"hive-local\"\r\nversion = \"0.4.0.dev1\"\r\ndescription = \"Evidence-driven local adaptive experiment harness\"\r\nrequires-python = \">=3.11\"\r\ndependencies = []\n\n[project.optional-dependencies]\ntest = [\"pytest>=8\", \"jsonschema>=4.26,<5\"]\n\r\n[project.scripts]\r\nhive = \"hive.cli:main\"\r\n\r\n[tool.setuptools.packages.find]\r\nwhere = [\"src\"]\r\n\r\n[tool.pytest.ini_options]\r\npythonpath = [\"src\"]\r\ntestpaths = [\"tests\"]\r\n",
+    "dependencies": []
+  },
+  "snapshot_manifest": [
+    {
+      "path": "src/hive/__init__.py",
+      "bytes": 109,
+      "sha256": "d03e4251573bc42eb86852ce4557029ebbb552f8d079f554545710ccb1e32e38"
+    },
+    {
+      "path": "src/hive/__main__.py",
+      "bytes": 48,
+      "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d"
+    },
+    {
+      "path": "src/hive/acq_card.py",
+      "bytes": 19993,
+      "sha256": "5140b27e08f77ead1b58668d42e540be3b2f47139e4f8d5b942b1df272e69d55"
+    },
+    {
+      "path": "src/hive/acq_github.py",
+      "bytes": 14044,
+      "sha256": "f6b28d33b985b9db64e551c0558fd938bf19737f85e1c9e250681a22f19b6bc3"
+    },
+    {
+      "path": "src/hive/acq_propose.py",
+      "bytes": 4170,
+      "sha256": "16514ed0ac8e83e4cd954191fa4451423e6d68d215b2174cc1f004fda282bc86"
+    },
+    {
+      "path": "src/hive/acq_stage.py",
+      "bytes": 30689,
+      "sha256": "8c864fcdc9edd6521a8cb5f3301413226344527457c3097aa2f403cd23dbccb1"
+    },
+    {
+      "path": "src/hive/acquire.py",
+      "bytes": 40501,
+      "sha256": "b66c37cebd0441c1d3686a30aff6e3830c8669e9aed456229cc05d17a11e6f96"
+    },
+    {
+      "path": "src/hive/adapter_learning.py",
+      "bytes": 26590,
+      "sha256": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841"
+    },
+    {
+      "path": "src/hive/adapter_runtime.py",
+      "bytes": 81939,
+      "sha256": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15"
+    },
+    {
+      "path": "src/hive/adapters/__init__.py",
+      "bytes": 100,
+      "sha256": "461a064bef2bb54079c625f9e509dd75101181d368c7ca7cc5795e0541f2953a"
+    },
+    {
+      "path": "src/hive/adapters/isolation.py",
+      "bytes": 13302,
+      "sha256": "76d5253b7c7a53d789e00754b0a2ee6556d49a3bec7c8d4dbd0feb0e9c005023"
+    },
+    {
+      "path": "src/hive/adapters/obscura.py",
+      "bytes": 1517,
+      "sha256": "ad9bd290d0970d025486acd5b8de594371700a880823e15f56bf9a61ef7dd161"
+    },
+    {
+      "path": "src/hive/adapters/ollama.py",
+      "bytes": 4900,
+      "sha256": "2ae7fd0a72fa20041f9dc1dd70f075220fdf156145c4076da9359ff00a5b8840"
+    },
+    {
+      "path": "src/hive/adapters/runanywhere.py",
+      "bytes": 1380,
+      "sha256": "ca12062a2e251d2eb09745edf5fad51b68901170adc7a58c194041b460fe9db6"
+    },
+    {
+      "path": "src/hive/adaptive.py",
+      "bytes": 33726,
+      "sha256": "f6d41358f7551d618b94f254a272f237c79f9440976b2ea29bb741f863a6936e"
+    },
+    {
+      "path": "src/hive/adaptive_metrics.py",
+      "bytes": 7889,
+      "sha256": "755c0ddfaa362cf873e3b690051213419c4f4fd23f3779056ddaac6ab131a79a"
+    },
+    {
+      "path": "src/hive/benchmark_registry.py",
+      "bytes": 20119,
+      "sha256": "8497ac031fb71c8e8cadc6c711d833282d38e7f29a96a31abed64e8f84ae3071"
+    },
+    {
+      "path": "src/hive/benchmarks/__init__.py",
+      "bytes": 655,
+      "sha256": "e7f4b5fd8cb93d404bc5340c289903a335c477a26e5a41c96f75a077d6834058"
+    },
+    {
+      "path": "src/hive/blender_scene.py",
+      "bytes": 14003,
+      "sha256": "fb49c26c61c28ba49e3d0b51a65325defff29802a2b153b857ca344d4b063937"
+    },
+    {
+      "path": "src/hive/body_jobs.py",
+      "bytes": 30184,
+      "sha256": "1127deccce446c9bcb21423fc1b44b6b4bfede2e0a6dfb1234f520bbbc5f9c0d"
+    },
+    {
+      "path": "src/hive/bounded.py",
+      "bytes": 2957,
+      "sha256": "73946a2075795b664f38d718bc82ec06692dc1f0948a45bad0da3d7363291aff"
+    },
+    {
+      "path": "src/hive/candidate_generator.py",
+      "bytes": 751,
+      "sha256": "4c3fd0906d4748eee8825c517df3d1ea8771d2ad162df166e7aaac2508f561be"
+    },
+    {
+      "path": "src/hive/cap_cli.py",
+      "bytes": 15707,
+      "sha256": "93c637e130d64e9bd83bac86d97084d6f4b5ee726b7e6907b67d572d379b527b"
+    },
+    {
+      "path": "src/hive/cap_history.py",
+      "bytes": 2566,
+      "sha256": "358d337f3147c1dc65fd166129761ca046ff7c39079c2042b9c581e70e495be4"
+    },
+    {
+      "path": "src/hive/capability_registry.py",
+      "bytes": 15438,
+      "sha256": "4ab487522a7bc6fd6679b23bc8ed99cd0d86334ad7eefdb61389be28f0f16214"
+    },
+    {
+      "path": "src/hive/capcontract.py",
+      "bytes": 23989,
+      "sha256": "6e71fa7af3ec852748fdaa8350248fdcf766f7764b24b6d6badc988e9695aa3c"
+    },
+    {
+      "path": "src/hive/checkpoint_manager.py",
+      "bytes": 9030,
+      "sha256": "c06438131f72b69a41446cf67e09639d70fd65d23d7eac04f8a0e180d780c0b4"
+    },
+    {
+      "path": "src/hive/cli.py",
+      "bytes": 48056,
+      "sha256": "82a07a39424f8c458af799c596e89e7259d990e3738b218dab85fddba1148e22"
+    },
+    {
+      "path": "src/hive/code_mission.py",
+      "bytes": 25613,
+      "sha256": "9efadaadddb2601efa0a21a474880b1403916823a095091192a9ce3e738d0137"
+    },
+    {
+      "path": "src/hive/code_verifier.py",
+      "bytes": 19297,
+      "sha256": "9865b125bf1927208f8d22478a9be2e4f2eb63664988240636b47e2f435aeb82"
+    },
+    {
+      "path": "src/hive/composition_maintenance.py",
+      "bytes": 4020,
+      "sha256": "728782c7ea71a87a5d5b0716c9142320cfff20f7fa1822508c56d6321008730e"
+    },
+    {
+      "path": "src/hive/compositions.py",
+      "bytes": 73741,
+      "sha256": "93c362842445dd5d6676fd6842b46709981568c190b1396cccbb0529109b9eef"
+    },
+    {
+      "path": "src/hive/console.html",
+      "bytes": 42165,
+      "sha256": "f93c9ae3dc2e056548f49a3aba7695fd2aff4006c68c1b5d2fc13ae8a33380cd"
+    },
+    {
+      "path": "src/hive/console.py",
+      "bytes": 49909,
+      "sha256": "23b76084435747982d4fa12ad116773fbc3ce79152e6f31035fcb842d02d33b3"
+    },
+    {
+      "path": "src/hive/context_policy.py",
+      "bytes": 18977,
+      "sha256": "ea48429cd5a92a67722d52ec4b1943d4bda6242cf85018e77d21d8c0983af765"
+    },
+    {
+      "path": "src/hive/context_sources.py",
+      "bytes": 31628,
+      "sha256": "677b2254286872e521fff7fe60aa0bf2ee6b3119dcb717f2f6036e17110cab11"
+    },
+    {
+      "path": "src/hive/contracts.py",
+      "bytes": 12257,
+      "sha256": "00b89313c393d1b7efa2643a463c6f7f17bee6ae69c6592716db608f2e4f8a95"
+    },
+    {
+      "path": "src/hive/coop.py",
+      "bytes": 14166,
+      "sha256": "cebc2e39d53ffbf24d5373b18c49a2501201034d38605b063dc19d33b22d53d2"
+    },
+    {
+      "path": "src/hive/data_tasks.py",
+      "bytes": 3378,
+      "sha256": "be78a31b3501ea1cb6cb243f79ccedffebd4d3684270edc7e5c1ef2fdebd0aff"
+    },
+    {
+      "path": "src/hive/decision_gateway.py",
+      "bytes": 14984,
+      "sha256": "118ee2a09187f488f2949b887d8d13f3e86e862adb9999577eb537bf93de4339"
+    },
+    {
+      "path": "src/hive/diagnostics.py",
+      "bytes": 4281,
+      "sha256": "5c5e0c729c305753fad55a68e5b7eedbd65455c106c521bd0f757efabc5df108"
+    },
+    {
+      "path": "src/hive/discovery.py",
+      "bytes": 94336,
+      "sha256": "1f27ede19e6e75caed6906034adbb4ae7a25bd035f07231a47fda92bca7c7e3a"
+    },
+    {
+      "path": "src/hive/disk_admission.py",
+      "bytes": 19444,
+      "sha256": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede"
+    },
+    {
+      "path": "src/hive/dispatch_gate.py",
+      "bytes": 8969,
+      "sha256": "250dff5a3c7c926959a9348382ff475ac4a3bc076dfd8ee11681abab1a2ec392"
+    },
+    {
+      "path": "src/hive/engine_tools.py",
+      "bytes": 19942,
+      "sha256": "212337a99d9e3e83ba5fd6b332992423e661846c2962a4e70285b8c9d58af3ee"
+    },
+    {
+      "path": "src/hive/executable_skills.py",
+      "bytes": 85423,
+      "sha256": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381"
+    },
+    {
+      "path": "src/hive/experiment_compare.py",
+      "bytes": 34409,
+      "sha256": "a32ad823c36ec11f71693b0c759fcadc6c08a86bc96bba32319210c605477d1e"
+    },
+    {
+      "path": "src/hive/experiment_driver.py",
+      "bytes": 51107,
+      "sha256": "22c3fe3dd4d4d960fe8111eedeedc2cd2976d4b402fc3964633d5fb1c8c252fd"
+    },
+    {
+      "path": "src/hive/experiment_runner.py",
+      "bytes": 10103,
+      "sha256": "74bb2497368200c17e817e1301a4f5ffea52b2b3362d8ade635ef3d321335c09"
+    },
+    {
+      "path": "src/hive/experiment_tool.py",
+      "bytes": 570,
+      "sha256": "2afe5d8f1e1497d5e1c73c50502c8578d6aedcdeaef9879a7d37ec6cb2a0605b"
+    },
+    {
+      "path": "src/hive/experiment_verify.py",
+      "bytes": 3163,
+      "sha256": "39f4fe3dca9a0b919179f6a931c5da7ed476e6bc8168310f48d261c12673eadb"
+    },
+    {
+      "path": "src/hive/failure_triage.py",
+      "bytes": 1566,
+      "sha256": "681a28f1f1bdd58176302b4246f8a76134d1e219acbd84ef462c08e683204b72"
+    },
+    {
+      "path": "src/hive/goal_runner.py",
+      "bytes": 69195,
+      "sha256": "7506222cbaa739424d22a63a99eba6e0b3f0e31b7d984eecece42cb915d4b872"
+    },
+    {
+      "path": "src/hive/governor.py",
+      "bytes": 12276,
+      "sha256": "9a54fc5ff6a208bda90b70eda1c6eb0942178a25a306ebb2feeae7f3a6396996"
+    },
+    {
+      "path": "src/hive/harness_adapter.py",
+      "bytes": 50558,
+      "sha256": "088aded737d5acba81b9e4f4dc8f9f92de43bc512780672288947b976387cebd"
+    },
+    {
+      "path": "src/hive/harness_bridge.py",
+      "bytes": 60342,
+      "sha256": "680fbc068b06a3927e3da29218340897b0b1ebe610084f0b7c105e4d61dffe17"
+    },
+    {
+      "path": "src/hive/harness_proxy.py",
+      "bytes": 29804,
+      "sha256": "e1cbd6ae7607d3b9e32efad8303ef515d566b9bf2b80c6a32bb37043717b8dea"
+    },
+    {
+      "path": "src/hive/integration.py",
+      "bytes": 18446,
+      "sha256": "dc10fd94bc14370a4c945b5e02682dca4ba3ed948ff2ddf2c4f10eac21a6e961"
+    },
+    {
+      "path": "src/hive/lab.py",
+      "bytes": 15652,
+      "sha256": "b78ddbf35be3b9ea05f6f56f2e98d12acaed70a1b1b336f2b35a84d095d68c33"
+    },
+    {
+      "path": "src/hive/learning_policy.py",
+      "bytes": 5765,
+      "sha256": "fecd09b6d8b7a1c63c3ac1c7afe497d10f0802d1c487867989ddd74b0adf6dac"
+    },
+    {
+      "path": "src/hive/lineage.py",
+      "bytes": 8303,
+      "sha256": "650d0ffce709c18743c2144e4c9c5e296d37f7f7d0f79208696fce40c89c13c3"
+    },
+    {
+      "path": "src/hive/local_profile.py",
+      "bytes": 5420,
+      "sha256": "8b464290bbc256672bc31f2d6f9d77b01c82b5238e2b786fe265295bb6d3b972"
+    },
+    {
+      "path": "src/hive/m0_oracle.py",
+      "bytes": 960,
+      "sha256": "f880bd9941c1b997a58e8ab131c1c1bd8b8eeda13cca445934f0e88f4552a913"
+    },
+    {
+      "path": "src/hive/m1_views.py",
+      "bytes": 4919,
+      "sha256": "514a2a440fd37302bd9f0e8f3a186414c7a82e86d7ea3d19d9f4d4d3635ac8bf"
+    },
+    {
+      "path": "src/hive/m1_workflow.py",
+      "bytes": 11503,
+      "sha256": "d04f6622d38b0900c77ae161ac2a9c8b83ad95dfc6d12e20f8721a145d20a5e1"
+    },
+    {
+      "path": "src/hive/m2_model.py",
+      "bytes": 84925,
+      "sha256": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba"
+    },
+    {
+      "path": "src/hive/m2_views.py",
+      "bytes": 2815,
+      "sha256": "328b68b6667d6570f435bdfacde67c2a7a7546619cb4323773e048f2fbca8266"
+    },
+    {
+      "path": "src/hive/m2_workflow.py",
+      "bytes": 12875,
+      "sha256": "c21b189a3e07960fa0b33c2b5ae77277a327bb44169371229d499276fc968179"
+    },
+    {
+      "path": "src/hive/maintenance.py",
+      "bytes": 67696,
+      "sha256": "7576d1eb5790bed10b170746ab1b2a95f5d7df6aa3dcf03107e2addedcda819c"
+    },
+    {
+      "path": "src/hive/memory_store.py",
+      "bytes": 20738,
+      "sha256": "e609952be4cb2d494f1dedb5ce20c3311526566260301fcc190e5c3201c5b7fe"
+    },
+    {
+      "path": "src/hive/metric_engine.py",
+      "bytes": 2229,
+      "sha256": "e7b10f61930d55d39f6f680b3d78eb02a10acdca05bcc47c4b035112cc393816"
+    },
+    {
+      "path": "src/hive/mission.py",
+      "bytes": 23715,
+      "sha256": "b8377b5ee24615d71319dbec634b17bb6f437b75c73faf876ba3e34f8dc3b3f2"
+    },
+    {
+      "path": "src/hive/model_choice.py",
+      "bytes": 8208,
+      "sha256": "a429675f250d99829c7a3888bb62df9b3e718306a73155987e5c98c8ec58b792"
+    },
+    {
+      "path": "src/hive/model_dispatch.py",
+      "bytes": 37258,
+      "sha256": "ff14c2af515b1b05a1d15e387806d5bddd4faa3b23c793510740d81b10af0d44"
+    },
+    {
+      "path": "src/hive/model_registry.py",
+      "bytes": 14548,
+      "sha256": "7ef7bb9c27e54c77a489ca98a2d930c16c018c25f080ec72187ce7ca5563171a"
+    },
+    {
+      "path": "src/hive/model_route.py",
+      "bytes": 8680,
+      "sha256": "f25a36de35be33d7be4ac686cc77fb67b8ef23092a28e43e3dc0ef600436a7f0"
+    },
+    {
+      "path": "src/hive/mom_capture_tools.py",
+      "bytes": 12236,
+      "sha256": "432e0eae317b256dab19adb132252526a9fdbd15909542c02a5edd84b4f48834"
+    },
+    {
+      "path": "src/hive/mom_work_tools.py",
+      "bytes": 6746,
+      "sha256": "a3aa42c77208f5f01776ca237f7893e0ff91b6efbe8a3a19b79ef8f78874ae38"
+    },
+    {
+      "path": "src/hive/objective_analysis.py",
+      "bytes": 3605,
+      "sha256": "05bab860b39e2ddda28802cc61e7253c26acd001b4e91935b6477db96598fed5"
+    },
+    {
+      "path": "src/hive/ooda.py",
+      "bytes": 10938,
+      "sha256": "aeca07487ddecfc12b2eeebace357381e3fa465c6344f024872f3fbad4b66903"
+    },
+    {
+      "path": "src/hive/operational_learning.py",
+      "bytes": 49140,
+      "sha256": "b83fc23ff37c42011d96b070c437a6de62a0dba9502dce02188033798d0759fa"
+    },
+    {
+      "path": "src/hive/operator_runtime.py",
+      "bytes": 36259,
+      "sha256": "d3a4885f1d35b066f748c6b0cb7bd24243eb6a2c29cc7a08689504ee875da91e"
+    },
+    {
+      "path": "src/hive/orchestrator.py",
+      "bytes": 55354,
+      "sha256": "3342a5bffe1821c85f2e6878604ba460e08b3307472af1e48f049d7dfed6e4b9"
+    },
+    {
+      "path": "src/hive/outcome_learning.py",
+      "bytes": 68389,
+      "sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426"
+    },
+    {
+      "path": "src/hive/pressure.py",
+      "bytes": 79268,
+      "sha256": "eb22ef18544d3c96ef69110cb8a82a82e419a0a6cdb9c7bf1dc2b500be7fc6ab"
+    },
+    {
+      "path": "src/hive/pressure_verifier.py",
+      "bytes": 27380,
+      "sha256": "0406d15005109e912caf6642955370f611e1ae2d14e7d9a0a718c17ce42c539c"
+    },
+    {
+      "path": "src/hive/prototype_approval.py",
+      "bytes": 6087,
+      "sha256": "cc9e922823ac793bd4241c3699cd8160f2620c40fbf91b1dff1b6830e279b1cc"
+    },
+    {
+      "path": "src/hive/prototype_learning.py",
+      "bytes": 29838,
+      "sha256": "735c500a14e9e5264ac2e5946a321bf9999cd2b4e6c014b0c2de035c2d67882e"
+    },
+    {
+      "path": "src/hive/repo_intel.py",
+      "bytes": 12048,
+      "sha256": "1eb27b9796a1d0fcf52881d2831beddd410ff7f805dbb4f439abeb4bf51ac257"
+    },
+    {
+      "path": "src/hive/research_tools.py",
+      "bytes": 18190,
+      "sha256": "4a4647078ecf37db2a3099582e189d51a6bb5b6dd1bd2f17e8f3eb20c317b06a"
+    },
+    {
+      "path": "src/hive/resource_leases.py",
+      "bytes": 100889,
+      "sha256": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638"
+    },
+    {
+      "path": "src/hive/review_gate.py",
+      "bytes": 2574,
+      "sha256": "fd01764dc006623a35cd5710a7b0df9667ab0dfe28c1b9abae2a48e88444c2fb"
+    },
+    {
+      "path": "src/hive/roles.py",
+      "bytes": 6543,
+      "sha256": "9d79f7e2b559d0919b2b8e4d9a1d90944defebcbda03a6c3effe9d40aba45174"
+    },
+    {
+      "path": "src/hive/run_state.py",
+      "bytes": 7980,
+      "sha256": "f9c9534f14a7f885fe187e871a9750b40ed2f594b85d937697579f8cf82eda6b"
+    },
+    {
+      "path": "src/hive/selection_pipeline.py",
+      "bytes": 40078,
+      "sha256": "b66e5ea23df17851480da225fd64387921f74ff00a2a8d4eb42911c32b6e47f0"
+    },
+    {
+      "path": "src/hive/sensing/__init__.py",
+      "bytes": 221,
+      "sha256": "28188e1c1d845a1786490f2efe6a1b2335e8f639718d42c9cea04067a231dbb1"
+    },
+    {
+      "path": "src/hive/sensing/adapter.py",
+      "bytes": 5986,
+      "sha256": "098abbbe19abdd3a2a2ef8cb9e5b632aec2aa1f5c2773230f9792c2fd206c321"
+    },
+    {
+      "path": "src/hive/sensing/episode.py",
+      "bytes": 2927,
+      "sha256": "550bd2d8d245ae072e5fb2c22728b71877db6d9ba324a5c7edfec89520da633b"
+    },
+    {
+      "path": "src/hive/sensing/schema.py",
+      "bytes": 4343,
+      "sha256": "023cc6cb53aa43920836ff4446895fcf6783e62d75e089f089df23ae13b32f28"
+    },
+    {
+      "path": "src/hive/side_tasks.py",
+      "bytes": 60689,
+      "sha256": "42ad971ca1cf51bd205123b5e89253a5c0d63c6759a3d584c94e578d584d0b30"
+    },
+    {
+      "path": "src/hive/site_tools.py",
+      "bytes": 20367,
+      "sha256": "80f2cc3bc2402882253c092a56bfb28e1979577744ba8587e853c85cef51ec92"
+    },
+    {
+      "path": "src/hive/skill_specialist.py",
+      "bytes": 33869,
+      "sha256": "48d2088a6b980a5d4f9f27f7cf01b223a2a4ffee9f054287ae9f591e89dd400c"
+    },
+    {
+      "path": "src/hive/source_model_service.py",
+      "bytes": 19403,
+      "sha256": "bc86d8f3dfe95602f7294e923e1ea4921eedabfd278b77dbc12b5170630ad8c9"
+    },
+    {
+      "path": "src/hive/source_reply_formats.py",
+      "bytes": 9989,
+      "sha256": "c1b8cc5cc744ac2e31194fd544c515d28c3e97b9efbd5737cb9c5152f3993fb7"
+    },
+    {
+      "path": "src/hive/source_workflow.py",
+      "bytes": 144731,
+      "sha256": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e"
+    },
+    {
+      "path": "src/hive/speech_tools.py",
+      "bytes": 21837,
+      "sha256": "7f9f4ff6e406491696c8dc819ad2accc6eb9834c885e7a3639922890dee2bc0e"
+    },
+    {
+      "path": "src/hive/storage.py",
+      "bytes": 17550,
+      "sha256": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92"
+    },
+    {
+      "path": "src/hive/structured_data.py",
+      "bytes": 34406,
+      "sha256": "ae0847a141159e76ad23a28d5e6267ce23ce862f9d3eb9afa7432a45fbb6ad20"
+    },
+    {
+      "path": "src/hive/structured_verifier.py",
+      "bytes": 8261,
+      "sha256": "7a6653acda224703b19467b9f393a1cdf7c771ed25fe4e471c94eef86f7ae336"
+    },
+    {
+      "path": "src/hive/supervisor.py",
+      "bytes": 39641,
+      "sha256": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7"
+    },
+    {
+      "path": "src/hive/task_cli.py",
+      "bytes": 34304,
+      "sha256": "4b99bacde8809c14830e0d58094fcaa7982b09de6394b9fb9329805eef5a2c07"
+    },
+    {
+      "path": "src/hive/task_context.py",
+      "bytes": 61094,
+      "sha256": "841c9e393b3737ce4a13bc09a7978515ddfa9d7d7bd995bc28483ec9ebcee67d"
+    },
+    {
+      "path": "src/hive/task_control.py",
+      "bytes": 23377,
+      "sha256": "eb8cb9a174ff7df612a48549a8ea5544d8c885e496e64681f58ba7499bf03688"
+    },
+    {
+      "path": "src/hive/task_packet.py",
+      "bytes": 17233,
+      "sha256": "23c9c8ea34f83a1104aa486128532ecdace54a516fc70281d42957e1ef8baafc"
+    },
+    {
+      "path": "src/hive/task_spec.py",
+      "bytes": 6068,
+      "sha256": "266f2532c826c1c95ac533d2931a1db50d27d097f5991f84c35a0be5fc314eaf"
+    },
+    {
+      "path": "src/hive/tool_descriptors.py",
+      "bytes": 9702,
+      "sha256": "7c50c174d3e0d18b178af23df2ab29528454c9d0d9529042d657ba0c1bfc97d0"
+    },
+    {
+      "path": "src/hive/upstream_learning.py",
+      "bytes": 32596,
+      "sha256": "db9649e46e3ec9128faafb2f4abad548767b83875d0a37960223f7a493916759"
+    },
+    {
+      "path": "src/hive/usage_ledger.py",
+      "bytes": 46831,
+      "sha256": "e701cd8f90fd8639a6cddc6b257b1632a9602b7a639fd0becb84491e2cef1d83"
+    },
+    {
+      "path": "src/hive/verifier.py",
+      "bytes": 12046,
+      "sha256": "1ee3853546b98d31337be7aeb5d5d0af5bb565ad34ca1ee361a84965f0886bce"
+    },
+    {
+      "path": "src/hive/video_mission.py",
+      "bytes": 20612,
+      "sha256": "4308712fbed509e3c720d75168aefd6dc710a9d9c13d022a69b71930a0a9967d"
+    },
+    {
+      "path": "src/hive/windows_speech.ps1",
+      "bytes": 3718,
+      "sha256": "122d0a8b1dda59b1e9d3cb717f21505a64602e3e9b77cc0df406da61389e0e38"
+    },
+    {
+      "path": "src/hive/work_orders.py",
+      "bytes": 70346,
+      "sha256": "756063676b405441ceeb3499e664da01030492f31e3204991ea74f6e4f7217b5"
+    },
+    {
+      "path": "src/hive/work_queue.py",
+      "bytes": 5814,
+      "sha256": "ae55d8e7fcb5082d7128e758d08d124047a7b4a84c0ed8a2cc4c7c27f67dac6a"
+    },
+    {
+      "path": "src/hive/workflow_candidate.py",
+      "bytes": 6859,
+      "sha256": "1c7ebc8e71dd90c28da44a24b75233bf1118323d756b718e4fdce7e995943df9"
+    },
+    {
+      "path": "src/hive/workflow_graph.py",
+      "bytes": 55128,
+      "sha256": "d76cd79bdeacf6a89fdc2ad28766ec6421fa20f49ea4dc89e6a6bad5757bab0d"
+    },
+    {
+      "path": "configs/capability_types.json",
+      "bytes": 10518,
+      "sha256": "7af9a68a1eb28bed6109781d1250f874c9fb95666afeeec249a563f62b0dce10"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 522,
+      "sha256": "82255c5451419b8c60d6ecad6e0165d22989e3908e07ffbc542a062529da1f41"
+    }
+  ],
+  "installer": {
+    "version": "24.0",
+    "source": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\Lib\\ensurepip\\_bundled\\pip-24.0-py3-none-any.whl",
+    "path": "C:\\hive-work\\p12-stage-20261206T130959-38792\\bootstrap\\pip-24.0-py3-none-any.whl",
+    "sha256": "ba0d021a166865d2265246961bec0152ff124de910c5cc39f1156ce3fa7c69dc",
+    "bytes": 2110226,
+    "purpose": "explicit staged installer zip only, not installed or on runtime sys.path"
+  },
+  "expected_before_failure": "CLI context_policy unconditional import: ModuleNotFoundError yaml",
+  "wheel_pin": {
+    "name": "PyYAML",
+    "version": "6.0.3",
+    "filename": "pyyaml-6.0.3-cp311-cp311-win_amd64.whl",
+    "url": "https://files.pythonhosted.org/packages/da/e3/ea007450a105ae919a72393cb06f122f288ef60bba2dc64b26e2646fa315/pyyaml-6.0.3-cp311-cp311-win_amd64.whl",
+    "bytes": 158763,
+    "sha256": "9f3bfb4965eb874431221a3ff3fdcddc7e74e3b07799e0e84ca4a0f867d449bf",
+    "metadata_url": "https://pypi.org/pypi/PyYAML/6.0.3/json"
+  },
+  "pyproject_after": {
+    "sha256": "82255c5451419b8c60d6ecad6e0165d22989e3908e07ffbc542a062529da1f41",
+    "text": "[build-system]\r\nrequires = [\"setuptools>=68\"]\r\nbuild-backend = \"setuptools.build_meta\"\r\n\r\n[project]\r\nname = \"hive-local\"\r\nversion = \"0.4.0.dev1\"\r\ndescription = \"Evidence-driven local adaptive experiment harness\"\r\nrequires-python = \">=3.11\"\r\ndependencies = [\"PyYAML==6.0.3\"]\n\n[project.optional-dependencies]\ntest = [\"pytest>=8\", \"jsonschema>=4.26,<5\"]\n\r\n[project.scripts]\r\nhive = \"hive.cli:main\"\r\n\r\n[tool.setuptools.packages.find]\r\nwhere = [\"src\"]\r\n\r\n[tool.pytest.ini_options]\r\npythonpath = [\"src\"]\r\ntestpaths = [\"tests\"]\r\n",
+    "dependencies": [
+      "PyYAML==6.0.3"
+    ]
+  },
+  "smoke": {
+    "PYTHONPATH": null,
+    "PyYAML_logical_bytes_including_dist_info": 483079,
+    "ReadOnlyStore_closed": true,
+    "ReadOnlyStore_query_only": true,
+    "all_hive_imports_staged": true,
+    "base_prefix": "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311",
+    "cli_command": "--store C:/hive-work/demo/c5d selection status",
+    "cli_exit": 0,
+    "executable": "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv\\Scripts\\python.exe",
+    "hive_file": "C:\\hive-work\\p12-stage-20261206T130959-38792\\snapshot\\src\\hive\\cli.py",
+    "isolated": 1,
+    "prefix": "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv",
+    "shared_reader_identity": true,
+    "stage_distributions": [
+      [
+        "PyYAML",
+        "6.0.3"
+      ]
+    ],
+    "status": "PASS_PRELIMINARY_SOURCE_LAYOUT_STAGE",
+    "sys_path": [
+      "C:\\hive-work\\p12-stage-20261206T130959-38792\\snapshot\\src",
+      "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python311.zip",
+      "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\DLLs",
+      "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\Lib",
+      "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311",
+      "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv",
+      "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv\\Lib\\site-packages"
+    ],
+    "torch_imported": false,
+    "yaml_file": "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv\\Lib\\site-packages\\yaml\\__init__.py",
+    "yaml_version": "6.0.3"
+  },
+  "snapshot_manifest_sha256": "7d18936721df97871e651f84696482282e40ecc89f9f99bedc8ce24dc78e7377",
+  "source_config_drift_since_snapshot": [],
+  "bytecode_files": [],
+  "footprint_before_result_reports": {
+    "logical_bytes": 6446170,
+    "file_count": 172,
+    "snapshot_bytes": 3099160,
+    "venv_logical_bytes": 1050982,
+    "pip_installed": false,
+    "setuptools_installed": false,
+    "wheel_installed": false,
+    "logical_not_allocated": true
+  },
+  "final_sync_smoke_argv": [
+    "C:\\hive-work\\p12-stage-20261206T130959-38792\\venv\\Scripts\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-I",
+    "C:\\hive-work\\p12-stage-20261206T130959-38792\\smoke.py",
+    "C:\\hive-work\\p12-stage-20261206T130959-38792"
+  ],
+  "children_confirmed_exited": true,
+  "children": [
+    {
+      "role": "01-venv-without-pip",
+      "argv_sha256": "ca48c424cdb762b6b1b741005fe845a4d6bc12481e981e7aef29351553c18f7f",
+      "env_CUDA_VISIBLE_DEVICES": "-1",
+      "created_suspended": true,
+      "at": 1796591399.482213,
+      "pid": 19484,
+      "start_token": "134410649994844059",
+      "job_assigned_before_resume": true,
+      "resumed": true,
+      "exit_code": 0
+    },
+    {
+      "role": "02-before-dependency-failure",
+      "argv_sha256": "dc93b8bee967fb73e9e05cd7fadf1124d3d91b04646618b59c6363a3825eddf4",
+      "env_CUDA_VISIBLE_DEVICES": "-1",
+      "created_suspended": true,
+      "at": 1796591399.6423697,
+      "pid": 29504,
+      "start_token": "134410649996517783",
+      "job_assigned_before_resume": true,
+      "resumed": true,
+      "exit_code": 1
+    },
+    {
+      "role": "03-install-hash-pinned-runtime",
+      "argv_sha256": "bcc2badfd0b61793d4a905a5070cf0d7894ba2f5523ff3a581fe647751a24ed1",
+      "env_CUDA_VISIBLE_DEVICES": "-1",
+      "created_suspended": true,
+      "at": 1796591400.2326024,
+      "pid": 14024,
+      "start_token": "134410650002349663",
+      "job_assigned_before_resume": true,
+      "resumed": true,
+      "exit_code": 0
+    },
+    {
+      "role": "04-staged-cli-readonly-smoke",
+      "argv_sha256": "dc93b8bee967fb73e9e05cd7fadf1124d3d91b04646618b59c6363a3825eddf4",
+      "env_CUDA_VISIBLE_DEVICES": "-1",
+      "created_suspended": true,
+      "at": 1796591402.1979837,
+      "pid": 32472,
+      "start_token": "134410650022011444",
+      "job_assigned_before_resume": true,
+      "resumed": true,
+      "exit_code": 0
+    }
+  ],
+  "release": {
+    "admission": {
+      "2321877076": {
+        "available": 13475430400,
+        "free": 18722504704,
+        "held": 4710203392,
+        "held_by": [
+          "p09-coordinator-source-reports-brain",
+          "p11-scope-v2-20261206T130553"
+        ],
+        "label": "c:",
+        "need": 150999040,
+        "reserve": 536870912
+      }
+    },
+    "demands": [
+      {
+        "baseline": 507,
+        "bytes": 4096,
+        "kind": "output",
+        "observe_growth": true,
+        "path": "c:\\hive-work\\cmp\\pyproject.toml",
+        "volume": 2321877076
+      },
+      {
+        "baseline": null,
+        "bytes": 16777216,
+        "kind": "output",
+        "observe_growth": false,
+        "path": "c:\\hive-work\\demo\\c5d",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 134217728,
+        "kind": "temp",
+        "observe_growth": true,
+        "path": "c:\\hive-work\\p12-stage-20261206t130959-38792",
+        "volume": 2321877076
+      }
+    ],
+    "fixture": false,
+    "op_key": "p12-clean-stage-20261206T130959-38792",
+    "pid": 38792,
+    "reserve_bytes": 536870912,
+    "reserved_at": 1796591399.3012035,
+    "rid": "dk-dee5a4ca0937",
+    "state": "RELEASED",
+    "supersedes": null,
+    "token": "134410649990138281",
+    "observed_growth": {
+      "c:\\hive-work\\cmp\\pyproject.toml": 15,
+      "c:\\hive-work\\demo\\c5d": null,
+      "c:\\hive-work\\p12-stage-20261206t130959-38792": 6483006
+    },
+    "outcome": "ok",
+    "released_at": 1796591403.3856373
+  },
+  "final_readback": {
+    "at": 1796591477.5737426,
+    "snapshot_manifest_files": 127,
+    "all_staged_file_hashes_verified": true,
+    "pyproject_matches_stage": true,
+    "bytecode_file_count": 0,
+    "no_stage_writes_after_own_release": true
+  },
+  "procedure_notes": [
+    "Initial tool orchestration source had an unescaped delimiter and was rejected by the tool parser before any shell or write; corrected once. All actual staging child attempts and expected clean failure logs retained.",
+    "PyYAML installed file bytes 483079 exclude bytecode; parent installed metadata total 760613 has a different scope. No disk reclamation claim.",
+    "Canonical growth remains unknown/null; own pyproject logical growth 15 bytes and stage observed logical growth 6483006 bytes, not allocation measurements."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "hive-p05-native-author-deviation-v1",
+  "path": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\claude\\0fa2f3b7e932577a\\10931495-c677-48cf-996a-d18c6035ff75\\scratchpad",
+  "files": {
+    "build_result.py": {
+      "bytes": 3219,
+      "sha256": "b8a82cf9a86882f6f078b6016420efba185b62c40cf18cc2b72588b6497bf417"
+    },
+    "chk_res.py": {
+      "bytes": 373,
+      "sha256": "0bff52c4b160e6ddc57cae44f4ca5fc1d914a741207232fcd7628e3e9fb252e2"
+    },
+    "report.txt": {
+      "bytes": 6165,
+      "sha256": "c7b672de7b711d9ea57ce29a7d93957a829d808ce2e775fba291daf2faafb329"
+    },
+    "verify_handoff.txt": {
+      "bytes": 6169,
+      "sha256": "dbd4f51dc87571a5db9dfbff44ade06bca8a32987a4ca563a760d930803a4fe5"
+    }
+  },
+  "bytes": 15926,
+  "scope": "T3-owned session scratch; explicit worker brief allowed only the result report write. These small helper writes were outside the declared P01 source/report destinations; observed after completion, not retroactively claimed admitted. No broad cleanup performed.",
+  "owned_command": "Worker issued a broad filesystem-name search for its reservation, then positively stopped its own local Bash task b5g9judtz; no unrelated process was signalled. Correct read-only Store reservation lookup subsequently passed.",
+  "evidence": [
+    "p05-phase2-native-activity.json",
+    "p05-phase2-native-activity-rest.json",
+    "p05-phase2-native-receipts.json"
+  ],
+  "canonical_runtime": "HIVE alone applied/checks; terminal native session has no active run or pending child; accepted artifacts/effects unchanged",
+  "lesson": "Future native host briefs must explicitly forbid temp/scratch helpers or predeclare their exact destination; use stdin Python instead."
+}

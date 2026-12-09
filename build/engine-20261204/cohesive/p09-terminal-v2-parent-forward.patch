@@ -1,0 +1,180 @@
+diff --git a/src/hive/source_workflow.py b/src/hive/source_workflow.py
+index ee14cdd..6b2a4c1 100644
+--- a/src/hive/source_workflow.py
++++ b/src/hive/source_workflow.py
+@@ -9,7 +9,7 @@ Public (cross-lane contract): get_job(store_root, job_id), list_jobs(store_root)
+ from __future__ import annotations
+ 
+ from contextvars import ContextVar
+-import difflib, fnmatch, hashlib, json, os, re, shutil, subprocess, tarfile, time, uuid
++import ctypes, difflib, fnmatch, hashlib, json, os, re, shutil, subprocess, tarfile, time, uuid
+ from pathlib import Path
+ 
+ from . import operator_runtime as O
+@@ -586,6 +586,103 @@ def _excerpt(text, n=1400):
+     return "\n".join(sel)[:n]
+ 
+ 
++class WriterMayRemain(RuntimeError):
++    """A check's job could not be proven empty after termination: a descendant may still write, so the disk hold must stay UNCERTAIN."""
++
++
++def _stopped(e):
++    """Typed marker: this failure completed with no writer left (a finished git process, an exhausted drive loop, a never-resumed check). _run_claimed releases the disk hold as
++    `error` only for marked exceptions; every other failure after the first effect stays UNCERTAIN."""
++    e.hive_writers_stopped = True
++    return e
++
++
++def _prepare_stopped(*a):
++    """_prepare, marking a git subprocess that COMPLETED non-zero (CalledProcessError, never a timeout): the process finished, so no writer remains."""
++    try: return _prepare(*a)
++    except subprocess.CalledProcessError as e: _stopped(e); raise
++
++
++class _JBasic(ctypes.Structure):
++    _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64), ("LimitFlags", ctypes.c_uint32), ("MinimumWorkingSetSize", ctypes.c_size_t),
++                ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", ctypes.c_uint32), ("Affinity", ctypes.c_size_t), ("PriorityClass", ctypes.c_uint32),
++                ("SchedulingClass", ctypes.c_uint32)]
++
++
++class _JExtended(ctypes.Structure):
++    _fields_ = [("Basic", _JBasic), ("IoInfo", ctypes.c_uint64 * 6), ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
++                ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
++
++
++class _JAccounting(ctypes.Structure):
++    _fields_ = [("Times", ctypes.c_int64 * 4), ("TotalPageFaultCount", ctypes.c_uint32), ("TotalProcesses", ctypes.c_uint32), ("ActiveProcesses", ctypes.c_uint32),
++                ("TotalTerminatedProcesses", ctypes.c_uint32)]
++
++
++class _CheckJob:
++    """Process ownership for ONE check. Windows: a kill-on-close Job Object with no breakaway; the child is created SUSPENDED, assigned, then resumed, so every descendant (detached
++    or orphaned included) is a member from its first instruction. stop() terminates the job and returns True only on a positive read-back of ActiveProcesses == 0; the handle is closed
++    either way (kill-on-close is the last resort). POSIX: a new session/process group, signalled until it probes empty.
++    ponytail: processes started through other brokers (services, WMI, scheduled tasks) or POSIX setsid escapees are not members; add cgroups/pidfd if that ever matters."""
++    def __init__(self):
++        self.h = self.k = self.proven = self.pgid = None
++        self.flags, self.kw = (0x4, {}) if os.name == "nt" else (0, {"start_new_session": True})   # 0x4 = CREATE_SUSPENDED
++        if os.name != "nt": return
++        V = ctypes.c_void_p
++        k = self.k = ctypes.WinDLL("kernel32", use_last_error=True)
++        k.CreateJobObjectW.restype, k.CreateJobObjectW.argtypes = V, [V, ctypes.c_wchar_p]
++        k.SetInformationJobObject.argtypes = [V, ctypes.c_int, V, ctypes.c_uint32]
++        k.QueryInformationJobObject.argtypes = [V, ctypes.c_int, V, ctypes.c_uint32, V]
++        k.AssignProcessToJobObject.argtypes = [V, V]
++        k.TerminateJobObject.argtypes = [V, ctypes.c_uint32]
++        k.CloseHandle.argtypes = [V]
++        self.h = k.CreateJobObjectW(None, None)
++        if not self.h: raise _stopped(ctypes.WinError(ctypes.get_last_error()))   # no process exists yet
++        lim = _JExtended(); lim.Basic.LimitFlags = 0x2000   # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE; BREAKAWAY_OK stays off so no descendant can leave
++        if not k.SetInformationJobObject(self.h, 9, ctypes.byref(lim), ctypes.sizeof(lim)):   # 9 = JobObjectExtendedLimitInformation
++            err = ctypes.WinError(ctypes.get_last_error()); self.close(); raise _stopped(err)
++
++    def adopt(self, p):
++        """Put the suspended child in the job, then let it run."""
++        if os.name != "nt": self.pgid = p.pid; return
++        hp = int(p._handle)
++        if not self.k.AssignProcessToJobObject(self.h, hp): raise ctypes.WinError(ctypes.get_last_error())
++        nt = ctypes.WinDLL("ntdll"); nt.NtResumeProcess.argtypes = [ctypes.c_void_p]
++        if nt.NtResumeProcess(hp) != 0: raise OSError("cannot resume the check process after job assignment")
++
++    def close(self):
++        h, self.h = self.h, None
++        if h: self.k.CloseHandle(h)
++
++    def stop(self, wait_s=10.0):
++        """Terminate every member and prove the job is empty. Idempotent (the first answer stands)."""
++        if self.proven is not None: return self.proven
++        self.proven = False
++        try: self.proven = self._stop_nt(wait_s) if os.name == "nt" else self._stop_posix(wait_s)
++        finally: self.close()
++        return self.proven
++
++    def _stop_nt(self, wait_s):
++        if not self.h: return False
++        self.k.TerminateJobObject(self.h, 1)
++        info, end = _JAccounting(), time.monotonic() + wait_s
++        while self.k.QueryInformationJobObject(self.h, 1, ctypes.byref(info), ctypes.sizeof(info), None):   # 1 = JobObjectBasicAccountingInformation
++            if info.ActiveProcesses == 0: return True
++            if time.monotonic() > end: return False
++            time.sleep(0.02)
++        return False
++
++    def _stop_posix(self, wait_s):
++        if self.pgid is None: return True   # never started
++        end = time.monotonic() + wait_s
++        while time.monotonic() < end:
++            try: os.killpg(self.pgid, 9)
++            except ProcessLookupError: return True   # the group is empty
++            except OSError: return False
++            time.sleep(0.02)
++        return False
++
++
+ def _run_check(jd, c, spec, n, remaining_s):
+     work, logd = jd / "work", jd / "logs"; logd.mkdir(exist_ok=True)
+     argv = [a.replace("{work}", str(work)) for a in spec["argv"]]
+@@ -594,15 +691,27 @@ def _run_check(jd, c, spec, n, remaining_s):
+     log = logd / f"{n}-{spec['name']}.log"
+     t0, to = time.monotonic(), max(1, min(int(spec["timeout_s"]), int(remaining_s)))
+     res = {"name": spec["name"], "argv": spec["argv"], "attempt": n, "timeout_s": to}
++    job = _CheckJob()   # a failure here precedes every process: nothing can be writing
+     try:
+-        p = subprocess.Popen(argv, cwd=work / spec.get("cwd", "."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding="utf-8", errors="replace",
+-                             creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+-    except OSError as e:
+-        res.update(status="TOOL_MISSING", exit=None, summary=f"cannot start {argv[0]}: {e}", excerpt="")
+-        log.write_text(res["summary"], encoding="utf-8"); res.update(log=str(log), log_sha256=_sha(res["summary"])); return res
+-    try: out, _ = p.communicate(timeout=to); res["exit"] = p.returncode
+-    except subprocess.TimeoutExpired:
+-        _kill_tree(p.pid); out, _ = p.communicate(); res.update(exit=None, status="TOOL_TIMEOUT")
++        try:
++            p = subprocess.Popen(argv, cwd=work / spec.get("cwd", "."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding="utf-8", errors="replace",
++                                 creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | job.flags, **job.kw)
++        except OSError as e:
++            res.update(status="TOOL_MISSING", exit=None, summary=f"cannot start {argv[0]}: {e}", excerpt="")
++            log.write_text(res["summary"], encoding="utf-8"); res.update(log=str(log), log_sha256=_sha(res["summary"])); return res
++        try: job.adopt(p)
++        except BaseException as e:
++            try: p.kill(); p.communicate(timeout=10)
++            except Exception: pass
++            if job.stop() and p.poll() is not None: _stopped(e)   # it was never resumed (or is provably gone with its job): nothing ran, nothing writes
++            raise
++        try: out, _ = p.communicate(timeout=to); res["exit"] = p.returncode
++        except subprocess.TimeoutExpired:
++            if not job.stop(): raise WriterMayRemain(f"check {spec['name']} timed out and its job object was not proven empty after termination; a descendant may still write")
++            out, _ = p.communicate(); res.update(exit=None, status="TOOL_TIMEOUT")
++    finally:
++        proven = job.stop()   # every exit: terminate the job (detached/orphaned descendants included), then read back that no process is active
++    if not proven: raise WriterMayRemain(f"check {spec['name']}: its job object was not proven empty after termination; a descendant may still write")
+     log.write_text(out or "", encoding="utf-8")
+     res.update(duration_s=round(time.monotonic() - t0, 2), clock="monotonic", log=str(log), log_sha256=_sha(out or ""), log_bytes=len((out or "").encode()))
+     if "status" not in res: res["status"] = "PASS" if res["exit"] == 0 else "CHECK_FAILED"
+@@ -772,7 +881,7 @@ def _run_claimed(s, job_id, j, c, stub_endpoint, until):
+         except Fenced:
+             raise   # stale owner: never park/fail a job another owner now holds
+         except Exception as e:
+-            outcome = "unknown" if started else "error"
++            outcome = "error" if not started or getattr(e, "hive_writers_stopped", False) is True else "unknown"   # only typed, provably-finished failures release; anything else may leave a writer
+             return _park(s, job_id, "FAILED", f"{type(e).__name__}: {str(e)[:300]}", "inspect the job's steps and logs; a new contract is needed for a different approach", "failed", terminal=True)
+         finally:
+             if dlease: DA.release(s, dlease["rid"], outcome)
+@@ -826,7 +935,7 @@ def _drive(s, jid, c, jd, stub, until):
+             raise Refence(f"requirement amended to revision {s.get(JOB + jid)['requirement_revision']}; re-fencing before {name}")
+         _beat(s, jid)
+     stop_here("prepare")
+-    prep = _step(s, jid, "prepare", lambda op: _prepare(s, s.get(JOB + jid), c, jd, op), reconcile=lambda st: None)
++    prep = _step(s, jid, "prepare", lambda op: _prepare_stopped(s, s.get(JOB + jid), c, jd, op), reconcile=lambda st: None)
+     lim = c.get("limits") or {}
+     j = s.get(JOB + jid)
+     if not j["skills"]["retrieved"]: _retrieve(s, jid, c)
+@@ -869,7 +978,7 @@ def _drive(s, jid, c, jd, stub, until):
+         diag = ck["diagnostic"]
+     else:
+         _mut(s, jid, lambda x: x.update(last_diag=diag))
+-        raise RuntimeError(f"no verified change after {max_att} attempts; last diagnostic: {diag['summary'] if diag else '-'}")
++        raise _stopped(RuntimeError(f"no verified change after {max_att} attempts; last diagnostic: {diag['summary'] if diag else '-'}"))   # every attempt finished: no writer remains
+     stop_here("behavior")
+     _guard_reuse(s, jid, n, "behavior")
+     bh = _step(s, jid, "behavior", lambda op: _behavior(c, jd), reconcile=lambda st: None)

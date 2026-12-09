@@ -1,0 +1,551 @@
+{
+  "schema": "p08-visible-native-input-account-v1",
+  "threads": [
+    {
+      "threadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Aacf4fe6f-4c31-4591-8fb6-c985e26b9da6",
+      "link": "[P08 grounded outcome reader](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Aacf4fe6f-4c31-4591-8fb6-c985e26b9da6)",
+      "runs": [
+        {
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Aacf4fe6f-4c31-4591-8fb6-c985e26b9da6:ordinal:1",
+          "ordinal": 1,
+          "status": "completed",
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-sonnet-5-5",
+          "executedModel": "claude-sonnet-5-5",
+          "requestedAt": "2026-12-06T02:10:46.848Z",
+          "startedAt": "2026-12-06T02:10:46.917Z",
+          "completedAt": "2026-12-06T02:25:04.347Z"
+        }
+      ],
+      "pagination": [
+        {
+          "after": -1,
+          "earlierPosition": null,
+          "nextPosition": 107,
+          "hasMore": false,
+          "positions": [
+            0,
+            6,
+            18,
+            21,
+            34,
+            46,
+            48,
+            60,
+            65,
+            78,
+            81,
+            88,
+            91,
+            96,
+            103,
+            107
+          ]
+        }
+      ],
+      "actual_task_and_steering_messages": [
+        {
+          "position": 0,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Aacf4fe6f-4c31-4591-8fb6-c985e26b9da6",
+          "itemId": "turn-item:message:message%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Aacf4fe6f-4c31-4591-8fb6-c985e26b9da6",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Aacf4fe6f-4c31-4591-8fb6-c985e26b9da6:ordinal:1",
+          "messageId": "message:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Aacf4fe6f-4c31-4591-8fb6-c985e26b9da6",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "Act as the implementation sub-agent for this task.\n\nImplement the Sonnet outcome-author lane in C:/hive-work/cmp for exact Prompt08. FIRST shell command must use explicit cwd C:/hive-work/cmp and prove Get-Location, git rev-parse --show-toplevel, git branch --show-current, git rev-parse HEAD. Expected build/prototype HEAD561aa33f0887cd6b1d135939e04327a4ba83fd87. Parent D:/ metadata needs no rebind/worktree/provider switch. Preserve accepted dirty source c27787fb069cf91ea4a83ae112df2a864d48303ef91dccbfd3512e7faae626af. Do work yourself, no subagents.\nRead AGENTS.md and build/engine-20261204/cohesive/P08_SHARED_CONTRACT.md FIRST after root proof. This grants exact disjoint files: src/hive/outcome_learning.py, skill_specialist.py, executable_skills.py, tests/test_outcome_learning.py, narrow test_skill_specialist.py. Report only build/engine-20261204/cohesive/p08-outcome-worker.md. Integrator separately owns lineage/checkpoints/selection_pipeline/cli; do not edit those or compositions/memory_store. Exact optional scratch cohesive/p08-scratch/outcome; prefer stdin, NO helpers/temp elsewhere, NO deletion. Every write phase verify live canonical disk dk-62d21e5abd16 owner38048/token134409963067554557; reservation file p08-coordinator-admission.json. Python only explicit C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -X utf8 with PYTHONPATH=C:/hive-work/cmp/src and PYTHONDONTWRITEBYTECODE=1. Tests exclusively through p08-check.py LABEL --mib N -- TESTS; its unique C:/hive-work/p08-checks scratch is canonically admitted; leave failed evidence. Parallel whole-source changes may make wrapper exit2, report actual test counts and files rather than repeat blindly. No broad suite.\nImplement true READ-ONLY grounded outcome and readiness inspection without Store/WAL/schema/artifact mutations. Sol found export_dataset calls grounded_episode->put_artifact; refactor/reuse shared grounding instead of differing label definitions. Existing canonical2 real labels (1positive1negative),1 mom-ui-layout group,no checkpoint; thresholds remain12total4pos4neg3groups6real. Keep unsupported readiness COLLECTING_DATA; never fit merely to satisfy a checkbox. Existing methods default semantics preserved.\nContract API outcome_learning.collect(root, task_ids, annotations=None) JSON schema hive-grounded-outcomes-v1. Join canonical work/source jobs, attempts/superseded operations/check/artifact/usage evidence. Preserve exact family/requirement/source ancestry/split_group/actual runtime+model/prompt+workflow+retrieval versions/demand/operating conditions/all assigned attempts/outcome/total effort and coverage; null if unknown, no fake zeros. Independently hash-check refs/output where applicable. Caller annotations only provenance-labelled metadata, cannot certify labels. Dedup identical invocation evidence; retries remain separate, don't doublecount gateway/native or parent/child. Capture infrastructure failures as outcomes but never skill-applicability negatives. Unchosen alternatives UNKNOWN. Related copies/parameter variants same split group, transitive leakage checks, no caller override silently separating shared input lineage. Current P03/P06/P07 evidence paths in contract/acceptances; never scan/open held source evaluator or reserved TV answers. Canonical Store read-only sqlite URI mode=ro for observation, no write endpoints/native execution/model calls/control.\nExpose readiness_snapshot(root) returning existing dataset version/counts/gaps/checkpoint identity and explicit read-only proof-compatible behavior; no artifact mutation. Evidence must use canonical source receipt resolution, not invocation-row state alone (both old invocations say AWAITING_CHECK but source outcomes resolve).\nWrite meaningful tests for read-only filesystem/DB unchanged, grounding/tamper/missing refs, unknown usage/alternatives, all failed/superseded attempts, lineage leakage, fixture separation, existing thresholds. Report actual model identity/usage unknown, source hashes, checks and limitations. Both Ruflo hooks already ran (default/heuristic advice only); user explicitly authorized scoped Claude workers, chosen Sonnet for bounded reuse/refactor.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:10:46.848Z"
+        }
+      ]
+    },
+    {
+      "threadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Aef3eb464-be6a-4fc5-9cd0-0292e68415b8",
+      "link": "[P08 selection pipeline integration](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Aef3eb464-be6a-4fc5-9cd0-0292e68415b8)",
+      "runs": [
+        {
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Aef3eb464-be6a-4fc5-9cd0-0292e68415b8:ordinal:1",
+          "ordinal": 1,
+          "status": "completed",
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-opus-5-5",
+          "executedModel": "claude-opus-5-5",
+          "requestedAt": "2026-12-06T02:11:14.125Z",
+          "startedAt": "2026-12-06T02:11:14.181Z",
+          "completedAt": "2026-12-06T02:29:46.319Z"
+        }
+      ],
+      "pagination": [
+        {
+          "after": -1,
+          "earlierPosition": null,
+          "nextPosition": 121,
+          "hasMore": false,
+          "positions": [
+            0,
+            3,
+            10,
+            21,
+            27,
+            32,
+            45,
+            54,
+            62,
+            65,
+            70,
+            72,
+            76,
+            78,
+            98,
+            105,
+            108,
+            112,
+            116,
+            121
+          ]
+        }
+      ],
+      "actual_task_and_steering_messages": [
+        {
+          "position": 0,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Aef3eb464-be6a-4fc5-9cd0-0292e68415b8",
+          "itemId": "turn-item:message:message%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Aef3eb464-be6a-4fc5-9cd0-0292e68415b8",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Aef3eb464-be6a-4fc5-9cd0-0292e68415b8:ordinal:1",
+          "messageId": "message:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Aef3eb464-be6a-4fc5-9cd0-0292e68415b8",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "Act as the implementation sub-agent for this task.\n\nYou are sole Claude Opus integration owner for HIVE exact Prompt08. FIRST shell command explicit cwd C:/hive-work/cmp, prove Get-Location, git rev-parse --show-toplevel, git branch --show-current, git rev-parse HEAD. Expected build/prototype HEAD561aa33f0887cd6b1d135939e04327a4ba83fd87; accepted dirty aggregate c27787fb069cf91ea4a83ae112df2a864d48303ef91dccbfd3512e7faae626af, NEVER reset. Parent D:/ metadata needs no rebind/worktree/provider switch. No subagents.\nRead AGENTS.md and build/engine-20261204/cohesive/P08_SHARED_CONTRACT.md; exact common/Prompt08 source path in source-plans.json. You own only src/hive/selection_pipeline.py (new typed adapter), lineage.py, checkpoint_manager.py, cli.py; tests/test_selection_pipeline.py, tests/test_lineage.py; docs/LEARNING_SELECTION_RUNBOOK.md; report cohesive/p08-integration-worker.md, optional admitted scratch cohesive/p08-scratch/integrator only. Do not edit other source/tests or reset prior bytes/line endings. Sonnet independently owns outcome_learning.py, skill_specialist.py, executable_skills.py/tests; coordinator owns procedures/runtime/evidence. No canonical model/native/task execution or control, no held source evaluator or reserved TV reads, no brain writes/private-memory import/publication/push/model swap/cleanup.\nEvery write phase verify live canonical disk hold dk-62d21e5abd16 owner38048/token134409963067554557 against p08-coordinator-admission.json. Python always explicit C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -X utf8; PYTHONPATH=C:/hive-work/cmp/src and PYTHONDONTWRITEBYTECODE=1. Tests only p08-check.py LABEL --mib N -- TESTS, canonical unique C:/hive-work/p08-checks temp; retain logs/failures. Parallel source changes invalidate whole-source stability; report focused results without blind repeats. No undeclared temporary files/scripts or deletion; stdin preferred.\nImplement smallest working typed selection/comparison/activation adapter over existing Store immutable artifacts + lineage + RunStates + Checkpoints, not a second candidate authority/DB/queue/runtime. Preserve legacy behaviors and production review_gate thresholds. Candidate types procedure/route_policy/artifact_method bind canonical requirements, exact candidate/output identities, method/source lineage, applicability/preconditions, compatible predecessor and preregistered distinguishing predictions. Metadata-only registration must not grant arbitrary host-source execution or disguise generated code as data_rule to bypass isolation.\nFreeze comparisons BEFORE outcomes: requirement/candidates/incumbent/evaluator code+version+hash/case/split/operating conditions/independent evaluator identity and retention contract. Evaluator ingestion validates exact frozen bindings, full assigned cases, independent retention, immutable check refs; no caller booleans as sole proof. Reject stale/tamper/wrongcandidate/evaluator swap/missingattempt/split leakage. Unknown/failure/unfinished stay retained. Genuine outcome-based selection for whole code/media vs source-reconciled research, compatible scalar/labels only when properly qualified; correlated repeated claims must never outvote independent checks. Tie/insufficient evidence yields INCONCLUSIVE without activation. Controlled wrong-majority fixture separate from natural outcomes.\nActivation and compatible revert must use the SHARED existing checkpoint pipeline; controlled fixture exercise allowed only in explicitly isolated fixture Store/profile, never canonical policy mutation or fake real labels. Do not lower production review_gate 24 matched-task/other thresholds; do not overwrite original policy/recipe. If fixture path needs an additive typed compatibility check, fence to explicit fixture and preserve old gate; independent reviewer will audit. Reject stale or incompatible revert and ensure incumbent available after restart. New candidate labels/data do not imply model weight training.\nReadiness remains2 grounded real labels (1pos1neg),1 group,no checkpoint. No real route fit supported. CLI thin read-only outcome/status entry points can call Sonnet's agreed outcome_learning.collect(root,task_ids,annotations=None), readiness_snapshot(root); coordinate only by contract and leave absent module robust while author runs. Do not invent route performance; if comparing router, invoke actual eligibility/load-aware incumbent. Natural procedure scenario will compare fresh seekable review delivery: range-capable HTTP versus bounded complete-fetch Blob; coordinator supplies real outputs and frozen external checker receipts, no accepted P07 replay. Your generic pipeline must consume actual bound external evidence, not hardcode that scenario.\nWrite adversarial tests for immutable evidence, retained failure, wrong-majority, incompatible units or artifact blending, transitive lineage splits, independent retention, inconclusive no promotion and activation/revert with restart in labelled fixture. Reuse any suitable existing candidate comparison infrastructure. Report exact API with runnable coordinator usage, source hashes, test results, actual provider/model and unknown native usage. Both Ruflo hooks ran; user explicitly authorized Opus integrator. No broad whole-suite claim.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:11:14.125Z"
+        },
+        {
+          "position": 70,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Aef3eb464-be6a-4fc5-9cd0-0292e68415b8",
+          "itemId": "turn-item:message:message%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Athread-send%3Adace9740-b1f2-44fd-8653-41fcb9bea89d",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Aef3eb464-be6a-4fc5-9cd0-0292e68415b8:ordinal:1",
+          "messageId": "message:mcp:e07ed4da-030c-4b35-bf8b-8a619460d39f:thread-send:dace9740-b1f2-44fd-8653-41fcb9bea89d",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "Integration clarification from reading your in-progress public API (not a status poll): selection_pipeline.incumbent_route currently uses model_choice.choose, which Sol diagnosis explicitly identified as separate opt-in source-model ranking, NOT general actual deterministic eligible/load-aware incumbent. Use governor.decide plus actual orchestrator._route_checks in its real execution context, or remove/label source-model-only API instead of claiming broad routing. No route fit supported here. Also need mechanism retention for our same-source clip interactions: evaluation and independent retention cases are intentionally ONE source group, so existing strict split_conflicts correctly refuses as dataset holdout. Preserve strict natural/train split rule; add explicit controlled-fixture same-source mechanism-retention mode/label or provide documented separate comparison so no fake independent groups. Finally completed make_check receipts must bind real immutable external receipt evidence; bare checker identity string and verdict PASS alone should not certify natural result. Ensure evaluated output_ref is one of candidate's frozen output_refs (current ingest appears only read_artifact output). Our independent evaluator privately freezes code/cases then later executes exact bound stage+ZIP. Keep all thresholds. Please implement these within your owned files and report limitations.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:22:35.107Z"
+        }
+      ]
+    },
+    {
+      "threadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Ac139b090-12cf-4471-b465-584b412e4f92",
+      "link": "[P08 selection evidence repair](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Ac139b090-12cf-4471-b465-584b412e4f92)",
+      "runs": [
+        {
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Ac139b090-12cf-4471-b465-584b412e4f92:ordinal:2",
+          "ordinal": 2,
+          "status": "completed",
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-opus-5-5",
+          "executedModel": "claude-opus-5-5",
+          "requestedAt": "2026-12-06T02:50:57.787Z",
+          "startedAt": "2026-12-06T02:50:57.869Z",
+          "completedAt": "2026-12-06T02:52:56.313Z"
+        },
+        {
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Ac139b090-12cf-4471-b465-584b412e4f92:ordinal:1",
+          "ordinal": 1,
+          "status": "completed",
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-opus-5-5",
+          "executedModel": "claude-opus-5-5",
+          "requestedAt": "2026-12-06T02:37:42.789Z",
+          "startedAt": "2026-12-06T02:37:42.848Z",
+          "completedAt": "2026-12-06T02:48:35.716Z"
+        }
+      ],
+      "pagination": [
+        {
+          "after": -1,
+          "earlierPosition": null,
+          "nextPosition": 61,
+          "hasMore": true,
+          "positions": [
+            0,
+            10,
+            13,
+            15,
+            19,
+            23,
+            26,
+            31,
+            34,
+            38,
+            42,
+            45,
+            50,
+            53,
+            55,
+            58,
+            61
+          ]
+        },
+        {
+          "after": 61,
+          "earlierPosition": 64,
+          "nextPosition": 64,
+          "hasMore": false,
+          "positions": [
+            64
+          ]
+        }
+      ],
+      "actual_task_and_steering_messages": [
+        {
+          "position": 0,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Ac139b090-12cf-4471-b465-584b412e4f92",
+          "itemId": "turn-item:message:message%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Ac139b090-12cf-4471-b465-584b412e4f92",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Ac139b090-12cf-4471-b465-584b412e4f92:ordinal:1",
+          "messageId": "message:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Ac139b090-12cf-4471-b465-584b412e4f92",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "Act as the implementation sub-agent for this task.\n\nYou are the sole P08 selection integration owner, repairing independent static findings S1-S4. FIRST command MUST run with explicit cwd C:/hive-work/cmp and prove git root/branch/HEAD (expected build/prototype,561aa33f0887cd6b1d135939e04327a4ba83fd87). No worktree, branch/provider/session rebind, resets, commits. Read build/engine-20261204/cohesive/P08_SHARED_CONTRACT.md, p08-integration-worker.md, p08-selection-independent-review.json/.md and docs/LEARNING_SELECTION_RUNBOOK.md. Both Ruflo hooks preceded this delegate: keyword no-match default .3; heuristic Opus .5687 uncertainty .4849, advisory only. Opus is explicitly authorized for this difficult boundary repair. Confirm before writes read-only canonical reservation dk-62d21e5abd16 RESERVED pid38048 starttoken134409963067554557 alive; details in p08-coordinator-admission.json. Python only C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -X utf8, PYTHONPATH=C:/hive-work/cmp/src and PYTHONDONTWRITEBYTECODE=1. No undeclared temp/scratch/cache; stdin scripts only, admitted reports path. Own ONLY src/hive/selection_pipeline.py, src/hive/lineage.py, src/hive/checkpoint_manager.py, tests/test_selection_pipeline.py, tests/test_lineage.py, docs/LEARNING_SELECTION_RUNBOOK.md and build/engine-20261204/cohesive/p08-integration-repair.md. Do not edit outcome_learning/executable_skills/skill_specialist/CLI or coordinator/evaluator files; other owners done but no ownership given. NO subdelegates, canonical mutation or controls, model calls, browsers/native apps, held evaluators/TV. Do not read any evaluator-private code/cases/expected answers; public p08-evaluator-public.json and activation-public.json may be read if useful, hashing declared private dependency file bytes without inspecting contents is allowed only if needed.\nRepair all FOUR concrete blockers and meaningful regression tests. S1 explicit controlled_fixture exposed-task-input partition with immutable pins: permit the public clip/recipe known by candidates and cases ONLY as declared exposed inputs in same_source_mechanism, preserve one honest transitive group, independent_dataset_holdout=false; natural and hidden oracle/candidate leakage still refuse. Do not evade by omitting ancestry. S2 qualification/group_scores must count actual frozen transitive components rather than declared group names; related copies can't satisfy min_groups2. S3 structured immutable external receipt identity: exact frozen output artifact sha or explicit frozen candidate stage/ZIP manifest identity, plus unambiguous candidate/case/evaluator binding. No scanning arbitrary 64hex strings (shared source/requirement hashes are not outputs); reject foreign candidate/case/output reuse and preserve unknown/missing proof. S4 immutable evaluator dependency pins verified at freeze/ingest/evaluate/activation, including missing/changed case/config/imported dependencies. Preserve private isolation and exact version; dependency file content should not be loaded into prompt. Include source-stable regression checks for all four.\nProduction activation must remain existing gate record only/promoted false, no production .promote added; canonical c5d never fixture. Leave unchanged review_gate/ranker thresholds and actual Executor._decision incumbent wrapper. Keep all failed/unknown attempts, non-executable metadata and existing strict modes. Tests ONLY via admitted wrapper: python -B -X utf8 build/engine-20261204/cohesive/p08-check.py --help to confirm CLI, then label selection-repair --mib 64 --tests targeted existing/new selection,lineage,checkpoint,dispatch_guard as appropriate. No repeated broad suites. Do not overwrite prior receipts. Final report exact changed APIs and call example for exposed inputs/dependency pins/structured receipts so coordinator can integrate, exact hashes/tests/source stability/limitations, actual provider/model and native usage unknown. Retain all original P01-P07 accepted effects. Return when repaired; source ownership released then.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:37:42.789Z"
+        },
+        {
+          "position": 13,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Ac139b090-12cf-4471-b465-584b412e4f92",
+          "itemId": "turn-item:message:message%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Athread-send%3Aa05f2301-8ec7-414f-9410-ece062ad6e29",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Ac139b090-12cf-4471-b465-584b412e4f92:ordinal:1",
+          "messageId": "message:mcp:e07ed4da-030c-4b35-bf8b-8a619460d39f:thread-send:a05f2301-8ec7-414f-9410-ece062ad6e29",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "Wrapper clarification from current read: it has positional label and literal -- separator, not --tests. Avoid standalone --help (it indexes -- before argparse). Correct command: explicit python -B -X utf8 build/engine-20261204/cohesive/p08-check.py selection-repair --mib 64 -- tests/test_selection_pipeline.py tests/test_lineage.py [relevant existing files]. Full independent review is now saved p08-selection-independent-review.json/.md with all4 findings. No additional source scope.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:38:48.764Z"
+        },
+        {
+          "position": 34,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Ac139b090-12cf-4471-b465-584b412e4f92",
+          "itemId": "turn-item:message:message%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Athread-send%3Aa63931f7-9040-469d-b939-64143f34626a",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Ac139b090-12cf-4471-b465-584b412e4f92:ordinal:1",
+          "messageId": "message:mcp:e07ed4da-030c-4b35-bf8b-8a619460d39f:thread-send:a63931f7-9040-469d-b939-64143f34626a",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "Integration detail for S3 receipt API: independent evaluator will receive frozen comparison mapping with pipeline candidate genome ID, case_id, registered output_ref and its exact Store artifact digest (artifact contains complete pre-frozen stage/binding/ZIP identity). Evaluator independently verifies actual result/stage binding and can emit public structured receipts {candidate, case_id, evaluator_sha256, output_sha256, verdict, run_receipt_sha256, ...}. Prefer these explicit keys and output_sha256==output artifact digest; case/candidate may never be relabelled. Please communicate finalized dependency/exposed-input/receipt keyword schema early so coordinator can prepare bindings without reading private cases. No implementation/evaluator execution authorized in your lane.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:44:02.233Z"
+        },
+        {
+          "position": 55,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Ac139b090-12cf-4471-b465-584b412e4f92",
+          "itemId": "turn-item:message:message%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Athread-send%3A1cce5c28-fdc7-435b-bb69-fe44cc2e9c34",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Ac139b090-12cf-4471-b465-584b412e4f92:ordinal:2",
+          "messageId": "message:mcp:e07ed4da-030c-4b35-bf8b-8a619460d39f:thread-send:1cce5c28-fdc7-435b-bb69-fe44cc2e9c34",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "One narrow residual S3 blocker from Sol re-review; S1/S2/S4 accepted. FIRST command cwdroot/branchHEAD proof then same liveadmissiondk62d38048token. Both Ruflo hooks justran advisoryrecommendationsretained; continue sole Opus integrationowner for boundaryfix. OwnONLY selection_pipeline.py,tests/test_selection_pipeline.py,newreportcohesive/p08-selection-null-repair.md. Reviewer finding: _receipt_problem computes ids.get('stage_zip_sha256') None when output has no valid explicit stagehash, then accepts receipt {'stage_zip_sha256':None} via None==None. Receipt may name no outputidentity. Require each namedbindingkey be present in knownids and eachreceiptvalue a valid64hex digest, aswellas exactequality. No-null/default/typefallback, evenalongsideothercorrectids ifcontradictoryprovided. Regression genericoutputwithnostage+null mustrefuse, malformed/absentidentitiesrefuse, exact outputartifactsha passes. Preserveallotherchecks; freeze stillnotrun. Correct narrow wrapper selection-null --mib32 -- tests/test_selection_pipeline.py. Do notrepeat80wholeaffectedguardrun yetrootstableintegrationwillrunoncebothdone. No sourceelsewhere/docsunnecessary/canonical/native/privateeval/subagents/modelcalls. Python311-B-Xutf8env. Retain failedreceiptsifany. Reply exactsource/testhash andreleaseownership.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:50:57.787Z"
+        }
+      ]
+    },
+    {
+      "threadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb",
+      "link": "[P08 outcome proof repair](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb)",
+      "runs": [
+        {
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:6",
+          "ordinal": 6,
+          "status": "completed",
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-sonnet-5-5",
+          "executedModel": "claude-sonnet-5-5",
+          "requestedAt": "2026-12-06T03:25:54.505Z",
+          "startedAt": "2026-12-06T03:25:54.578Z",
+          "completedAt": "2026-12-06T03:33:05.678Z"
+        },
+        {
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:5",
+          "ordinal": 5,
+          "status": "completed",
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-sonnet-5-5",
+          "executedModel": "claude-sonnet-5-5",
+          "requestedAt": "2026-12-06T03:09:31.421Z",
+          "startedAt": "2026-12-06T03:09:31.501Z",
+          "completedAt": "2026-12-06T03:10:36.474Z"
+        },
+        {
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:4",
+          "ordinal": 4,
+          "status": "completed",
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-sonnet-5-5",
+          "executedModel": "claude-sonnet-5-5",
+          "requestedAt": "2026-12-06T03:02:37.051Z",
+          "startedAt": "2026-12-06T03:02:37.135Z",
+          "completedAt": "2026-12-06T03:07:18.173Z"
+        },
+        {
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:3",
+          "ordinal": 3,
+          "status": "completed",
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-sonnet-5-5",
+          "executedModel": "claude-sonnet-5-5",
+          "requestedAt": "2026-12-06T02:46:25.235Z",
+          "startedAt": "2026-12-06T02:46:25.329Z",
+          "completedAt": "2026-12-06T02:49:06.539Z"
+        },
+        {
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:2",
+          "ordinal": 2,
+          "status": "completed",
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-sonnet-5-5",
+          "executedModel": "claude-sonnet-5-5",
+          "requestedAt": "2026-12-06T02:40:19.171Z",
+          "startedAt": "2026-12-06T02:40:19.246Z",
+          "completedAt": "2026-12-06T02:43:37.251Z"
+        },
+        {
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:1",
+          "ordinal": 1,
+          "status": "completed",
+          "providerInstanceId": "claudeAgent",
+          "model": "claude-sonnet-5-5",
+          "executedModel": "claude-sonnet-5-5",
+          "requestedAt": "2026-12-06T02:26:34.332Z",
+          "startedAt": "2026-12-06T02:26:34.391Z",
+          "completedAt": "2026-12-06T02:32:47.014Z"
+        }
+      ],
+      "pagination": [
+        {
+          "after": -1,
+          "earlierPosition": null,
+          "nextPosition": 100,
+          "hasMore": true,
+          "positions": [
+            0,
+            8,
+            15,
+            28,
+            34,
+            41,
+            58,
+            61,
+            71,
+            73,
+            76,
+            90,
+            98,
+            100
+          ]
+        },
+        {
+          "after": 100,
+          "earlierPosition": 102,
+          "nextPosition": 166,
+          "hasMore": false,
+          "positions": [
+            102,
+            104,
+            121,
+            125,
+            127,
+            135,
+            147,
+            156,
+            158,
+            166
+          ]
+        },
+        {
+          "after": 166,
+          "earlierPosition": 168,
+          "nextPosition": 211,
+          "hasMore": false,
+          "positions": [
+            168,
+            171,
+            195,
+            207,
+            211
+          ]
+        }
+      ],
+      "actual_task_and_steering_messages": [
+        {
+          "position": 0,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb",
+          "itemId": "turn-item:message:message%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:1",
+          "messageId": "message:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "Act as the implementation sub-agent for this task.\n\nScoped P08 outcome-reader hardening. FIRST shell command must explicit cwd C:/hive-work/cmp and prove pwd/gitroot/branch build/prototype/HEAD561aa33f0887cd6b1d135939e04327a4ba83fd87. Source acceptedP07 dirtybase never reset. Read AGENTS.md, OUT/P08_SHARED_CONTRACT.md and p08-outcome-worker.md where OUT=build/engine-20261204/cohesive. Both Ruflo hooks just ran tester keyword.95 and heuristic Sonnet.769; user explicitly authorized Claude workers, no extra APIspend. Prior Sonnet completed and released files; Opus owns selection_pipeline/lineage/checkpoint/cli concurrently. You own ONLY src/hive/outcome_learning.py and tests/test_outcome_learning.py; report OUT/p08-outcome-repair.md; optional exactscratchOUT/p08-scratch/outcome-repair, prefer stdin. No delegates. Do not touch other source, canonicalStore, runtimecontrols, models/apps, prior held evaluator/TV/private fresh evaluator files.\nP01 admission coordinator dk-62d21e5abd16 PID38048/token134409963067554557 must be verified positively via canonicalreadonlysqlite+_start_token before writes. Python only C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -X utf8 with PYTHONPATH=C:/hive-work/cmp/src PYTHONDONTWRITEBYTECODE=1. Tests only OUT/p08-check.py outcome-proof-repair --mib32 -- tests/test_outcome_learning.py (wrapperadmitsnewtemp unchanged512MiBfloor). Retainfailures, sourcehash instability meansnotstableacceptance.\nDelivered API has useful18tests and unchanged2labels/1group/no ranker, but coordinator found grounding gaps:\n1 _workorder_record wkind=ES.data_kind(root,None,None) labels everycanonicalworkorder evidence_class real. That identifies executionstore, not natural input/taskdata. P07 fixed synthetic speech/frozenmedia/controlleddescriptorrefusal are notnaturaltraining. Distinguish execution_data_kind vs task_evidence_class UNKNOWN absent bound declaration. You may support provenance+hash-backed classification annotation only to RESTRICT scope (controlled/synthetic/unknown), never certify label or upgrade natural. Keepexistinggroundedlabel definitions/readiness/defaults unchanged. Clearly record currentcanonicaljobsunknown taskclass exceptbackedrestriction.\n2 Accepted observation_ref currently fetched outcome_bearing=False. A tampered/missing acceptance observation could stillyield verified_work_order fromstate+filehash. Require readable immutable accepted observation plus ok, exact binding toattempt/packet/output manifest whereveractualcanonicalschema recordsit. Inspect small P07canonical acceptedrecord+artifact read-only to understandactualschema (noStoreinit); don'tinventfields. Missingrequiredproof -> evidence_unverified orunresolved. Include meaningful missing/tamper/foreignobservation tests, preservehistoricalincomplete withoutfalsefailurelabel.\n3 Tool 'versions' lists capabilitynames thoughdefinition.registry exposes descriptor/code/source pins. Reportactualpinnedversionhashes whenpresent pluscheckeridentity whereexposed. Missing remainsnullwithreason.\n4 Preserve allattempts and unknownnativeusage; summary effortnotfullymeasured0. Allprior source/tests preserved. Return exactchangedfiles+focusedreceipt+remaininglimits. One concrete patch, no broadrefactor.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:26:34.332Z"
+        },
+        {
+          "position": 73,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb",
+          "itemId": "turn-item:message:message%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Athread-send%3A7c39236d-da9f-4d14-8823-2f39ac5ff782",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:2",
+          "messageId": "message:mcp:e07ed4da-030c-4b35-bf8b-8a619460d39f:thread-send:7c39236d-da9f-4d14-8823-2f39ac5ff782",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "New scoped follow-up after independent Sol review. FIRST command of this turn again explicit cwd C:/hive-work/cmp prove root/build/prototype/HEAD561aa33f...; revalidate live coordinator reservation dk-62d21e5abd16 pid38048 token134409963067554557 read-only before writes. Both Ruflo hooks just ran semantic coder.56 and heuristic Opus.7657 uncertainty.288; existing authorized Sonnet chosen for three narrow corrective changes with exact findings/tests, advice not qualification. Own same two files ONLY outcome_learning.py and tests/test_outcome_learning.py plus NEW cohesive/p08-outcome-final-repair.md. Read cohesive/p08-outcome-independent-review.json/.md. Fix B1 content-only grouping identity distinct from path provenance: same input file bytes copied at new names/repos/source-vs-workorder must share component; keep known ancestor group links. B2 missing required refs must not disappear: workorder missing definition_ref ->unresolved null label; source failed missing contract ->unresolved null label, not grounded_failure/0. Require actual contract/requirement evidence to label. Include exact regressions on both. B3 sourcejob versions.tool/checker must contain actual executable/code/descriptor pins where exposed; otherwise null with explicit reason, names in separate fields. Never relabel tool names as versions. Preserve all previous observation/packet/class/effort fixes, shared trainer/readiness thresholds unchanged. No canonical mutations/model/browser/native/other files/private evaluators/delegates. Python311 -B -X utf8 with PYTHONPATH and no-bytecode. Test only p08-check.py outcome-finalrepair --mib 32 -- tests/test_outcome_learning.py [existing affected narrow checks if warranted]; do not rerun broad previous tests. Source stability may be false while Opus active; retain results and owned hashes, final integration rerun later. Document source hashes/tests/unknown usage and any remaining untested path; release ownership on completion. No conclusions based only on 273 historical scan\u2014add reviewer negative cases.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:40:19.171Z"
+        },
+        {
+          "position": 100,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb",
+          "itemId": "turn-item:message:message%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Athread-send%3A76b8b69b-889a-42b9-aeff-7d4070f1b226",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:3",
+          "messageId": "message:mcp:e07ed4da-030c-4b35-bf8b-8a619460d39f:thread-send:76b8b69b-889a-42b9-aeff-7d4070f1b226",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "One further blocking independently reproduced shared-label defect; new scoped turn. FIRST explicit cwd C:/hive-work/cmp/root/branch/HEAD proof then same livecoordinator reservation check. Both Ruflo hooks just ran (recommendations retained bycoordinator); explicit authorized Sonnet continues narrow fix. Sol used admitted source-stable targeted negative regression p08-outcome-shared-label-sol-3f83a543.json exit1: missing-contract FAILED source + AWAITING_CHECK invocation => OL.collect unresolved/null BUT SS.export_dataset(readonly=True) emitsgroundednegative0. Reader-only B2 override is insufficient; shared trainer/observer definition must refuse missing/tampered/nonobject immutable contract, including actual defaulttrainer path. Read forthcoming p08-outcome-independent-review-v2.json/.md and reviewer test p08-scratch/test_readonly_decline_review.py (check actual newtest filename via rg if different). Fix central shared label prerequisite in skill_specialist.py/executable_skills.py as appropriate, keep default mutation semantics otherwise. You now exclusively own skill_specialist.py,executable_skills.py,outcome_learning.py,tests/test_outcome_learning.py,tests/test_skill_specialist.py only if necessary. Do not alter reviewer-owned tests/reports. Preserve thresholds and historicaltwoeligiblelabels/onegroup/no checkpoint; compare readonly readiness after withoutmutation. Add missing/tamperedcontract positive/negative/no-label regressions inownedtests. Reviewer's structuraland learnedreadonlydecline test independently PASSED b134f879 withbyte+mtime equality, don'trepeat gratuitously. Test narrow wrapper unique shared-label-repair --mib32 -- tests/test_outcome_learning.py tests/test_skill_specialist.py plusreviewer'sfailingnegativeiflocated, keepallfailures. No sourceelsewhere/canonicalmutation/native/models/subdelegates/privateeval. Python311-B-Xutf8/PYTHONPATH/no-bytecode. ReportNEW p08-shared-label-repair.md exactactualtest/sourceidentity/limits; releasefilesafter. Prior B1/B3 otherwiseaccepted bySol.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:46:25.235Z"
+        },
+        {
+          "position": 127,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb",
+          "itemId": "turn-item:message:message%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Athread-send%3Abf66b39c-76d1-48b0-8ccb-0028346e7219",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:4",
+          "messageId": "message:mcp:e07ed4da-030c-4b35-bf8b-8a619460d39f:thread-send:bf66b39c-76d1-48b0-8ccb-0028346e7219",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "New independent actual-data blocker: total effort omits work-order composition model calls and falsely reports complete zero. FIRST command explicit cwd C:/hive-work/cmp prove root/build/prototype/HEAD561aa33f; then verify canonical hold dk-62d21e5abd16 RESERVED owner38048 token134409963067554557 live before writing. Both Ruflo hooks ran p08-effort-repair-routing.json; continue authorized Sonnet5.5. Own ONLY src/hive/outcome_learning.py, tests/test_outcome_learning.py, new cohesive/p08-effort-repair.md. All other source owners released. Read p08-data-independent-review.json/.md when available, p08-grounded-outcomes-initial.json, relevant actual canonical P06 jobs/actual model_calls.jsonl. Reviewer actual: wo-8bfecdca50f240f3 total_effort.complete=true,calls0,in0,out0,active1.719 but reported_by_job calls7,input19731,output4383,active29.908; wo-eb232ec799b2c63f complete=true,calls0,in0,out0,active1.562 but reported calls4,input7810,output1667,active13.562. Step zero modelcalls is fine; TASK total incorrect. Need grounded total of composition and execution ALL attempts/decisions, retain failed/truncated decisions and retries, prevent step/aggregate/log double counts, incomplete/unknown when source missing or inconsistent. Do NOT blindly add aggregate to children; identify authoritative measured components and retain provenance. Native usage remains unknown. Job-reported totals alone cannot erase unobserved native usage. Add regression shaped like actual canonical P06 composition logs plus missing/inconsistent data case and ensure native unknown not turned0. Preserve all previous contract/proof/class/version/group fixes and unchanged trainer labels/readiness thresholds. No source elsewhere, canonical mutations, source evaluator/private evaluator/TV reads, native/model calls or subagents. Python311 -B -Xutf8, envPYTHONPATH+no-bytecode. Tests via p08-check.py effort-repair --mib64 -- tests/test_outcome_learning.py only initially; retain all failed runs. Readonly actual collect should bind observed 11 total gateway calls across P06 jobs when correctly measured, not fabricated aggregate; native unknown stays explicit. Full integration rerun belongs root after release. Report exact implementation/checks limitations/hashes and release owned files.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T03:02:37.051Z"
+        },
+        {
+          "position": 135,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb",
+          "itemId": "turn-item:message:message%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Athread-send%3Ac81818b2-d399-4ad1-82f5-f3ac37871412",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:4",
+          "messageId": "message:mcp:e07ed4da-030c-4b35-bf8b-8a619460d39f:thread-send:c81818b2-d399-4ad1-82f5-f3ac37871412",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "Independent reports now written p08-data-independent-review.json/.md REPAIR_REQUIRED_TASK_TOTAL_EFFORT. Reviewer precise provenance: canonical workorder/job/<id>.composition.calls keyed choose:/check:, each state,lease,raw_ref,usage; comp.usage counts4/7. compositions._call_current M.source_call op jid+':composition:'+key+':'+generation stores raw reply and lease, jobusage incorporates same. v2 invalid_response lease rl-1449fbbf41e9 consumed4154input/1024output must count. Deduplicate by lease/invocation across comp.calls/rawreply/model_calls.jsonl/resourcesops->lease, no aggregateaddition. Include refusals/prior generations/interrupted unknowns; reservations notmeasurements. source_reads elapsed feeds jobactive_s beyondstep+model; if not individuallyreconcilable preserve explicitmissingcoverage rather than complete. Do not overclaim full tasktotal basedonly step+composition; upper aggregatesretain alongsidegroundedcomponents.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T03:03:23.235Z"
+        },
+        {
+          "position": 158,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb",
+          "itemId": "turn-item:message:message%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Athread-send%3A555c047f-725e-4a65-acea-74eb22bcdbd5",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:5",
+          "messageId": "message:mcp:e07ed4da-030c-4b35-bf8b-8a619460d39f:thread-send:555c047f-725e-4a65-acea-74eb22bcdbd5",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "Independent actual mixed-class readonly collection exposed one additional narrow bug. FIRST command explicitCcwd root/build/prototype/HEAD proof, then live same dk-62d21e5abd16 pid38048token134409963067554557 beforewrites. Both Ruflo hooks justran p08-mixed-class-repair-routing.json. Own only outcome_learning.py/tests/test_outcome_learning.py and new p08-mixed-class-repair.md. Valid proposed p08-outcome-annotations.json yields controlled P06 +synthetic speech +unknown others. coverage.task_evidence_classes mixes None and str dictionarykeys; document_sha256 _canon json.dumps(sort_keys=True) TypeError '<' not supported between str and NoneType. Reviewer independently reproduced with these3actualcategories. Normalize unknown coveragekey to stable explicit string (e.g. unknown) without changing per-record task_evidence_class null/reason or classification semantics. Add regression collecting mixed controlled/synthetic/unknown records, document digest serializable stable; all restrictions remain hash-backed label-neutral. Preserve effortrepair and everypriorfix, nootherfiles/canonical/native/model/privateeval/TV/subagents. Tests via p08-check.py mixed-class-repair --mib64 -- tests/test_outcome_learning.py. Root integration rerun justcompleted or completing; no otherauthoractive. Reportsourcehash/testreceipt and releasefiles. You may actualreadonlycollect36+annotations afterfix to verify noexception, retainexports onlyyourreport scope. Native usageunknown.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T03:09:31.421Z"
+        },
+        {
+          "position": 168,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb",
+          "itemId": "turn-item:message:message%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Athread-send%3A8aab4a2d-80dd-4633-bd5c-1cf4455476b5",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253A6a28eea5-f55a-4e1e-918c-03b6ead5fdfb:ordinal:6",
+          "messageId": "message:mcp:e07ed4da-030c-4b35-bf8b-8a619460d39f:thread-send:8aab4a2d-80dd-4633-bd5c-1cf4455476b5",
+          "createdBy": "agent",
+          "creationSource": "mcp",
+          "senderThreadId": "6782f3a7-2954-4027-8ae3-26bb5803b486",
+          "type": "user_message",
+          "status": "completed",
+          "title": null,
+          "text": "P08 procedure applicability repair; new scoped ownership. FIRST shell command explicit cwd C:/hive-work/cmp and prove git root, branch build/prototype, HEAD561aa33f0887cd6b1d135939e04327a4ba83fd87. Before writes read-only verify dk-62d21e5abd16 RESERVED with live PID38048/starttoken134409963067554557. Both Ruflo hooks and pretask done: default/heuristic advice unqualified; continuing authorized Sonnet subscription with prior substantive evidence and independent review. No subagents/models/native/canonical mutations. Python explicit Python311 -B -X utf8 and PYTHONPATH=C:/hive-work/cmp/src/PYTHONDONTWRITEBYTECODE=1, stdin or admitted paths only. Own ONLY src/hive/compositions.py, tests/test_compositions.py, tests/test_p06_research_integration.py if necessary, OUT/p08-procedure-repair.md. Prior outcome files remain released.\nRead OUT/p08-procedure-independent-review.json/.md and upcoming p08-procedure-diagnosis-v2 if exists. Real fresh wo-17fc07a1d3427de4 correct33fileZIP but _choose preferred_actions skips _procedures applicability and _commit_decision/_basis; comp has candidate_procedure_reuse, no used_procedure/decisions, new originv3 with no claimdeps. Original P06v2 with claimdeps must remain selectable and must revalidate its original preconditions. Independent diagnosis: source-free selecting registered recipe artifacts/b076c929896110ef39aa24c85fcd0f0aa5df2e42be658f8af58c81830d04f07a.json (backend openai/gpt-oss-20b, no preferred_actions) avoids bypass but memories[-1] picks newer v3; no supported procedure-version selector.\nImplement smallest explicit immutable composition.procedure_ref selector for an EXISTING registered retained procedure (not arbitrary artifact) in same tool family/knowledge scope, with failclosed selection+validation. Allow a valid historical retained version even when head is newer, but _validate_basis must detect intervening head/source/claim/tool changes. When selected, no preferred-actions shortcut, stale/default fallback, later-version substitution, or hidden model adaptation. Keep exact/parameterized reuse evidence and original dependencies through _commit_decision/_basis. Preferred actions without explicit selected procedure must not claim qualified procedure reuse or bypass stale research applicability; decide smallest safe behavior compatible existing recipes, with clear recorded basis and refusal. Reject invalid/foreign/tampered/unregistered refs and use_memory false conflict, do not alter original contract/historical refs.\nMeaningful tests: selected historical dependency-rich version versus newer weak origin, valid fresh parameterized reuse with bothsteps bound and no model, stale source/claim/tool before effect refusal even recipe preferred_actions present, missing/foreign/tampered selectors, unchanged existing P06 behavior. Don't lower any thresholds or modify readonlylabels/selection pipeline. Run ONLY p08-check.py through explicit Python311 env, label positional -- tests; source tree may be stable. Keep all failures/receipts. Report exact selected reference API, scope, test result, hashes, actual provider/model/native usage unknown; release ownership. No reading private P08 evaluator code/cases/results, held original evaluator or reserved TV. Root handles canonical actual run and final integration.",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T03:25:54.505Z"
+        }
+      ]
+    }
+  ],
+  "scope": "Full from-start visible task/steering message pagination, excluding native wrappers/source/operator reads and unknown token/cache/subscription usage. Earlier partial/final-named snapshots omitted earlier page ranges and are not the input-byte accounting authority.",
+  "actual_native_run_count": 10,
+  "actual_task_and_steering_message_count": 14,
+  "actual_task_and_steering_utf8_bytes": 32830,
+  "prior_account_sha256": "1419d65f151b1aca217d991c1f60bf3cde28b6549b16c0d3ebdc5b2e288a3a94"
+}

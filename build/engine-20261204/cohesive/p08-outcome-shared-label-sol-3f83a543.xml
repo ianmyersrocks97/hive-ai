@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.505" timestamp="2026-12-05T18:45:42.180632-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="build.engine-20261204.cohesive.p08-scratch.test_readonly_decline_review" name="test_missing_contract_reader_and_trainer_agree" time="0.073"><failure message="AssertionError: trainer still emits negative label despite missing contract; reader suppresses it&#10;assert [{'id': 'miss...p': 'g', ...}] == []&#10;  &#10;  Left contains one more item: {'id': 'missing-contract', 'x': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, ...], 'label': 0, 'source_group': 'g', ...}&#10;  Use -v to get more diff">tmp_path = WindowsPath('C:/hive-work/p08-checks/p08-outcome-shared-label-sol-3f83a543/pytest/test_missing_contract_reader_a0')
+
+    def test_missing_contract_reader_and_trainer_agree(tmp_path):
+        from hive import outcome_learning as OL
+        root=tmp_path/'missing-contract';s=Store(root);tid='sj-000000000099'
+        s.set(ES.SRC_JOB+tid,{'job_id':tid,'state':'FAILED','outcome':'FAILED','contract_ref':None,'skills':{'invoked':'sk1'},'steps':{'check#1':{'state':'DONE','receipt':{'passed':False,'diagnostic':{'kind':'CHECK_FAILED'},'checks':[{'name':'unit','status':'FAIL'}]}}}})
+        s.set(ES.K_INV+'missing-contract',{'inv_id':'missing-contract','skill_id':'sk1','version':1,'job_id':tid,'state':'AWAITING_CHECK','data_kind':'real','source_group':'g','features':{},'stats':{}})
+        s.close()
+        rec=OL.collect(root,[tid])['records'][0]
+        ds=SS.export_dataset(root,readonly=True)
+        assert rec['outcome']['skill_applicability_label'] is None
+&gt;       assert ds['examples']==[], 'trainer still emits negative label despite missing contract; reader suppresses it'
+E       AssertionError: trainer still emits negative label despite missing contract; reader suppresses it
+E       assert [{'id': 'miss...p': 'g', ...}] == []
+E         
+E         Left contains one more item: {'id': 'missing-contract', 'x': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, ...], 'label': 0, 'source_group': 'g', ...}
+E         Use -v to get more diff
+
+build\engine-20261204\cohesive\p08-scratch\test_readonly_decline_review.py:41: AssertionError</failure></testcase></testsuite></testsuites>

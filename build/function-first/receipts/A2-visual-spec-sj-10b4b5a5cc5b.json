@@ -1,0 +1,128 @@
+{
+  "job_id": "sj-10b4b5a5cc5b",
+  "state": "AWAITING_CHECK",
+  "outcome": "PROVISIONAL",
+  "required": true,
+  "spec": {
+    "required": true,
+    "checks": [
+      {
+        "id": "visual",
+        "description": "REQUIRED and NOT done by the job: capture the banner on an emulator before/after (parent/overseer)."
+      }
+    ],
+    "how_to_run": "Install preview/*.apk on an emulator or phone (adb install -r). Trigger the offer banner (a newer release in the update manifest, or temporarily call showBanner) and check the whole banner sits below the status bar and the tap target is its full height."
+  },
+  "visual": {
+    "bound": {
+      "apk": [
+        {
+          "name": "app-debug.apk",
+          "sha256": "08279b06f73d7baff2edd061afe0e1ae4d7c2812b6fcb60468dd2bc525cbc44e"
+        }
+      ],
+      "check_logs": [
+        {
+          "log_sha256": "793487967b919d81844c127ec0476bc6b8b3c05abcfa3c7ee4b6e443a16f647c",
+          "name": "gradle-unit-tests-and-debug-build"
+        }
+      ],
+      "contract_ref": "artifacts/10b4b5a5cc5bf543d3adf5c1edb356f5dc4320977f5a4adf5540cf6778787294.json",
+      "evidence_ref": "artifacts/cf4b3e10fbc3b917b4774bec9bbe68da16c4456347ea6d6c5132aca2a7360de1.json",
+      "job_id": "sj-10b4b5a5cc5b",
+      "patch_sha256": "8ff0c269002d556614edec1153c2a37ff5ff0e5399086d83e8ca43b0daebf380",
+      "source_revision": "80eaa4bbc7e6e5b63879d9b60452b4d6eaced2a4"
+    },
+    "reclassified": true,
+    "required": {
+      "checks": [
+        {
+          "description": "REQUIRED and NOT done by the job: capture the banner on an emulator before/after (parent/overseer).",
+          "id": "visual"
+        }
+      ],
+      "how_to_run": "Install preview/*.apk on an emulator or phone (adb install -r). Trigger the offer banner (a newer release in the update manifest, or temporarily call showBanner) and check the whole banner sits below the status bar and the tap target is its full height.",
+      "required": true
+    },
+    "since": "2026-11-29T21:32:39+00:00",
+    "state": "AWAITING_CHECK"
+  },
+  "corrections": [
+    {
+      "at": "2026-11-29T21:32:39+00:00",
+      "by": "Claude runtime lane A2 (overseer finding 2)",
+      "episode_key": "source/episode/sj-10b4b5a5cc5b",
+      "episode_sha256": "291f9dcfbf46cb8b6a884a46c813892c8cfeb56297b67b7b467df42ca701f44c",
+      "job_id": "sj-10b4b5a5cc5b",
+      "kind": "premature-verified",
+      "prior": {
+        "capture": {
+          "episode_ref": "artifacts/c50a7b71dfc214bac1ca9f5a4f7fb22af45eea0463be8665ca561f7c76177eb3.json",
+          "skill_id": "sk-d5874fbcac51",
+          "skill_ref": "artifacts/d2bc6ec37a88b57cd8c2e5cdf30b1a8b270310b9b09f95567093b088e435c250.json",
+          "state": "CAPTURED",
+          "version": 1
+        },
+        "episode_id": "sj-10b4b5a5cc5b",
+        "outcome": "VERIFIED",
+        "state": "DELIVERED"
+      },
+      "reason": "contract artifacts.visual is REQUIRED (emulator capture by the parent); the job was marked DELIVERED/VERIFIED and its episode captured on build+regex evidence alone, with no visual receipt",
+      "visual_required": {
+        "checks": [
+          {
+            "description": "REQUIRED and NOT done by the job: capture the banner on an emulator before/after (parent/overseer).",
+            "id": "visual"
+          }
+        ],
+        "how_to_run": "Install preview/*.apk on an emulator or phone (adb install -r). Trigger the offer banner (a newer release in the update manifest, or temporarily call showBanner) and check the whole banner sits below the status bar and the tap target is its full height.",
+        "required": true
+      }
+    }
+  ],
+  "receipt_must_bind": {
+    "apk": [
+      {
+        "name": "app-debug.apk",
+        "sha256": "08279b06f73d7baff2edd061afe0e1ae4d7c2812b6fcb60468dd2bc525cbc44e"
+      }
+    ],
+    "check_logs": [
+      {
+        "log_sha256": "793487967b919d81844c127ec0476bc6b8b3c05abcfa3c7ee4b6e443a16f647c",
+        "name": "gradle-unit-tests-and-debug-build"
+      }
+    ],
+    "contract_ref": "artifacts/10b4b5a5cc5bf543d3adf5c1edb356f5dc4320977f5a4adf5540cf6778787294.json",
+    "evidence_ref": "artifacts/cf4b3e10fbc3b917b4774bec9bbe68da16c4456347ea6d6c5132aca2a7360de1.json",
+    "job_id": "sj-10b4b5a5cc5b",
+    "patch_sha256": "8ff0c269002d556614edec1153c2a37ff5ff0e5399086d83e8ca43b0daebf380",
+    "source_revision": "80eaa4bbc7e6e5b63879d9b60452b4d6eaced2a4"
+  },
+  "receipt_template": {
+    "result": "pass|fail",
+    "checker": "<who looked: parent/overseer/human>",
+    "method": "emulator|device",
+    "device": "<AVD name or phone + API level>",
+    "captured_at": "<iso time>",
+    "checks": [
+      {
+        "id": "visual",
+        "result": "pass|fail",
+        "note": ""
+      }
+    ],
+    "evidence": [
+      {
+        "path": "<absolute path of a real screenshot (png/jpg)>",
+        "note": ""
+      }
+    ],
+    "bound": {
+      "patch_sha256": "8ff0c269002d556614edec1153c2a37ff5ff0e5399086d83e8ca43b0daebf380",
+      "apk_sha256": "08279b06f73d7baff2edd061afe0e1ae4d7c2812b6fcb60468dd2bc525cbc44e",
+      "evidence_ref": "artifacts/cf4b3e10fbc3b917b4774bec9bbe68da16c4456347ea6d6c5132aca2a7360de1.json"
+    },
+    "note": ""
+  }
+}

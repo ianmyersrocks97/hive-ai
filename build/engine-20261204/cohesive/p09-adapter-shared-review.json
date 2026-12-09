@@ -1,0 +1,57 @@
+{
+ "schema": "hive-p09-adapter-shared-review-v1",
+ "repo": "C:/hive-work/cmp",
+ "branch": "build/prototype",
+ "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+ "root_hold": {"rid": "dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "matches_live_start_token": true, "verified": ["start", "before_report_write"]},
+ "verdict": "NOT_YET_SAFE_FOR_LIVE_RUN_AS_RUN_FIXTURE_STANDS; root integration sound; fixture run safe after B1-B5; gated requests need G1-G3",
+ "claims": {"specialist_eligibility": false, "useful_specialist": false},
+ "method": "source and retained evidence only; no torch/model/test/supervisor/config/canonical writes; findings derived from source, not reproduced",
+ "source_sha256_before_and_after": {
+  "src/hive/local_profile.py": "8b464290bbc256672bc31f2d6f9d77b01c82b5238e2b786fe265295bb6d3b972",
+  "src/hive/resource_leases.py": "de62ab7ceb6db9ad6c9fd76a4896fc13f3b0ff3f873fbb1652cab50b17c8b938",
+  "src/hive/m2_model.py": "efef1c5bd62ef2a269ac03e4e8f395c78dfd92f16504bf51526e41a54939b106",
+  "src/hive/selection_pipeline.py": "b66e5ea23df17851480da225fd64387921f74ff00a2a8d4eb42911c32b6e47f0",
+  "src/hive/checkpoint_manager.py": "c06438131f72b69a41446cf67e09639d70fd65d23d7eac04f8a0e180d780c0b4",
+  "src/hive/adapter_runtime.py": "34340c4a1963468277306e129edb53335e15bd2c19065d96be5c1407e52bb9a2",
+  "src/hive/adapter_learning.py": "6c1ed81c38209b40b53daaed82def490b0be067065cca6b88f512bdcac328bf1",
+  "src/hive/model_registry.py": "7ef7bb9c27e54c77a489ca98a2d930c16c018c25f080ec72187ce7ca5563171a",
+  "tests/test_physical_demand.py": "e26840d6862e661c09d48cd6edda5a92b4e6c27afa32e3cb373386c147225d23",
+  "tests/test_adapter_selection.py": "9138ca476e80d6f932348be8414b12f3fb592bf3291bb1383c131bb8b26f7c66",
+  "tests/test_adapter_lifecycle.py": "a0f2f04e998de591b7332096f0b0e24c4c4ca192ccf5ddbcd21b8b5b95fad137",
+  "tests/test_adapter_binding.py": "abcfec664cf647502891dcbc9e3deb17b73a113b63ec4ff9b255c2b7289fbc7a",
+  "configs/model_dispatch.json": "7faad1efed63ea3de30542dc4cb581a87225994ee7598dfc789ff43462455b0b",
+  "configs/local_profile.json": "e69342aa3d543620617cf0791b417d1a4f12bad1cd954fd08299357043ece228"
+ },
+ "note_m2_hash": "m2_model.py differs from the author's fixes-report value 2161c2b7...; root edited it after",
+ "blockers_before_live_cpu_fixture": [
+  {"id": "B1", "title": "final report written after disk release; unguarded post-run measurements lose the report", "where": "adapter_runtime.py:720-729, Operation.close :580-590", "fix": "close(outcome, finalize=cb): confirm_exited -> active_s -> finalize (try/except) -> settle -> release in finally; atomic report write inside reserved out/; guard quick_sample; qualify checks lease active_s == report closing.active_s"},
+  {"id": "B2", "title": "same-key rerun reuses a SETTLED/UNKNOWN lease; native children run with no live lease or held slot", "where": "resource_leases.py:951-954 vs adapter_runtime.py:567-578 and :665", "fix": "refuse reused or non-RESERVED lease in Operation.__enter__; nonce in default op_key; refuse non-empty root/out; one test", "reproduced": false},
+  {"id": "B3", "title": "max_steps=48 removal needs a lease-bounded, recoverable, criterion-qualified loop", "where": "adapter_runtime.py:260,287-292,651,810; adapter_learning.py:221-222", "fix": "itertools.count when None; spec deadline_s from lease remainder; status lease_deadline saves adapter+result; per-step fsync steps.jsonl; diverged stop; CLI default None; qualify requires status == criterion_met"},
+  {"id": "B4", "title": "Operation edge cases around Refused-on-yield reaching close with the report written first", "where": "adapter_runtime.py:693,720-730", "fix": "single close call with finalize from run_fixture own try/finally"},
+  {"id": "B5", "title": "engine hash freeze: runtime_sha256 includes whole adapter_runtime.py", "where": "adapter_runtime.py runtime_identity; approval adapter_slot.runtime_sha256; qualify engine_current", "fix": "finish all adapter_runtime edits, rerun 79+10 and root 38 tests, then write dispatch entry/approval/slot/selection, then run; no edits afterward"}
+ ],
+ "blockers_for_gated_requests_only": [
+  {"id": "G1", "title": "UNKNOWN joined child makes parent settle raise before disk release; disk and slot stranded", "where": "resource_leases.py:1285-1292, adapter_runtime.py:587", "fix": "after confirm_exited settle own RESERVED/UNKNOWN children cancelled/error at full charge; release disk in finally"},
+  {"id": "G2", "title": "m2 pre-send refusals leave own child lease RESERVED; with hold_model it becomes a permanent UNKNOWN hold", "where": "m2_model.py:632-643", "fix": "settle own as error 0/0 on the three pre-send raises"},
+  {"id": "G3", "title": "gated phase not built: no dispatch backend/approval/slot/fixed port; must run inside the Operation in the same process; one child at a time; canonical gate required; short per-request timeout", "where": "configs/model_dispatch.json unchanged; adapter_runtime.probe_all stub", "fix": "add backend entry+approval+slot; run gated Model(occupancy_parent=op.lease rid) inside with-block sequentially; Model(timeout~60)"}
+ ],
+ "should_fix": [
+  {"id": "S1", "title": "CPU device claim caller-asserted; bypasses GPU floor/slot", "where": "resource_leases.py:922", "fix": "require hold_model peft: for any cpu-device lease"},
+  {"id": "S2", "title": "no watchdog deadline for hung probes", "fix": "monitor/timer kills job at lease deadline"},
+  {"id": "S3", "title": "no owner-death recovery path (lease UNKNOWN, disk UNCERTAIN)", "fix": "owner-dead reconcile with pid/token and children.jsonl evidence, then settle error + confirm_released"},
+  {"id": "S4", "title": "post-release writes (qualification, candidate, selection registration) outside disk reservation"},
+  {"id": "S5", "title": "echo-only server identity on a fixed loopback port"},
+  {"id": "S6", "title": "physical re-verification re-hashes the 1.2 GB base on every _pin_problems and inside BEGIN IMMEDIATE"},
+  {"id": "S7", "title": "check_weights re-hashes the base file each call if used"}
+ ],
+ "root_integration_verified": [
+  "local_profile.physical_demand/check: validation, CPU skips only gpu_free, RAM+reserve, idle cores, OBS, fail closed, demand=None unchanged",
+  "resource_leases: per-device slot, status.live_by_device incl physical holds, eligible/_check, reserve, occupancy_parent contract, ticket binding, parent settle refusal",
+  "m2_model: approval binds slot+scope, binding from same P08 checkpoint, base-only fallback, static binding stub-only, gate active required, ticket binds parent/model/demand, echo checked after settle",
+  "selection_pipeline/checkpoint_manager: model_adapter KINDS, physical pins on activation and revert, base/tokenizer/template/runtime compatibility, current/predecessor/CAS, fixture scope, no production promotion, no second activation authority"
+ ],
+ "test_gaps": ["reserve skips local_profile.check on fixture stores", "no run_fixture orchestration test", "no same-key rerun test", "no UNKNOWN-child-at-close test"],
+ "files_written": ["build/engine-20261204/cohesive/p09-adapter-shared-review.md", "build/engine-20261204/cohesive/p09-adapter-shared-review.json"],
+ "usage": {"model_tokens_by_hive": 0, "torch": false, "gpu": false, "spend": 0, "pyc": false}
+}

@@ -1,0 +1,414 @@
+<!-- p09-current:start -->
+Prompt09 remains OPEN: no defensible useful specialist or untouched development/holdout/retention split is established. All twelve objectives, 48/15 dispositions, ranker thresholds and production review gates remain.
+
+First real ordinary queued Qwen base-only job sj-2eb15f915929 ran under the registered supervisor and canonical gate. Three CPU requests returned digest-verified base identities: 3,609 input / 286 output tokens, all normal finish. The repair FAILED after three malformed edit replies, so it earns no accepted-output label. Gateway active time 96.656 s overlaps the 126.97 s service parent. All four model leases settled, service disk released, server processes/listener ended, and all 31 original loaded-model settings matched. The job disk was subsequently confirmed RELEASED after positive writer reconciliation; that confirmation is in cohesive/p09-qwen-base-first-source-disk-released.json. The reviewer was Opus 5.5 (correcting an earlier Sonnet label). Canonical child records do contain occupancy_parent, as recorded in the separate parent-field correction. See cohesive/p09-qwen-base-first-root-readback.json; task class remains UNKNOWN.
+
+Runtime-owned terminal successor sj-6b8e03b50336 is DELIVERED. Independent evaluation passed all 16 frozen cases; incumbent passed 11 and failed five. The shared pipeline ingested 32 receipts and selects the candidate on this controlled same-source mechanism. Current-parent compatibility passed all 16 cases and 89 affected tests. The seven semantic hunks were integrated locally with exact rollback/reapply proof, and the existing selection decision was persisted. The registered runtime evaluated the hypothesis in scoped maintenance cycle 33 and moved it to SELECTED_AWAITING_ACTIVATION with promoted false. Source integration is separate from production policy activation. A recorded boundary excludes broker-created writers on every release path; that observed exposure is not PASS, and every ordinary check descendant is terminated, including persistent daemons. POSIX remains unexercised. Terminal v1 stays NONPROMOTED for its ordinary detached-writer regression. The earlier path-length repair remains locally integrated. No canonical checkpoint was promoted.
+
+Historical run-003 remains PASS_CONTROLLED_FIXTURE_GATED: seven optimizer updates, 224 changed LoRA tensors, unchanged base, seven real gated requests (168 input / 43 output tokens), fixture selection and compatible restore. It is not a useful specialist. P10 residency pass 1 independently reconciled the same five replies in 17.3959 s resident versus 63.5966 s full reload, across ten direct requests and six owned CPU processes. This single-order fixture is descriptive; file-cache warmth, GPU benefit and general efficiency are unqualified.
+
+Prior residual jobs retain seven calls, three correlated development families and their independent accept/reject/failure results. Media is a qualified same-source tie. OpenGame passed exact native create/write/reopen/hash checks on an editable scaffold plus a text file, with no visual or finished-game claim. Both Android jobs remain AWAITING_CHECK despite exact install/launch passes; banner and required orientation evidence remain UNKNOWN. Native T3 side/resume/cache, Ruflo synchronization, vision/ASR and representative OBS/mixed-workload qualification remain open.
+
+P12 consolidated ReadOnlyStore artifact reading into Store's validation: 477 source bytes removed, zero installed reclamation, 14 unique artifacts independently read. PyYAML==6.0.3 is now declared; a fresh isolated source-layout stage passed real read-only CLI/shared-reader smoke after the expected missing-dependency failure. Final source sync is independently PASS_SCOPED_FINAL_CORE_SOURCE_LAYOUT: 127 payload files, isolated no-system-site CPython311, only hash-pinned PyYAML6.0.3, read-only CLI/shared-reader smoke, zero bytecode and RELEASED/ok. Final stage is 6,449,321 logical bytes including result.json; no wheel/full-runtime claim. The exact 92-file public affected suite passed 1,779 tests, skipped six and deselected eight, with two warnings and no source drift; its independent reconciliation is pending. See cohesive/p12-clean-stage-final-20261206T142158.json, p12-final-clean-stage-independent-review.json and p12-integrated-result-integrated-20261206T141941.json. P11's registered supervisor completed four independently reconciled scoped cycles: upstream watch, operational evaluation, failure observation, then upstream watch. The two new watch observations retain the same action; final origins are two legacy operator observations and two supervisor-step observations. Failure observation coalesced 17 jobs into three signatures. Every cycle returned paused/held with full-cycle cadence and unrelated state preserved. An immediate same-scope check returned NOT_DUE without a new cycle. The corrected hook and scoped cadence passed 242 real-checkout tests; the controller passed 30 fake-supervisor tests and independent launch review. These are supervised cycles with root-directed scope changes, not proof of unattended recurrence or full P11. Actual strict-loader behavior remains OPEN. See cohesive/p11-runtime-scoped-independent-review.json.
+
+The reviewed line-addressed Qwen decoder is integrated at source hash fabce357. Measured initial and repair packets fit 2048/512 without changing the frozen public-log checker. Ordinary queued job sj-3ff304b61808 FAILED: three real CPU calls used 3,580 input / 889 output tokens; one reply parsed, zero edits applied and zero checks ran. Model latency 249.671 s sits inside the 312.7 s service parent and is not additive. Request/response hashes and service bindings reconcile; every lease settled, the service exited, and both disk holds released. The failed source job released automatically as error under terminal v2. All 31 incumbent settings remained unchanged. This is the same correlated source group, task class UNKNOWN, with no accepted-output or specialist label. See cohesive/p09-qwen-line-root-readback.json.
+
+Authority remains canonical state and cohesive/p09-work-ledger.json. Supervisor 3416/token134410670836214207 restarted onto the tested source and is paused with maintenance_hold; root reservation dk-bb2e4055a3ec remains live for ongoing writers. Historical PID values are not future control authority. Unknown cache/native usage and historical bytecode writers remain unknown; broad validation covers only the named public affected scope. No model swap, publication, live MOM change or cleanup. Continue ready work without a new permission gate.
+
+OBS task sj-106ff9f84c6e is QUEUED and has not dispatched. Three retained capture attempts failed before useful work: run001 refused the generated portable marker before spawn; run002 hit OBS NotReady and required forced owned cleanup; run003 passed real readiness and three allowed source/filter readbacks, then OBS refused the recording path. Run003 closed gracefully with exit0; all three reservations are RELEASED/error and no OBS process/listener remains. The narrow wrapper path serialization repair is in progress. Requirements and the checker are unchanged; the 1,508/1,832-token task fits its 2,048 cap. Capture and useful-output acceptance remain separate and pending. See cohesive/p10-obs-run001-root-closure.json through p10-obs-run003-root-closure.json. No source/config change followed the final integrated test freeze.
+<!-- p09-current:end -->
+
+# HIVE autonomous campaign resume handoff
+
+
+
+## Current Prompt08 closeout ? ACCEPTED_SCOPED
+
+
+
+Prompt08 is ACCEPTED_SCOPED. All twelve objectives and 48 capability / 15 principle dispositions remain. Source C:/hive-work/cmp, build/prototype, HEAD 561aa33f0887cd6b1d135939e04327a4ba83fd87 remains uncommitted; aggregate d05dac2446c2b9cd8e6919d24a3d1f75e139928a8d9aed57a71664bdcb4b9b95. REV7 binds 118 Python sources and all 221 Python tests. Stable affected validation passed 228 tests / 2 Windows symlink skips; this is not a whole-suite claim.
+
+
+
+The read-only outcome reader exports 38 tasks, 68 attempts, 446 checked references and 15 conservative groups. Readiness remains two labels (1+/1-), one group, no checkpoint. No route fit, weights or production promotion. Fresh ordinary wo-54f60d9a8866303f is VERIFIED using original P06 procedure v2 with live claim/source/tool preconditions and a byte-checked 33-member ZIP (88c6ab8d3da30ff81c5a4767668bb42532beb2c34ebe4df39f77edfccb326d68). Earlier wo-17fc07a1d3427de4 remains candidate-only/origin evidence; its accepted output is preserved.
+
+
+
+A labelled isolated fixture selected the whole-result-correct method over a wrong majority of correlated unsupported claims and passed activation/revert across separate processes. Actual local range-vs-Blob media comparison is INCONCLUSIVE: range whole-result PASS; Blob common UI observations passed, but its supplemental harness/packaging failure leaves whole-result UNKNOWN. All four actual media attempts and eight case receipts remain. Twenty actual captures were independently viewed. The fixture and one-clip retention do not establish natural performance or independent dataset holdout.
+
+
+
+Final accounting records 10 actual Claude invocations (7 Sonnet/3 Opus), 14 visible task/steering messages / 32,830 UTF-8 bytes; native/Sol tokens/cache/subscription and total effort remain unknown. Canonical gateway/model-lease deltas are zero and global usage unchanged. No efficiency gain is claimed; extra provider spend $0. Host/evaluator effects ended, application reservation RELEASED. Final preservation 458b5bf0685a921a4bdaf7a475370f777b32c20b222cfa85b9dfc9ab7540f851 confirms all 31 loaded settings, original/P02-P07 boundaries, incumbents and held supervisor. Eleven named P07 .pyc files remain unchanged, but four other files have P08 mtimes (247,097 logical bytes); writer/cumulative writes unknown, retained explicitly. No whole-cache preservation claim. The sole coordinator hold releases through its live owner after final reports/review/brain writes; its release JSON and canonical record are authority.
+
+
+
+No publication, live MOM change, model swap, cleanup or held-evaluator/reserved-TV access. Android jobs stay AWAITING_CHECK; inherited native OpenGame, full native T3 /side/resume/cache, general local vision/ASR and weight training remain open. Exact Prompt09 follows fresh context without a new permission gate; no Prompt09 work has started.
+
+
+
+[Full result](cohesive/P08_LEARNING_SELECTION_RESULT.md), [acceptance](cohesive/p08-acceptance-summary.json), [final review](cohesive/p08-independent-final-review.json), [next entry](cohesive/NEXT_PROMPT_PACKETS.md).
+
+
+
+## Historical cohesive Prompt07 acceptance and prompt boundary
+
+
+
+Prompt07 is **ACCEPTED_SCOPED**. Actual HIVE dependency coordination produced one checked replay viewer through two independently owned T3 native workers and one canonical integrator. Parent **wo-04ddd7d3a1fdf14e** is VERIFIED/DONE; JavaScript **sj-8335d5fdbf8c** is DELIVERED r1 and CSS **sj-5c315bae62fd** DELIVERED r2. The exact 15-member review ZIP has SHA256 **0573e175497155fc4461abb6b65a9fc738bdabaec853a89fd823d967719c1e97**. Real local play/pause/seek/restart/reload/360px/editable-canvas checks passed, and Sol inspected the actual screenshots. No publication occurred.
+
+
+
+The same workflow retained an addressed correction, refused stale native results, deduplicated identical hooks and refused conflicting payloads. Related typed capture/package **wo-810fe9d12c628b0f** resumed after a registered restart with its accepted capture record/invocation unchanged and exactly one capture attempt. Changed/removed descriptors and an old application generation refused with zero attempts; the fresh binding passed through persistent Body. P06 procedure compilation did not replay accepted P06 effects.
+
+
+
+Source **c27787fb069cf91ea4a83ae112df2a864d48303ef91dccbfd3512e7faae626af**, C:/hive-work/cmp build/prototype HEAD561aa33f0887cd6b1d135939e04327a4ba83fd87, remains uncommitted. The candidate manifest binds 116 Python sources, all 219 Python tests, other source and coordinator helpers. Stable core checks passed **372/1 skip**; six coordinator checks, 92 Android unit tests and one successful real browser journey are separate results, not a broad-suite total. Independent static/runtime/pixel reviews passed their declared scopes.
+
+
+
+Per-family results remain separate: native editable media and scoped local Web; Android source/toolchain-to-debug-APK only; isolated OBS V2-baseline recording/reopen; actual Unity Studio component rehearsal with procedural art; fixed Windows synthetic-file speech with native observer rerun; external Sol pixel checks. Android installation/update/runtime/visual, inherited OpenGame dependency closure, local/general vision, microphone/general ASR, full Unity UI and loaded OBS coexistence remain open. Both Android jobs remain AWAITING_CHECK. Unity live traces differ; only fixed camera/world replay is bit-identical. Speech legacy input_acquired_at is file mtime, qualified separately from the bound original generation and actual read/recognition times.
+
+
+
+Accounting retains **14 actual Claude invocations** (six Opus/eight Sonnet), including repairs and three runtime authors; runtime task texts total **8,713 bytes**. Canonical gateway log/model-lease deltas are zero and global gateway usage unchanged; native/Sol token, cache and subscription usage are unknown. Extra provider spend $0. Failed checks, controller/fixture errors, unintended maintenance31, unknown OBS profile writer, initial Unity cache deviation and registered-launcher bytecode deviation remain explicit. No general accuracy, efficiency or cache gain is inferred.
+
+
+
+Final preservation snapshot **cohesive-p07-audit-1796521333708640600/snapshot.json**, SHA256 **3d8186b563fb8fdd78f2e0955cf5e53bccca4bb20cf4e5c9342e0c328270040e**, confirms all 31 original loaded settings, accepted original/P02-P06 artifacts, historical cohort and incumbents. Supervisor37336/token134409940958673088 was alive/held; historical PID is never control authority. C:/ free21,313,916,928 and D:/ free8,485,281,792 bytes at readback. Three application/cache holds are canonically RELEASED. Final coordinator hold **dk-e0c585c87318** releases through its live owner after the last report/brain write; **p07-coordinator-release.json** and the canonical record are authority. Reobserve before allocation or controls.
+
+
+
+All 12 objectives and 48/15 dispositions remain. No implementation or reviewer is active. No live MOM change/model swap/held evaluator/reserved-TV access/cleanup occurred. Full native T3 /side/A01/R1/R2, OpenCode native resume/cache continuity and actual weight training remain open; A05 is conditional for the T3-owned host-callback profile. Stop at this completed Prompt07 boundary. Exact **Prompt08** follows fresh context without a new permission gate; no Prompt08 work has started.
+
+
+
+[Acceptance](cohesive/p07-acceptance-summary.json), [application result](cohesive/P07_APPLICATION_WORKFLOW_RESULT.md), [family coverage](cohesive/p07-route-coverage.json), [independent review](cohesive/p07-independent-final-review.json), [next packet](cohesive/NEXT_PROMPT_PACKETS.md).
+
+
+
+## Historical cohesive Prompt06 acceptance and prompt boundary
+
+
+
+Prompt06 is **ACCEPTED_SCOPED**. Ordinary jobs **wo-eb232ec799b2c63f** and **wo-8bfecdca50f240f3** are VERIFIED, with independently checked CSS dependency reports and 32-file byte-faithful review ZIPs. Actual source refresh superseded old claims before affected actions. Current CSS extracts are source-supported; tool interpretations remain working. Fresh v2 tested/declined stale procedure v1, performed model-directed adaptation, and retained procedure v2 parent v1. Successful exact/parameterized replay and visual-site acceptance are not claimed.
+
+
+
+Source **a9a1bd7bbcad1dcbdf2f058c00948144e81ae6c705e4ba40a45cdbfd04f5eb39**, C:/hive-work/cmp build/prototype HEAD561aa33f0887cd6b1d135939e04327a4ba83fd87, remains uncommitted. Manifest binds 113 Python sources/all 216 Python tests, unchanged console f93c9ae3dc2e056548f49a3aba7695fd2aff4006c68c1b5d2fc13ae8a33380cd, changed SDK-root profile and runbook. Independent static/runtime reviews passed scoped acceptance. Latest-case union 766 passed / 1 skip plus 2 existing CLI journeys is not one final broad-suite run.
+
+
+
+All 11 actual gateway calls?including truncated reply and failed-quality candidates?used 27,541 input / 6,050 output tokens; reasoning is already included. 10 fetch records read 387,764 raw bytes, and serialized model requests totaled 105,704 bytes. Cache and native token/subscription usage remain unknown. Four actual Claude author invocations are retained. Native 24,308-byte scratch-write/deletion deviation and prior resource_leases line-ending uncertainty remain explicit; no retroactive admission.
+
+
+
+After registered restart, a fresh independent worker retrieved compact knowledge in 3,502 bytes before reading the full report, then expanded exact claim/procedure refs. Final preservation snapshot `cohesive-p06-audit-1796512895702137000/snapshot.json`, SHA256 22b9a3acdc711d3f64be7810ecb5bfe0affc9c7c1598e8a91ca27fa3aa198baa, preserves full original loaded configuration and all accepted upstream artifacts. Sole owner 34044 / token 134409861153895143 was alive/paused; reobserve before controls. C:/ free 27,970,904,064, D:/ free 5,322,158,080 bytes. Scenario hold dk-f0dc489c6f94 is RELEASED; final coordinator hold dk-fed42464c8e7 is released by its live owner after last report/brain write, with p06-coordinator-release.json as authority. All 12 objectives and 48/15 dispositions remain.
+
+
+
+No publication/live MOM change/model swap/held-evaluator or reserved-TV access occurred. Full native T3 /side/A01/R1/R2, OpenCode -s resume, cache continuity and actual weight training remain open. A05 remains conditional for the T3-owned host-callback profile. Stop at this completed prompt boundary; next is exact Prompt07 after fresh context, without a new permission gate.
+
+
+
+[Acceptance](cohesive/p06-acceptance-summary.json), [research/action](cohesive/P06_RESEARCH_ACTION_RESULT.md), [independent review](cohesive/p06-independent-runtime-review.json), [next packet](cohesive/NEXT_PROMPT_PACKETS.md).
+
+
+
+## Historical cohesive Prompt05 acceptance and prompt boundary
+
+
+
+Prompt05 is **ACCEPTED_SCOPED**. One unfinished task **sj-f37f0b3aa94a** is **DELIVERED/VERIFIED r2/c3** after actual T3 Codex gpt-6.1-sol partial work and T3 Claude Sonnet 5.5 continuation. The late correction, dirty renamed/edited qualification source, nested instruction v2, immutable-prefix summary, semantic event suffix and stale/duplicate merge checks all reached the same task. Original operations and accepted upstream effects were retained without replay. HIVE alone applied and checked the changes; forward and rollback patches reproduce/restore the bound bytes.
+
+
+
+Current source `a9b6fdbb7a421aff8f31d24a544487be0786bc33bdf7275d789364b8c1cf44cb` at `561aa33f0887cd6b1d135939e04327a4ba83fd87`, C:/hive-work/cmp build/prototype, remains uncommitted. The exact 113 Python files and all 212 Python test files are in the candidate manifest; console HTML remains `f93c9ae3dc2e056548f49a3aba7695fd2aff4006c68c1b5d2fc13ae8a33380cd`. Fresh independent Sol reviews passed scoped static and runtime acceptance. Latest-case union: 761 passed/4 skips across stable integration and affected reruns, plus two existing CLI journeys; this is not a single final broad-suite run.
+
+
+
+Three actual native author calls include one expired late-refused completion. All are retained with token/cache/subscription usage unknown. One useful accepted task used two rendered packets totaling 21,596 bytes; three actual dispatches totaling 30,218 portable bytes, with two repeated evidence entries. Packet-construction retrieval read 8 files totaling 16,893 bytes; other boundary/operator/native reads are excluded. No cache benefit inferred. Two project roots isolate instructions/tasks/artifacts and detach preserves source; old P04 ZIP and new patch resolve exact producing inputs/dispatched evidence through CLI/HTTP after reopen.
+
+
+
+A05 is conditional not required for this T3-owned host-callback profile; ACP was not exercised. Full native T3 /side/A01/R1/R2 surface, OpenCode -s resume, cache continuity and model-weight training remain open. A 15,926-byte native-author scratch write outside declared destinations is retained as a procedure deviation, not retroactively admitted. No cleanup, publication, live MOM change, model swap or held-evaluator access occurred.
+
+
+
+Coordinator closeout addendum: the shared-brain service wrote a 7,945-byte revision backup and unmeasured cache/index/lock data outside its initially declared note folder. This is recorded in p05-brain-procedure-deviation.json after independent runtime review. Subsequent writes have separate admission for notes and service cache; earlier writes are not retroactively admitted. No source or delivery changed. Confirm release of dk-8f47f8c15c04 and dk-aa41d6af25c6 as well as the final report hold before future allocation.
+
+
+
+Preservation snapshot `cohesive-p05-audit-1796503456893092800/snapshot.json`, SHA256 `bcec52b920e0667202394d146f8eec1d2e796431a0df3480ee73e37f1131b220`, confirms full original model configuration and accepted artifacts. Sole registered supervisor was alive/paused at PID 33900 / token 134409762728055021; re-observe before any control. D scenario hold is RELEASED. Final-report hold dk-5cfc068307e2 is released by its live owner after the closeout marker; its canonical release record is authority. All twelve objectives and 48/15 dispositions remain. Continue Prompt06 after fresh context without a new permission gate.
+
+
+
+[Exact acceptance](cohesive/p05-acceptance-summary.json), [review](cohesive/P05_REVIEW_RESOLUTION.md), [route coverage](cohesive/p05-route-coverage.json).
+
+
+
+## Historical cohesive Prompt04 acceptance and prompt boundary
+
+
+
+Prompt04 is **ACCEPTED_SCOPED** for the canonical CLI/HTTP bridge at source `f76604adc4c77456296812aec25e6544887893871ef213a2cba16923477a2175`, HEAD `561aa33f0887cd6b1d135939e04327a4ba83fd87`, root C:/hive-work/cmp, branch build/prototype. [Exact acceptance](cohesive/p04-acceptance-summary.json) and [review resolution](cohesive/P04_REVIEW_RESOLUTION.md) bind actual results and limits. Source remains uncommitted; local staging only.
+
+
+
+Canonical main **wo-530e2eece0b4e727 is VERIFIED rev2**, with audit/preview one attempt each. Its five-member ZIP `97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89` combines exact accepted P02 preview and P03 forward/rollback patches plus bound handoff pages. CLI/HTTP artifact readback verifies every byte; accepted upstream effects were not rerun. Held pause/restart, addressed resume/steer, routed side requests, independent in-flight cancel/late discard, once-only promotion, stale-destination refusal and current evidence in later dispatch are exercised.
+
+
+
+[Focused checks](cohesive/p04-final-checks.json):266 distinct passing cases/2 Windows permission skips across v3 plus the complete19-case rerun of the sole changed composition boundary at v4; both existing separate-process CLI journeys pass at v4. Fresh Sol independently accepted exact source statically and [runtime scope](cohesive/p04-independent-runtime-review.json). Earlier failed/refused attempts are retained; no final broad-suite claim.
+
+
+
+Native T3 /side/full A01/R1/R2 native-surface qualification, OpenCode session resume, generic two-harness semantic continuation and actual training remain open. The broad side question asked during main inference yielded a rejected answer; the selected narrow answer ran while the parent was held and required its recorded correction. Two rejected answers remain unpromoted. [Route coverage](cohesive/p04-route-coverage.json) prevents substitute-surface overclaims.
+
+
+
+P04 actual 9 local calls report 8,585 input/1,911 output tokens, including rejected/cancelled responses; reasoning is counted once. Side cache and subscription usage remain unknown. The selected side answer completed 11.966s after creation. Resource waits/review holds are included in wall time; no simultaneous-GPU or zero-slowdown claim.
+
+
+
+[Preservation snapshot](autonomous/operational-snapshots/cohesive-p04-audit-1796491849412041500/snapshot.json), SHA256 `db32c97e9446aa64328c461af68aa7e8757522cdffe17a7f960b05afee2fda79`, preserves complete original model config, seven plans/bindings, accepted original/P02 artifacts, P03 delivery and Android AWAITING_CHECK. No unsettled model/other disk hold except named final-report reservation dk-767305795b42; its canonical release record completes closeout. Existing supervisor PID34108/token134409643628698887 was alive/paused; re-observe before controls. No cleanup, model swap, publication or live MOM change.
+
+
+
+All twelve objectives/48 capability/15 principle dispositions remain. P04 boundary is complete; [fresh Prompt05 packet](cohesive/NEXT_PROMPT_PACKETS.md) is ready without a new permission gate. No worker remains active.
+
+
+
+On the next coordinator entry, read the exact common directive/Prompt05 and master R3.1–R3.6 plus named architecture rows. Re-observe source, owner, holds and full model configuration; the historical PID is not control authority. Protect P04 selected/rejected answer lineage and exact preview/repair outputs. Use current amendments/operation identities for one genuine unfinished-task continuation across two supported harnesses; a UI reconnect or new chat is insufficient. T3 owns its native sessions and host callbacks remain required.
+
+
+
+## Historical cohesive P02/P03 acceptance and prompt boundary
+
+
+
+Prompts 02 and 03 are **ACCEPTED_SCOPED** in local staging. [P02 acceptance](cohesive/p02-acceptance-summary.json) preserves the real same-Body Blender replacement/lost-ack/pause cases and image inspection. [P03 acceptance](cohesive/p03-acceptance-summary.json) binds the current source aggregate `77da51086780fb80ab74f0fc7d3fe7db2683239efd1c90c73253794f8876feed` at `561aa33f0887cd6b1d135939e04327a4ba83fd87` on `C:/hive-work/cmp`, branch `build/prototype`. Source changes remain uncommitted; no push or publication.
+
+
+
+Ordinary HIVE source job **sj-0ca26f96a515** delivered the runtime Claude-authored history repair against pinned `ce512f7`, preserving forward/rollback patches. Actual author `claudeAgent/claude-sonnet-5-5`; a different frozen evaluator passed 4/4 held cases and the immutable public checker passed 3/3. Candidate SHA256 `ef107a40120e1dd218db325600025c7f928d9fb9e9c1cfe18e161790778a1805`. T3 owns its session; the same invocation reattached at generation 2 and usage stayed explicitly unknown. Developer adapter/recovery fixes are separate from that runtime delivery.
+
+
+
+OpenCode 1.18.33 with resident `openai/gpt-oss-20b` completed actual read/edit/check on an isolated copy of the existing pinned input. Invocation `7ffe5061af334381ad1a47e85885b13b`, native session `ses_dbb32647affeY215KMxi2vowa8`, ten turns, cursor 31: the checker passed after the final edit and an independent rerun passed 3/3. This local qualification is not another ordinary source-job delivery. Ten measured requests used 85,389 input /1,118 output tokens; native output plus reasoning exactly matched gateway output and was never added twice. Earlier failed local proposals, 26 total actual local requests/249,185 input/3,386 output, pre-send refusals and provider corrections remain recorded. [Route matrix](cohesive/p03-route-coverage.json) also records supported Codex start/observe/cancel/observed interruption/same-T3-thread continuation on actual `gpt-6.1-sol`; raw provider session identity and usage are unknown.
+
+
+
+Final focused checks are [p02-test-p03-final-stable.json](cohesive/p02-test-p03-final-stable.json); both existing separate-process CLI journeys passed at the same source. Final [runtime snapshot](autonomous/operational-snapshots/cohesive-p02-audit-1796451604387276300/snapshot.json) SHA256 `2982c3c10f699860d800c8116b949b4f268918ea1cea17519e67b677ccdee1d7` confirms full original loaded-model configuration equality, no unsettled model/disk holds other than its own released audit reservation, all seven plans/bindings and accepted A/B artifacts unchanged, and both Android jobs AWAITING_CHECK. Existing registered supervisor was cooperatively restarted onto these bytes and is held paused: PID 29304/start token 134409251997801141 at that observation only. Re-observe before controls.
+
+
+
+All twelve objectives and 48/15 dispositions remain. R1/R2, OpenCode session resume, generic two-harness semantic continuation and actual model-weight training remain open. The historical 12-job source cohort is still 3 DELIVERED/9 FAILED. Reserved TV evaluator inputs were not opened. The coordinator has finished this prompt boundary; no implementation worker remains active. Resume Prompt 04 from the ledger and refreshed packet without a new permission gate.
+
+
+
+## Historical P02 acceptance / P03 execution checkpoint
+
+
+
+Prompt02 is **ACCEPTED_SCOPED** for the canonical c5d persistent Blender Body. [Acceptance summary](cohesive/p02-acceptance-summary.json) binds exact inputs, requirement, source and outputs. Tested dirty source aggregate is `5f7881ea5a7de4ced3ffce527e53059667f798f068fcc0cbe4039c989b2f0293` on `561aa33` / `build/prototype`; no publication or live MOM edits.
+
+
+
+Case A `wo-0ab27e440c0e0a7d` kept runner PID11084/token134409208854787576 and Blender PID15956/token134409208858343208 healthy after the designated Mind exited. Generation2 reattached to that same operation; VERIFIED with one attempt, one native execute and released resources. Case B `wo-50796f748763f471` suppressed acknowledgement after one real native effect, then recovered by completed-marker/output-hash readback with one native start; VERIFIED/RECONCILED. Its held pause survived a registered supervisor restart, rejected a wrong resume intent without changing the job, and continued only on the matching intent. Both isolated projections rebuild from canonical history without clearing Store (12 typed events each, no gaps, equal current records). Fresh Blender observers reopened both native scenes, and the coordinator inspected both images; purple/wide 720x1280 outputs include the full character, feet, sceptre and stage.
+
+
+
+Final review findings were fixed and exercised: 49 focused regression tests and both existing separate-process CLI e2e journeys passed. Earlier broad-suite baseline failures remain reported separately. [Preservation snapshot](autonomous/operational-snapshots/cohesive-p02-audit-1796447482231948700/snapshot.json) confirms seven plans/bound input and order/accepted A/B unchanged, both Android jobs AWAITING_CHECK, full loaded GPT configuration equal, and no other disk/model holds at that checkpoint. This snapshot predates the newly running P03 source job.
+
+
+
+P03 remains IN_PROGRESS. Ordinary source job `sj-7e258885e768` uses the pinned `ce512f7` defective base and derived contract `d019a7a09b79c723e21c4d392363a5a60ef32e066ba1bfca8b95539a6f03eb69`. Its first actual OpenCode/local-model route is now running through shared admission; delivery, separate held evaluation and actual Codex/Claude host routes are still unqualified. R1/R2 and actual model-weight training remain open. Historical receipts/counters/provider mislabels are retained; corrections append observed identities.
+
+
+
+## Historical handoff — cohesive Prompt 01 accepted, 5 December 2026
+
+
+
+Resume the [cohesive prompt ledger](cohesive/PROMPT_LEDGER.md) and [fresh Prompts 02/03 packets](cohesive/NEXT_PROMPT_PACKETS.md). The coordinator finished Prompt 01 and halted at Ian's requested context boundary. No Prompt 02/03 implementation worker is running; the saved shared-contract diagnosis is a starting proposal. Continuing the already-authorized campaign does not need a new permission gate.
+
+
+
+- Active checkout remains `C:/hive-work/cmp`, branch `build/prototype`, canonical Store `C:/hive-work/demo/c5d`. Tested source is **`49a6bbd0a59d136cda1dd595bb712ec212596021`**; following documentation commits are valid successors. Do not reset to the historical candidates below or clear canonical records.
+
+- The existing `HIVE-supervisor-c5d` task was re-enabled and restarted through its established launcher. At the final checkpoint, PID **35824**, start token **134409112312125661**, matched the live canonical owner. Re-observe ownership before any control action; this recorded PID is not continuing authority to signal a process.
+
+- [Final runtime snapshot](autonomous/operational-snapshots/cohesive-p01-final-20261205/snapshot.json), SHA256 `91773c4c245bc0dd913c7fa3c3b806c93dfd8540be41d7f318366f9f80829773`: full original GPT configuration equal, 243 VERIFIED/17 BLOCKED work orders, 5 DELIVERED/12 FAILED/2 AWAITING_CHECK source jobs, zero unsettled model leases. The [disk resource observation](cohesive/p01-smoke-resources.json) shows zero active disk reservations. C/D free bytes were 1,446,903,808 / 1,430,745,088; remeasure before allocation.
+
+- [Source manifest](cohesive/p01-source-manifest.json) covers all 105 source files as executed. [122 focused tests](cohesive/p01-final-focused.xml) and [two CLI e2e journeys](cohesive/e2e-p01-final/report.json) passed. Canonical [smoke `wo-b0c8616a0d8e0ce4`](cohesive/p01-live-smoke.json) verified exact output bytes and disk release under the new supervisor. No exact-current-source full suite is claimed.
+
+- The [disk policy](cohesive/DISK_POLICY.md) and [review resolution](cohesive/P01_REVIEW_RESOLUTION.md) define the accepted scope. Preserve accepted Blender A/B, historical failures, full GPT configuration, private evaluator isolation and the still-bound/unsubmitted purple/wide Blender task. R1/R2, healthy-Body recovery, actual model-weight training, the known `TimedOut.pol` baseline failure and historical G2 cause remain open.
+
+
+
+Local staging and $0 extra provider spend remain the boundary: no push/publication/live MOM edit, broad cleanup, model swap or second supervisor. Use fresh Sol overseers and scoped Claude workers after route/capacity checks, with explicit cwd and non-overlapping file ownership. Read the exact next prompt before dispatch; the packet includes all source and contract pointers.
+
+
+
+## Historical handoff — superseded by the continuation above
+
+
+
+**Final source candidate is operational locally.** Runtime checkpoint: 2026-12-05 about 00:20 UTC, after the provenance fix, exact GPT restoration, real supervisor restart and independently verified ordinary smoke. The campaign began about 2026-12-04 20:47 UTC; final evidence assembly followed the runtime check. No source was pushed or deployed and no live MOM application changed. Added expenditure: **$0**.
+
+
+
+## Target and current ownership
+
+
+
+- Checkout `C:/hive-work/cmp`, branch `build/prototype`; canonical Store `C:/hive-work/demo/c5d`. Do not reset this store, counters or evidence history, or import isolated test stores.
+
+- Original baseline `e6c19f1a42b60c3a7423d91f0c09c69f838139cf`; final tested source candidate **`f541db43b2422a005de516599699081af8d9ab01`**. A subsequent documentation/evidence commit packages these results.
+
+- Registered service `HIVE-supervisor-c5d` is enabled. At the final check PID **33352**, start token **134409035614835182**, was alive and matched the canonical owner. Its existing launcher is `build/campaign-5d/ops/run-supervisor.cmd`; it sets `PYTHONPATH=C:/hive-work/cmp/src` and `HIVE_REAL_DOCKER=1`.
+
+- Only `openai/gpt-oss-20b` is loaded. Full original model configuration equality was verified, including context 32768 and four parallel slots. Do not infer equality from those two fields alone.
+
+- The point-in-time [operational snapshot](autonomous/operational-snapshots/final-after-provenance-smoke/snapshot.json) found zero runnable work/source backlog, zero unsettled leases, no lifecycle-unknown latch and the explicit resident trial disabled. Global history contains 242 VERIFIED / 17 BLOCKED work orders and 5 DELIVERED / 12 FAILED / 2 AWAITING_CHECK source jobs; those are whole-store counts, not campaign-only totals.
+
+- Old source jobs `sj-206f16fc3b21` and `sj-ad0176f5abf1` still require Android visual evidence. They are not runnable backlog and must not be marked accepted by this campaign.
+
+- Authority `hive-autonomous-20261204` keeps four hours advisory and removes inherited aggregate local campaign ceilings. Per-operation deadlines, context limits, physical headroom, stop controls and paid-provider refusal remain. No new permanent service/database was created.
+
+
+
+`D:/Repos/hive-ai` was not the active checkout. Historical publication statements in the preserved native-engine report apply to that older milestone. This campaign explicitly authorized local staging only.
+
+
+
+## Read actual state before continuing
+
+
+
+```powershell
+
+Set-Location 'C:/hive-work/cmp'
+
+$env:PYTHONPATH='C:/hive-work/cmp/src'
+
+$hivePython='C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe'
+
+& $hivePython -m hive --store C:/hive-work/demo/c5d supervisor status
+
+& $hivePython -m hive --store C:/hive-work/demo/c5d work status
+
+& $hivePython -m hive --store C:/hive-work/demo/c5d work resources
+
+& 'C:/Users/ianmy/.lmstudio/bin/lms.exe' ps --json
+
+Get-ScheduledTask -TaskName 'HIVE-supervisor-c5d'
+
+```
+
+
+
+For one work order use `work inspect <job-id>`. Keep work-order VERIFIED, source DELIVERED, BLOCKED, FAILED and AWAITING_CHECK separate. A source delivery still needs its recorded outcome/check evidence. PID alone is not ownership; compare the process start token. Never use `os.kill(pid, 0)` on Windows.
+
+
+
+## Completed runs and evidence
+
+
+
+| Evidence | Final result |
+
+|---|---|
+
+| [85-minute sustained run](autonomous/sustained-pressure-20261204-v2/sustain/sustained-85m-02/independent-final-review.md) | 85/85 VERIFIED, 85 ZIPs / 672 exact members. 38 unique source hashes, 47 repeated-content jobs; 64 replay + 21 local/research. Arrival window ended 00:02:07 UTC. Harness PID 37680 exited; do not restart the same run ID. |
+
+| [Ten-minute burst audit](autonomous/sustained-pressure-20261204-v2/sustain/sustained-burst10m-01/independent-validation.json) | 100/100 VERIFIED after ~63.5 s drain; 100 ZIPs / 689 exact members. 38 unique source hashes, 62 repeated-content jobs. Shared load and restarts prevent isolated-capacity conclusions. |
+
+| [Final ordinary smoke](autonomous/post-restore-smoke/independent-result.md) | `wo-6bea3b514d93b166` VERIFIED through new supervisor ownership. Seven GPT calls; initial CSS-coverage rejection retained, retry passed; exact bytes and cleared lease independently checked. Repeated P03 input, not unseen. |
+
+| [Frozen broad regression](autonomous/final-regression-audit.md) | `55cf917`: 2564 passed / 25 skipped / 0 failures / 0 errors / 2 warnings, 3765.73 s, wrapper exit 0. Child PID 4400 and descendants absent at final observation. Frozen checkout `C:/hive-verify-55cf917`, unique basetemp `C:/hive-test-final-20261204`; fixtures retained. |
+
+| [Final provenance checks](autonomous/source-provenance-final-review/result.json) | `f541db4`: independent 37 passed /14.93 s; actual historical Ornith projection stays provider-unknown from old receipts. No historical mutation. Earlier UTF-8, claim-history and accounting changes have separate targeted evidence; no exact-final-HEAD full suite claim. |
+
+| [Final source comparison](autonomous/maintenance-ornith-escalation/independent-result.md) | Ornith `sj-a2f73d47a37b` FAILED after 3 calls. Only backend changed from frozen GPT contract. Two behavior failures then truncation; not an arbitration success. Gateway IDs prove Ornith; historical episode's wrong GPT label remains preserved. |
+
+| [Original acceptance](autonomous/independent-acceptance/RESULT.md), [repeats](autonomous/final-acceptance-repeat/RESULT.md), [Blender](independent-blender-regression.md) | Original four cases and four repeats independently passed; accepted native artifacts reopened unchanged. Repeat B-memory cites an older procedure, not repeat A. |
+
+
+
+The full original `7ec6064` regression remains 2454 passed /28 failed /24 skipped. The replacement has 27 former failures passing and 1 prerequisite skip. The original G2 missing-directory/Git failures remain CAUSE_UNRESOLVED; a clean rerun is non-reproduction, not a diagnosed fix. No private evaluator data was copied to isolated test checkouts.
+
+
+
+Campaign source outcomes are 12 jobs: 3 DELIVERED, 9 FAILED; their 29 calls / 39,133 input tokens / 16,609 output tokens / 159.246 active seconds are separate from work orders and supplemental gateway diagnostics. Use the final machine-readable export linked from [pressure results](HIVE_PRESSURE_TEST_RESULTS.md) for the deduplicated campaign aggregate and missing-counter counts. Do not add gateway tokens again or turn canonical nulls into zero.
+
+
+
+The [source manifest](autonomous/source-change-manifest-final.json) and [portable patch](autonomous/source-changes-e6c19f1-to-f541db4.patch) cover 16 commits / 55 paths from the baseline; reverse-apply check passed without mutation. Test and evidence counts overlap and are not additive unique-test totals.
+
+
+
+## Controlled pause, restart and rollback
+
+
+
+Use the existing supervisor controls and allow its active bounded unit to finish. Do not kill a stale PID, delete a lock, force-clear an uncertain lease or reset accounting.
+
+
+
+```powershell
+
+Disable-ScheduledTask -TaskName 'HIVE-supervisor-c5d'
+
+& $hivePython -m hive --store C:/hive-work/demo/c5d supervisor pause
+
+& $hivePython -m hive --store C:/hive-work/demo/c5d supervisor stop
+
+& $hivePython -m hive --store C:/hive-work/demo/c5d supervisor status
+
+# Once the old owner has actually exited and outstanding work is reconciled:
+
+& $hivePython -m hive --store C:/hive-work/demo/c5d supervisor resume
+
+Enable-ScheduledTask -TaskName 'HIVE-supervisor-c5d'
+
+Start-ScheduledTask -TaskName 'HIVE-supervisor-c5d'
+
+```
+
+
+
+Recheck new owner/start token, heartbeat, exact model config and ordinary work after restarting. The final planned pause measured 947.871 s from stop request to new-owner observation; it includes comparison, model restoration, attribution repair and tests, not exit latency. The old owner's exit was first observed 62.216 s after request, an upper bound. An earlier bounded unavailable-model maintenance unit produced a 100.413 s stop; pause/stop is cooperative between units. See [restart receipt](autonomous/maintenance-ornith-escalation/resumed.json).
+
+
+
+Delivered source jobs include pinned-base `change.patch`, `rollback.patch`, manifests and checker evidence. Check the exact base and local edits before applying any patch; model comparison outputs are not automatic replacements for integrated code. To roll back runtime code, prepare a separate checkout at a known revision and run relevant checks before changing the registered launcher. Do not reset this evidence checkout or rewind the canonical Store. Baseline e6c19f1 removes the campaign repairs. Recipe rollback uses `work recipe-rollback <family> --reason <text>` and preserves history; the campaign already exercised rollback to its incumbent.
+
+
+
+Disk headroom was measured, not cleaned by deleting user files. At the sustained window's lowest sample C: had 1,589 MiB free; keep watching actual headroom before new large runs. GPU/RAM admission remains enforced. No extra staging worker/harness or small resident model is needed for continuation.
+
+
+
+## Prioritized continuation and capability limits
+
+
+
+1. For additional maintenance-source research, use the frozen failed contracts, checker and counterexamples to change the hypothesis. Do not blindly repeat either three-attempt GPT/Ornith failure. Correct final Python syntax is necessary but did not satisfy behavior.
+
+2. Test longer uninterrupted offered workload and host-reboot recovery if needed. The completed 85-minute stream, overlapping burst and bounded restarts do not establish multi-hour stability, long-term drift or universal orphan cleanup. Recheck working acceptance artifacts before promotion.
+
+3. Automatic candidate arbitration remains NOT RUN: existing routing is advisory and no valid conflicting answer was produced. A new arbiter should have actual independent candidate/check evidence, not role labels on redundant calls.
+
+4. Weight training and compatible shared-base LoRA switching remain NOT RUN because the inspected install lacks an exercised path. The trainable ranker has two grounded labels, one group and no checkpoint; do not relax readiness or fabricate labels. Current demonstrated learning is reusable procedure memory and bounded recipe adaptation/rollback.
+
+5. Android visual checks, general vision, OBS stress, native lifecycle subphase timing, GPU-kernel overlap and KV/cache effectiveness remain outside established evidence. No additional unused complete top-level acceptance case existed in the authorized snapshot; [unseen-case inventory](autonomous/final-unseen-acceptance/README.md) records the boundary.
+
+
+
+New source episodes now use saved request/provider identities with coverage counts. Legacy missing identities are unknown, and the final old Ornith episode remains mislabeled historically; use its independent gateway result when analyzing it. Do not silently backfill history or treat provider identity as GPU-weight attestation.
+
+
+
+The four final reports, immutable artifacts, source commits, raw exports and independent checks form the handoff. Continue from this exact local candidate and state, with failures and unavailable measurements intact.
+

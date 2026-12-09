@@ -1,0 +1,138 @@
+{
+  "schema": "hive-p10-obs-requirements-v1",
+  "declared_at": "2026-12-06",
+  "declared_before_any_wrapper_code_and_before_any_measurement": true,
+  "status": "FROZEN: written before p10-obs-capture.py, p10-obs-check.py, the fake OBS and any disk-proxy measurement exist and before any OBS, ordinary job or capture has been started. The wrapper and the checker pin this file's sha256 (--expect-requirements-sha256) and refuse to run if it changed. An edit after review means a new requirements file and a new review, never an in-place change.",
+  "question": "While ONE ordinary resident gpt-oss foreground inference job with its native checker runs to its own terminal state, can a finite-owned, isolated portable OBS (OBS-owned sources only) record a complete overlapping interval at the P07-qualified profile, what do OBS and the host report over that interval (frames rendered/skipped/output, render and encode figures, latencies, disk, RAM, VRAM), and does the owned OBS then stop positively and leave nothing of itself behind?",
+  "scope": "Descriptive, one host, one pass, one profile (the P07-qualified Simple/x264/mkv 720x1280 30 fps profile), one ordinary job. It records observations and mechanical facts. It states no threshold, no pass band for any performance figure and no comparison with another configuration.",
+  "non_claims": [
+    "no claim that OBS did or did not slow the gpt-oss job: there is no matched no-OBS baseline in this requirements file; a baseline would be a separate ordinary job under its own requirements",
+    "no GPU-encoder (NVENC) claim: the recorder is the P07-qualified CPU x264 profile; any encoder statistics the GPU reports are recorded as observed",
+    "no claim about Ian's own OBS profile, scenes, plugins or hardware capture; no desktop, window, game, camera, microphone or browser capture, no streaming, no virtual camera",
+    "no claim about CPU-heavy work under OBS: CPU Qwen and training correctly yield to OBS through the existing governor and are neither run nor bypassed here",
+    "no quality claim beyond: the recording decodes completely and its frames can be counted",
+    "the sampler, its websocket requests and its 1 Hz-class text update are themselves load, recorded as a confound, not subtracted",
+    "no canonical selection, activation, checkpoint, config, approval or dispatch write by the wrapper; its only canonical writes are its own disk reservation records",
+    "the wrapper's own receipt is NOT an independent check; the separate checker recomputes from retained bytes"
+  ],
+  "repo": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87", "dirty_tree": "accepted P08/P09/P11 working tree, preserved"},
+  "pins": {
+    "obs64_exe": {"path": "C:/hive-work/p07-apps/obs/portable/bin/64bit/obs64.exe", "sha256": "e79066670cd8e8b95662f4cd417c4fa6f5b0c77e856a7b41c7de0e00059ba6f2", "version_note": "existing installed runtime copied byte-for-byte from C:/Program Files/obs-studio by P07; nothing downloaded or installed"},
+    "runtime_binding": {"path": "C:/hive-work/p07-apps/obs/source-binding-v2.json", "sha256": "42dee8e610e8de82951bfd502a0fe7f03585afda5a98c3f14e29251f07eeeaec", "files": 2398, "bytes": 542086083, "note": "the exact file set and per-file sha256 of the runtime; the P10 runtime copy must equal it exactly (no config tree)"},
+    "p07_tool_not_run": {"path": "cohesive/p07-obs-tool.py", "sha256": "d1d0d76317f19f088468fc91773adbf8d3d82e7ec753509276b26a4cf3a3b564", "rule": "NOT run, NOT imported: it carries old P07 holds/owners and protected P07 paths. Only its lifecycle patterns (GuardedObs, ExclusiveSession, token-checked launch/close, readback) are reused by re-implementation in the P10 wrapper."},
+    "resource_profile": {"path": "scripts/resource_profile.py", "sha256": "8af6392d642dd320f6a1878ae16efe4dd6d20db9ba2b1c209b583c94677792c7", "use": "imported read-only for the stdlib obs-websocket client (Obs, ws_*), the OBS stat keys and nvidia-smi/RAM samplers; streaming requests stay refused by it"},
+    "governor": {"path": "src/hive/local_profile.py", "sha256": "8b464290bbc256672bc31f2d6f9d77b01c82b5238e2b786fe265295bb6d3b972", "rule": "read-only observation via measure()/check(); the governor is never edited, stubbed or bypassed; it detects ANY obs64.exe image by name"},
+    "disk_admission": {"path": "src/hive/disk_admission.py", "sha256": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede"},
+    "frozen": {"src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15", "src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841"},
+    "media_tools": {"runtime_json": "C:/Users/ianmy/AppData/Local/MOM-Consolidation-20261203/runtime.json", "sha256": "c85580d0108018fc647176b4920ccadb78b4ac6c7ba88ad0a3fe8eb823cdc0a3", "use": "ffprobe/ffmpeg exactly as the P07 observer resolves them"}
+  },
+  "ownership": {
+    "unit": "ONE owned obs64.exe process spawned by the wrapper with its own subprocess handle. The wrapper session first writes <run>/session.json (wrapper pid + start token, requirements sha256, run root) before any other byte of the run root exists; the owned OBS's exact pid and process start token (storage._start_token) are written to <run>/owner.json immediately after the spawn and BEFORE any websocket request or record effect (the runtime copy and generated config necessarily precede the spawn and are covered by session.json). Every later request, close and readback re-verifies pid + token + listener pid + executable sha256; a mismatch refuses the action (stale generation) exactly as P07 GuardedObs did.",
+    "no_name_targeting": "no taskkill/Stop-Process/kill by image name, no process enumeration used to select a victim. The only process ever signalled is the owned Popen handle, after the token check.",
+    "single_owner_of_session": "a named OS mutex Local\\HIVE_P10_OBS_portable serializes sessions; a second owner is refused. A stale owner file whose pid+token is still live is refused (reconcile first).",
+    "port": 27110,
+    "port_rule": "127.0.0.1:27110 must have no listener before configuration; after start the sole listener's owning pid must equal the owned pid; after stop no listener remains. P07's port 27071 is never used.",
+    "unrelated_obs": "preflight refuses if ANY obs64.exe process exists (the governor treats any obs64.exe as an interactive OBS profile, so an unrelated one is also a blocker for the ordinary job); its pid/start/path are recorded and nothing is closed on its behalf.",
+    "reservation_owner": "the long-lived wrapper session process itself reserves (disk_admission.reserve) so the owner pid/token is alive for the whole run, and releases in finally: outcome ok only for CLOSED_CLEAN; error when failure occurred but the owned process and port are confirmed gone and evidence is retained; unknown (kept UNCERTAIN) when exit of the owned process is not confirmed. Demands are supplied by root from the plan and are never reduced by the wrapper.",
+    "no_original_writes": "the wrapper never writes under %APPDATA%/obs-studio, C:/Program Files/obs-studio, the P07 portable tree, the P07 accepted artifacts or any cohesive file except its own new p10-obs-* outputs. Before and after hashes of those protected sets are retained."
+  },
+  "runtime_and_config": {
+    "run_root": "root-chosen, e.g. C:/hive-work/p10-obs/run-001; layout: portable/ (runtime copy + new config), out/, tmp/, native/, control/, evidence/",
+    "runtime_copy": "copy of the P07 portable tree WITHOUT its config directory into <run>/portable, every file sha256-verified against runtime_binding and the file set compared for equality (no extra, no missing); then portable_mode.txt created. No hard link, junction or symlink is used (disk admission refuses linked trees and a hard link would share bytes with a protected tree).",
+    "config": "generated fresh into <run>/portable/config/obs-studio only: obs-websocket (server_port 27110, auth_required true, random 24-byte hex password held only in the session process memory and the generated config), global.ini, user.ini, profile P10, scene collection P10, no camera/microphone/desktop audio devices",
+    "profile": {"Mode": "Simple", "RecFormat2": "mkv", "RecQuality": "Small", "RecEncoder": "x264", "UseAdvanced": false, "RecRB": false, "StreamEncoder": "x264 (never started)", "Video": "BaseCX=OutputCX=720 BaseCY=OutputCY=1280 FPSType=0 FPSCommon=30 ColorFormat=NV12 ColorSpace=709 ColorRange=Partial", "Audio": "SampleRate 48000 Stereo, no audio sources", "FilePath": "<run>/out", "basis": "identical to the P07-qualified profile except names, port and paths"},
+    "launch_argv": ["<run>/portable/bin/64bit/obs64.exe", "--portable", "--profile", "P10", "--collection", "P10", "--scene", "P10", "--minimize-to-tray", "--disable-updater", "--only-bundled-plugins", "--disable-missing-files-check"],
+    "launch_env": "TEMP/TMP/TMPDIR = <run>/tmp, PYTHONDONTWRITEBYTECODE=1; no other change; window hidden (STARTF_USESHOWWINDOW, SW_HIDE) as in P07",
+    "native_output": "obs64 stdout and stderr are redirected to files <run>/native/obs.stdout.txt and obs.stderr.txt INSIDE the admitted run root (never DEVNULL, never the console)",
+    "inherited_constants": {"CONNECT_DEADLINE_S": 35, "SHUTDOWN_GRACE_S": 20, "origin": "carried unchanged from the P07-qualified launch() and close_owned(); they bound liveness waits for OBS to expose its websocket (CONNECT_DEADLINE_S, which also bounds the wait for the first recorded bytes after StartRecord) and to exit (SHUTDOWN_GRACE_S), NOT the capture duration; reviewers should treat them as inherited, not tuned"}
+  },
+  "scene_and_sources": {
+    "policy": "OBS-owned synthetic sources ONLY. No image, window, display, game, browser, media, camera, audio-input or desktop capture source is ever created. After creation the scene item list and input list are read back and must equal exactly the three items below; anything else fails the preflight of the capture before recording starts.",
+    "items": [
+      {"name": "P10 background", "kind": "color_source (the newest kind id the running OBS lists: color_source_v3 then _v2 then color_source)", "settings": "fixed color, 720x1280"},
+      {"name": "P10 scroll", "kind": "text_gdiplus (newest listed: text_gdiplus_v3, _v2)", "settings": "fixed public text 'HIVE P10 OBS REHEARSAL', large font", "filter": "scroll_filter (OBS built-in) with a constant speed_x, loop true: continuous motion with no wrapper traffic, so the encoder is not fed a static picture"},
+      {"name": "P10 sequence", "kind": "same text kind", "settings": "wrapper rewrites the text once per sample to 'SEQ <n> <wall seconds with 3 decimals>' via SetInputSettings; the sequence ties decoded frames to sample times for a reviewer and is part of the recorded load"}
+    ],
+    "kind_discovery": "kinds are resolved from GetInputKindList / GetSourceFilterKindList of the running OBS; a missing kind is a recorded refusal (CAPTURE_SOURCE_UNAVAILABLE) with no substitute source of any other family",
+    "private_media": "no private evaluator media, reserved TV, P08 oracle or user media is read; the only inputs are constants in the wrapper source"
+  },
+  "task_overlap": {
+    "task": "ONE ordinary resident gpt-oss foreground inference job with its native checker, dispatched LATER by root through the ordinary job path. The wrapper does not dispatch, own, time-limit, retry or grade it and never touches a model, LM Studio or any model server.",
+    "governor_note": "ordinary gpt-oss foreground inference may pass the existing OBS profile; CPU-heavy work (CPU Qwen, training) yields while obs64.exe runs. The wrapper does not alter this; it records local_profile.check() results (see observations.governor).",
+    "control_files": {
+      "dir": "<run>/control",
+      "wrapper_writes": ["ready.json: written only after the record is ACTIVE, outputBytes has been observed above zero and at least one full sample row exists; carries owner pid/token, record_started_wall, first_sample_wall, run_root"],
+      "root_writes": ["job-started.json {job_id, dispatched_wall} AFTER ready.json exists", "job-finished.json {job_id, terminal_state, finished_wall, checker (root's native checker record, verbatim), model_identity, notes} when the ordinary job reaches ANY terminal state, including its own timeout", "abort.json {reason} optional"],
+      "rule": "wall clocks are time.time() on this host. The capture duration is governed ONLY by the ordinary job's own existing timeout and terminal state: the wrapper imposes no capture time budget, token budget or retry count of its own."
+    },
+    "stop_rule": "after job-finished.json is observed the sampler takes exactly one further complete sample row, then stops. If abort.json appears, or the root process (--root-pid/--root-token, optional) is gone, or the owned OBS exits unexpectedly, or the reservation's recording allowance is reached, the wrapper performs the same positive stop and records the reason; the run is then not ACCEPTED.",
+    "interval_coverage_requirement": "recording must cover the COMPLETE job interval: record_started_wall < job.dispatched_wall and record_stopped_wall > job.finished_wall, with at least one sample row with record_active true strictly before dispatched_wall, at least one inside the job interval and at least one after finished_wall. Counts are reported, no minimum count is invented beyond these three."
+  },
+  "sampling": {
+    "interval_s": 2,
+    "interval_origin": "carried from scripts/resource_profile.py sample --interval default 2; a measurement parameter, not a threshold; root may pass another and the value used is recorded",
+    "row_fields": {
+      "wall": "time.time() when the row started", "sequence": "n written to P10 sequence",
+      "obs": "GetStats: cpuUsage, memoryUsage, activeFps, averageFrameRenderTime, renderSkippedFrames, renderTotalFrames, outputSkippedFrames, outputTotalFrames, availableDiskSpace",
+      "record": "GetRecordStatus: outputActive, outputPaused, outputDuration, outputBytes", "stream": "GetStreamStatus.outputActive (must be false in every row)",
+      "latency_ms": "websocket round-trip of each request in the row, measured with time.perf_counter around the whole request/response",
+      "gpu": "nvidia-smi: memory.used, memory.total, utilization.gpu, encoder.stats.sessionCount/averageFps/averageLatency",
+      "ram": "GlobalMemoryStatusEx total/available MiB; working set (bytes) of the owned OBS pid via GetProcessMemoryInfo; working set of any root-supplied --watch-pid pid:token pairs (e.g. the model server) after token check",
+      "disk": "bytes of <run>/out and <run>/ whole run root by bounded scandir (never following links), free bytes of the run volume",
+      "unavailable": "a field that cannot be read is written as null with a reason in row.unavailable; it is never filled, interpolated or carried forward"
+    },
+    "sample_failure": "a failed OBS request in a row is recorded in that row and counted; it does not end the run by itself unless the owned process is gone or the ownership check fails",
+    "stats_reading": "frame figures are DELTAS of OBS counters between two named rows (record start row, job-start row, job-finish row, final row); no absolute counter is interpreted"
+  },
+  "stop_and_flush": {
+    "sequence": ["(1) final sample row after job-finished", "(2) StopRecord request, response outputPath read", "(3) GetRecordStatus polled until outputActive false, or the owned process is gone", "(4) websocket closed", "(5) WM_CLOSE posted to every top-level window whose owner pid equals the owned pid (P07 close_owned pattern); wait SHUTDOWN_GRACE_S for exit with the token verified before and after", "(6) if still alive: terminate the OWNED Popen handle only after the token check, record method=forced and classify the run FORCED_STOP (never ACCEPTED), wait for exit", "(7) after exit: confirm pid gone by token, no listener on 27110, output file size equal across two reads separated by the muxer-closed exit, file non-empty"],
+    "unconfirmed_exit": "if the owned process cannot be confirmed exited, the reservation is released as unknown (UNCERTAIN) and the receipt says so; nothing else is done and no name-based kill is attempted",
+    "positive_output_flush": "the recording is only read after the owned process has exited (OBS closes the muxer then), exactly the P07 correction; a recording read while OBS still lived is invalid"
+  },
+  "observations_recorded_no_thresholds": {
+    "frames": "render total/skipped and output total/skipped deltas over: whole recording, the job interval, pre-job and post-job windows; decoded video frame count (ffprobe -count_packets/-count_frames) and duration; the two are reported side by side with their difference, not judged",
+    "render_encode": "averageFrameRenderTime, activeFps, OBS cpuUsage/memoryUsage min/mean/max over each window; nvidia-smi encoder sessions/fps/latency as read (x264 is CPU, so zero GPU encoder sessions is an expected observation, not a pass criterion)",
+    "latency": "websocket round-trip ms (min/mean/max per window); StartRecord request to first outputBytes>0 (ms); StopRecord request to outputActive false (ms); StopRecord to process exit (ms); and the ordinary job's own wall time exactly as root records it, with no comparison",
+    "disk": "bytes of out/, run root, recording file; free bytes of the volume per row; OBS availableDiskSpace; growth of the reservation's recording allowance consumed",
+    "ram": "host available MiB per row (min), OBS working set, watched pids' working sets",
+    "vram": "nvidia-smi memory.used/total per row (peak and minimum free), whichever process holds it; the wrapper does not attribute VRAM to processes",
+    "governor": "at the first sample, during the job interval and after stop: local_profile.measure() obs_running flag, and the outcome (value or exact ValueError text) of local_profile.check(root, 'local_inference') and of check(root, 'local_training') and of check(root, 'local_inference', demand=a CPU demand), recorded verbatim; the existing design predicts the first reports profile interactive_obs and the others refuse with 'interactive OBS profile excludes ...', and a missed prediction is a reported result, not a criterion change",
+    "sampler_load": "the wrapper process's own working set and CPU seconds (GetProcessTimes) at start and end"
+  },
+  "acceptance": {
+    "ids_executed_by_checker": [
+      "C01 requirements_pinned: checker and wrapper recorded this file's sha256 and it equals the file now",
+      "C02 owner_recorded_first: session.json (wrapper pid+token) exists and precedes every other run-root file by mtime; owner.json (OBS pid+token) exists, precedes the first retained websocket evidence (first sample row, scene readback) and its pid/token match the receipt's launch identity",
+      "C03 runtime_exact: runtime copy file set and every sha256 equal the binding; obs64.exe sha equals the pin",
+      "C04 config_isolated: only the generated P10 config exists under portable/config; no P07 or AppData path appears in the launch argv, logs' config path or evidence",
+      "C05 sources_exact: scene/input readback equals exactly the three allowed items; no capture-family kind anywhere in the retained scene json",
+      "C06 no_stream: every sample row has stream outputActive false and no StartStream/ToggleStream was issued (the client refuses them)",
+      "C07 interval_covered: the ordering and the three-window sample presence in task_overlap.interval_coverage_requirement hold, computed from retained rows and job files by the checker",
+      "C08 samples_honest: every row has either the field or a null with a reason; row walls are strictly increasing; counters never decrease within the recording",
+      "C09 positive_stop: StopRecord was acknowledged, record inactive observed, owned pid gone by token, no listener on 27110, stop method is graceful (forced or unconfirmed = FAILED)",
+      "C10 output_flushed: recording exists, non-empty, size equal across two reads after exit, ffprobe parses one video stream with the profile's dimensions, full ffmpeg -xerror decode succeeds, decoded frame count > 0 and recorded",
+      "C11 outputs_bound: receipt output hashes equal the retained files; samples.jsonl and receipt agree on counts",
+      "C12 protected_unchanged: before/after hashes of the original AppData OBS tree, the P07 portable config tree, the P07 accepted artifacts and the P07 runtime binding are equal; a difference is reported with its file names and classified UNATTRIBUTED unless the owner pid appears in the writer evidence",
+      "C13 job_bound: job-started.json and job-finished.json exist, the job id matches, finished_wall > dispatched_wall, terminal_state present, checker record present verbatim, model_identity names a gpt-oss resident backend (string check only; whether it was really gpt-oss is the root's and the independent reviewer's reading of the ordinary job record)",
+      "C14 reservation_settled: the wrapper's disk reservation exists, is RELEASED with the outcome the run's classification requires, and its demands equal the plan's; an UNCERTAIN or live record fails",
+      "C15 no_leftovers_live: (checker --live) no obs64.exe process, no listener on 27110, no owned-process file whose pid+token is live",
+      "C16 governor_recorded: the three local_profile outcomes are present verbatim in the retained governor observation, with the actual error texts; the CPU-demand and training refusals are NOT bypassed (their presence is recorded; whether they matched the prediction is reported)"
+    ],
+    "classifications": {
+      "ACCEPTED_MECHANICAL": "C01-C16 all pass. This asserts the rehearsal was owned, covered the job, was positively stopped and its evidence recomputes; it asserts no performance finding.",
+      "FAILED": "any C-check fails; the failing ids and details are listed; every retained byte stays",
+      "FORCED_STOP": "owned process needed a forced terminate (C09 fails by definition)",
+      "UNCONFIRMED_EXIT": "owned exit not confirmed; reservation UNCERTAIN"
+    },
+    "predictions": ["governor: check('local_inference') reports interactive_obs; check('local_training') and a CPU-heavy demand refuse while OBS runs", "stream outputActive false in every row", "outputSkippedFrames and renderSkippedFrames deltas are reported whatever they are"],
+    "no_other_criteria": "no frame-rate floor, no skipped-frame ceiling, no CPU/RAM/VRAM/latency band, no minimum duration is a criterion"
+  },
+  "fake_validation_only_before_review": "everything above that needs a real OBS is validated before review ONLY against a fake obs-websocket process and synthetic receipts inside the separately admitted C:/hive-work/p10-obs-prep scratch; no real obs64.exe, browser, model, LM Studio, desktop capture or ordinary job is started.",
+  "disk_plan_requirement": "the plan reports exact measured quantities: runtime copy bytes from the binding (542086083), the measured generated config/log bytes of the installed runtime's two prior launches, per-sample row bytes from the real row schema, and the bytes/second of a synthetic 720x1280x30 x264 crf23 veryfast stream measured with the installed ffmpeg on two synthetic contents (a proxy for the OBS recording, labelled as such). The recording allowance is a formula over the ordinary job's own timeout (root supplies it): demand = runtime_bytes + config_logs_bytes + rows_bytes_per_s*T + recording_bytes_per_s_max*T, with T = job timeout + one sample interval + shutdown grace; no extra margin is invented. The wrapper stops the capture with reason RECORDING_ALLOWANCE_REACHED if outputBytes plus the other growth reaches the reservation.",
+  "root_later_must": [
+    "make a live disk reservation for the real demand (owner = the wrapper session process via the wrapper's own reserve call; root provides --demand values from the plan) under its own hold proof",
+    "verify no unrelated obs64.exe and nothing on port 27110 (the wrapper preflight also does), and keep the original AppData OBS and the P07 profiles and accepted artifacts unchanged",
+    "start the wrapper session (preflight -> start), wait for control/ready.json, THEN dispatch the ordinary resident gpt-oss job with its native checker, write job-started.json with the dispatch time, write job-finished.json at ANY terminal state, let the wrapper stop, then run the independent checker with --live",
+    "not run the P07 wrapper, not reuse P07 holds or owner files, not use the governor bypass of any kind"
+  ]
+}

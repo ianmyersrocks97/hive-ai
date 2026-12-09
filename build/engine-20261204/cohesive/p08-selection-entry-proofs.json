@@ -1,0 +1,49 @@
+{
+  "threadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Ac139b090-12cf-4471-b465-584b412e4f92",
+  "proofs": [
+    {
+      "task_position": 0,
+      "commands": [
+        {
+          "position": 2,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Ac139b090-12cf-4471-b465-584b412e4f92",
+          "itemId": "turn-item:provider:claudeAgent:native-item:toolu_01E4kGp5paqtg4HKi1vibtzJ",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Ac139b090-12cf-4471-b465-584b412e4f92:ordinal:1",
+          "messageId": null,
+          "createdBy": null,
+          "creationSource": null,
+          "type": "command_execution",
+          "status": "completed",
+          "title": null,
+          "text": "$ cd C:/hive-work/cmp && git rev-parse --show-toplevel && git branch --show-current && git rev-parse HEAD && git status --short | head -50\nC:/hive-work/cmp\nbuild/prototype\n561aa33f0887cd6b1d135939e04327a4ba83fd87\n M build/campaign-5d/ops/run-supervisor.cmd\n M build/engine-20261204/ENGINE_BUILD_RESULT.md\n M build/engine-20261204/HIVE_LEARNING_AND_MODEL_LIFECYCLE.md\n M build/engine-20261204/HIVE_PRESSURE_TEST_RESULTS.md\n M build/engine-20261204/HIVE_RESUME_HANDOFF.md\n M build/engine-20261204/cohesive/CAPABILITY_DELTA.md\n M build/engine-20261204/cohesive/NEXT_PROMPT_PACKETS.md\n M build/engine-20261204/cohesive/P02_SHARED_CONTRACT.md\n M build/engine-20261204/cohesive/PROMPT_LEDGER.md\n M configs/local_profile.json\n M docs/ENGINE_RUNBOOK.md\n M docs/WORK_ORDER_RUNBOOK.md\n M scripts/lmstudio_lifecycle.mjs\n M src/hive/bounded.py\n M src/hive/checkpoint_manager.py\n M src/hive/cli.py\n M src/hive/compositions.py\n M src/hive/console.html\n M src/hive/console.py\n M src/hive/disk_admission.py\n M src/hive/engine_tools.py\n M src/hive/executable_skills.py\n M src/hive/lineage.py\n M src/hive/m2_model.py\n M src/hive/memory_store.py\n M src/hive/research_tools.py\n M src/hive/resource_leases.py\n M src/hive/skill_specialist.py\n M src/hive/source_workflow.py\n M src/hive/storage.py\n M src/hive/supervisor.py\n M src/hive/task_packet.py\n M src/hive/usage_ledger.py\n M src/hive/work_orders.py\n M tests/test_campaign_gateway.py\n M tests/test_compositions.py\n M tests/test_dispatch_gate.py\n M tests/test_gateway_timing.py\n M tests/test_lineage.py\n M tests/test_resident_trial.py\n M tests/test_supervisor.py\n M tests/test_work_orders.py\n?? build/campaign-5d/ops/attempts-before-adopt.jsonl\n?? build/campaign-5d/ops/supervisor.log\n?? build/campaign-5d/ops/targeted-c5dh17.log\n?? build/campaign-5d/ops/targeted-d42b879.log\n?? build/campaign-5d/ops/targeted-e1f521b.log\n?? build/campaign-5d/ops/targeted-f94e766.log\n?? build/campaign-5d/suite-S0.log\n?? build/campaign-5d/suite-S0b.log\n\nShell cwd was reset to D:\\",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:38:07.942Z"
+        }
+      ]
+    },
+    {
+      "task_position": 55,
+      "commands": [
+        {
+          "position": 56,
+          "visibility": "local",
+          "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ae07ed4da-030c-4b35-bf8b-8a619460d39f%3Adelegate-task%3Ac139b090-12cf-4471-b465-584b412e4f92",
+          "itemId": "turn-item:provider:claudeAgent:native-item:toolu_013RNoWHatyi23QJBVRY1PbB",
+          "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ae07ed4da-030c-4b35-bf8b-8a619460d39f%253Adelegate-task%253Ac139b090-12cf-4471-b465-584b412e4f92:ordinal:2",
+          "messageId": null,
+          "createdBy": null,
+          "creationSource": null,
+          "type": "command_execution",
+          "status": "completed",
+          "title": null,
+          "text": "$ cd C:/hive-work/cmp && git rev-parse --show-toplevel && git branch --show-current && git rev-parse HEAD && sha256sum src/hive/selection_pipeline.py tests/test_selection_pipeline.py && timeout 60 env PYTHONPATH=C:/hive-work/cmp/src PYTHONDONTWRITEBYTECODE=1 C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -X utf8 - <<'EOF'\nimport json, sqlite3\nfrom pathlib import Path\nfrom hive.storage import _start_token\ndb = sqlite3.connect(Path('C:/hive-work/demo/c5d/hive.sqlite3').resolve().as_uri() + '?mode=ro', uri=True, timeout=5)\ndb.execute('PRAGMA query_only=1')\nh = json.loads(db.execute(\"SELECT value FROM kv WHERE key=?\", ('resources/disk/dk-62d21e5abd16',)).fetchone()[0])\nprint(h['state'], h['pid'], h['token'], _start_token(h['pid']) == h['token'])\nEOF\nC:/hive-work/cmp\nbuild/prototype\n561aa33f0887cd6b1d135939e04327a4ba83fd87\nd869baa20e25786ae7392914fe640503ecd42577e160782a34a83adfafa0aa31 *src/hive/selection_pipeline.py\ndcef2eb5cab0878016ca654610fa28390397abc4d24a12212f04ccff7ff83912 *tests/test_selection_pipeline.py\nRESERVED 38048 134409963067554557 True\n\nShell cwd was reset to D:\\",
+          "textTruncated": false,
+          "nextTextOffset": null,
+          "updatedAt": "2026-12-06T02:51:28.025Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "p09-qwen-independent-parent-field-correction-v1",
+  "at": 1796588491.5165062,
+  "authority": "p09-root-canonical-readback",
+  "review_sha256": "b1841fc207fa55a06a83a8cbdbb6d2692689607fd026b97ab2077316d22a0218",
+  "incorrect_claim": "Canonical child lease records have no parent field.",
+  "correction": "All three canonical child leases explicitly store occupancy_parent=rl-220984473320. The independent report appears to have searched a differently named field. Original report retained unchanged.",
+  "canonical_records": [
+    {
+      "rid": "rl-2a0dc02b85ea",
+      "state": "SETTLED",
+      "occupancy": "until_completion",
+      "occupancy_model": "peft:bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+      "occupancy_parent": "rl-220984473320",
+      "physical_demand": {
+        "cpu_threads": 0,
+        "device": "cpu",
+        "ram_mib": 0
+      },
+      "pid": 26040,
+      "token": "134410610508866080"
+    },
+    {
+      "rid": "rl-1fe721a9eb67",
+      "state": "SETTLED",
+      "occupancy": "until_completion",
+      "occupancy_model": "peft:bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+      "occupancy_parent": "rl-220984473320",
+      "physical_demand": {
+        "cpu_threads": 0,
+        "device": "cpu",
+        "ram_mib": 0
+      },
+      "pid": 26040,
+      "token": "134410610508866080"
+    },
+    {
+      "rid": "rl-2fdfac66c597",
+      "state": "SETTLED",
+      "occupancy": "until_completion",
+      "occupancy_model": "peft:bae6efed7474f78fd50f90162e57348f80d38f3ded932455c705ba8ef3ebcbd2",
+      "occupancy_parent": "rl-220984473320",
+      "physical_demand": {
+        "cpu_threads": 0,
+        "device": "cpu",
+        "ram_mib": 0
+      },
+      "pid": 26040,
+      "token": "134410610508866080"
+    }
+  ],
+  "effect": "Strengthens the same-process CPU ownership join evidence; no task-success label or usage change."
+}

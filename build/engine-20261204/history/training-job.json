@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-04",
+  "status": "BLOCKED_PREREQUISITES",
+  "existing_interface": "python -m hive --store C:/hive-work/demo/c5d work adapter-plan",
+  "implementation": "src/hive/adapter_learning.py:plan exports a content-addressed dataset and prerequisite queue; it does not call a trainer.",
+  "dataset": {
+    "ref": "artifacts/b2305b3a28d3a6520ca99fb194e890cba25e224d1fefe3d71af736e790d2f1e0.json",
+    "qualified_examples": 4,
+    "groups": 2,
+    "group_ids": ["e01ca1e2c104bb93f8f3ebeda00dd295d398903f9a1da9b8b798eca2048cfcaa", "d6cfbe6aa5875110977e55ac6c4690aa9dc5e24035f605291a0e8199d13895f8"],
+    "provenance": "real examples from settled live inference receipts and fixed-observer accepted actions",
+    "dedup_key": "digest({group: source_group, request: request_ref, output: accepted_output})",
+    "split": "input artifact lineage before augmentation",
+    "holdout": "MISSING: both groups currently train. Preserve this split; acquire at least a third distinct real input group whose holdout assignment is untouched.",
+    "excluded": 2,
+    "excluded_reason": "action was not accepted by the fixed observer"
+  },
+  "training_spec_not_dispatched": {
+    "served_base": {"id": "openai/gpt-oss-20b", "format": "GGUF MXFP4", "path": "D:/LMStudio/models/lmstudio-community/gpt-oss-20b-GGUF/gpt-oss-20b-MXFP4.gguf", "sha256": "65d06d31a3977d553cb3af137b5c26b5f1e9297a6aaa29ae7caa98788cde53ab", "context": 32768, "endpoint": "http://localhost:1234/v1"},
+    "trainable_checkpoint": "MISSING: serving GGUF is not a PEFT trainable base; identify owned checkpoint, tokenizer and template with hashes.",
+    "trainer_method": "PEFT LoRA only after compatible train/serve manifest",
+    "required_modules": ["torch", "transformers", "peft", "safetensors"],
+    "observed_modules": {"torch": false, "transformers": false, "peft": false, "safetensors": false},
+    "target_modules": "UNRESOLVED until chosen checkpoint architecture is inspected",
+    "adapter_format_and_serving_selection": "UNVERIFIED through actual LM Studio serving API",
+    "max_steps": 30,
+    "wall_clock_seconds": 600,
+    "memory_owner": "existing canonical resource_leases local_training lease and current resource gate",
+    "holdout_evaluation": "untouched source group; compare incumbent and candidate against fixed observer",
+    "output": "content-addressed canonical Store checkpoint only after all missing inputs and environment are resolved",
+    "save_reload": "reload checkpoint in fresh process; compare deterministic actions; then separately verify serving adapter identity/selection before activation",
+    "parameter_updates": 0,
+    "training_executed": false
+  },
+  "exact_blocker": "Collect at least three distinct qualified real input groups, including an untouched held-out group; currently 2. Provision/select torch, transformers, peft and safetensors; resolve owned trainable base/tokenizer/template; verify adapter export and selection through actual serving API.",
+  "next_command": {"owner": "HIVE operator", "command": "$env:PYTHONPATH='C:/hive-work/cmp/src'; python -m hive --store C:/hive-work/demo/c5d work adapter-plan", "when": "After new independently accepted real input group; no trainer invocation exists while this adapter plan remains blocked."}
+}

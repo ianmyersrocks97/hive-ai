@@ -1,0 +1,118 @@
+{
+  "schema": "hive-p05-route-coverage-v1",
+  "at": 1796502883.6295745,
+  "source_aggregate": "a9b6fdbb7a421aff8f31d24a544487be0786bc33bdf7275d789364b8c1cf44cb",
+  "canonical_task": "sj-f37f0b3aa94a",
+  "state": "DELIVERED",
+  "outcome": "VERIFIED",
+  "requirement_revision": 2,
+  "context_revision": 3,
+  "qualification": "Actual same unfinished task across supported T3-owned native Codex and Claude host callback paths. Portable new-session transfer. Independent PASS_SCOPED_STATIC and PASS_SCOPED_RUNTIME; procedure deviation retained.",
+  "native_author_calls": [
+    {
+      "phase": "phase1",
+      "task_id": "sj-f37f0b3aa94a",
+      "operation_id": "sj-f37f0b3aa94a/r1/propose#1",
+      "invocation_id": "f6af36a2088546638d22b7499f72e636",
+      "route": "t3-codex",
+      "provider": "codex",
+      "actual_model": "gpt-6.1-sol",
+      "native_task_id": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A771571aa-aceb-4751-8433-de7083fd8784",
+      "native_thread_id": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A771571aa-aceb-4751-8433-de7083fd8784",
+      "native_status": "completed",
+      "native_pending_children": false,
+      "request_digest": "889318ff5cc37581f8dd4ac1d58d920b60e91bb02f4668cdf16d6d1ce67d73d7",
+      "callback": {
+        "accepted": false,
+        "late": true,
+        "reason": "late: received after the request deadline 1796500534.1591115; kept as evidence only (the invocation stays HOST_PENDING until superseded with evidence)",
+        "result_ref": null,
+        "receipts_ref": "artifacts/d743baaaf00dd26d72c6ddc1842b482f2646b33d9193b2e65fa347f6711db8be.json"
+      },
+      "usage": null,
+      "cache": null,
+      "terminal_receipt": "p05-phase1-native-receipts.json"
+    },
+    {
+      "phase": "phase1retry",
+      "task_id": "sj-f37f0b3aa94a",
+      "operation_id": "sj-f37f0b3aa94a/r1/propose#1",
+      "invocation_id": "a49a758b004a4bddad966ccca02c0ba8",
+      "route": "t3-codex",
+      "provider": "codex",
+      "actual_model": "gpt-6.1-sol",
+      "native_task_id": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Adf526723-75bc-4c13-be03-207bb56bbdd3",
+      "native_thread_id": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Adf526723-75bc-4c13-be03-207bb56bbdd3",
+      "native_status": "completed",
+      "native_pending_children": false,
+      "request_digest": "5ca212ecab0d13a05d26e977030568b709b212a13adbd09d6d6681fceeb5d31d",
+      "callback": {
+        "accepted": true,
+        "duplicate": false,
+        "result_ref": "artifacts/c50b68c4fcf9614be19cea3592787743a8162a0181647ddce36dd75794261178.json",
+        "status": "OK"
+      },
+      "usage": null,
+      "cache": null,
+      "terminal_receipt": "p05-phase1retry-native-receipts.json"
+    },
+    {
+      "phase": "phase2",
+      "task_id": "sj-f37f0b3aa94a",
+      "operation_id": "sj-f37f0b3aa94a/r2/propose#2",
+      "invocation_id": "087c528204cb45c0b5d212e1ded43dfc",
+      "route": "t3-claude",
+      "provider": "claudeAgent",
+      "actual_model": "claude-sonnet-5-5",
+      "native_task_id": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Ae1ce59c4-b203-41b6-9ca4-39ea1c9af1e8",
+      "native_thread_id": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Ae1ce59c4-b203-41b6-9ca4-39ea1c9af1e8",
+      "native_status": "completed",
+      "native_pending_children": false,
+      "request_digest": "175e9362721aa3076cf0eb952fac52184e38a3d9a7ab489860c860ea15ebfc27",
+      "callback": {
+        "accepted": true,
+        "duplicate": false,
+        "result_ref": "artifacts/7ab198b6d1b121a6321cde1c65b9d518d40ffc96e82827069423b603955960a0.json",
+        "status": "OK"
+      },
+      "usage": null,
+      "cache": null,
+      "terminal_receipt": "p05-phase2-native-receipts.json"
+    }
+  ],
+  "canonical_effect_writer": "Existing HIVE source workflow alone",
+  "protocol": {
+    "current_nested_instruction_fingerprint": "f3acce13aa13d5620496bb8f229e47e99deeec3f8b4eddf20b15a3dbeac7c4e5",
+    "late_correction": true,
+    "dirty_rename_and_source_edit": true,
+    "compaction_prefix_through": 359,
+    "suffix_event_once": 361,
+    "semantic_payload_surface": "p05-suffix-payload-surface.json",
+    "stale_branch_refused": true,
+    "current_branch_merge_once": true,
+    "callback_duplicates_inert": true,
+    "original_effects_unchanged": true,
+    "native_session_health": "unobserved in portable packet; actual terminal completion receipts separate from Body identity"
+  },
+  "a05": "p05-a05-disposition.json",
+  "projects": "p05-project-surface-proof.json",
+  "older_artifact": "p05-provenance-surface.json",
+  "usage": "p05-context-work.json",
+  "resource_deviation": "p05-native-author-deviation.json",
+  "not_claimed": [
+    "ACP negotiation/stream/control/reconnect",
+    "Native T3 /side or full A01/R1/R2 UI qualification",
+    "OpenCode -s resume",
+    "Native KV or prompt cache continuity",
+    "Model-weight training",
+    "Generic all-provider transfer qualification",
+    "Perfect P01 destination compliance by native author"
+  ],
+  "preserved": [
+    "P02 native Blender same-Body and lost-ack outcomes",
+    "P03 DELIVERED and old cohort3/9",
+    "P04 VERIFIED r2 and selected side promotion correction",
+    "Android AWAITING_CHECK",
+    "All12objectives and48/15dispositions"
+  ]
+}

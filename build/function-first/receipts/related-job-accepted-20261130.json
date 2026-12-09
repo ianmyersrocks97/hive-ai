@@ -1,0 +1,491 @@
+{
+  "artifact_refs": {
+    "evidence_ref": "artifacts/3756ca4b923f3dab1448e5c8749c15fa5488ad641c0395d614e57ae928a543e5.json",
+    "manifest_ref": "artifacts/31ba3b275d8d9ee1c74e9a924357dcbdcc012034e3a420efd0fc848ad64eb983.json"
+  },
+  "attempts": 0,
+  "blocker": null,
+  "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+  "capture": {
+    "data_kind": "real",
+    "episode_ref": "artifacts/c5702a04ad6713c0574bbb89f150d3e70b728edcb17cb1268d04530416df6315.json",
+    "grounded": true,
+    "skill_id": "sk-d5874fbcac51",
+    "state": "EVIDENCE_ADDED",
+    "version": 1
+  },
+  "contract_ref": "artifacts/d535ad2bd1216557c163de1be86045fbf7962b98e5bdb5dfe1e4bcf7476dc81f.json",
+  "created_at": "2026-11-30T23:29:49+00:00",
+  "episode": {
+    "allowed_files": [
+      "app/src/main/java/com/mominc/alarm2048/MainActivity.kt"
+    ],
+    "artifact_refs": {
+      "deliver_dir": "D:\\hive-source-jobs\\sj-d535ad2bd121\\deliver",
+      "evidence_ref": "artifacts/3756ca4b923f3dab1448e5c8749c15fa5488ad641c0395d614e57ae928a543e5.json",
+      "manifest_ref": "artifacts/31ba3b275d8d9ee1c74e9a924357dcbdcc012034e3a420efd0fc848ad64eb983.json",
+      "patch": "D:\\hive-source-jobs\\sj-d535ad2bd121\\deliver\\change.patch",
+      "rollback_patch": "D:\\hive-source-jobs\\sj-d535ad2bd121\\deliver\\rollback.patch"
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "checks": [
+      {
+        "exit": 0,
+        "log": "D:\\hive-source-jobs\\sj-d535ad2bd121\\logs\\2-gradle-unit-tests-and-debug-build.log",
+        "name": "gradle-unit-tests-and-debug-build",
+        "status": "PASS"
+      },
+      {
+        "exit": null,
+        "log": "artifacts/bb8c3b6862098523df574f22c3743eb94b6c9f344e840cc7c38ba14944139673.json",
+        "name": "visual:visual",
+        "status": "PASS"
+      }
+    ],
+    "job_id": "sj-d535ad2bd121",
+    "objective": "Continue the related banner inset task after sj-b1d9707dd247 failed compilation. Keep the verified status-bar fix. Change ONLY the existing v.setPadding call inside the banner insets listener so left and right padding are 24 plus their respective displayCutout insets. Top remains 20 + statusBar; bottom remains 20. The app is portrait-locked on this phone; landscape is a derived development probe, not an outstanding reported phone bug.",
+    "outcome": "VERIFIED",
+    "provenance": {
+      "contract_ref": "artifacts/d535ad2bd1216557c163de1be86045fbf7962b98e5bdb5dfe1e4bcf7476dc81f.json",
+      "data_kind": "real",
+      "invoked_skill": "sk-d5874fbcac51",
+      "model": "openai/gpt-oss-20b (local)",
+      "reconciled_steps": [],
+      "retrieved_skills": [
+        "sk-d5874fbcac51"
+      ],
+      "skill_id": "sk-d5874fbcac51",
+      "steps": {
+        "apply#1": "DONE",
+        "apply#2": "DONE",
+        "behavior": "DONE",
+        "check#1": "DONE",
+        "check#2": "DONE",
+        "deliver": "DONE",
+        "packet#1": "DONE",
+        "packet#2": "DONE",
+        "prepare": "DONE",
+        "propose#1": "DONE",
+        "propose#2": "DONE"
+      },
+      "visual_receipt": {
+        "ref": "artifacts/bb8c3b6862098523df574f22c3743eb94b6c9f344e840cc7c38ba14944139673.json",
+        "sha256": "bb8c3b6862098523df574f22c3743eb94b6c9f344e840cc7c38ba14944139673"
+      },
+      "workflow": "source_workflow"
+    },
+    "repository": "D:/Repos/mom-alarm-2048",
+    "resource_usage": {
+      "active_s": 15.303,
+      "calls": 2,
+      "in": 1508,
+      "out": 410
+    },
+    "source_group": "mom-ui-layout",
+    "source_revision": "80eaa4bbc7e6e5b63879d9b60452b4d6eaced2a4"
+  },
+  "episode_id": "sj-d535ad2bd121",
+  "heartbeat_at": 1796081480.36497,
+  "history": [
+    {
+      "at": "2026-11-30T23:29:49+00:00",
+      "detail": null,
+      "state": "QUEUED"
+    },
+    {
+      "at": "2026-11-30T23:29:49+00:00",
+      "detail": "claimed",
+      "state": "RUNNING"
+    },
+    {
+      "at": "2026-11-30T23:31:20+00:00",
+      "detail": "delivered; build + behaviour checks passed; the contract's REQUIRED visual check has no passing result receipt: not verified, no episode captured",
+      "state": "AWAITING_CHECK"
+    },
+    {
+      "at": "2026-11-30T23:37:23+00:00",
+      "detail": "visual receipt artifacts/bb8c3b6862098523df574f22c3743eb94b6c9f344e840cc7c38ba14944139673.json passed (checker Codex parent overseer, emulator MYR5_Pixel_API35 Android API35, Developer options Double cutout, QA runtime landscape override)",
+      "state": "DELIVERED"
+    }
+  ],
+  "job_id": "sj-d535ad2bd121",
+  "kind": "source",
+  "lease": {
+    "generation": 1,
+    "owner": null,
+    "pid": 34656,
+    "token": "134405549889808659"
+  },
+  "next_action": null,
+  "objective": "Continue the related banner inset task after sj-b1d9707dd247 failed compilation. Keep the verified status-bar fix. Change ONLY the existing v.setPadding call inside the banner insets listener so left and right padding are 24 plus their respective displayCutout insets. Top remains 20 + statusBar; bottom remains 20. The app is portrait-locked on this phone; landscape is a derived development probe, not an outstanding reported phone bug.",
+  "outcome": "VERIFIED",
+  "skills": {
+    "invoked": "sk-d5874fbcac51",
+    "retrieval": {
+      "ids": [
+        "sk-d5874fbcac51"
+      ],
+      "route": null,
+      "state": "ok"
+    },
+    "retrieved": [
+      "sk-d5874fbcac51"
+    ]
+  },
+  "source_group": "mom-ui-layout",
+  "state": "DELIVERED",
+  "steps": {
+    "apply#1": {
+      "finished_at": "2026-11-30T23:29:58+00:00",
+      "op_key": "sj-d535ad2bd121:apply#1:1",
+      "planned": {
+        "post": {
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt": "5c5af119499b8f9ce4d36df2b6baba671be5252a389e8fc308091dddb289b44b"
+        },
+        "pre": {
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt": "19e9d96b6dbb5694d1da9e13638d72e7f34b9a4f75b6d43aff552aa1a03fd843"
+        }
+      },
+      "receipt": {
+        "files": {
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt": {
+            "post": "5c5af119499b8f9ce4d36df2b6baba671be5252a389e8fc308091dddb289b44b",
+            "pre": "19e9d96b6dbb5694d1da9e13638d72e7f34b9a4f75b6d43aff552aa1a03fd843"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-11-30T23:29:58+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "apply#2": {
+      "finished_at": "2026-11-30T23:30:36+00:00",
+      "op_key": "sj-d535ad2bd121:apply#2:1",
+      "planned": {
+        "post": {
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt": "78aa3d782024706d013f18febf6aa54d8e64ec879bd96f4fdb9763d873f7cc50"
+        },
+        "pre": {
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt": "5c5af119499b8f9ce4d36df2b6baba671be5252a389e8fc308091dddb289b44b"
+        }
+      },
+      "receipt": {
+        "files": {
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt": {
+            "post": "78aa3d782024706d013f18febf6aa54d8e64ec879bd96f4fdb9763d873f7cc50",
+            "pre": "5c5af119499b8f9ce4d36df2b6baba671be5252a389e8fc308091dddb289b44b"
+          }
+        },
+        "rejected": false
+      },
+      "started_at": "2026-11-30T23:30:36+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "behavior": {
+      "finished_at": "2026-11-30T23:31:20+00:00",
+      "op_key": "sj-d535ad2bd121:behavior:1",
+      "planned": null,
+      "receipt": {
+        "assertions": [
+          {
+            "detail": "changed files ['app/src/main/java/com/mominc/alarm2048/MainActivity.kt']",
+            "id": "boundary",
+            "passed": true
+          },
+          {
+            "detail": "regex /WindowInsetsCompat\\.Type\\.displayCutout\\(\\)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+            "id": "cutout-inset-read",
+            "passed": true
+          },
+          {
+            "detail": "regex /WindowInsetsCompat\\.Type\\.statusBars\\(\\)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+            "id": "status-bar-inset-kept",
+            "passed": true
+          },
+          {
+            "detail": "absent /(?<!Compat\\.)Type\\.(statusBars|systemBars|displayCutout)/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: not found",
+            "id": "no-api30-platform-type",
+            "passed": true
+          },
+          {
+            "detail": "regex /setOnApplyWindowInsetsListener\\(banner\\)[\\s\\S]{0,700}insets\\s*\n\\s*\\}/ in app/src/main/java/com/mominc/alarm2048/MainActivity.kt: found",
+            "id": "listener-still-returns-insets",
+            "passed": true
+          }
+        ],
+        "changed_files": [
+          "app/src/main/java/com/mominc/alarm2048/MainActivity.kt"
+        ],
+        "passed": true
+      },
+      "started_at": "2026-11-30T23:31:20+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "check#1": {
+      "finished_at": "2026-11-30T23:30:28+00:00",
+      "op_key": "sj-d535ad2bd121:check#1:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "{work}/gradlew.bat",
+              "--offline",
+              "--no-daemon",
+              "testDebugUnitTest",
+              "assembleDebug"
+            ],
+            "attempt": 1,
+            "duration_s": 30.35,
+            "excerpt": "> Task :app:stripDebugDebugSymbols\nUnable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libsurface_util_jni.so. Run with --info option to learn more.\n\n> Task :app:validateSigningDebug\n> Task :app:writeDebugAppMetadata\n> Task :app:writeDebugSigningConfigVersions\n> Task :app:processDebugManifestForPackage\n> Task :app:processDebugResources\n> Task :app:mergeExtDexDebug\n\n> Task :app:compileDebugKotlin FAILED\ne: file:///D:/hive-source-jobs/sj-d535ad2bd121/work/app/src/main/java/com/mominc/alarm2048/MainActivity.kt:118:58 Unresolved reference 'getInsets'.\ne: file:///D:/hive-source-jobs/sj-d535ad2bd121/work/app/src/main/java/com/mominc/alarm2048/MainActivity.kt:118:201 Unresolved reference 'getInsets'.\n\nFAILURE: Build failed with an exception.",
+            "exit": 1,
+            "log": "D:\\hive-source-jobs\\sj-d535ad2bd121\\logs\\1-gradle-unit-tests-and-debug-build.log",
+            "log_bytes": 2737,
+            "log_sha256": "b17ca573c8f22885684ad089eab0a726e398650baa3defea82c0a3ca20374f7c",
+            "name": "gradle-unit-tests-and-debug-build",
+            "status": "CHECK_FAILED",
+            "summary": "gradle-unit-tests-and-debug-build CHECK_FAILED (exit 1, 30.35s)",
+            "timeout_s": 900
+          }
+        ],
+        "diagnostic": {
+          "attempt": 1,
+          "excerpt": "> Task :app:stripDebugDebugSymbols\nUnable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libsurface_util_jni.so. Run with --info option to learn more.\n\n> Task :app:validateSigningDebug\n> Task :app:writeDebugAppMetadata\n> Task :app:writeDebugSigningConfigVersions\n> Task :app:processDebugManifestForPackage\n> Task :app:processDebugResources\n> Task :app:mergeExtDexDebug\n\n> Task :app:compileDebugKotlin FAILED\ne: file:///D:/hive-source-jobs/sj-d535ad2bd121/work/app/src/main/java/com/mominc/alarm2048/MainActivity.kt:118:58 Unresolved reference 'getInsets'.\ne: file:///D:/hive-source-jobs/sj-d535ad2bd121/work/app/src/main/java/com/mominc/alarm2048/MainActivity.kt:118:201 Unresolved reference 'getInsets'.\n\nFAILURE: Build failed with an exception.",
+          "kind": "CHECK_FAILED",
+          "log": "D:\\hive-source-jobs\\sj-d535ad2bd121\\logs\\1-gradle-unit-tests-and-debug-build.log",
+          "summary": "gradle-unit-tests-and-debug-build CHECK_FAILED (exit 1, 30.35s)"
+        },
+        "passed": false
+      },
+      "started_at": "2026-11-30T23:29:58+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "check#2": {
+      "finished_at": "2026-11-30T23:31:20+00:00",
+      "op_key": "sj-d535ad2bd121:check#2:1",
+      "planned": null,
+      "receipt": {
+        "checks": [
+          {
+            "argv": [
+              "{work}/gradlew.bat",
+              "--offline",
+              "--no-daemon",
+              "testDebugUnitTest",
+              "assembleDebug"
+            ],
+            "attempt": 2,
+            "duration_s": 43.58,
+            "excerpt": "",
+            "exit": 0,
+            "log": "D:\\hive-source-jobs\\sj-d535ad2bd121\\logs\\2-gradle-unit-tests-and-debug-build.log",
+            "log_bytes": 3420,
+            "log_sha256": "89c5ea2bb3da59472286dc553bc97822fe68edffd9161dffa51970ec7d971de5",
+            "name": "gradle-unit-tests-and-debug-build",
+            "status": "PASS",
+            "summary": "gradle-unit-tests-and-debug-build PASS (exit 0, 43.58s)",
+            "timeout_s": 900
+          }
+        ],
+        "passed": true
+      },
+      "started_at": "2026-11-30T23:30:36+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "deliver": {
+      "finished_at": "2026-11-30T23:31:20+00:00",
+      "op_key": "sj-d535ad2bd121:deliver:1",
+      "planned": null,
+      "receipt": {
+        "deliver_dir": "D:\\hive-source-jobs\\sj-d535ad2bd121\\deliver",
+        "evidence_ref": "artifacts/3756ca4b923f3dab1448e5c8749c15fa5488ad641c0395d614e57ae928a543e5.json",
+        "manifest_ref": "artifacts/31ba3b275d8d9ee1c74e9a924357dcbdcc012034e3a420efd0fc848ad64eb983.json",
+        "patch": "D:\\hive-source-jobs\\sj-d535ad2bd121\\deliver\\change.patch",
+        "patch_sha256": "2d02e5c6e2d8976788e1de005e05efb61fd2956d06fcc084d6391d333a0b3222",
+        "preview": [
+          {
+            "bytes": 18182491,
+            "name": "app-debug.apk",
+            "sha256": "594922c47c73512c5ed7356e99fbd920bcf16ebc0a84ec238086cca886275f43"
+          }
+        ],
+        "rollback_patch": "D:\\hive-source-jobs\\sj-d535ad2bd121\\deliver\\rollback.patch"
+      },
+      "started_at": "2026-11-30T23:31:20+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#1": {
+      "finished_at": "2026-11-30T23:29:50+00:00",
+      "op_key": "sj-d535ad2bd121:packet#1:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 948,
+        "limits": {
+          "in": 3072,
+          "out": 1024
+        },
+        "packet_ref": "artifacts/2df5809a418017ab7048106c305476bbf464a4263338f60a060c5d39268faad7.json",
+        "packet_sha256": "244f87890430783e5fe16d219eb95f5639c331d759dba0aae06e25518c06870f",
+        "path": "D:\\hive-source-jobs\\sj-d535ad2bd121\\packets\\packet-1.txt"
+      },
+      "started_at": "2026-11-30T23:29:50+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "packet#2": {
+      "finished_at": "2026-11-30T23:30:28+00:00",
+      "op_key": "sj-d535ad2bd121:packet#2:1",
+      "planned": null,
+      "receipt": {
+        "est_in_tokens": 1368,
+        "limits": {
+          "in": 3072,
+          "out": 1024
+        },
+        "packet_ref": "artifacts/a7b10608bb45c8ceb69b5f2c15c8ffbeb489cc97fb6dcfdb31b5e28e4a9464e5.json",
+        "packet_sha256": "56a93ebfbbb39bb774e5d4d7ddab48ea664ab5f9e915610989fa700501acbad2",
+        "path": "D:\\hive-source-jobs\\sj-d535ad2bd121\\packets\\packet-2.txt"
+      },
+      "started_at": "2026-11-30T23:30:28+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "prepare": {
+      "finished_at": "2026-11-30T23:29:50+00:00",
+      "op_key": "sj-d535ad2bd121:prepare:1",
+      "planned": null,
+      "receipt": {
+        "base_patch": "8ff0c269002d556614edec1153c2a37ff5ff0e5399086d83e8ca43b0daebf380",
+        "baseline_sha256": "c0a715a9b5b42800b775c2f9e7b64c58705e6502c0f84a59f0192171419a50b2",
+        "files": 192,
+        "revision": "80eaa4bbc7e6e5b63879d9b60452b4d6eaced2a4",
+        "tree": "1faaf2c8c6dd59d9e5d5d6c4f60262753a47d8aa",
+        "work": "D:\\hive-source-jobs\\sj-d535ad2bd121\\work"
+      },
+      "started_at": "2026-11-30T23:29:49+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#1": {
+      "finished_at": "2026-11-30T23:29:58+00:00",
+      "op_key": "sj-d535ad2bd121:propose#1:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 7.265,
+        "edits": [
+          {
+            "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt",
+            "find": "v.setPadding(24, 20 + statusBar, 24, 20)",
+            "replace": "v.setPadding(androidx.core.view.WindowInsetsCompat.getInsets(insets, androidx.core.view.WindowInsetsCompat.Type.displayCutout()).left + 24, 20 + statusBar, androidx.core.view.WindowInsetsCompat.getInsets(insets, androidx.core.view.WindowInsetsCompat.Type.displayCutout()).right + 24, 20)"
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-09565453d4f4",
+        "reply_head": "{\"edits\":[{\"file\":\"app/src/main/java/com/mominc/alarm2048/MainActivity.kt\",\"find\":\"v.setPadding(24, 20 + statusBar, 24, 20)\",\"replace\":\"v.setPadding(androidx.core.view.WindowInsetsCompat.getInsets(insets, androidx.core.view.WindowInsetsCompat.Type.displayCutout()).left + 24, 20 + statusBar, androidx.core.view.WindowInsetsCompat.getInsets(insets, androidx.core.view.WindowInsetsCompat.Type.displayCutout()).right + 24, 20)\"}]}",
+        "reply_ref": "artifacts/bff339c9aa3b48a553037979a5d5e567499d2385bdc4ac552026f50593c79551.json",
+        "usage": {
+          "completion_tokens": 136,
+          "completion_tokens_details": {
+            "reasoning_tokens": 11
+          },
+          "prompt_tokens": 588,
+          "total_tokens": 724
+        }
+      },
+      "started_at": "2026-11-30T23:29:50+00:00",
+      "state": "DONE",
+      "tries": 1
+    },
+    "propose#2": {
+      "finished_at": "2026-11-30T23:30:36+00:00",
+      "op_key": "sj-d535ad2bd121:propose#2:1",
+      "planned": null,
+      "receipt": {
+        "active_s": 8.038,
+        "edits": [
+          {
+            "file": "app/src/main/java/com/mominc/alarm2048/MainActivity.kt",
+            "find": "v.setPadding(androidx.core.view.WindowInsetsCompat.getInsets(insets, androidx.core.view.WindowInsetsCompat.Type.displayCutout()).left + 24, 20 + statusBar, androidx.core.view.WindowInsetsCompat.getInsets(insets, androidx.core.view.WindowInsetsCompat.Type.displayCutout()).right + 24, 20)",
+            "replace": "v.setPadding(insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout()).left + 24, 20 + statusBar, insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout()).right + 24, 20)"
+          }
+        ],
+        "finish": "stop",
+        "lease": "rl-94a6668cea54",
+        "reply_head": "{\"edits\":[{\"file\":\"app/src/main/java/com/mominc/alarm2048/MainActivity.kt\",\"find\":\"v.setPadding(androidx.core.view.WindowInsetsCompat.getInsets(insets, androidx.core.view.WindowInsetsCompat.Type.displayCutout()).left + 24, 20 + statusBar, androidx.core.view.WindowInsetsCompat.getInsets(insets, androidx.core.view.WindowInsetsCompat.Type.displayCutout()).right + 24, 20)\",\"replace\":\"v.setPadding(insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout()).left + 24, 20 + statusBar, insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout()).right + 24, 20)\"}]}",
+        "reply_ref": "artifacts/ebfe986f7192c43a3a7e974d0deaab49afe8d8ef0cb5e436c33deebe617ae278.json",
+        "usage": {
+          "completion_tokens": 274,
+          "completion_tokens_details": {
+            "reasoning_tokens": 113
+          },
+          "prompt_tokens": 920,
+          "total_tokens": 1194
+        }
+      },
+      "started_at": "2026-11-30T23:30:28+00:00",
+      "state": "DONE",
+      "tries": 1
+    }
+  },
+  "usage": {
+    "active_s": 15.303,
+    "calls": 2,
+    "in": 1508,
+    "out": 410
+  },
+  "visual": {
+    "at": "2026-11-30T23:37:23+00:00",
+    "bound": {
+      "apk": [
+        {
+          "name": "app-debug.apk",
+          "sha256": "594922c47c73512c5ed7356e99fbd920bcf16ebc0a84ec238086cca886275f43"
+        }
+      ],
+      "check_logs": [
+        {
+          "log_sha256": "89c5ea2bb3da59472286dc553bc97822fe68edffd9161dffa51970ec7d971de5",
+          "name": "gradle-unit-tests-and-debug-build"
+        }
+      ],
+      "contract_ref": "artifacts/d535ad2bd1216557c163de1be86045fbf7962b98e5bdb5dfe1e4bcf7476dc81f.json",
+      "evidence_ref": "artifacts/3756ca4b923f3dab1448e5c8749c15fa5488ad641c0395d614e57ae928a543e5.json",
+      "job_id": "sj-d535ad2bd121",
+      "patch_sha256": "2d02e5c6e2d8976788e1de005e05efb61fd2956d06fcc084d6391d333a0b3222",
+      "source_revision": "80eaa4bbc7e6e5b63879d9b60452b4d6eaced2a4"
+    },
+    "checks": [
+      {
+        "id": "visual",
+        "note": "Actual emulated cutout insets84px left/right. Before: padding24px misses cutout. Exact related HIVE APK: padding108px both sides (84+24), text top83px clears status63px, native tap callback=true.",
+        "result": "pass"
+      }
+    ],
+    "passed": true,
+    "receipt_ref": "artifacts/bb8c3b6862098523df574f22c3743eb94b6c9f344e840cc7c38ba14944139673.json",
+    "receipt_sha256": "bb8c3b6862098523df574f22c3743eb94b6c9f344e840cc7c38ba14944139673",
+    "required": {
+      "checks": [
+        {
+          "description": "REQUIRED: emulator banner inset and tap check; landscape/cutout runtime probe is a development override because the shipped activity is portrait-locked.",
+          "id": "visual"
+        }
+      ],
+      "how_to_run": "Install preview/*.apk on an emulator or phone (adb install -r). Trigger the offer banner (a newer release in the update manifest, or temporarily call showBanner) and check the whole banner sits below the status bar and the tap target is its full height.",
+      "required": true
+    },
+    "since": "2026-11-30T23:31:20+00:00",
+    "state": "PASSED"
+  },
+  "work_lease": {
+    "expires_at": 1796083189.3920105,
+    "renewals": 0,
+    "started_at": 1796081389.3920105
+  }
+}

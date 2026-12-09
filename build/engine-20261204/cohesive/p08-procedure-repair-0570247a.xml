@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="11" failures="0" skipped="0" tests="20" time="9.473" timestamp="2026-12-05T19:30:34.153804-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_p06_research_integration" name="test_complete_research_packet_selects_bound_context_only_for_actual_campaign" time="0.171" /><testcase classname="tests.test_p06_research_integration" name="test_research_claims_action_procedure_correction_reuse_and_restart" time="3.672" /><testcase classname="tests.test_p06_research_integration" name="test_source_change_at_dispatch_boundary_refuses_the_stale_effect" time="0.340" /><testcase classname="tests.test_p06_research_integration" name="test_semantic_basis_change_at_dispatch_refuses_effect[claim]" time="0.346" /><testcase classname="tests.test_p06_research_integration" name="test_semantic_basis_change_at_dispatch_refuses_effect[tool]" time="0.349" /><testcase classname="tests.test_p06_research_integration" name="test_unrelated_scope_does_not_retrieve_or_refresh_claim" time="1.605" /><testcase classname="tests.test_p06_research_integration" name="test_required_source_failure_blocks_and_is_retained" time="0.245" /><testcase classname="tests.test_p06_research_integration" name="test_existing_shown_claim_is_bound_even_without_new_claims_or_procedure" time="1.151" /><testcase classname="tests.test_p06_research_integration" name="test_https_evidence_is_live_only_within_the_fetching_generation" time="0.881" /><testcase classname="tests.test_p06_research_integration" name="test_selected_historical_dependency_rich_version_beats_the_newer_weak_origin_without_a_model" time="0.113"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase><testcase classname="tests.test_p06_research_integration" name="test_selected_procedure_that_is_stale_is_refused_with_no_default_fallback" time="0.000"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase><testcase classname="tests.test_p06_research_integration" name="test_selected_procedure_basis_change_before_the_effect_refuses_it[source]" time="0.001"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase><testcase classname="tests.test_p06_research_integration" name="test_selected_procedure_basis_change_before_the_effect_refuses_it[claim]" time="0.001"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase><testcase classname="tests.test_p06_research_integration" name="test_selected_procedure_basis_change_before_the_effect_refuses_it[tool]" time="0.001"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase><testcase classname="tests.test_p06_research_integration" name="test_selected_procedure_basis_change_before_the_effect_refuses_it[head]" time="0.001"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase><testcase classname="tests.test_p06_research_integration" name="test_preferred_actions_without_a_selected_procedure_are_a_bound_candidate_not_qualified_reuse" time="0.001"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase><testcase classname="tests.test_p06_research_integration" name="test_preferred_actions_cannot_bypass_a_stale_research_source_or_tool[source]" time="0.000"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase><testcase classname="tests.test_p06_research_integration" name="test_preferred_actions_cannot_bypass_a_stale_research_source_or_tool[tool]" time="0.001"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase><testcase classname="tests.test_p06_research_integration" name="test_preferred_actions_over_only_stale_procedures_are_refused_like_any_research_replay" time="0.000"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase><testcase classname="tests.test_p06_research_integration" name="test_invalid_foreign_tampered_or_conflicting_procedure_selectors_fail_closed" time="0.001"><error message="failed on setup with &quot;AssertionError: assert 'BLOCKED' == 'VERIFIED'&#10;  &#10;  - VERIFIED&#10;  + BLOCKED&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _trace=&lt;p...ndowsPath('C:/hive-work/p08-checks/p08-procedure-repair-0570247a/pytest'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def history(tmp_path_factory):
+        """One store with the real P06 history: v1 origin (claims), v2 model-directed adaptation (claims superseded), then a NEWER weak origin (use_memory=False: no claim dependencies) so the head is
+        newer than the dependency-rich versions; plus a retained procedure of a foreign tool family. Simulated decisions only; no live model."""
+        mp, base = pytest.MonkeyPatch(), tmp_path_factory.mktemp("p08-procedures")
+        root = base / "state"
+        try:
+            def first(payload):
+                sup = support(payload, "vt323.ttf")
+                return {"action": "styles", "reason": "r", "procedure_ref": None,
+                        "claims": [{"claim_id": None, "assertion": "src:url(vt323.ttf)", "basis": "extract", "supports": sup},
+                                   {"claim_id": None, "assertion": "the page needs vt323.ttf to render its font", "basis": "interpretation", "supports": sup[:1]}]}
+            simulated(mp, [first, {"verdict": "complete"}, {"action": "package"}, {"verdict": "complete"}])
+&gt;           assert W.run_job(root, W.submit(root, order(site(base / "gala-v1")))["job_id"])["state"] == "VERIFIED"
+E           AssertionError: assert 'BLOCKED' == 'VERIFIED'
+E             
+E             - VERIFIED
+E             + BLOCKED
+
+tests\test_p06_research_integration.py:320: AssertionError</error></testcase></testsuite></testsuites>

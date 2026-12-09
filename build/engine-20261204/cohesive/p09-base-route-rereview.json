@@ -1,0 +1,37 @@
+{
+  "schema": "p09-base-route-rereview-v1",
+  "launch_verdict": "CLEARED_FOR_ONE_FIRST_REAL_RUN_SUBJECT_TO_RESIDUAL_CONDITIONS",
+  "acceptance_claimed": false,
+  "target": {"cwd": "C:/hive-work/cmp", "git_root": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "hashes": {
+    "src/hive/source_model_service.py": "bc86d8f3dfe95602f7294e923e1ea4921eedabfd278b77dbc12b5170630ad8c9",
+    "src/hive/source_workflow.py": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+    "tests/test_source_model_service.py": "1f30abfd4cbde2025334350fc133dcd000eb646e60c98da6cc4eb80aef7df4cd",
+    "src/hive/m2_model.py": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba",
+    "src/hive/supervisor.py": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7",
+    "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841"
+  },
+  "root_hold": {"rid": "dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_token_equal": true, "checked": "before probe and immediately before writing these files"},
+  "B1": {"status": "CLOSED", "evidence_class": "REPRODUCED_CLOSED (own probe on new bytes) + static",
+    "static": ["recovered(): after requires exact request_sha256 AND response_sha256, binding_verified is True, request_binding == pin; fields match unchanged finish_call/m2 after-log", "_recover_reply(): bound row returned only if live_service_proof and binding_verified; else return None on newest matching row; unbound path unchanged"],
+    "probe": {"orig_probe1_echo_equal_no_after": null, "orig_probe2_echo_mismatch_no_after": null, "valid_after_exact": {"returned": true, "live": true, "verified": true}, "after_wrong_response_hash": null, "after_wrong_request_binding": null, "after_binding_verified_false": null, "mismatch_with_forged_after": null, "legacy_newest_rejected_older_valid": null, "unbound_row_unchanged": {"returned": true, "service": "absent"}}},
+  "I1": {"status": "CLOSED", "evidence_class": "REPRODUCED_CLOSED + static", "timeouts": {"absent": 1800, "empty": 1800, "expired_past": 1800, "zero": 1800, "valid_400s": 399}, "LEASE_S": 1800,
+    "residual_edge": "a valid but nearly expired work lease (< ~31 s + load) still yields a refused/short service; consistent with _run_claimed not renewing; rare; not the first-run case"},
+  "I2": "launch precondition only (limits <=2048/512, full packet prompt_bound <=2048); no CPU eligibility change",
+  "nits_unchanged": ["N1", "N2", "N3", "N4"],
+  "not_proven_live": ["real child/Operation/disk admission/listener", "real after-event write", "crash recovery path"],
+  "residual_launch_conditions": [
+    "freeze SMS bc86d8f3, SW 8d9dc68c, m2 31198845, SV 86c4ec68, AR 643ee816, AL 374730b4; restart/refresh the registered supervisor onto them before the first base-only dispatch (terminal-v2 closure untouched)",
+    "apply config+approval from p09-base-route-backend-proposal.json (sha 4587176d...) with gate []",
+    "add the base record to c5d producing exactly artifacts/48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f.json (absent at last check); dry-run SMS._resolve('hive/qwen3-0.6b-base-only') without launch",
+    "c5d SP.active None, current_checkpoint None, not fixture; any later canonical activation disables the route (fail-closed)",
+    "at claim: no live GPU lease; no cpu live/UNKNOWN holds; no lifecycle_unknown/resident_uncertain; active campaign authorization or remaining.active_s >= 1800 + call timeout + margin",
+    "host: obs64.exe not running; idle cores >= 4; RAM >= ram_reserve_mib + 5017; port 27121 listener-free; ~260 MiB admissible on C: for C:/hive-work/demo/service-<nonce>",
+    "task: fresh QUEUED job; limits in<=2048 out<=512; prompt_bound(full packet + schema) <= 2048 checked pre-submission; no resident_context/collect_stats/background/trial; backend hive/qwen3-0.6b-base-only; no harness route",
+    "readback: one CPU parent (local_training, 5017/4, peft:48eef8..., until_completion); joined CPU0/0 children same pid/token; service_calls before/after with binding_verified true and exact hashes; report.json exits confirmed, parent SETTLED, disk RELEASED; gpt-oss resident, no GPU lease"
+  ],
+  "probe": {"scratch": "C:/hive-work/p09-checks/p09-base-rereview-20261206T115600", "da_rid": "dk-aff03890f910", "state": "RELEASED", "outcome": "ok", "result": "probe-result.json"},
+  "suites_rerun": false,
+  "worker": {"model": "Claude Opus 5.5", "billing": "authorized subscription, $0 extra", "native_tokens": "unknown", "cache": "unknown", "nested_agents": 0, "polling": false}
+}

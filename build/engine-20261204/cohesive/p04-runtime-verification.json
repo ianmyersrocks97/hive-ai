@@ -1,0 +1,787 @@
+{
+  "schema": "hive-p04-runtime-accounting-and-context-v1",
+  "job_id": "wo-530e2eece0b4e727",
+  "parent_usage": {
+    "active_s": 61.67199999995904,
+    "cached_tokens": 0,
+    "input_tokens": 3601,
+    "model_calls": 5,
+    "output_tokens": 293
+  },
+  "parent_calls": [
+    {
+      "kind": "parent",
+      "key": "check:0:1",
+      "request_ref": "artifacts/97a42f1c59fdbcaa557308562848e70c9398da36d497e1dd8128ac6946921500.json",
+      "dispatch_basis": {
+        "attached": 0,
+        "requirement_revision": 1
+      },
+      "selected_evidence_present": false,
+      "usage": {
+        "completion_tokens": 49,
+        "completion_tokens_details": {
+          "reasoning_tokens": 20
+        },
+        "prompt_tokens": 532,
+        "total_tokens": 581
+      },
+      "lease": "rl-13234aeca642",
+      "response_model": "openai/gpt-oss-20b",
+      "requested_model": "openai/gpt-oss-20b"
+    },
+    {
+      "kind": "parent",
+      "key": "check:0:1:context:7282f85f2c96a0af",
+      "request_ref": "artifacts/5ac8c51cd48d8e45cea2d716bf604132ca36b4dc374178730543ea55a901814d.json",
+      "dispatch_basis": {
+        "attached": 1,
+        "requirement_revision": 2
+      },
+      "selected_evidence_present": true,
+      "usage": {
+        "completion_tokens": 55,
+        "completion_tokens_details": {
+          "reasoning_tokens": 25
+        },
+        "prompt_tokens": 1047,
+        "total_tokens": 1102
+      },
+      "lease": "rl-653f4aa7e8d6",
+      "response_model": "openai/gpt-oss-20b",
+      "requested_model": "openai/gpt-oss-20b"
+    },
+    {
+      "kind": "parent",
+      "key": "check:1:1:context:7282f85f2c96a0af",
+      "request_ref": "artifacts/d6c6a85b6bd45a9736371c1d676b2822ffa575f2d37bacf76d56c1286badd51c.json",
+      "dispatch_basis": {
+        "attached": 1,
+        "requirement_revision": 2
+      },
+      "selected_evidence_present": true,
+      "usage": {
+        "completion_tokens": 62,
+        "completion_tokens_details": {
+          "reasoning_tokens": 21
+        },
+        "prompt_tokens": 872,
+        "total_tokens": 934
+      },
+      "lease": "rl-7dfebbcc02b4",
+      "response_model": "openai/gpt-oss-20b",
+      "requested_model": "openai/gpt-oss-20b"
+    },
+    {
+      "kind": "parent",
+      "key": "choose:0:1:0",
+      "request_ref": "artifacts/663283ddc22739fee3b02180c250fb7ce1461fd092fdfbbd7a9bebcaf32f2f69.json",
+      "dispatch_basis": {
+        "attached": 0,
+        "requirement_revision": 1
+      },
+      "selected_evidence_present": false,
+      "usage": {
+        "completion_tokens": 75,
+        "completion_tokens_details": {
+          "reasoning_tokens": 24
+        },
+        "prompt_tokens": 319,
+        "total_tokens": 394
+      },
+      "lease": "rl-7cd60005b90f",
+      "response_model": "openai/gpt-oss-20b",
+      "requested_model": "openai/gpt-oss-20b"
+    },
+    {
+      "kind": "parent",
+      "key": "choose:1:1:0:context:7282f85f2c96a0af",
+      "request_ref": "artifacts/4b53551336cb7a81d225678c0e9c6542b1995fcdeda85753610cc96bad3d2274.json",
+      "dispatch_basis": {
+        "attached": 1,
+        "requirement_revision": 2
+      },
+      "selected_evidence_present": true,
+      "usage": {
+        "completion_tokens": 52,
+        "completion_tokens_details": {
+          "reasoning_tokens": 12
+        },
+        "prompt_tokens": 831,
+        "total_tokens": 883
+      },
+      "lease": "rl-17f8dddf5b8f",
+      "response_model": "openai/gpt-oss-20b",
+      "requested_model": "openai/gpt-oss-20b"
+    }
+  ],
+  "side_records": [
+    {
+      "task_id": "sq-14f7b84b94185ddf",
+      "state": "ANSWERED",
+      "route": {
+        "decided_at": "2026-12-05T17:16:04+00:00",
+        "facts": [
+          "state",
+          "steps",
+          "outputs",
+          "usage",
+          "controls"
+        ],
+        "inference": false,
+        "kind": "deterministic",
+        "route_id": "deterministic",
+        "selected_by": "deterministic"
+      },
+      "usage": {
+        "active_s": 0.0,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "timing": {
+        "completed_unix": 1796490964.6655564,
+        "created_unix": 1796490964.6655564,
+        "first_response_unix": 1796490964.6655564
+      },
+      "invocations": [],
+      "promotions": [],
+      "cancel": null,
+      "time_to_first_useful_or_completed_response_s": 0.0
+    },
+    {
+      "task_id": "sq-247ced58bd02153a",
+      "state": "CANCELLED",
+      "route": {
+        "admission": {
+          "checked_at": "2026-12-05T17:16:05+00:00",
+          "ok": true,
+          "why": null
+        },
+        "advisor": {
+          "error": "LookupError: no Laya route endpoint configured (HIVE_LAYA_ROUTE_URL)",
+          "status": "unavailable"
+        },
+        "category": "local_inference",
+        "decided_at": "2026-12-05T17:16:05+00:00",
+        "eligible": [
+          "resident:openai/gpt-oss-20b"
+        ],
+        "inference": true,
+        "kind": "resident_local",
+        "model_id": "openai/gpt-oss-20b",
+        "packet_sha256": "4dd1597cef86e6810209e3c47fddd04a243d13478b75c0607bb9ef2e56ac256e",
+        "refused": [
+          {
+            "route_id": "backend:qwen/qwen3.8-27b",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "backend:nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "why": "hosted routes are disabled ($0 extra spend)"
+          },
+          {
+            "route_id": "backend:moonshotai/kimi-k3.1-pro",
+            "why": "hosted routes are disabled ($0 extra spend)"
+          },
+          {
+            "route_id": "backend:ornith-1.0-9b",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "backend:qwen35-9b-antidoom",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "harness:coding",
+            "why": "not read-only"
+          }
+        ],
+        "route_id": "resident:openai/gpt-oss-20b",
+        "route_ref": "artifacts/e9c499f032a7d2fc54050b38feca7d9c51dfe08e983dc6a11d1c565c011edffd.json",
+        "selected_by": "fallback:qualified_resident_base"
+      },
+      "usage": {
+        "active_s": 0.0,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "timing": {
+        "created_unix": 1796490965.0279949,
+        "routed_unix": 1796490965.1108944
+      },
+      "invocations": [],
+      "promotions": [],
+      "cancel": {
+        "acknowledged_at": "2026-12-05T17:16:05+00:00",
+        "intent_id": "p04-before-dispatch-cancel",
+        "mode": "before_dispatch",
+        "requested_at": "2026-12-05T17:16:05+00:00"
+      }
+    },
+    {
+      "task_id": "sq-f2138fae5b4ef49d",
+      "state": "ANSWERED",
+      "route": {
+        "admission": {
+          "checked_at": "2026-12-05T17:18:22+00:00",
+          "ok": false,
+          "why": "another lease is live (rl-7cd60005b90f): local workload slots occupied; wait for settlement before new work"
+        },
+        "advisor": {
+          "error": "LookupError: no Laya route endpoint configured (HIVE_LAYA_ROUTE_URL)",
+          "status": "unavailable"
+        },
+        "category": "local_inference",
+        "decided_at": "2026-12-05T17:18:22+00:00",
+        "eligible": [
+          "resident:openai/gpt-oss-20b"
+        ],
+        "inference": true,
+        "kind": "resident_local",
+        "model_id": "openai/gpt-oss-20b",
+        "packet_sha256": "e2c3ee9b2d8f8276444e3aff95001c03634188083617e65bebe76585865b64ba",
+        "refused": [
+          {
+            "route_id": "backend:qwen/qwen3.8-27b",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "backend:nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "why": "hosted routes are disabled ($0 extra spend)"
+          },
+          {
+            "route_id": "backend:moonshotai/kimi-k3.1-pro",
+            "why": "hosted routes are disabled ($0 extra spend)"
+          },
+          {
+            "route_id": "backend:ornith-1.0-9b",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "backend:qwen35-9b-antidoom",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "harness:coding",
+            "why": "not read-only"
+          }
+        ],
+        "route_id": "resident:openai/gpt-oss-20b",
+        "route_ref": "artifacts/38d099f88d1ee9150a6aeb7c81b2e20ef89388be49ca0c5cad193b5786aef6c2.json",
+        "selected_by": "fallback:qualified_resident_base"
+      },
+      "usage": {
+        "active_s": 2.969,
+        "cached_tokens": null,
+        "input_tokens": 1242,
+        "model_calls": 1,
+        "output_tokens": 539
+      },
+      "timing": {
+        "completed_unix": 1796491119.243548,
+        "created_unix": 1796491102.4747365,
+        "first_dispatch_unix": 1796491116.0667887,
+        "first_response_note": "non-streaming request: first useful response = completion",
+        "first_response_unix": 1796491119.243548,
+        "routed_unix": 1796491102.9216225
+      },
+      "invocations": [
+        {
+          "boundary": "work_step",
+          "cause": {
+            "http_status": 200,
+            "transport_status": "ok"
+          },
+          "completed_unix": 1796491119.243548,
+          "dispatched_unix": 1796491116.0667887,
+          "generation": 1,
+          "invocation_id": "161c97f3ec5b44b3b0e8171198a0c1b9",
+          "lease_rid": "rl-43be847bcb6f",
+          "model_id": "openai/gpt-oss-20b",
+          "note": null,
+          "op_key": "sq-f2138fae5b4ef49d:answer:1",
+          "operation_id": "sq-f2138fae5b4ef49d/r1/answer",
+          "outcome": "ok",
+          "packet_ref": "artifacts/b238a8210016c116f0a5b5ffb8a244b9f24ec5169efaab07ef0de2cf53fdd735.json",
+          "provider": "local LM Studio via m2_model.source_call",
+          "provider_request_id": "chatcmpl-cim6d8j3989uzjnglkt7d",
+          "requested_model": "openai/gpt-oss-20b",
+          "response_model": "openai/gpt-oss-20b",
+          "route_id": "resident:openai/gpt-oss-20b",
+          "route_ref": "artifacts/38d099f88d1ee9150a6aeb7c81b2e20ef89388be49ca0c5cad193b5786aef6c2.json",
+          "runtime": null,
+          "state": "COMPLETED",
+          "timing": {
+            "clock": "monotonic",
+            "first_token_s": null,
+            "gateway_total_wall_s": 3.157,
+            "generation_s": null,
+            "http_response_wall_s": 2.797,
+            "legacy_timing_note": "request_wall_s includes validation and accounting; total_wall_s excludes lease reservation and settlement; historical values keep their original meaning",
+            "measurement_source": "openai_compatible_response",
+            "prefill_s": null,
+            "request_wall_s": 2.828,
+            "side_wall_s": 3.158,
+            "tokens_per_second": null,
+            "total_wall_s": 2.969
+          },
+          "usage": {
+            "cached_tokens": null,
+            "coverage": "reported",
+            "input_tokens": 1242,
+            "output_tokens": 539
+          }
+        }
+      ],
+      "promotions": [],
+      "cancel": null,
+      "time_to_first_useful_or_completed_response_s": 16.769,
+      "queue_to_dispatch_s": 13.592
+    },
+    {
+      "task_id": "sq-9b2f119563b11ac3",
+      "state": "CANCELLED",
+      "route": {
+        "admission": {
+          "checked_at": "2026-12-05T17:18:23+00:00",
+          "ok": false,
+          "why": "another lease is live (rl-7cd60005b90f): local workload slots occupied; wait for settlement before new work"
+        },
+        "advisor": {
+          "error": "LookupError: no Laya route endpoint configured (HIVE_LAYA_ROUTE_URL)",
+          "status": "unavailable"
+        },
+        "category": "local_inference",
+        "decided_at": "2026-12-05T17:18:23+00:00",
+        "eligible": [
+          "resident:openai/gpt-oss-20b"
+        ],
+        "inference": true,
+        "kind": "resident_local",
+        "model_id": "openai/gpt-oss-20b",
+        "packet_sha256": "871286a83562a8d83f09e105d7bc77f2ec3af6acc7410116c81e9330afaf0c6d",
+        "refused": [
+          {
+            "route_id": "backend:qwen/qwen3.8-27b",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "backend:nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "why": "hosted routes are disabled ($0 extra spend)"
+          },
+          {
+            "route_id": "backend:moonshotai/kimi-k3.1-pro",
+            "why": "hosted routes are disabled ($0 extra spend)"
+          },
+          {
+            "route_id": "backend:ornith-1.0-9b",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "backend:qwen35-9b-antidoom",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "harness:coding",
+            "why": "not read-only"
+          }
+        ],
+        "route_id": "resident:openai/gpt-oss-20b",
+        "route_ref": "artifacts/26a96133c2febc63440d4aa6136997d4ff089e34f15c0217be4442a23fece231.json",
+        "selected_by": "fallback:qualified_resident_base"
+      },
+      "usage": {
+        "active_s": 2.657,
+        "cached_tokens": null,
+        "input_tokens": 1240,
+        "model_calls": 1,
+        "output_tokens": 497
+      },
+      "timing": {
+        "created_unix": 1796491102.938265,
+        "first_dispatch_unix": 1796491119.3401716,
+        "routed_unix": 1796491103.0103116
+      },
+      "invocations": [
+        {
+          "boundary": "idle",
+          "cause": {
+            "http_status": 200,
+            "transport_status": "ok"
+          },
+          "completed_unix": 1796491122.1970444,
+          "dispatched_unix": 1796491119.3401716,
+          "generation": 1,
+          "invocation_id": "12aa11b2bdfe4228a046fbb3a64b0cc1",
+          "late": true,
+          "late_result_ref": "artifacts/795eb86e211e0c4f17e3411507dcad57ee398ca3e20d40151626622588068f4e.json",
+          "lease_rid": "rl-f0999a341429",
+          "model_id": "openai/gpt-oss-20b",
+          "note": null,
+          "op_key": "sq-9b2f119563b11ac3:answer:1",
+          "operation_id": "sq-9b2f119563b11ac3/r1/answer",
+          "outcome": "ok",
+          "packet_ref": "artifacts/0c9adf697919c343a2719bb07a541fabc073ba1f3f912fd23656f2d260939b6b.json",
+          "provider": "local LM Studio via m2_model.source_call",
+          "provider_request_id": "chatcmpl-tc15zt3jzoairnx1x7t73d",
+          "requested_model": "openai/gpt-oss-20b",
+          "response_model": "openai/gpt-oss-20b",
+          "route_id": "resident:openai/gpt-oss-20b",
+          "route_ref": "artifacts/26a96133c2febc63440d4aa6136997d4ff089e34f15c0217be4442a23fece231.json",
+          "runtime": null,
+          "state": "COMPLETED",
+          "timing": {
+            "clock": "monotonic",
+            "first_token_s": null,
+            "gateway_total_wall_s": 2.844,
+            "generation_s": null,
+            "http_response_wall_s": 2.5,
+            "legacy_timing_note": "request_wall_s includes validation and accounting; total_wall_s excludes lease reservation and settlement; historical values keep their original meaning",
+            "measurement_source": "openai_compatible_response",
+            "prefill_s": null,
+            "request_wall_s": 2.531,
+            "side_wall_s": 2.841,
+            "tokens_per_second": null,
+            "total_wall_s": 2.657
+          },
+          "usage": {
+            "cached_tokens": null,
+            "coverage": "reported",
+            "input_tokens": 1240,
+            "output_tokens": 497
+          }
+        }
+      ],
+      "promotions": [],
+      "cancel": {
+        "completion": "positive: the request returned after cancel; its resources settled",
+        "intent_id": "p04-side-cancel",
+        "invocation_id": "12aa11b2bdfe4228a046fbb3a64b0cc1",
+        "label": "boundary_emulated: an in-flight HTTP inference is not aborted remotely; HIVE discards its result at the completion boundary and keeps it as late evidence",
+        "mode": "boundary_emulated",
+        "remote_abort": "unsupported",
+        "requested_at": "2026-12-05T17:18:39+00:00",
+        "result_discarded_at": "2026-12-05T17:18:42+00:00"
+      },
+      "queue_to_dispatch_s": 16.402
+    },
+    {
+      "task_id": "sq-372dfd9129317a5b",
+      "state": "ANSWERED",
+      "route": {
+        "decided_at": "2026-12-05T17:18:23+00:00",
+        "facts": [
+          "state",
+          "steps",
+          "outputs",
+          "usage",
+          "controls"
+        ],
+        "inference": false,
+        "kind": "deterministic",
+        "route_id": "deterministic",
+        "selected_by": "deterministic"
+      },
+      "usage": {
+        "active_s": 0.0,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      },
+      "timing": {
+        "completed_unix": 1796491103.025003,
+        "created_unix": 1796491103.025003,
+        "first_response_unix": 1796491103.025003
+      },
+      "invocations": [],
+      "promotions": [],
+      "cancel": null,
+      "time_to_first_useful_or_completed_response_s": 0.0
+    },
+    {
+      "task_id": "sq-fd2254884160a897",
+      "state": "ANSWERED",
+      "route": {
+        "admission": {
+          "checked_at": "2026-12-05T17:20:26+00:00",
+          "ok": true,
+          "why": null
+        },
+        "advisor": {
+          "error": "LookupError: no Laya route endpoint configured (HIVE_LAYA_ROUTE_URL)",
+          "status": "unavailable"
+        },
+        "category": "local_inference",
+        "decided_at": "2026-12-05T17:20:26+00:00",
+        "eligible": [
+          "resident:openai/gpt-oss-20b"
+        ],
+        "inference": true,
+        "kind": "resident_local",
+        "model_id": "openai/gpt-oss-20b",
+        "packet_sha256": "910fc2f4464fd1997bf6c7d0049c926ab50347f39fbca0f60f1b792778c5b10e",
+        "refused": [
+          {
+            "route_id": "backend:qwen/qwen3.8-27b",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "backend:nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "why": "hosted routes are disabled ($0 extra spend)"
+          },
+          {
+            "route_id": "backend:moonshotai/kimi-k3.1-pro",
+            "why": "hosted routes are disabled ($0 extra spend)"
+          },
+          {
+            "route_id": "backend:ornith-1.0-9b",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "backend:qwen35-9b-antidoom",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "harness:coding",
+            "why": "not read-only"
+          }
+        ],
+        "route_id": "resident:openai/gpt-oss-20b",
+        "route_ref": "artifacts/d38db7d0df64a13bc47759ce9aed386341d1d21fe8748177e2207501f41ba85c.json",
+        "selected_by": "fallback:qualified_resident_base"
+      },
+      "usage": {
+        "active_s": 15.016,
+        "cached_tokens": null,
+        "input_tokens": 1206,
+        "model_calls": 1,
+        "output_tokens": 400
+      },
+      "timing": {
+        "completed_unix": 1796491244.073382,
+        "created_unix": 1796491226.4827082,
+        "first_dispatch_unix": 1796491228.8456814,
+        "first_response_note": "non-streaming request: first useful response = completion",
+        "first_response_unix": 1796491244.073382,
+        "routed_unix": 1796491226.5667713
+      },
+      "invocations": [
+        {
+          "boundary": "idle",
+          "cause": {
+            "http_status": 200,
+            "transport_status": "ok"
+          },
+          "completed_unix": 1796491244.073382,
+          "dispatched_unix": 1796491228.8456814,
+          "generation": 1,
+          "invocation_id": "8ec02153e7da43779dba90b641898645",
+          "lease_rid": "rl-3c9b024fc4a8",
+          "model_id": "openai/gpt-oss-20b",
+          "note": null,
+          "op_key": "sq-fd2254884160a897:answer:1",
+          "operation_id": "sq-fd2254884160a897/r1/answer",
+          "outcome": "ok",
+          "packet_ref": "artifacts/6d2f9b0fdc544879c68c1aa7b66f7ed5d1a73f674054369893fdc9adc6442b4c.json",
+          "provider": "local LM Studio via m2_model.source_call",
+          "provider_request_id": "chatcmpl-upjl481hr8ljki05j4fovb",
+          "requested_model": "openai/gpt-oss-20b",
+          "response_model": "openai/gpt-oss-20b",
+          "route_id": "resident:openai/gpt-oss-20b",
+          "route_ref": "artifacts/d38db7d0df64a13bc47759ce9aed386341d1d21fe8748177e2207501f41ba85c.json",
+          "runtime": null,
+          "state": "COMPLETED",
+          "timing": {
+            "clock": "monotonic",
+            "first_token_s": null,
+            "gateway_total_wall_s": 15.219,
+            "generation_s": null,
+            "http_response_wall_s": 2.422,
+            "legacy_timing_note": "request_wall_s includes validation and accounting; total_wall_s excludes lease reservation and settlement; historical values keep their original meaning",
+            "measurement_source": "openai_compatible_response",
+            "prefill_s": null,
+            "request_wall_s": 2.469,
+            "side_wall_s": 15.213,
+            "tokens_per_second": null,
+            "total_wall_s": 15.016
+          },
+          "usage": {
+            "cached_tokens": null,
+            "coverage": "reported",
+            "input_tokens": 1206,
+            "output_tokens": 400
+          }
+        }
+      ],
+      "promotions": [],
+      "cancel": null,
+      "time_to_first_useful_or_completed_response_s": 17.591,
+      "queue_to_dispatch_s": 2.363
+    },
+    {
+      "task_id": "sq-9bb1fc6db2897147",
+      "state": "ANSWERED",
+      "route": {
+        "admission": {
+          "checked_at": "2026-12-05T17:21:42+00:00",
+          "ok": true,
+          "why": null
+        },
+        "advisor": {
+          "error": "LookupError: no Laya route endpoint configured (HIVE_LAYA_ROUTE_URL)",
+          "status": "unavailable"
+        },
+        "category": "local_inference",
+        "decided_at": "2026-12-05T17:21:42+00:00",
+        "eligible": [
+          "resident:openai/gpt-oss-20b"
+        ],
+        "inference": true,
+        "kind": "resident_local",
+        "model_id": "openai/gpt-oss-20b",
+        "packet_sha256": "417423ee3913405414f8fb2d5fd8e38b2fa4630cf3dc5f63b5f41714548a47c5",
+        "refused": [
+          {
+            "route_id": "backend:qwen/qwen3.8-27b",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "backend:nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "why": "hosted routes are disabled ($0 extra spend)"
+          },
+          {
+            "route_id": "backend:moonshotai/kimi-k3.1-pro",
+            "why": "hosted routes are disabled ($0 extra spend)"
+          },
+          {
+            "route_id": "backend:ornith-1.0-9b",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "backend:qwen35-9b-antidoom",
+            "why": "would load or swap a model"
+          },
+          {
+            "route_id": "harness:coding",
+            "why": "not read-only"
+          }
+        ],
+        "route_id": "resident:openai/gpt-oss-20b",
+        "route_ref": "artifacts/25d2dddf357cebe2c9bd1d85620b73f1d7f2d1399196990d2136bd1436d9c7a6.json",
+        "selected_by": "fallback:qualified_resident_base"
+      },
+      "usage": {
+        "active_s": 9.312,
+        "cached_tokens": null,
+        "input_tokens": 1296,
+        "model_calls": 1,
+        "output_tokens": 182
+      },
+      "timing": {
+        "completed_unix": 1796491314.0427718,
+        "created_unix": 1796491302.076535,
+        "first_dispatch_unix": 1796491304.4944963,
+        "first_response_note": "non-streaming request: first useful response = completion",
+        "first_response_unix": 1796491314.0427718,
+        "routed_unix": 1796491302.1520302
+      },
+      "invocations": [
+        {
+          "boundary": "idle",
+          "cause": {
+            "http_status": 200,
+            "transport_status": "ok"
+          },
+          "completed_unix": 1796491314.0427718,
+          "dispatched_unix": 1796491304.4944963,
+          "generation": 1,
+          "invocation_id": "9566a5816a50478b8508897359821054",
+          "lease_rid": "rl-4f5b5fed9a05",
+          "model_id": "openai/gpt-oss-20b",
+          "note": null,
+          "op_key": "sq-9bb1fc6db2897147:answer:1",
+          "operation_id": "sq-9bb1fc6db2897147/r1/answer",
+          "outcome": "ok",
+          "packet_ref": "artifacts/8a169bce8124caa6798e80350ccaec9e44e4ad38c85d6103625c480bcaa0881d.json",
+          "provider": "local LM Studio via m2_model.source_call",
+          "provider_request_id": "chatcmpl-o2ztpfys87ex7s6vb6ujwc",
+          "requested_model": "openai/gpt-oss-20b",
+          "response_model": "openai/gpt-oss-20b",
+          "route_id": "resident:openai/gpt-oss-20b",
+          "route_ref": "artifacts/25d2dddf357cebe2c9bd1d85620b73f1d7f2d1399196990d2136bd1436d9c7a6.json",
+          "runtime": null,
+          "state": "COMPLETED",
+          "timing": {
+            "clock": "monotonic",
+            "first_token_s": null,
+            "gateway_total_wall_s": 9.531,
+            "generation_s": null,
+            "http_response_wall_s": 1.281,
+            "legacy_timing_note": "request_wall_s includes validation and accounting; total_wall_s excludes lease reservation and settlement; historical values keep their original meaning",
+            "measurement_source": "openai_compatible_response",
+            "prefill_s": null,
+            "request_wall_s": 1.297,
+            "side_wall_s": 9.528,
+            "tokens_per_second": null,
+            "total_wall_s": 9.312
+          },
+          "usage": {
+            "cached_tokens": null,
+            "coverage": "reported",
+            "input_tokens": 1296,
+            "output_tokens": 182
+          }
+        }
+      ],
+      "promotions": [
+        {
+          "at": "2026-12-05T17:22:44+00:00",
+          "by": "operator",
+          "destination_revision_after": 1,
+          "destination_revision_before": 1,
+          "intent_id": "p04-once-promotion",
+          "mode": "attach_evidence",
+          "receipt_ref": "artifacts/7571d758c03f50230754ec0ccf5b73cf02e302c5f3b526a10337ee4af58cd638.json",
+          "reconcile": null,
+          "result": {
+            "ref": "artifacts/c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e.json",
+            "sha256": "c6d4c5b097b4986ea7bd8d755a367c6dfd4eb7ebfcd93e33eff1d6098a9df83e"
+          },
+          "side_id": "sq-9bb1fc6db2897147",
+          "snapshot_revision": 1,
+          "task_id": "wo-530e2eece0b4e727"
+        }
+      ],
+      "cancel": null,
+      "time_to_first_useful_or_completed_response_s": 11.966,
+      "queue_to_dispatch_s": 2.418
+    }
+  ],
+  "totals": {
+    "requests": 9,
+    "reported_input": 8585,
+    "reported_output": 1911
+  },
+  "cache_coverage": "Side cache counters unreported/null; do not present aggregate cache hit count as known zero",
+  "reasoning": "Gateway completion_tokens already includes reported reasoning; not added again",
+  "all_selected_context_checks_pass": true,
+  "excluded_answer_refs": [
+    "artifacts/437fd3dcdfbf71d6f38b2a84c38084d354fb3be3488b84b95eddf5f5b9871894.json",
+    "artifacts/d373bb41910069735426766e13e0c2aa37dd2b1311d345229c902353702bdfba.json",
+    "artifacts/795eb86e211e0c4f17e3411507dcad57ee398ca3e20d40151626622588068f4e.json"
+  ],
+  "attempts_per_tool": [
+    1,
+    1
+  ],
+  "distinct_test_cases": {
+    "skipped": 2,
+    "passed": 266
+  },
+  "at": 1796491554.2913353
+}

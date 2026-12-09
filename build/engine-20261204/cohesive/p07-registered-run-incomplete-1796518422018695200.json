@@ -1,0 +1,123 @@
+{
+  "before_owner": {
+    "instance": {
+      "heartbeat_at": 1796518419.7206197,
+      "owner": "sup-30452-a375df",
+      "pid": 30452,
+      "token": "134409913755125654"
+    },
+    "command": "python  -m hive --store C:\\hive-work\\demo\\c5d supervisor run"
+  },
+  "before": {
+    "wo-04ddd7d3a1fdf14e": {
+      "amendments": [],
+      "binding_ref": null,
+      "blocker": null,
+      "controls": [],
+      "created_at": "2026-12-06T00:43:08+00:00",
+      "cursor": 0,
+      "definition_ref": "artifacts/e46b38ec0588eef61a5de3c4b90865675f5ae1ebf3a24bc3c18ead0f5b25f4f6.json",
+      "desired_state": "RUNNING",
+      "event_cursor": 530,
+      "generation": 0,
+      "goal": "Build one local Tub Flight media review from the two independently checked viewer contributions and existing byte-bound native capture. Bundle all native editable media and use the fixed bundle action with empty args. Browser/pixel acceptance follows independently.",
+      "graph": {
+        "combine": "review",
+        "expected_heads": null,
+        "history": [
+          {
+            "at": "2026-12-06T00:43:08+00:00",
+            "revision": 1,
+            "state": "PENDING"
+          }
+        ],
+        "integrated": null,
+        "nodes": {
+          "review": {
+            "child": "self",
+            "child_job_id": null,
+            "deps": [
+              "viewer_js",
+              "viewer_css"
+            ],
+            "head": null,
+            "input_manifest": null,
+            "invocation_ref": null,
+            "output_manifest": null,
+            "producing": null,
+            "reason": null,
+            "state": "PENDING",
+            "type": "combine"
+          },
+          "viewer_css": {
+            "child": {
+              "source_contract": "artifacts/5c315bae62fd441caa6c4618ec6c0c84d53ada35ab33e15f8dbbe93af3653b0b.json"
+            },
+            "child_job_id": null,
+            "deps": [],
+            "head": null,
+            "input_manifest": null,
+            "invocation_ref": null,
+            "output_manifest": null,
+            "producing": null,
+            "reason": null,
+            "state": "PENDING",
+            "type": "execute"
+          },
+          "viewer_js": {
+            "child": {
+              "source_contract": "artifacts/8335d5fdbf8c2c350458226a8f7aa1a8d1b1447b46cfb622b1f2e162ba310aa1.json"
+            },
+            "child_job_id": null,
+            "deps": [],
+            "head": null,
+            "input_manifest": null,
+            "invocation_ref": null,
+            "output_manifest": null,
+            "producing": null,
+            "reason": null,
+            "state": "PENDING",
+            "type": "execute"
+          }
+        },
+        "order": [
+          "viewer_js",
+          "viewer_css",
+          "review"
+        ],
+        "revision": 1,
+        "schema": "hive-workflow-graph-v1",
+        "state": "PENDING"
+      },
+      "history": [],
+      "job_id": "wo-04ddd7d3a1fdf14e",
+      "kind": "work_order",
+      "lease": null,
+      "requirement_revision": 1,
+      "state": "QUEUED",
+      "steps": [],
+      "tools": {
+        "authorized": [
+          "hive.goal",
+          "media_review",
+          "site.audit",
+          "site.preview",
+          "speech.transcribe"
+        ],
+        "expansions": [],
+        "projection_ref": "artifacts/fe2360c2adc3c2e967a932dc0b118f9161a85a0d380ffa51f1e33f6fcbfb49f4.json",
+        "registry_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p07-scratch\\integrator\\registry.json",
+        "schema": "hive-tool-projection-v1",
+        "snapshot_revision": "dc6d08a59ea6ed2229db24f97e4f86efe2c743005180634d7c48968735643b0e"
+      },
+      "usage": {
+        "active_s": 0.0,
+        "cached_tokens": 0,
+        "input_tokens": 0,
+        "model_calls": 0,
+        "output_tokens": 0
+      }
+    }
+  },
+  "started_at": 1796518421.3371456
+}

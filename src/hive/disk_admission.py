@@ -248,6 +248,46 @@ def release(store_root, rid, outcome="ok", now=None):
     finally: RL._release(s, owned)
 
 
+def transfer_owner(store_root, rid, *, expected_owner, new_owner, operation_id, evidence_ref, now=None):
+    """Hand a live hold to the persistent Body that now writes it (P02). Demands, volumes and the full charge are untouched.
+    Requires the committed Body invocation for `operation_id` in this accounting store, naming this reservation, and a
+    positively observed new owner (pid alive with the recorded start token). The previous owner may be the live submitting
+    Mind or that same Mind already dead (its hold is then UNCERTAIN): either way the writer identity is now known."""
+    from .storage import _start_token as tok
+    s, owned, k = _open(store_root, str(rid).startswith("df-"))
+    try:
+        with O._txn(s):
+            now = time.time() if now is None else now
+            l = s.get(REC + rid)
+            if not l: raise KeyError(f"no such disk reservation {rid!r}")
+            if l["state"] != "RESERVED": raise RL.Refused(f"disk reservation {rid} is {l['state']}: only an unsettled RESERVED hold transfers")
+            if (l["pid"], l["token"]) != (expected_owner.get("pid"), expected_owner.get("token")):
+                raise RL.Refused(f"disk reservation {rid} is owned by pid {l['pid']}, not the expected owner")
+            from .body_jobs import latest
+            inv = latest(s, operation_id)
+            if not inv or inv.get("disk_rid") != rid or inv.get("state") != "RUNNING" or not inv.get("runner"):
+                raise RL.Refused(f"no committed running Body operation {operation_id} names disk reservation {rid}")
+            runner = inv["runner"]
+            if (runner.get("pid"), runner.get("token")) != (new_owner.get("pid"), new_owner.get("token")) or tok(new_owner["pid"]) != new_owner["token"]:
+                raise RL.Refused("new owner is not the positively observed registered Body runner")
+            l.setdefault("owner_history", []).append({"pid": l["pid"], "token": l["token"], "until": now, "to": dict(new_owner),
+                                                      "operation_id": operation_id, "evidence_ref": evidence_ref})
+            l.update(pid=new_owner["pid"], token=new_owner["token"], state="RESERVED", body_operation_id=operation_id)
+            s.set(REC + rid, l)
+            return l
+    finally: RL._release(s, owned)
+
+
+def held_by_me(store_root, rid):
+    """True only while this process is the recorded live owner of an unsettled hold (finally blocks use this so a
+    reasoning owner never releases a reservation the persistent Body now owns)."""
+    s, owned, k = _open(store_root, str(rid).startswith("df-"))
+    try:
+        l = s.get(REC + rid)
+        return bool(l) and l["state"] == "RESERVED" and (l["pid"], l["token"]) == _me()
+    finally: RL._release(s, owned)
+
+
 def confirm_released(store_root, rid, authority, evidence, now=None):
     """Explicit operator release of an UNCERTAIN reservation (owner dead or outcome unknown). Authority and evidence are recorded; a live RESERVED one is refused."""
     if not authority or not evidence: raise ValueError("confirmed release needs authority and evidence (the writer is verified stopped)")

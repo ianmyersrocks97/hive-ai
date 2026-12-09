@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "C:\hive-work\cmp\src\hive\adapter_runtime.py", line 612, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\hive-work\cmp\src\hive\adapter_runtime.py", line 594, in main
+    if a.cmd == "train": res = train_worker(json.loads(Path(a.spec).read_text(encoding="utf-8"))); print(json.dumps({"status": res["status"], "steps": res["step_count"]})); return 0
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hive-work\cmp\src\hive\adapter_runtime.py", line 240, in train_worker
+    tok, model = _load_base(spec["snapshot"], spec["threads"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hive-work\cmp\src\hive\adapter_runtime.py", line 215, in _load_base
+    if torch.cuda.is_available(): raise RuntimeError("CUDA is visible: this plumbing run must be CPU only (CUDA_VISIBLE_DEVICES='')")
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: CUDA is visible: this plumbing run must be CPU only (CUDA_VISIBLE_DEVICES='')

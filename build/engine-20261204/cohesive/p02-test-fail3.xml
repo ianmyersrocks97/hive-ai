@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="1" tests="115" time="72.693" timestamp="2026-12-04T20:08:03.861261-08:00" hostname="DESKTOP-FHQTCBG"><testcase classname="tests.test_disk_admission" name="test_real_volume_measurement_tiny_reservation_and_exact_refusal" time="0.078" /><testcase classname="tests.test_disk_admission" name="test_reserve_validates_demands" time="0.019" /><testcase classname="tests.test_disk_admission" name="test_concurrent_reservations_count_against_each_other" time="0.087" /><testcase classname="tests.test_disk_admission" name="test_refusal_is_per_operation_not_global" time="0.090" /><testcase classname="tests.test_disk_admission" name="test_volumes_are_accounted_separately" time="0.119" /><testcase classname="tests.test_disk_admission" name="test_growth_is_observed_without_spending_unproven_capacity" time="0.098" /><testcase classname="tests.test_disk_admission" name="test_release_frees_headroom_and_is_idempotent" time="0.102" /><testcase classname="tests.test_disk_admission" name="test_unknown_outcome_holds_until_confirmed" time="0.111" /><testcase classname="tests.test_disk_admission" name="test_dead_owner_stays_held_until_explicit_writer_confirmation" time="0.155" /><testcase classname="tests.test_disk_admission" name="test_a_live_other_owner_is_never_taken_over" time="0.400" /><testcase classname="tests.test_disk_admission" name="test_live_reservations_book_in_the_one_canonical_store" time="0.139" /><testcase classname="tests.test_disk_admission" name="test_source_job_is_blocked_by_disk_with_exact_reason_then_woken_and_released" time="1.263"><failure message="AssertionError: assert [{'rid': 'df-...: 11136, ...}] == []&#10;  &#10;  Left contains one more item: {'rid': 'df-d802dcd9b8ce', 'op_key': 'sj-006a5e0f069a:disk', 'state': 'UNCERTAIN', 'pid': 11136, ...}&#10;  Use -v to get more diff">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_source_job_is_blocked_by_0')
+vols = &lt;test_disk_admission.Vols object at 0x000002039640DBD0&gt;
+
+    def test_source_job_is_blocked_by_disk_with_exact_reason_then_woken_and_released(tmp_path, vols):
+        store, contract, jid = _job(tmp_path)
+        vols.free["A"] = 100 * MIB                                                                     # below the 512 MiB reserve + the job's 64 MiB margin
+        stub = Stub([edit("title = Old", "title = New")])
+        try:
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+            assert j["state"] == "BLOCKED" and j["blocker"]["kind"] == "disk" and stub.calls == 0     # nothing dispatched to the model, nothing written
+            assert "disk admission refused on volume" in j["blocker"]["reason"] and "shortfall" in j["blocker"]["reason"] and j["disk_wake"]["need_free_bytes"] &gt; 100 * MIB
+            assert not (tmp_path / "jobs" / jid).exists()
+            assert SW.next_runnable(store) is None                                                     # still short: no spin
+            vols.free["A"] = 4000 * MIB
+            assert SW.next_runnable(store) == jid                                                      # wake condition met: only this job is re-admitted
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+        finally: stub.close()
+        assert j["state"] == "DELIVERED" and j["disk_wake"] is None
+&gt;       assert RL.status(store)["disk"]["active"] == []                                                # confirmed release at the end of the run
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'rid': 'df-...: 11136, ...}] == []
+E         
+E         Left contains one more item: {'rid': 'df-d802dcd9b8ce', 'op_key': 'sj-006a5e0f069a:disk', 'state': 'UNCERTAIN', 'pid': 11136, ...}
+E         Use -v to get more diff
+
+tests\test_disk_admission.py:211: AssertionError</failure></testcase><testcase classname="tests.test_disk_admission" name="test_another_operations_reservation_blocks_the_job_on_the_same_volume" time="1.394" /><testcase classname="tests.test_disk_admission" name="test_new_job_is_redirected_to_an_alternate_volume_only_when_configured" time="1.287" /><testcase classname="tests.test_disk_admission" name="test_contract_fixed_workdir_is_never_redirected" time="0.928" /><testcase classname="tests.test_disk_admission" name="test_job_disk_limit_in_contract_and_validation" time="0.611" /><testcase classname="tests.test_disk_admission" name="test_crashed_job_owner_requires_confirmation_before_next_run" time="1.578"><failure message="AssertionError: assert ('DELIVERED' == 'DELIVERED'&#10;  &#10;    DELIVERED and 'df-ddbee9ee9d39' != 'df-44711cc86cc5' and [{'rid': 'df-...: 11136, ...}] == []&#10;  &#10;  Left contains one more item: {'rid': 'df-ddbee9ee9d39', 'op_key': 'sj-c56d105a0d19:disk', 'state': 'UNCERTAIN', 'pid': 11136, ...}&#10;  Use -v to get more diff)">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_crashed_job_owner_require0')
+vols = &lt;test_disk_admission.Vols object at 0x00000203963EB890&gt;
+
+    def test_crashed_job_owner_requires_confirmation_before_next_run(tmp_path, vols):
+        store, contract, jid = _job(tmp_path)
+        vols.free["A"] = 4000 * MIB
+        dead = DA.reserve(store, f"{jid}:disk", dem(tmp_path / "jobs" / jid, 3000 * MIB))               # a previous run reserved, then died without release
+        _set_owner(store, dead["rid"], _dead_pid(), None)
+        stub = Stub([edit("title = Old", "title = New")])
+        try:
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+            assert j["state"] == "BLOCKED" and stub.calls == 0
+            DA.confirm_released(store, dead["rid"], "fixture operator", "fixture had no native children")
+            assert SW.next_runnable(store) == jid
+            j = SW.run_job(store, jid, stub_endpoint=stub.url)
+        finally: stub.close()
+&gt;       assert j["state"] == "DELIVERED" and j["disk_lease"] != dead["rid"] and RL.status(store)["disk"]["active"] == []
+E       AssertionError: assert ('DELIVERED' == 'DELIVERED'
+E         
+E           DELIVERED and 'df-ddbee9ee9d39' != 'df-44711cc86cc5' and [{'rid': 'df-...: 11136, ...}] == []
+E         
+E         Left contains one more item: {'rid': 'df-ddbee9ee9d39', 'op_key': 'sj-c56d105a0d19:disk', 'state': 'UNCERTAIN', 'pid': 11136, ...}
+E         Use -v to get more diff)
+
+tests\test_disk_admission.py:288: AssertionError</failure></testcase><testcase classname="tests.test_disk_recovery" name="test_nested_ownership_and_same_volume_move_never_create_capacity" time="0.095" /><testcase classname="tests.test_disk_recovery" name="test_idempotency_requires_identical_demands_and_valid_names" time="0.074" /><testcase classname="tests.test_disk_recovery" name="test_current_hold_release_wakes_without_free_increase" time="0.094" /><testcase classname="tests.test_disk_recovery" name="test_unknown_writer_confirmation_wakes_same_operation" time="0.101" /><testcase classname="tests.test_disk_recovery" name="test_growth_walk_never_holds_store_write_lock_and_partial_is_unknown" time="0.065" /><testcase classname="tests.test_disk_recovery" name="test_source_failure_after_reservation_releases_and_clears_claim[mkdir]" time="0.361" /><testcase classname="tests.test_disk_recovery" name="test_source_failure_after_reservation_releases_and_clears_claim[record]" time="0.418" /><testcase classname="tests.test_disk_recovery" name="test_source_interrupt_keeps_unknown_writer_held" time="0.366" /><testcase classname="tests.test_disk_recovery" name="test_training_demand_measures_the_actual_store_volume" time="0.081" /><testcase classname="tests.test_disk_recovery" name="test_two_real_processes_cannot_spend_same_headroom" time="0.366" /><testcase classname="tests.test_function_first_integration" name="test_related_skill_applies_current_base_patch_and_keeps_required_visual" time="1.110"><failure message="KeyError: 'capture'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_related_skill_applies_cur0')
+
+    def test_related_skill_applies_current_base_patch_and_keeps_required_visual(tmp_path):
+        store, contract, _ = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New"), T.edit("title = New", "title = Next")])
+        try:
+            first = T.run(store, contract, stub)
+            related = copy.deepcopy(contract)
+            related.update(objective="Rename the title to Next", source_group="related-layout",
+                           base_patch={"path": first["steps"]["deliver"]["receipt"]["patch"],
+                                       "sha256": first["steps"]["deliver"]["receipt"]["patch_sha256"]},
+                           visual={"required": True}, after_jobs=[first["job_id"]])
+            related["behavior"][0]["pattern"] = "title = Next"
+            related["checks"][0]["argv"][-1] = related["checks"][0]["argv"][-1].replace("title = New", "title = Next")
+&gt;           result = ES.execute_skill(store, first["capture"]["skill_id"], dict(related, _stub_endpoint=stub.url))
+                                             ^^^^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_function_first_integration.py:24: KeyError</failure></testcase><testcase classname="tests.test_function_first_integration" name="test_stub_source_job_cannot_be_captured_as_real_work" time="1.050" /><testcase classname="tests.test_function_first_integration" name="test_corrected_visual_episode_is_grounded_without_reusing_premature_episode" time="1.190" /><testcase classname="tests.test_function_first_integration" name="test_skill_replay_reports_later_visual_acceptance_without_dispatch" time="1.061"><failure message="KeyError: 'capture'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_skill_replay_reports_late0')
+
+    def test_skill_replay_reports_later_visual_acceptance_without_dispatch(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New")] * 2)
+        try:
+            first = T.run(store, contract, stub)
+            related = dict(contract, objective="Rename the title to New in a related job",
+                           operation_key="related-visual-replay", visual={"required": True},
+                           _stub_endpoint=stub.url)
+&gt;           pending = SW.run_skill(store, related, first["capture"]["skill_id"])
+                                                   ^^^^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_function_first_integration.py:95: KeyError</failure></testcase><testcase classname="tests.test_function_first_integration" name="test_repair_region_tracks_its_end_boundary_as_the_edit_grows" time="0.035" /><testcase classname="tests.test_learning_evidence" name="test_compile_failure_is_not_hidden_by_a_required_visual_review" time="0.080" /><testcase classname="tests.test_learning_evidence" name="test_no_direct_http_path_remains_in_the_learning_lane" time="0.020" /><testcase classname="tests.test_learning_evidence" name="test_local_call_goes_through_source_call_with_role_limits_and_no_second_lease" time="0.253" /><testcase classname="tests.test_learning_evidence" name="test_oversized_prompt_is_refused_before_sending_not_truncated" time="0.097" /><testcase classname="tests.test_learning_evidence" name="test_unfinished_operations_are_reconciled_never_redispatched_and_never_booked_as_zero" time="0.210" /><testcase classname="tests.test_learning_evidence" name="test_a_gateway_that_dies_after_reserving_is_charged_in_full" time="0.135" /><testcase classname="tests.test_learning_evidence" name="test_gate_refusal_sends_nothing_and_is_not_swallowed" time="0.078" /><testcase classname="tests.test_learning_evidence" name="test_run_improvement_uses_the_gateway_once_with_curator_limits" time="0.255" /><testcase classname="tests.test_learning_evidence" name="test_run_improvement_gate_refusal_requeues_and_gateway_failure_falls_back_labelled" time="0.334" /><testcase classname="tests.test_learning_evidence" name="test_settlement_errors_in_the_seam_path_are_not_swallowed" time="0.175" /><testcase classname="tests.test_learning_evidence" name="test_capability_continuation_next_action_is_the_supported_discovery_api" time="0.228" /><testcase classname="tests.test_learning_evidence" name="test_capture_trusts_the_stores_job_record_not_the_callers_dict" time="0.166" /><testcase classname="tests.test_learning_evidence" name="test_fixture_and_synthetic_episodes_are_captured_only_when_explicitly_labelled" time="0.087" /><testcase classname="tests.test_learning_evidence" name="test_visual_required_contract_cannot_learn_from_source_checks_alone" time="0.169" /><testcase classname="tests.test_learning_evidence" name="test_execute_skill_never_trusts_a_returned_verified_dict_and_holds_visual_jobs" time="0.496" /><testcase classname="tests.test_learning_evidence" name="test_fixture_examples_cannot_qualify_in_a_real_store" time="0.301" /><testcase classname="tests.test_learning_evidence" name="test_fixture_store_trains_a_demonstration_that_never_claims_campaign_work" time="0.696" /><testcase classname="tests.test_learning_evidence" name="test_real_grounded_jobs_train_as_campaign_real" time="1.352" /><testcase classname="tests.test_learning_evidence" name="test_labels_need_the_stores_receipts_not_a_boolean" time="0.213" /><testcase classname="tests.test_learning_evidence" name="test_pending_invocation_enters_dataset_only_after_grounded_visual_acceptance" time="0.180" /><testcase classname="tests.test_learning_evidence" name="test_pending_visual_failure_needs_the_filed_receipt_to_be_a_negative" time="0.162" /><testcase classname="tests.test_learning_evidence" name="test_a_decline_is_negative_only_when_its_reason_is_a_grounded_mismatch" time="0.180" /><testcase classname="tests.test_learning_evidence" name="test_post_training_shadow_decisions_leave_receipts_and_stay_non_authoritative" time="0.754" /><testcase classname="tests.test_learning_evidence" name="test_training_config_must_be_finite_and_bounded_and_training_stops_at_the_timeout" time="0.955" /><testcase classname="tests.test_learning_evidence" name="test_cleanup_refuses_while_work_is_queued_or_leased" time="0.227" /><testcase classname="tests.test_learning_evidence" name="test_a_reference_registered_after_the_snapshot_restores_the_file" time="0.099" /><testcase classname="tests.test_learning_evidence" name="test_cleanup_never_follows_symlinks_or_leaves_the_store" time="0.067"><skipped type="pytest.skip" message="symlinks not permitted here">C:\hive-work\cmp\tests\test_learning_evidence.py:454: symlinks not permitted here</skipped></testcase><testcase classname="tests.test_learning_evidence" name="test_purge_is_by_stamp_and_restores_anything_referenced_again" time="0.113" /><testcase classname="tests.test_learning_evidence" name="test_cleanup_refuses_a_directory_that_resolves_outside_the_store" time="0.178" /><testcase classname="tests.test_learning_maintenance" name="test_status_codes_are_deterministic_and_concrete" time="0.206" /><testcase classname="tests.test_learning_maintenance" name="test_awaiting_check_when_a_candidate_cannot_be_verified" time="0.280" /><testcase classname="tests.test_learning_maintenance" name="test_cycle_does_one_priority_ordered_unit_with_a_real_lease_receipt_then_yields" time="0.452" /><testcase classname="tests.test_learning_maintenance" name="test_a_queued_job_beats_every_learning_unit" time="0.119" /><testcase classname="tests.test_learning_maintenance" name="test_lease_refusal_leaves_the_unit_untouched" time="0.215" /><testcase classname="tests.test_learning_maintenance" name="test_a_ready_ranker_is_trained_in_the_idle_cycle" time="0.726" /><testcase classname="tests.test_learning_maintenance" name="test_cleanup_quarantines_only_unreferenced_old_material_and_writes_a_receipt" time="0.211" /><testcase classname="tests.test_learning_maintenance" name="test_capability_candidate_is_kept_narrowed_to_hunks_and_never_promoted" time="0.313" /><testcase classname="tests.test_learning_maintenance" name="test_a_candidate_that_does_not_match_its_recorded_hash_is_refused" time="0.066" /><testcase classname="tests.test_runtime_gates" name="test_required_visual_job_awaits_check_and_captures_nothing_until_a_bound_receipt_passes" time="1.223" /><testcase classname="tests.test_runtime_gates" name="test_failed_visual_never_captures_a_verified_episode_or_a_skill" time="1.162" /><testcase classname="tests.test_runtime_gates" name="test_premature_verified_job_is_reclassified_append_only_and_its_skill_retired_then_reinstated" time="2.155" /><testcase classname="tests.test_runtime_gates" name="test_uncertain_send_is_never_dispatched_again_until_reconciled" time="1.246"><failure message="AssertionError: assert ('BLOCKED' == 'DELIVERED'&#10;  &#10;  - DELIVERED&#10;  + BLOCKED)">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_uncertain_send_is_never_d0')
+
+    def test_uncertain_send_is_never_dispatched_again_until_reconciled(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        stub = T.Stub([T.edit("title = Old", "title = New")])
+        try:
+            j = SW.submit(store, contract); jid = j["job_id"]
+            SW.run_job(store, jid, stub_endpoint=stub.url, until="propose#1")
+            op = f"{jid}:propose#1:1"
+            lease = RL.reserve(store, op, 500, 100, 30)                      # a propose attempt that reserved its lease and died inside the call
+            s = Store(store); jj = s.get(SW.JOB + jid); jj["steps"]["propose#1"] = {"op_key": op, "state": "STARTED", "tries": 1}; jj["state"] = "QUEUED"; s.set(SW.JOB + jid, jj); s.close()
+            out = SW.run_job(store, jid, stub_endpoint=stub.url)
+            assert out["state"] == "NEEDS_RECONCILIATION" and stub.calls == 0 and lease["rid"] in out["blocker"]["reason"]   # held by a live process: never re-sent
+            with pytest.raises(ValueError, match="still held"): SW.reconcile_step(store, jid, "propose#1", "redo")
+            s = Store(store); l = s.get("resources/lease/" + lease["rid"]); l["pid"] = 2 ** 22 - 1; l["token"] = "gone"; s.set("resources/lease/" + lease["rid"], l); s.close()   # owner died
+            assert RL.status(store)["unknown_leases"] == [lease["rid"]]
+            assert SW.reconcile_step(store, jid, "propose#1", "redo")["state"] == "QUEUED"
+            st = RL.status(store); assert st["settled"]["in"] == 500 and st["settled"]["out"] == 100 and st["unknown_leases"] == []   # booked in full, nothing hidden
+            done = SW.run_job(store, jid, stub_endpoint=stub.url)
+&gt;           assert done["state"] == "DELIVERED" and stub.calls == 1
+E           AssertionError: assert ('BLOCKED' == 'DELIVERED'
+E             
+E             - DELIVERED
+E             + BLOCKED)
+
+tests\test_runtime_gates.py:107: AssertionError</failure></testcase><testcase classname="tests.test_runtime_gates" name="test_skill_run_selects_and_invokes_the_retained_skill_and_refuses_on_unresolved_visual_gate" time="1.128"><failure message="KeyError: 'capture'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_skill_run_selects_and_inv0')
+
+    def test_skill_run_selects_and_invokes_the_retained_skill_and_refuses_on_unresolved_visual_gate(tmp_path):
+        store, contract, tmp = T.make(tmp_path)
+        contract["ignore"] = [".git", "zzz"]
+        stub = T.Stub([T.edit("title = Old", "title = New")] * 3)
+        try:
+&gt;           j = T.run(store, contract, stub); sid = j["capture"]["skill_id"]
+                                                    ^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_runtime_gates.py:118: KeyError</failure></testcase><testcase classname="tests.test_runtime_gates" name="test_dispatch_boundary_leases_each_call_caps_actual_input_and_honours_a_single_ticket" time="0.663" /><testcase classname="tests.test_runtime_gates" name="test_fetch_routes_by_gate_state_fixture_refuses_live_legacy_keeps_old_policy" time="0.643" /><testcase classname="tests.test_skills_integration" name="test_capture_from_a_real_job_then_a_fresh_process_invokes_the_retained_procedure" time="1.066"><failure message="KeyError: 'capture'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_capture_from_a_real_job_t0')
+
+    def test_capture_from_a_real_job_then_a_fresh_process_invokes_the_retained_procedure(tmp_path):
+        store, c1, _ = make(tmp_path)
+        ES.mark_fixture_store(store, "integration test: loopback stub model")  # a direct run_job stub run is otherwise indistinguishable from real work
+        stub = Stub([edit("title = Old", "title = New"), edit("title = Old", "title = Newer")])
+        try:
+            j1 = SW.submit(store, c1)
+            j1 = SW.run_job(store, j1["job_id"], stub_endpoint=stub.url)
+&gt;           assert j1["state"] == "DELIVERED" and j1["outcome"] == "VERIFIED" and j1["capture"]["state"] == "CAPTURED"
+                                                                                  ^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_skills_integration.py:47: KeyError</failure></testcase><testcase classname="tests.test_skills_integration" name="test_a_failing_invoked_skill_queues_one_bounded_improvement_and_infra_does_not" time="1.086"><failure message="KeyError: 'capture'">tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_a_failing_invoked_skill_q0')
+
+    def test_a_failing_invoked_skill_queues_one_bounded_improvement_and_infra_does_not(tmp_path):
+        store, c1, _ = make(tmp_path)
+        ES.mark_fixture_store(store, "integration test: loopback stub model")
+        stub = Stub([edit("title = Old", "title = New")])
+        try:
+            j1 = SW.run_job(store, SW.submit(store, c1)["job_id"], stub_endpoint=stub.url)
+&gt;           sid = j1["capture"]["skill_id"]
+                  ^^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_skills_integration.py:78: KeyError</failure></testcase><testcase classname="tests.test_source_provenance" name="test_explicit_backend_preserves_requested_and_provider_reported_identity[ornith-1.0-9b]" time="0.030" /><testcase classname="tests.test_source_provenance" name="test_explicit_backend_preserves_requested_and_provider_reported_identity[qwen35-9b-antidoom]" time="0.021" /><testcase classname="tests.test_source_provenance" name="test_default_historic_job_uses_receipt_and_never_resolves_current_policy" time="0.019" /><testcase classname="tests.test_source_provenance" name="test_zero_call_preparation_failure_does_not_claim_inference[None]" time="0.018" /><testcase classname="tests.test_source_provenance" name="test_zero_call_preparation_failure_does_not_claim_inference[ornith-1.0-9b]" time="0.018" /><testcase classname="tests.test_source_provenance" name="test_legacy_call_without_identity_keeps_provider_unknown" time="0.019" /><testcase classname="tests.test_source_provenance" name="test_stub_cannot_be_reported_as_live_inference" time="0.021" /><testcase classname="tests.test_source_provenance" name="test_retries_keep_every_identity_instead_of_silently_selecting_one" time="0.021" /><testcase classname="tests.test_source_provenance" name="test_partial_identity_never_attributes_all_calls_to_one_known_provider[True]" time="0.022" /><testcase classname="tests.test_source_provenance" name="test_partial_identity_never_attributes_all_calls_to_one_known_provider[False]" time="0.021" /><testcase classname="tests.test_source_provenance" name="test_proposal_persists_source_call_identity_in_receipt_and_reply[{&quot;edits&quot;:[]}-stop]" time="0.099" /><testcase classname="tests.test_source_provenance" name="test_proposal_persists_source_call_identity_in_receipt_and_reply[{&quot;edits&quot;:[-length]" time="0.097" /><testcase classname="tests.test_source_provenance" name="test_proposal_persists_source_call_identity_in_receipt_and_reply[invalid reply-stop]" time="0.092" /><testcase classname="tests.test_source_provenance" name="test_returned_gateway_error_retains_request_without_inventing_response" time="0.099" /><testcase classname="tests.test_source_provenance" name="test_source_call_returns_exact_request_model_from_loopback_fixture" time="0.578" /><testcase classname="tests.test_source_provenance" name="test_interrupted_reply_recovers_identity_from_matching_saved_request" time="0.086" /><testcase classname="tests.test_source_provenance" name="test_capture_preserves_already_stored_episode_verbatim" time="0.088" /><testcase classname="tests.test_source_provenance" name="test_repeated_failure_preserves_already_stored_episode_verbatim" time="0.086" /><testcase classname="tests.test_source_workflow" name="test_delivers_verified_patch_with_receipts_and_episode" time="1.185" /><testcase classname="tests.test_source_workflow" name="test_repair_after_failed_check_uses_diagnostic_and_same_job" time="1.284" /><testcase classname="tests.test_source_workflow" name="test_oversize_missing_and_bad_edit_are_precise_not_model_failures" time="1.932" /><testcase classname="tests.test_source_workflow" name="test_model_timeout_and_tool_missing_block_with_next_action" time="2.677" /><testcase classname="tests.test_source_workflow" name="test_fresh_process_resumes_completed_steps_and_reconciles_interrupted_apply" time="1.075" /><testcase classname="tests.test_source_workflow" name="test_interrupted_apply_with_unknown_state_needs_reconciliation" time="1.136" /><testcase classname="tests.test_source_workflow" name="test_resource_gate_blocks_before_any_model_call" time="0.799" /><testcase classname="tests.test_source_workflow" name="test_crlf_source_keeps_its_line_endings_and_the_patch_applies" time="1.058" /><testcase classname="tests.test_source_workflow" name="test_skill_reuse_dispatches_the_same_executor_with_a_current_contract" time="1.171"><failure message="KeyError: 'capture'">env = (WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_skill_reuse_dispatches_th0/store'), {'schema': 'hive-s...efd41fc143ddabd7d'}, ...}, WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/fail3/test_skill_reuse_dispatches_th0'))
+
+    def test_skill_reuse_dispatches_the_same_executor_with_a_current_contract(env):
+        """Learning lane integration: a delivered job is captured as a skill; execute_skill dispatches create_job/run_job with the CURRENT spec (no patch replay)."""
+        from hive import executable_skills as ES
+        store, contract, tmp = env
+        stub = Stub([edit("title = Old", "title = New"), edit("title = Old", "title = New")])
+        try:
+            j = run(store, contract, stub)
+&gt;           assert j["state"] == "DELIVERED" and j["capture"]["state"] == "CAPTURED" and j["episode"]["outcome"] == "VERIFIED"
+                                                 ^^^^^^^^^^^^
+E           KeyError: 'capture'
+
+tests\test_source_workflow.py:188: KeyError</failure></testcase><testcase classname="tests.test_bounded" name="test_bounded_kills_grandchild_tree" time="8.057" /><testcase classname="tests.test_bounded" name="test_bounded_returns_output_and_exit_code" time="0.139" /><testcase classname="tests.test_bounded" name="test_verifier_hang_is_unverifiable_and_tree_killed" time="7.068" /><testcase classname="tests.test_bounded" name="test_container_deadline_kills_forked_child_and_removes_container" time="2.800" /><testcase classname="tests.test_bounded" name="test_step_timeout_clamped_to_remaining_wall" time="1.073" /><testcase classname="tests.test_bounded" name="test_planner_explores_second_match" time="0.031" /><testcase classname="tests.test_bounded" name="test_existing_plans_byte_identical" time="0.859" /><testcase classname="tests.test_bounded" name="test_longest_keyword_wins_and_real_tie_asks" time="0.130" /><testcase classname="tests.test_bounded" name="test_registry_step_timeout_clamped_to_remaining_wall" time="0.500" /></testsuite></testsuites>

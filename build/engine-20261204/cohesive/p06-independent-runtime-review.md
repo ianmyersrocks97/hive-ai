@@ -1,0 +1,11 @@
+# Independent Prompt06 runtime review
+
+**PASS_SCOPED_RUNTIME** on source a9a1bd7bbcad1dcbdf2f058c00948144e81ae6c705e4ba40a45cdbfd04f5eb39. Actual Codex gpt-6.1-sol, /root/p06_runtime_final_review; token/cache usage unknown. First command proved C:/hive-work/cmp, build/prototype and HEAD561aa33f0887cd6b1d135939e04327a4ba83fd87. All candidate source/test/config hashes matched.
+
+Fresh worker ran ordinary compact CLI knowledge retrieval immediately after root proof, before full reports/trace:3502bytes; exact claim expansion3332bytes and procedure4292bytes, all exit0/stderr0. Hashes were measured on a later identical-command repeat; [structured record](p06-independent-runtime-review.json) preserves that distinction and exact commands. Compact retrieval established current extract qualification, source hash, one support group and checked procedurev2; it did not itself prove installation, artifacts or exact reuse.
+
+Reviewer independently read canonical SQLite and ZIPs: two VERIFIED jobs,32 exact byte-equal public members per ZIP,17 exact expected audit rows; v2 has the changed missing font. All83 reachable referenced JSON artifacts match content-addressed names. Current source/provenance and stale-version correction precede affected actions. Working claims and model checker judgments remain distinct from source support and deterministic/independent artifact acceptance.
+
+Fresh v2 tested procedurev1 applicability, declined stale mirror citations, then performed model-directed adaptation and retained procedurev2 parentv1. This satisfies the literal fresh-applicability test in authoritative Prompt06line202; it is not successful exact or parameterized replay. No extra effect is necessary to create a stronger label. The1024-token truncated reply, same-jobretry and failed page-only audit remain with costs. Current output policy correctly scans retained refusal history, respects explicitlimits and uses actual resident context/deadline admission;14regressions passed. 766pass/1skip is a latest-case union, not one broad final-source suite.
+
+Fresh preservation snapshot SHA2560d03f441e8e2fe64bb7bf038199acc62a9f926c6b11ca28e04dac6c7cc7a94c7 independently matches full original config and upstream preservation. Native deviations remain limitations. No unresolved runtime blocker found. Review executed no tests, effects, controls, inference or writes.

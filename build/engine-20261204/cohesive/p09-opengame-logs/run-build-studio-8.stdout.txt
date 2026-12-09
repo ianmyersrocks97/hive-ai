@@ -1,0 +1,20 @@
+
+> openmotion@0.0.1 build:studio
+> npm run build:inline && npm run build:template-cards && vite build --config studio/vite.config.ts && node scripts/build-template-guide.mjs
+
+
+> openmotion@0.0.1 build:inline
+> node scripts/build-inline-ui.mjs
+
+
+> openmotion@0.0.1 build:template-cards
+> npm run typecheck:template-cards && node --experimental-strip-types scripts/build-template-cards.mjs
+
+
+> openmotion@0.0.1 typecheck:template-cards
+> tsc -p mcp-ui/tsconfig.json
+
+Template cards: 933210 UTF-8 response bytes, resource 43d3aa8f795cdfbf86b551b4d0f354bca504f3bf89edc2bd2e232da024a3e4fe
+vite v6.4.5 building for production...
+transforming...
+✓ 1914 modules transformed.

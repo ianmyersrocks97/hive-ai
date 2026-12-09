@@ -1,0 +1,153 @@
+{
+  "schema": "p10-obs-allowance-r1b-root-review-v1",
+  "at": 1796599446.6180093,
+  "verdict": "PASS_SCOPED",
+  "reviewer": "existing campaign root, separate from author",
+  "scope": "Static exact-diff review and reconciliation of retained fake/injected-counter tests. No root test rerun or real OBS/capture. Future wrapper only.",
+  "inputs": {
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-capture.py": "54c517d4b8aa2d7eb1a216b1929e834f40c9d525e94d7ff163f746808a7a6f69",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-tests.py": "aa86d95461c9732f2c85cafd5af08c1fbfc66e66fb694c38fa43aff8dddef088",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-fake.py": "e00907c209634859655d5970386a5afb59d1d4c705ddd72b0501b2f91c4fedbb",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-check.py": "808345e31f20a36d2e8e2da1a1cc96566a7c4c3e04ddbde3ef9a779e7907ce55",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-requirements.json": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-allowance-r1b-capture.before-458fc8d7.py.txt": "458fc8d7ff16c25bc88c9789556d89cf1c7bfa0bc2716b4031ce5a596df42fd0",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-allowance-r1b-tests.before-106a35c1.py.txt": "106a35c1f4f0477a8cd1f1e8fbf22caad5bddba1270836c56ad763f5035a70bb",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-allowance-r1-fix.md": "8e24a3c8b5baf44419bf53c5c2980de850de45847e41095b70660a50509aaaeb"
+  },
+  "author_report": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-obs-allowance-r1b-followup.json",
+    "sha256": "de4509f7e60c517919b7e9636178429706aaf3fbce11a677149f717c79d7c69d"
+  },
+  "log_hashes_current": {
+    "00-init-and-backups.log": "296e64e729189274ed2f24f07ef1c4ce4fe017900e9b681745f52ba63d57b77d",
+    "01-hold-proofs.log": "77f39f8b42a3574ed1c56f180cc18b25371386622e1d4d4f6c9a694dd1c1db8c",
+    "10-targeted-a.log": "6b7ca50b5d40a99eb86fed329156c8c2564dd9c75288c5ec7af4ab9d8f083a41",
+    "12-adjacent-regression.log": "671b903244c6ffe33c7c5c620f36845d83c81f89d658f86ce2094718de37700d",
+    "20-mut-historical-458fc8d7.log": "5a620938b5b80a98227303c2b1749736770dd534581ffeea001fbdab71b9f370",
+    "20-mut-ignored-at-end-of-job.log": "ac1275f250d9e92082e4db02918bddedc72d73ae97cbc3f345f90bfb4f3dcdcf",
+    "20-mut-no-explicit-failure.log": "e1ffa7a18f565c9d9e27e44cc53a1951cd2fe117a8c3a5c745d04aa683b434ad",
+    "20-mut-ranks-above-real-overallowance.log": "0e7c81319d8e66f502b31995844a240938bf8f7acf218f8ea04497a92d2107b4",
+    "20-mut-record-none-not-stopped.log": "3ea515513e4ab69ad4477c255dfc86c19145632ca2f8d8eeb580acb9ead0c8a1",
+    "20-summary.log": "ddeadc11cf5b42d21fdae2c919c810efcecb04c85be93cba1c8286cfb994567d",
+    "30-canonical-readback.log": "a5b35a70771975dc8d7147e26136339684447f9be44b20de1b794287ae8afe8d",
+    "31-final-hashes.log": "04105ebe488e61d087c769088c89348f69a219cb920823f2d70edd0ea552571b",
+    "40-capture.diff": "5d275154c8e739d233efb28884b6d9b8498a62747c421acd84373ea8ab249418",
+    "41-tests.diff": "b9baf2eb65af6206a34e568c7fa78bfa8d9e925aafa1a67994d328d7ede08457"
+  },
+  "log_reconciliation": [
+    {
+      "path": "C:\\hive-work\\p10-obs-allowance-r1b-scratch\\logs\\31-final-hashes.log",
+      "reported_sha256": "0dd40c80e19588724e1cbc31430711023819283f021fa94f70c50f08eea770d2",
+      "current_sha256": "04105ebe488e61d087c769088c89348f69a219cb920823f2d70edd0ea552571b",
+      "exact_retained_prefix_bytes": 1152,
+      "appended_text": "fe4d4727ff15af9e1ce0de9b125aecf87383810c42585f3d3141be812363d3df *p10-obs-allowance-r1b-followup.md\nde4509f7e60c517919b7e9636178429706aaf3fbce11a677149f717c79d7c69d *p10-obs-allowance-r1b-followup.json\n",
+      "classification": "Final hash log appended hashes of the final MD/JSON reports after the JSON pinned its prefix. Test logs and sources match exactly."
+    }
+  ],
+  "findings_closed": [
+    "R1 valid-current-counter guard uses max(disk, OBS outputBytes), leaving run allowance separate.",
+    "R1b missing or invalid current native byte counter now produces OUT_BYTES_UNAVAILABLE with explicit failure and the existing owned stop/cleanup. It cannot be accepted as CLOSED_CLEAN.",
+    "The supplied stale-disk/4MB-per-second/1MB-allowance counterexample is covered by the retained invalid-counter tests.",
+    "Real over-allowance, abort and root-death precedence remain; an invalid final sample fails before job_finished acceptance.",
+    "Receipt preserves null/reason and disk measurement, plus measurement_unavailable; error settlement requires confirmed exit, otherwise unknown."
+  ],
+  "retained_validation": {
+    "targeted": {
+      "passed": 23,
+      "deselected": 71,
+      "seconds": 43.97
+    },
+    "adjacent": {
+      "passed": 10,
+      "deselected": 84,
+      "seconds": 25.77
+    },
+    "historical_458fc8d7": {
+      "failed": 15,
+      "cases": 23
+    },
+    "mutant_failures": {
+      "ignore_end_of_job": 4,
+      "rank_above_real_allowance": 2,
+      "omit_explicit_failure": 11,
+      "ignore_missing_RecordStatus": 2
+    },
+    "executed_by": "author; logs and test source inspected by root"
+  },
+  "limitations": [
+    "No real OBS rerun; actual outputBytes behavior is retained run004 evidence only.",
+    "One missed current counter deliberately ends capture; no tolerance or new timing budget is added.",
+    "Owned process death can raise Refusal during row() before the owned_obs_exited branch; that unchanged path still reaches existing cleanup. Its precedence is not separately demonstrated by these tests.",
+    "An older row() inline comment says disk alone judges an unavailable row. The run() branch now explicitly fails that row; the comment is stale, not the behavior.",
+    "Effective bytes are an allowance guard, not a physical file-size measurement. Polling and stop/flush can overshoot an allowance; no strict filesystem quota is claimed."
+  ],
+  "canonical_author_holds": {
+    "dk-ec4443bd2cf7": {
+      "state": "RELEASED",
+      "outcome": "ok"
+    },
+    "dk-d9ecc2b90103": {
+      "state": "RELEASED",
+      "outcome": "ok"
+    },
+    "dk-a7d94e7e9cfc": {
+      "state": "RELEASED",
+      "outcome": "ok"
+    },
+    "dk-7ed2f1619c35": {
+      "state": "RELEASED",
+      "outcome": "ok"
+    },
+    "dk-d13c59225473": {
+      "state": "RELEASED",
+      "outcome": "ok"
+    },
+    "dk-36e692ac041f": {
+      "state": "RELEASED",
+      "outcome": "ok"
+    },
+    "dk-3d90e0b40591": {
+      "state": "RELEASED",
+      "outcome": "ok"
+    },
+    "dk-cbb081b2bdcb": {
+      "state": "RELEASED",
+      "outcome": "ok"
+    }
+  },
+  "root_hold": {
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live": true
+  },
+  "protected_source": {
+    "manifest_sha256": "52bcd2669485337ccba164cbbf08f167c91045abbfb2e2141d2327bb41b6e015",
+    "count": 466,
+    "drift": []
+  },
+  "run004": {
+    "receipt_sha256": "58f7f77290322abc08b9c03b517396444bc70b202092e4a3b9234263d6a13536",
+    "executed_wrapper_sha256": "3a42903dd4551baee8d82a3585ea318fc6d2d4b09208611fa326a83615dc6bc2",
+    "status": "ACCEPTED_MECHANICAL_UNCHANGED",
+    "source_job": "sj-106ff9f84c6e",
+    "source_job_result": "FAILED_NO_ACCEPTED_DELIVERY"
+  },
+  "control_readback": {
+    "maintenance_hold": true,
+    "maintenance_scope": null,
+    "pause": true,
+    "stop": false
+  },
+  "supervisor_identity": {
+    "pid": 3416,
+    "token": "134410670836214207",
+    "owner": "sup-3416-b8004d",
+    "heartbeat": null
+  },
+  "root_verification_attempts": [
+    "First validation stopped before any write on the appended hash-log mismatch; exact prefix reconciliation then completed."
+  ],
+  "next": "Retain reviewed wrapper54c517d4 for future admitted supervised captures; no rerun or historical receipt rewrite required."
+}

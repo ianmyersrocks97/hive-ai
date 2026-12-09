@@ -1,0 +1,66 @@
+{
+  "schema": "p11-orphan-scratch-writer-confirmation-v1",
+  "at": 1796590404.5488672,
+  "rid": "dk-aeb2ee46a28c",
+  "before": {
+    "admission": {
+      "2321877076": {
+        "available": 19196964864,
+        "free": 20132294656,
+        "held": 398458880,
+        "held_by": [
+          "p09-coordinator-source-reports-brain"
+        ],
+        "label": "c:",
+        "need": 553648128,
+        "reserve": 536870912
+      }
+    },
+    "demands": [
+      {
+        "baseline": null,
+        "bytes": 16777216,
+        "kind": "output",
+        "observe_growth": false,
+        "path": "c:\\hive-work\\demo\\c5d",
+        "volume": 2321877076
+      },
+      {
+        "baseline": 0,
+        "bytes": 536870912,
+        "kind": "temp",
+        "observe_growth": true,
+        "path": "c:\\hive-work\\p09-checks\\p11-scope-test4-20261206t124456",
+        "volume": 2321877076
+      }
+    ],
+    "fixture": false,
+    "op_key": "p11-scope-test4-20261206T124456",
+    "pid": 11228,
+    "reserve_bytes": 536870912,
+    "reserved_at": 1796589897.2965786,
+    "rid": "dk-aeb2ee46a28c",
+    "state": "RESERVED",
+    "supersedes": null,
+    "token": "134410634969916684"
+  },
+  "owner_identity": "dead",
+  "assigned_children": [
+    {
+      "argv_sha256": "3ee156bb14ac849575a42333d7084228f2e35a84e923d3fbeb35f41003e6506c",
+      "at": 1796589897.320418,
+      "created_suspended": true,
+      "env_CUDA_VISIBLE_DEVICES": "-1",
+      "event": "assigned",
+      "job_assigned_before_resume": true,
+      "pid": 22404,
+      "role": "scratch",
+      "start_token": "134410634973224992"
+    }
+  ],
+  "assigned_child_identities": "dead",
+  "matching_live_processes": [],
+  "basis": "Recorded suspended child assigned before resume to frozen kill-on-close ChildJob; owner and assigned child positively dead and no live process references owned scratch. Read-only scope tests; no model/tool writer. Existing explicit confirm_released authority; no cleanup.",
+  "children_sha256": "ebbe9dc1a38d576cc8ffb2eae160b71c50a80901119e969198fbd929ad30187e",
+  "writer_attribution": "author reported output pipe truncated killed runner before finally release"
+}

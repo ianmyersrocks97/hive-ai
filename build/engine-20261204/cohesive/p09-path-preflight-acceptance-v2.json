@@ -1,0 +1,23 @@
+{
+  "schema": "p09-path-preflight-acceptance-v1",
+  "frozen_at": 1796573165.460351,
+  "evaluator_identity": "p09-coordinator-independent-path-evaluator",
+  "evaluator_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-path-preflight-check-v2.py",
+  "evaluator_sha256": "500dc1782343fb62eaabb867647eb55e8d4f85c24084a7456eb0b278e9121ece",
+  "requirement": {
+    "id": "hive-source-prepare-pathlength",
+    "revision": "2"
+  },
+  "defect_job": "sj-1ac6d27be306",
+  "cases": [
+    "Short-root git-archive prepare retains every member byte and prepared resume",
+    "All overlong archive members diagnosed as PreparationRepairable before partial extraction; prior work bytes preserved; next action shortens workdir_root"
+  ],
+  "retention_mode": "same_source_mechanism",
+  "independent_dataset_holdout": false,
+  "author_may_edit_checker": false,
+  "previous_acceptance_sha256": "b9769e1e4f78cf128d3fd5140be9542f7d0796289a82e75b76068ad76ec7b2fb",
+  "change": "Fix fixture setup: inherited git core.autocrlf changed git-archive bytes. Pin false in synthetic repository before add; all behavior assertions unchanged.",
+  "prior_attempt": "p09-path-preflight-incumbent.json",
+  "prior_attempt_status": "FAILED_INFRA before operational case, not a model or incumbent failure"
+}

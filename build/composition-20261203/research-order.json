@@ -1,0 +1,20 @@
+{
+  "schema": "hive-work-order-v1",
+  "goal": "Determine whether Gala background-image dependencies require style-level auditing by reading gala.css. Apply the retrieved evidence to choose the audit action, then deliver a checked byte-faithful preview ZIP. Report missing references without editing source.",
+  "input": "D:/HIVE-operator-inputs/mom-site/0b3854a/gala",
+  "wall_s": 600,
+  "composition": {
+    "mode": "local"
+  },
+  "steps": [
+    {
+      "capability": "site.audit"
+    },
+    {
+      "capability": "site.preview"
+    }
+  ],
+  "research_sources": [
+    "gala.css"
+  ]
+}

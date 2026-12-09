@@ -88,7 +88,7 @@ def test_gateway_total_includes_reservation_and_settlement(monkeypatch, tmp_path
     monkeypatch.setattr(RL, 'settle', settle)
     class Model:
         hosted = False
-        def __init__(self, *a, **k): pass
+        def __init__(self, *a, **k): self.pol = k["pol"]
         def list_models(self): pass
         def call(self, *a):
             now[0] += 2

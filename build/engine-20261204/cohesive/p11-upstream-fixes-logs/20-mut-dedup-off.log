@@ -1,0 +1,153 @@
+..FF.F...F.F.F............................                               [100%]
+================================== FAILURES ===================================
+_ test_unchanged_basis_records_an_observation_but_no_new_action_claim_or_rediagnosis _
+
+w = <test_upstream_learning.World object at 0x00000201453D2050>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000201453D11D0>
+
+    def test_unchanged_basis_records_an_observation_but_no_new_action_claim_or_rediagnosis(w, monkeypatch):
+        spec = register(w)
+        first = U.run_watch(w.root, spec["watch_id"])
+        spy = []
+        real = MS.claim_version
+        monkeypatch.setattr(MS, "claim_version", lambda *a, **k: spy.append(1) or real(*a, **k))
+        n_art = w.artifacts()
+        for i in (2, 3):
+            r = U.run_watch(w.root, spec["watch_id"])
+>           assert not r["did_work"] and r["status"] == "NO_NEW_EVIDENCE" and r["detail"]["duplicate_action"] and r["detail"]["action_ref"] == first["detail"]["action_ref"]
+E           assert (not True)
+
+tests\test_upstream_learning.py:237: AssertionError
+_ test_changed_installed_inputs_are_new_actions_with_history_and_interface_change_is_requalification _
+
+w = <test_upstream_learning.World object at 0x00000201453E7090>
+
+    def test_changed_installed_inputs_are_new_actions_with_history_and_interface_change_is_requalification(w):
+        spec = register(w)
+        base = U.run_watch(w.root, spec["watch_id"])["detail"]
+        w.engine.write_bytes(b"engine v2\n")  # installed HIVE engine changed
+        r2 = U.run_watch(w.root, spec["watch_id"])
+        assert r2["did_work"] and r2["detail"]["action_count"] == 2 and r2["detail"]["status"] == "QUALIFICATION_REQUIRED"
+        w.ident = {**w.ident, "packages": {"peft": "0.21.0"}}  # installed environment changed
+        r3 = U.run_watch(w.root, spec["watch_id"])
+        assert r3["did_work"] and r3["detail"]["action_count"] == 3
+        w.write_peft()  # same interface, different bytes (a comment-only reformat is still a different installed file)
+        w.peft.write_text(w.peft.read_text() + "# reformatted\n")
+        r4 = U.run_watch(w.root, spec["watch_id"])
+        assert r4["did_work"] and r4["detail"]["action_count"] == 4
+        w.write_peft(interface=True)  # the installed loader now NAMES strict_adapter_check
+        r5 = U.run_watch(w.root, spec["watch_id"])
+        assert r5["did_work"] and r5["detail"]["status"] == "REQUALIFICATION_REQUIRED" and r5["outcome"].startswith("REQUALIFICATION_REQUIRED")
+        r6 = U.run_watch(w.root, spec["watch_id"])  # and it is not repeated as a stale claim
+>       assert not r6["did_work"] and r6["detail"]["duplicate_action"] and r6["detail"]["action_ref"] == r5["detail"]["action_ref"]
+E       assert (not True)
+
+tests\test_upstream_learning.py:261: AssertionError
+_ test_source_refusal_and_unavailable_upstream_are_explicit_deduplicated_and_leave_the_gap_untouched _
+
+w = <test_upstream_learning.World object at 0x00000201453312D0>
+
+    def test_source_refusal_and_unavailable_upstream_are_explicit_deduplicated_and_leave_the_gap_untouched(w):
+        spec = register(w)
+        U.run_watch(w.root, spec["watch_id"])
+        held = w.kv(key_of(spec))
+        w.text(spec, "Unrelated cosmetic change.\n")  # source no longer supports the watched claim
+        r = U.run_watch(w.root, spec["watch_id"])
+        assert not r["did_work"] and r["failure"] == "SOURCE_REFUSED" and r["status"] == "NEEDS_INPUT"
+        n_art = w.artifacts()
+        r = U.run_watch(w.root, spec["watch_id"])
+        assert w.kv("upstream/state/" + spec["watch_id"])["failure"]["count"] == 2 and w.artifacts() == n_art  # a repeat only counts
+        assert w.kv(key_of(spec)) == held and w.kv(MS.CLAIMS)[spec["claim_id"]]["version"] == 1
+        w.text(spec, w.ASSERT + "\nBody line.\n")
+        w.failures[spec["source"]] = urllib.error.URLError("upstream down")
+        r = U.run_watch(w.root, spec["watch_id"])
+        assert not r["did_work"] and r["failure"] == "UPSTREAM_UNAVAILABLE" and r["status"] == "AWAITING_CHECK" and w.kv(key_of(spec)) == held
+        del w.failures[spec["source"]]
+        w.failures[spec["release"]] = TimeoutError("slow")
+        assert U.run_watch(w.root, spec["watch_id"])["failure"] == "UPSTREAM_UNAVAILABLE"
+        del w.failures[spec["release"]]
+        w.set_release(spec, tag_name="v9.9.9")
+        assert U.run_watch(w.root, spec["watch_id"])["failure"] == "SOURCE_REFUSED"
+        w.set_release(spec)
+        w.ident = {"error": "training interpreter missing"}
+        assert U.run_watch(w.root, spec["watch_id"])["failure"] == "LOCAL_IDENTITY_UNAVAILABLE"
+        w.ident = {"packages": {"peft": "0.20.0"}, "python_path": "fixture-python"}
+        ok = U.run_watch(w.root, spec["watch_id"])  # recovery: the failure clears, the unchanged basis still dedups
+>       assert not ok["did_work"] and ok["detail"]["duplicate_action"] and w.kv("upstream/state/" + spec["watch_id"])["failure"] is None
+E       assert (not True)
+
+tests\test_upstream_learning.py:321: AssertionError
+_ test_real_maintenance_cycle_runs_a_new_watch_dedups_it_and_never_starves_other_units _
+
+w = <test_upstream_learning.World object at 0x0000020145285C90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000201452848D0>
+
+    def test_real_maintenance_cycle_runs_a_new_watch_dedups_it_and_never_starves_other_units(w, monkeypatch):
+        mt = patched_maintenance()
+        broken, good = register(w, wid="aaa-broken"), register(w)
+        w.failures[broken["source"]] = urllib.error.URLError("down")
+        out = mt.run_cycle(str(w.root), cycle_ctx())
+        assert out["unit"]["kind"] == "upstream_watch" and out["unit"]["id"] == good["watch_id"] and out["unit"]["did_work"]  # the broken unit sorted first and was skipped
+        assert out["unit"]["detail"]["status"] == "QUALIFICATION_REQUIRED" and out["decision"] == "no justified change"
+        assert w.kv("upstream/state/aaa-broken")["failure"]["kind"] == "UPSTREAM_UNAVAILABLE"
+        out2 = mt.run_cycle(str(w.root), cycle_ctx())  # next cycle, nothing changed
+>       assert not out2["unit"]["did_work"] and out2["unit"]["id"] == "aaa-broken" and "cleanup" in out2  # not a new action; the rest of the cycle (cleanup/status) still ran
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (not True)
+
+tests\test_upstream_learning.py:377: AssertionError
+_ test_supervisor_owned_recurrence_is_distinguishable_from_operator_and_idle_command _
+
+w = <test_upstream_learning.World object at 0x00000201454F3850>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000201454F3B90>
+
+    def test_supervisor_owned_recurrence_is_distinguishable_from_operator_and_idle_command(w, monkeypatch):
+        mt = patched_maintenance()
+        monkeypatch.setitem(sys.modules, "hive.maintenance", mt)
+        spec = register(w)
+        clock = lambda: 1e6
+        sv = SV.Supervisor(w.root, clock=clock); seed(sv, 8)
+        assert sv.run(once=True) == "maintenance"  # the recurring loop: step -> maintenance_due -> hive.maintenance.run_cycle -> the watch unit
+        rec = w.kv(key_of(spec))
+        s = Store(w.root); obs = s.read_artifact(rec["last_observation"]); s.close()
+        o = obs["origin"]
+        assert o["origin"] == "supervisor_step" and o["maintenance_n"] == 1 and o["pid"] == os.getpid() and o["owner"].startswith("sup-") and rec["origin_counts"] == {"supervisor_step": 1}
+        assert w.kv(SV.MAINT)["n"] == 1 and w.kv("supervisor/maintenance/1")["state"] == "COMPLETE" and w.kv("upstream/state/" + spec["watch_id"])["last_ordinal"] == 1
+        sv = SV.Supervisor(w.root, clock=clock); seed(sv, 16)
+        assert sv.run(once=True) == "maintenance"  # the second recurrence, same unchanged basis: counted, no new action
+        r = w.kv(key_of(spec))
+>       assert r["origin_counts"] == {"supervisor_step": 2} and len(r["actions"]) == 1 and len(r["observations"]) == 2
+E       AssertionError: assert ({'supervisor_step': 2} == {'supervisor_step': 2}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Use -v to get more diff and 2 == 1)
+E        +  where 2 = len(['artifacts/0efcfd0aab213aafaaaccb33eb0998873f55af2784c73c80f9c7e08247df90ac.json', 'artifacts/4c01972f81900e8273c75b53251e1331dfb3f28a45065daf83b8360b436921c7.json'])
+
+tests\test_upstream_learning.py:425: AssertionError
+____ test_canonical_preserving_basis_matches_the_existing_p11_digest_shape ____
+
+w = <test_upstream_learning.World object at 0x000002014507E1D0>
+
+    def test_canonical_preserving_basis_matches_the_existing_p11_digest_shape(w):
+        """The runtime basis is the same seven fields the operator script hashed, so an unchanged real upstream dedups against the existing canonical record."""
+        spec = register(w)
+        U.run_watch(w.root, spec["watch_id"])
+        basis = w.kv(key_of(spec))["basis"]
+        assert set(basis) == set(U.BASIS_KEYS)
+        assert w.kv(key_of(spec))["basis_sha256"] == MS._sha(basis)
+        legacy = {"basis_sha256": MS._sha(basis), "claim": w.kv(key_of(spec))["claim"], "action_ref": "artifacts/" + "1" * 64 + ".json", "actions": ["artifacts/" + "1" * 64 + ".json"], "observations": ["a", "b"]}
+        s = Store(w.root); s.set(key_of(spec), legacy); s.close()  # the shape the operator script left in canonical
+        r = U.run_watch(w.root, spec["watch_id"])
+>       assert not r["did_work"] and r["detail"]["duplicate_action"] and r["detail"]["action_count"] == 1 and r["detail"]["observation_count"] == 3
+E       assert (not True)
+
+tests\test_upstream_learning.py:459: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_upstream_learning.py::test_unchanged_basis_records_an_observation_but_no_new_action_claim_or_rediagnosis
+FAILED tests/test_upstream_learning.py::test_changed_installed_inputs_are_new_actions_with_history_and_interface_change_is_requalification
+FAILED tests/test_upstream_learning.py::test_source_refusal_and_unavailable_upstream_are_explicit_deduplicated_and_leave_the_gap_untouched
+FAILED tests/test_upstream_learning.py::test_real_maintenance_cycle_runs_a_new_watch_dedups_it_and_never_starves_other_units
+FAILED tests/test_upstream_learning.py::test_supervisor_owned_recurrence_is_distinguishable_from_operator_and_idle_command
+FAILED tests/test_upstream_learning.py::test_canonical_preserving_basis_matches_the_existing_p11_digest_shape
+6 failed, 36 passed in 7.45s
+{"hold_before": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "hold_before_release": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "rid": "dk-427180f5c561", "released": "RELEASED", "outcome": "ok", "observed_growth": {"c:\\hive-work\\p11-upstream-fixes-scratch": 1649945}, "exit": 1}

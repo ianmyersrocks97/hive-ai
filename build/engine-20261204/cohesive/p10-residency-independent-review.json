@@ -1,0 +1,435 @@
+{
+  "schema": "hive-p10-residency-independent-review-v1",
+  "verdict": "CHANGES_REQUIRED_BEFORE_CPU_PASS1",
+  "cpu_pass1_safe_as_reviewed": false,
+  "scope_design_sufficient_for_descriptive_cpu_fixture_comparison": true,
+  "acceptance_scope": "Static independent review of the frozen P10 direct-boundary CPU residency wrapper. Approval of the narrow experiment design does not approve this implementation for execution.",
+  "reviewed_head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "reviewed_branch": "build/prototype",
+  "repo": "C:/hive-work/cmp",
+  "accepted_dirty_state": "P08/P09/P12 working sources preserved; no reset, source edit, config edit or canonical write by reviewer.",
+  "first_shell_command": "Set-Location C:/hive-work/cmp; print cwd, git root, branch and HEAD (separate PowerShell lines)",
+  "first_shell_observed": {
+    "cwd": "C:\\hive-work\\cmp",
+    "root": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+  },
+  "authority": [
+    {
+      "path": "C:/Users/ianmy/.t3/userdata/attachments/f70b321c-e41e-47c7-862f-a51db9f388ad-f1597f8f-a1a8-4c4e-975b-89779b57368f-md.md",
+      "lines": [
+        47,
+        53,
+        83,
+        85,
+        87
+      ],
+      "meaning": "Revised Lane A permits supported resident-base adapter switching versus full reload with actual memory/effective behavior. Lane E preserves ordinary parent/side, whole-task, cache, OBS and other original obligations."
+    },
+    {
+      "path": "C:/Users/ianmy/.t3/userdata/attachments/6e859436-9522-4682-859c-5f55f5f61324-f87a61de-df00-44a9-b051-1090ea1ec367-md.md",
+      "lines": [
+        278,
+        288,
+        290,
+        292,
+        294,
+        296
+      ],
+      "meaning": "Original Prompt10 requires actual shared-workstation whole-task qualification, lifecycle/resource control, concurrency, cache, justified optimization, representative OBS rehearsal and a recoverable operating profile."
+    }
+  ],
+  "authority_resolution": "The author's inability to find the revised requirement is resolved by these exact attachments. No further question to Ian is needed. A controlled fixture comparison is useful early evidence, not completion of these authorities.",
+  "scope_exclusions": [
+    "full Prompt10 acceptance",
+    "useful or natural-task specialist benefit",
+    "ordinary m2_model gated-path qualification",
+    "GPU performance, VRAM reclamation or GPU overlap",
+    "native KV/prefix/snapshot reuse",
+    "general efficiency/latency/throughput improvement",
+    "production selection or activation"
+  ],
+  "gated_path_decision": {
+    "required_for_this_scope": false,
+    "reason": "Both arms deliberately use identical direct requests against the existing real PEFT HTTP boundary under one admitted Operation. This can answer the declared serving-shape question. It cannot satisfy the broader ordinary-use requirement or inherit run003's gated-path certification.",
+    "proposal_status": "Separate new-backend/new-controlled-fixture-store proposal is a reasonable future seam, unapplied and not reviewed as an executable implementation. No changes to run003's frozen store or current backend are authorized here."
+  },
+  "blockers": [
+    {
+      "id": "R1",
+      "severity": "high",
+      "category": "lifecycle_before_execution",
+      "title": "MultiJob startup races the monitor's kill sweep",
+      "locations": [
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 210
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 221
+        }
+      ],
+      "evidence": "start checks self.closed, constructs a ChildJob, starts/resumes its child, and only then appends the job to self.jobs. kill sets self.closed and iterates the jobs without synchronization. A watchdog/OBS/RAM trip between the closed check and append can complete its only kill sweep before that child is registered.",
+      "consequence": "A new model-loading child can execute after yield/deadline and evade immediate monitor cancellation. Normal main-thread finally cleanup may later catch it and owner death still closes its job; neither closes the race at the claimed cancellation boundary.",
+      "minimum_fix": "Make registration/start and kill/confirm lifecycle race-safe. Ensure every job is registered before it can resume a child, and that a kill racing creation either prevents that start or includes it in the kill sweep. Preserve existing ChildJob assignment-before-resume and handle-cleanup guarantees.",
+      "required_evidence": "Author-owned admitted deterministic check forcing kill before start, during registration/start, and after registration; no child begins or survives after the cancellation boundary. Reviewer ran no such check."
+    },
+    {
+      "id": "R2",
+      "severity": "high",
+      "category": "lifecycle_before_execution",
+      "title": "Unconfirmed teardown only appends an error and execution can continue",
+      "locations": [
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 328
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 337
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 283
+        }
+      ],
+      "evidence": "serve_process catches stop errors or False, sets exit_confirmed/gone/errors, then returns. The next launch checks only parent PID/token liveness, not the previous exit_confirmed/errors result. If confirmation failed but the root process is gone by the next check, the next process is launched. The last process can also fail teardown without raising, allowing outcome='ok' before later qualification rejects no_overlap.",
+      "consequence": "The declared 'kill and confirm before next spawn; any unconfirmed exit fails the run' contract is enforced after execution rather than at the launch boundary. Canonical close can subsequently settle ok after recovering the exit, hiding that the arm continued after an unconfirmed teardown.",
+      "minimum_fix": "Propagate unconfirmed exit/stop error as RunFailure after cleanup, preserve an already-active exception, and require every prior process's successful teardown before any subsequent spawn. Let Operation.close retain unknown if final exit/resource settlement cannot be established.",
+      "required_evidence": "Author-owned admitted checks for stop=False or stop exception with the direct process already gone, including the final process. No later arm/process may launch and the failure must remain in the report/qualification; reviewer did not execute them."
+    },
+    {
+      "id": "R3",
+      "severity": "medium",
+      "category": "evidence_before_execution",
+      "title": "Qualification trusts derived flags/hashes and does not establish identical actual requests",
+      "locations": [
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 312
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 516
+        },
+        {
+          "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+          "line": 528
+        }
+      ],
+      "evidence": "mech trusts mechanical_ok and mechanical.values instead of recomputing from stored hive_engine/cache/usage. The response binding echo is not retained. request_sha256 is recorded but never compared with the frozen expected body or the other arm; report sampling and binding_kind are not validated. equivalence compares stored content_sha256 rather than recomputing it from content. children_ok also does not bind the six child identities to each process record, and the current adapter_learning file is not rehashed by engine().",
+      "static_counterexample": "Starting with a valid report, change all three B retention contents (positions 1,3,5) from '2' to the same different string but retain their old hashes and summaries. B still has the same own-T0 verdict vector, and equivalence still sees equal stored hashes, so these functions can accept nonidentical output text. Similarly changing a stored physical state to UNKNOWN while leaving mechanical flags true is not caught by mech. This is a source-level derivation, not an executed mutation test.",
+      "consequence": "The advertised re-derivation cannot substantiate outcome equivalence and exact bindings from retained evidence. Missing echo/request evidence cannot be recovered independently after a real pass.",
+      "minimum_fix": "Retain actual request and response objects/bytes (or all fields needed to reconstruct them). Rebuild expected five request bodies from frozen sequence, sampling and registry bindings; compare request digests/order and cross-arm equality. Recompute mechanical checks, content hashes and equality from retained primary fields. Cross-link process PID/token/role to assigned-child evidence, verify post-request base state, and compare both current frozen source hashes. Keep qualification explicitly same-family rather than independent certification.",
+      "required_evidence": "Author-owned admitted checks that preserve verdicts while changing content, alter raw state/echo/sampling/request digest while leaving summaries true, or mismatch child/process identities. Each must fail its derived stage. No such check was executed by reviewer."
+    }
+  ],
+  "accepted_static_observations": [
+    "The intended 1+5 serving shape is real in source: one adapter-loaded resident server versus four base-only servers and one base-plus-adapter server. All use the existing serve worker; no label-only reload API is substituted.",
+    "Pinned PeftEngine recomputes physical base identity and calls from_pretrained in each new process; adapter file identities are recomputed when loaded, and physical LoRA layer state is checked for adapter-loaded engines.",
+    "Same request construction and grading functions serve both arms. Exact predictions are REFERENCE, FAIL, PASS, PASS, PASS; the incumbent marker FAIL is intentionally retained. There is no arbitrary all-pass assertion or speed threshold.",
+    "One Operation owns CPU/disk admission; the initial empty ChildJob is explicitly closed before replacement. Existing ChildJob assigns suspended children before resume and uses kill-on-close Job Objects without breakaway.",
+    "CPU demand matches the prior run003 estimate (5017 MiB plus configured reserve; planned threads up to four), CUDA_VISIBLE_DEVICES=-1, offline worker settings, per-request timeout 60s and lease-derived 1700s watchdog are retained.",
+    "CLI preflight rejects wrong head/branch/source pins, nonempty out and active/unknown physical holds; Operation rejects reused disk/lease identity. No known default run001/run002 root existed at review observation.",
+    "Operation.close confirms children, writes final report while held, settles exact active_s and releases disk. Canonical unknown paths retain lease/physical slot and uncertain disk. These are inherited source mechanics, not newly exercised by this reviewer.",
+    "Whole-arm wall includes preparation, load, requests, listener proofs, samples and teardown; load and request times are separately retained. This is more meaningful than decoder-only speed.",
+    "qualify does separately read canonical lease/disk records via closed ReadOnlyStore, requires SETTLED/RELEASED ok and exact active_s equality, and refuses missing/unreadable stages. This good settlement path does not resolve R3."
+  ],
+  "limitations_not_execution_blockers": [
+    {
+      "id": "L1",
+      "topic": "Reload proof",
+      "text": "Fresh pinned engine processes plus verified listener/identity and actual generation support a new logical full base load/allocation. Peak working set >= weights is only a plausibility check: unrelated allocations can satisfy it and memory mapping/working-set policy can defeat a universal lower bound. It does not attest a storage-device read, uncached load, allocation ownership, or GPU-memory reclamation. The term full checkpoint reload must be scoped to reloading this same base, not swapping a different specialist checkpoint."
+    },
+    {
+      "id": "L2",
+      "topic": "OS cache/order",
+      "text": "One pass A then B cannot identify an order-independent residency benefit or certify cold/warm cache state. Existing run003 or other reads may already warm the cache; each child's physical hash also warms its own loader path. A second reverse-order pass remains descriptive and does not equalize the cache. The claimed direction of bias is conditional."
+    },
+    {
+      "id": "L3",
+      "topic": "Timing granularity",
+      "text": "Spawn-to-ready includes interpreter/imports, full identity hashing, model load, optional adapter load and 0.1s polling. Per-request/server wall bundles adapter selection, generation and reset; there is no separate switch/reset or first-token measurement. No disk-growth or isolated peak-through-time measurement is provided. Broader Lane E measurements stay open."
+    },
+    {
+      "id": "L4",
+      "topic": "RSS",
+      "text": "Tree RSS is sampled at ready/before/after requests; per-process peak counters improve coverage but the sum of process lifetime peaks is not necessarily a simultaneous tree peak. Shared pages may be counted in multiple processes. Arm summary excludes ready samples when selecting its request-sample maximum. Unreadable RSS makes qualification fail rather than becoming zero."
+    },
+    {
+      "id": "L5",
+      "topic": "Shape confound",
+      "text": "Arm A pays one adapter load and keeps disabled LoRA wrappers on base requests; B base-only processes have no LoRA layers and thus trivially base state. This is an explicitly chosen pair of serving shapes, not a pure switch-only causal experiment."
+    },
+    {
+      "id": "L6",
+      "topic": "Usage/sensors",
+      "text": "Missing usage is retained but mechanically fails, so there is no silent zero token count. The no_gpu stage also requires two nvidia-smi integer observations; an unavailable GPU sensor can fail qualification even when CPU binding is proven. It must remain a missing-sensor/inconclusive result, not evidence of GPU use. GPU samples cover the first enumerated GPU only and cannot establish whole-host GPU behavior."
+    },
+    {
+      "id": "L7",
+      "topic": "Host/window",
+      "text": "Review-time no-live-lease readback is a point observation, not a release label or current CPU admission. The root reports OpenGame finished and owned CPU children stopped; root must still serialize its independent source work, release an explicit window, and perform fresh preflight/admission. Idle-core admission alone cannot prove every unmanaged build has finished."
+    },
+    {
+      "id": "L8",
+      "topic": "Reproduction/trust",
+      "text": "Real PEFT base-only path and actual 1+5 RSS/timings remain unrun for P10. Package/interpreter/engine identity is pinned in the served runtime; full dirty dependency/config provenance must be captured by root for exact reproduction. Internal callable injection seams are test facilities, not a sandbox; root should execute only reviewed CLI bytes with HIVE_RESOURCE_FIXTURE unset. Root independently reads actual results and settlement before accepting any claim."
+    }
+  ],
+  "existing_fake_checks": {
+    "reviewer_reran": false,
+    "latest": {
+      "path": "C:/hive-work/p10-checks/p10-residency-check-20261206-d/results.json",
+      "sha256": "0a5ef83d5b9f6c3b8d9250854f8d4bf824f6eda0d3ee64c1d1bcc29dddd8329c",
+      "passed": 12,
+      "failed": 0,
+      "fake_engine_only": true
+    },
+    "earlier": [
+      {
+        "attempt": "a",
+        "passed": 3,
+        "failed": 8,
+        "sha256": "f3f37cb14355315861f73713e75ea82428e6d7cf6fb48a4d3541612038283491"
+      },
+      {
+        "attempt": "b",
+        "passed": 4,
+        "failed": 7,
+        "sha256": "cc8613b79dae30aafe1710542035b00cf70e2d00dce507ffdd7084ccff34aa15"
+      },
+      {
+        "attempt": "c",
+        "passed": 5,
+        "failed": 6,
+        "sha256": "4e0d1b4288202c4134c969d62a31a32e1f4dee73290aa2f76a08613832d92e7b"
+      }
+    ],
+    "interpretation": "Read and hashed retained artifacts only. Earlier failures remain retained. The final 12 PASS is author-executed fake-engine evidence, not an independent test pass or real residency measurement."
+  },
+  "canonical_observation": {
+    "at_epoch": 1796582255.0334423,
+    "access": "executable_skills.ReadOnlyStore('C:/hive-work/demo/c5d'), explicitly closed in finally",
+    "root_hold": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "live_start_token": "134410452943140077"
+    },
+    "checkpoint": {
+      "current": null,
+      "previous": null
+    },
+    "live_leases": [],
+    "lifecycle_unknown": null,
+    "run003_lease": {
+      "rid": "rl-a2aae425dd4c",
+      "state": "SETTLED",
+      "outcome": "ok",
+      "active_s": 161.14
+    },
+    "run003_disk": {
+      "rid": "dk-d58d9a4f6314",
+      "state": "RELEASED",
+      "outcome": "ok"
+    }
+  },
+  "run003_status_preserved": "PASS_CONTROLLED_FIXTURE_GATED; specialist stages OPEN; canonical checkpoint None. Its seven request rows and root readback preserve expected incumbent marker FAIL, actual adapter marker success and base restoration. Its gated receipts do not certify P10 direct requests.",
+  "input_readback": {
+    "registry_records_validated": true,
+    "base_and_adapter_pins_match": true,
+    "adapter_three_files_sha256_match": true,
+    "weights_bytes_stat_only": 1503300328,
+    "base_weights_hashed_or_loaded_by_reviewer": false
+  },
+  "method": {
+    "static_source_and_document_review": true,
+    "canonical_read_only": true,
+    "explicit_python": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -X utf8",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "C:/hive-work/cmp/src"
+    },
+    "wrapper_executed": false,
+    "tests_executed": false,
+    "model_executed": false,
+    "torch_imported": false,
+    "servers_started": false,
+    "builds": false,
+    "gpu_work": false,
+    "downloads_or_installs": false,
+    "process_stops": false,
+    "nested_workers": false,
+    "scratch_created": false,
+    "brain_or_private_evaluator_access": false,
+    "canonical_writes": false,
+    "owned_outputs_only": [
+      "cohesive/p10-residency-independent-review.md",
+      "cohesive/p10-residency-independent-review.json"
+    ]
+  },
+  "routing": {
+    "consulted_by_root": "No-match 0.3 / Sonnet 0.619 heuristic per supplied task packet; reviewer made no routing or brain call.",
+    "actual_reviewer": "Codex gpt-6.1-sol, high reasoning, bounded independent review with root integration",
+    "additional_spend_usd": 0,
+    "native_input_output_cache_usage": "unknown"
+  },
+  "next_action": "Root/author repairs R1-R3 in owned versioned wrapper/evidence, preserves the original frozen artifacts and prior failures, repins changed bytes, obtains focused review, then may release CPU pass1 subject to fresh preflight. No extra gated backend is needed for the declared experiment. This review does not release or execute the CPU window.",
+  "hashes_before_after": [
+    {
+      "path": "C:/hive-work/cmp/AGENTS.md",
+      "before": "5266a1af48d6f34300212179e15ad48e267872b505f31a52fb56d687830301b2",
+      "after": "5266a1af48d6f34300212179e15ad48e267872b505f31a52fb56d687830301b2",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-report.md",
+      "before": "92dbe0df4ed66b7d6e705f17c16a1f14019563bcee914bed4515ff07d7885db7",
+      "after": "92dbe0df4ed66b7d6e705f17c16a1f14019563bcee914bed4515ff07d7885db7",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-requirements.json",
+      "before": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+      "after": "a4899594a1d75d3844921800bd3a0893ac0178938d05b609d4ecb5f417a09fe5",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-run.py",
+      "before": "95335638a0db7cb94128d18caa8f68112b363d7e2ecbebdca7c1b2d51dac5260",
+      "after": "95335638a0db7cb94128d18caa8f68112b363d7e2ecbebdca7c1b2d51dac5260",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-check.py",
+      "before": "bae57fadb54a55901682cefe1ac674ec76b0bbf0157e3cdc93dfe9f93495583f",
+      "after": "bae57fadb54a55901682cefe1ac674ec76b0bbf0157e3cdc93dfe9f93495583f",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p10-residency-gated-variant-proposal.json",
+      "before": "016774a704d7314b9233fe5eab1302b8f1689bee36c2644b5161bde7206c28bf",
+      "after": "016774a704d7314b9233fe5eab1302b8f1689bee36c2644b5161bde7206c28bf",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/adapter_runtime.py",
+      "before": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "after": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/adapter_learning.py",
+      "before": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+      "after": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/executable_skills.py",
+      "before": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381",
+      "after": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/storage.py",
+      "before": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+      "after": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/model_registry.py",
+      "before": "7ef7bb9c27e54c77a489ca98a2d930c16c018c25f080ec72187ce7ca5563171a",
+      "after": "7ef7bb9c27e54c77a489ca98a2d930c16c018c25f080ec72187ce7ca5563171a",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/experiment_compare.py",
+      "before": "a32ad823c36ec11f71693b0c759fcadc6c08a86bc96bba32319210c605477d1e",
+      "after": "a32ad823c36ec11f71693b0c759fcadc6c08a86bc96bba32319210c605477d1e",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/resource_leases.py",
+      "before": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638",
+      "after": "c80faa066854dc2c45b7be39e35207d82335841cc57c46c1352d883d21955638",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/src/hive/disk_admission.py",
+      "before": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+      "after": "5b9467ac68a46502b055d02551db12f342deee8a3b5073b391579022a957eede",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-adapter-gated-requirements.json",
+      "before": "df861edad61aba1dc24e97e9368dab6d2564dece8ff6f896f96713f176eb2b26",
+      "after": "df861edad61aba1dc24e97e9368dab6d2564dece8ff6f896f96713f176eb2b26",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-adapter-gated-run.py",
+      "before": "1b093f2e7ace3502d3b45e905ff53a3286a39fd9a5c06f7afb95ad7a705763b3",
+      "after": "1b093f2e7ace3502d3b45e905ff53a3286a39fd9a5c06f7afb95ad7a705763b3",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-adapter-gated-run003-root-readback.json",
+      "before": "dacdd9b79bc433fa11823224454435c828f98f4ab7607840ca683c8f4ffdee39",
+      "after": "dacdd9b79bc433fa11823224454435c828f98f4ab7607840ca683c8f4ffdee39",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-adapter-gated-run003-evidence.json",
+      "before": "a3ee7cb3d6aa098e64e9de714ef24ba769b8261c28cd43d498cb90682c8568ad",
+      "after": "a3ee7cb3d6aa098e64e9de714ef24ba769b8261c28cd43d498cb90682c8568ad",
+      "unchanged": true
+    },
+    {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-adapter-gated-run003-qualification.json",
+      "before": "891f4163dc7fbb290b1d999b73a7f5c3851b9b7de6e383f147457b2a3c6fb1b5",
+      "after": "891f4163dc7fbb290b1d999b73a7f5c3851b9b7de6e383f147457b2a3c6fb1b5",
+      "unchanged": true
+    },
+    {
+      "path": "C:/Users/ianmy/.t3/userdata/attachments/f70b321c-e41e-47c7-862f-a51db9f388ad-f1597f8f-a1a8-4c4e-975b-89779b57368f-md.md",
+      "before": "2905e65ef2c07191422c4611ce61a72388180fcee753fcf421187f111a3fe8f0",
+      "after": "2905e65ef2c07191422c4611ce61a72388180fcee753fcf421187f111a3fe8f0",
+      "unchanged": true
+    },
+    {
+      "path": "C:/Users/ianmy/.t3/userdata/attachments/6e859436-9522-4682-859c-5f55f5f61324-f87a61de-df00-44a9-b051-1090ea1ec367-md.md",
+      "before": "e0d19a15ba37a2ef1cda668ef551b9ac01eed4033f4ae434b7e2ea66e47d0f51",
+      "after": "e0d19a15ba37a2ef1cda668ef551b9ac01eed4033f4ae434b7e2ea66e47d0f51",
+      "unchanged": true
+    }
+  ],
+  "report_created_at_epoch": 1796582482.9239495,
+  "reproduction_status": "STATIC_REVIEW_ONLY; no independent fake check or real pass executed; current wrapper not cleared for pass1",
+  "output_before": {
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-residency-independent-review.md": "ABSENT",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p10-residency-independent-review.json": "ABSENT"
+  },
+  "hold_before_markdown_write": {
+    "checked_at_epoch": 1796582482.9365258,
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_start_token": "134410452943140077",
+    "read_only_store_explicitly_closed": true
+  },
+  "markdown_sha256": "078da8291c5855c43c1985acdeedf61b68ec991e743627bd1741b684884a4013",
+  "hold_before_json_write": {
+    "checked_at_epoch": 1796582482.9559512,
+    "rid": "dk-bb2e4055a3ec",
+    "state": "RESERVED",
+    "pid": 21792,
+    "token": "134410452943140077",
+    "live_start_token": "134410452943140077",
+    "read_only_store_explicitly_closed": true
+  }
+}

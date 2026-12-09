@@ -48,9 +48,150 @@ async function opSources(){const rows=(await json('/api/sources')).sources.filte
 function opCard(t){const card=node('div',undefined,'card');card.append(node('h3',(t.op==='convert'?'Convert':'Merge')+' · '+t.inputs.map(i=>i.name).join(', ')),opBadge(t.state));const s=t.summary||{};if(s.verdict)card.append(node('p',s.verdict));if(t.reason)card.append(node('p',t.reason));if(s.files){const ul=node('ul');s.files.forEach(f=>ul.append(node('li',f.file+': '+f.status+(f.reason?' — '+f.reason:''))));card.append(ul);}const cap=t.capability;card.append(node('p',(cap?'Capability '+cap.capability+' ('+cap.steps.join(' → ')+') · scope '+cap.scope+' · not production-approved':'No capability executed')+' · Independent check: '+((t.verification||{}).verdict||'—')+' · '+(t.task_id),'muted'));const st=node('div',undefined,'op-stages');(t.stages||[]).forEach(x=>st.append(node('span',x.stage)));card.append(st);for(const a of (t.artifacts||[])){const link=node('a','Download '+a.name+' ↗');link.href='#';link.addEventListener('click',e=>download(e,a));card.append(link);}details(card,{task_id:t.task_id,mode:t.mode,capability:cap,inputs:t.inputs,verification:t.verification,usage:t.usage,raw_output_sha256:t.raw_output_sha256,stages:t.stages},'Trace: capability, digests, evaluator, usage');return card;}
 async function opUpdate(){try{const st=await json('/api/operator');const r=st.readiness;const ok=r.executor.ready&&r.evaluator.ready&&Object.values(st.capabilities).some(c=>c.eligible);$('#op-ready').textContent=r.stop?'STOP set':ok?'Ready':'Not ready';$('#op-ready').className='badge '+(ok&&!r.stop?'VERIFIED':'REVIEW_PENDING');$('#op-readiness').textContent='Runtime '+String(r.runtime_commit||'unknown').slice(0,12)+' · Executor '+(r.executor.ready?'ready ('+r.executor.backend+')':'unavailable: '+r.executor.reason)+' · Evaluator '+(r.evaluator.ready?'pinned':'NOT pinned')+' · Model not required (0 model calls) · Disk free '+r.resources.disk_free_gb+' GB'+(st.active?' · Task running':'');opContract=st.contract;opContractShow();$('#op-tasks').replaceChildren(...(st.tasks.length?st.tasks.map(opCard):[node('p','No operator tasks yet.','muted')]));$('#goal-list').replaceChildren(...((st.goals||[]).length?st.goals.map(goalCard):[node('p','No goals yet.','muted')]));const run=st.tasks.find(t=>t.state==='RUNNING');$('#op-active').replaceChildren(...(run?[node('p','Running: '+run.stages.map(x=>x.stage).join(' → '))]:[]));const caps=$('#op-caps');caps.replaceChildren();for(const [op,c] of Object.entries(st.capabilities)){const card=node('div',undefined,'card');card.append(node('h3',op+' · '+(c.eligible?c.capability+' '+c.genome.slice(0,12)+' (selected by '+c.selected_by+')':'not eligible')),opBadge(c.eligible?'VERIFIED':'NO_ELIGIBLE_CAPABILITY'));if(!c.eligible)card.append(node('p',c.reason,'muted'));for(const a of ['rollback','reselect']){const b=node('button',a==='rollback'?'Roll back':'Re-select accepted');b.type='button';b.addEventListener('click',async()=>{try{await json('/api/operator/control',{action:a,op});opNotice(a+' recorded for '+op);await opUpdate();}catch(e){opNotice(e.message);}});card.append(b);}details(card,c.history,'Registry events');caps.append(card);}$('#op-counters').textContent='Counters '+JSON.stringify(st.counters);$('#op-log').textContent=st.log.slice(-15).reverse().map(l=>l.at+' '+l.mode+' '+l.op+' '+l.state+(l.reason?' — '+l.reason:'')).join('\n');}catch(e){$('#op-ready').textContent='Unavailable';opNotice(e.message);}}
 function goalCard(g){const card=node('div',undefined,'card');card.append(node('h3','Goal · '+(g.goal_text||g.goal_id)),opBadge(g.state));card.append(node('p','Plan: '+(g.plan.length?g.plan.join(' → '):'none')+' · deliverable '+g.deliverable,'muted'));if(g.reason)card.append(node('p',g.reason));if(g.excluded.length)card.append(node('p','Excluded: '+g.excluded.map(x=>x.op+' ('+x.reason+')').join('; '),'muted'));const ul=node('ul');g.steps.forEach(s=>ul.append(node('li',s.step_id+' '+s.op+' · '+s.state+' · '+(s.mode||'')+(s.capability?' · v'+s.capability.version+' '+s.capability.statement_sha.slice(0,8):'')+(s.verdict?' · check '+s.verdict:''))));card.append(ul);if(g.gap_ref)card.append(node('p','Gap recorded: '+g.gap_ref+(g.missing_step?' · missing step '+JSON.stringify(g.missing_step):''),'muted'));if(g.experiment_id){card.append(node('p','Discovery '+g.experiment_id+' · '+g.experiment_state,'muted'));const rb=node('button','Run discovery');rb.type='button';rb.addEventListener('click',async()=>{try{await json('/api/operator/discover',{exp_id:g.experiment_id});opNotice('Discovery started');}catch(e){opNotice(e.message);}});card.append(rb);}for(const a of (g.deliverable_artifacts||[])){const link=node('a','Download '+a.name+' ↗');link.href='#';link.addEventListener('click',e=>download(e,a));card.append(link);}details(card,{goal_id:g.goal_id,contract_ref:g.contract_ref,mode:g.mode,replayed_steps:g.replayed_steps,usage:g.usage,steps:g.steps},'Trace: contract, steps, receipts');return card;}
-const goalForm=$('#goal-form');goalForm.addEventListener('submit',async e=>{e.preventDefault();const f=goalForm.elements;try{const r=await json('/api/operator/goal',{goal:f.goal.value,sources:f.sources.value.split('
-').map(x=>x.trim()).filter(Boolean),deliverable:f.deliverable.value||undefined,allow_discovery:f.allow_discovery.checked});opNotice(r.state==='NEEDS_CLARIFICATION'?'Needs clarification: '+r.reason+'. Pick a deliverable.':'Submitted '+r.goal_id);await opUpdate();}catch(err){opNotice(err.message);}});
+const goalForm=$('#goal-form');goalForm.addEventListener('submit',async e=>{e.preventDefault();const f=goalForm.elements;try{const r=await json('/api/operator/goal',{goal:f.goal.value,sources:f.sources.value.split('\n').map(x=>x.trim()).filter(Boolean),deliverable:f.deliverable.value||undefined,allow_discovery:f.allow_discovery.checked});opNotice(r.state==='NEEDS_CLARIFICATION'?'Needs clarification: '+r.reason+'. Pick a deliverable.':'Submitted '+r.goal_id);await opUpdate();}catch(err){opNotice(err.message);}});
 function opNotice(t){$('#op-notice').textContent=t;}
 opForm.elements.op.addEventListener('change',opContractShow);
 opForm.addEventListener('submit',async e=>{e.preventDefault();const sources=[...opForm.elements.sources.selectedOptions].map(o=>o.value);try{const r=await json('/api/operator/submit',{op:opForm.elements.op.value,sources});opNotice('Submitted '+r.task_id);await opUpdate();}catch(err){opNotice(err.message);}});
 if(token){opSources().then(opUpdate).catch(e=>opNotice(e.message));setInterval(opUpdate,1500);}
+<!--CANON-->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HIVE · Task bridge</title><link rel="stylesheet" href="/console.css"><script src="/console.js" defer></script></head>
+<body><header><div><span class="eyebrow">CANONICAL TASK BRIDGE</span><h1>HIVE</h1><p>Read one task. Enqueue typed intents. This page never runs a task, loads a model or starts a worker.</p></div><span id="c-connection" class="badge">Connecting</span></header>
+<main>
+<section class="wide"><h2>Scope</h2><p class="muted">This bridge reads canonical HIVE task state and enqueues typed intents. It does not intercept or replace T3 native /side: native /side forks and starts a turn immediately with the composer-selected model and exposes no HIVE pre-reply hook (open A01 native integration gap). T3 owns native sessions; a bound host observation is provenance only and grants no execution or control authority.</p><p class="muted">The legacy global STOP, allocation and mission controls are not part of this mode. Every control below acts on one task at an expected revision; the registered supervisor does the work.</p><p id="c-notice" role="status"></p><div id="c-unconfirmed"></div></section>
+<section><h2>Task</h2><form id="c-task"><label>Task ID<input name="task" required pattern="[A-Za-z0-9_.-]{1,100}" placeholder="wo-... / sj-... / side child"></label><div class="controls"><button type="submit" class="primary">Read projection</button><button type="button" id="c-pending-btn">Pending side questions</button></div></form><div id="c-summary"></div><details><summary>Projection (raw)</summary><pre id="c-raw">No task read.</pre></details></section>
+<section><h2>Controls</h2><div id="c-controls"><p class="muted">Read a task to see its controls.</p></div><p class="muted">native = the engine honours it; emulated = HIVE enforces it at a boundary; unsupported = refused; unknown = the projection did not say. Side cancel is boundary-emulated, not a native model abort.</p></section>
+<section class="wide"><h2>Typed intent</h2><form id="c-intent"><label>Kind<select name="kind"><option>status</option><option>ask</option><option>steer</option><option>enqueue</option><option>new_task</option><option>pause</option><option>resume</option><option>cancel</option><option>promote</option></select></label><label>Expected revision<input name="rev" type="number" min="0" placeholder="from the projection"></label><label>Invocation ID (optional)<input name="invocation" pattern="[A-Za-z0-9_.-]{1,100}"></label><label>Turn (optional)<input name="turn" type="number" min="0"></label><label>Question / steering text<textarea name="text" rows="3" maxlength="8000"></textarea></label><label>Promote into task<input name="dest" pattern="[A-Za-z0-9_.-]{1,100}"></label><label>Reason (optional)<input name="reason" maxlength="300"></label><label>Held pause intent (for resume)<input name="pause_intent" pattern="[A-Za-z0-9_.-]{1,100}"></label><label>Side context (optional)<textarea name="context" rows="2" maxlength="4000"></textarea></label><label>Request JSON (edit if needed; this exact text is sent)<textarea id="c-json" rows="9" spellcheck="false"></textarea></label><div class="controls"><button type="submit" class="primary">Send intent</button><span class="muted">Sending only enqueues or records the request. A retry with the same intent ID never acts twice.</span></div></form><pre id="c-result" hidden></pre></section>
+<section class="wide"><h2>Outputs &amp; evidence</h2><p class="muted">Tick outputs to attach them as evidence (exact hash) to ask, steer, enqueue or promote. Links serve only manifest-listed files whose bytes still match their hash.</p><div id="c-outputs"><p class="muted">No outputs listed.</p></div></section>
+<section class="wide"><h2>Pending side questions</h2><div id="c-pending"><p class="muted">Not loaded.</p></div></section>
+</main><footer>Loopback only · authenticated local service · no execution authority</footer></body></html>
+<!--CANON_SCRIPT-->
+'use strict';
+const $ = selector => document.querySelector(selector);
+const node = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const fragment = new URLSearchParams(location.hash.slice(1));
+const token = fragment.get('token') || sessionStorage.getItem('hive-console-token');
+if (fragment.has('token')) { sessionStorage.setItem('hive-console-token', token); history.replaceState(null, '', '/'); }
+const KEY = {task: 'hive-canon-task', cursor: 'hive-canon-cursor', unconfirmed: 'hive-canon-unconfirmed', intent: 'hive-canon-intent'};
+const NEEDS_REV = ['steer', 'pause', 'resume', 'cancel', 'promote'];
+const BADGE = {native: 'VERIFIED', emulated: 'EXPERIMENTAL', unsupported: 'REJECTED', unknown: 'REVIEW_PENDING'};
+let view = null, outs = [], chosen = new Set();
+async function api(path, value) {
+  const response = await fetch(path, {method: value === undefined ? 'GET' : 'POST', headers: {'Authorization': 'Bearer ' + token, ...(value === undefined ? {} : {'Content-Type': 'application/json'})}, ...(value === undefined ? {} : {body: JSON.stringify(value)})});
+  if (!response.ok) { const failure = await response.json().catch(() => ({})); const error = Error(failure.error || 'Request refused'); error.refused = true; throw error; }
+  return response;
+}
+const json = async (path, value) => (await api(path, value)).json();
+const notice = text => { $('#c-notice').textContent = text; };
+const newId = () => 'i-' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+function intentId() { let id = sessionStorage.getItem(KEY.intent); if (!id) { id = newId(); sessionStorage.setItem(KEY.intent, id); } return id; }
+function usageText(u) { if (!u) return 'unknown'; if (u.note) return u.note; return 'coverage ' + u.coverage + ' · calls ' + u.calls + ' · in ' + u['in'] + ' · out ' + u.out + ' · unknown calls ' + u.unknown_calls; }
+function render(v) {
+  const p = v.projection || {}, box = $('#c-summary');
+  box.replaceChildren();
+  for (const [label, value] of [['Task', v.task_id], ['Kind', p.kind || '—'], ['State', p.state || p.status || 'unknown'], ['Revision', v.revision ?? 'unknown'], ['Cursor', v.cursor ?? 'unknown'], ['Usage', usageText(v.usage)], ['Surface model calls', v.surface_model_calls]]) box.append(node('p', label + ': ' + value));
+  $('#c-raw').textContent = JSON.stringify(p, null, 2);
+  const table = $('#c-controls'); table.replaceChildren();
+  for (const c of v.controls) {
+    const row = node('div', undefined, 'card');
+    const prepare = node('button', 'Prepare ' + c.kind); prepare.type = 'button'; prepare.disabled = c.support === 'unsupported';
+    prepare.addEventListener('click', () => { const f = $('#c-intent').elements; f.kind.value = c.kind; if (NEEDS_REV.includes(c.kind) && typeof v.revision === 'number') f.rev.value = v.revision; compose(); });
+    row.append(node('h3', c.kind), node('span', c.support, 'badge ' + BADGE[c.support]), prepare);
+    if (c.note) row.append(node('p', c.note, 'muted'));
+    table.append(row);
+  }
+}
+async function loadOutputs() {
+  const id = sessionStorage.getItem(KEY.task); if (!id) return;
+  outs = (await json('/api/canonical/outputs?task=' + encodeURIComponent(id))).outputs;
+  const offered = new Set(outs.map(o => o.evidence_ref));
+  for (const e of (view?.projection?.selectable_evidence || [])) {
+    if (!offered.has(e.ref)) outs.push({name: e.ref, evidence_ref: e.ref, sha256: e.sha256, servable: false, reason: 'Selected task evidence; shown in the projection.'});
+  }
+  const box = $('#c-outputs'); box.replaceChildren();
+  if (!outs.length) box.append(node('p', 'No manifest-listed outputs for this task.', 'muted'));
+  for (const o of outs) {
+    const row = node('div', undefined, 'card'), tick = node('input'); tick.type = 'checkbox'; tick.checked = chosen.has(o.name);
+    tick.addEventListener('change', () => { tick.checked ? chosen.add(o.name) : chosen.delete(o.name); compose(); });
+    const label = node('label', undefined); label.append(tick, node('span', o.name + ' · ' + (o.bytes ?? '?') + ' B · sha256 ' + o.sha256.slice(0, 12)));
+    row.append(label);
+    if (o.servable) { const a = node('a', 'Download ↗'); a.href = '#'; a.addEventListener('click', event => download(event, o)); row.append(a); } else row.append(node('p', 'Not served: ' + (o.reason || 'unavailable'), 'muted'));
+    box.append(row);
+  }
+}
+async function download(event, o) {
+  event.preventDefault();
+  try {
+    const id = sessionStorage.getItem(KEY.task);
+    const response = await api('/api/canonical/artifact?task=' + encodeURIComponent(id) + '&name=' + encodeURIComponent(o.name) + '&sha256=' + o.sha256);
+    const url = URL.createObjectURL(await response.blob()), a = node('a'); a.href = url; a.download = o.name.split('/').pop(); a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) { notice(error.message); }
+}
+async function refresh(force) {
+  const id = sessionStorage.getItem(KEY.task); if (!id) return;
+  try {
+    const since = sessionStorage.getItem(KEY.cursor);
+    const v = await json('/api/canonical/projection?task=' + encodeURIComponent(id) + (since !== null && !force ? '&cursor=' + encodeURIComponent(since) : ''));
+    view = v; render(v);
+    if (v.cursor !== null && v.cursor !== undefined) sessionStorage.setItem(KEY.cursor, String(v.cursor));
+    if (force || v.changed_since !== false || !outs.length) await loadOutputs();
+    $('#c-connection').textContent = 'Connected · read-only polling';
+  } catch (error) { $('#c-connection').textContent = 'Unavailable'; notice(error.message); }
+}
+function compose() {
+  const f = $('#c-intent').elements, kind = f.kind.value, id = sessionStorage.getItem(KEY.task), r = {kind};
+  if (id && kind !== 'new_task') r.task_id = id;
+  if (f.rev.value !== '') r.expected_revision = Number(f.rev.value);
+  if (f.invocation.value) r.invocation_id = f.invocation.value;
+  if (f.turn.value !== '') r.turn = Number(f.turn.value);
+  if (kind !== 'status') r.intent_id = intentId();
+  if (['ask', 'steer', 'enqueue'].includes(kind) && f.text.value.trim()) r.text = f.text.value;
+  if (kind === 'promote' && f.dest.value) r.destination_task_id = f.dest.value;
+  if (kind === 'resume' && f.pause_intent.value) r.pause_intent_id = f.pause_intent.value;
+  if (kind === 'ask' && f.context.value.trim()) r.context = f.context.value;
+  if (['pause', 'resume', 'cancel', 'promote'].includes(kind) && f.reason.value) r.reason = f.reason.value;
+  if (['ask', 'steer', 'promote'].includes(kind) && chosen.size) r.evidence = outs.filter(o => chosen.has(o.name)).map(o => ({ref: o.evidence_ref || id + '/' + o.name, sha256: o.sha256}));
+  $('#c-json').value = JSON.stringify(r, null, 2);
+}
+function showResult(value) { const pre = $('#c-result'); pre.hidden = false; pre.textContent = JSON.stringify(value, null, 2); }
+function showUnconfirmed() {
+  const box = $('#c-unconfirmed'); box.replaceChildren();
+  const raw = sessionStorage.getItem(KEY.unconfirmed); if (!raw) return;
+  const request = JSON.parse(raw);
+  const resend = node('button', 'Resend same intent'), discard = node('button', 'Discard'); resend.type = discard.type = 'button';
+  resend.addEventListener('click', () => send(request));
+  discard.addEventListener('click', () => { sessionStorage.removeItem(KEY.unconfirmed); showUnconfirmed(); });
+  box.append(node('p', 'Unconfirmed intent ' + (request.intent_id || '') + ' (' + request.kind + '): the connection dropped before a reply. Resending the same intent ID cannot run it twice.'), resend, discard);
+}
+async function send(request) {
+  sessionStorage.setItem(KEY.unconfirmed, JSON.stringify(request)); showUnconfirmed();
+  try {
+    const result = await json('/api/canonical/intent', request);
+    showResult(result); notice('Accepted ' + request.kind + (request.intent_id ? ' · intent ' + request.intent_id : '')); sessionStorage.removeItem(KEY.intent); sessionStorage.removeItem(KEY.unconfirmed);
+    showUnconfirmed(); compose(); await refresh(true);
+  } catch (error) {
+    if (error.refused) { notice('Refused: ' + error.message); sessionStorage.removeItem(KEY.unconfirmed); sessionStorage.removeItem(KEY.intent); showUnconfirmed(); compose(); } else notice('No reply (' + error.message + '). The intent is kept; resend it with the same ID.');
+  }
+}
+$('#c-task').addEventListener('submit', event => { event.preventDefault(); sessionStorage.setItem(KEY.task, event.target.elements.task.value.trim()); sessionStorage.removeItem(KEY.cursor); outs = []; chosen = new Set(); compose(); refresh(true); });
+$('#c-intent').addEventListener('input', event => { if (event.target.id !== 'c-json') compose(); });
+$('#c-intent').addEventListener('change', event => { if (event.target.id !== 'c-json') compose(); });
+$('#c-intent').addEventListener('submit', event => { event.preventDefault(); try { send(JSON.parse($('#c-json').value)); } catch (error) { notice('The request JSON is not valid: ' + error.message); } });
+$('#c-pending-btn').addEventListener('click', async () => {
+  try {
+    const result = await json('/api/canonical/pending'), box = $('#c-pending'); box.replaceChildren();
+    const rows = Array.isArray(result.pending) ? result.pending : (result.pending && Array.isArray(result.pending.pending) ? result.pending.pending : []);
+    if (!rows.length) box.append(node('p', 'No side questions are eligible or waiting.', 'muted'));
+    for (const x of rows) {
+      const id = x.task_id || x.id || x.child_id, card = node('div', undefined, 'card'); card.append(node('h3', String(id)), node('p', 'State: ' + (x.state || x.status || 'unknown'), 'muted'));
+      if (typeof id === 'string') { const open = node('button', 'Open'); open.type = 'button'; open.addEventListener('click', () => { $('#c-task').elements.task.value = id; $('#c-task').requestSubmit(); }); card.append(open); }
+      box.append(card);
+    }
+    const raw = node('details'); raw.append(node('summary', 'Raw pending list'), node('pre', JSON.stringify(result.pending, null, 2))); box.append(raw);
+  } catch (error) { notice(error.message); }
+});
+if (token) {
+  const id = sessionStorage.getItem(KEY.task); if (id) $('#c-task').elements.task.value = id;
+  compose(); showUnconfirmed(); refresh(true);
+  setInterval(() => { if (!document.hidden) refresh(false); }, 2000);
+} else { $('#c-connection').textContent = 'Authentication required'; notice('Launch the console command to open its authenticated local browser session.'); }

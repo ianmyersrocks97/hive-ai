@@ -1,0 +1,179 @@
+{
+  "schema": "hive-p08-controls-independent-review-v1",
+  "status": "PASS_SCOPED_CONTROLS_STATIC",
+  "scope": "P08 coordinator helper vs retained P07/P06 controls; no integrated-source acceptance",
+  "created_at": 1796524071.6357996,
+  "target": {
+    "root": "C:\\hive-work\\cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "canonical": "C:/hive-work/demo/c5d"
+  },
+  "worker": {
+    "requested_model": "Sol (explicit coordinator request; provider-qualified ID not exposed in packet)",
+    "actual_provider_model": "unknown: not independently exposed to reviewer",
+    "native_token_cache_subscription_usage": "unknown",
+    "routing": {
+      "keyword_hook": {
+        "role": "tester",
+        "score": 0.95
+      },
+      "heuristic_hook": {
+        "model": "opus",
+        "score": 0.52,
+        "high_uncertainty": true
+      },
+      "selection": "explicit Sol request; advisory fallback",
+      "provenance": "Both hooks were run by coordinator before dispatch, as supplied in assignment; not rerun here."
+    }
+  },
+  "reviewed_sha256": {
+    "p08-runtime.py": "b3fcf5d5dd3a951c7b10e482940c23511f6b8f12de812499a693edf5d61bbd68",
+    "p07-runtime.py": "49092e509475f2207e4cd563765e56e6737f71245dfa90e522261091a1eadf73",
+    "p06-runtime.py": "3b70a6ba54ea81000ae834f017757208d19c002598c3230f2bc75db43e51a6fa",
+    "p08-check.py": "97e7e57d72d923c0e6497ae6c1ac49368307667e95f2a0a078e336f7c341d3e7",
+    "p08-scratch/test_runtime_controls.py": "4e1b65b52a2a0268d0f7e5858e8e961449054180ca8e8d11cb2377a1097adbe8"
+  },
+  "checks": [
+    {
+      "id": "target_and_paths",
+      "result": "PASS",
+      "detail": "First shell invocation proved explicit C:/hive-work/cmp workdir, Git root, build/prototype branch and HEAD 561aa33f0887cd6b1d135939e04327a4ba83fd87. OUT.parents[2] resolves ROOT to C:/hive-work/cmp; canonical Store remains C:/hive-work/demo/c5d."
+    },
+    {
+      "id": "candidate_and_configuration_guard",
+      "result": "PASS_STATIC_ONLY",
+      "detail": "checked requires current p08-candidate-ready.json static_review PASS_SCOPED_STATIC, exact full src/hive Python map, any declared other_source_files, branch/HEAD, unchanged baseline config and model, exactly one loaded model matching baseline, settled resource leases, campaign authorization, and unchanged 512MiB floor. Baseline config has 31 keys; equality compares all keys/values. No live model capture was executed in this review."
+    },
+    {
+      "id": "current_admission",
+      "result": "PASS",
+      "detail": "Only current p08-coordinator and p08-apps admission files are consulted by checked. Canonical read-only rows and _start_token confirm both owners live. Three P07 reservations are RELEASED and are not reused."
+    },
+    {
+      "id": "ordinary_pending_work",
+      "result": "PASS_SCOPED",
+      "detail": "submit now calls W.submit only; --graph is removed. require_pending refuses an empty runnable/hook set before permissive flags, refuses unrelated next-runnable SW/W IDs and any unrelated current pending hook. Existing known-child and hook-closeout logic is retained; fresh graph bootstrap is outside this scope."
+    },
+    {
+      "id": "owner_transaction",
+      "result": "PASS",
+      "detail": "control_owned reads instance and writes flags within O._txn; permissive flags require exact owner/PID/token match and positively alive identity. Restrictive holding is allowed for the same alive/dead owner or a missing instance; changed owner or unknown identity is refused. Six fixtures cover owner token reuse, missing owner, dead/unknown identities, and preservation of unrelated flags."
+    },
+    {
+      "id": "registered_restart",
+      "result": "PASS_STATIC_ONLY",
+      "detail": "P08 delegates unchanged to P06 restart. It requires pause, refuses unknown old owner, observes live canonical supervisor identity/command, refuses live Body runners, requests cooperative stop, requires positive old-owner death and registered task Ready, starts only HIVE-supervisor-c5d, then requires a new positively live paused instance. No standalone runtime or alternate process launcher is added. Restart was not executed."
+    },
+    {
+      "id": "terminal_and_receipts",
+      "result": "PASS_STATIC_ONLY",
+      "detail": "Claim adoption requires matching PID/token. Fast terminal before observation is retained and raises rather than claiming one observed invocation. Finally requests hold and writes incomplete-controller evidence when normal receipt was not saved. Completed run returns actual canonical state/blocker, including failure/blocked states, without inventing task success; hook-only receipt is not a task-success claim. Cooperative owner death and unchanged maintenance are required for normal registered-run receipt."
+    },
+    {
+      "id": "p08_evidence_names",
+      "result": "PASS_WITH_NIT",
+      "detail": "Candidate/admissions/runtime-state/control/registered-run/incomplete/hook/native-result/host-packet paths and interruption intent use p08 names. Human-readable interruption reason still says Prompt07 (nonblocking provenance nit)."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "blocking": false,
+      "file": "build/engine-20261204/cohesive/p08-runtime.py",
+      "symbol": "run_one pause_after_claim W.control reason",
+      "detail": "Reason text names Prompt07 despite P08 intent and filenames. This does not alter execution authority or terminal-state reporting."
+    }
+  ],
+  "test": {
+    "command": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B -X utf8 build/engine-20261204/cohesive/p08-check.py controls-review --mib 32 -- build/engine-20261204/cohesive/p08-scratch/test_runtime_controls.py",
+    "receipt": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-controls-review-0bbb4a04.json",
+    "receipt_sha256": "7a7099b575e41f526348c973419e83603887e15a0b94a29a0c35411c618a8a26",
+    "junit": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p08-controls-review-0bbb4a04.xml",
+    "junit_sha256": "47376726870133e93081eb2ed0e5a220bc0ea09489825f97c518354ee8590d15",
+    "result": "6 passed in 0.89s",
+    "wrapper_exit": 0,
+    "same_source": true,
+    "source_files": 118,
+    "source_after_manifest_sha256": "46a22bd376d508b5c5d17d7daf89ed165a8ead14d4031caa3b6126ec050e9cbe",
+    "disk_rid": "dk-a549735d7d65",
+    "scratch_hold_final_state": "RELEASED",
+    "declared_bytes": 33554432,
+    "measured_bytes": 172132,
+    "started_at": 1796523953.7316713,
+    "ended_at": 1796523955.2506657
+  },
+  "pre_write_live_observation": {
+    "at": 1796524071.6347942,
+    "access": "sqlite mode=ro plus PRAGMA query_only; _start_token process-time read",
+    "holds": [
+      {
+        "name": "p08-coordinator",
+        "rid": "dk-62d21e5abd16",
+        "state": "RESERVED",
+        "pid": 38048,
+        "token": "134409963067554557",
+        "actual_start_token": "134409963067554557",
+        "positively_live": true
+      },
+      {
+        "name": "p08-apps",
+        "rid": "dk-8a095228a25f",
+        "state": "RESERVED",
+        "pid": 39740,
+        "token": "134409970420700796",
+        "actual_start_token": "134409970420700796",
+        "positively_live": true
+      },
+      {
+        "name": "p07-coordinator",
+        "rid": "dk-e0c585c87318",
+        "state": "RELEASED",
+        "pid": 27980,
+        "token": "134409873934074911",
+        "actual_start_token": null,
+        "positively_live": false
+      },
+      {
+        "name": "p07-apps",
+        "rid": "dk-d08a7945009f",
+        "state": "RELEASED",
+        "pid": 33036,
+        "token": "134409880670936559",
+        "actual_start_token": null,
+        "positively_live": false
+      },
+      {
+        "name": "p07-apps-supplement",
+        "rid": "dk-855cdb593541",
+        "state": "RELEASED",
+        "pid": 37824,
+        "token": "134409884282879860",
+        "actual_start_token": null,
+        "positively_live": false
+      }
+    ],
+    "supervisor": {
+      "heartbeat_at": 1796524070.2508457,
+      "owner": "sup-37336-5a5bd9",
+      "pid": 37336,
+      "token": "134409940958673088"
+    },
+    "control": {
+      "pause": true,
+      "stop": false
+    },
+    "candidate_ready_exists": false
+  },
+  "limitations": [
+    "This is PASS_SCOPED_CONTROLS_STATIC for the helper and retained call paths only; it is not PASS_SCOPED_STATIC for integrated source and does not authorize runtime controls or native execution.",
+    "No p08-candidate-ready.json exists at report time; the real helper preflight remains closed. No candidate-ready proof was fabricated or control command executed.",
+    "Six inherited fixture cases verify control_owned/require_pending assertions, not the full model/config/candidate preflight, restart journey, real claim timing, native effects, graph bootstrap, fast-terminal runtime path or whole-source integration.",
+    "Queue checks inspect each SW/W next-runnable head plus all currently pending hooks; they do not provide an atomic all-queue/concurrent-enqueue exclusion. Side-task drain and graph advance are inherited supervisor paths. Coordinator must preserve the assigned ordinary known-workorder scope and exclude unrelated work before any separately authorized run.",
+    "P06 restart retains global SV.control transitions and is not covered by the same-owner helper tests; the scoped review establishes registered-only/cooperative intent and unknown-owner refusal, not a concurrent owner-replacement race guarantee.",
+    "same_source=true applies only to the test receipt window over 118 src/hive Python files. Parallel authoring outside that window requires a later stable integrated-source qualification.",
+    "No source, canonical controls, model configuration or apps were changed by this reviewer. Only the admitted wrapper made its normal test-scratch/admission metadata and receipt artifacts. No private evaluator or reserved-TV inputs were read; no other tests, subagents or model/native app calls were run."
+  ],
+  "authorizes_full_source": false,
+  "authorizes_runtime_execution": false
+}

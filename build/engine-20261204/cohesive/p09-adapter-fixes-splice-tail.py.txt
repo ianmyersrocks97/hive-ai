@@ -1,0 +1,438 @@
+# ----------------------------------------------------------------------------------------------------------------------- parent side: measurement + admission wrapper
+def _mem():
+    class Mem(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(x, ctypes.c_ulonglong) for x in ("total", "available", "page_total", "page_available", "virtual_total", "virtual_available", "extended")]
+    m = Mem(); m.length = ctypes.sizeof(m)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)): raise OSError("RAM measurement failed")
+    return m
+
+
+def quick_sample():
+    """RAM + OBS only (no CPU interval): what the periodic yield monitor reads. Raises when OBS/RAM cannot be measured (the monitor then fails CLOSED)."""
+    m = _mem()
+    obs = subprocess.run(["tasklist", "/FI", "IMAGENAME eq obs64.exe", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=10, check=True).stdout.lower()
+    return {"at": time.time(), "ram_total_mib": m.total // MIB, "ram_available_mib": m.available // MIB, "obs_running": '"obs64.exe"' in obs}
+
+
+def gpu_observation():
+    """Observed GPU memory (nvidia-smi query only; never initializes CUDA in this process). {used_mib,total_mib} or {error}."""
+    try:
+        raw = subprocess.run(["nvidia-smi", "--query-gpu=memory.used,memory.total", "--format=csv,noheader,nounits"], capture_output=True, text=True, check=True, timeout=10).stdout.strip().splitlines()
+        used, total = [int(x.strip()) for x in raw[0].split(",")]
+        return {"used_mib": used, "total_mib": total, "at": time.time()}
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError) as e: return {"error": f"{type(e).__name__}: {e}", "at": time.time()}
+
+
+def host_sample(interval=0.5):
+    from .local_profile import cpu_sample  # one CPU sampler for the whole engine
+    c = cpu_sample(interval)
+    q = quick_sample()
+    return {**q, "cpu_logical": c["cpu_logical"], "cpu_idle_cores": round(c["cpu_idle_cores"], 3),
+            "cpu_busy": round(max(0.0, min(1.0, 1 - c["cpu_idle_cores"] / c["cpu_logical"])), 3),
+            "gpu": f"not used by this run: children get CUDA_VISIBLE_DEVICES={CHILD_CUDA_VISIBLE}", "gpu_observed": gpu_observation()}
+
+
+def cpu_plan(sample, ram_need_mib, want_threads=4, ram_reserve_mib=None):
+    """Measured CPU/RAM demand check (never a GPU estimate). Threads are bounded by the idle cores observed now; workers also run below normal priority."""
+    if ram_reserve_mib is None:
+        try: ram_reserve_mib = int(json.loads((Path(__file__).resolve().parents[2] / "configs/local_profile.json").read_text(encoding="utf-8-sig"))["ram_reserve_mib"])
+        except (OSError, ValueError, KeyError): ram_reserve_mib = 2048
+    if sample["obs_running"]: raise Refused("interactive OBS profile excludes concurrent training", {"wake": "OBS (obs64.exe) is not running"})
+    need = ram_need_mib + ram_reserve_mib
+    if sample["ram_available_mib"] < need:
+        raise Refused(f"host RAM available {sample['ram_available_mib']} MiB below demand {ram_need_mib} + reserve {ram_reserve_mib}", {"wake": f"ram_available_mib >= {need}"})
+    free = sample["cpu_logical"] * (1 - sample["cpu_busy"])
+    if free < 2.0: raise Refused(f"measured idle CPU {free:.2f} logical cores below the 2.0 floor (busy {sample['cpu_busy']})", {"wake": "idle logical cores >= 2.0 (cpu_busy <= %.2f)" % (1 - 2.0 / sample["cpu_logical"])})
+    return {"threads": max(1, min(want_threads, int(free))), "idle_cores": round(free, 2), "ram_need_mib": ram_need_mib, "ram_reserve_mib": ram_reserve_mib, "priority": "below_normal"}
+
+
+def _resume_process(p):
+    nt = ctypes.WinDLL("ntdll")
+    nt.NtResumeProcess.argtypes, nt.NtResumeProcess.restype = [ctypes.c_void_p], ctypes.c_long
+    if nt.NtResumeProcess(ctypes.c_void_p(int(p._handle))) != 0: raise OSError("could not resume the suspended child")
+
+
+def worker_argv(python, args):
+    return [python, "-B", "-X", "utf8", "-I", str(Path(__file__).resolve())] + list(args)
+
+
+class ChildJob:
+    """ONE Windows Job Object (existing repo helper experiment_compare._new_job: JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, no breakaway) for every child of one operation.
+    Each child is created SUSPENDED, assigned to the job, its identity (pid + start token + argv digest + CUDA env) appended to the evidence file, and only then resumed, so it
+    executes nothing outside the job and descendants inherit membership. Closing the handle (explicitly, or by the OS when the owner dies) kills the whole tree: owner death
+    means child death. Fails closed (OSError, child killed and never run) when assignment fails. Windows only."""
+    def __init__(self, evidence_path=None):
+        if os.name != "nt": raise OSError("kill-on-close job objects need Windows: refusing to spawn unconfined children")
+        from .experiment_compare import _new_job
+        self._assign, self._close = _new_job()
+        self.evidence_path, self.records_, self._procs, self.closed, self._lock = evidence_path, [], [], False, threading.Lock()
+
+    def _evidence(self, rec):
+        if not self.evidence_path: return
+        path = Path(self.evidence_path); path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "ab") as f:
+            f.write(MR.canonical(rec) + b"\n"); f.flush(); os.fsync(f.fileno())
+
+    def start(self, argv, env, log=None, role="child"):
+        """-> (proc, logfile|None). log: a path (append), subprocess.PIPE (stdout+stderr piped), or None (inherit)."""
+        from .storage import _start_token
+        with self._lock:
+            if self.closed: raise OSError("job object already closed: no new children")
+            f = open(log, "ab") if isinstance(log, (str, os.PathLike)) else None
+            piped = isinstance(log, int) and log == subprocess.PIPE
+            p, rec = None, {"role": role, "argv_sha256": MR.digest([str(x) for x in argv]), "env_CUDA_VISIBLE_DEVICES": (env or {}).get("CUDA_VISIBLE_DEVICES"), "created_suspended": True, "at": time.time()}
+            try:
+                out = f if f else (subprocess.PIPE if piped else None)
+                p = subprocess.Popen(argv, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT if out is not None else None,
+                                     creationflags=BELOW_NORMAL | NO_WINDOW | CREATE_SUSPENDED)
+                rec.update(pid=p.pid, start_token=_start_token(p.pid))
+                if not self._assign(p): raise OSError("child could not be assigned to the job object; it never ran")
+                rec["job_assigned_before_resume"] = True
+                self._evidence(dict(rec, event="assigned"))   # identity on disk BEFORE the child executes one instruction
+                _resume_process(p)
+                rec["resumed"] = True
+                self.records_.append(rec); self._procs.append(p)
+                return p, f
+            except BaseException as e:
+                if p is not None:
+                    p.kill(); p.wait()
+                if f: f.close()
+                try: self._evidence(dict(rec, event="refused", error=f"{type(e).__name__}: {e}"))
+                except OSError: pass
+                raise
+
+    def kill(self):
+        """Close the job handle: the OS kills every process in it, descendants included. Idempotent; safe from the yield-monitor thread."""
+        with self._lock:
+            if not self.closed:
+                self.closed = True; self._close()
+
+    def confirm_exited(self, timeout=60):
+        """Kill, then wait for every direct child; records each exit code. True only when all exited (descendants die with the job)."""
+        self.kill()
+        for p, rec in zip(self._procs, self.records_):
+            try: rec["exit_code"] = p.wait(timeout=timeout)
+            except subprocess.TimeoutExpired: rec.setdefault("exit_code", None)
+        return all(r.get("exit_code") is not None for r in self.records_)
+
+    def records(self): return [dict(r) for r in self.records_]
+
+
+class YieldMonitor:
+    """Periodic OBS/RAM yield control for a running operation. `start()` takes a first sample at once, then a daemon thread samples every `interval` s. OBS appearing, RAM
+    available below the reserve floor, OR an unmeasurable host (sampler error: fail closed) writes `yield.flag` (which the trainer polls every step), calls `on_yield`
+    (the owner kills its job) and stays recorded. The report states samples/failures, so an absent or failing monitor is visible, never silently claimed."""
+    def __init__(self, flag_path, ram_floor_mib, interval=5.0, sampler=None, on_yield=None):
+        self.flag, self.floor, self.interval, self.sampler, self.on_yield = Path(flag_path), ram_floor_mib, interval, sampler or quick_sample, on_yield
+        self.samples = self.failures = 0; self.triggered = self.last = self.started_at = None
+        self._stop, self._thread = threading.Event(), None
+
+    def _trip(self, reason):
+        if self.triggered: return
+        self.triggered = {"reason": reason, "at": time.time()}
+        try:
+            self.flag.parent.mkdir(parents=True, exist_ok=True); self.flag.write_text(json.dumps(self.triggered), encoding="utf-8")
+        except OSError as e: self.triggered["flag_write_error"] = str(e)
+        if self.on_yield: self.on_yield(reason)
+
+    def check(self):
+        try: s = self.sampler()
+        except Exception as e:  # fail closed: an unmeasurable host is a reason to stop, not to keep claiming the monitor works
+            self.failures += 1; return self._trip(f"monitor_failed: {type(e).__name__}: {e}")
+        self.samples += 1; self.last = s
+        if s.get("obs_running"): self._trip("obs_running")
+        elif s["ram_available_mib"] < self.floor: self._trip(f"ram_available_mib {s['ram_available_mib']} below floor {self.floor}")
+
+    def start(self):
+        self.started_at = time.time(); self.check()
+        def loop():
+            while not self._stop.wait(self.interval): self.check()
+        self._thread = threading.Thread(target=loop, daemon=True, name="p09-yield-monitor"); self._thread.start()
+        return self
+
+    def stop(self):
+        self._stop.set()
+        if self._thread: self._thread.join(timeout=self.interval + 15)
+        return {"monitor": "active" if self.samples else "absent", "interval_s": self.interval, "ram_floor_mib": self.floor, "samples": self.samples, "failures": self.failures,
+                "triggered": self.triggered, "flag": str(self.flag), "first_sample_at": self.started_at, "last_sample": self.last}
+
+
+class Operation:
+    """One owning process: canonical disk reservation + resource lease + ONE kill-on-close job for its children, released only after every child has exited.
+    The lease holds `hold_model` (exactly "peft:" + base record id) with occupancy 'until_completion': an `unknown` outcome, owner death or expiry keeps the physical slot
+    occupied (UNKNOWN, still live for admission) until a positive owner response; the disk record stays UNCERTAIN. store_root=None books the real canonical accounting;
+    tests pass a fixture store. `physical_demand` ({device, ram_mib, cpu_threads}) is passed to the lease when given."""
+
+    def __init__(self, op_key, demands, timeout_s, store_root=None, category="local_training", hold_model=None, physical_demand=None, evidence_path=None):
+        if not (isinstance(hold_model, str) and hold_model.startswith("peft:") and MR.is_sha256(hold_model[5:])): raise ValueError('operation needs hold_model "peft:" + base record id')
+        self.op_key, self.demands, self.timeout_s, self.store_root, self.category = op_key, demands, timeout_s, store_root, category
+        self.hold_model, self.physical_demand, self.evidence_path = hold_model, physical_demand, evidence_path
+        self.disk = self.lease = self.job = None; self.t0 = None; self.closed = False
+
+    def __enter__(self):
+        from . import disk_admission as DA, resource_leases as RL
+        self.disk = DA.reserve(self.store_root, self.op_key + ":disk", self.demands)
+        try:
+            extra = {"physical_demand": self.physical_demand} if self.physical_demand else {}
+            self.lease = RL.reserve(self.store_root, self.op_key, 0, 0, self.timeout_s, category=self.category, hold_model=self.hold_model, **extra)
+            self.job = ChildJob(self.evidence_path)
+        except BaseException:
+            if self.lease is not None: RL.settle(self.store_root, self.lease["rid"], 0, 0, 0.0, "error")  # nothing was spawned: no child can be running
+            DA.release(self.store_root, self.disk["rid"], "error"); raise
+        self.t0 = time.monotonic()
+        return self
+
+    def close(self, outcome):
+        """Kill the job, confirm every child exited, then settle. If any child cannot be confirmed the outcome becomes 'unknown': lease UNKNOWN (slot held) + disk UNCERTAIN."""
+        from . import disk_admission as DA, resource_leases as RL
+        if self.closed: return self.active_s
+        exited = self.job.confirm_exited()
+        if not exited: outcome = "unknown"
+        self.active_s = round(time.monotonic() - self.t0, 2)
+        RL.settle(self.store_root, self.lease["rid"], 0, 0, self.active_s, "error" if outcome == "timeout" else outcome)  # 'timeout' would hold the slot; exits are confirmed here
+        DA.release(self.store_root, self.disk["rid"], outcome)
+        self.closed = True
+        return self.active_s
+
+    def __exit__(self, et, ev, tb):
+        if self.lease is not None and not self.closed: self.close("error" if et else "ok")
+        return False
+
+
+def child_env(root, threads):
+    tmp = str(Path(root) / "tmp"); Path(tmp).mkdir(parents=True, exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if k.upper() not in ("PYTHONPATH", "PYTHONHOME")}
+    env.update(TEMP=tmp, TMP=tmp, TMPDIR=tmp, HF_HOME=tmp + "/hf", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", CUDA_VISIBLE_DEVICES=CHILD_CUDA_VISIBLE, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1",
+               OMP_NUM_THREADS=str(threads), MKL_NUM_THREADS=str(threads), TOKENIZERS_PARALLELISM="false", XDG_CACHE_HOME=tmp + "/xdg")
+    return env
+
+
+def run_identity(python=SOUP_PYTHON, timeout=60):
+    """Runtime identity of the PINNED training environment, from a short job-confined `-B -X utf8 -I adapter_runtime.py identity` subprocess with CUDA_VISIBLE_DEVICES=-1.
+    The command imports no torch, initializes no CUDA, loads no model and writes no file. -> identity dict, or {"error": ...} (never raises)."""
+    if not Path(python).is_file(): return {"error": f"training interpreter missing: {python}"}
+    env = {k: v for k, v in os.environ.items() if k.upper() not in ("PYTHONPATH", "PYTHONHOME")}
+    env.update(CUDA_VISIBLE_DEVICES=CHILD_CUDA_VISIBLE, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    job = None
+    try:
+        job = ChildJob()
+        p, _ = job.start(worker_argv(python, ["identity"]), env, subprocess.PIPE, "identity")
+        try: out, _e = p.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            job.kill(); p.communicate(); return {"error": f"identity command exceeded {timeout}s"}
+        if p.returncode != 0: return {"error": f"identity command exited {p.returncode}", "output": out.decode("utf-8", "replace")[-400:]}
+        ident = json.loads(out.decode("utf-8"))
+        body = {k: v for k, v in ident.items() if k != "sha256"}
+        if ident.get("sha256") != MR.digest(body) or not isinstance(ident.get("packages"), dict): return {"error": "identity output failed its own digest check"}
+        return dict(ident, python_path=str(python))
+    except (OSError, ValueError) as e: return {"error": f"{type(e).__name__}: {e}"}
+    finally:
+        if job: job.confirm_exited(10)
+
+
+def _demands(root, out_mib=64, tmp_mib=192, reg_mib=4):
+    r = Path(root)
+    return [{"path": str(r / "out"), "bytes": out_mib * MIB, "kind": "output"}, {"path": str(r / "tmp"), "bytes": tmp_mib * MIB, "kind": "temp"},
+            {"path": str(r / "registry"), "bytes": reg_mib * MIB, "kind": "export"}]
+
+
+def _get(url, timeout=60):
+    import urllib.request
+    with urllib.request.urlopen(url, timeout=timeout) as r: return json.loads(r.read())
+
+
+def _post(url, body, timeout=600):
+    import urllib.error, urllib.request
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r: return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b"{}")
+
+
+DISPATCH_LABEL = "hive/qwen3-0.6b-peft"
+RAM_FACTOR = 1.75  # training peaked at 4223 MiB RSS vs a 4300 MiB estimate (1.5x): a 77 MiB margin was too thin; the measured peak is still recorded in the report
+
+
+def run_fixture(root, store_root=None, snapshot=SNAPSHOT, python=SOUP_PYTHON, lr=3e-3, rank=8, alpha=16, max_steps=48, seed=7, sample=None, want_threads=4, timeout_s=1700, op_key=None,
+                port=0, monitor_interval=5.0):
+    """The whole controlled plumbing fixture under ONE owning process. Returns the report (also written to root/out/report.json). Raises Refused / RL.Refused / DiskRefused
+    BEFORE any native work when admission fails (nothing is written); the exception carries the wake condition. Every child lives in the operation's kill-on-close job."""
+    from . import m2_model as M, m2_workflow as W
+    from .storage import _start_token
+    root = Path(root).resolve()
+    sample = sample or host_sample()
+    kwargs = dict(TEMPLATE_KWARGS)
+    base = MR.base_identity(snapshot, MODEL_ID, kwargs)  # read-only physical identity BEFORE any admission or write
+    weights_bytes = sum(p.stat().st_size for p in Path(snapshot).glob("*.safetensors"))
+    ram_need = int(weights_bytes * 2 * RAM_FACTOR / MIB)  # fp32 copy of bf16 weights x working overhead: an ESTIMATE; the measured peak is recorded in the report
+    plan = cpu_plan(sample, ram_need, want_threads)
+    demand = {"device": "cpu", "ram_mib": ram_need, "cpu_threads": plan["threads"]}
+    op_key = op_key or "p09-adapter-fixture-" + root.name
+    report = {"schema": "hive-p09-plumbing-report-v2", "scope": "plumbing_fixture", "useful_specialist_claim": False, "engine": {"sha256": MR.sha256_file(__file__)}, "sample": sample, "plan": plan,
+              "paths": {"snapshot": str(snapshot), "registry": str(root / "registry"), "adapter_dir": str(root / "out" / "train" / "adapter")},
+              "physical_demand": demand, "registry_root": str(root / "registry"), "stages": {}}
+    with Operation(op_key, _demands(root), timeout_s, store_root, hold_model="peft:" + base["id"], physical_demand=demand, evidence_path=root / "out" / "children.jsonl") as op:
+        report["admission"] = {"disk_rid": op.disk["rid"], "lease_rid": op.lease["rid"], "disk_admission": op.disk["admission"], "owner_pid": os.getpid(), "owner_token": _start_token(os.getpid()),
+                               "hold_model": op.hold_model, "lease_occupancy": op.lease.get("occupancy")}
+        outcome, monitor = "error", None
+        try:
+            (root / "out").mkdir(parents=True, exist_ok=True); (root / "registry").mkdir(parents=True, exist_ok=True)
+            env, deadline = child_env(root, plan["threads"]), time.monotonic() + timeout_s - 120
+            monitor = YieldMonitor(root / "out" / "yield.flag", plan["ram_reserve_mib"], monitor_interval, on_yield=lambda reason: op.job.kill()).start()
+            if monitor.triggered: raise Refused("yield before native work: " + monitor.triggered["reason"], {"wake": "OBS closed and host RAM above the reserve"})
+            reg = MR.Registry(root / "registry")
+            t = time.monotonic(); reg.put(base)
+            report["stages"]["base_identity"] = {"id": base["id"], "base_sha256": base["base_sha256"], "tokenizer_sha256": base["tokenizer_sha256"], "template_sha256": base["template_sha256"],
+                                                 "config_sha256": base["config_sha256"], "wall_s": round(time.monotonic() - t, 2)}
+            spec = {"snapshot": snapshot, "model_id": MODEL_ID, "revision": base["revision"], "expect": {"id": base["id"]}, "out": str(root / "out" / "train"), "threads": plan["threads"], "seed": seed, "lr": lr,
+                    "rank": rank, "alpha": alpha, "max_steps": max_steps, "targets": ["q_proj", "k_proj", "v_proj", "o_proj"], "template_kwargs": kwargs, "messages": FIXTURE["messages"], "target": FIXTURE["target"]}
+            (root / "out" / "train_spec.json").write_text(json.dumps(spec, indent=1), encoding="utf-8")
+            t = time.monotonic(); proc, f = op.job.start(worker_argv(python, ["train", "--spec", str(root / "out" / "train_spec.json")]), env, root / "out" / "train.log", "train")
+            report["stages"]["train_process"] = {"pid": proc.pid}
+            try: rc = proc.wait(timeout=max(1, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired: op.job.kill(); proc.wait(); f.close(); raise RuntimeError("training exceeded its lease; its job was killed")
+            f.close()
+            tr = json.loads((root / "out" / "train" / "train_result.json").read_text(encoding="utf-8")) if rc == 0 else None
+            report["stages"]["train"] = {"returncode": rc, "wall_s": round(time.monotonic() - t, 2), "result": tr}
+            if tr is None: raise RuntimeError("trainer exited %s (see out/train.log)" % rc)
+            if tr["status"] == "yielded": raise Refused("training yielded to the host monitor: " + str((monitor.triggered or {}).get("reason")), {"wake": "OBS closed and host RAM above the reserve"})
+            adapter = MR.adapter_record(base, tr["adapter_files"], spec["targets"], rank, alpha, {"name": "peft", "optimizer": tr["optimizer"], "runtime": tr["runtime"]["packages"]},
+                                        {"id": FIXTURE["id"], "kind": FIXTURE["data_kind"], "sha256": MR.digest(FIXTURE), "claim": FIXTURE["claim"]}, "plumbing_fixture", tr["runtime"]["sha256"],
+                                        evidence={"steps": tr["step_count"], "status": tr["status"], "lora_tensors_changed": tr["lora_tensors_changed"], "base_weights_unchanged": tr["base_weights_unchanged"]})
+            reg.put(adapter)
+            report["stages"]["adapter"] = {"id": adapter["id"], "adapter_sha256": adapter["adapter_sha256"], "files": adapter["files"]}
+            serve = {"snapshot": snapshot, "model_id": MODEL_ID, "revision": base["revision"], "threads": plan["threads"], "template_kwargs": kwargs, "label": "qwen3-0.6b", "dispatch_label": DISPATCH_LABEL,
+                     "allow_faults": True, "ready": str(root / "out" / "ready.json"), "port": port, "expect": {"id": base["id"]},
+                     "adapters": [{"id": adapter["id"], "dir": str(root / "out" / "train" / "adapter"), "adapter_sha256": adapter["adapter_sha256"]}]}
+            (root / "out" / "serve_spec.json").write_text(json.dumps(serve, indent=1), encoding="utf-8")
+            t = time.monotonic(); sproc, sf = op.job.start(worker_argv(python, ["serve", "--spec", str(root / "out" / "serve_spec.json")]), env, root / "out" / "serve.log", "serve")
+            report["stages"]["serve_process"] = {"pid": sproc.pid}
+            try:
+                while not (root / "out" / "ready.json").exists():
+                    if sproc.poll() is not None or time.monotonic() > deadline or monitor.triggered: raise RuntimeError("server did not become ready (see out/serve.log)")
+                    time.sleep(0.5)
+                ready = json.loads((root / "out" / "ready.json").read_text(encoding="utf-8"))
+                report["stages"]["serve"] = {"load_wall_s": round(time.monotonic() - t, 2), "port": ready["port"], "peak_rss_after_load_mib": ready["peak_rss_mib"], "ready_identity": ready["identity"]}
+                report["stages"]["probes"] = probe_all(f"http://127.0.0.1:{ready['port']}", ready["identity"], base, adapter, reg, root, M, W)
+                report["stages"]["serve"]["identity_after"] = _get(f"http://127.0.0.1:{ready['port']}/hive/identity")
+            finally:
+                op.job.kill()  # stops the server (and any descendant); the exit is confirmed below before anything is released
+                try: sproc.wait(timeout=60)
+                except subprocess.TimeoutExpired: pass
+                sf.close()
+                report["stages"].setdefault("serve", {})["exit_code"] = sproc.returncode
+            outcome = "ok"
+        finally:
+            report["yield_control"] = monitor.stop() if monitor else {"monitor": "not_started"}
+            exited = op.job.confirm_exited()
+            report["children"], report["children_exited"] = op.job.records(), exited  # exit codes are recorded evidence; qualification re-derives liveness itself
+            report["sample_after"] = {**(quick_sample() if exited else {}), "gpu_observed": gpu_observation(), "taken_after": "all children exited" if exited else "children NOT confirmed exited"}
+            report["owner_pid"] = os.getpid()
+            if not exited: outcome = "unknown"  # a native child may still run: keep the slot and the bytes held, never release on a guess
+            report["active_s"] = op.close(outcome)
+            (root / "out").mkdir(parents=True, exist_ok=True)
+            (root / "out" / "report.json").write_text(json.dumps(report, indent=1, sort_keys=True, default=str), encoding="utf-8")
+    return report
+
+
+def probe_all(url, ident, base, adapter, reg, root, M, W):
+    """Ordinary-shaped HIVE requests (m2_model.Model, stub client against the loopback server: body/echo machinery + the real PEFT HTTP boundary, NOT the gated normal
+    request path) pinned to exact base/adapter identity, plus isolation, dispatch-label and failure probes. Raw contents and engine-reported states are recorded so
+    qualification derives its verdicts instead of trusting flags."""
+    rt = ident["runtime_sha256"]
+    bind_base, bind_ad = make_binding(base, None, rt), make_binding(base, adapter, rt)
+    label, dispatch = "qwen3-0.6b", ident["dispatch_label"]
+    def client(binding, model_id, tag):
+        pol = W.load_policy(); pol["model"] = {"id": model_id, "endpoint": url + "/v1", "context": 4096, "adapter_binding": binding}
+        pol["sampling"] = dict(pol["sampling"], temperature=0.0, top_p=1.0, top_k=1, max_tokens=24, repeat_penalty=1.0)
+        pol.update(transport_retries=0, call_timeout_s=900, max_model_calls=1000, max_tokens_total=10**7)
+        return M.Model(root / "out" / ("client-" + tag), stub=True, endpoint=url + "/v1", pol=pol)
+    ids = {"base": (bind_base, label), "adapter": (bind_ad, label + "@" + adapter["id"][:12])}
+    def ask(which, messages, tag, model_id=None):
+        b, mid = ids[which]; return client(b, model_id or mid, tag + "-" + which).call("p09_probe", messages, seed=1)
+    def row(tag, which, r):
+        return {"tag": tag, "which": which, "status": r["status"], "content": r["content"], "usage": r["usage"], "adapter_binding_verified": r.get("adapter_binding_verified"),
+                "cache_count_available": r["cache_count_available"], "hive_cache": r.get("hive_cache"), "hive_engine": r.get("hive_engine")}
+    out, results = {"bindings": {"base": bind_base, "adapter": bind_ad}, "models": _get(url + "/v1/models")}, []
+    for tag, which, msgs in (("fixture-base-1", "base", FIXTURE["messages"]), ("fixture-adapter-1", "adapter", FIXTURE["messages"]), ("fixture-base-2", "base", FIXTURE["messages"]),
+                             ("fixture-adapter-2", "adapter", FIXTURE["messages"]), ("retention-base", "base", RETENTION), ("retention-adapter", "adapter", RETENTION)):
+        results.append(row(tag, which, ask(which, msgs, tag)))
+    out["sequential"] = results
+    out["dispatch"] = [row("dispatch-" + w, w, ask(w, FIXTURE["messages"], "dispatch", model_id=dispatch)) for w in ("adapter", "base")]  # generic label + full pin
+    sc = {}
+    for which, (b, _) in ids.items():
+        s, o = _post(url + "/hive/score", {"model": ids[which][1], "messages": FIXTURE["messages"], "text": FIXTURE["target"], "hive_binding": b}); sc[which] = {"http": s, **o}
+    out["target_logprob"] = {w: v.get("hive_score", {}).get("sum") for w, v in sc.items()}
+    import concurrent.futures as cf
+    order = ["base", "adapter", "adapter", "base", "adapter", "base", "base", "adapter"]
+    t0 = time.monotonic()
+    with cf.ThreadPoolExecutor(8) as ex: conc = list(ex.map(lambda i: (order[i], ask(order[i], FIXTURE["messages"], f"conc{i}")), range(len(order))))
+    out["concurrent"] = {"wall_s": round(time.monotonic() - t0, 2), "results": [{"which": w, "content": r["content"], "state_during": r["hive_engine"].get("adapter_state_during"),
+                                                                                 "state_after": r["hive_engine"]["adapter_state_after"], "lock_wait_s": r["hive_engine"]["lock_wait_s"]} for w, r in conc]}
+    post = lambda body: _post(url + "/v1/chat/completions", body)[0]
+    m = FIXTURE["messages"]
+    out["refusals_http"] = {
+        "wrong_adapter_sha256": post({"model": ids["adapter"][1], "messages": m, "hive_binding": dict(bind_ad, adapter_sha256="0" * 64)}),
+        "wrong_base": post({"model": label, "messages": m, "hive_binding": dict(bind_base, base_sha256="1" * 64)}),
+        "wrong_base_id": post({"model": label, "messages": m, "hive_binding": dict(bind_base, base_id="3" * 64)}),
+        "wrong_runtime": post({"model": label, "messages": m, "hive_binding": dict(bind_base, runtime_sha256="2" * 64)}),
+        "label_names_other_adapter": post({"model": ids["adapter"][1], "messages": m, "hive_binding": bind_base}),
+        "unpinned": post({"model": label, "messages": m}),
+        "dispatch_label_wrong_adapter_sha256": post({"model": dispatch, "messages": m, "hive_binding": dict(bind_ad, adapter_sha256="0" * 64)}),
+        "dispatch_label_unpinned": post({"model": dispatch, "messages": m})}
+    fs, fo = _post(url + "/v1/chat/completions", {"model": ids["adapter"][1], "messages": m, "hive_binding": bind_ad, "hive_fault": "after_set_adapter"})
+    after = ask("base", m, "after-fault")
+    out["fault"] = {"http": fs, "engine": fo.get("hive_engine"), "after_fault_content": after["content"], "after_fault_engine": after.get("hive_engine")}
+    out["registry"] = {"candidates": reg.candidates()}
+    return out
+
+
+# ----------------------------------------------------------------------------------------------------------------------- CLI
+def scratch_run(op_key, path, mib, command, store_root=None, store_mib=16):
+    """Hold a measured canonical DISK reservation (scratch path + canonical record growth; no model lease) while `command` runs INSIDE a kill-on-close job, then release
+    only after the command and every descendant are gone. If exit cannot be confirmed the reservation is left UNCERTAIN ('unknown'), never released on a guess."""
+    from . import disk_admission as DA, resource_leases as RL
+    p = Path(path).resolve()
+    demands = [{"path": str(p), "bytes": mib * MIB, "kind": "temp"}]
+    if store_root is None: demands.append({"path": str(RL.canonical_root()), "bytes": store_mib * MIB, "kind": "output", "observe_growth": False})
+    disk = DA.reserve(store_root, op_key, demands)
+    rc, job, exited = None, None, False
+    try:
+        (p / "tmp").mkdir(parents=True, exist_ok=True)
+        env = dict(os.environ, TEMP=str(p / "tmp"), TMP=str(p / "tmp"), TMPDIR=str(p / "tmp"), PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1", HF_HUB_OFFLINE="1", CUDA_VISIBLE_DEVICES=CHILD_CUDA_VISIBLE)
+        job = ChildJob(p / "children.jsonl")
+        proc, _ = job.start(list(command), env, None, "scratch")
+        rc = proc.wait()
+    finally:
+        exited = job.confirm_exited() if job else True
+        DA.release(store_root, disk["rid"], "unknown" if not exited else "ok" if rc == 0 else "error")
+    return rc
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="adapter_runtime"); sub = ap.add_subparsers(dest="cmd", required=True)
+    for n in ("train", "serve"): sub.add_parser(n).add_argument("--spec", required=True)
+    f = sub.add_parser("fixture"); f.add_argument("--root", required=True); f.add_argument("--max-steps", type=int, default=48); f.add_argument("--lr", type=float, default=3e-3); f.add_argument("--dry", action="store_true"); f.add_argument("--port", type=int, default=0)
+    s = sub.add_parser("scratch-run"); s.add_argument("--op", required=True); s.add_argument("--path", required=True); s.add_argument("--mib", type=int, default=128); s.add_argument("command", nargs=argparse.REMAINDER)
+    sub.add_parser("host"); sub.add_parser("identity")
+    a = ap.parse_args(argv)
+    if a.cmd == "identity": print(json.dumps(runtime_identity(), sort_keys=True)); return 0  # no torch import, no CUDA, no model
+    if a.cmd == "train": res = train_worker(json.loads(Path(a.spec).read_text(encoding="utf-8"))); print(json.dumps({"status": res["status"], "steps": res["step_count"]})); return 0
+    if a.cmd == "serve": serve_worker(json.loads(Path(a.spec).read_text(encoding="utf-8"))); return 0
+    if a.cmd == "host":
+        s0 = host_sample(); print(json.dumps({"sample": s0, "plan": cpu_plan(s0, 4500)}, indent=1)); return 0
+    if a.cmd == "scratch-run":
+        cmd = a.command[1:] if a.command[:1] == ["--"] else a.command
+        return scratch_run(a.op, a.path, a.mib, cmd)
+    from . import resource_leases as RL
+    try:
+        if a.dry:
+            s0 = host_sample(); print(json.dumps({"sample": s0, "plan": cpu_plan(s0, 4500)}, indent=1)); return 0
+        rep = run_fixture(a.root, max_steps=a.max_steps, lr=a.lr, port=a.port)
+        print(json.dumps({"status": "complete", "report": str(Path(a.root) / "out" / "report.json")})); return 0
+    except (Refused, RL.Refused) as e:
+        print(json.dumps({"status": "REFUSED", "type": type(e).__name__, "reason": str(e), "wake": getattr(e, "wake", None)}, indent=1, default=str)); return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

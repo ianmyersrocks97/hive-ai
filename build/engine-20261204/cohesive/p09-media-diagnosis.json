@@ -1,0 +1,62 @@
+{
+  "schema": "p09-media-diagnosis-v1",
+  "created_at": 1796572345.5320015,
+  "subject": "P08 v4 Blob attempt media-v4-blob-001",
+  "cap_case_error": {
+    "category": "test",
+    "code": "INVALID_ARGUMENT",
+    "message": "evaluate result contains a non-finite number",
+    "retryable": false,
+    "phase": "body"
+  },
+  "failed_step": "browser.evaluate",
+  "steps_before_failure": [
+    "browser.route:passed",
+    "app.open:passed",
+    "expect.toContainText:passed",
+    "browser.evaluate:failed"
+  ],
+  "root_cause_1": "evaluator snapshot returned HTMLMediaElement.duration, NaN with no loaded media; installed runner refuses non-finite evaluate results; the page itself had already shown the size refusal (status text observed by a passed toContainText step)",
+  "root_cause_2": "v4 packaging rejected the runner failure capture (producer kind attempt, bound by attempt.failure.screenshot) as lacking an app.screenshot step; that error aborted whole-run packaging, so completed Range-journey receipts for the same run became FAILED_INFRA / MISSING_OR_UNREADABLE_UNDERLYING_EVIDENCE",
+  "failure_capture_producer": {
+    "kind": "attempt"
+  },
+  "attempt_failure_binding": {
+    "url": "http://127.0.0.1:27109/",
+    "screen": "01a2498b-8f12-7c98-8bc6-2decb888fa83:artifact:0",
+    "screenshot": "01a2498b-8f12-7c98-8bc6-2decb888fa83:artifact:1"
+  },
+  "completed_cases_in_same_run": [
+    "P08-RD-01:passed",
+    "P08-RM-01:passed",
+    "P08-CAP-01:failed"
+  ],
+  "retained_evidence": {
+    "result_json": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/runs/media-v4-blob-001/result.json",
+      "sha256": "3c9c1e4836146c43d63fcb4780ef530b654afe85bedd5428cd838ea935136779"
+    },
+    "report_json": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-private/runs/media-v4-blob-001/e2e/report.json",
+      "sha256": "2285a66e25b121b82715daea69e14e310a30408a4815d11ee4edb26fd477c4f1"
+    },
+    "p08_export_summary": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-receipts/media-v4-001/export-summary.json",
+      "sha256": "64c400c9b803a690d65bd4217abb00bdcd79168f913407f72612e5dc960bacfb"
+    },
+    "blob_rd_receipt": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-receipts/media-v4-001/media-v4-blob-001-P08-RD-01.json",
+      "sha256": "c90dc0317ea990a68ae73c324c9f3819c7a646406326bf56f6dcb51c39194020"
+    },
+    "blob_rm_receipt": {
+      "path": "C:/hive-work/cmp/build/engine-20261204/cohesive/p08-evaluator-public-receipts/media-v4-001/media-v4-blob-001-P08-RM-01.json",
+      "sha256": "f679067812309baf78c689c1c97fc62fc831d873e929304d5f0389aac3a30571"
+    }
+  },
+  "offline_replay": "v4 packaging raises ValueError(screenshot lacks actual capture step) on the retained report; p09 packaging accepts it as failure_capture and still refuses an attempt-produced screenshot on a passed attempt or one whose id is not attempt.failure.screenshot",
+  "candidate_blame": "none established: the retained failure is evaluator-side; no candidate code or stage was changed",
+  "requalification_required_for": [
+    "Blob RD/RM/CAP whole result",
+    "Range RD/RM (shared snapshot and packaging behavior changed)"
+  ]
+}

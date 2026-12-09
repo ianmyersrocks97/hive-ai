@@ -1,0 +1,144 @@
+{
+  "schema": "p09-public-log-contract-proposal-v2",
+  "status": "SCOPED_CHECKER_READY_PENDING_FINAL_PARENT_OVERLAY_AND_ROOT_RELEASE",
+  "dispatch_authorized_here": false,
+  "candidate_author": "future runtime Qwen, not checker author",
+  "contract": {
+    "objective": "Hash-check actual receipt-bound public source check logs named reserved-vram. Keep protected ancestors/inputs denied. Trust only exact stored job receipts at that job placement, resolved containment and regular files; a role or basename cannot grant access. Preserve existing hash/status behavior and read-only labels.",
+    "constraints": [
+      "Only src/hive/outcome_learning.py; no input-class/label upgrades. Keep protection and canonical read-only."
+    ],
+    "allowed_files": [
+      "src/hive/outcome_learning.py"
+    ],
+    "regions": [
+      {
+        "file": "src/hive/outcome_learning.py",
+        "start": 34,
+        "end": 34
+      },
+      {
+        "file": "src/hive/outcome_learning.py",
+        "start": 69,
+        "end": 72
+      },
+      {
+        "file": "src/hive/outcome_learning.py",
+        "start": 98,
+        "end": 115
+      },
+      {
+        "file": "src/hive/outcome_learning.py",
+        "start": 242,
+        "end": 244
+      },
+      {
+        "file": "src/hive/outcome_learning.py",
+        "start": 343,
+        "end": 347
+      }
+    ],
+    "schema": "hive-source-contract-v1",
+    "source_group": "hive-outcome-check-log-protection",
+    "backend": "hive/qwen3-0.6b-base-only",
+    "repository": {
+      "path": "C:/hive-work/cmp",
+      "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+    },
+    "assets": [
+      {
+        "from": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\outcome_learning.py",
+        "to": "src/hive/outcome_learning.py",
+        "required": true
+      }
+    ],
+    "workdir_root": "C:/hive-jobs",
+    "resident_context": false,
+    "collect_stats": false,
+    "limits": {
+      "in": 2048,
+      "out": 512
+    },
+    "checks": [
+      {
+        "name": "independent-public-log-check-v2",
+        "argv": [
+          "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+          "-B",
+          "-X",
+          "utf8",
+          "-c",
+          "import runpy,sys,time; p='C:\\\\hive-work\\\\cmp\\\\build\\\\engine-20261204\\\\cohesive\\\\p09-public-log-check-v2.py'; w=sys.argv[1]; sys.argv=[p,w,'--scratch','C:/hive-work/p09-checks/public-log-runtime-v2-'+str(time.time_ns())]; runpy.run_path(p,run_name='__main__')",
+          "{work}"
+        ],
+        "timeout_s": 60,
+        "env": {
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONUTF8": "1",
+          "PYTHONPATH": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support"
+        }
+      }
+    ],
+    "artifacts": {
+      "limitations": "Development observation only; preserve unknown source class. Runtime Qwen authors patch; root selects/activates separately."
+    }
+  },
+  "source_asset": {
+    "path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\support\\hive\\outcome_learning.py",
+    "sha256": "82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426",
+    "reason": "Current file is untracked and omitted by git archive HEAD; absolute assets.from is supported by source_workflow.prepare Path join. Independently verify copied baseline SHA before any dispatch."
+  },
+  "packet_measurement": {
+    "messages_path": "C:\\hive-work\\p09-checks\\public-log-independent-v1\\packet-001\\messages.json",
+    "file_sha256": "d9bcd8884548487630d1b1c496723879afa9fa37ae83b9426456782d1b2f405c",
+    "messages_ascii_json_sha256": "277eff9a9709b6ddfb7d61bb31589e2b573981e3f6661edd47b4d0c7f3425933",
+    "method": "Frozen source_workflow._regions + exact SYSTEM/objective/constraints/allowed/source assembly without portable context, amendments or extra evidence; estimate_tokens=len(ascii JSON UTF8)//3+1+256",
+    "conservative_input_tokens": 1508,
+    "input_limit": 2048,
+    "output_limit": 512,
+    "output_limit_basis": "Installed PEFT engine max_new_tokens clamps at 512; real limit, not invented campaign cap",
+    "actual_tokenizer_count": null,
+    "tokenizer_count_reason": "No tokenizer/model/torch execution; conservative source packet bound measured directly",
+    "runtime_recheck": "Final shared integration may change prompt/backend prefix/contexts. Rebuild and remeasure at actual dispatch, including every repair diagnostic; narrow if needed, never silently clip.",
+    "repair_policy": "max_repairs intentionally omitted; existing default 2 preserved. No max_repairs=0, no invented retry ceiling."
+  },
+  "checker_pins": {
+    "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-public-log-check-v2.py",
+    "sha256": "9f51fe871f039c3883acc06085b0688ea6b6e557377396a043e76b67a79a9c7b",
+    "acceptance_path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-public-log-acceptance-v2.json",
+    "acceptance_sha256": "892a7b7085f190f8c7df622ab4721dd3d0d486706ba702efd15250f31846bae6",
+    "support_manifest_sha256": "1f8537c3e26f60c465391d7aa23ee96ac932954946b57a43feab070b8d4165c5"
+  },
+  "acceptance_visibility": "Do not attach acceptance, fixture data, checker source or baseline evaluation result to model prompt/retrieval. Candidate receives only public objective/constraints/source regions. Root independently verifies frozen evaluator bytes outside candidate authority.",
+  "remaining_before_dispatch": [
+    "Use v2 scoped acceptance: actual file-symlink execution UNKNOWN; deterministic symlink/resolve/read spies and actual junction required. Preserve strict v1 and WinError 1314.",
+    "Freeze final root shared parent overlay after other integration worker completes. Do not overwrite this outcome asset or frozen support; distinguish replay support from launch code.",
+    "Validate final backend registered/approved, full contract, source asset SHA and measured actual packet. Preserve default gpt-oss and fixture backend.",
+    "Run checker only on independently staged candidate; root separately verifies allowed-file patch, pristine apply and rollback using the actual source-job delivery. The checker compiles/loads candidate and observes full collect result; it does not apply patches or mutate source.",
+    "Use existing supervisor-owned CPU integration/root-release window; no job dispatch or supervisor control by this checker owner.",
+    "Each checker invocation uses a fresh time_ns scratch path, admits 96 MiB scratch + 2 MiB canonical admission metadata before writing and releases its own hold. Existing source repair loop may invoke it again on changed candidate; do not rerun unchanged broad suites."
+  ],
+  "candidate_command_example": [
+    "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-public-log-check-v2.py",
+    "<staged-work-root>",
+    "--scratch",
+    "<fresh-absolute-scratch-path>"
+  ],
+  "capability_scope": {
+    "actual_file_symlink_execution": "UNKNOWN",
+    "actual_junction_escape": "required actual test retained",
+    "deterministic_spies": "Artificial alias observed as file symlink or resolve/realpath escape, plus audit read-attempt barrier; zero attempted protected reads required. Calibration proves spies active; candidate helper APIs are not assumed.",
+    "no_capability_upgrade": "Scoped acceptance does not claim actual file-symlink execution on this host."
+  },
+  "prior_v1": {
+    "p09-public-log-check-v1.py": "12e18a5e9d495b6ed4ee45239c6c8708b9711b4395ecd100716de373020cb2d3",
+    "p09-public-log-acceptance-v1.json": "701cecb11a939573003603d5fc7540c9daa5392738280ff92e7493af56aac4f7",
+    "p09-public-log-contract-proposal.json": "fdb4fa743b71bf40cdb2c9107623e8ec2a9a3e56e547c1ba16c9dfeceaa75812",
+    "p09-public-log-check-report.json": "7fe4a2f16646c51aa86e5c42c1e206c719f223714f6d7c8e1bca3e3e872331f7",
+    "p09-public-log-check-report.md": "fabeae3cbfc7c38c94f36770fcbfffb738cf922790ab3b6b991bb176c8fba05a"
+  }
+}

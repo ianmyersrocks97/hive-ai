@@ -104,3 +104,90 @@ ratio is undefined for zero-token runs.
 For runtime updates, use the existing runbook's graceful pause, supervisor stop
 and scheduled restart sequence. A submitted order does not hot-reload an already
 running Python process.
+
+## Persistent Body, typed history and held controls (P02)
+
+**Revision and history.** Every work-order mutation is a typed, fenced commit (`Store.commit_in_txn`): it checks
+`{owner, generation, requirement_revision}`, writes the record and appends an event envelope with before/after state
+references to the existing `events` table. `event_cursor` is the typed-history position; `cursor` stays the step index.
+`hive --store S work projection JOB` rebuilds the record from history alone (read-only) and reports gaps where an
+untracked writer (legacy records, composition-internal writes) changed it between typed events. A migration baseline
+does not prove historical crash consistency.
+
+**Operation and invocation.** Each step has a stable `operation_id` (`JOB/rREV/step-N`). Each actual call is a new
+attempt with its own `invocation_id`, `input_digest`, `request_ref` and `outbox_state`
+(PREPARED → DISPATCHED → RECONCILED | UNKNOWN). Usage-ledger rows carry both identities.
+
+**Persistent Body.** Operator-registered adapters that are not `repeat_safe` (or that set `persistent_body: true`) run as
+a Body: the attempt and its committed Body invocation (`body/inv/ID`) are written in ONE transaction, then the
+supervisor process launches `python -m hive.body_jobs run STORE ID` with an ordinary Popen, outside the Mind's
+kill-on-close guard (no breakaway flag, no guard disabled). The runner registers itself first (a launch that never
+registers is fenced out as ABANDONED and cannot start later), takes over the job's disk reservation with
+`disk_admission.transfer_owner`, owns its own kill-on-close guard, deadline, 64 KiB response bound and logs, and records
+runner/adapter/native PID + start token. The Mind only attaches: a replaced Mind's successor claims a new generation and
+re-attaches to the same invocation. Under the scheduled task the runner remains inside the Task Scheduler job
+(normal task completion leaves it running; *ending* the task kills it, and it then reconciles as uncertain/readback).
+
+`hive --store S work body JOB` shows handles and liveness (`alive | dead | unknown`). Dead requires positive evidence:
+the PID is gone or its start token differs (PID reuse). Access denied/unreadable token is `unknown`, never dead.
+
+**Lost acknowledgement.** If the runner disappears without writing EXITED, the Mind reconciles from native readback
+only: all identities positively dead, a JSON result on the retained stdout, the declared artifact present, the engine
+marker `COMPLETED` and exactly one `native-start` for execute. Proven: RECONCILED, and the disk hold is released with that
+evidence. Otherwise UNKNOWN: charged, job BLOCKED, and no new native start is possible for that operation until an
+operator reconciles. `work body-fault --operation OP --label TEXT` is a LABELLED acceptance-only fault confined to one
+exact operation that suppresses the acknowledgement after the effect.
+
+**Controls.** `work pause JOB [--reason]` records an addressed intent and a held pause (`desired_state: PAUSED`). It is
+acknowledged at a committed step boundary (a running Body finishes its current step first), survives restart and is
+never auto-selected. Only `work resume JOB --intent ID` naming that pause releases it; a mismatch or an older
+revision/invocation is stored as STALE evidence and not applied. `work run --job JOB --max-steps N` checkpoints and the global `work pause` keep
+`desired_state: RUNNING` and resume normally (e2e checkpoint workflows are unchanged). `work cancel JOB` requests the
+current Body invocation to stop; request, acknowledgement, exit observed and resource release are separate fields, and an
+interrupted native write keeps its disk hold UNCERTAIN. `work amend JOB --note --by` appends an immutable amendment and
+advances `requirement_revision`; an execution fenced to the old revision yields and its late result is evidence only.
+`work submit --binding FILE` stores campaign requirement/checker identities as additive metadata; the order, registry
+and input manifest — and therefore the job id — are unchanged.
+
+## Exercised P02 canonical recovery runbook
+
+Canonical cases are recorded in `build/engine-20261204/cohesive/p02-acceptance-summary.json`. Use Python311 with explicit cwd `C:/hive-work/cmp`, `PYTHONPATH=C:/hive-work/cmp/src`, `PYTHONDONTWRITEBYTECODE=1`. The admitted helper `p02-test-acceptance-helper.py` used:
+
+```
+submit-mom
+mind-replace --job wo-0ab27e440c0e0a7d --kill --restart --resume-queue --pause-after-reattach
+verify --job wo-0ab27e440c0e0a7d --case A
+reopen --job wo-0ab27e440c0e0a7d
+submit-probe
+fault --job wo-50796f748763f471
+hold --job wo-50796f748763f471
+restart
+verify-held --job wo-50796f748763f471
+resume-held --job wo-50796f748763f471
+verify --job wo-50796f748763f471 --case B
+reopen --job wo-50796f748763f471
+```
+
+These are receipts of completed labelled cases; do not blindly repeat fault controls on accepted jobs. The Mind replacement helper first pins the live canonical PID/start token and confirms a healthy runner/native identity, terminates only that Mind, then starts the same registered task. **Do not use Task Scheduler End/Stop or a tree kill while a Body runs**: that terminates the Body too. Ordinary restart uses cooperative stop and positively observes old-owner exit. Cancellation request, acknowledgement, native exit and resource release are separate facts. Unknown holds require proof of actual writer completion, never a dead Mind alone. Fresh observer reopen and actual image review are separate acceptance steps; append exact output hashes rather than editing earlier observer facts.
+
+## Exercised P03 harness routes and operator recovery
+
+P03 acceptance and exact receipts are in `build/engine-20261204/cohesive/p03-acceptance-summary.json` and `p03-route-coverage.json`. Use explicit cwd `C:/hive-work/cmp`, Python311, `PYTHONPATH=C:/hive-work/cmp/src`, and `PYTHONDONTWRITEBYTECODE=1`. Prefix these commands with `python -m hive --store C:/hive-work/demo/c5d`:
+
+```
+work harness-pending
+work harness-status INVOCATION
+work harness-supply INVOCATION --receipts HOST_RECEIPTS.json
+work harness-reconcile RESERVATION --authority OPERATOR --evidence COMPLETION_PROOF
+work disk-release RESERVATION --authority OPERATOR --evidence WRITER_EXIT_PROOF
+work harness-supersede INVOCATION --authority OPERATOR --evidence OBSERVATION --native-proof NATIVE_PROOF.json
+work reconcile JOB --step propose#N --redo --authority OPERATOR --evidence OBSERVATION --native-proof NATIVE_PROOF.json
+```
+
+Pending/status are read-only. For T3 routes, the authenticated parent owns delegate/read/control, records the actual provider/model and native task/thread/run/cursor receipts, then supplies them. HIVE does not create a second T3 session owner or daemon. Late callbacks remain evidence; an on-time durable result can be recovered after its deadline. Unknown usage stays unknown. Local gateway usage is authoritative; native output plus reasoning is a comparison, never added again.
+
+Before supersede/redo, positively observe native execution and result writers stopped and resolve each matching model/disk hold through its own evidence path. A stop request, dead Mind, absent directory, parked source job, or empty hold list is insufficient. `--native-proof` takes a JSON object (or list for several invocations), schema `hive-harness-native-proof-v1`: exact invocation/task/operation/route/native request digest; native terminal state (`completed`, `interrupted`, `cancelled`), `active_run_id: null`, task/session/thread identity, last cursor or terminal receipt ref; observer and Unix time. T3 requires the provider, echoed request digest and every known task/thread identity. Local proof additionally binds the invocation directory, `writers.exited: true`, writer-exit evidence, and retained native session if present. The refusal prints the exact template. Proof is persisted and hashed; validation checks structure and binding, while the operator owns the truth of the observation. These commands stop nothing and do not implicitly release holds. `--accept` without a candidate records a diagnostic; it cannot bypass ordinary apply/check.
+
+Local OpenCode read/edit/check passed on the pinned isolated historical input. Session `-s` resume remains unqualified. Candidate checks execute with user OS access; the post-run tree diff constrains delivered workspace changes and is not an OS sandbox. LM Studio logical resident identity and complete load configuration are captured; physical bundle-to-GGUF mapping is explicitly unverified. Preserve all native ledgers, session stores, failed candidates, forward/rollback patches and held evaluator boundaries.
+
+For source reload, use the existing cooperative `p02-test-acceptance-helper.py restart` only after a fresh owner/start-token observation, global pause, and no healthy Body. It observes old-owner exit before starting the same registered task. Keep the boundary pause in place; never substitute a Task Scheduler End or tree kill for designated Mind replacement.

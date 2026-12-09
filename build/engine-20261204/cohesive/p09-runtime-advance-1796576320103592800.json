@@ -1,0 +1,413 @@
+{
+  "owner": {
+    "heartbeat_at": 1796576301.6046412,
+    "owner": "sup-33676-b91843",
+    "pid": 33676,
+    "token": "134410498932348917"
+  },
+  "started_at": 1796576302.8126023,
+  "before": {
+    "background": true,
+    "claimed_at": "2026-12-06T16:47:54+00:00",
+    "expected_job_id": "sj-b5e23e47217a",
+    "family": "source-prepare-pathlength",
+    "hid": "ol-d67c8ab8f10b5455",
+    "history": [
+      {
+        "at": "2026-12-06T16:47:24+00:00",
+        "detail": null,
+        "state": "REGISTERED"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "SUBMITTING"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "SUBMITTED"
+      }
+    ],
+    "intent_id": "oplearn:ol-d67c8ab8f10b5455",
+    "job_id": "sj-b5e23e47217a",
+    "next": "the source job runs through the ordinary supervisor; maintenance watches it",
+    "revision": 2,
+    "state": "SUBMITTED",
+    "submitted_at": "2026-12-06T16:47:54+00:00"
+  },
+  "transitions": [
+    {
+      "at": 1796576302.836836,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "QUEUED",
+      "job_event_cursor": 864,
+      "job_lease": {
+        "generation": 1,
+        "owner": null,
+        "pid": 31832,
+        "token": "134410492482477839"
+      }
+    },
+    {
+      "at": 1796576303.7736177,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 865,
+      "job_lease": {
+        "generation": 2,
+        "owner": "sw-33676-4c2a53",
+        "pid": 33676,
+        "token": "134410498932348917"
+      }
+    },
+    {
+      "at": 1796576303.8928337,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 866,
+      "job_lease": {
+        "generation": 2,
+        "owner": "sw-33676-4c2a53",
+        "pid": 33676,
+        "token": "134410498932348917"
+      }
+    },
+    {
+      "at": 1796576304.9633858,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 869,
+      "job_lease": {
+        "generation": 2,
+        "owner": "sw-33676-4c2a53",
+        "pid": 33676,
+        "token": "134410498932348917"
+      }
+    },
+    {
+      "at": 1796576305.0858116,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "RUNNING",
+      "job_event_cursor": 872,
+      "job_lease": {
+        "generation": 2,
+        "owner": "sw-33676-4c2a53",
+        "pid": 33676,
+        "token": "134410498932348917"
+      }
+    },
+    {
+      "at": 1796576320.0988514,
+      "hypothesis_state": "SUBMITTED",
+      "job_state": "BLOCKED",
+      "job_event_cursor": 876,
+      "job_lease": {
+        "generation": 2,
+        "owner": null,
+        "pid": 33676,
+        "token": "134410498932348917"
+      }
+    }
+  ],
+  "after_hypothesis": {
+    "background": true,
+    "claimed_at": "2026-12-06T16:47:54+00:00",
+    "expected_job_id": "sj-b5e23e47217a",
+    "family": "source-prepare-pathlength",
+    "hid": "ol-d67c8ab8f10b5455",
+    "history": [
+      {
+        "at": "2026-12-06T16:47:24+00:00",
+        "detail": null,
+        "state": "REGISTERED"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "SUBMITTING"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "SUBMITTED"
+      }
+    ],
+    "intent_id": "oplearn:ol-d67c8ab8f10b5455",
+    "job_id": "sj-b5e23e47217a",
+    "next": "the source job runs through the ordinary supervisor; maintenance watches it",
+    "revision": 2,
+    "state": "SUBMITTED",
+    "submitted_at": "2026-12-06T16:47:54+00:00"
+  },
+  "after_job": {
+    "amendments": [],
+    "artifact_refs": {},
+    "attempts": 0,
+    "background": true,
+    "blocker": {
+      "items": [],
+      "kind": "host",
+      "reason": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 8c405fccb0954e688945a5f6b71875bb)"
+    },
+    "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+    "contract_ref": "artifacts/b5e23e47217a5cc9342da84d80360fca71ad34e2ca2829bedc7178754fbdd50a.json",
+    "controls": [],
+    "created_at": "2026-12-06T16:47:54+00:00",
+    "desired_state": "RUNNING",
+    "disk_lease": "dk-0428ef969a52",
+    "disk_wake": null,
+    "episode": {
+      "allowed_files": [
+        "src/hive/source_workflow.py"
+      ],
+      "artifact_refs": {},
+      "campaign_id": "c5d-20261128@2026-11-28T07:48:24Z",
+      "checks": [],
+      "diagnostics": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 8c405fccb0954e688945a5f6b71875bb)",
+      "failure_class": "CHECK_FAILED",
+      "job_id": "sj-b5e23e47217a!BLOCKED:6",
+      "objective": "Fix the evidenced Windows MAX_PATH preparation failure: inspect every git-archive member destination before changing the work tree, refuse unsupported overlong destinations with PreparationRepairable listing offending members and actionable workdir_root guidance. Preserve safe short-root extraction and prepared resume, archive traversal/link checks, base_patch handling, source checks and all existing admission/ownership boundaries.",
+      "outcome": "FAILED",
+      "provenance": {
+        "contract_ref": "artifacts/b5e23e47217a5cc9342da84d80360fca71ad34e2ca2829bedc7178754fbdd50a.json",
+        "data_kind": "real",
+        "invoked_skill": null,
+        "model": "none (no recorded model call)",
+        "model_calls": [],
+        "model_identity_coverage": {
+          "missing_provider_identity_calls": 0,
+          "provider_reported_calls": 0,
+          "recorded_calls": 0
+        },
+        "model_identity_source": "unknown",
+        "provider_reported_models": [],
+        "reconciled_steps": [],
+        "requested_model_source": "unknown",
+        "requested_models": [],
+        "retrieved_skills": [
+          "none"
+        ],
+        "steps": {
+          "packet#1": "DONE",
+          "prepare": "DONE",
+          "propose#1": "FAILED_RETRYABLE"
+        },
+        "workflow": "source_workflow"
+      },
+      "repository": "C:\\hive-work\\cmp",
+      "resource_usage": {
+        "active_s": 0.0,
+        "calls": 0,
+        "in": 0,
+        "out": 0
+      },
+      "source_group": "hive-source-prepare-pathlength",
+      "source_revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87"
+    },
+    "episode_id": null,
+    "event_cursor": 876,
+    "heartbeat_at": 1796576304.9678981,
+    "history": [
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": null,
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-06T16:47:54+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T16:48:09+00:00",
+        "detail": "check independent-path-preflight needs its own cwd/env, which the isolated harness workspace cannot reproduce",
+        "state": "BLOCKED"
+      },
+      {
+        "at": "2026-12-06T16:58:09+00:00",
+        "detail": "retry: Native bridge now carries exact declared check environment through a data-encoded subprocess wrapper; frozen checker/contract unchanged;57 targeted tests passed",
+        "state": "QUEUED"
+      },
+      {
+        "at": "2026-12-06T16:58:23+00:00",
+        "detail": "claimed",
+        "state": "RUNNING"
+      },
+      {
+        "at": "2026-12-06T16:58:40+00:00",
+        "detail": "T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 8c405fccb0954e688945a5f6b71875bb)",
+        "state": "BLOCKED"
+      }
+    ],
+    "job_id": "sj-b5e23e47217a",
+    "kind": "source",
+    "lease": {
+      "generation": 2,
+      "owner": null,
+      "pid": 33676,
+      "token": "134410498932348917"
+    },
+    "next_action": "coordinator: read harness_bridge.pending_requests(store), run the native delegate/read/control, then supply_host_result(store, invocation_id, receipts); nothing was launched",
+    "objective": "Fix the evidenced Windows MAX_PATH preparation failure: inspect every git-archive member destination before changing the work tree, refuse unsupported overlong destinations with PreparationRepairable listing offending members and actionable workdir_root guidance. Preserve safe short-root extraction and prepared resume, archive traversal/link checks, base_patch handling, source checks and all existing admission/ownership boundaries.",
+    "outcome": null,
+    "requirement_revision": 1,
+    "skills": {
+      "invoked": null,
+      "retrieval": {
+        "ids": [],
+        "route": null,
+        "state": "ok"
+      },
+      "retrieved": [
+        "none"
+      ]
+    },
+    "source_group": "hive-source-prepare-pathlength",
+    "state": "BLOCKED",
+    "steps": {
+      "packet#1": {
+        "finished_at": "2026-12-06T16:48:08+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "4d02a769cdd44585b09fa70fce3c85e4",
+            "op_key": "sj-b5e23e47217a:packet#1:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T16:48:08+00:00",
+            "started_unix": 1796575688.955918
+          }
+        ],
+        "op_key": "sj-b5e23e47217a:packet#1:1",
+        "operation_id": "sj-b5e23e47217a/r1/packet#1",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "basis": {
+            "attached": 0,
+            "requirement_revision": 1
+          },
+          "est_in_tokens": 2337,
+          "limits": {
+            "in": 4096,
+            "out": 2048
+          },
+          "packet_ref": "artifacts/ac7345166d2e3aff45454125c6c4cb11b7dde692b683990986ea5e43c0e231bd.json",
+          "packet_sha256": "1eb8b0f16cf505087a795370874c4cbdcb0e568f8237fef5a1c37c80a6979032",
+          "path": "D:\\hive-jobs\\sj-b5e23e47217a\\packets\\packet-1.txt"
+        },
+        "started_at": "2026-12-06T16:48:08+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "prepare": {
+        "finished_at": "2026-12-06T16:48:08+00:00",
+        "invocations": [
+          {
+            "generation": 1,
+            "invocation_id": "96ff0622b87f4e578e9d899de516cdaf",
+            "op_key": "sj-b5e23e47217a:prepare:1",
+            "requirement_revision": 1,
+            "started_at": "2026-12-06T16:47:55+00:00",
+            "started_unix": 1796575675.1183157
+          }
+        ],
+        "op_key": "sj-b5e23e47217a:prepare:1",
+        "operation_id": "sj-b5e23e47217a/r1/prepare",
+        "outbox_state": "RECONCILED",
+        "planned": null,
+        "receipt": {
+          "base_patch": "1e92313e99413342eaaaf516781201a7a48924c11aaf1df028c87e6a5c8089cc",
+          "baseline_sha256": "c868d0a8536d0cc6fc36d00f40791a78dc0f8f597987590c999219f4e0e8e74f",
+          "files": 1419,
+          "revision": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+          "tree": "1b992bc68be2f68bc0b3e54d08386e80b22b9865",
+          "work": "D:\\hive-jobs\\sj-b5e23e47217a\\work"
+        },
+        "started_at": "2026-12-06T16:47:55+00:00",
+        "state": "DONE",
+        "tries": 1
+      },
+      "propose#1": {
+        "error": "Blocked: T3-owned route t3-claude: no HIVE-callable authenticated subagent endpoint exists; a host-callback request is pending (invocation 8c405fccb0954e688945a5f6b71875bb)",
+        "invocations": [
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 1,
+            "harness_request_digest": "a0294f0f3a01eba641f63d11169824b6b6ff22212f11ba90004f9859a34d0450",
+            "invocation_id": "1db6020e0de24b7d986db8ae3d8ba7ae",
+            "op_key": "sj-b5e23e47217a:propose#1:1",
+            "requirement_revision": 1,
+            "source_request_digest": "f763c5e12172b7b5201e0a38a62369825dbac140170df3fdd4c71ff78eee2597",
+            "started_at": "2026-12-06T16:48:08+00:00",
+            "started_unix": 1796575688.9927335
+          },
+          {
+            "dispatch_basis": {
+              "attached": 0,
+              "requirement_revision": 1
+            },
+            "generation": 2,
+            "harness_request_digest": "83f4ab0dab1c87bb91fe914241389e70c3444c2516033d9d18257fe72aa51b93",
+            "invocation_id": "8c405fccb0954e688945a5f6b71875bb",
+            "op_key": "sj-b5e23e47217a:propose#1:2",
+            "requirement_revision": 1,
+            "source_request_digest": "f763c5e12172b7b5201e0a38a62369825dbac140170df3fdd4c71ff78eee2597",
+            "started_at": "2026-12-06T16:58:24+00:00",
+            "started_unix": 1796576304.9779527
+          }
+        ],
+        "op_key": "sj-b5e23e47217a:propose#1:2",
+        "operation_id": "sj-b5e23e47217a/r1/propose#1",
+        "outbox_state": "DISPATCHED",
+        "planned": null,
+        "started_at": "2026-12-06T16:58:24+00:00",
+        "state": "FAILED_RETRYABLE",
+        "tries": 2
+      }
+    },
+    "usage": {
+      "active_s": 0.0,
+      "calls": 0,
+      "in": 0,
+      "out": 0
+    },
+    "work_lease": {
+      "expires_at": 1796578103.7815003,
+      "renewals": 0,
+      "started_at": 1796576303.7815003
+    }
+  },
+  "pending_host": [
+    {
+      "invocation_id": "8c405fccb0954e688945a5f6b71875bb",
+      "operation_id": "sj-b5e23e47217a/r1/propose#1",
+      "task_id": "sj-b5e23e47217a",
+      "route": "t3-claude",
+      "requirement_revision": 1,
+      "native_request_digest": "7ae4b70b1bd49464bec2c5a26733eab6d005f76c514b8d2f8cb6f79ac673ce6a",
+      "request_ref": "artifacts/05b3bff303b31743d0581528246350f1e4fb666542a75d9c107ab7eea187ea6b.json",
+      "host_request": {
+        "brief": "HIVE invocation 8c405fccb0954e688945a5f6b71875bb (operation sj-b5e23e47217a/r1/propose#1, requirement r1). Work ONLY on: src/hive/source_workflow.py in your own checkout of the pinned base (base hash 4b85535cbea3cf230684b61b2b82856eb32335ddcffd423e2c932d719c13165a). Reply with ONE JSON object: {\"request_digest\": \"7ae4b70b1bd49464bec2c5a26733eab6d005f76c514b8d2f8cb6f79ac673ce6a\", \"files\": {\"src/hive/source_workflow.py\": \"<complete final text>\"}, \"summary\": \"<text>\"}. Echo request_digest exactly. Do not touch other files, start other sessions, or push anything.\n\nThe task packet below is authoritative and digest-bound (sha256 18922557b7948ebf60e6e6c5c28a19f58e6103047b0d05b531a7c30221fd7046); follow its objective, every amendment and its current instructions. Its run/check wording describes HIVE's own checks: you return final file contents only.\n--- HIVE TASK PACKET sha256 18922557b7948ebf60e6e6c5c28a19f58e6103047b0d05b531a7c30221fd7046 ---\nHIVE source task: job sj-b5e23e47217a, operation sj-b5e23e47217a/r1/propose#1, requirement revision 1, pinned base 561aa33f0887cd6b1d135939e04327a4ba83fd87.\nWork directly in this workspace with the read, grep, glob and edit tools. Do NOT reply with JSON edits; change the file with the edit tool, keeping it syntactically valid.\nEditable files (only these): src/hive/source_workflow.py.\nRead these API files BEFORE editing (read-only, never edit them): src/hive/storage.py.\nAfter editing, run EXACTLY the declared check command(s), from the workspace root, and use the output as feedback; fix and re-run until it passes:\n    C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -B -X utf8 -c \"import base64,json,os,subprocess,sys;c=json.loads(base64.b64decode(sys.argv[1]));raise SystemExit(subprocess.call(c['argv'],env=dict(os.environ,**c['env'])))\" eyJhcmd2IjpbIkM6L1VzZXJzL2lhbm15L0FwcERhdGEvTG9jYWwvUHJvZ3JhbXMvUHl0aG9uL1B5dGhvbjMxMS9weXRob24uZXhlIiwiLUIiLCItWCIsInV0ZjgiLCIuLy5oaXZlLWNoZWNrcy9jaGVja19wcmVwYXJlX3BhdGhsZW4ucHkiLCIuIiwiLi8uLi9wcmVmbGlnaHQtY2hlY2tzIl0sImVudiI6eyJQWVRIT05ET05UV1JJVEVCWVRFQ09ERSI6IjEifX0=\nDo not modify the checker or any other file. The 'N| ' prefixes in the source excerpt below are display-only line numbers, not file text.\n\n--- SOURCE PACKET ---\nOBJECTIVE: Fix the evidenced Windows MAX_PATH preparation failure: inspect every git-archive member destination before changing the work tree, refuse unsupported overlong destinations with PreparationRepairable listing offending members and actionable workdir_root guidance. Preserve safe short-root extraction and prepared resume, archive traversal/link checks, base_patch handling, source checks and all existing admission/ownership boundaries.\nCONSTRAINT: Only edit the source-prepare path and a small helper if needed in src/hive/source_workflow.py. Do not edit the checker, tests, configuration, assets or parent checkout.\nCONSTRAINT: Evaluate actual Windows path capability; do not enable registry settings or alter global platform state. Preserve original work bytes on a preflight refusal and do not extract any archive member first.\nCONSTRAINT: The public checker is immutable acceptance; implement the real preflight, not a special case for fixture names or job ids. Return complete updated allowed file through the HIVE host callback; HIVE alone applies and checks it.\nCONSTRAINT: The source base overlay is a frozen development snapshot; no production promotion or independent training-data claim follows from its own checks.\nALLOWED FILES: src/hive/source_workflow.py\nOmissions are marked; text outside the shown lines exists but is not shown.\n=== src/hive/source_workflow.py (lines 288-331 of 1791; omitted: 1-287, 332-1791)\n  288| def _prepare(s, j, c, jd, ex):\n  289|     \"\"\"Snapshot of the pinned revision (git archive, never the working tree), required assets, validation. Raises PreparationRepairable with every missing item.\"\"\"\n  290|     repo, rev = Path(c[\"repository\"][\"path\"]), c[\"repository\"][\"revision\"]\n  291|     missing = []\n  292|     if not (repo / \".git\").exists(): raise PreparationRepairable(f\"repository {repo} is not a git checkout\", [str(repo)], \"fix repository.path in the contract and re-run\")\n  293|     try: full = _git(repo, \"rev-parse\", \"--verify\", rev + \"^{commit}\").strip(); tree = _git(repo, \"rev-parse\", full + \"^{tree}\").strip()\n  294|     except subprocess.CalledProcessError: raise PreparationRepairable(f\"revision {rev} not found in {repo}\", [rev], \"fix repository.revision (fetch it or name an existing commit)\") from None\n  295|     work, orig = jd / \"work\", jd / \"orig\"\n  296|     if not (work.exists() and (jd / \"baseline.json\").exists()):\n  297|         shutil.rmtree(work, ignore_errors=True); work.mkdir(parents=True)\n  298|         arc = jd / \"snapshot.tar\"\n  299|         with open(arc, \"wb\") as f: subprocess.run([\"git\", \"-C\", str(repo), \"archive\", full], stdout=f, check=True, timeout=300)\n  300|         with tarfile.open(arc) as t:\n  301|             for m in t.getmembers():\n  302|                 if _unsafe(m.name) or m.issym() or m.islnk(): raise PreparationRepairable(f\"snapshot member {m.name!r} is unsafe\", [m.name])\n  303|             t.extractall(work, filter=\"data\")\n  304|         arc.unlink()\n  305|         bp = c.get(\"base_patch\")   # related work stacked on a prior delivery: the same pinned revision plus that job's verified patch\n  306|         if bp:\n  307|             pf = Path(bp[\"path\"])\n  308|             if not pf.is_file() or _sha(pf.read_bytes()) != bp[\"sha256\"]: raise PreparationRepairable(f\"base patch {pf} is missing or its sha256 differs from the contract\", [str(pf)], \"re-deliver the base job or correct base_patch in the contract\")\n  309|             subprocess.run([\"git\", \"-c\", \"core.autocrlf=false\", \"apply\", str(pf)], cwd=work, check=True, capture_output=True, timeout=60, env=dict(os.environ, GIT_CEILING_DIRECTORIES=str(jd.parent)))\n  310|     for a in c.get(\"assets\") or []:\n  311|         src, dst = repo / a[\"from\"], work / a.get(\"to\", a[\"from\"])\n  312|         if not src.exists():\n  313|             if a.get(\"required\", True): missing.append(f\"asset {a['from']} not readable at {src}\")\n  314|         elif not dst.exists(): dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src, dst)\n  315|     for rel in c[\"allowed_files\"] + [r[\"file\"] for r in c[\"regions\"] if r.get(\"file\")] + c.get(\"context_files\", []):\n  316|         if not (work / rel).is_file(): missing.append(f\"source file {rel} is not in revision {full[:10]}\")\n  317|     for k in c[\"checks\"]:\n  318|         exe = k[\"argv\"][0].replace(\"{work}\", str(work))\n  319|         if not (Path(exe).exists() or shutil.which(exe)): missing.append(f\"check {k['name']}: executable {k['argv'][0]} not found\")\n  320|     if missing: raise PreparationRepairable(\"missing inputs: \" + \"; \".join(missing[:6]), missing, \"restore the listed files/assets or amend the contract, then run the job again (preparation is re-checked)\")\n  321|     ign = c.get(\"ignore\", DEFAULT_IGNORE)\n  322|     if not (jd / \"baseline.json\").exists():\n  323|         base = _manifest(work, ign)\n  324|         for rel in c[\"allowed_files\"]:\n  325|             (orig / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(work / rel, orig / rel)\n  326|         (jd / \"baseline.json\").write_text(json.dumps({\"revision\": full, \"tree\": tree, \"files\": base}), encoding=\"utf-8\")\n  327|     b = json.loads((jd / \"baseline.json\").read_text(encoding=\"utf-8\"))\n  328|     return {\"revision\": full, \"tree\": tree, \"files\": len(b[\"files\"]), \"baseline_sha256\": _sha(_canon(b[\"files\"])), \"work\": str(work), \"base_patch\": (c.get(\"base_patch\") or {}).get(\"sha256\")}\n  329| \n  330| \n  331| # ---------------------------------------------------------------- packet\n\n--- END HIVE TASK PACKET ---",
+        "deadline_ts": 1796578102.9986944,
+        "execution_owner": "t3",
+        "packet_sha256": "18922557b7948ebf60e6e6c5c28a19f58e6103047b0d05b531a7c30221fd7046",
+        "provider": "claudeAgent",
+        "request_digest": "7ae4b70b1bd49464bec2c5a26733eab6d005f76c514b8d2f8cb6f79ac673ce6a",
+        "result_schema": {
+          "files": {
+            "src/hive/source_workflow.py": "<complete final text>"
+          },
+          "request_digest": "7ae4b70b1bd49464bec2c5a26733eab6d005f76c514b8d2f8cb6f79ac673ce6a",
+          "summary": "<text>"
+        }
+      },
+      "created_at": 1796576320.0343754
+    }
+  ],
+  "ordinary_maintenance_unchanged": true,
+  "completed_at": 1796576320.1035926
+}

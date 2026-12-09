@@ -8,6 +8,7 @@ from test_resource_leases import canon                            # noqa: F401  
 from hive import executable_skills as ES
 from hive import m2_model as M
 from hive import resource_leases as RL
+from hive import disk_admission as DA
 from hive import source_workflow as SW
 from hive.storage import Store
 
@@ -104,6 +105,9 @@ def test_uncertain_send_is_never_dispatched_again_until_reconciled(tmp_path):
         assert SW.reconcile_step(store, jid, "propose#1", "redo")["state"] == "QUEUED"
         st = RL.status(store); assert st["settled"]["in"] == 500 and st["settled"]["out"] == 100 and st["unknown_leases"] == []   # booked in full, nothing hidden
         done = SW.run_job(store, jid, stub_endpoint=stub.url)
+        assert done["state"] == "BLOCKED" and done["blocker"]["kind"] == "disk" and stub.calls == 0
+        DA.confirm_released(store, done["disk_lease"], "fixture evaluator", "stub made no request; no body/check child was started; uncertain model lease was settled")
+        done = SW.run_job(store, jid, stub_endpoint=stub.url)
         assert done["state"] == "DELIVERED" and stub.calls == 1
         with pytest.raises(RuntimeError, match="already has a"):          # the central call refuses a reused reservation outright (also stops nested reservation)
             M.source_call(store, tmp / "m", [{"role": "user", "content": "x"}], op, 1, stub_endpoint=stub.url)
@@ -173,7 +177,7 @@ def test_dispatch_boundary_leases_each_call_caps_actual_input_and_honours_a_sing
 def test_fetch_routes_by_gate_state_fixture_refuses_live_legacy_keeps_old_policy(canon, tmp_path, monkeypatch):
     stub = T.Stub(["{}"] * 4)
     try:
-        live = object.__new__(M.Model); live.hosted = False; live.stub = False                                 # a live (non-stub) local client
+        live = object.__new__(M.Model); live.hosted = False; live.stub = False; live.pol = {"model": {}}          # a live (non-stub) local client
         monkeypatch.setenv("HIVE_RESOURCE_FIXTURE", "1")
         with pytest.raises(M.Refused, match="never authorises a live"): live._fetch(_req(stub), 5)           # fixture mode fails closed on a live call
         assert stub.calls == 0 and live._fetch(urllib.request.Request(stub.url + "/models"), 5)              # the GET /models listing is not a dispatch
@@ -182,4 +186,52 @@ def test_fetch_routes_by_gate_state_fixture_refuses_live_legacy_keeps_old_policy
         assert RL.status(None)["settled"]["calls"] == 1                                                         # booked in the canonical store
         monkeypatch.setattr(RL, "AMEND_FILE", RL.ROOT / "configs" / "resource_amendment.json")                  # no current amendment reachable (real c5d is off limits to tests): legacy policy
         assert RL.gate_state() == "legacy"; live._fetch(_req(stub), 5) and stub.calls == 2
+    finally: stub.close()
+
+
+@pytest.mark.parametrize("phase", ["before_claim", "claim_refused", "after_claim"])
+def test_presend_refusal_settles_only_the_owned_lease(canon, tmp_path, monkeypatch, phase):
+    stub = T.Stub(["{}"])
+    try:
+        m = _model(stub, tmp_path)
+        if phase == "before_claim": m._source_dispatch_deadline = 0
+        claim = RL.claim_ticket
+        def controlled(ticket):
+            if phase == "claim_refused": raise RL.Refused("injected pre-send refusal")
+            result = claim(ticket)
+            if phase == "after_claim": m._source_dispatch_deadline = 0
+            return result
+        if phase == "after_claim":
+            import time
+            m._source_dispatch_deadline = time.monotonic() + 30
+            def expired_after_claim(ticket):
+                result = claim(ticket)
+                monkeypatch.setattr(M.time, "monotonic", lambda: m._source_dispatch_deadline + 1)
+                return result
+            monkeypatch.setattr(RL, "claim_ticket", expired_after_claim)
+        else: monkeypatch.setattr(RL, "claim_ticket", controlled)
+        with pytest.raises(M.Refused, match="before send|pre-send"):
+            m._gated_fetch(_req(stub), 5)
+        st = RL.status(None)
+        assert stub.calls == 0 and st["live_leases"] == [] and st["unknown_leases"] == []
+        assert all(st["reserved"][key] == 0 for key in ("in", "out", "active_s", "calls"))
+        assert st["settled"]["in"] == st["settled"]["out"] == 0
+    finally: stub.close()
+
+
+def test_repaired_blocked_source_job_requeues_without_replaying_completed_steps(tmp_path, monkeypatch):
+    store, contract, tmp = T.make(tmp_path)
+    stub = T.Stub([T.edit("title = Old", "title = New")])
+    try:
+        with monkeypatch.context() as mp:
+            def blocked(*a, **kw): raise SW.Blocked("check environment unsupported", "repair bridge", "model")
+            mp.setattr(SW, "_propose", blocked)
+            job = T.run(store, contract, stub)
+        assert job["state"] == "BLOCKED" and stub.calls == 0
+        prepared = job["steps"]["prepare"]
+        queued = SW.retry(store, job["job_id"], "bridge now preserves check environment")
+        assert queued["state"] == "QUEUED" and queued["steps"]["prepare"] == prepared
+        done = SW.run_job(store, job["job_id"], stub_endpoint=stub.url)
+        assert done["state"] == "DELIVERED" and stub.calls == 1
+        assert done["steps"]["prepare"] == prepared and done["steps"]["propose#1"]["tries"] == 2
     finally: stub.close()

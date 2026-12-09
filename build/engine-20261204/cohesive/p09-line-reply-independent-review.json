@@ -1,0 +1,726 @@
+{
+  "kind": "p09-line-reply-independent-review",
+  "schema": 1,
+  "date": "2026-12-06",
+  "verdict": "PASS_SCOPED_READY_FOR_DIRECT_QWEN_RUN",
+  "blockers": [],
+  "scope": "Opt-in line_edit_v1 decoder and exact integration patch on terminal-v2 SW 5294812c; source/evidence review only.",
+  "target": {
+    "root": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "first_shell_proved": true
+  },
+  "actual_reviewer": {
+    "platform": "T3 Code",
+    "harness": "Codex",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "identity_basis": "runtime-exposed developer metadata",
+    "extra_spend_usd": 0,
+    "native_tokens_cache": "unknown",
+    "delegates": 0
+  },
+  "routing_advisory": {
+    "architect": 0.85,
+    "sonnet": 0.983,
+    "complexity": 0.572
+  },
+  "performed": {
+    "source_reads": true,
+    "retained_evidence_reconciliation": true,
+    "patch_application": "in-memory text only",
+    "ast_comparison": true,
+    "independent_test_rerun": false,
+    "model_run": false,
+    "torch": false,
+    "network": false,
+    "native_hive_job": false,
+    "scratch_write": false,
+    "shared_source_edits": false,
+    "canonical_writes": false,
+    "integration": false
+  },
+  "patch": {
+    "hunks": [
+      {
+        "old_start": 14,
+        "old_lines": 6,
+        "new_lines": 7
+      },
+      {
+        "old_start": 125,
+        "old_lines": 6,
+        "new_lines": 9
+      },
+      {
+        "old_start": 466,
+        "old_lines": 6,
+        "new_lines": 7
+      },
+      {
+        "old_start": 488,
+        "old_lines": 9,
+        "new_lines": 9
+      },
+      {
+        "old_start": 503,
+        "old_lines": 7,
+        "new_lines": 7
+      },
+      {
+        "old_start": 964,
+        "old_lines": 7,
+        "new_lines": 8
+      },
+      {
+        "old_start": 1147,
+        "old_lines": 15,
+        "new_lines": 18
+      },
+      {
+        "old_start": 1170,
+        "old_lines": 7,
+        "new_lines": 9
+      },
+      {
+        "old_start": 1180,
+        "old_lines": 7,
+        "new_lines": 7
+      },
+      {
+        "old_start": 1202,
+        "old_lines": 7,
+        "new_lines": 7
+      }
+    ],
+    "result_sha256": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e",
+    "scratch_patched_same": true,
+    "scratch_original_same": true,
+    "ast_parses": true
+  },
+  "unchanged_function_asts": {
+    "_parse_edits": true,
+    "_plan_edits": true,
+    "_unnumber": true,
+    "_locate": true,
+    "_apply": true,
+    "_recon_apply": true
+  },
+  "static_checks": {
+    "bound_proof_guard_ast_unchanged": true,
+    "max_repairs_default_unchanged": true,
+    "old_calls_all_bound": true,
+    "syntax_guard_previously_valid_python_only": true
+  },
+  "findings": [
+    {
+      "id": "L1",
+      "severity": "material_limitation",
+      "blocks_direct_run": false,
+      "location": "source_reply_formats.py:42; task_context.py:247; source_workflow.py:_propose",
+      "detail": "Contract validation excludes explicit c.harness, but a later authorized context-selected effective_harness can still take the native branch before line decoding.",
+      "condition": "Next run must use effective_harness=None; context-routed native combinations not qualified."
+    },
+    {
+      "id": "L2",
+      "severity": "limitation",
+      "blocks_direct_run": false,
+      "detail": "Decoder reads shown filenames before planner resolved-containment checking; symlink coverage is simulated. Ordinary prepared files required."
+    },
+    {
+      "id": "L3",
+      "severity": "limitation",
+      "blocks_direct_run": false,
+      "detail": "Stale check compares addressed lines and total line count at decode/recovery time, not whole-file hash or atomic apply-time line addresses. Existing unique-anchor planner and exclusive job ownership still apply."
+    },
+    {
+      "id": "L4",
+      "severity": "evidence_limit",
+      "blocks_direct_run": false,
+      "detail": "150-case JUnit inspected; exact unpatched 34-pass/9-skip result remains author claim, consistent with 34 non-integration/9 integration test structure. No rerun."
+    }
+  ],
+  "guards_reviewed": [
+    "Opt-in typed format + local/base-only declared backend scope",
+    "Packet message sections crosschecked with packet.regions",
+    "Only shown filename read, addressed current lines and total line count",
+    "Consecutive full copied-prefix validation and numbered-content rejection",
+    "Range/overlap/max-edits/truncation",
+    "Existing path/unique-anchor/CRLF/previously-valid-Python syntax planner",
+    "Raw reply artifact preservation and neutral format repair diagnostics",
+    "Same decode path during recovery, unchanged B1 bound proof and no uncertain redispatch"
+  ],
+  "format_limits": [
+    "Repeated target text can be rejected by existing unique matcher.",
+    "Whitespace-containing file names and literal replacement lines beginning @@ are not representable.",
+    "Numbered-looking text deliberately refused; trailing blank replacement lines may be trimmed.",
+    "No new Python syntax guard for previously-invalid Python or non-Python; normal project checks apply."
+  ],
+  "recovery": {
+    "contract_forwarded": true,
+    "bound_guard_ast_unchanged": true,
+    "live_proof_required_for_bound_rows": true,
+    "legacy_unbound_behavior_unchanged": true,
+    "legacy_unbound_line_fixture_not_live_proof": true,
+    "start_seed_message_filters_unchanged": true,
+    "newest_matching_row_decides": true,
+    "unknown_reserved_no_redispatch_unchanged": true,
+    "requirement_context_stale_guards_unchanged": true
+  },
+  "author_tests": {
+    "patched_junit": {
+      "path": "C:/hive-work/p09-checks/p09-linereply-int2-20261206T122749/junit.xml",
+      "sha256": "35d9c433fea1ebe1cd0cb203df13492e7bd4f3be2ca3fa88aae9f9a49a1405c3",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "150",
+          "time": "50.078",
+          "timestamp": "2026-12-06T12:27:50.252489-08:00",
+          "hostname": "DESKTOP-FHQTCBG"
+        }
+      ],
+      "modules": {
+        "tests.test_source_reply_formats": 43,
+        "tests.test_source_model_service": 68,
+        "tests.test_source_workflow": 9,
+        "tests.test_source_resident_context": 7,
+        "tests.test_p04_source_dispatch": 3,
+        "tests.test_source_provenance": 18,
+        "tests.test_source_delivery_paths": 2
+      },
+      "cases": 150,
+      "failures_or_skips": []
+    },
+    "unpatched": {
+      "author_claim": "34 passed, 9 skipped",
+      "independent_rerun": false,
+      "structural_count": {
+        "nonintegration": 34,
+        "integration": 9
+      },
+      "result_stdout_or_xml_inspected": false
+    },
+    "earlier_failed_attempt_retained": true,
+    "assignment_receipts": {
+      "p09-linereply-final-20261206T122852": [
+        {
+          "argv_sha256": "596d2610ca1828a072486c0c360834fe19b81e18311bde6740a8eda03a35af70",
+          "at": 1796588932.791396,
+          "created_suspended": true,
+          "env_CUDA_VISIBLE_DEVICES": "-1",
+          "event": "assigned",
+          "job_assigned_before_resume": true,
+          "pid": 29324,
+          "role": "scratch",
+          "start_token": "134410625327939151"
+        }
+      ],
+      "p09-linereply-int2-20261206T122749": [
+        {
+          "argv_sha256": "6e605c3db627a6f2dea19d8e172d5cf9b971bff753c9ae7a41f49898d5de2d2c",
+          "at": 1796588869.7508636,
+          "created_suspended": true,
+          "env_CUDA_VISIBLE_DEVICES": "-1",
+          "event": "assigned",
+          "job_assigned_before_resume": true,
+          "pid": 38748,
+          "role": "scratch",
+          "start_token": "134410624697532178"
+        }
+      ],
+      "p09-linereply-patch2-20261206T122742": [
+        {
+          "argv_sha256": "25661daf32db394703b82066c68399a1c7cdfa8b749af13dd089a5eaafaf162f",
+          "at": 1796588862.6894999,
+          "created_suspended": true,
+          "env_CUDA_VISIBLE_DEVICES": "-1",
+          "event": "assigned",
+          "job_assigned_before_resume": true,
+          "pid": 30348,
+          "role": "scratch",
+          "start_token": "134410624626917902"
+        }
+      ],
+      "p09-linereply-int-20261206T122651": [
+        {
+          "argv_sha256": "03611259f6c4a31ee4f745cbdecfcb4034ec6ddc7d1b3cfb61b4cd47ac3056ed",
+          "at": 1796588811.9546793,
+          "created_suspended": true,
+          "env_CUDA_VISIBLE_DEVICES": "-1",
+          "event": "assigned",
+          "job_assigned_before_resume": true,
+          "pid": 22204,
+          "role": "scratch",
+          "start_token": "134410624119567620"
+        }
+      ],
+      "p09-linereply-unit-20261206T122550": [
+        {
+          "argv_sha256": "c4298a9db3a0009973cfc6388ce368c7f85d98ee2531eeefe5e1450694b20dad",
+          "at": 1796588751.158542,
+          "created_suspended": true,
+          "env_CUDA_VISIBLE_DEVICES": "-1",
+          "event": "assigned",
+          "job_assigned_before_resume": true,
+          "pid": 3168,
+          "role": "scratch",
+          "start_token": "134410623511608862"
+        }
+      ],
+      "p09-linereply-patch-20261206T122636": [
+        {
+          "argv_sha256": "f8b9c85008179073c68e76b17ac397f8a8983bb150cda5a77f227244e393ed11",
+          "at": 1796588797.3614414,
+          "created_suspended": true,
+          "env_CUDA_VISIBLE_DEVICES": "-1",
+          "event": "assigned",
+          "job_assigned_before_resume": true,
+          "pid": 3892,
+          "role": "scratch",
+          "start_token": "134410623974582355"
+        }
+      ]
+    }
+  },
+  "canonical": {
+    "api": "hive.executable_skills.ReadOnlyStore",
+    "explicitly_closed": true,
+    "author_disk_admissions": [
+      {
+        "rid": "dk-4802a1f9e780",
+        "op_key": "p09-linereply-unit-20261206T122550",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "reserved_at": 1796588751.135423,
+        "released_at": 1796588753.0202277,
+        "demands": [
+          {
+            "baseline": null,
+            "bytes": 16777216,
+            "kind": "output",
+            "observe_growth": false,
+            "path": "c:\\hive-work\\demo\\c5d",
+            "volume": 2321877076
+          },
+          {
+            "baseline": 0,
+            "bytes": 268435456,
+            "kind": "temp",
+            "observe_growth": true,
+            "path": "c:\\hive-work\\p09-checks\\p09-linereply-unit-20261206t122550",
+            "volume": 2321877076
+          }
+        ],
+        "observed_growth": {
+          "c:\\hive-work\\demo\\c5d": null,
+          "c:\\hive-work\\p09-checks\\p09-linereply-unit-20261206t122550": 22240
+        }
+      },
+      {
+        "rid": "dk-900910f5a254",
+        "op_key": "p09-linereply-patch-20261206T122636",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "reserved_at": 1796588797.3410244,
+        "released_at": 1796588799.5866158,
+        "demands": [
+          {
+            "baseline": null,
+            "bytes": 16777216,
+            "kind": "output",
+            "observe_growth": false,
+            "path": "c:\\hive-work\\demo\\c5d",
+            "volume": 2321877076
+          },
+          {
+            "baseline": 0,
+            "bytes": 536870912,
+            "kind": "temp",
+            "observe_growth": true,
+            "path": "c:\\hive-work\\p09-checks\\p09-linereply-patch-20261206t122636",
+            "volume": 2321877076
+          }
+        ],
+        "observed_growth": {
+          "c:\\hive-work\\demo\\c5d": null,
+          "c:\\hive-work\\p09-checks\\p09-linereply-patch-20261206t122636": 21689026
+        }
+      },
+      {
+        "rid": "dk-1940e3d9754e",
+        "op_key": "p09-linereply-int-20261206T122651",
+        "state": "RELEASED",
+        "outcome": "error",
+        "reserved_at": 1796588811.9348578,
+        "released_at": 1796588822.5575194,
+        "demands": [
+          {
+            "baseline": null,
+            "bytes": 16777216,
+            "kind": "output",
+            "observe_growth": false,
+            "path": "c:\\hive-work\\demo\\c5d",
+            "volume": 2321877076
+          },
+          {
+            "baseline": 0,
+            "bytes": 536870912,
+            "kind": "temp",
+            "observe_growth": true,
+            "path": "c:\\hive-work\\p09-checks\\p09-linereply-int-20261206t122651",
+            "volume": 2321877076
+          }
+        ],
+        "observed_growth": {
+          "c:\\hive-work\\demo\\c5d": null,
+          "c:\\hive-work\\p09-checks\\p09-linereply-int-20261206t122651": 905071
+        }
+      },
+      {
+        "rid": "dk-7fe5fdaf81fa",
+        "op_key": "p09-linereply-patch2-20261206T122742",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "reserved_at": 1796588862.6704252,
+        "released_at": 1796588863.5192628,
+        "demands": [
+          {
+            "baseline": null,
+            "bytes": 16777216,
+            "kind": "output",
+            "observe_growth": false,
+            "path": "c:\\hive-work\\demo\\c5d",
+            "volume": 2321877076
+          },
+          {
+            "baseline": 0,
+            "bytes": 536870912,
+            "kind": "temp",
+            "observe_growth": true,
+            "path": "c:\\hive-work\\p09-checks\\p09-linereply-patch2-20261206t122742",
+            "volume": 2321877076
+          }
+        ],
+        "observed_growth": {
+          "c:\\hive-work\\demo\\c5d": null,
+          "c:\\hive-work\\p09-checks\\p09-linereply-patch2-20261206t122742": 21702643
+        }
+      },
+      {
+        "rid": "dk-a55bc00c0214",
+        "op_key": "p09-linereply-int2-20261206T122749",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "reserved_at": 1796588869.7284825,
+        "released_at": 1796588920.555194,
+        "demands": [
+          {
+            "baseline": null,
+            "bytes": 16777216,
+            "kind": "output",
+            "observe_growth": false,
+            "path": "c:\\hive-work\\demo\\c5d",
+            "volume": 2321877076
+          },
+          {
+            "baseline": 0,
+            "bytes": 536870912,
+            "kind": "temp",
+            "observe_growth": true,
+            "path": "c:\\hive-work\\p09-checks\\p09-linereply-int2-20261206t122749",
+            "volume": 2321877076
+          }
+        ],
+        "observed_growth": {
+          "c:\\hive-work\\demo\\c5d": null,
+          "c:\\hive-work\\p09-checks\\p09-linereply-int2-20261206t122749": 8542592
+        }
+      },
+      {
+        "rid": "dk-f9cedebd05c3",
+        "op_key": "p09-linereply-final-20261206T122852",
+        "state": "RELEASED",
+        "outcome": "ok",
+        "reserved_at": 1796588932.756329,
+        "released_at": 1796588934.5452409,
+        "demands": [
+          {
+            "baseline": null,
+            "bytes": 16777216,
+            "kind": "output",
+            "observe_growth": false,
+            "path": "c:\\hive-work\\demo\\c5d",
+            "volume": 2321877076
+          },
+          {
+            "baseline": 0,
+            "bytes": 268435456,
+            "kind": "temp",
+            "observe_growth": true,
+            "path": "c:\\hive-work\\p09-checks\\p09-linereply-final-20261206t122852",
+            "volume": 2321877076
+          }
+        ],
+        "observed_growth": {
+          "c:\\hive-work\\demo\\c5d": null,
+          "c:\\hive-work\\p09-checks\\p09-linereply-final-20261206t122852": 22275
+        }
+      }
+    ],
+    "all_six_released": true,
+    "prior_job": {
+      "job_id": "sj-2eb15f915929",
+      "state": "FAILED",
+      "outcome": "FAILED",
+      "attempts": 0,
+      "usage": {
+        "active_s": 96.656,
+        "calls": 3,
+        "in": 3609,
+        "out": 286
+      },
+      "requirement_revision": 1,
+      "contract_ref": "artifacts/2eb15f91592958ff26a55f54c91ee525459c20e7489a966feed08132690d83e5.json",
+      "contract_fields": {
+        "backend": "hive/qwen3-0.6b-base-only",
+        "reply_format": null,
+        "harness": null,
+        "resident_context": false,
+        "limits": {
+          "in": 2048,
+          "out": 512
+        }
+      },
+      "steps": {
+        "apply#1": {
+          "state": "DONE",
+          "receipt": {
+            "finish": null,
+            "edits": null,
+            "diagnostic": {
+              "attempt": 1,
+              "excerpt": "```json\n[\n  {\n    \"file\": \"src/hive/outcome_learning.py\",\n    \"find\": \"   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\",\n    \"replace\": \"   34| _PROTECTED = ('holdout', 'evaluation-reservation', 'evaluator', 'reserved')\"\n  }\n]\n```",
+              "kind": "MODEL_REPLY",
+              "log": null,
+              "summary": "the reply held no JSON object with an edits list"
+            },
+            "reply_ref": null,
+            "recovered_from_call_log": null
+          }
+        },
+        "apply#2": {
+          "state": "DONE",
+          "receipt": {
+            "finish": null,
+            "edits": null,
+            "diagnostic": {
+              "attempt": 2,
+              "excerpt": "```json\n[\n  {\n    \"file\": \"src/hive/outcome_learning.py\",\n    \"find\": \"   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\",\n    \"replace\": \"   34| _PROTECTED = ('holdout', 'evaluation-reservation', 'evaluator', 'reserved')\"\n  }\n]",
+              "kind": "MODEL_REPLY",
+              "log": null,
+              "summary": "the reply held no JSON object with an edits list"
+            },
+            "reply_ref": null,
+            "recovered_from_call_log": null
+          }
+        },
+        "apply#3": {
+          "state": "DONE",
+          "receipt": {
+            "finish": null,
+            "edits": null,
+            "diagnostic": {
+              "attempt": 3,
+              "excerpt": "```json\n[\n  {\n    \"file\": \"src/hive/outcome_learning.py\",\n    \"find\": \"   34| _PROTECTED = (\"holdout\", \"evaluation-reservation\", \"evaluator\", \"reserved\")  # never opened: held evaluator inputs / reserved answers\",\n    \"replace\": \"   34| _PROTECTED = ('holdout', 'evaluation-reservation', 'evaluator', 'reserved')\"\n  }\n]",
+              "kind": "MODEL_REPLY",
+              "log": null,
+              "summary": "the reply held no JSON object with an edits list"
+            },
+            "reply_ref": null,
+            "recovered_from_call_log": null
+          }
+        },
+        "propose#1": {
+          "state": "DONE",
+          "receipt": {
+            "finish": "stop",
+            "edits": null,
+            "diagnostic": "the reply held no JSON object with an edits list",
+            "reply_ref": "artifacts/031a69344cfeebff7986ba95f3392d63fc9b13a2d48a3a0a0ad3c2c56c42bda6.json",
+            "recovered_from_call_log": null,
+            "raw_content_sha256": "48f59a015e1c0401969664118c2874e333f5c1dde6d537cec686bfdf17ae5f3b"
+          }
+        },
+        "propose#2": {
+          "state": "DONE",
+          "receipt": {
+            "finish": "stop",
+            "edits": null,
+            "diagnostic": "the reply held no JSON object with an edits list",
+            "reply_ref": "artifacts/d20f04a9ac07315392315174912e330952ce12dc4926754610d32946f0ac4349.json",
+            "recovered_from_call_log": null,
+            "raw_content_sha256": "c4ae1aa1f6951a3de4a314a9501b62144d88b3af7a0c0941ca5faeaf3345343a"
+          }
+        },
+        "propose#3": {
+          "state": "DONE",
+          "receipt": {
+            "finish": "stop",
+            "edits": null,
+            "diagnostic": "the reply held no JSON object with an edits list",
+            "reply_ref": "artifacts/3cd2f20eccf5b8529ea137a056469aeae0c75001d4d9ebfb19c957a76113a085.json",
+            "recovered_from_call_log": null,
+            "raw_content_sha256": "c4ae1aa1f6951a3de4a314a9501b62144d88b3af7a0c0941ca5faeaf3345343a"
+          }
+        }
+      }
+    }
+  },
+  "actual_previous_calls": [
+    {
+      "i": 0,
+      "status": "ok",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 96,
+        "prompt_tokens": 1121,
+        "total_tokens": 1217
+      },
+      "raw_content_sha256": "48f59a015e1c0401969664118c2874e333f5c1dde6d537cec686bfdf17ae5f3b",
+      "test_literal_matches": true,
+      "model": "hive/qwen3-0.6b-base-only",
+      "response_id": "p09-81af758e19b536c5"
+    },
+    {
+      "i": 1,
+      "status": "ok",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 95,
+        "prompt_tokens": 1245,
+        "total_tokens": 1340
+      },
+      "raw_content_sha256": "c4ae1aa1f6951a3de4a314a9501b62144d88b3af7a0c0941ca5faeaf3345343a",
+      "test_literal_matches": true,
+      "model": "hive/qwen3-0.6b-base-only",
+      "response_id": "p09-2a049cfdcc3742af"
+    },
+    {
+      "i": 2,
+      "status": "ok",
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 95,
+        "prompt_tokens": 1243,
+        "total_tokens": 1338
+      },
+      "raw_content_sha256": "c4ae1aa1f6951a3de4a314a9501b62144d88b3af7a0c0941ca5faeaf3345343a",
+      "test_literal_matches": true,
+      "model": "hive/qwen3-0.6b-base-only",
+      "response_id": "p09-5d1cb9b75fffdb6e"
+    }
+  ],
+  "launch_conditions": [
+    "Root applies exact patch to pinned 5294812c SW and confirms result fabce357...64e with current line endings.",
+    "Opt in line_edit_v1 on approved base-only Qwen backend, effective_harness=None and resident_context=False.",
+    "Measure actual initial and repair packet under 2048/512; default max_repairs=2 remains unchanged.",
+    "Keep existing public source scope, normal service proof/resource settlement and frozen checker v2 acceptance."
+  ],
+  "claims_not_established": [
+    "Real new-format Qwen parse yield",
+    "Objective-correct edit or useful task acceptance",
+    "General model/specialist/GPU/cache/P10 gains",
+    "Context-selected native harness compatibility"
+  ],
+  "hashes_before": {
+    "C:/hive-work/cmp/src/hive/source_reply_formats.py": "c1b8cc5cc744ac2e31194fd544c515d28c3e97b9efbd5737cb9c5152f3993fb7",
+    "C:/hive-work/cmp/tests/test_source_reply_formats.py": "f33d51ebde4702f8f07d1d59596d70e46ac8d772bab0af9adfa1d7acfab3f148",
+    "C:/hive-work/cmp/src/hive/source_workflow.py": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+    "C:/hive-work/cmp/src/hive/m2_model.py": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba",
+    "C:/hive-work/cmp/src/hive/source_model_service.py": "bc86d8f3dfe95602f7294e923e1ea4921eedabfd278b77dbc12b5170630ad8c9",
+    "C:/hive-work/cmp/src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "C:/hive-work/cmp/src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-line-reply-report.md": "9e4c065beedf20db58ca66b6703b68bea12fd0bdb2a55621d9385daf2ae49e71",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-line-reply-integration-on-5294812c.patch": "c7fd929c92226314573f1251c077d06fd289891d00f110f467272ab99bb15962",
+    "C:/hive-work/p09-checks/p09-linereply-patch2-20261206T122742/orig/src/hive/source_workflow.py": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+    "C:/hive-work/p09-checks/p09-linereply-patch2-20261206T122742/patched/src/hive/source_workflow.py": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e",
+    "C:/hive-work/p09-checks/p09-linereply-patch2-20261206T122742/patched/src/hive/source_reply_formats.py": "c1b8cc5cc744ac2e31194fd544c515d28c3e97b9efbd5737cb9c5152f3993fb7",
+    "C:/hive-work/p09-checks/p09-linereply-int2-20261206T122749/junit.xml": "35d9c433fea1ebe1cd0cb203df13492e7bd4f3be2ca3fa88aae9f9a49a1405c3",
+    "C:/hive-work/p09-checks/p09-linereply-final-20261206T122852/children.jsonl": "00968f64a78963becb2933892730517de62a2e6df5249759927020313787b758",
+    "C:/hive-work/p09-checks/p09-linereply-int2-20261206T122749/children.jsonl": "2b72f939cd3d87b0ac0a240179e6321ef921c5e4bd847578db8b1a2f7ecc7891",
+    "C:/hive-work/p09-checks/p09-linereply-patch2-20261206T122742/children.jsonl": "f98ed64490762a6dc317533b18c1f3953bb26d948432222f8111b90453f78e67",
+    "C:/hive-work/p09-checks/p09-linereply-int-20261206T122651/children.jsonl": "b82d5eeefa35947b7bc54aa1018af5944c8cb03c316d3e96b05e718162779934",
+    "C:/hive-work/p09-checks/p09-linereply-unit-20261206T122550/children.jsonl": "721881dcfc61bc39a9e4ab62546107dfb278e3a29a390e16026eb813b4dfa154",
+    "C:/hive-work/p09-checks/p09-linereply-patch-20261206T122636/children.jsonl": "2c84d6aca6f83dbf12de0b4049f2481dfb2b42784fe292c3c4efc1a5ac7579e0",
+    "C:/hive-jobs/sj-2eb15f915929/model/model_calls.jsonl": "2e0df27f3e1f37af9033a233cf3a46b2173b8435b32eccddb163593e5167989e",
+    "C:/hive-work/cmp/src/hive/task_context.py": "841c9e393b3737ce4a13bc09a7978515ddfa9d7d7bd995bc28483ec9ebcee67d",
+    "C:/hive-work/cmp/tests/test_source_model_service.py": "1f30abfd4cbde2025334350fc133dcd000eb646e60c98da6cc4eb80aef7df4cd",
+    "C:/hive-work/cmp/tests/test_source_workflow.py": "0dca68024e1301d4a5904295858b7498c2512ffc8988f9222e97b93363b27869",
+    "C:/hive-work/cmp/tests/test_source_resident_context.py": "c271303a91c23325bfd877ab6b03cfacab173fe5f1dacfd88d50eee8f9f506b1",
+    "C:/hive-work/cmp/tests/test_p04_source_dispatch.py": "fcf3f5d6e16dbc92a622f0d477b20e9bcb426d6fd6378e79648ee30ad5bf8359",
+    "C:/hive-work/cmp/tests/test_source_provenance.py": "ba00e830f32aaec0a30bf332f080e4f8fe83bbb182e4dd80fe0e85268f295875",
+    "C:/hive-work/cmp/tests/test_source_delivery_paths.py": "e8f7260fa08c77f69fd506c094040dde8087e5f636f7dd4fef9711cbd6e528c7",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-qwen-base-first-parent-field-correction.json": "9930a9ab9b996d8c6119b8c838f20cacbb8379f20f2c797915cd7f0747816c03",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-qwen-base-first-independent.md": "ec5c25c6fe63d15784d1c4335491684b16f7b29b135bb40cf2222c7885ad1bb8",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-qwen-base-first-root-readback.json": "7d74ad0543e5ce8683a3530f8d236c7befc4f4a3c1374b38823c173cfc61f9a8"
+  },
+  "markdown_sha256": "1f578a749841594e7254517e65c156cba8cfec7f940bd515ddf6cb6b4e89658c",
+  "report_write_guards": {
+    "markdown": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "fresh_start_token": "134410452943140077",
+      "at_epoch": 1796589521.841367,
+      "store_explicitly_closed_before_write": true
+    },
+    "json": {
+      "rid": "dk-bb2e4055a3ec",
+      "state": "RESERVED",
+      "pid": 21792,
+      "token": "134410452943140077",
+      "fresh_start_token": "134410452943140077",
+      "at_epoch": 1796589538.3126667,
+      "store_explicitly_closed_before_write": true
+    }
+  },
+  "hashes_after": {
+    "C:/hive-work/cmp/src/hive/source_reply_formats.py": "c1b8cc5cc744ac2e31194fd544c515d28c3e97b9efbd5737cb9c5152f3993fb7",
+    "C:/hive-work/cmp/tests/test_source_reply_formats.py": "f33d51ebde4702f8f07d1d59596d70e46ac8d772bab0af9adfa1d7acfab3f148",
+    "C:/hive-work/cmp/src/hive/source_workflow.py": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+    "C:/hive-work/cmp/src/hive/m2_model.py": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba",
+    "C:/hive-work/cmp/src/hive/source_model_service.py": "bc86d8f3dfe95602f7294e923e1ea4921eedabfd278b77dbc12b5170630ad8c9",
+    "C:/hive-work/cmp/src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "C:/hive-work/cmp/src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-line-reply-report.md": "9e4c065beedf20db58ca66b6703b68bea12fd0bdb2a55621d9385daf2ae49e71",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-line-reply-integration-on-5294812c.patch": "c7fd929c92226314573f1251c077d06fd289891d00f110f467272ab99bb15962",
+    "C:/hive-work/p09-checks/p09-linereply-patch2-20261206T122742/orig/src/hive/source_workflow.py": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+    "C:/hive-work/p09-checks/p09-linereply-patch2-20261206T122742/patched/src/hive/source_workflow.py": "fabce357daef57671f05683ed99a7841524d203648ac12182ee3b4255ac1644e",
+    "C:/hive-work/p09-checks/p09-linereply-patch2-20261206T122742/patched/src/hive/source_reply_formats.py": "c1b8cc5cc744ac2e31194fd544c515d28c3e97b9efbd5737cb9c5152f3993fb7",
+    "C:/hive-work/p09-checks/p09-linereply-int2-20261206T122749/junit.xml": "35d9c433fea1ebe1cd0cb203df13492e7bd4f3be2ca3fa88aae9f9a49a1405c3",
+    "C:/hive-work/p09-checks/p09-linereply-final-20261206T122852/children.jsonl": "00968f64a78963becb2933892730517de62a2e6df5249759927020313787b758",
+    "C:/hive-work/p09-checks/p09-linereply-int2-20261206T122749/children.jsonl": "2b72f939cd3d87b0ac0a240179e6321ef921c5e4bd847578db8b1a2f7ecc7891",
+    "C:/hive-work/p09-checks/p09-linereply-patch2-20261206T122742/children.jsonl": "f98ed64490762a6dc317533b18c1f3953bb26d948432222f8111b90453f78e67",
+    "C:/hive-work/p09-checks/p09-linereply-int-20261206T122651/children.jsonl": "b82d5eeefa35947b7bc54aa1018af5944c8cb03c316d3e96b05e718162779934",
+    "C:/hive-work/p09-checks/p09-linereply-unit-20261206T122550/children.jsonl": "721881dcfc61bc39a9e4ab62546107dfb278e3a29a390e16026eb813b4dfa154",
+    "C:/hive-work/p09-checks/p09-linereply-patch-20261206T122636/children.jsonl": "2c84d6aca6f83dbf12de0b4049f2481dfb2b42784fe292c3c4efc1a5ac7579e0",
+    "C:/hive-jobs/sj-2eb15f915929/model/model_calls.jsonl": "2e0df27f3e1f37af9033a233cf3a46b2173b8435b32eccddb163593e5167989e",
+    "C:/hive-work/cmp/src/hive/task_context.py": "841c9e393b3737ce4a13bc09a7978515ddfa9d7d7bd995bc28483ec9ebcee67d",
+    "C:/hive-work/cmp/tests/test_source_model_service.py": "1f30abfd4cbde2025334350fc133dcd000eb646e60c98da6cc4eb80aef7df4cd",
+    "C:/hive-work/cmp/tests/test_source_workflow.py": "0dca68024e1301d4a5904295858b7498c2512ffc8988f9222e97b93363b27869",
+    "C:/hive-work/cmp/tests/test_source_resident_context.py": "c271303a91c23325bfd877ab6b03cfacab173fe5f1dacfd88d50eee8f9f506b1",
+    "C:/hive-work/cmp/tests/test_p04_source_dispatch.py": "fcf3f5d6e16dbc92a622f0d477b20e9bcb426d6fd6378e79648ee30ad5bf8359",
+    "C:/hive-work/cmp/tests/test_source_provenance.py": "ba00e830f32aaec0a30bf332f080e4f8fe83bbb182e4dd80fe0e85268f295875",
+    "C:/hive-work/cmp/tests/test_source_delivery_paths.py": "e8f7260fa08c77f69fd506c094040dde8087e5f636f7dd4fef9711cbd6e528c7",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-qwen-base-first-parent-field-correction.json": "9930a9ab9b996d8c6119b8c838f20cacbb8379f20f2c797915cd7f0747816c03",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-qwen-base-first-independent.md": "ec5c25c6fe63d15784d1c4335491684b16f7b29b135bb40cf2222c7885ad1bb8",
+    "C:/hive-work/cmp/build/engine-20261204/cohesive/p09-qwen-base-first-root-readback.json": "7d74ad0543e5ce8683a3530f8d236c7befc4f4a3c1374b38823c173cfc61f9a8"
+  },
+  "all_inspected_inputs_byte_unchanged": true
+}

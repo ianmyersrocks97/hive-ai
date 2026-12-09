@@ -1,0 +1,117 @@
+{
+  "schema": "hive-p05-sources-worker-result-v1",
+  "worker": {
+    "requested": "claudeAgent/claude-sonnet-5-5",
+    "role": "Prompt05 source worker",
+    "usage": "unknown"
+  },
+  "target": {
+    "cwd": "C:/hive-work/cmp",
+    "branch": "build/prototype",
+    "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+    "dirty_p04_aggregate_preserved": true
+  },
+  "files_owned": {
+    "src/hive/context_sources.py": "d890ed6c5b2b49706e585b6e24624632f313b752e4fdfede335aea76fe21aea8",
+    "tests/test_context_sources.py": "83c4e67b947671ddbdcab024c2ed76cfd1474bf69860ad24620db6ff7c768546"
+  },
+  "other_source_or_test_edits": [],
+  "verification": {
+    "command": "python -X utf8 build/engine-20261204/cohesive/p05-check.py sources-LABEL --mib 16 -- tests/test_context_sources.py -rs",
+    "final": {
+      "label": "sources-3",
+      "result": "24 passed, 2 skipped",
+      "receipt": "build/engine-20261204/cohesive/p05-sources-3-a75dcf81.json"
+    },
+    "history": [
+      "sources-1: 22 passed, 3 skipped (receipt p05-sources-1-47e758be.json)",
+      "sources-2: collection SyntaxError in my own edit, fixed (p05-sources-2-3fab7dac.json)"
+    ],
+    "skipped": [
+      "test_instruction_file_linked_to_a_foreign_file_is_refused_as_unsafe: file symlinks need privilege here; the 'unsafe' instruction-file branch is unexercised",
+      "test_file_link_inside_the_root_is_allowed_and_dedupes: same reason"
+    ],
+    "exercised_links": "directory junction via _winapi.CreateJunction (reparse point) for both resolve_instructions and retrieve_current",
+    "no_models_store_network_or_broad_suite": true
+  },
+  "api": {
+    "module": "hive.context_sources",
+    "constants": {
+      "INSTRUCTIONS_SCHEMA": "hive-context-instructions-v1",
+      "EVIDENCE_SCHEMA": "hive-context-evidence-v1",
+      "INSTRUCTION_NAMES": [
+        "AGENTS.md",
+        "CLAUDE.md"
+      ]
+    },
+    "errors": "ContextSourceError(ValueError) only for unusable roots/types; every per-path/per-file problem is a result with status 'refused'/'partial', never an exception",
+    "resolve_instructions(project_root, worktree_root, touched_paths, user_refs=(), project_refs=(), skill_refs=)": {
+      "ref_shape": "path string/PathLike or {path?, content?, scope?}; content wins over reading path; scope is a free label (default 'explicit'); explicit refs apply to every touched path; relative paths resolve against worktree_root; user/skill may live anywhere; project must stay inside project or worktree real root; skill dir -> SKILL.md",
+      "discovery": "AGENTS.md and CLAUDE.md probed in every directory from anchor to each touched path dir; anchor = project_root if worktree is inside it (and different), else worktree_root; nothing outside the chain is read",
+      "return": [
+        "schema",
+        "status resolved|refused",
+        "ok",
+        "roots{project_root,worktree_root{requested,real},anchor,worktree_in_project}",
+        "touched_paths (rel to worktree, sorted, deduped)",
+        "entries",
+        "applicability{touched: [origin...] in precedence order}",
+        "discovery[{path,directory,state,origin?,sha256?,bytes?,detail?}] incl. absent probes",
+        "errors",
+        "effective_fingerprint (None when refused)"
+      ],
+      "entry": "{kind user|nested|root|project|skill, origin 'file:<real posix>'|'inline:<sha16>', scope, applies_to[], sha256, bytes, content (exact text, BOM/CRLF kept), ref, source file|inline, aliases[{origin,kind,scope}], precedence}",
+      "order": "highest authority first: user refs, nested (deepest first), root, project refs, skill refs; identical sha256 kept once at highest precedence with aliases and merged applies_to",
+      "fingerprint": "sha256 of canonical JSON of real roots, touched set, every probe state+hash (so added/deleted nested file changes it), ordered entries with applicability and alias origins",
+      "refusal": "exists-but-unreadable, directory, invalid UTF-8, link out of root, missing/invalid explicit ref, touched path outside worktree -> status refused, fingerprint None"
+    },
+    "retrieve_current(root, exact_refs=(), query='', indexed_candidates=(), allowed_paths=())": {
+      "ref_shape": "path or {path, sha256?, bytes?, origin_id?}; relative to root or absolute inside it; '..' and links out of root refused",
+      "allowed_paths": "files, dir prefixes or globs relative to root; empty = whole root minus .git/__pycache__/linked dirs; applied to every method incl. exact refs (checked on the real path)",
+      "order": "exact, index (revalidated), lexical (sorted by term occurrences desc then path)",
+      "lexical": "case-insensitive; every whitespace term must appear in text or path; binary/non-UTF-8 skipped (counted); entry has match_lines and query",
+      "statuses": "current | refreshed (hint stale, content is current bytes) | renamed (unique same-hash file; moved_from) | missing (no current claim; same_name_paths/same_content_paths are candidates only) | error | refused (error_kind)",
+      "entry": "{requested_ref, resolved_path, rel_path, sha256, bytes, origin_id (hint or file:<real>), method exact|index|lexical, revalidated, status, content (None+content_encoding 'binary' if not UTF-8), ref, aliases[{requested_ref,method,origin_id}], hint_match, expected_sha256, expected_bytes}",
+      "dedupe": "same real file+sha, or same hinted origin_id+sha, merged into first with aliases",
+      "return": [
+        "schema",
+        "status ok|partial|refused",
+        "ok",
+        "root",
+        "query",
+        "entries",
+        "unresolved[{requested_ref,status,detail}]",
+        "errors",
+        "stats",
+        "authority"
+      ],
+      "stats": [
+        "exact_refs",
+        "indexed_candidates",
+        "files_read",
+        "bytes_read",
+        "cache_hits",
+        "files_scanned",
+        "skipped_binary",
+        "skipped_links",
+        "skipped_unsafe",
+        "lexical_hits",
+        "duplicates_merged",
+        "revalidated",
+        "elapsed_seconds"
+      ]
+    }
+  },
+  "limitations": [
+    "Files are read whole (no size cap by design); lexical search re-reads each allowed file per call and a rename search hashes the allowed tree, so a call combining both reads the tree twice (visible in stats).",
+    "Lexical matching is substring/AND over text or path; no stemming or semantic ranking; no explicit-ref applies_to prefixes (YAGNI).",
+    "Rename detection is exact same-hash only; rename plus edit is reported missing with same-name candidates, never guessed. Ambiguous identical copies are missing with all same_content_paths.",
+    "allowed_paths are matched against the real (link-resolved) path, so a link inside an allowed directory pointing to a non-allowed in-root directory is refused as not_allowed.",
+    "Identical-content instruction files are merged: a nested entry can carry applies_to of the root copy it duplicated; origins stay in aliases.",
+    "Instruction ordering among explicit refs is call order; project refs rank below discovered root rules, above skills.",
+    "resolve_instructions is a point-in-time snapshot: callers must re-call and compare effective_fingerprint at each request boundary; it does not watch files.",
+    "File symlink escape ('unsafe') path unexercised here (no symlink privilege); directory junction escape is exercised.",
+    "Consumers (task_context, dispatch, compaction) were not touched; repo_intel unchanged."
+  ],
+  "released": true
+}

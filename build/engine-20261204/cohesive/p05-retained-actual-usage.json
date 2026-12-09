@@ -1,0 +1,1862 @@
+{
+  "schema": "hive-p05-retained-actual-usage-readback-v1",
+  "at": 1796499220.2690954,
+  "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+  "classification": "Current normalization of retained actual P03 endpoint/native receipts, not new calls or a historical ledger rewrite",
+  "sources": {
+    "D:\\hive-work\\harness\\inv\\7ffe5061af334381ad1a47e85885b13b\\events.jsonl": "b79e45df8f5f03b31d4cad398fa9b431322945fedd27f9b00890b5260fabb4d2",
+    "D:\\hive-work\\harness\\inv\\7ffe5061af334381ad1a47e85885b13b\\proxy-ledger.jsonl": "cdf5222fbbaa7200732f66d9244781f4134870e928a643c8b74407700b4f7e05"
+  },
+  "gateway": {
+    "calls": 10,
+    "input": 85389,
+    "output_including_reasoning": 1118,
+    "reasoning_subset": 476,
+    "cache_read": null,
+    "cache_write": null
+  },
+  "native": {
+    "calls": 10,
+    "input": 85389,
+    "output_excluding_reasoning": 642,
+    "reasoning": 476,
+    "cache_read": 0,
+    "cache_write": 0,
+    "added_to_gateway": false
+  },
+  "observations": [
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:1",
+      "observation_id": "p05:gateway:1",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "openai_chat",
+        "paths": {
+          "input_total": "prompt_tokens",
+          "fresh_input": null,
+          "cache_read": "prompt_tokens_details.cached_tokens",
+          "cache_write": null,
+          "output": "completion_tokens",
+          "reasoning": "completion_tokens_details.reasoning_tokens"
+        },
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output",
+        "authority": "gateway",
+        "added_to_gateway": true,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "gateway",
+      "added_to_gateway": true,
+      "semantics": {
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output"
+      },
+      "raw": {
+        "completion_tokens": 49,
+        "completion_tokens_details": {
+          "reasoning_tokens": 15
+        },
+        "prompt_tokens": 5688,
+        "total_tokens": 5737
+      },
+      "fields": {
+        "input_total": 5688,
+        "fresh_input": null,
+        "cache_read": null,
+        "cache_write": null,
+        "output": 49,
+        "reasoning": 15,
+        "output_total": 49
+      },
+      "presence": {
+        "input_total": "reported",
+        "fresh_input": "not_exposed",
+        "cache_read": "absent",
+        "cache_write": "not_exposed",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "unknown",
+        "reasoning": "complete",
+        "overall": "partial"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "ac9602482a5a0fff153d315bd2fdfdabfb2b7680fd18caa3e88da447520bcc5f",
+      "sha256": "e49bc67864ade40546ae9fc06dd8b9a063bbbcfcfc946f7661b545e469b7b7f4"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:2",
+      "observation_id": "p05:gateway:2",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "openai_chat",
+        "paths": {
+          "input_total": "prompt_tokens",
+          "fresh_input": null,
+          "cache_read": "prompt_tokens_details.cached_tokens",
+          "cache_write": null,
+          "output": "completion_tokens",
+          "reasoning": "completion_tokens_details.reasoning_tokens"
+        },
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output",
+        "authority": "gateway",
+        "added_to_gateway": true,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "gateway",
+      "added_to_gateway": true,
+      "semantics": {
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output"
+      },
+      "raw": {
+        "completion_tokens": 49,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 5777,
+        "total_tokens": 5826
+      },
+      "fields": {
+        "input_total": 5777,
+        "fresh_input": null,
+        "cache_read": null,
+        "cache_write": null,
+        "output": 49,
+        "reasoning": 0,
+        "output_total": 49
+      },
+      "presence": {
+        "input_total": "reported",
+        "fresh_input": "not_exposed",
+        "cache_read": "absent",
+        "cache_write": "not_exposed",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "unknown",
+        "reasoning": "complete",
+        "overall": "partial"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "f9f350b1d16e20689f9b8a817968552a103b540ca5704e10c1832ca5ef72a282",
+      "sha256": "f0a634e708163732cdc841d118d794085a9e1501703f35aa87ae3af015132a65"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:3",
+      "observation_id": "p05:gateway:3",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "openai_chat",
+        "paths": {
+          "input_total": "prompt_tokens",
+          "fresh_input": null,
+          "cache_read": "prompt_tokens_details.cached_tokens",
+          "cache_write": null,
+          "output": "completion_tokens",
+          "reasoning": "completion_tokens_details.reasoning_tokens"
+        },
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output",
+        "authority": "gateway",
+        "added_to_gateway": true,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "gateway",
+      "added_to_gateway": true,
+      "semantics": {
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output"
+      },
+      "raw": {
+        "completion_tokens": 42,
+        "completion_tokens_details": {
+          "reasoning_tokens": 8
+        },
+        "prompt_tokens": 6963,
+        "total_tokens": 7005
+      },
+      "fields": {
+        "input_total": 6963,
+        "fresh_input": null,
+        "cache_read": null,
+        "cache_write": null,
+        "output": 42,
+        "reasoning": 8,
+        "output_total": 42
+      },
+      "presence": {
+        "input_total": "reported",
+        "fresh_input": "not_exposed",
+        "cache_read": "absent",
+        "cache_write": "not_exposed",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "unknown",
+        "reasoning": "complete",
+        "overall": "partial"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "e627b4bb759f3703e4c460fcf89ca1278d2a3a2c90a55fe631f4a6b4e991691c",
+      "sha256": "ef66d544033f6f9cd8407185e062f65a9885d7576b3e1cea7e11cc9c9c92749c"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:4",
+      "observation_id": "p05:gateway:4",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "openai_chat",
+        "paths": {
+          "input_total": "prompt_tokens",
+          "fresh_input": null,
+          "cache_read": "prompt_tokens_details.cached_tokens",
+          "cache_write": null,
+          "output": "completion_tokens",
+          "reasoning": "completion_tokens_details.reasoning_tokens"
+        },
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output",
+        "authority": "gateway",
+        "added_to_gateway": true,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "gateway",
+      "added_to_gateway": true,
+      "semantics": {
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output"
+      },
+      "raw": {
+        "completion_tokens": 37,
+        "completion_tokens_details": {
+          "reasoning_tokens": 7
+        },
+        "prompt_tokens": 7256,
+        "total_tokens": 7293
+      },
+      "fields": {
+        "input_total": 7256,
+        "fresh_input": null,
+        "cache_read": null,
+        "cache_write": null,
+        "output": 37,
+        "reasoning": 7,
+        "output_total": 37
+      },
+      "presence": {
+        "input_total": "reported",
+        "fresh_input": "not_exposed",
+        "cache_read": "absent",
+        "cache_write": "not_exposed",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "unknown",
+        "reasoning": "complete",
+        "overall": "partial"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "ba05f70539d5048f6f163dbf768619ac8e220b6a2e111ab1823d872a4b5d927b",
+      "sha256": "bcf48646764731c616ff72a9c9f2bdee4801aeae7d82f536ad3d11d0a9deee0d"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:5",
+      "observation_id": "p05:gateway:5",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "openai_chat",
+        "paths": {
+          "input_total": "prompt_tokens",
+          "fresh_input": null,
+          "cache_read": "prompt_tokens_details.cached_tokens",
+          "cache_write": null,
+          "output": "completion_tokens",
+          "reasoning": "completion_tokens_details.reasoning_tokens"
+        },
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output",
+        "authority": "gateway",
+        "added_to_gateway": true,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "gateway",
+      "added_to_gateway": true,
+      "semantics": {
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output"
+      },
+      "raw": {
+        "completion_tokens": 43,
+        "completion_tokens_details": {
+          "reasoning_tokens": 9
+        },
+        "prompt_tokens": 7299,
+        "total_tokens": 7342
+      },
+      "fields": {
+        "input_total": 7299,
+        "fresh_input": null,
+        "cache_read": null,
+        "cache_write": null,
+        "output": 43,
+        "reasoning": 9,
+        "output_total": 43
+      },
+      "presence": {
+        "input_total": "reported",
+        "fresh_input": "not_exposed",
+        "cache_read": "absent",
+        "cache_write": "not_exposed",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "unknown",
+        "reasoning": "complete",
+        "overall": "partial"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "b46f01cd6b4d0843de8c05a814e8c0920cd5b38f9fb4424602fdc314552d2df7",
+      "sha256": "36d3cd6a16746db6adf4393df77b28020d66d32e929f80110dff7bf673b46296"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:6",
+      "observation_id": "p05:gateway:6",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "openai_chat",
+        "paths": {
+          "input_total": "prompt_tokens",
+          "fresh_input": null,
+          "cache_read": "prompt_tokens_details.cached_tokens",
+          "cache_write": null,
+          "output": "completion_tokens",
+          "reasoning": "completion_tokens_details.reasoning_tokens"
+        },
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output",
+        "authority": "gateway",
+        "added_to_gateway": true,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "gateway",
+      "added_to_gateway": true,
+      "semantics": {
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output"
+      },
+      "raw": {
+        "completion_tokens": 44,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4
+        },
+        "prompt_tokens": 7387,
+        "total_tokens": 7431
+      },
+      "fields": {
+        "input_total": 7387,
+        "fresh_input": null,
+        "cache_read": null,
+        "cache_write": null,
+        "output": 44,
+        "reasoning": 4,
+        "output_total": 44
+      },
+      "presence": {
+        "input_total": "reported",
+        "fresh_input": "not_exposed",
+        "cache_read": "absent",
+        "cache_write": "not_exposed",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "unknown",
+        "reasoning": "complete",
+        "overall": "partial"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "ef6c5b7e4def433207a20d5ef552574533e4232975b54d568cd62312d132a9b3",
+      "sha256": "e18827c83b6f46c70ae57dcb7935ba4b08f1d923db88b19c44b12cf9ac249e80"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:7",
+      "observation_id": "p05:gateway:7",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "openai_chat",
+        "paths": {
+          "input_total": "prompt_tokens",
+          "fresh_input": null,
+          "cache_read": "prompt_tokens_details.cached_tokens",
+          "cache_write": null,
+          "output": "completion_tokens",
+          "reasoning": "completion_tokens_details.reasoning_tokens"
+        },
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output",
+        "authority": "gateway",
+        "added_to_gateway": true,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "gateway",
+      "added_to_gateway": true,
+      "semantics": {
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output"
+      },
+      "raw": {
+        "completion_tokens": 263,
+        "completion_tokens_details": {
+          "reasoning_tokens": 204
+        },
+        "prompt_tokens": 10813,
+        "total_tokens": 11076
+      },
+      "fields": {
+        "input_total": 10813,
+        "fresh_input": null,
+        "cache_read": null,
+        "cache_write": null,
+        "output": 263,
+        "reasoning": 204,
+        "output_total": 263
+      },
+      "presence": {
+        "input_total": "reported",
+        "fresh_input": "not_exposed",
+        "cache_read": "absent",
+        "cache_write": "not_exposed",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "unknown",
+        "reasoning": "complete",
+        "overall": "partial"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "b5a10de1f208ccb05f44761149018bcc464cce1f74b1bcb786f02ad2e8560b26",
+      "sha256": "5016f8ac01515d8a7a5dcfbbb532cf8416433aef5fadd7af61c87210ba10a267"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:8",
+      "observation_id": "p05:gateway:8",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "openai_chat",
+        "paths": {
+          "input_total": "prompt_tokens",
+          "fresh_input": null,
+          "cache_read": "prompt_tokens_details.cached_tokens",
+          "cache_write": null,
+          "output": "completion_tokens",
+          "reasoning": "completion_tokens_details.reasoning_tokens"
+        },
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output",
+        "authority": "gateway",
+        "added_to_gateway": true,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "gateway",
+      "added_to_gateway": true,
+      "semantics": {
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output"
+      },
+      "raw": {
+        "completion_tokens": 455,
+        "completion_tokens_details": {
+          "reasoning_tokens": 225
+        },
+        "prompt_tokens": 11108,
+        "total_tokens": 11563
+      },
+      "fields": {
+        "input_total": 11108,
+        "fresh_input": null,
+        "cache_read": null,
+        "cache_write": null,
+        "output": 455,
+        "reasoning": 225,
+        "output_total": 455
+      },
+      "presence": {
+        "input_total": "reported",
+        "fresh_input": "not_exposed",
+        "cache_read": "absent",
+        "cache_write": "not_exposed",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "unknown",
+        "reasoning": "complete",
+        "overall": "partial"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "fb10bcf66f6d04ba68893bd910f40b35b23a329d4ed1ae26613776b7b6e07a14",
+      "sha256": "32bcee29c3f7b7cf7c141d563bdca4fa18986aa14f022e5d3febc56e385feaf4"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:9",
+      "observation_id": "p05:gateway:9",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "openai_chat",
+        "paths": {
+          "input_total": "prompt_tokens",
+          "fresh_input": null,
+          "cache_read": "prompt_tokens_details.cached_tokens",
+          "cache_write": null,
+          "output": "completion_tokens",
+          "reasoning": "completion_tokens_details.reasoning_tokens"
+        },
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output",
+        "authority": "gateway",
+        "added_to_gateway": true,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "gateway",
+      "added_to_gateway": true,
+      "semantics": {
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output"
+      },
+      "raw": {
+        "completion_tokens": 58,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4
+        },
+        "prompt_tokens": 11352,
+        "total_tokens": 11410
+      },
+      "fields": {
+        "input_total": 11352,
+        "fresh_input": null,
+        "cache_read": null,
+        "cache_write": null,
+        "output": 58,
+        "reasoning": 4,
+        "output_total": 58
+      },
+      "presence": {
+        "input_total": "reported",
+        "fresh_input": "not_exposed",
+        "cache_read": "absent",
+        "cache_write": "not_exposed",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "unknown",
+        "reasoning": "complete",
+        "overall": "partial"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "e877ab2729d8451e7f3ac4f5e1fe0cc05595f0746dcf65957dbe4fa366b12a0d",
+      "sha256": "cbf963fe53f37d99d46076f41e1f8af5e60d1449d3d5ccf95408cac279142caf"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:10",
+      "observation_id": "p05:gateway:10",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "openai_chat",
+        "paths": {
+          "input_total": "prompt_tokens",
+          "fresh_input": null,
+          "cache_read": "prompt_tokens_details.cached_tokens",
+          "cache_write": null,
+          "output": "completion_tokens",
+          "reasoning": "completion_tokens_details.reasoning_tokens"
+        },
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output",
+        "authority": "gateway",
+        "added_to_gateway": true,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "gateway",
+      "added_to_gateway": true,
+      "semantics": {
+        "cache": "subset_of_input",
+        "reasoning": "included_in_output"
+      },
+      "raw": {
+        "completion_tokens": 78,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 11746,
+        "total_tokens": 11824
+      },
+      "fields": {
+        "input_total": 11746,
+        "fresh_input": null,
+        "cache_read": null,
+        "cache_write": null,
+        "output": 78,
+        "reasoning": 0,
+        "output_total": 78
+      },
+      "presence": {
+        "input_total": "reported",
+        "fresh_input": "not_exposed",
+        "cache_read": "absent",
+        "cache_write": "not_exposed",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "unknown",
+        "reasoning": "complete",
+        "overall": "partial"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "4698f1896611c64ebee17c36e5484aedbef87d59bdbfe0194d1694409475232e",
+      "sha256": "ee9248ebe77d99964f780f57037791a6ca8ee20da955b09d02cd62f953c30688"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:native:1",
+      "observation_id": "p05:native:1",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "opencode_native",
+        "paths": {
+          "input_total": null,
+          "fresh_input": "input",
+          "cache_read": "cache.read",
+          "cache_write": "cache.write",
+          "output": "output",
+          "reasoning": "reasoning"
+        },
+        "cache": "disjoint",
+        "reasoning": "disjoint",
+        "authority": "native_harness",
+        "added_to_gateway": false,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "native_harness",
+      "added_to_gateway": false,
+      "semantics": {
+        "cache": "disjoint",
+        "reasoning": "disjoint"
+      },
+      "raw": {
+        "total": 5737,
+        "input": 5688,
+        "output": 34,
+        "reasoning": 15,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "fields": {
+        "input_total": 5688,
+        "fresh_input": 5688,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 34,
+        "reasoning": 15,
+        "output_total": 49
+      },
+      "presence": {
+        "input_total": "derived",
+        "fresh_input": "reported",
+        "cache_read": "reported",
+        "cache_write": "reported",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "complete",
+        "reasoning": "complete",
+        "overall": "complete"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "cd7461e4825bb794a3bf6e7fbf04faecd546079b28fdd7d0717962661ef972ef",
+      "sha256": "d5f04a6b4bee05d4a942d3a33b0ce8e335d732c9be15f7f51e61c8dc5e8d20c1"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:native:2",
+      "observation_id": "p05:native:2",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "opencode_native",
+        "paths": {
+          "input_total": null,
+          "fresh_input": "input",
+          "cache_read": "cache.read",
+          "cache_write": "cache.write",
+          "output": "output",
+          "reasoning": "reasoning"
+        },
+        "cache": "disjoint",
+        "reasoning": "disjoint",
+        "authority": "native_harness",
+        "added_to_gateway": false,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "native_harness",
+      "added_to_gateway": false,
+      "semantics": {
+        "cache": "disjoint",
+        "reasoning": "disjoint"
+      },
+      "raw": {
+        "total": 5826,
+        "input": 5777,
+        "output": 49,
+        "reasoning": 0,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "fields": {
+        "input_total": 5777,
+        "fresh_input": 5777,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 49,
+        "reasoning": 0,
+        "output_total": 49
+      },
+      "presence": {
+        "input_total": "derived",
+        "fresh_input": "reported",
+        "cache_read": "reported",
+        "cache_write": "reported",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "complete",
+        "reasoning": "complete",
+        "overall": "complete"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "fea547095a736a931d41d6120443d74f7e8f1dd26f1ee71af8a232afc19a4349",
+      "sha256": "bf43caeeca49680d7b64b1050452b1901af37ba2768cc9252c41ef617412cff0"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:native:3",
+      "observation_id": "p05:native:3",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "opencode_native",
+        "paths": {
+          "input_total": null,
+          "fresh_input": "input",
+          "cache_read": "cache.read",
+          "cache_write": "cache.write",
+          "output": "output",
+          "reasoning": "reasoning"
+        },
+        "cache": "disjoint",
+        "reasoning": "disjoint",
+        "authority": "native_harness",
+        "added_to_gateway": false,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "native_harness",
+      "added_to_gateway": false,
+      "semantics": {
+        "cache": "disjoint",
+        "reasoning": "disjoint"
+      },
+      "raw": {
+        "total": 7005,
+        "input": 6963,
+        "output": 34,
+        "reasoning": 8,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "fields": {
+        "input_total": 6963,
+        "fresh_input": 6963,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 34,
+        "reasoning": 8,
+        "output_total": 42
+      },
+      "presence": {
+        "input_total": "derived",
+        "fresh_input": "reported",
+        "cache_read": "reported",
+        "cache_write": "reported",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "complete",
+        "reasoning": "complete",
+        "overall": "complete"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "91e0d34fa2bf42c3183cafe913b78df73f35866904fb720908850768f03c9771",
+      "sha256": "9b1646d4ede45525d6ae3084eb197937c5301440232f151901d16c7fcefc6b05"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:native:4",
+      "observation_id": "p05:native:4",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "opencode_native",
+        "paths": {
+          "input_total": null,
+          "fresh_input": "input",
+          "cache_read": "cache.read",
+          "cache_write": "cache.write",
+          "output": "output",
+          "reasoning": "reasoning"
+        },
+        "cache": "disjoint",
+        "reasoning": "disjoint",
+        "authority": "native_harness",
+        "added_to_gateway": false,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "native_harness",
+      "added_to_gateway": false,
+      "semantics": {
+        "cache": "disjoint",
+        "reasoning": "disjoint"
+      },
+      "raw": {
+        "total": 7293,
+        "input": 7256,
+        "output": 30,
+        "reasoning": 7,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "fields": {
+        "input_total": 7256,
+        "fresh_input": 7256,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 30,
+        "reasoning": 7,
+        "output_total": 37
+      },
+      "presence": {
+        "input_total": "derived",
+        "fresh_input": "reported",
+        "cache_read": "reported",
+        "cache_write": "reported",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "complete",
+        "reasoning": "complete",
+        "overall": "complete"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "4a130615abbdf07855b8b33fae4d28ec7a2da058acbd500ce814ebf545936d84",
+      "sha256": "9282d59053869b981ee787d8fded29705c478382c513b7be78d54b4243f1a376"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:native:5",
+      "observation_id": "p05:native:5",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "opencode_native",
+        "paths": {
+          "input_total": null,
+          "fresh_input": "input",
+          "cache_read": "cache.read",
+          "cache_write": "cache.write",
+          "output": "output",
+          "reasoning": "reasoning"
+        },
+        "cache": "disjoint",
+        "reasoning": "disjoint",
+        "authority": "native_harness",
+        "added_to_gateway": false,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "native_harness",
+      "added_to_gateway": false,
+      "semantics": {
+        "cache": "disjoint",
+        "reasoning": "disjoint"
+      },
+      "raw": {
+        "total": 7342,
+        "input": 7299,
+        "output": 34,
+        "reasoning": 9,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "fields": {
+        "input_total": 7299,
+        "fresh_input": 7299,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 34,
+        "reasoning": 9,
+        "output_total": 43
+      },
+      "presence": {
+        "input_total": "derived",
+        "fresh_input": "reported",
+        "cache_read": "reported",
+        "cache_write": "reported",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "complete",
+        "reasoning": "complete",
+        "overall": "complete"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "232ff13d8190050a8e3e8dd22b2d969347cc667647a33bd7f8a492ad6fa4ebfc",
+      "sha256": "1197ba181c0ee7f9db4d2c220cee901d602122c056a3afbe91be249851c73c40"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:native:6",
+      "observation_id": "p05:native:6",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "opencode_native",
+        "paths": {
+          "input_total": null,
+          "fresh_input": "input",
+          "cache_read": "cache.read",
+          "cache_write": "cache.write",
+          "output": "output",
+          "reasoning": "reasoning"
+        },
+        "cache": "disjoint",
+        "reasoning": "disjoint",
+        "authority": "native_harness",
+        "added_to_gateway": false,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "native_harness",
+      "added_to_gateway": false,
+      "semantics": {
+        "cache": "disjoint",
+        "reasoning": "disjoint"
+      },
+      "raw": {
+        "total": 7431,
+        "input": 7387,
+        "output": 40,
+        "reasoning": 4,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "fields": {
+        "input_total": 7387,
+        "fresh_input": 7387,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 40,
+        "reasoning": 4,
+        "output_total": 44
+      },
+      "presence": {
+        "input_total": "derived",
+        "fresh_input": "reported",
+        "cache_read": "reported",
+        "cache_write": "reported",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "complete",
+        "reasoning": "complete",
+        "overall": "complete"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "5e1e31d08ad7c74b07d03a0a6a61f87aac47a6ba933326477db60f833d8f8f5b",
+      "sha256": "512b2b5ed3c33085ff3d1696664ace898c5847adf7643a9d368dc5c58bfe691e"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:native:7",
+      "observation_id": "p05:native:7",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "opencode_native",
+        "paths": {
+          "input_total": null,
+          "fresh_input": "input",
+          "cache_read": "cache.read",
+          "cache_write": "cache.write",
+          "output": "output",
+          "reasoning": "reasoning"
+        },
+        "cache": "disjoint",
+        "reasoning": "disjoint",
+        "authority": "native_harness",
+        "added_to_gateway": false,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "native_harness",
+      "added_to_gateway": false,
+      "semantics": {
+        "cache": "disjoint",
+        "reasoning": "disjoint"
+      },
+      "raw": {
+        "total": 11076,
+        "input": 10813,
+        "output": 59,
+        "reasoning": 204,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "fields": {
+        "input_total": 10813,
+        "fresh_input": 10813,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 59,
+        "reasoning": 204,
+        "output_total": 263
+      },
+      "presence": {
+        "input_total": "derived",
+        "fresh_input": "reported",
+        "cache_read": "reported",
+        "cache_write": "reported",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "complete",
+        "reasoning": "complete",
+        "overall": "complete"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "00535427bbed0afc027ab0ed22b2702b0f0b2a4db1ab8c9b21fe0182f18d3439",
+      "sha256": "1598df02362388c6d51bfdf5ad16de37d67b7b08fb6d13e420ce32df7fa75caf"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:native:8",
+      "observation_id": "p05:native:8",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "opencode_native",
+        "paths": {
+          "input_total": null,
+          "fresh_input": "input",
+          "cache_read": "cache.read",
+          "cache_write": "cache.write",
+          "output": "output",
+          "reasoning": "reasoning"
+        },
+        "cache": "disjoint",
+        "reasoning": "disjoint",
+        "authority": "native_harness",
+        "added_to_gateway": false,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "native_harness",
+      "added_to_gateway": false,
+      "semantics": {
+        "cache": "disjoint",
+        "reasoning": "disjoint"
+      },
+      "raw": {
+        "total": 11563,
+        "input": 11108,
+        "output": 230,
+        "reasoning": 225,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "fields": {
+        "input_total": 11108,
+        "fresh_input": 11108,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 230,
+        "reasoning": 225,
+        "output_total": 455
+      },
+      "presence": {
+        "input_total": "derived",
+        "fresh_input": "reported",
+        "cache_read": "reported",
+        "cache_write": "reported",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "complete",
+        "reasoning": "complete",
+        "overall": "complete"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "1d4b2560e96fde27ec5100bcf7d80a6463e329ab348df7f5a547de1c9ca32e94",
+      "sha256": "261b26a6448806c8ba104a6bcb9da76a036fedd654ac29018ed4ae38a4fb88d4"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:native:9",
+      "observation_id": "p05:native:9",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "opencode_native",
+        "paths": {
+          "input_total": null,
+          "fresh_input": "input",
+          "cache_read": "cache.read",
+          "cache_write": "cache.write",
+          "output": "output",
+          "reasoning": "reasoning"
+        },
+        "cache": "disjoint",
+        "reasoning": "disjoint",
+        "authority": "native_harness",
+        "added_to_gateway": false,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "native_harness",
+      "added_to_gateway": false,
+      "semantics": {
+        "cache": "disjoint",
+        "reasoning": "disjoint"
+      },
+      "raw": {
+        "total": 11410,
+        "input": 11352,
+        "output": 54,
+        "reasoning": 4,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "fields": {
+        "input_total": 11352,
+        "fresh_input": 11352,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 54,
+        "reasoning": 4,
+        "output_total": 58
+      },
+      "presence": {
+        "input_total": "derived",
+        "fresh_input": "reported",
+        "cache_read": "reported",
+        "cache_write": "reported",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "complete",
+        "reasoning": "complete",
+        "overall": "complete"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "1f66c290c8e57c0b73ad0b317f1e2a97f2ac77207ab4010b12def076421088df",
+      "sha256": "b5c11a85e6929b685accc4c10404e25c11b0af9e4884515594158e67b295d716"
+    },
+    {
+      "schema": "hive.usage_observation/1",
+      "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+      "request_id": "7ffe5061af334381ad1a47e85885b13b:native:10",
+      "observation_id": "p05:native:10",
+      "mode": "per_request",
+      "scope": "request",
+      "included_request_ids": [],
+      "profile": {
+        "name": "opencode_native",
+        "paths": {
+          "input_total": null,
+          "fresh_input": "input",
+          "cache_read": "cache.read",
+          "cache_write": "cache.write",
+          "output": "output",
+          "reasoning": "reasoning"
+        },
+        "cache": "disjoint",
+        "reasoning": "disjoint",
+        "authority": "native_harness",
+        "added_to_gateway": false,
+        "cost": null,
+        "epoch": null,
+        "pricing": null
+      },
+      "authority": "native_harness",
+      "added_to_gateway": false,
+      "semantics": {
+        "cache": "disjoint",
+        "reasoning": "disjoint"
+      },
+      "raw": {
+        "total": 11824,
+        "input": 11746,
+        "output": 78,
+        "reasoning": 0,
+        "cache": {
+          "write": 0,
+          "read": 0
+        }
+      },
+      "fields": {
+        "input_total": 11746,
+        "fresh_input": 11746,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 78,
+        "reasoning": 0,
+        "output_total": 78
+      },
+      "presence": {
+        "input_total": "derived",
+        "fresh_input": "reported",
+        "cache_read": "reported",
+        "cache_write": "reported",
+        "output": "reported",
+        "reasoning": "reported",
+        "output_total": "derived"
+      },
+      "coverage": {
+        "input": "complete",
+        "output": "complete",
+        "cache": "complete",
+        "reasoning": "complete",
+        "overall": "complete"
+      },
+      "issues": [],
+      "cost": {
+        "observed_usd": null,
+        "observed_status": "not_exposed",
+        "estimated_usd": null,
+        "status": "unknown"
+      },
+      "epoch": null,
+      "cumulative": null,
+      "content_sha256": "f11275f1116c004267a1fa075ba7faa2675e468296af94dcf9b91bca4fc991a7",
+      "sha256": "aebaf83ed6bb45afec360008a32b48b0f59d36e055f5ebd7960433b91bc182fe"
+    }
+  ],
+  "aggregate": {
+    "schema": "hive.usage_aggregate/1",
+    "fields": {
+      "input_total": 85389,
+      "fresh_input": null,
+      "cache_read": null,
+      "cache_write": null,
+      "output": 1118,
+      "reasoning": 476,
+      "output_total": 1118
+    },
+    "known": {
+      "input_total": 85389,
+      "fresh_input": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 1118,
+      "reasoning": 476,
+      "output_total": 1118
+    },
+    "field_coverage": {
+      "input_total": "complete",
+      "fresh_input": "unknown",
+      "cache_read": "unknown",
+      "cache_write": "unknown",
+      "output": "complete",
+      "reasoning": "complete",
+      "output_total": "complete"
+    },
+    "units": 10,
+    "coverage": "complete",
+    "cache_coverage": "unknown",
+    "cost": {
+      "observed_usd": null,
+      "observed_known_usd": 0.0,
+      "estimated_usd": null,
+      "status": "unknown",
+      "note": "observed cost is the endpoint's own figure; estimated is a price-table estimate; unknown is not zero; reservation estimates are separate"
+    },
+    "reset_unknown": [],
+    "counted": [
+      {
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:1",
+        "scope": "request",
+        "observation_ids": [
+          "p05:gateway:1"
+        ],
+        "profile": "openai_chat"
+      },
+      {
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:2",
+        "scope": "request",
+        "observation_ids": [
+          "p05:gateway:2"
+        ],
+        "profile": "openai_chat"
+      },
+      {
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:3",
+        "scope": "request",
+        "observation_ids": [
+          "p05:gateway:3"
+        ],
+        "profile": "openai_chat"
+      },
+      {
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:4",
+        "scope": "request",
+        "observation_ids": [
+          "p05:gateway:4"
+        ],
+        "profile": "openai_chat"
+      },
+      {
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:5",
+        "scope": "request",
+        "observation_ids": [
+          "p05:gateway:5"
+        ],
+        "profile": "openai_chat"
+      },
+      {
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:6",
+        "scope": "request",
+        "observation_ids": [
+          "p05:gateway:6"
+        ],
+        "profile": "openai_chat"
+      },
+      {
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:7",
+        "scope": "request",
+        "observation_ids": [
+          "p05:gateway:7"
+        ],
+        "profile": "openai_chat"
+      },
+      {
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:8",
+        "scope": "request",
+        "observation_ids": [
+          "p05:gateway:8"
+        ],
+        "profile": "openai_chat"
+      },
+      {
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:9",
+        "scope": "request",
+        "observation_ids": [
+          "p05:gateway:9"
+        ],
+        "profile": "openai_chat"
+      },
+      {
+        "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+        "request_id": "7ffe5061af334381ad1a47e85885b13b:gateway:10",
+        "scope": "request",
+        "observation_ids": [
+          "p05:gateway:10"
+        ],
+        "profile": "openai_chat"
+      }
+    ],
+    "duplicates": [],
+    "covered": [],
+    "overlap_unknown": [],
+    "native": {
+      "fields": {
+        "input_total": 85389,
+        "fresh_input": 85389,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 642,
+        "reasoning": 476,
+        "output_total": 1118
+      },
+      "known": {
+        "input_total": 85389,
+        "fresh_input": 85389,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 642,
+        "reasoning": 476,
+        "output_total": 1118
+      },
+      "field_coverage": {
+        "input_total": "complete",
+        "fresh_input": "complete",
+        "cache_read": "complete",
+        "cache_write": "complete",
+        "output": "complete",
+        "reasoning": "complete",
+        "output_total": "complete"
+      },
+      "units": 10,
+      "coverage": "complete",
+      "cache_coverage": "complete",
+      "cost": {
+        "observed_usd": null,
+        "observed_known_usd": 0.0,
+        "estimated_usd": null,
+        "status": "unknown",
+        "note": "observed cost is the endpoint's own figure; estimated is a price-table estimate; unknown is not zero; reservation estimates are separate"
+      },
+      "reset_unknown": [],
+      "added_to_gateway": false,
+      "counted": [
+        {
+          "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+          "request_id": "7ffe5061af334381ad1a47e85885b13b:native:1",
+          "scope": "request",
+          "observation_ids": [
+            "p05:native:1"
+          ],
+          "profile": "opencode_native"
+        },
+        {
+          "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+          "request_id": "7ffe5061af334381ad1a47e85885b13b:native:2",
+          "scope": "request",
+          "observation_ids": [
+            "p05:native:2"
+          ],
+          "profile": "opencode_native"
+        },
+        {
+          "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+          "request_id": "7ffe5061af334381ad1a47e85885b13b:native:3",
+          "scope": "request",
+          "observation_ids": [
+            "p05:native:3"
+          ],
+          "profile": "opencode_native"
+        },
+        {
+          "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+          "request_id": "7ffe5061af334381ad1a47e85885b13b:native:4",
+          "scope": "request",
+          "observation_ids": [
+            "p05:native:4"
+          ],
+          "profile": "opencode_native"
+        },
+        {
+          "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+          "request_id": "7ffe5061af334381ad1a47e85885b13b:native:5",
+          "scope": "request",
+          "observation_ids": [
+            "p05:native:5"
+          ],
+          "profile": "opencode_native"
+        },
+        {
+          "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+          "request_id": "7ffe5061af334381ad1a47e85885b13b:native:6",
+          "scope": "request",
+          "observation_ids": [
+            "p05:native:6"
+          ],
+          "profile": "opencode_native"
+        },
+        {
+          "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+          "request_id": "7ffe5061af334381ad1a47e85885b13b:native:7",
+          "scope": "request",
+          "observation_ids": [
+            "p05:native:7"
+          ],
+          "profile": "opencode_native"
+        },
+        {
+          "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+          "request_id": "7ffe5061af334381ad1a47e85885b13b:native:8",
+          "scope": "request",
+          "observation_ids": [
+            "p05:native:8"
+          ],
+          "profile": "opencode_native"
+        },
+        {
+          "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+          "request_id": "7ffe5061af334381ad1a47e85885b13b:native:9",
+          "scope": "request",
+          "observation_ids": [
+            "p05:native:9"
+          ],
+          "profile": "opencode_native"
+        },
+        {
+          "invocation_id": "7ffe5061af334381ad1a47e85885b13b",
+          "request_id": "7ffe5061af334381ad1a47e85885b13b:native:10",
+          "scope": "request",
+          "observation_ids": [
+            "p05:native:10"
+          ],
+          "profile": "opencode_native"
+        }
+      ],
+      "note": "native harness totals are reported beside the authoritative gateway total and never added to it"
+    }
+  },
+  "correction": "Historical P03 gateway summary cache_read=0 was a default. Raw endpoint receipts omit cached_tokens; current readback classifies gateway cache unknown. Native zero is explicitly reported and does not establish gateway cache. Accepted P03 I/O totals and useful outcome unchanged.",
+  "new_model_calls": 0,
+  "canonical_ledger_writes": 0
+}

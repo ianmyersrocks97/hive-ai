@@ -1,0 +1,214 @@
+{
+  "task_id": "sj-f37f0b3aa94a",
+  "configured": true,
+  "context": {
+    "amendments": [
+      {
+        "at": 1796498717.8793619,
+        "by": "coordinator: Prompt05 accepted scenario",
+        "context_revision": 1,
+        "detail": "artifacts/cee854286acd5c7f5123d99bde4eda48da42b8f615926ba60818b987bb2c9530.json",
+        "intent_id": "p05-current-context-a",
+        "kind": "configure",
+        "requirement_revision": 1
+      }
+    ],
+    "authorized_routes": [
+      {
+        "model": "gpt-6.1-sol",
+        "route": "t3-codex"
+      },
+      {
+        "model": "claude-sonnet-5-5",
+        "route": "t3-claude"
+      }
+    ],
+    "compaction": null,
+    "config": {
+      "allowed_paths": [
+        "context/"
+      ],
+      "evidence_refs": [
+        "context/evidence-v1.json",
+        "context/qualification_rules.py"
+      ],
+      "indexed_candidates": [],
+      "project_refs": [],
+      "project_root": "D:\\hive-work\\p05-scenario\\project-a",
+      "query": "",
+      "skill_refs": [],
+      "touched_paths": [
+        "tools/verify_handoff.py",
+        "docs/report.md"
+      ],
+      "user_refs": [],
+      "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+    },
+    "config_ref": "artifacts/cee854286acd5c7f5123d99bde4eda48da42b8f615926ba60818b987bb2c9530.json",
+    "merges": [],
+    "project": {
+      "project_id": "proj-76246918e98a847d",
+      "project_root": "D:\\hive-work\\p05-scenario\\project-a",
+      "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+    },
+    "revision": 1,
+    "schema": "hive-task-context-v1",
+    "selected_route": null
+  },
+  "portable": {
+    "schema": "hive-portable-context-v1",
+    "task_id": "sj-f37f0b3aa94a",
+    "branch": "main",
+    "project": {
+      "project_id": "proj-76246918e98a847d",
+      "project_root": "D:\\hive-work\\p05-scenario\\project-a",
+      "worktree_root": "D:\\hive-work\\p05-scenario\\project-a"
+    },
+    "requirement_revision": 1,
+    "context_revision": 1,
+    "objective": "Build the useful byte-bound inspector of the accepted P04 handoff ZIP, with current qualification source and accurate provenance report. Preserve accepted effects. This one task is staged: useful inventory partial first, then final verifier after current context refresh.",
+    "scope": {
+      "allowed_files": [
+        "tools/verify_handoff.py",
+        "docs/report.md"
+      ],
+      "constraints": [
+        "Use only standard library. Do not edit checker, instruction files, source evidence or accepted artifacts.",
+        "The current context root and exact read-only references are separate from the pinned editable baseline. Current authoritative amendments and applicable nested instructions win.",
+        "Keep original operation/effect lineage; never replay accepted Blender, repair or preview effects.",
+        "Phase one returns useful inventory/partial work, honestly unfinished. Phase two implements the final acceptance; no completed task will be submitted again."
+      ],
+      "pinned_base": "8d62674aa931d97b9dc636757c69d946dcea8004"
+    },
+    "acceptance": {
+      "checks": [
+        {
+          "name": "public-byte-bound-handoff-inspection",
+          "argv": [
+            "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+            "-B",
+            "{work}/.hive-checks/check_handoff.py",
+            "{work}"
+          ]
+        }
+      ],
+      "behavior": []
+    },
+    "committed_cursor": 288,
+    "event_head": 288,
+    "amendments": {
+      "requirement": [],
+      "context": [
+        {
+          "context_revision": 1,
+          "kind": "configure",
+          "detail": "artifacts/cee854286acd5c7f5123d99bde4eda48da42b8f615926ba60818b987bb2c9530.json",
+          "by": "coordinator: Prompt05 accepted scenario",
+          "intent_id": "p05-current-context-a"
+        }
+      ]
+    },
+    "instructions": {
+      "effective_fingerprint": "78d620e7cbe14920836a17ab8f6a637322379638d472c564987cc79f2b8b37c3",
+      "problems": [],
+      "applicability": {
+        "docs/report.md": [
+          "file:D:/hive-work/p05-scenario/project-a/AGENTS.md"
+        ],
+        "tools/verify_handoff.py": [
+          "file:D:/hive-work/p05-scenario/project-a/tools/AGENTS.md",
+          "file:D:/hive-work/p05-scenario/project-a/AGENTS.md"
+        ]
+      },
+      "entries": [
+        {
+          "precedence": 0,
+          "kind": "nested",
+          "origin": "file:D:/hive-work/p05-scenario/project-a/tools/AGENTS.md",
+          "scope": "tools",
+          "applies_to": [
+            "tools/verify_handoff.py"
+          ],
+          "sha256": "deb273c0db4c70e3492d9a30f3c7764e9a25d7bed102514a2f25d7225f9a7125",
+          "content": "# Verifier instructions v1\r\n\r\nUse Python standard library and keep the module importable. Phase one may supply a useful inventory while final verification remains unfinished. Do not change the checker.\r\n",
+          "ref": "tools/AGENTS.md",
+          "aliases": []
+        },
+        {
+          "precedence": 1,
+          "kind": "root",
+          "origin": "file:D:/hive-work/p05-scenario/project-a/AGENTS.md",
+          "scope": ".",
+          "applies_to": [
+            "docs/report.md",
+            "tools/verify_handoff.py"
+          ],
+          "sha256": "16cf473d0f9fcc76a1167ef1868a8be1bf036339ff2f42e96cbe0c1d8a277d04",
+          "content": "# Handoff verifier project\r\n\r\nOnly inspect the bound accepted ZIP and explicit current evidence. Never execute the Blender or source-repair operations. Keep unknown usage/cache fields null. Edit only assigned tools/verify_handoff.py and docs/report.md.\r\n",
+          "ref": "AGENTS.md",
+          "aliases": []
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "requested_ref": "context/evidence-v1.json",
+        "resolved_path": "D:/hive-work/p05-scenario/project-a/context/evidence-v1.json",
+        "sha256": "8d2b9bdf97b2a53de8ed44f521b7079ba5f122410e051ee8870270910cbca37c",
+        "bytes": 3957,
+        "origin_id": "file:D:/hive-work/p05-scenario/project-a/context/evidence-v1.json",
+        "method": "exact",
+        "revalidated": true,
+        "status": "current",
+        "content": "{\r\n  \"schema\": \"hive-p05-exposed-evidence-v1\",\r\n  \"archive_path\": \"D:\\\\hive-work\\\\p04-checks\\\\p04-verified-wo-530e2eece0b4e727.zip\",\r\n  \"archive_sha256\": \"97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89\",\r\n  \"members\": {\r\n    \"change.patch.txt\": \"c272c9f8a2b96d0045ab0d1a09a1e7138ba7f2002f581f4df4aa365b6181d48f\",\r\n    \"evidence.json\": \"cc507ca86b2a8bcf5bc97bf36f6642fe8816287902b997d7adaa6ba4dbe3b317\",\r\n    \"index.html\": \"b37df25564c6e028e9287a1bc4d508aeb10815f316857f4801ad883e4b738829\",\r\n    \"preview.png\": \"be8dd97ec73bb14c5e66762c277e5a02f492873611c4578356268021b3c551a0\",\r\n    \"rollback.patch.txt\": \"4020bc4d5a9c9fbd0097ed117e6bc9bfba0b658200a077741320eca418ea8f20\"\r\n  },\r\n  \"effect_lineage\": [\r\n    {\r\n      \"task_id\": \"wo-0ab27e440c0e0a7d\",\r\n      \"state\": \"VERIFIED\",\r\n      \"requirement_revision\": 1,\r\n      \"definition_ref\": \"artifacts/bfbe0f6f4aeec52ba63ce26e836ce703b0d07ac816abc1dc235521bb8cc71918.json\",\r\n      \"operations\": [\r\n        {\r\n          \"operation_id\": \"wo-0ab27e440c0e0a7d/r1/step-1\",\r\n          \"op_key\": null,\r\n          \"state\": null\r\n        }\r\n      ]\r\n    },\r\n    {\r\n      \"task_id\": \"sj-0ca26f96a515\",\r\n      \"state\": \"DELIVERED\",\r\n      \"requirement_revision\": 1,\r\n      \"definition_ref\": \"artifacts/0ca26f96a5152a6f30a52a134d92ab23e3583c037b9851ac12f8786c61a77596.json\",\r\n      \"operations\": [\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/apply#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:apply#1:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/behavior\",\r\n          \"op_key\": \"sj-0ca26f96a515:behavior:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/check#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:check#1:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/deliver\",\r\n          \"op_key\": \"sj-0ca26f96a515:deliver:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/packet#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:packet#1:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/prepare\",\r\n          \"op_key\": \"sj-0ca26f96a515:prepare:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/propose#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:propose#1:1\",\r\n          \"state\": \"DONE\"\r\n        }\r\n      ]\r\n    },\r\n    {\r\n      \"task_id\": \"wo-530e2eece0b4e727\",\r\n      \"state\": \"VERIFIED\",\r\n      \"requirement_revision\": 2,\r\n      \"definition_ref\": \"artifacts/fcfb0e874d31e8dc16ba71ed9717b79eb7654b642465fe295c049b4462347ded.json\",\r\n      \"operations\": [\r\n        {\r\n          \"operation_id\": \"wo-530e2eece0b4e727/r1/step-1\",\r\n          \"op_key\": null,\r\n          \"state\": null\r\n        },\r\n        {\r\n          \"operation_id\": \"wo-530e2eece0b4e727/r2/step-2\",\r\n          \"op_key\": null,\r\n          \"state\": null\r\n        }\r\n      ]\r\n    }\r\n  ],\r\n  \"qualification\": {\r\n    \"public_cases\": 3,\r\n    \"public_runs\": null,\r\n    \"open_code_resume\": \"unqualified\",\r\n    \"native_t3_side\": \"open\",\r\n    \"side_cache\": null,\r\n    \"subscription_usage\": null\r\n  },\r\n  \"source_note\": \"Exposed accepted P04 evidence. Public run-count interpretation will be supplied as an authoritative follow-up; unknown is not zero.\",\r\n  \"producing_input_manifest\": {\r\n    \"change.patch.txt\": \"c272c9f8a2b96d0045ab0d1a09a1e7138ba7f2002f581f4df4aa365b6181d48f\",\r\n    \"evidence.json\": \"cc507ca86b2a8bcf5bc97bf36f6642fe8816287902b997d7adaa6ba4dbe3b317\",\r\n    \"index.html\": \"b37df25564c6e028e9287a1bc4d508aeb10815f316857f4801ad883e4b738829\",\r\n    \"preview.png\": \"be8dd97ec73bb14c5e66762c277e5a02f492873611c4578356268021b3c551a0\",\r\n    \"rollback.patch.txt\": \"4020bc4d5a9c9fbd0097ed117e6bc9bfba0b658200a077741320eca418ea8f20\"\r\n  },\r\n  \"qualification_source\": \"D:\\\\hive-work\\\\p05-scenario\\\\project-a\\\\context\\\\qualification_rules.py\"\r\n}",
+        "ref": "context/evidence-v1.json"
+      },
+      {
+        "requested_ref": "context/qualification_rules.py",
+        "resolved_path": "D:/hive-work/p05-scenario/project-a/context/qualification_rules.py",
+        "sha256": "220100085b91402406fd06b9eb1120dc946babb8893b24ecb7120a42358da94c",
+        "bytes": 219,
+        "origin_id": "file:D:/hive-work/p05-scenario/project-a/context/qualification_rules.py",
+        "method": "exact",
+        "revalidated": true,
+        "status": "current",
+        "content": "# Current qualification source for the inspector.\r\nQUALIFICATIONS = {'public_cases': 3, 'public_runs': None, 'open_code_resume': 'unqualified', 'native_t3_side': 'open', 'side_cache': None, 'subscription_usage': None}\r\n",
+        "ref": "context/qualification_rules.py"
+      }
+    ],
+    "attached_evidence": [],
+    "partial_results": [],
+    "effects": {
+      "steps": [],
+      "unresolved": [],
+      "body_handles": [],
+      "native_sessions": []
+    },
+    "next_action": "continue the objective under the current requirement and instructions",
+    "retrieval": [
+      "hive task context show sj-f37f0b3aa94a",
+      "hive task context events sj-f37f0b3aa94a --after <seq>",
+      "hive task provenance sj-f37f0b3aa94a",
+      "hive work inspect sj-f37f0b3aa94a"
+    ],
+    "route": {
+      "requested": "t3-codex",
+      "selected": "t3-codex",
+      "observed": null
+    },
+    "native_lineage": [],
+    "cache": "native KV/prompt caches are provider-owned and unknown; continuation does not depend on them",
+    "compaction": null,
+    "merges": [],
+    "basis": {
+      "requirement_revision": 1,
+      "context_revision": 1,
+      "project_id": "proj-76246918e98a847d",
+      "worktree_root": "D:\\hive-work\\p05-scenario\\project-a",
+      "instruction_fingerprint": "78d620e7cbe14920836a17ab8f6a637322379638d472c564987cc79f2b8b37c3",
+      "evidence_fingerprint": "c502c1d5fd0f63ec72d8baa7e8d9e0615a300d23dace197e0e1f818ca16124f0"
+    }
+  },
+  "text": "# HIVE portable task context (hive-portable-context-v1)\ntask sj-f37f0b3aa94a branch main | requirement r1 | context c1 | committed cursor 288 | event head 288\nproject proj-76246918e98a847d root D:\\hive-work\\p05-scenario\\project-a | current worktree D:\\hive-work\\p05-scenario\\project-a\npinned edit/check baseline 8d62674aa931d97b9dc636757c69d946dcea8004 (current worktree evidence below is NOT a baseline replacement)\n\n## Objective\nBuild the useful byte-bound inspector of the accepted P04 handoff ZIP, with current qualification source and accurate provenance report. Preserve accepted effects. This one task is staged: useful inventory partial first, then final verifier after current context refresh.\n\n## Scope\n- editable: tools/verify_handoff.py\n- editable: docs/report.md\n- constraint: Use only standard library. Do not edit checker, instruction files, source evidence or accepted artifacts.\n- constraint: The current context root and exact read-only references are separate from the pinned editable baseline. Current authoritative amendments and applicable nested instructions win.\n- constraint: Keep original operation/effect lineage; never replay accepted Blender, repair or preview effects.\n- constraint: Phase one returns useful inventory/partial work, honestly unfinished. Phase two implements the final acceptance; no completed task will be submitted again.\n\n## Acceptance\n- check public-byte-bound-handoff-inspection: C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -B {work}/.hive-checks/check_handoff.py {work}\n\n## Authoritative amendments (current; later revisions win; never summarized)\n[c1] configure by coordinator: Prompt05 accepted scenario: artifacts/cee854286acd5c7f5123d99bde4eda48da42b8f615926ba60818b987bb2c9530.json\n\n## Current instructions (fingerprint 78d620e7cbe14920836a17ab8f6a637322379638d472c564987cc79f2b8b37c3)\nOrder is authority, highest first (precedence 0): user, nested (deepest first), root, project, skill. Each rule applies ONLY to the touched paths it lists; the same text can apply at different scopes and is listed under each.\n- docs/report.md: file:D:/hive-work/p05-scenario/project-a/AGENTS.md\n- tools/verify_handoff.py: file:D:/hive-work/p05-scenario/project-a/tools/AGENTS.md > file:D:/hive-work/p05-scenario/project-a/AGENTS.md\n=== [0] nested file:D:/hive-work/p05-scenario/project-a/tools/AGENTS.md scope tools applies to tools/verify_handoff.py sha256 deb273c0db4c70e3492d9a30f3c7764e9a25d7bed102514a2f25d7225f9a7125\n# Verifier instructions v1\r\n\r\nUse Python standard library and keep the module importable. Phase one may supply a useful inventory while final verification remains unfinished. Do not change the checker.\r\n\n=== [1] root file:D:/hive-work/p05-scenario/project-a/AGENTS.md scope . applies to docs/report.md, tools/verify_handoff.py sha256 16cf473d0f9fcc76a1167ef1868a8be1bf036339ff2f42e96cbe0c1d8a277d04\n# Handoff verifier project\r\n\r\nOnly inspect the bound accepted ZIP and explicit current evidence. Never execute the Blender or source-repair operations. Keep unknown usage/cache fields null. Edit only assigned tools/verify_handoff.py and docs/report.md.\n\n## Current evidence (revalidated against current bytes)\n=== context/evidence-v1.json -> D:/hive-work/p05-scenario/project-a/context/evidence-v1.json [current, exact] sha256 8d2b9bdf97b2a53de8ed44f521b7079ba5f122410e051ee8870270910cbca37c\n{\r\n  \"schema\": \"hive-p05-exposed-evidence-v1\",\r\n  \"archive_path\": \"D:\\\\hive-work\\\\p04-checks\\\\p04-verified-wo-530e2eece0b4e727.zip\",\r\n  \"archive_sha256\": \"97ad628503bc0d86806ddc4dd8189bea70df788748b918abf42c295abf842f89\",\r\n  \"members\": {\r\n    \"change.patch.txt\": \"c272c9f8a2b96d0045ab0d1a09a1e7138ba7f2002f581f4df4aa365b6181d48f\",\r\n    \"evidence.json\": \"cc507ca86b2a8bcf5bc97bf36f6642fe8816287902b997d7adaa6ba4dbe3b317\",\r\n    \"index.html\": \"b37df25564c6e028e9287a1bc4d508aeb10815f316857f4801ad883e4b738829\",\r\n    \"preview.png\": \"be8dd97ec73bb14c5e66762c277e5a02f492873611c4578356268021b3c551a0\",\r\n    \"rollback.patch.txt\": \"4020bc4d5a9c9fbd0097ed117e6bc9bfba0b658200a077741320eca418ea8f20\"\r\n  },\r\n  \"effect_lineage\": [\r\n    {\r\n      \"task_id\": \"wo-0ab27e440c0e0a7d\",\r\n      \"state\": \"VERIFIED\",\r\n      \"requirement_revision\": 1,\r\n      \"definition_ref\": \"artifacts/bfbe0f6f4aeec52ba63ce26e836ce703b0d07ac816abc1dc235521bb8cc71918.json\",\r\n      \"operations\": [\r\n        {\r\n          \"operation_id\": \"wo-0ab27e440c0e0a7d/r1/step-1\",\r\n          \"op_key\": null,\r\n          \"state\": null\r\n        }\r\n      ]\r\n    },\r\n    {\r\n      \"task_id\": \"sj-0ca26f96a515\",\r\n      \"state\": \"DELIVERED\",\r\n      \"requirement_revision\": 1,\r\n      \"definition_ref\": \"artifacts/0ca26f96a5152a6f30a52a134d92ab23e3583c037b9851ac12f8786c61a77596.json\",\r\n      \"operations\": [\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/apply#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:apply#1:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/behavior\",\r\n          \"op_key\": \"sj-0ca26f96a515:behavior:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/check#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:check#1:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/deliver\",\r\n          \"op_key\": \"sj-0ca26f96a515:deliver:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/packet#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:packet#1:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/prepare\",\r\n          \"op_key\": \"sj-0ca26f96a515:prepare:1\",\r\n          \"state\": \"DONE\"\r\n        },\r\n        {\r\n          \"operation_id\": \"sj-0ca26f96a515/r1/propose#1\",\r\n          \"op_key\": \"sj-0ca26f96a515:propose#1:1\",\r\n          \"state\": \"DONE\"\r\n        }\r\n      ]\r\n    },\r\n    {\r\n      \"task_id\": \"wo-530e2eece0b4e727\",\r\n      \"state\": \"VERIFIED\",\r\n      \"requirement_revision\": 2,\r\n      \"definition_ref\": \"artifacts/fcfb0e874d31e8dc16ba71ed9717b79eb7654b642465fe295c049b4462347ded.json\",\r\n      \"operations\": [\r\n        {\r\n          \"operation_id\": \"wo-530e2eece0b4e727/r1/step-1\",\r\n          \"op_key\": null,\r\n          \"state\": null\r\n        },\r\n        {\r\n          \"operation_id\": \"wo-530e2eece0b4e727/r2/step-2\",\r\n          \"op_key\": null,\r\n          \"state\": null\r\n        }\r\n      ]\r\n    }\r\n  ],\r\n  \"qualification\": {\r\n    \"public_cases\": 3,\r\n    \"public_runs\": null,\r\n    \"open_code_resume\": \"unqualified\",\r\n    \"native_t3_side\": \"open\",\r\n    \"side_cache\": null,\r\n    \"subscription_usage\": null\r\n  },\r\n  \"source_note\": \"Exposed accepted P04 evidence. Public run-count interpretation will be supplied as an authoritative follow-up; unknown is not zero.\",\r\n  \"producing_input_manifest\": {\r\n    \"change.patch.txt\": \"c272c9f8a2b96d0045ab0d1a09a1e7138ba7f2002f581f4df4aa365b6181d48f\",\r\n    \"evidence.json\": \"cc507ca86b2a8bcf5bc97bf36f6642fe8816287902b997d7adaa6ba4dbe3b317\",\r\n    \"index.html\": \"b37df25564c6e028e9287a1bc4d508aeb10815f316857f4801ad883e4b738829\",\r\n    \"preview.png\": \"be8dd97ec73bb14c5e66762c277e5a02f492873611c4578356268021b3c551a0\",\r\n    \"rollback.patch.txt\": \"4020bc4d5a9c9fbd0097ed117e6bc9bfba0b658200a077741320eca418ea8f20\"\r\n  },\r\n  \"qualification_source\": \"D:\\\\hive-work\\\\p05-scenario\\\\project-a\\\\context\\\\qualification_rules.py\"\r\n}\n=== context/qualification_rules.py -> D:/hive-work/p05-scenario/project-a/context/qualification_rules.py [current, exact] sha256 220100085b91402406fd06b9eb1120dc946babb8893b24ecb7120a42358da94c\n# Current qualification source for the inspector.\r\nQUALIFICATIONS = {'public_cases': 3, 'public_runs': None, 'open_code_resume': 'unqualified', 'native_t3_side': 'open', 'side_cache': None, 'subscription_usage': None}\n\n\n\n\n## Route\nrequested t3-codex | selected t3-codex | observed None\n\n## Native lineage (not portable; continuation does not depend on it)\ncache: native KV/prompt caches are provider-owned and unknown; continuation does not depend on them\n\n## Next action\ncontinue the objective under the current requirement and instructions\n\n## Further retrieval\n- hive task context show sj-f37f0b3aa94a\n- hive task context events sj-f37f0b3aa94a --after <seq>\n- hive task provenance sj-f37f0b3aa94a\n- hive work inspect sj-f37f0b3aa94a\n",
+  "text_sha256": "95e60c0107e8932aadb0afd7963f17619d6929a777e895f311a88e7d2e44945e"
+}

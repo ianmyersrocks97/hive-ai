@@ -1,0 +1,411 @@
+{
+ "schema": "p09-terminal-independent-review-v1",
+ "at": 1796582920.4840443,
+ "verdict": "PASS_SCOPED",
+ "scope": "12 gated cases (T1-T4 evaluation, R1-R3 + U1-U5 retention), SAME SOURCE mechanism, controlled_fixture; I1 observational, excluded; no independent dataset, no natural training label",
+ "comparison": "20cd0c2e2c3c08f188504b2f67afe86682a0c1578c7228c29b264b67413ceca0",
+ "candidate": "c5b911d1a5675e92e5e55c0d35ca56b65079c1a06da54ab704ffad66b4e027a6",
+ "incumbent": "6dfac97488597dfe3c420ba049600d921498950bdbc1b00030a8a05b37ad341d",
+ "job": "sj-f732ca364858",
+ "hypothesis": "ol-6016c644f585de41",
+ "identities": {
+  "candidate_sw": "76c4c2655b09c2651b5f7cb84bc594ad00e64e48b2f7e8585350917ac452077c",
+  "incumbent_sw": "0894096e4a614d52add2c1e64b7c4f9d7ba7b8e9b149c213fec421c47ed18f14",
+  "change_patch": "87144259a9594abd4b7be0441047819efdfd120d70e535f11c7fe06315ea1ee7",
+  "rollback_patch": "8b6a110cbe4b96692c29f75f12def0cf77526007db0a71be0bb11cc4880bf479",
+  "checker": "be5f22bb8ad989b34cc63499b432275bb3354ae74865d40b7c27405da62f3a4a",
+  "acceptance": "98a142f8271beff8e74d6fd28fa0b5d0366103d6b59155e76b394407eed29369",
+  "evaluator_manifest": "192e0c7ad4fe56a14ede060457efba1486b442931345329cd711f084fe6adb96",
+  "comparison_freeze_file": "f4c71ed497a858374b799e76dfdde6258c68aa9dc46a01cd720652b545be64b5"
+ },
+ "results": {
+  "candidate_exact_work": {
+   "exit": 0,
+   "groups": {
+    "target": {
+     "passed": 4,
+     "total": 4
+    },
+    "retention": {
+     "passed": 3,
+     "total": 3
+    },
+    "unknown": {
+     "passed": 5,
+     "total": 5
+    }
+   },
+   "binding": {
+    "checker_sha256_matches": true,
+    "dependency_drift": []
+   }
+  },
+  "incumbent_scratch_copy": {
+   "exit": 1,
+   "groups": {
+    "target": {
+     "passed": 0,
+     "total": 4
+    },
+    "retention": {
+     "passed": 3,
+     "total": 3
+    },
+    "unknown": {
+     "passed": 5,
+     "total": 5
+    }
+   },
+   "binding": {
+    "checker_sha256_matches": true,
+    "dependency_drift": []
+   }
+  },
+  "parent_compat_candidate_NOT_CERTIFYING": {
+   "exit": 0,
+   "groups": {
+    "target": {
+     "passed": 4,
+     "total": 4
+    },
+    "retention": {
+     "passed": 3,
+     "total": 3
+    },
+    "unknown": {
+     "passed": 5,
+     "total": 5
+    }
+   },
+   "binding": {
+    "checker_sha256_matches": true,
+    "dependency_drift": [
+     "src/hive/executable_skills.py"
+    ]
+   },
+   "label": "ES-only drift (P12 shared reader 445152...); same frozen checker, drift reported not weakened"
+  },
+  "parent_incumbent_NOT_CERTIFYING": {
+   "exit": 1,
+   "groups": {
+    "target": {
+     "passed": 0,
+     "total": 4
+    },
+    "retention": {
+     "passed": 3,
+     "total": 3
+    },
+    "unknown": {
+     "passed": 5,
+     "total": 5
+    }
+   },
+   "binding": {
+    "checker_sha256_matches": true,
+    "dependency_drift": [
+     "src/hive/executable_skills.py"
+    ]
+   }
+  },
+  "forward_rollback": true,
+  "parent_apply_equals_candidate": true,
+  "tests": {
+   "S1_source_workflow": {
+    "cand": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0
+    },
+    "inc": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0
+    },
+    "parent_cand": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0
+    },
+    "parent_inc": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0
+    }
+   },
+   "S2_disk": {
+    "cand": {
+     "passed": 34,
+     "failed": 0,
+     "skipped": 0
+    },
+    "inc": {
+     "passed": 34,
+     "failed": 0,
+     "skipped": 0
+    },
+    "parent_cand": {
+     "passed": 34,
+     "failed": 0,
+     "skipped": 0
+    },
+    "parent_inc": {
+     "passed": 34,
+     "failed": 0,
+     "skipped": 0
+    }
+   },
+   "S3_source_nearby": {
+    "cand": {
+     "passed": 40,
+     "failed": 0,
+     "skipped": 0
+    },
+    "inc": {
+     "passed": 40,
+     "failed": 0,
+     "skipped": 0
+    },
+    "parent_cand": {
+     "passed": 40,
+     "failed": 0,
+     "skipped": 0
+    },
+    "parent_inc": {
+     "passed": 40,
+     "failed": 0,
+     "skipped": 0
+    }
+   }
+  },
+  "test_regressions_candidate_vs_incumbent": {
+   "S1_source_workflow:inc->cand": {},
+   "S1_source_workflow:parent_inc->parent_cand": {},
+   "S2_disk:inc->cand": {},
+   "S2_disk:parent_inc->parent_cand": {},
+   "S3_source_nearby:inc->cand": {},
+   "S3_source_nearby:parent_inc->parent_cand": {}
+  }
+ },
+ "probes_non_gating": {
+  "stageA": {
+   "incumbent_copy": {
+    "pid": 25312,
+    "start_token": "134410562091405899",
+    "exit": 0,
+    "seconds": 16.6,
+    "results": {
+     "E1_harness_route_exhaustion_completed_turns": {
+      "job_state": "FAILED",
+      "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: native turn finished without edits",
+      "hold": [
+       "UNCERTAIN",
+       "unknown"
+      ],
+      "rid": "df-3e1cc7abe88c",
+      "model_calls": 0
+     },
+     "E3_calledprocesserror_outside_prepare": {
+      "job_state": "FAILED",
+      "reason": "CalledProcessError: Command '['git', 'status']' returned non-zero exit status 1.",
+      "hold": [
+       "UNCERTAIN",
+       "unknown"
+      ],
+      "rid": "df-585ebfafaef5",
+      "model_calls": 1
+     },
+     "E5_exhaustion_with_detached_check_grandchild": {
+      "job_state": "FAILED",
+      "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: spawns-detached-writer CHECK_FAILED (exit 1, 0.06s)",
+      "hold": [
+       "UNCERTAIN",
+       "unknown"
+      ],
+      "rid": "df-76903d9d658c",
+      "model_calls": 3,
+      "after": {
+       "marker_written_after_run_job_returned": true
+      }
+     }
+    },
+    "stderr_tail": ""
+   },
+   "candidate_copy": {
+    "pid": 40108,
+    "start_token": "134410562257745718",
+    "exit": 0,
+    "seconds": 15.4,
+    "results": {
+     "E1_harness_route_exhaustion_completed_turns": {
+      "job_state": "FAILED",
+      "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: native turn finished without edits",
+      "hold": [
+       "RELEASED",
+       "error"
+      ],
+      "rid": "df-2f690d6ba9c2",
+      "model_calls": 0
+     },
+     "E3_calledprocesserror_outside_prepare": {
+      "job_state": "FAILED",
+      "reason": "CalledProcessError: Command '['git', 'status']' returned non-zero exit status 1.",
+      "hold": [
+       "UNCERTAIN",
+       "unknown"
+      ],
+      "rid": "df-733070cde9ff",
+      "model_calls": 1
+     },
+     "E5_exhaustion_with_detached_check_grandchild": {
+      "job_state": "FAILED",
+      "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: spawns-detached-writer CHECK_FAILED (exit 1, 0.06s)",
+      "hold": [
+       "RELEASED",
+       "error"
+      ],
+      "rid": "df-5dc36824d8b5",
+      "model_calls": 3,
+      "after": {
+       "marker_written_after_run_job_returned": true
+      }
+     }
+    },
+    "stderr_tail": ""
+   }
+  },
+  "retry_path": {
+   "incumbent_copy": {
+    "pid": 2856,
+    "start_token": "134410564792391201",
+    "exit": 0,
+    "out": {
+     "first_run": {
+      "state": "FAILED",
+      "blocker_kind": "failed",
+      "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply held no JSON object with an edits list",
+      "hold": [
+       "UNCERTAIN",
+       "unknown"
+      ],
+      "rid": "df-d4b832b3425f",
+      "active_holds": [
+       "df-d4b832b3425f"
+      ]
+     },
+     "after_retry_run": {
+      "state": "BLOCKED",
+      "blocker_kind": "disk",
+      "reason": "disk admission: operation sj-225407b34ddf:disk holds uncertain disk reservation df-d4b832b3425f: confirm_released with authority and evidenc",
+      "hold": [
+       "UNCERTAIN",
+       "unknown"
+      ],
+      "rid": "df-d4b832b3425f",
+      "active_holds": [
+       "df-d4b832b3425f"
+      ]
+     },
+     "model_calls": 3
+    },
+    "stderr_tail": ""
+   },
+   "candidate_copy": {
+    "pid": 5176,
+    "start_token": "134410564817303911",
+    "exit": 0,
+    "out": {
+     "first_run": {
+      "state": "FAILED",
+      "blocker_kind": "failed",
+      "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply held no JSON object with an edits list",
+      "hold": [
+       "RELEASED",
+       "error"
+      ],
+      "rid": "df-cfba37105295",
+      "active_holds": []
+     },
+     "after_retry_run": {
+      "state": "FAILED",
+      "blocker_kind": "failed",
+      "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: the reply held no JSON object with an edits list",
+      "hold": [
+       "RELEASED",
+       "error"
+      ],
+      "rid": "df-245080e2e225",
+      "active_holds": []
+     },
+     "model_calls": 3
+    },
+    "stderr_tail": ""
+   }
+  }
+ },
+ "real_run_path": {
+  "canonical_job_readonly": {
+   "state": "DELIVERED",
+   "outcome": "VERIFIED",
+   "disk_lease": "dk-01c6aa0862a3",
+   "hold": {
+    "state": "RELEASED",
+    "outcome": "ok",
+    "op_key": "sj-f732ca364858:disk"
+   },
+   "steps": {
+    "apply#1": "DONE",
+    "behavior": "DONE",
+    "check#1": "DONE",
+    "deliver": "DONE",
+    "packet#1": "DONE",
+    "prepare": "DONE",
+    "propose#1": "DONE"
+   },
+   "usage": {
+    "active_s": 0.0,
+    "calls": 0,
+    "harness_invocations": 1,
+    "in": 0,
+    "out": 0,
+    "unknown": [
+     {
+      "coverage": "unknown",
+      "dimensions": [
+       "active_s",
+       "calls",
+       "in",
+       "out"
+      ],
+      "invocation_id": "a92e4b9be9ee4bdaaa920aaaae8d7077"
+     }
+    ]
+   }
+  },
+  "note": "supervisor.run_source_job -> source_workflow.run_job(self.s, jid) is the only runtime caller; fx flag only changes the df-/dk- record prefix"
+ },
+ "limits": [
+  "E5: a check command that detaches a background writer and exits non-zero is classified known-no-writer after exhaustion; the detached writer wrote 9s later (incumbent kept UNCERTAIN). Tagging asserts attempts completed, not that the check process tree is gone. Narrow, not gated, not fixed.",
+  "I1: behaviour-evidence RuntimeError still leaves UNCERTAIN (untagged) in both; not required",
+  "E1: harness-route exhaustion (completed fake turns) now releases the job hold as error; native writers are covered by the adapter own harness-disk holds, but the real adapter/T3 path was not exercised (no adapter measurement)",
+  "candidate diff = 4 semantic hunks + 17 EOL-only lines (21 stray LF lines normalized to CRLF by runtime); bytes exact in deliver/final",
+  "evaluator trust: checker author and this evaluator are the same Sonnet 5.5 role family, independent of the separate native candidate author; same-source mechanism only",
+  "not run: real-store non-fixture run_job with a model, GPU, adapter measurement; job own 71s check is non-certifying"
+ ],
+ "holds": {
+  "stageA": "dk-179edbfdf051 RELEASED ok",
+  "stageB": "dk-7d78cb271e0d RELEASED ok",
+  "stageC": "dk-4acff758a7a2 RELEASED ok",
+  "root": "dk-bb2e4055a3ec RESERVED live pid 21792 token 134410452943140077 before/after"
+ },
+ "artifacts": {
+  "p09-terminal-independent-candidate-check.json": "d738306dc6b3f25b10efc26791e71b65c65d31adca1037bc570886fc2eb774b8",
+  "p09-terminal-independent-incumbent-check.json": "e4ed79a08f188296b857c266bfb420565907e6197de84ee3f161358f5370c79b",
+  "p09-terminal-independent-parent-compat-check.json": "ae20f875bc3ba282a9ebe312eb479b3dd62c81aa271c938f5e18171c46121716",
+  "p09-terminal-independent-parent-incumbent-check.json": "03fce6539f8fa81151386a9010b6c934e6848bef4de497fabb474d52982ebc1a",
+  "p09-terminal-independent-receipts.json": "5e18fdf375c98f840bb065a856f4ce7c0aca2d16d6f85bab8c365ee49d81dbb0",
+  "p09-terminal-independent-retry-probe.json": "acc7661e1100fd5c60ecd3efa63942038b32e87daac7a58094f010d6e29585cf",
+  "p09-terminal-independent-stageA.json": "a1a18c0a76258bf9eb52116a41a58064cfb798d65d18821b2374c625c198d59e",
+  "p09-terminal-independent-tests.json": "b46a0420c4d86a26e3453f6b83654f61921500fa5b390e720ac62378ff78051e"
+ }
+}

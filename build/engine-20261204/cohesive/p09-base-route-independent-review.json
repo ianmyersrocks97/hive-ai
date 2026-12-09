@@ -1,0 +1,54 @@
+{
+  "schema": "p09-base-route-independent-review-v1",
+  "verdict": "NOT_READY_AS_IS: fix B1 (and I1) before the first real run; core lifecycle sound; first job admits with GPU idle",
+  "acceptance_claimed": false,
+  "target": {"cwd": "C:/hive-work/cmp", "git_root": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87"},
+  "reviewed_hashes": {
+    "src/hive/m2_model.py": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba",
+    "src/hive/source_workflow.py": "6aae7c3904f2cabf63542d74300c8fc8f270a381a449ae9170fca0cd112fe454",
+    "src/hive/supervisor.py": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7",
+    "src/hive/source_model_service.py": "e1e8bafb59956cda238c8f9bea4da7496d4e68bbb4b86e7814e661b758f4c6f8",
+    "tests/test_source_model_service.py": "f0b026c7982597a2e51be4b146eda2721258e5f90eae84f54c3a8ed40fd197d8",
+    "src/hive/adapter_runtime.py": "643ee8162fd1b31cb39d75e707b6e24e7b6089d008a159366e0256ee1dd5df15",
+    "src/hive/adapter_learning.py": "374730b4dd950f74f6a0ad23a1832ca23da143cb95942b9d7523040d30055841"
+  },
+  "diff_baselines": {"m2_model+source_workflow": "build/engine-20261204/cohesive/p09-run003-frozen-source (b7d0a441.., 0894096e..)", "supervisor": "D:/hive-jobs/sj-f732ca364858/work/src/hive/supervisor.py (05c5ea57..)"},
+  "write_authority": {"rid": "dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_token_equal": true, "checked": "before probes and immediately before writing these two files (ReadOnlyStore, closed)"},
+  "eligibility_question": {
+    "answer": "ADMITS with GPU idle; blocks only on a live GPU lease",
+    "evidence_class": "REPRODUCED (fixture accounting, same _check/status code)",
+    "results": {"parent_only": [true, null], "parent_and_joined_child": [true, null], "live_by_device": {"cpu": ["parent", "child"], "gpu": []}, "second_cpu_parent": "refused", "live_gpu_lease": [false, "another lease is live"]},
+    "shared_fix_needed_for_first_run": false,
+    "warning": "author's CPU-aware eligibility must also exclude the parent rid; physical_demand=CPU0 alone would self-block on the parent"
+  },
+  "findings": [
+    {"id": "B1", "severity": "blocker", "evidence_class": "REPRODUCED", "files": ["src/hive/source_workflow.py:_recover_reply", "src/hive/source_model_service.py:recovered", "src/hive/m2_model.py:Model.call (logs ok before echo/model-id checks)"],
+     "summary": "ServiceError after settlement or crash before finish_call: _step reconciles FAILED_RETRYABLE/STARTED via _recover_reply, which accepts the ok row and applies its edits regardless of live_service_proof/binding_verified",
+     "probe": {"echo_equal_no_after_event": {"returned": true, "live_service_proof": false, "binding_verified": true, "edits_applied": true}, "echo_mismatch_no_after_event": {"returned": true, "live_service_proof": false, "binding_verified": false, "edits_applied": true}},
+     "fix": "recovered(): match `after` only with same request_sha256, binding_verified is True and request_binding == pin; _recover_reply(): for hive_binding requests skip the row unless live_service_proof and binding_verified; add 2 tests (probe cases must return None)"},
+    {"id": "I1", "severity": "important", "evidence_class": "static (arithmetic)", "files": ["src/hive/source_model_service.py:_launch"],
+     "summary": "expired work_lease (PAUSED / LEASE_EXPIRED / dead-owner RUNNING picked by next_runnable) yields timeout_s=1, launch refused, job BLOCKED at propose; fresh QUEUED unaffected",
+     "fix": "left = wl['expires_at']-time.time() if wl.get('expires_at') and wl['expires_at'] > time.time() else SW.LEASE_S; timeout_s = int(min(SW.LEASE_S, max(1.0, left)))"},
+    {"id": "I2", "severity": "important", "evidence_class": "static", "files": ["src/hive/m2_model.py:source_call", "src/hive/source_workflow.py:_propose"],
+     "summary": "base-only cap ValueError / PromptTooLarge are uncaught by _propose: job FAILED terminal (nothing sent, lease settled error)",
+     "fix": "precondition for first run (limits <=2048/512, packet prompt_bound <=2048); optionally map to Blocked(kind=model)"},
+    {"id": "N1", "severity": "nit", "summary": "check_pin M.Refused / list_models Invalidated get gpt-oss LM Studio next_action"},
+    {"id": "N2", "severity": "nit", "summary": "ServiceError after ok settlement skips _bump (job usage undercount; lease ledger correct)"},
+    {"id": "N3", "severity": "nit", "summary": "service starts before claim/eligibility/disk and lives for the whole run_job (wasted load on early park; RAM held during checks)"},
+    {"id": "N4", "severity": "nit", "summary": "job-level harness override with base-only contract backend starts an unused service"}
+  ],
+  "verified_correct": ["source_call order: before_call -> caps -> apply_backend -> one joined RL.reserve -> Model(occupancy_parent) -> check_pin -> before event -> ticket -> _gated_fetch validate/bound-ticket/claim -> send", "default/harness/gpt-oss calls byte-identical (no service kwarg unless bound)", "PeftEngine Serving response fields match finish_call/Model.call usage", "_launch mirrors run_fixture serve section; no train/run_fixture reachable", "unknown/timeout child held then settled in full by Operation._settle_joined after confirmed exit; unconfirmed exit keeps CPU-only holds", "deadline/watchdog/expiry handling", "fence binding uses all five claim fields", "supervisor orders path and executable_skills run_job untouched; base-only there -> ServiceRequired -> BLOCKED, no fallback"],
+  "canonical_slot_reuse": {
+    "proposal": "build/engine-20261204/cohesive/p09-base-route-backend-proposal.json", "proposal_sha256": "4587176d44c2f5a0d7fff895b7b001210afe762dbba2cbce1a5613afa5fd317d", "applied": false,
+    "assessment": "acceptable with conditions",
+    "observed_readonly": {"base_artifact_48eef8_in_c5d": false, "SP_active": null, "current_checkpoint": null, "is_fixture": false, "C_free_mib": 19840, "D_free_mib": 5701},
+    "conditions": ["put_artifact(base_record) must return exactly artifacts/48eef8bc...a5f.json; then dry-run SMS._resolve(backend) (no launch, no torch)", "store-global SP.active/current_checkpoint: any canonical activation disables base-only (fail-closed; record as intended coupling)", "service roots C:/hive-work/demo/service-<nonce> outside c5d; ~260 MiB demand on C:", "endpoint exactly /v1, port 27121 listener-free; file parent = snapshot revision dir; bytes 1503300328 -> 5017 MiB; zero pricing present"]
+  },
+  "preconditions_first_run": ["B1 fixed (I1 recommended), hashes frozen, supervisor restarted onto them", "config+approval applied, gate [], base artifact present, SMS._resolve dry-run OK", "no live GPU lease at claim; no cpu live/UNKNOWN holds; no lifecycle_unknown/resident_uncertain", "active campaign authorization or remaining.active_s >= 1800 + call timeout + margin", "OBS not running; idle cores >=4; RAM >= ram_reserve_mib+5017; port 27121 free", "fresh QUEUED job (work_lease None); limits <=2048/512; packet prompt_bound <=2048; no resident_context/collect_stats/background/trial"],
+  "probes": [
+    {"scratch": "C:/hive-work/p09-checks/p09-base-review-20261206T112728", "da_rid": "dk-9160967b18bf", "state": "RELEASED", "outcome": "error", "note": "overlay copy for a 4th-test baseline failed on long .hive paths; partial overlay/ left in place (not deleted); superseded by root's test correction"},
+    {"scratch": "C:/hive-work/p09-checks/p09-base-review2-20261206T113917", "da_rid": "dk-3f63e4b63b1e", "state": "RELEASED", "outcome": "ok", "result": "probe-result.json"}
+  ],
+  "root_test_corrections": {"reported": "54/54 at p09-checks/operational-20261206T112521; cohesive/p09-base-route-regression-corrections.json", "independently_verified": false, "source_regression_flagged": false},
+  "worker": {"model": "Claude Opus 5.5", "effort": "high", "billing": "authorized subscription, $0 extra", "native_tokens": "unknown", "cache": "unknown", "nested_agents": 0}
+}

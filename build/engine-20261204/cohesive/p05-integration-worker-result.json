@@ -1,0 +1,70 @@
+{
+  "schema": "hive-p05-integration-worker-result-v1",
+  "worker": {"requested": "claudeAgent/claude-opus-5-5", "role": "Prompt05 sole shared integration owner", "usage": "unknown (not exposed to this worker)", "nested_delegation": false},
+  "target": {"cwd": "C:/hive-work/cmp", "branch": "build/prototype", "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87", "p04_dirty_aggregate_preserved": true, "reset": false},
+  "changed_files_sha256": {
+    "src/hive/task_context.py (new)": "ffb77ff7cbea3c540fd133d63d1acfb554dc058a3283ce025c31dcfb33dbcee1",
+    "src/hive/task_packet.py": "41876380cc2f52b72e8581a950a210f23f16aa41e5906d02158d00cfbb8a2c26",
+    "src/hive/source_workflow.py": "8a71f308b848f00b1cb1638f433cb11f81a9284d9a86142f62e5662e461cdc97",
+    "src/hive/compositions.py": "08e767b91c60b240050a3da15b6338a112b5b619cb1f22dfa77affcb2db159fc",
+    "src/hive/storage.py": "011dfd092f0f34ccd7c0385a8ba7a10b78206b47c477150cef52bea5a8b22e92",
+    "src/hive/side_tasks.py": "42ad971ca1cf51bd205123b5e89253a5c0d63c6759a3d584c94e578d584d0b30",
+    "src/hive/memory_store.py": "ea0e839400df8ed63d493d6f20194eaaabd51fdb907146dd81ecfb90a8d94ad9",
+    "src/hive/harness_adapter.py": "9a9de891329c8f65ea07b1227d26c634388b8aea19d4773f22f64946ece254f5",
+    "src/hive/harness_bridge.py": "c9ce09788725aaf5e53d1f382889337278fa3b88eb2d4b5c89538cf905e72a1e",
+    "src/hive/task_control.py": "81568d074d484b29948dde36842c1acc97a140f4a6210ac1917c1f06e21bd6b4",
+    "src/hive/task_cli.py": "50a25b2f018ce726474908849bcdb1745bde4cade9874e6c0edefdb72badd6f2",
+    "src/hive/console.py": "3913cd975dd7b5e10539c6d4a9a740574981784caed516d015ba5a551809c2a8",
+    "tests/test_task_context.py (new)": "746acece0fa2fa106c6b9d608cd126a6c8b0d09c4f7829e8067bcf726f40b8e7",
+    "tests/test_p05_dispatch.py (new)": "2cf7f3b9c1e6436c6623ad7c08a586058e788210380ebbba3a72fef29210fa04",
+    "tests/test_p05_projects.py (new)": "dd7583c79ad93ff5a7a4a62552a956b3d7f01b82bf7a2b5442bae1ba2332ca2f",
+    "docs/TASK_CONTEXT_RUNBOOK.md (new)": "b88757fc909be84545a5010118c4493ba6dcf390bf05b2dc50c9d967e96d4ca0"
+  },
+  "not_edited": ["src/hive/context_sources.py", "tests/test_context_sources.py", "src/hive/usage_ledger.py", "src/hive/harness_proxy.py", "tests/test_usage_semantics.py", "tests/test_usage_ledger.py", "tests/test_harness_proxy.py", "src/hive/m2_model.py", "src/hive/resource_leases.py", "src/hive/disk_admission.py", "src/hive/work_orders.py", "src/hive/console.html", "cohesive runtime scripts/reports"],
+  "verification": {
+    "wrapper": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe -X utf8 build/engine-20261204/cohesive/p05-check.py LABEL --mib N -- TESTS (PYTHONPATH=src, PYTHONDONTWRITEBYTECODE=1)",
+    "final": [
+      {"label": "integ5", "receipt": "build/engine-20261204/cohesive/p05-integ5-a7f22e52.json", "tests": 283, "failures": 0, "skipped": 3, "same_source": true,
+       "files": "test_task_context, test_p05_dispatch, test_p05_projects, test_harness_bridge, test_harness_controls, test_harness_adapter, test_p04_source_dispatch, test_p04_composition_context, test_source_workflow, test_side_tasks, test_task_control, test_task_cli, test_console, test_compositions, unit/test_memory_store, test_usage_semantics, test_context_sources, test_usage_ledger, test_harness_proxy",
+       "skips": "2 file-symlink privilege skips in test_context_sources + 1 pre-existing skip"},
+      {"label": "integ6", "receipt": "build/engine-20261204/cohesive/p05-integ6-cfc4fe57.json", "tests": 433, "failures": 0, "skipped": 1, "same_source": true,
+       "files": "test_work_orders, test_body_jobs, test_body_recovery_regressions, test_side_resources, test_composition_citations, test_composition_maintenance, test_harness_resident_capture, test_m2_harness, tests/unit"}
+    ],
+    "note": "integ5 ran after the last source edit (provenance precedence/applies_to + rendered scope/order); integ6 ran on the same source. Earlier iterations integ1-integ4 were test-only fixes (CRLF write_text artifact, mkdir, aggregate schema keys). Fixture-only: no model, native CLI, T3, canonical job or runtime scenario executed."
+  },
+  "implemented": {
+    "canonical_context": "record.context under the existing source/work-order record; configure (expected context revision + intent receipts) binds project/worktree roots, touched paths, user/project/skill refs, evidence refs/query/index hints/allowed paths and authorized route options {route, model}; context revision distinct from requirement revision; typed events context.configured/route_selected/compaction_installed/branch_merged; refusals are evidence-only events",
+    "capture_and_boundary": "capture() calls context_sources.resolve_instructions/retrieve_current live; refused instructions, retrieval refusal and missing/error/refused EXACT (required) refs fail closed; stale optional index hints may stay missing beside valid lexical evidence; basis = requirement/context revision, project id, worktree root, instruction fingerprint, evidence fingerprint",
+    "portable_packet": "task_packet.PORTABLE_SCHEMA hive-portable-context-v1 + render_portable_text (verbatim text; precedence/applies_to/applicability and the authority order explained; all requirement amendments whole; context amendments; current evidence; partial results; original operation/invocation lineage incl. superseded steps; unresolved effects; native_sessions (health unobserved, not Body); body_handles only from canonical work-order Body records; requested/selected/observed route; retrieval commands; cache unknown); no token cap of its own",
+    "source_dispatch": "_packet renders/stores portable_context at packet#n, records context basis + measure in the packet; harness routes with a context use the actual endpoint window (opencode-local context_length; T3 provider-owned) instead of legacy 4096; direct local path unchanged; _rebase_packet supersedes a built-but-unproposed packet when the live basis moved; dispatch_basis adds context_revision only for records with a context (old in-flight packets unchanged); dispatch_inputs(complete) removes last-three/four limits and truncation on the P05 path; per-operation deadlines unchanged",
+    "compositions": "configured work orders add live portable_context to the decision payload; instruction/evidence fingerprints bind the decision key; dispatch start check still uses dispatch_basis; deadlines unchanged",
+    "route_selection": "select_route: revision-bound amendment to an already-authorized route; effective_harness binds the authorized model (local pinned; T3 explicit or '<provider>/host-selected'); contract never mutated; bridge validates request harness == effective selection and packet route",
+    "t3_bridge": "build_t3_brief(req, packet_text) carries the exact digest-bound packet text (refuses mismatching text); supply_host_result re-captures the live basis (not echoed hashes) and keeps stale receipts as an immutable artifact (receipts_ref); _adopt performs the same live readback before apply/check; no HIVE-callable T3 endpoint claimed",
+    "compaction": "prepare_compaction binds task/branch, through_seq (actual event head incl. evidence-only), paginated prefix digest, evidence fingerprint, instruction fingerprint, requirement/context revisions; install re-validates all at the request boundary, refuses stale (evidence), keeps later suffix exactly once by event id, never prunes, does not bump context revision",
+    "branch_merge": "producing basis derived from the immutable artifact (harness result/reply/receipts via canonical invocation + dispatched packet basis; generic envelope must embed basis {task_id, branch_id, requirement_revision, context_revision}); supplied basis relabel refused as stale evidence; stale results evidence-only; exact replay (intent or branch+digest+metadata) returns receipt; changed result under same branch id refused; explicit supersedes; kinds working/episode/claim/skill/evidence/partial; no tool execution",
+    "usage": "_harness_receipt appends normalize_usage observations (gateway proxy summary; native OpenCode beside it added_to_gateway false; T3 thread usage added_to_gateway false) to the store's existing usage-ledger.jsonl; absent stays None; redelivery appends nothing; observation ids bound on the invocation; context_work() reports packets, portable bytes, repeated evidence dispatches, retrieval reads and aggregate_usage; m2_model conservative cost math untouched",
+    "provenance_projects": "provenance(task, artifact_ref) resolves each dispatch's packet/portable text/instructions (precedence, applies_to)/evidence/requested-selected-observed route and an artifact's exact producing step, input packet, reply and check receipt, plus context_work; projects() are views over canonical task bindings; set_project_reference detaches/labels only; exposed via task_control facade, `hive task context|provenance|projects|project`, and GET /api/canonical/context|provenance|projects + POST /api/canonical/project",
+    "memory_provenance": "MemoryStore.store_verified(provenance={kind: working|episode|claim|skill, origin_id, sha256?, task_id?, supersedes?}) optional, validated, kept in payload metadata and index",
+    "storage": "Store.event_head(job_id) incl. evidence-only; Store.iter_events paginated"
+  },
+  "scenario_api_for_coordinator": [
+    "TC.configure(store, jid, expected_context_revision=0, intent_id=..., project_root=..., touched_paths=[...], evidence_refs=[...], authorized_routes=['t3-codex', {'route': 't3-claude', 'model': '<actual>'}])",
+    "SW.run_job -> BLOCKED(host); HB.pending_requests(store)[0].host_request.brief = packet-bearing brief; HB.supply_host_result(store, iid, receipts); SW.run_job(..., until='packet#2') leaves check#1 failed/unfinished",
+    "ST.steer (late correction, requirement r2); dirty rename+edit -> required exact ref blocks until TC.configure(expected_context_revision=1, evidence_refs=[current ref]) acknowledges it; nested AGENTS change detected by fingerprint",
+    "TC.select_route(store, jid, 't3-claude', expected_context_revision=N, intent_id=...)",
+    "TC.prepare_compaction -> change -> TC.install_compaction refused (Stale) -> prepare again -> install",
+    "TC.merge_branch stale/relabel refusal + exact replay; SW.run_job -> new propose#2 operation (r2) on t3-claude, original propose#1 lineage retained; supply receipts; run_job to completion",
+    "TC.provenance / TC.context_work / `hive task provenance` after restart"
+  ],
+  "caveats": [
+    "context_sources rename detection is exact-hash only: a rename+edit of a required exact ref blocks dispatch until the operator reconfigures the current ref (by design; documented).",
+    "A route switch mid-step is not supported: the selection applies to the next packet; an unresolved invocation of the earlier route still needs its own recover/supersede.",
+    "T3 brief reuses the bridge packet text, whose tool wording targets OpenCode; the brief adds a note that the child returns final file contents only.",
+    "Rendered event lines without compaction list every typed event (one line each); compaction is what shortens long histories.",
+    "Surface (CLI/HTTP) scrub truncates strings to 4000 chars; full text via portable_ref/text_sha256 or the Python facade.",
+    "A05 ACP not exercised (host-callback profile does not need it); native resume/UI reconnect/cache continuity not implemented here; real two-harness scenario, reports and live controls are coordinator-owned and NOT executed by this worker.",
+    "Opencode-local native usage observation maps the harness summary keys (in/out/cache_read/cache_write/reasoning); not verified against a live native payload in this assignment."
+  ],
+  "ownership": "RELEASED: all P05 shared source/test/doc paths listed above are released to the coordinator.",
+  "constraints_kept": "no reset, no rebind/worktree/provider switch, no installs, no broad suite, no model/native/T3 calls, no canonical job, no push/publication/MOM edits, no cleanup, no evaluator or reserved TV inputs read"
+}

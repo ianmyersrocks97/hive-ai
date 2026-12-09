@@ -1,0 +1,19 @@
+[plugin vite:resolve] Module "os" has been externalized for browser compatibility, imported by "C:/hive-work/opengame-native-04d426f/node_modules/recast/lib/util.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+[plugin vite:reporter] 
+(!) C:/hive-work/opengame-native-04d426f/studio/src/motion/tracking.ts is dynamically imported by C:/hive-work/opengame-native-04d426f/studio/src/motion/reporting.ts, C:/hive-work/opengame-native-04d426f/studio/src/motion/studioTracking.ts, C:/hive-work/opengame-native-04d426f/studio/src/motion/studioTracking.ts, C:/hive-work/opengame-native-04d426f/studio/src/webmcp/tracking.ts but also statically imported by C:/hive-work/opengame-native-04d426f/studio/src/motion/BalanceEntry.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/BlackFridayTopBanner.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/ExploreBlackFridayHero.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/Magi2LaunchModal.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/MotionApp.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/MotionStudioHost.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/MotionTemplateShelf.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/PricingEntry.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/PrivacySettings.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/StartEntry.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/StudioShellHost.tsx, C:/hive-work/opengame-native-04d426f/studio/src/motion/WorkspaceFrame.tsx, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) C:/hive-work/opengame-native-04d426f/studio/src/components/editor/domEditingLayers.ts is dynamically imported by C:/hive-work/opengame-native-04d426f/studio/src/components/editor/OffCanvasIndicators.tsx but also statically imported by C:/hive-work/opengame-native-04d426f/studio/src/components/editor/PropertyPanel.tsx, C:/hive-work/opengame-native-04d426f/studio/src/components/editor/domEditInlineText.ts, C:/hive-work/opengame-native-04d426f/studio/src/components/editor/domEditing.ts, C:/hive-work/opengame-native-04d426f/studio/src/components/editor/marqueeCommit.ts, C:/hive-work/opengame-native-04d426f/studio/src/components/editor/offCanvasIndicatorGeometry.ts, C:/hive-work/opengame-native-04d426f/studio/src/hooks/domEditTextCommitPlan.ts, C:/hive-work/opengame-native-04d426f/studio/src/webmcp/tools/lookTools.ts, dynamic import will not move module into another chunk.
+

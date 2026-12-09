@@ -1,0 +1,22 @@
+............F.............................                               [100%]
+================================== FAILURES ===================================
+____________ test_watch_is_due_once_per_supervisor_numbered_cycle _____________
+
+w = <test_upstream_learning.World object at 0x0000015549E4D390>
+
+    def test_watch_is_due_once_per_supervisor_numbered_cycle(w):
+        spec = register(w)
+        assert len(U.units(w.root)) == 1
+        s = Store(w.root); s.set(SV.MAINT, {"n": 4, "last_at": 0, "last_count": 0}); s.set(U.STATE + spec["watch_id"], {"last_ordinal": 5}); s.close()
+>       assert U.units(w.root) == []  # already observed in cycle 5
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'tier': 2, ..., 0, 0), ...}] == []
+E         
+E         Left contains one more item: {'tier': 2, 'kind': 'upstream_watch', 'id': 'peft-adapter-key-compatibility', 'need': (0, 0, 0), ...}
+E         Use -v to get more diff
+
+tests\test_upstream_learning.py:441: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_upstream_learning.py::test_watch_is_due_once_per_supervisor_numbered_cycle
+1 failed, 41 passed in 8.35s
+{"hold_before": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "hold_before_release": {"pid": 21792, "token": "134410452943140077", "fresh": "134410452943140077"}, "rid": "dk-c2d0ac20f7bd", "released": "RELEASED", "outcome": "ok", "observed_growth": {"c:\\hive-work\\p11-upstream-fixes-scratch": 1640285}, "exit": 1}

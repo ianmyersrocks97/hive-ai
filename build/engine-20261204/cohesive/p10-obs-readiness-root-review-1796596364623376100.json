@@ -1,0 +1,44 @@
+{
+  "schema": "p10-obs-readiness-root-review-v1",
+  "at": 1796596364.6258893,
+  "verdict": "PASS_SCOPED_SUPERVISED_LAUNCH",
+  "target": "C:\\hive-work\\cmp",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "input_sha256": {
+    "p10-obs-capture.py": "d00947abcbe2ce30ec8558b461ef9ccdbd455c55de4af26ce4542d7806e6bf2e",
+    "p10-obs-fake.py": "e00907c209634859655d5970386a5afb59d1d4c705ddd72b0501b2f91c4fedbb",
+    "p10-obs-tests.py": "6fd2be88b69b8a501935eb018b9d0ec4966e30c11cc9b7eca6451afbad6fa52c",
+    "p10-obs-readiness-fix.md": "c6c4a5a4a48322e7827708506bb0ab844e8b5c671303b20bc4866253086aca45",
+    "p10-obs-readiness-fix.json": "5141544a213a42d2daf674732b130613e18a34c131380cfc851124f8f6089cec",
+    "p10-obs-check.py": "808345e31f20a36d2e8e2da1a1cc96566a7c4c3e04ddbde3ef9a779e7907ce55",
+    "p10-obs-requirements.json": "1a6d732b356526e029292b281c08460ae5812d19270e5764ff40601026511025",
+    "p10-obs-job-control.py": "17f8ab02e4b2906717b02ef8679212734de6257ac7fefde3c3fad1141a448104"
+  },
+  "findings": [
+    "Reviewed exact diff plus underlying resource_profile.Obs framing: eventSubscriptions=0, socket timeout=2; status 207 alone is retried as protocol NotReady, transport errors reconnect, other status or missing obsVersion refuses.",
+    "Generation is rechecked before every GetVersion; listener must be exact owned OBS after readiness. self.obs is assigned only once ready.",
+    "One existing 35 s launch deadline and existing 0.25 s polling interval retained; a blocking transport call may exceed deadline by its existing 2 s socket timeout.",
+    "Marker exception, kill-on-close suspended spawn, split allowances, owned-handle exit and release semantics unchanged.",
+    "Readiness attempts retained even on failure. No source/config/runtime pins changed."
+  ],
+  "test_evidence": {
+    "author_only": true,
+    "targeted_pass": 5,
+    "launch_path_pass": 33,
+    "historical_defects_and_mutations_detected": true,
+    "not_rerun_by_root": true
+  },
+  "protocol_source": "https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.json",
+  "limits": [
+    "Real run-002 logged the NotReady comment, not its numeric code; documented 207 supported but actual next-run numeric status will be recorded.",
+    "Real readiness duration, source/filter kinds, recording and graceful close remain unverified.",
+    "Controller C1 early-abort and C2 wrapper-first restrictive-control duties still require root supervision."
+  ],
+  "root_hold": {
+    "rid": "dk-bb2e4055a3ec",
+    "pid": 21792,
+    "token": "134410452943140077"
+  },
+  "prior_readiness_sha256": "4dd085a0252a981d22ce58a383f515e404b38cc868f1926356ecabae0036633e",
+  "backup": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-operational-ready-before-readiness-1796596364623376100.json"
+}

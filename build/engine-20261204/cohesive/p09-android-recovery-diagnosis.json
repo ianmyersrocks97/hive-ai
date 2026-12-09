@@ -1,0 +1,67 @@
+{
+  "run": "2026-12-06T17:00Z/17:20Z",
+  "repo": "C:/hive-work/cmp",
+  "branch": "build/prototype",
+  "head": "561aa33f0887cd6b1d135939e04327a4ba83fd87",
+  "head_matches_expected": true,
+  "read_only": true,
+  "reservation": {"hold": "dk-bb2e4055a3ec", "state": "RESERVED", "pid": 21792, "token": "134410452943140077", "live_token_match": true},
+  "device": {
+    "device_list": {"host": "local", "id": "emulator-5554", "name": "MYR5_Pixel_API35", "booted": true, "open_in_panel": []},
+    "adb_state_1704Z": "device",
+    "guest": {"boot_completed": "", "uptime_s": 1808, "load": [6.12, 1.92, 0.68], "system_server": "absent", "package_service": "Can't find service: package", "zygote_restarted": true, "mem_available_kb": 3464056, "swap_total_kb": 0},
+    "conclusion": "adb online but Android not booted; Watchdog crash loop persists; earlier 'offline' cleared"
+  },
+  "processes": {
+    "t3_code_hub": {"pid": 28292, "parent": 2532, "token": "134401198661776268", "cmd": "T3 Code (Beta).exe ...expo-device-hub/0.22.1/dist/server/cli.mjs --port 49255 --host 127.0.0.1 --hide-sidebar --hide-boot-device --platform android"},
+    "emulator_launcher": {"pid": 37444, "parent": 28292, "token": "134405541362803076"},
+    "qemu": {"pid": 22272, "parent": 37444, "token": "134405541363059455", "ports": [5554, 5555]},
+    "adb_server": {"pid": 12812, "parent": 21996, "token": "134401116026814806"}
+  },
+  "exact_command": ["D:\\Tools\\Android\\emulator\\emulator.exe", "-avd", "MYR5_Pixel_API35", "-no-audio", "-no-window", "-no-metrics", "-gpu", "auto", "-no-boot-anim", "-port", "5554", "-camera-back", "imagefile:C:\\Users\\ianmy\\.cache\\serve-emu\\camera\\emulator-5554-back.png", "-camera-front", "imagefile:C:\\Users\\ianmy\\.cache\\serve-emu\\camera\\emulator-5554-front.png"],
+  "authority": {
+    "stop": "device_close(hostId=local, deviceId=emulator-5554, shutdown=true) -> hub /api/devices/shutdown -> adb -s emulator-5554 emu kill, then wait <=30 s for adb offline (mapping tool->route inferred; hub side verified)",
+    "start": "device_open(hostId=local, deviceId=<AVD id from device_list>) -> hub /api/devices/boot -> freeEmulatorPort (lowest free even port from 5554) -> detached spawn, same args, waits only for adb 'device' (180 s)",
+    "source": "C:/Users/ianmy/.t3/tools/expo-device-hub/0.22.1/node_modules/expo-device-hub/dist/server/index.mjs (shutdownAndroidHubDevice ~L10759, runAdbEmuKill ~L9782, buildEmulatorArgs ~L9340, bootAndroidHubDevice ~L10857, freeEmulatorPort ~L10080)",
+    "forbidden": ["taskkill/image-name kill", "adb reboot", "manual adb emu kill", "-wipe-data", "snapshot deletion"]
+  },
+  "snapshot": {
+    "quickbootChoice_saveOnExit": true,
+    "config": {"forceFastBoot": "yes", "forceColdBoot": "no", "hw.ramSize": 4096},
+    "default_boot_ram_img_bytes": 4295032832,
+    "ram_img_saved": "2026-11-30T12:24:52 local",
+    "ram_img_dirty_flag": "1",
+    "userdata_qcow2_bytes": 13200850944,
+    "binary_strings": ["Saving state on exit with session uptime %d ms", "Not saving state: emulator hasn't finished booting.", "Not saving state: RAM not mapped as shared", "Emulator failed to start. Deleting quickboot snapshot and performing a cold boot."],
+    "will_shutdown_save_4gib": "unproven; skipped if emulator considers itself not booted, otherwise mostly in-place rewrite of existing ram.img plus qcow2 snapshot; risk of saving sick guest state or later stale quickboot restore of 11/30 12:24 disk state",
+    "recommended_boot": "cold boot of existing userdata (fastboot.forceColdBoot=yes via reversible config edit if root authorizes), never -wipe-data"
+  },
+  "disk": {
+    "volume_ids": {"C": 2321877076, "D": 889102292},
+    "free_gib": {"C": 19.08, "D": 7.61},
+    "reserve_mib": 512,
+    "active_holds_on_D_mib": 768,
+    "available_on_D_gib_approx": 6.3,
+    "native_write_destinations": [
+      {"path": "D:/Tools/Android/avd/MYR5_Pixel_API35.avd", "bytes": 5368709120, "observe_growth": true},
+      {"path": "D:/Tools/Android/emulator", "bytes": 33554432},
+      {"path": "D:/Tools/Android/platform-tools", "bytes": 33554432},
+      {"path": "C:/Users/ianmy/.android", "bytes": 33554432},
+      {"path": "C:/Users/ianmy/.cache/serve-emu/camera", "bytes": 8388608},
+      {"path": "C:/Users/ianmy/.t3/userdata", "bytes": 67108864},
+      {"path": "C:/Users/ianmy/.agent-device", "bytes": 33554432},
+      {"path": "C:/hive-work/p09-android", "bytes": 67108864}
+    ]
+  },
+  "holds": {
+    "dk-18469bc874f5": {"store_state": "RESERVED", "owner_pid": 33196, "owner_live": false, "effective": "UNCERTAIN", "action": "left unconfirmed"},
+    "dk-57b4231bf8aa": {"store_state": "UNCERTAIN", "outcome": "unknown", "action": "left unconfirmed"}
+  },
+  "source_app": {"package": "com.mominc.alarm2048", "versionCode": 8, "signer": "a3af5639", "lastUpdateTime": "2026-11-30 15:36:32", "backup_apk_sha256": "594922c47c73512c5ed7356e99fbd920bcf16ebc0a84ec238086cca886275f43", "preserve": true, "data_backup": "none possible now"},
+  "limits": [
+    "no run: kill-save and stale-snapshot behaviors are inferred",
+    "T3 tool->route mapping not located in T3 bundle",
+    "app data cannot be backed up (package service dead; ram.img/qcow2 too large for D:)",
+    "banner trigger blocker unchanged; nothing needed from Ian"
+  ]
+}

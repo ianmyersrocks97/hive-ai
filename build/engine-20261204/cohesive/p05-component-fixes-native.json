@@ -1,0 +1,106 @@
+{
+  "status": {
+    "taskId": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A4d4673e0-8b38-4b03-89a2-4585b4158659",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A4d4673e0-8b38-4b03-89a2-4585b4158659",
+    "link": "[P05 instruction and usage review fixes](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A4d4673e0-8b38-4b03-89a2-4585b4158659)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%253Adelegate-task%253A4d4673e0-8b38-4b03-89a2-4585b4158659:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A4d4673e0-8b38-4b03-89a2-4585b4158659",
+    "status": "completed",
+    "workState": "result_available",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%253Adelegate-task%253A4d4673e0-8b38-4b03-89a2-4585b4158659:ordinal:1",
+    "latestTerminalStatus": "completed",
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "claudeAgent",
+    "model": "claude-sonnet-5-5",
+    "executedModel": "claude-sonnet-5-5",
+    "options": [
+      {
+        "id": "effort",
+        "value": "high"
+      }
+    ],
+    "summary": "All seven findings are fixed and ownership is released. The four-file run passed: 99 passed, 2 skipped (file symlinks need privilege here).\n\nI proved the target first: `C:/hive-work/cmp`, `build/prototype`, HEAD `561aa33f`, dirty P04 changes untouched. I edited only my four owned files.\n\n**Fixes**\n1. **Sibling leak:** Instruction dedup is now per touched path, so the highest-precedence copy wins only for the paths it applies to. For `a/AGENTS`=R, root=R, `b/AGENTS`=B: `a/x` gets `[a]` and `b/x` gets `[b, root]`.\n2. **Project refs:** They are worktree-relative like every other explicit ref. A relative ref must stay inside the worktree; an absolute one must stay inside the project or worktree root. The docstring is updated.\n3. **Missing snapshot:** `10, absent, 5` now gives an unknown exact total, a known lower bound of 10 and an unknown reset. `10, absent, 12` still gives exactly 12, and declared epochs still work.\n4. **Coverage:** Native and gateway totals never cover each other. Ignored cross-authority declarations are reported under `cross_authority_includes`, and native side totals are kept.\n5. **Tampering:** `_check` now re-derives identity ids (so `observation_id=''` is refused), the canonical profile, and authority, `added_to_gateway` and semantics from that profile. It also checks the cumulative state and both digests. An edited native `added_to_gateway=True` is refused; exact duplicate receipts still pass.\n6. **Cumulative profile:** A cumulative series now needs the same full profile throughout, not just the same name. `normalize_usage` enforces the same on `prior`.\n7. **Cumulative redelivery:** A receipt with identical content under a new delivery ID counts once before reduction. `10(a), 20(b), 10(c)` gives duplicates `[c]`, total 20 and no false reset. A different regressed payload is still an unknown reset, and declared epochs still sum.\n\nEach fix has a regression test in `tests/test_context_sources.py` or `tests/test_usage_semantics.py`.\n\n**Test run**\n- **Command:** `p05-check.py component-fixes-2 --mib 32` over `test_context_sources`, `test_usage_semantics`, `test_usage_ledger` and `test_harness_proxy`.\n- **Receipt:** `p05-component-fixes-2-1590742c.json`, exit 0.\n- **`same_source` is false** because the integrator is editing shared source concurrently. My four owned files are stable at the hashes below.\n- **First run:** One failure in `test_usage_ledger.py`, a multiprocess lock-timeout test I didn't touch. It passed alone and in the full rerun, so it looks like load flakiness.\n\n**Remaining limitations**\n- **Identical-payload reset:** A real counter reset that repeats an earlier raw payload exactly, with no declared epoch, can't be told apart from a redelivery. It is counted once.\n- **Recomputed digests:** Someone who edits both profile and flags and recomputes both digests produces an observation that is valid as a different profile. The check cannot catch that.\n- **One text, several entries:** After per-path dedup the same text can appear as several entries, each limited to its own paths. The integrator must read `applicability` and `applies_to`, not assume one entry per sha.\n- **Untested:** The file-symlink \"unsafe\" branch is still unexercised because symlinks need privilege here.\n\nOwned file hashes:\n\n| File | sha256 |\n|---|---|\n| `src/hive/context_sources.py` | `677b2254286872e521fff7fe60aa0bf2ee6b3119dcb717f2f6036e17110cab11` |\n| `src/hive/usage_ledger.py` | `b4d49b33ae724dd8403aad78b4080a0880cbe8e4e65e6b9e859cfeefa2a6467d` |\n| `tests/test_context_sources.py` | `2b6cd110c0fe33be188f20b3139d9b8104b6042732fd56792ffd4f4aa99f112d` |\n| `tests/test_usage_semantics.py` | `ab584730bc19767056dd339f72154981d54cd09376120363906eddd75d7cdf2a` |\n\nThe full report is in `build/engine-20261204/cohesive/p05-component-fixes-result.json`.",
+    "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%253Adelegate-task%253A4d4673e0-8b38-4b03-89a2-4585b4158659:target-thread:a60e2337-ba99-442b-967b-e8589b6e2540:83d98d57-3f11-4d11-91cf-0911a1e2a16d",
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false
+  },
+  "read": {
+    "thread": {
+      "threadId": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A4d4673e0-8b38-4b03-89a2-4585b4158659",
+      "projectId": "3b11b8d1-435f-4a96-a791-355c84f0a75c",
+      "title": "P05 instruction and usage review fixes",
+      "link": "[P05 instruction and usage review fixes](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A4d4673e0-8b38-4b03-89a2-4585b4158659)",
+      "createdBy": "agent",
+      "creationSource": "mcp",
+      "status": "completed",
+      "latestRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%253Adelegate-task%253A4d4673e0-8b38-4b03-89a2-4585b4158659:ordinal:1",
+      "activeRunId": null,
+      "providerInstanceId": "claudeAgent",
+      "model": "claude-sonnet-5-5",
+      "runtimeMode": "full-access",
+      "interactionMode": "default",
+      "linkedPullRequest": null,
+      "pullRequests": [],
+      "pullRequestCount": 0,
+      "openPullRequestCount": 0,
+      "titleRegeneration": null,
+      "lastTitleRegeneration": null,
+      "branch": "master",
+      "worktreePath": null,
+      "parentThreadId": "a60e2337-ba99-442b-967b-e8589b6e2540",
+      "relationshipToParent": "subagent",
+      "runCount": 1,
+      "itemCount": 54,
+      "pendingRequestCount": 0,
+      "archived": false,
+      "settled": false,
+      "settledAt": null,
+      "snoozed": false,
+      "snoozedUntil": null,
+      "pinned": false,
+      "blockedOnThreadWait": false,
+      "pendingBackgroundTasks": [],
+      "createdAt": "2026-12-05T18:49:33.526Z",
+      "updatedAt": "2026-12-05T18:56:39.452Z"
+    },
+    "recentRuns": [
+      {
+        "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%253Adelegate-task%253A4d4673e0-8b38-4b03-89a2-4585b4158659:ordinal:1",
+        "ordinal": 1,
+        "status": "completed",
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-sonnet-5-5",
+        "executedModel": "claude-sonnet-5-5",
+        "requestedAt": "2026-12-05T18:49:33.528Z",
+        "startedAt": "2026-12-05T18:49:33.579Z",
+        "completedAt": "2026-12-05T18:56:09.073Z"
+      }
+    ],
+    "items": [
+      {
+        "position": 52,
+        "visibility": "local",
+        "sourceThreadId": "thread:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3A4d4673e0-8b38-4b03-89a2-4585b4158659",
+        "itemId": "turn-item:provider:claudeAgent:native-item:msg_011Chj65mS7sbLqLBr3hsXqe%3Atext%3A0",
+        "runId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%253Adelegate-task%253A4d4673e0-8b38-4b03-89a2-4585b4158659:ordinal:1",
+        "messageId": "message:provider:claudeAgent:native-item:msg_011Chj65mS7sbLqLBr3hsXqe%3Atext%3A0",
+        "createdBy": "agent",
+        "creationSource": "provider",
+        "type": "assistant_message",
+        "status": "completed",
+        "title": null,
+        "text": "All seven findings are fixed and ownership is released. The four-file run passed: 99 passed, 2 skipped (file symlinks need privilege here).\n\nI proved the target first: `C:/hive-work/cmp`, `build/prototype`, HEAD `561aa33f`, dirty P04 changes untouched. I edited only my four owned files.\n\n**Fixes**\n1. **Sibling leak:** Instruction dedup is now per touched path, so the highest-precedence copy wins only for the paths it applies to. For `a/AGENTS`=R, root=R, `b/AGENTS`=B: `a/x` gets `[a]` and `b/x` gets `[b, root]`.\n2. **Project refs:** They are worktree-relative like every other explicit ref. A relative ref must stay inside the worktree; an absolute one must stay inside the project or worktree root. The docstring is updated.\n3. **Missing snapshot:** `10, absent, 5` now gives an unknown exact total, a known lower bound of 10 and an unknown reset. `10, absent, 12` still gives exactly 12, and declared epochs still work.\n4. **Coverage:** Native and gateway totals never cover each other. Ignored cross-authority declarations are reported under `cross_authority_includes`, and native side totals are kept.\n5. **Tampering:** `_check` now re-derives identity ids (so `observation_id=''` is refuse",
+        "textTruncated": true,
+        "nextTextOffset": 1200,
+        "updatedAt": "2026-12-05T18:56:08.624Z"
+      }
+    ],
+    "nextPosition": 52,
+    "hasMore": false,
+    "earlierPosition": 52
+  },
+  "usage": null
+}

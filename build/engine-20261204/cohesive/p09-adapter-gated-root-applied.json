@@ -1,0 +1,59 @@
+{
+  "argv": [
+    "prepare",
+    "--approver",
+    "p09-root-coordinator",
+    "--approved-at",
+    "2026-12-06T18:02:37.416916+00:00",
+    "--apply",
+    "--expect-config-sha",
+    "7faad1efed63ea3de30542dc4cb581a87225994ee7598dfc789ff43462455b0b"
+  ],
+  "rc": 0,
+  "result": {
+    "old_config_sha256": "7faad1efed63ea3de30542dc4cb581a87225994ee7598dfc789ff43462455b0b",
+    "new_config_sha256": "899c2da828ee83a78b30a553cfb266ff56736a7f544d2f1d3c654c50151c3492",
+    "approval_path": "build/engine-20261204/autonomous/profiles/hive-qwen3-0.6b-peft.approval.json",
+    "approval_sha256": "42114bf37b38ffd52f0a5fc5b1ec26ac46186009786cf7443d7107907d259747",
+    "backend_entry": {
+      "id": "hive/qwen3-0.6b-peft",
+      "endpoint": "http://127.0.0.1:27120/v1",
+      "file": "D:/hf-cache/hub/models--Qwen--Qwen3-0.6B/snapshots/c1899de289a04d12100db370d81485cdf75e47ca/model.safetensors",
+      "bytes": 1503300328,
+      "sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+      "context": 4096,
+      "approval_path": "build/engine-20261204/autonomous/profiles/hive-qwen3-0.6b-peft.approval.json",
+      "approval_sha256": "42114bf37b38ffd52f0a5fc5b1ec26ac46186009786cf7443d7107907d259747",
+      "adapter_slot": {
+        "store": "C:/hive-work/p09-adapter/run-003/out/selection-store",
+        "base_ref": "artifacts/48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f.json",
+        "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+        "requirement": {
+          "id": "p09-adapter-gated-fixture-run003",
+          "revision": "1"
+        }
+      },
+      "adapter_scope": "plumbing_fixture",
+      "note": "P09 controlled plumbing fixture only: temporary CPU PEFT process (adapter_runtime), fixed loopback port, local $0. Not a specialist, not a default, not a production backend."
+    },
+    "slot": {
+      "store": "C:/hive-work/p09-adapter/run-003/out/selection-store",
+      "base_ref": "artifacts/48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f.json",
+      "runtime_sha256": "992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb",
+      "requirement": {
+        "id": "p09-adapter-gated-fixture-run003",
+        "revision": "1"
+      }
+    },
+    "default_backend": "openai/gpt-oss-20b",
+    "approval_text": "{\n  \"schema\": \"hive-m2-operator-approval-v1\",\n  \"status\": \"active\",\n  \"approver\": \"p09-root-coordinator\",\n  \"approved_at\": \"2026-12-06T18:02:37.416916+00:00\",\n  \"protocol_path\": \"docs/M2_PROTOCOL.md\",\n  \"protocol_blob_sha256\": \"9767b209264d7e871aa46ded4a2413b53d7be3c5c2f3f5aea25fcdf300ea1cf0\",\n  \"protocol_commit\": \"d4b71d2fb070786245d71666365c270bf8b651d7\",\n  \"model_id\": \"hive/qwen3-0.6b-peft\",\n  \"model_file_sha256\": \"f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b\",\n  \"endpoint\": \"http://127.0.0.1:27120/v1\",\n  \"caps\": {\n    \"proposals_total\": 48,\n    \"model_calls\": 64,\n    \"tokens_total\": 900000,\n    \"wall_hours_per_campaign\": 4,\n    \"wall_hours_m2_2\": 12,\n    \"container_runs\": 160,\n    \"coding_agent_usd\": 20\n  },\n  \"adapter_slot\": {\n    \"store\": \"C:/hive-work/p09-adapter/run-003/out/selection-store\",\n    \"base_ref\": \"artifacts/48eef8bc1715129749dbfc828b0f1be22533d72e54b890302713581172d48a5f.json\",\n    \"runtime_sha256\": \"992c414a809ebcfb589e7725862f9172df16601a703367e55dfb8d03c81043fb\",\n    \"requirement\": {\n      \"id\": \"p09-adapter-gated-fixture-run003\",\n      \"revision\": \"1\"\n    }\n  },\n  \"adapter_scope\": \"plumbing_fixture\",\n  \"statement\": \"Controlled P09 plumbing fixture (requirements sha256 df861edad61aba1dc24e97e9368dab6d2564dece8ff6f896f96713f176eb2b26): one CPU PEFT adapter served on loopback port 27120 for the gated evaluation of a frozen fixture comparison. Local files only, $0 additional spend, no publication, no specialist claim, no production activation.\",\n  \"authority_source\": \"root coordinator assignment of the P09 gated wrapper; applied only after independent review\"\n}\n",
+    "config_diff_note": "exactly one appended backends.list entry and one pricing key; every old byte otherwise identical",
+    "applied": {
+      "applied": true,
+      "why": null,
+      "config_sha256": "899c2da828ee83a78b30a553cfb266ff56736a7f544d2f1d3c654c50151c3492",
+      "backup": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-adapter-gated-config-before.json",
+      "approval": "C:\\hive-work\\cmp\\build\\engine-20261204\\autonomous\\profiles\\hive-qwen3-0.6b-peft.approval.json"
+    }
+  }
+}

@@ -124,14 +124,21 @@ def test_explicit_composition_limits_still_apply(campaign, tmp_path, monkeypatch
 def test_composition_context_and_stop_still_apply(campaign, tmp_path, monkeypatch):
     RL.authorize_campaign(campaign, "context", "explicit offline test")
     jid, calls = make_composition(campaign, tmp_path, monkeypatch)
+    simulated = M.source_call
+    options = []
+    def capture(*args, **kwargs):
+        options.append((args[5], kwargs))
+        return simulated(*args, **kwargs)
+    monkeypatch.setattr(M, "source_call", capture)
     with closing(Store(campaign)) as store:
         monkeypatch.setattr(M, "prompt_bound", lambda *a, **k: RL.ROLE_IN + 1)
-        with pytest.raises(RuntimeError, match="allowance exhausted"):
-            C._call(store, jid, "huge", "checker", {})
+        assert C._call(store, jid, "huge", "checker", {}) == {"verdict": "complete"}
+        assert options[0][0] == RL.ROLE_IN + 1
+        assert options[0][1]["resident_context"] is True
         (campaign / "STOP").write_text("operator stop", encoding="utf-8")
         with pytest.raises(RuntimeError, match="paused before model dispatch"):
             C._call(store, jid, "stopped", "checker", {})
-    assert calls == []
+    assert len(calls) == 1 and ":huge:" in calls[0]
 
 
 def test_campaign_cli_records_and_closes_authority_in_existing_store(campaign, capsys):
@@ -148,3 +155,70 @@ def test_campaign_cli_records_and_closes_authority_in_existing_store(campaign, c
     assert RL.campaign_authorization(campaign) is None
     with closing(Store(campaign)) as store:
         assert store.get(RL.USAGE) == before
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+def test_observed_truncation_grows_default_across_changed_decision_keys(campaign, tmp_path, monkeypatch, explicit):
+    RL.authorize_campaign(campaign, "truncation", "explicit offline test")
+    source = tmp_path / "input"
+    source.mkdir()
+    (source / "index.html").write_text("<p>fixture</p>")
+    cfg = {"mode": "local", **({"reply_tokens": 1024} if explicit else {})}
+    job = W.submit(campaign, {"goal": "Read the checked result", "input": str(source),
+                             "steps": [{"capability": "site.audit"}], "composition": cfg})
+    caps = []
+    def reply(*args, **kwargs):
+        caps.append(args[6])
+        return {"status": "ok", "content": '{"verdict":' if len(caps) == 1 else '{"verdict":"complete"}',
+                "finish": "length" if len(caps) == 1 else "stop", "usage": {"prompt_tokens": 100, "completion_tokens": 1024 if len(caps) == 1 else 20},
+                "active_s": .01, "lease": "offline-simulation"}
+    monkeypatch.setattr(M, "source_call", reply)
+    with closing(Store(campaign)) as s:
+        with pytest.raises(ValueError, match="receipt charged"):
+            C._call(s, job["job_id"], "old-source-key", "checker", {})
+        assert C._call(s, job["job_id"], "refreshed-source-key", "checker", {}) == {"verdict": "complete"}
+        comp = s.get(W.JOB + job["job_id"])["composition"]
+        assert comp["usage"]["model_calls"] == 2 and comp["usage"]["tokens"] == 1244
+        assert comp["calls"]["old-source-key"]["state"] == "invalid_response"
+    assert caps == [1024, 1024 if explicit else 2048]
+
+
+def test_actual_campaign_default_does_not_impose_old_repair_count(campaign, tmp_path, monkeypatch):
+    RL.authorize_campaign(campaign, "repairs", "explicit offline test")
+    jid, _ = make_composition(campaign, tmp_path, monkeypatch)
+    caps = []
+    def reply(*args, **kwargs):
+        caps.append(args[6])
+        return {"status": "ok", "content": "{" if len(caps) < 4 else '{"verdict":"complete"}',
+                "finish": "length" if len(caps) < 4 else "stop", "usage": {"prompt_tokens": 100, "completion_tokens": args[6]},
+                "active_s": .01, "lease": "offline-simulation"}
+    monkeypatch.setattr(M, "source_call", reply)
+    with closing(Store(campaign)) as s:
+        for _ in range(3):
+            with pytest.raises(ValueError, match="receipt charged"):
+                C._call(s, jid, "same-decision", "checker", {})
+        assert C._call(s, jid, "same-decision", "checker", {}) == {"verdict": "complete"}
+        assert s.get(W.JOB + jid)["composition"]["usage"]["model_calls"] == 4
+    assert caps == [1024, 2048, 4096, 8192]
+
+
+def test_actual_campaign_truncation_allowance_survives_refusal_history(campaign, tmp_path, monkeypatch):
+    RL.authorize_campaign(campaign, "retry-history", "explicit offline test")
+    jid, _ = make_composition(campaign, tmp_path, monkeypatch)
+    caps = []
+    def reply(*args, **kwargs):
+        caps.append(args[6])
+        return {"status": "ok", "content": "{" if len(caps) < 4 else '{"verdict":"complete"}',
+                "finish": "length" if len(caps) == 1 else "stop",
+                "usage": {"prompt_tokens": 100, "completion_tokens": args[6] if len(caps) == 1 else 10},
+                "active_s": .01, "lease": "offline-simulation"}
+    monkeypatch.setattr(M, "source_call", reply)
+    with closing(Store(campaign)) as s:
+        for key in ("same-decision", "same-decision", "same-decision"):
+            with pytest.raises(ValueError, match="receipt charged"):
+                C._call(s, jid, key, "checker", {})
+        assert C._call(s, jid, "refreshed-source-key", "checker", {}) == {"verdict": "complete"}
+        comp = s.get(W.JOB + jid)["composition"]
+        assert len(comp["refusals"]) == 2
+        assert comp["usage"]["model_calls"] == 4
+    assert caps == [1024, 2048, 2048, 2048]

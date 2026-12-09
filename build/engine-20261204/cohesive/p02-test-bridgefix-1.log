@@ -1,0 +1,41 @@
+...........................F
+================================== FAILURES ===================================
+_ test_actual_disk_refusal_parks_the_source_job_on_disk_with_wake_and_the_retry_runs_a_fresh_invocation _
+
+tmp_path = WindowsPath('C:/Users/ianmy/AppData/Local/Temp/hp02/bridgefix-1/pytest/test_actual_disk_refusal_parks0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B8D1B44C10>
+
+    def test_actual_disk_refusal_parks_the_source_job_on_disk_with_wake_and_the_retry_runs_a_fresh_invocation(tmp_path, monkeypatch):
+        J = Job(tmp_path, monkeypatch); J.mode = "disk"; j = J.run()
+        assert j["state"] == "BLOCKED" and j["blocker"]["kind"] == "disk" and "disk admission" in j["blocker"]["reason"] and j["disk_wake"]["need_free_bytes"] > j["disk_wake"]["free_bytes"]
+>       (iid,) = J.invs(); assert B.status(J.store, iid)["state"] == "REFUSED" and B.recover(J.store, {"operation_id": J.job()["steps"]["propose#1"]["operation_id"], "invocation_id": iid, "source_request_digest": "x" * 64}) is None
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_harness_controls.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\hive\harness_bridge.py:423: in recover
+    with _Open(store) as s: return _recover(s, source_identity, clock)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = <hive.storage.Store object at 0x000002B8D1AF6F10>
+ident = {'operation_id': 'sj-2ccf6d01ad3c/r1/propose#1', 'invocation_id': '9e9edce4c48042ad9d67d9b209c0d743', 'source_request_digest': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'}
+clock = <function _now at 0x000002B8D1C374C0>, reentry = False
+
+    def _recover(s, ident, clock, reentry=False):
+        need = ("operation_id", "invocation_id", "source_request_digest", "harness_request_digest")
+        if not isinstance(ident, dict) or any(not isinstance(ident.get(k), str) or not ident[k] for k in ("operation_id", "invocation_id", "source_request_digest")): raise _blocked("malformed recovery identity", "fix the source caller", "model")
+        rec = s.get(INV + ident["invocation_id"])
+        if rec is None: return None                                                         # no durable intent: nothing was dispatched by this bridge
+        for k in need:
+            if ident.get(k) is not None and ident[k] != rec[k]:
+                _evidence(s, rec, "harness.identity_mismatch", {"field": k, "stored": rec[k], "claimed": ident.get(k)})
+>               raise _needs(f"recovery identity mismatch on {k} for {rec['invocation_id']}: another call with similar text is never accepted", "inspect the invocation record and source step")
+E               hive.source_workflow.NeedsReconciliation: recovery identity mismatch on source_request_digest for 9e9edce4c48042ad9d67d9b209c0d743: another call with similar text is never accepted
+
+src\hive\harness_bridge.py:434: NeedsReconciliation
+=========================== short test summary info ===========================
+FAILED tests/test_harness_controls.py::test_actual_disk_refusal_parks_the_source_job_on_disk_with_wake_and_the_retry_runs_a_fresh_invocation
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+
+--- stderr ---

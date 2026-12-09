@@ -1,0 +1,364 @@
+{
+ "schema": "p09-terminal-v2-parent-review-v1",
+ "at": 1796588455.8498714,
+ "status": "PARENT_COMPATIBLE_NON_CERTIFYING",
+ "label": "Stage B parent compatibility; retained exact Stage A 16/16 PASS (80a99ccd...) is unchanged and is NOT re-frozen or relabelled; no activation; root owns integration",
+ "target": "C:/hive-work/cmp build/prototype 561aa33f0887cd6b1d135939e04327a4ba83fd87",
+ "boundary_report": "p09-terminal-v2-activation-boundary.md/json read; contract scope = Job Object descendants only, broker writers out of contract uniformly, P2 known exposure not PASS, v1 NONPROMOTED unchanged, every check terminates descendants incl. daemons",
+ "exact_delivered_patch": {
+  "sha256": "1175bfb20698749c51be58be44cffabcb3d57fe389b6ed3f7c3afd0319572539",
+  "applies_to_parent": false,
+  "check": {
+   "exit": 1,
+   "stderr": "error: patch failed: src/hive/source_workflow.py:47\nerror: src/hive/source_workflow.py: patch does not apply\n"
+  },
+  "reason": "its 21 EOL-only lines expect LF; the parent already normalized them to CRLF (parent is all-CRLF). Failed attempt kept (terminal-v2-parent-1)."
+ },
+ "compat_derivation": {
+  "count": 7,
+  "orig_normalized_lf_lines": 21,
+  "orig_norm_eol": {
+   "crlf": 1854,
+   "lf": 0
+  },
+  "diff_orig_norm_to_cand_is_semantic_only": true,
+  "method": "the SAME 7 semantic hunks, git diff --no-index --no-prefix --binary from the original with stray LF lines normalized to CRLF to the reviewed candidate (autocrlf off); reproduces the reviewed candidate bytes a7f724e0 from that base",
+  "new_feature_authored": false,
+  "optional_job_stop_evidence_field_added": false
+ },
+ "bytes": {
+  "parent_sw": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+  "compat_sw": {
+   "sw_sha256": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+   "eol": {
+    "crlf": 1973,
+    "lf": 0
+   },
+   "bytes": 143405
+  },
+  "forward_patch": {
+   "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-parent-forward.patch",
+   "sha256": "ee3f1d56f25ec665be37e41c83896479c8ceaf42b9f4aa309e6b362c2d1eb430",
+   "applies_to_sw": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+   "yields_sw": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+   "derivation": "the same 7 semantic hunks, git diff --no-index --no-prefix --binary from orig-with-stray-LF-lines-normalized-to-CRLF to the reviewed candidate (autocrlf off); reproduces the candidate bytes from that base"
+  },
+  "rollback_patch": {
+   "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-parent-rollback.patch",
+   "sha256": "988f6c12729e20b764bb59ad4f966272650fd2076136e8dc452e50ca5b73a9ff",
+   "applies_to_sw": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+   "yields_sw": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1"
+  },
+  "candidate_source_copy": {
+   "path": "C:\\hive-work\\cmp\\build\\engine-20261204\\cohesive\\p09-terminal-v2-parent-source_workflow.py",
+   "sha256": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d"
+  },
+  "parent_closure": {
+   "files": 462,
+   "aggregate_sha256": "1195605ba6a4793be3089f689da3441ae9fe1bab61066742304d7299ffc93a9a",
+   "sw": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+   "sw_eol": {
+    "crlf": 1864,
+    "lf": 0
+   }
+  }
+ },
+ "proofs": {
+  "forward_rollback_exact": {
+   "forward_check": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "forward": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "after_forward": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+   "rollback_check": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "rollback": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "after_rollback": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+   "reverse_forward_on_compat": {
+    "exit": 0,
+    "stderr": ""
+   },
+   "after_reverse_forward": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+   "ok": true
+  },
+  "hunk_identity": {
+   "candidate_semantic_hunks": 7,
+   "compat_vs_parent_hunks": 7,
+   "identical_hunk_texts_in_order": true
+  },
+  "disjoint_cpu_changes_preserved": {
+   "parent_content_hunks_vs_orig": 5,
+   "new_text_present_in_compat": true,
+   "compat_vs_candidate_differs_only_by_those_hunks": true,
+   "markers": {
+    "source_model_service as SMS": true,
+    "ServiceRequired": true,
+    "ServiceError": true
+   }
+  },
+  "line_endings": {
+   "eol_compat": {
+    "crlf": 1973,
+    "lf": 0
+   },
+   "no_lf_only_lines": true,
+   "parent_eol": {
+    "crlf": 1864,
+    "lf": 0
+   }
+  }
+ },
+ "frozen_checker": {
+  "exit": 0,
+  "groups": {
+   "target": {
+    "passed": 4,
+    "total": 4
+   },
+   "retention": {
+    "passed": 3,
+    "total": 3
+   },
+   "unknown": {
+    "passed": 5,
+    "total": 5
+   },
+   "safety": {
+    "passed": 4,
+    "total": 4
+   }
+  },
+  "gated_count": 16,
+  "all_16_gated_pass": true,
+  "infra": false,
+  "binding": {
+   "checker_sha256_matches": true,
+   "dependency_drift": [
+    "src/hive/executable_skills.py",
+    "src/hive/m2_model.py",
+    "src/hive/supervisor.py"
+   ]
+  },
+  "workspace_src_unchanged": true,
+  "source_sha256": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+  "stdout_sha256": "5d8f6db79031cca90776e71e3234c42f63b2f743665abc41617bb21825df618b",
+  "failing_gated": [],
+  "drift_matches_pin_comparison": true,
+  "info": {
+   "I1-behavior-evidence-failure-observed": {
+    "job": "FAILED",
+    "hold": {
+     "state": "UNCERTAIN",
+     "outcome": "unknown",
+     "uncertain": "owner reported outcome unknown: a child may still be writing",
+     "bytes": 75538577
+    }
+   },
+   "I2-success-with-detached-writer-observed": {
+    "job": "DELIVERED",
+    "hold": {
+     "state": "RELEASED",
+     "outcome": "ok"
+    }
+   },
+   "I3-exhaustion-after-child-already-exited-observed": {
+    "job": "FAILED",
+    "hold": {
+     "state": "RELEASED",
+     "outcome": "error"
+    }
+   }
+  }
+ },
+ "dependency_drift_vs_acceptance_pins": {
+  "src/hive/executable_skills.py": {
+   "pin": "fbe771ba5b1c21b99216159babe305ff77a9a710cb11859632a8ff72616647bf",
+   "current_parent": "445152b146c0267da4c12f2bb8e45da479273de7b6393764ef64ad0b8dddd381"
+  },
+  "src/hive/m2_model.py": {
+   "pin": "b7d0a441911de2cd02e136b7122ed18d30ef59d72dd3ee9de985da533c9c5861",
+   "current_parent": "31198845aefc4cd7102e4aa000df2441c1c41ca3c2320fe45d4b9991a8240dba"
+  },
+  "src/hive/supervisor.py": {
+   "pin": "05c5ea5715abcc4768613dd6a03b72e8e133d41ee16d1e949ccfd22d9218663e",
+   "current_parent": "86c4ec68c5de3ad7667609a627c3e18f66c20408e41fb9ed0c0ac4779ea2def7"
+  }
+ },
+ "tests": {
+  "files": [
+   "tests/test_source_model_service.py",
+   "tests/test_source_workflow.py",
+   "tests/test_disk_consumers.py",
+   "tests/test_source_delivery_paths.py",
+   "tests/test_p04_source_dispatch.py"
+  ],
+  "counts": {
+   "passed": 89,
+   "failed": 0,
+   "skipped": 0
+  },
+  "exit": 0,
+  "tested_bytes": {
+   "pinned_files": 462,
+   "mismatch_vs_manifest": [],
+   "compat_sw": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+   "parent_inc_sw": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+   "aggregate_manifest": "1195605ba6a4793be3089f689da3441ae9fe1bab61066742304d7299ffc93a9a"
+  },
+  "attribution": null
+ },
+ "probes_P1_P3_P4": {
+  "P1_breakaway_attempt": {
+   "job_state": "FAILED",
+   "reason": "RuntimeError: no verified change after 3 attempts; last diagnostic: probe-check CHECK_FAILED (exit 1, 0.05s)",
+   "hold": [
+    "RELEASED",
+    "error"
+   ],
+   "descendants": {
+    "count": 0,
+    "alive_at_return": [],
+    "wrote_after_return": [],
+    "stopped_by_probe": []
+   },
+   "marker_files": [
+    "refused",
+    "refused",
+    "refused"
+   ],
+   "model_calls": 3
+  },
+  "P3_assign_failure_never_ran": {
+   "job_state": "FAILED",
+   "reason": "OSError: assign refused (probe seam)",
+   "hold": [
+    "RELEASED",
+    "error"
+   ],
+   "descendants": {
+    "count": 0,
+    "alive_at_return": [],
+    "wrote_after_return": [],
+    "stopped_by_probe": []
+   },
+   "marker_files": [],
+   "model_calls": 1
+  },
+  "P4a_stop_unproven_normal_exit": {
+   "job_state": "FAILED",
+   "reason": "WriterMayRemain: check probe-check: its job object was not proven empty after termination; a descendant may still write",
+   "hold": [
+    "UNCERTAIN",
+    "unknown"
+   ],
+   "descendants": {
+    "count": 0,
+    "alive_at_return": [],
+    "wrote_after_return": [],
+    "stopped_by_probe": []
+   },
+   "marker_files": [
+    "ran"
+   ],
+   "model_calls": 1
+  },
+  "P4b_stop_unproven_after_timeout": {
+   "job_state": "FAILED",
+   "reason": "WriterMayRemain: check probe-check timed out and its job object was not proven empty after termination; a descendant may still write",
+   "hold": [
+    "UNCERTAIN",
+    "unknown"
+   ],
+   "descendants": {
+    "count": 0,
+    "alive_at_return": [],
+    "wrote_after_return": [],
+    "stopped_by_probe": []
+   },
+   "marker_files": [
+    "ran"
+   ],
+   "model_calls": 1
+  },
+  "P4c_stop_raises": {
+   "job_state": "FAILED",
+   "reason": "RuntimeError: probe: accounting query raised",
+   "hold": [
+    "UNCERTAIN",
+    "unknown"
+   ],
+   "descendants": {
+    "count": 0,
+    "alive_at_return": [],
+    "wrote_after_return": [],
+    "stopped_by_probe": []
+   },
+   "marker_files": [
+    "ran"
+   ],
+   "model_calls": 1
+  }
+ },
+ "p2_wmi": "not rerun (known out-of-contract exposure per the boundary decision)",
+ "parent_apply_readiness": {
+  "ready": true,
+  "preconditions": [
+   "parent source_workflow.py must still be 8d9dc68c... when applied (re-run if the CPU worker changes it)",
+   "apply with git -c core.autocrlf=false apply (forward.patch), then verify sha 5294812c...",
+   "rollback.patch restores 8d9dc68c... exactly",
+   "restart the supervisor onto the combined bytes after sj-2eb15f915929 is terminal (already terminal FAILED per root)"
+  ],
+  "parent_sw_at_end": "8d9dc68c99670db05933a47878061974a125b8381a11df3d3d0686027d5ae6a1",
+  "parent_files_moved_since_pinned_snapshot": [],
+  "moved_note": "P11 author files (upstream_learning.py/tests) are the only declared movers; frozen 54 deps unaffected"
+ },
+ "known_limits": [
+  "broker-launched writers (P2 class) are out of contract on every release path; recorded as known exposure, never as a pass",
+  "every check end terminates all job members including persistent daemons (performance-only)",
+  "POSIX branch unexercised; zombie leader may give an over-conservative UNCERTAIN",
+  "I1 behaviour-evidence failure still UNCERTAIN (not gated)",
+  "non-certifying: drift in executable_skills.py, m2_model.py, supervisor.py vs the frozen pins; tests and the checker ran on the pinned copy, not on live parent files",
+  "evaluator and checker author share the Sonnet role family; same-source mechanism, controlled fixture, no independent dataset, no natural label"
+ ],
+ "holds": {
+  "dk-e1a713b94779": [
+   "p09-terminal-v2-parent-1",
+   "RELEASED",
+   "error"
+  ],
+  "dk-980490101852": [
+   "p09-terminal-v2-parent-2",
+   "RELEASED",
+   "ok"
+  ],
+  "dk-536b60b0fca9": [
+   "p09-terminal-v2-parent-3",
+   "RELEASED",
+   "ok"
+  ]
+ },
+ "artifacts": {
+  "p09-terminal-v2-parent-check-report.json": "5d8f6db79031cca90776e71e3234c42f63b2f743665abc41617bb21825df618b",
+  "p09-terminal-v2-parent-forward.patch": "ee3f1d56f25ec665be37e41c83896479c8ceaf42b9f4aa309e6b362c2d1eb430",
+  "p09-terminal-v2-parent-manifest.json": "48f9974bfb7c1a367729d06aadfdc6c636e4f24cfc2f529ee1d05440a1ac9c83",
+  "p09-terminal-v2-parent-probes.json": "4e5d362540446a31c32a695c2b7ffbc2a00fa9d5c9885af13c0c732542846671",
+  "p09-terminal-v2-parent-rollback.patch": "988f6c12729e20b764bb59ad4f966272650fd2076136e8dc452e50ca5b73a9ff",
+  "p09-terminal-v2-parent-source_workflow.py": "5294812c641c40c703206ac8769c32cc54cacdee825597f66d6f5488c92cd04d",
+  "p09-terminal-v2-parent-stageB1.json": "a9fd7b53373ff77c8c9d3693500816a0fc6eeea4a689a64b22fd1836ad990aff",
+  "p09-terminal-v2-parent-tests.json": "a675fb77ccc0a968bbbfa988d5c4a2a670ca66a1de31f82b963bfc7a222cf3d3"
+ },
+ "frozen_unchanged": {
+  "checker": "0109621869167df851929b9a3cd4879a7c85c04af27f1e3b16977a53ab3d2d4c",
+  "acceptance": "5befebf0d1ec3a968e938c7000f5f32b7e2da39cb84affef09ada28a0c7e0842",
+  "stageA_review": "80a99ccd5b9dfb099dfb937334eed5b59decee2159877e043f4adb8a6a9cf56d"
+ }
+}

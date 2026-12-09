@@ -1,0 +1,40 @@
+{
+  "hooks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Fresh independent Sol P05 recheck on exact final a9b6fdbb7a421aff8f31d24a544487be0786bc33bdf7275d789364b8c1cf44cb: five integrated fixes, seven component fixes, coordinator superseded usage measurement, current packet/late source/compaction/static boundaries. Read-only review with in-memory repros, no canonical writes/models. Real native Claude completion still pending so no runtime acceptance claim.\",\n  \"routing\": {\n    \"method\": \"semantic-native\",\n    \"backend\": \"native VectorDb (HNSW)\",\n    \"latencyMs\": 0.3170000007376075,\n    \"throughput\": \"3155 routes/s\"\n  },\n  \"matchedPattern\": \"security-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.47\n    },\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.4\n    },\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.35\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"security-architect\",\n    \"confidence\": 0.47,\n    \"reason\": \"Semantic similarity to \\\"security-task\\\" pattern (47%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"security-auditor\",\n      \"confidence\": 0.37,\n      \"reason\": \"Alternative agent for security-auditor capabilities\"\n    },\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.27,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.47,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"security-architect\",\n      \"security-auditor\",\n      \"reviewer\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.744925615694234,\n  \"uncertainty\": 0,\n  \"complexity\": 0.5010265306122448,\n  \"reasoning\": \"Complexity: 50% | Confidence: 74% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.7515397959183672\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0\n    }\n  ],\n  \"inferenceTimeUs\": 185.20000018179417,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "requested": {
+    "provider": "codex",
+    "model": "gpt-6.1-sol"
+  },
+  "actual": {
+    "providerInstanceId": "codex",
+    "executedModel": "gpt-6.1-sol",
+    "status": "completed",
+    "taskId": "node:delegated-task:command%3Amcp%3Ad0c5e98b-be37-4ba3-8ff8-427d12c54cc0%3Adelegate-task%3Afb3e985e-cad9-4f07-a4f7-14ebf1eb5a51"
+  },
+  "usage": null,
+  "qualification": "Routing advice only; actual executed identity must be observed."
+}

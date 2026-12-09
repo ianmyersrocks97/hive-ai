@@ -1,0 +1,99 @@
+"""One ordinary registered-supervisor source task inside an owned OBS interval.
+No source executor, model lifecycle, observer scheduler, or OBS control is added.
+"""
+import argparse, hashlib, importlib.util, json, time
+from pathlib import Path
+from hive import body_jobs as B, disk_admission as DA, resource_leases as RL, source_workflow as SW, supervisor as SV, side_tasks as ST, operational_learning as OL
+from hive.storage import Store, _start_token
+from hive.executable_skills import ReadOnlyStore
+
+OUT=Path(__file__).resolve().parent
+CAN=Path('C:/hive-work/demo/c5d')
+CONTRACT=OUT/'p10-obs-public-log.contract.json'
+CONTRACT_SHA='6b6ee5b3965c45dd41ab8222f645faf7ed268460ec457ec6ad0856b1e71a1993'
+SUBMIT=OUT/'p10-obs-useful-submission.json'
+sha=lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+def hold():
+ s=ReadOnlyStore(CAN)
+ try:
+  h=s.get(DA.REC+'dk-bb2e4055a3ec');assert h['state']=='RESERVED' and h['pid']==21792 and h['token']=='134410452943140077' and _start_token(h['pid'])==h['token']
+ finally:s.close()
+
+def save(path,data,exclusive=True):
+ hold()
+ with Path(path).open('x' if exclusive else 'w',encoding='utf-8') as f:json.dump(data,f,indent=2)
+
+def load_controls():
+ spec=importlib.util.spec_from_file_location('p09_controls',OUT/'p09-runtime.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.HID=None;m.JID=None;return m
+
+def capture_hold(run):
+ session=json.loads((run/'session.json').read_bytes())
+ s=ReadOnlyStore(CAN)
+ try:r=s.get(DA.REC+session['reservation'])
+ finally:s.close()
+ assert r['state']=='RESERVED' and B.identity_state({'pid':r['pid'],'token':r['token']})=='alive', 'capture wrapper reservation/owner is not live'
+ assert any(Path(d['path']).resolve()==run.resolve() for d in r['demands'])
+ return r
+
+def marker(run,name,data):
+ capture_hold(run)
+ p=run/'control'/name;assert not p.exists()
+ tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(data,indent=2),encoding='utf-8');tmp.replace(p)
+
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument('command',choices=['submit','advance']);ap.add_argument('--run-root');a=ap.parse_args()
+ hold();assert sha(CONTRACT)==CONTRACT_SHA
+ c=json.loads(CONTRACT.read_bytes());assert SW.contract_problems(c)==[]
+ assert sha(c['assets'][0]['from'])=='82dda0abe0824c03ed0e1ff3af0d691cec042b40ab35d925542c5d435b310426'
+ ctl=load_controls();s=Store(CAN);ledger=None;outcome='error';result={'at':time.time(),'helper_sha256':sha(__file__),'command':a.command}
+ try:
+  if a.command=='advance':
+   sub=json.loads(SUBMIT.read_bytes());ctl.JID=sub['job']['job_id']
+  before=ctl.checked(s);ctl.no_foreign_work(s);owner=ctl.observed(s)
+  assert s.get(SV.CTL,{}).get('pause') and s.get(SV.CTL,{}).get('maintenance_hold')
+  result.update(owner=owner,checkpoint_before=s.get('current_checkpoint'))
+  if a.command=='submit':
+   assert not SUBMIT.exists() and SW.next_runnable(s) is None
+   job=SW.submit(s,c,intent_id='p10-obs-public-log-v1',exclusive_intent=True)
+   assert job['state']=='QUEUED' and SW._eff_harness(job,c) is None
+   result.update(job=job,contract_sha256=CONTRACT_SHA,model_capture=before['model'])
+   save(SUBMIT,result);print(json.dumps({'job_id':job['job_id'],'submission':str(SUBMIT)}));return
+  job=s.get(SW.JOB+ctl.JID);assert job['state']=='QUEUED' and SW._eff_harness(job,c) is None
+  assert s.read_artifact(job['contract_ref'])==c
+  assert not ST.runnable(s) and not OL.actionable(s), 'unrelated side or operational work is runnable'
+  run=Path(a.run_root).resolve();result['capture_hold']=capture_hold(run)
+  ready=json.loads((run/'control/ready.json').read_bytes());owned=json.loads((run/'owner.json').read_bytes())
+  assert ready['pid']==owned['pid'] and ready['token']==owned['token'] and B.identity_state(owned)=='alive'
+  from hive.adapter_runtime import _netstat_listeners
+  assert {pid for address,pid in _netstat_listeners(27110)}=={owned['pid']}
+  ledger=DA.reserve(CAN,'p10-obs-global-ledger-'+str(time.time_ns()),[{'path':str(Path.home()/'.hive-spend'),'bytes':8<<20,'kind':'output'},{'path':str(CAN),'bytes':8<<20,'kind':'output','observe_growth':False}])
+  assert ledger['state']=='RESERVED' and not ledger.get('reused')
+  result['ledger']=ledger
+  marker(run,'job-started.json',{'job_id':ctl.JID,'dispatched_wall':time.time(),'contract_sha256':CONTRACT_SHA,'supervisor':owner})
+  try:
+   result['advance']=ctl.advance(s);outcome='ok'
+  except BaseException as e:
+   result['error']=type(e).__name__+': '+str(e);raise
+  finally:
+   final=s.get(SW.JOB+ctl.JID);result['final_job']=final
+   steps=final.get('steps',{});checks=[];models=[]
+   for step in steps.values():
+    rc=step.get('receipt') or {}
+    if isinstance(rc,dict):
+     checks.extend(rc.get('checks') or [])
+     for key in ('response_model','requested_model'):
+      if rc.get(key):models.append(rc[key])
+   done={'job_id':ctl.JID,'finished_wall':time.time(),'terminal_state':final['state'],'checker':{'checks':checks,'status':'RECORDED' if checks else 'NOT_RUN'},'model_identity':sorted(set(models)),'notes':'Checker records are runtime evidence; independent whole-result evaluation remains separate.'}
+   try:marker(run,'job-finished.json',done)
+   except Exception as e:result['finish_marker_error']=type(e).__name__+': '+str(e)
+   result['finish_marker']=done
+   result['checkpoint_after']=s.get('current_checkpoint');assert result['checkpoint_after']==result['checkpoint_before']
+ finally:
+  if ledger:
+   unfinished=[rid for rid in s.get(RL.IDX,[]) if s.get(RL.LEASE+rid)['state']!='SETTLED']
+   DA.release(CAN,ledger['rid'],'unknown' if unfinished else outcome);result['ledger_final']=s.get(DA.REC+ledger['rid']);result['unfinished_model_leases']=unfinished
+  s.close()
+  if a.command=='advance':
+   save(OUT/('p10-obs-useful-run-'+str(time.time_ns())+'.json'),result)
+if __name__=='__main__':main()

@@ -1,0 +1,18 @@
+{
+  "schema": "p08-method-preregistration-v1",
+  "recorded_before": "Fresh candidate generation, native viewer execution, comparison freeze and selection",
+  "requirement_id": "p08-small-local-seekable-review-v1",
+  "motivation": "P07 retained an actual no-byte-range host failure with seekable range 0-0 despite a buffered five-second video.",
+  "classification": "Fresh controlled native workload grounded in that real recurrent infrastructure issue; not natural-distribution accuracy or a training label.",
+  "shared_requirements": ["Exact same newly generated six-second clip, editable recipe and complete artifact map", "Whole-result play/pause/stable pause/seek/restart/reload/narrow-layout/editable-project acceptance", "Independent immutable evaluator and same-source retention journey", "Local loopback only; no publication or foreground-model changes"],
+  "source_group": "p08-generated-cue-review-1",
+  "methods": [
+    {"id":"p08-range-http-v1","lineage":"p07-range-server-to-p08-v1","mechanism":"Direct video URL with a loopback server implementing HTTP byte ranges","preconditions":["Operator owns and can configure the loopback host","Server returns valid Content-Range and bounded 206 response for byte requests"],"predictions":["Browser reports a nonempty seekable range and reaches the requested cue after forward/backward seeks","Native network may issue Range requests; actual bytes and preparation time must be observed","Serving profile is part of the candidate; direct playback on a basic no-range host is not qualified"]},
+    {"id":"p08-bounded-blob-v1","lineage":"p08-bounded-stream-fetch-blob-v1","mechanism":"Read the complete MP4 with a streaming byte counter capped at8MiB, then assign a Blob URL","preconditions":["Clip is at most8MiB","Browser supports fetch streaming and Blob media","Full download before playback is acceptable"],"predictions":["Works on the basic no-range host without a custom range implementation","Complete media bytes are fetched before ready; memory use is not inferred from file size","Oversize responses refuse rather than create a Blob","Browser reports nonempty seekable range and reaches the requested cues"]}
+  ],
+  "matched_conditions": ["Identical source clip and UI asset bytes except loader/server implementation", "Same installed browser, viewport, computer, independent checks and local storage", "Method-specific server capability is explicit operating demand, not hidden matched equivalence"],
+  "selection_rule": "Requirements and explicit applicability first. A fully checked sole applicable candidate may be selected. Both complete under their declared profiles means inconclusive between them; one-run timing is not a performance win. Neither incomplete nor inconclusive may promote.",
+  "independence_limits": "Copied clip, related parameter variants and retention interactions remain one split group. Independent evaluator ownership is not independent source data. Historical P07 evidence is motivation, not a new success.",
+  "unchosen_alternatives": "unknown",
+  "native_token_cache_usage": null
+}
