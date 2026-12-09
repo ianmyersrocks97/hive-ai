@@ -110,3 +110,13 @@ def test_cap_breach_parks_with_diagnosis(tmp_path, packet):
     assert d["schema"] == P.SCHEMA and d["limit"] == "invocations" and d["measured"] == 2 and d["allowed"] == 2 and d["suggested_next_step"]
     row = RLG.rows(store)[0]
     assert row["outcome"] == "PARKED_INVOCATIONS" and row["retries"] == 2 and row["tests_total"] == 2 and row["paid_cost"] == 0
+
+
+def test_regression_restores_best_build_and_prompt_has_no_spec(tmp_path, packet):
+    seen = []
+    f = stub(["MARKt01", "broken", "MARKt01 MARKt02"], side=lambda i, ws: seen.append((ws / "build/index.html").read_text(encoding="utf-8")))
+    st, _ = run(tmp_path, packet, f, caps={"stall_iterations": 5})
+    assert seen[:3] == ["", "MARKt01", "MARKt01"]  # iteration 2 broke it (0 tests); iteration 3 starts from the restored best build
+    assert st["state"] == "passed" and st["history"][1]["restored_best"] and st["history"][1]["passed"] == []
+    assert "# spec\nbuild it\n" not in f.calls[0] and "spec.md" in f.calls[0]  # spec is read from the workspace by relative path, so the packet stays inline (no .hive/task.md, no absolute path)
+    assert "Still empty or tiny" in f.calls[0] and "build/index.html" in f.calls[0].split("Still empty or tiny")[1]  # empty build files are named in the packet

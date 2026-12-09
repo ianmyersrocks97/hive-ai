@@ -39,13 +39,13 @@ SDK_ROOT = "C:/hive-tools"
 SCHEMA = TB.SCHEMA
 COPY = ("spec.md", "assets.json", "screenshots", "tests")  # packet.json and REFERENCE_RUN.md are withheld
 HEAD = """# Task
-Build the game described below as static files in the `build/` folder. Edit ONLY: {files}. They already exist and are empty or hold your earlier work: read them first.
-Entry point is build/index.html. The frozen acceptance tests are in tests/ (read-only; read them to see exactly what is checked) and screenshots/ shows the target look.
-Run `{check}` (about a minute) to see which tests pass; fix what fails. Write the code in pieces of at most ~2500 tokens per edit, because one reply is capped at 4096 tokens.
+Build the game described in `spec.md` (in the workspace root) as static files in the `build/` folder. Edit ONLY: {files}. They already exist and are empty or hold your earlier work.
+FIRST read `spec.md` (the game), then the build files. Entry point is build/index.html. The frozen acceptance tests are in tests/ (read-only; read them to see exactly what is checked) and screenshots/ shows the target look.
+Run `{check}` ONCE, after build/game.js holds real code (it takes minutes while the game is incomplete); fix what fails. A whole working game is several hundred lines of game.js: a stub or placeholder fails every test, so keep writing real code until the spec is covered. Write it in pieces of at most ~2500 tokens per tool call, because one reply is capped at 4096 tokens.
 You can do this, one small step at a time. Nobody can answer questions: never stop to ask for clarification, never say the task is too large, never reply without editing files.
-Your FIRST action after reading this must be a write/edit of a build file. Work incrementally: this iteration, make real progress and leave the files runnable
-(first the small index.html + style.css shell, then game.js in several edits, then audio.js). Later iterations continue from what is on disk and the verifier feedback.
-Use the workspace-relative paths exactly as listed (build/index.html), never absolute paths. To fill an empty file use the write tool with the full content.
+Work incrementally: this iteration, make real progress and leave the files runnable (first the small index.html + style.css shell, then game.js in several edits, then audio.js). Later iterations continue from what is on disk and the verifier feedback.
+File tools: type workspace-relative paths exactly as listed (build/game.js, spec.md, tests/t02_input_starts_run.py); never copy or retype a long absolute path (a mistyped one is denied and wastes a turn). Hidden folders are not searchable.
+To fill an empty file or replace a whole file use the write tool with the full content (edit cannot replace empty text; edit needs an oldString that exists exactly, so read the file first). Run the check after your edits.
 Do not create other files. Finish with a one-paragraph summary.
 
 """
@@ -133,7 +133,7 @@ def run_tests(ws, cmd=None, timeout=1500):
 def verifier_text(v):
     if not v:
         return ("No verifier result yet: this is the first iteration and the build files are empty. Focus: write build/index.html (the page shell with the canvas, Pause button, dialog, "
-                "start prompt) and build/style.css so t01_loads_clean can pass, then game.js.")
+                "start prompt), build/style.css, and then build/game.js: the whole game loop and every behaviour in spec.md. game.js is the bulk of the work; the shell alone passes almost nothing.")
     return (f"Focus for this iteration: make `{v['failed'][0]}` pass (read tests/{v['failed'][0]}.py first) and keep every test that already passes.\n" if v["failed"] else "") + (
         f"Last independent verifier run (exit code {v['exit_code']}): {len(v['passed'])}/{v['total']} tests pass.\nPassing: {', '.join(v['passed']) or 'none'}\n"
             f"Failing: {', '.join(v['failed']) or 'none'}\nOutput tail:\n{v['tail']}")
@@ -186,13 +186,13 @@ def recover_holds(store, log):
 
 def harness_root(run):
     """Short path on purpose: gpt-oss mangles long absolute paths (an external_directory rejection ends the whole invocation)."""
-    return Path(os.environ.get("PROJECT_RUN_HARNESS", "D:/hive-work/h")) / re.sub(r"[^A-Za-z0-9]", "", run.name.split("-")[-1])[:12]
+    return Path(os.environ.get("PROJECT_RUN_HARNESS", "D:/h")) / re.sub(r"[^A-Za-z0-9]", "", run.name.split("-")[-1])[:12]
 
 
 def real_route_factory(run, store):
     def make(packet_text):
         adm = HP.ResourceAdmission(str(store), model_id=HA.MODEL_ID, context_length=32768, fixture=False, sdk_root=SDK_ROOT)
-        return HA.OpenCodeRoute(state_root=str(harness_root(run)), admission=adm, packet_text=packet_text, check_commands=(CHECK,), disk=(str(store), False))
+        return HA.OpenCodeRoute(state_root=str(harness_root(run)), admission=adm, packet_text=packet_text, check_commands=(CHECK,), disk=(str(store), False), tolerate_denied_reads=True, tolerate_context_full=True)
     return make
 
 
@@ -226,6 +226,28 @@ def park(run, st, limit, measured, allowed, why):
          "attempts": rows, "suggested_next_step": nxt, "text": text, "at": time.time()}
     save(run / "diagnosis.json", d)
     return d
+
+
+def thin_note(ws, allowed):
+    """Name the build files that are still (nearly) empty: the model tends to stop after the small page shell and never writes game.js."""
+    small = lambda r: (Path(ws) / r).stat().st_size < 400
+    thin = [r for r in allowed if r != "build/audio.js" and small(r)] or [r for r in allowed if small(r)]
+    return (f"\nStill empty or tiny: {', '.join(thin)}. Write real content into them FIRST (build/game.js is the bulk of the work); do not run the check or finish before it holds the game.\n" if thin else "")
+
+
+def keep_best(run, ws, allowed, st, v):
+    """Snapshot the build when it passes at least as many tests as the best so far; if it passes fewer, put the best build back. Returns True when restored."""
+    best = Path(run) / "best"
+    if len(v["passed"]) >= len(st["best_passed"]) or not best.is_dir():
+        shutil.rmtree(best, ignore_errors=True)
+        for r in allowed:
+            (best / r).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ws / r, best / r)
+        st["best_verifier"] = v
+        return False
+    for r in allowed:
+        shutil.copyfile(best / r, ws / r)
+    return True
 
 
 # ---------------------------------------------------------------- the loop
@@ -285,15 +307,15 @@ def run_project(project, run_type, run, packet, route_factory, *, caps=None, dea
             park(run, st, "stall_iterations", st["stall"], caps["stall_iterations"], f"{st['stall']} iterations in a row without a new passing test")
             return finish("parked", "PARKED_STALL")
         n = st["invocations"] + 1
-        text = HEAD.format(files=", ".join(allowed), check=CHECK) + (ws / "spec.md").read_text(encoding="utf-8") + "\n\n# Verifier feedback\n" + verifier_text(st["last_verifier"]) + (
-            "\n" + st["pending_note"] if st["pending_note"] else "")
+        text = HEAD.format(files=", ".join(allowed), check=CHECK) + "\n# Verifier feedback\n" + verifier_text(st["last_verifier"]) + (
+            "\n" + st["pending_note"] if st["pending_note"] else "") + thin_note(ws, allowed)
         st["invocations"], st["in_flight"] = n, n
         save(sp, st)  # counted before dispatch: a kill mid-invocation still costs the invocation
         base = {r: (ws / r).read_bytes().decode("utf-8") for r in allowed}
         t0 = clock()
         res = {"status": "FAILED", "diagnostics": [], "usage": {}}
         try:
-            req = HA.request_from_source(task_id=st["task_id"], requirement_revision="r1", operation_id=f"i{n}", source_dir=ws, allowed_files=allowed,
+            req = HA.request_from_source(task_id=st["task_id"], requirement_revision="r1", operation_id=f"i{n}", invocation_id=f"i{n}-{harness_root(run).name}", source_dir=ws, allowed_files=allowed,
                                          packet_ref=f"packet/iter{n}", packet_text=text, route="opencode-local", fence={"owner": "project_run", "generation": 1},
                                          deadline_ts=time.time() + deadline_s)
             res = route_factory(text)(req, source_dir=ws)
@@ -317,14 +339,16 @@ def run_project(project, run_type, run, packet, route_factory, *, caps=None, dea
         if TF.changed(ws / "tests", manifest):
             st["history"].append({"n": n, "status": "TAMPERED", "passed": [], "failed": [], "note": "tests changed during verification"})
             return finish("failed", "TAMPERED")
+        restored = keep_best(run, ws, allowed, st, v)  # a regression never becomes the base of the next iteration
+        actual, v = v, (st["best_verifier"] if restored else v)  # history keeps what the build really scored; the next packet shows the restored best
         new = set(v["passed"]) - set(st["passed_ever"])
         st["passed_ever"] = sorted(set(st["passed_ever"]) | set(v["passed"]))
         st["stall"] = 0 if new else st["stall"] + 1
         st["best_passed"] = max(st["best_passed"], v["passed"], key=len)
         st["last_verifier"] = v
         st["pending_note"] = (f"Your last invocation ended {res.get('status')}: {note[:300]}" if res.get("status") != "OK" else "")
-        st["history"].append({"n": n, "status": res.get("status"), "claim": (res.get("final_text") or "")[:160], "exit_code": v["exit_code"], "passed": v["passed"], "failed": v["failed"],
-                              "elapsed_s": round(clock() - t0, 1), "tokens_in": u.get("known_in"), "tokens_out": u.get("known_out"), "note": note[:300]})
+        st["history"].append({"n": n, "status": res.get("status"), "claim": (res.get("final_text") or "")[:160], "exit_code": actual["exit_code"], "passed": actual["passed"], "failed": actual["failed"],
+                              "elapsed_s": round(clock() - t0, 1), "tokens_in": u.get("known_in"), "tokens_out": u.get("known_out"), "note": note[:300], "restored_best": restored})
         st["in_flight"] = None
         st["disk_peak"] = min(st["disk_peak"], free_bytes(run))
         save(sp, st)  # checkpoint

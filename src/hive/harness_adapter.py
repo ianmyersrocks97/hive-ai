@@ -439,6 +439,8 @@ class OpenCodeRoute:
     upstream: tuple = ("127.0.0.1", 1234)
     context_length: int = 32768
     max_out: int = 4096
+    tolerate_denied_reads: bool = False   # opt-in: a denied read/glob/grep (a model that mistyped a long path) is logged, not fatal; any denied edit/bash still fails the run
+    tolerate_context_full: bool = False   # opt-in: the proxy refusing a call because the 32k context is full ends the run early, keeping the scoped edits already on disk
     call_timeout_s: float = 180.0
     disk: tuple = None
     state_allowance: int = 64 * MIB
@@ -506,16 +508,19 @@ class OpenCodeRoute:
                 ch["validation_error"] = "new allowed files are unsupported" if set(ch["changed"]) - set(base_texts) else None
             except (RequestInvalid, OSError, UnicodeError) as exc:
                 ch = {"changed": {}, "outside": [], "binary": [], "deleted_allowed": [], "validation_error": str(exc)}
+            ctx_full = self.tolerate_context_full and bool(ev["errors"]) and all("token context; nothing was sent" in json.dumps(e) for e in ev["errors"])
             recs = [r for r in px.records if r.get("state") not in (None, "DISPATCHED", "REFUSED", "NOT_SENT")]
             if summ["uncertain_ordinals"] or not idle or not writers_exited or (summ["frozen"] and not summ.get("model_mismatch_ordinals")): status = "UNKNOWN"; diag.append("a model call or evidence writer has an uncertain outcome; the invocation is frozen and nothing is replayed")
             elif summ.get("model_mismatch_ordinals"): status = "FAILED"; diag.append("response model identity differs from the pinned resident; measured usage is preserved and no edits are adopted")
             elif timed_out: status = "TIMEOUT"
             elif ch["outside"] or ch["binary"] or ch["deleted_allowed"] or ch["validation_error"]:
                 status = "VIOLATION"; diag.append(f"scope violation: outside={ch['outside']} binary={ch['binary']} deleted={ch['deleted_allowed']} validation={ch['validation_error']}")
-            elif rc != 0 or ev["errors"]: status = "FAILED"; diag.append(f"native exit {rc}; errors={ev['errors'][:2]}")
-            elif ev["rejected"]: status = "FAILED"; diag.append(f"a tool call was rejected by permission policy: {ev['rejected'][:2]}")
+            elif (rc != 0 or ev["errors"]) and not ctx_full: status = "FAILED"; diag.append(f"native exit {rc}; errors={ev['errors'][:2]}")
+            elif ev["rejected"] and not (self.tolerate_denied_reads and all(r["tool"] in ("read", "glob", "grep") for r in ev["rejected"])): status = "FAILED"; diag.append(f"a tool call was rejected by permission policy: {ev['rejected'][:2]}")
             elif not ch["changed"]: status = "NO_CHANGE"
             else: status = "OK"
+            if ctx_full and status in ("OK", "NO_CHANGE"): diag.append("context window full: the run ended early, scoped edits on disk are kept")
+            if ev["rejected"] and status in ("OK", "NO_CHANGE"): diag.append(f"{len(ev['rejected'])} denied read-only call(s) tolerated (external_directory still denies them)")
             edits = edits_from_changes(base_texts, ch["changed"]) if status == "OK" else None
             final = {**base_texts, **ch["changed"]} if status == "OK" else None
             usage = native_usage(ev, summ)
