@@ -29,5 +29,6 @@ current_gib:
 per_task_defaults:  # P1-4; founder sets paid limits (Build Path §12.2)
   wall_clock_h: null
   retries: 2          # Spec v4 DEC-16: two failures of one class change the method
-  paid_spend_usd: 0   # Spec v4 DEC-29: 0 until the founder sets one
+  paid_spend_usd: null  # founder 2026-12-08: unlimited, but only after the reuse gate below passes
+  reuse_gate: required  # before writing code: reuse survey shows existing code (HIVE, Ian's repos, OSS) was copied first; see reuse-survey.md
   disk_gib: null
