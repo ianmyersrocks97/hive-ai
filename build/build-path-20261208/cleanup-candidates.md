@@ -57,3 +57,7 @@ Ian: 1 yes (snapshot then delete), 2 yes, 3 yes, 4 snapshot (then delete), 5 kee
 - Log: `cleanup-log.jsonl` (1,281 deleted, 90 already gone, 4 errors — 2 later retried OK; leftovers `D:/lbf-work/ascii-mosaic/site` and part of `D:/tmp/cf` are held open by another process).
 
 Free space: C: 23 → 39 GB (8.5%; reserve needs 69, still 30 GB short because 5 was kept). D: 127 → 407 GB (43.7%; above the 15% reserve).
+
+## Item 5 follow-up (Ian, 9 Dec 2026): plain copies deleted, checkouts kept
+
+Every file in the 8 no-git whole-site copies was checked by content hash against the site repo `D:/MBS Pages` (as-is and LF-normalised): 0 unique files in each. Two stale localhost preview servers from the 26 Nov Coach Jump session (PID 29264 :8801 from `C:/jump-work/base`, PID 35468 :8802) were stopped by PID first. Deleted: `C:/adhd-work/{base-goon, serve-corgi1, serve-corgi2g, serve-goon, serve-web}`, `C:/jump-work/{base, serve}`, `C:/corgi-work/base` (17.8 GiB; rows in `cleanup-log.jsonl`). Kept: the 3 checkouts (`adhd-work/site-release`, `jump-work/menu`, `corgi-work/site`, all clean, branches on GitHub) and the small loose scripts/evidence. C: 46.5 -> 63.5 GB free (reserve 69, 5.5 short).

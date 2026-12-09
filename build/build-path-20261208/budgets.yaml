@@ -15,9 +15,9 @@ split_pct: {MODELS: 35, CACHE: 20, COLD: 20, HOT: 15, SLACK: 10}
 drives:
   C:  # Samsung PM9A1 NVMe SSD
     total_gib: 460.2
-    free_gib: 46.5
+    free_gib: 63.5   # 9 Dec after deleting the 8 site copies
     reserve_gib: 69.0
-    usable_gib: -22.5
+    usable_gib: -5.5
   D:  # WD10EZEX SATA HDD (slow)
     total_gib: 931.4
     free_gib: 406.5
@@ -27,7 +27,7 @@ drives:
 caps_gib: {MODELS: 151.5, CACHE: 59.1, COLD: 53.4, HOT: 40.0, SLACK: 26.7}
 status: ok_on_D_C_below_reserve
 to_unblock:
-  C_free_needed_gib: 22.5   # to put HOT back on the SSD
+  C_free_needed_gib: 5.5   # to put HOT back on the SSD (was 22.5 before the site copies went)
 current_gib:
   MODELS: {lmstudio: 38.3, d_models: 19.8}
   CACHE: {gradle: 1.0, pnpm_store: 1.7, d_caches: 3.0}
