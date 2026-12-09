@@ -55,6 +55,13 @@ class BodyPlumbingInterrupted(AdapterInterrupted):
     """Mind-side failure: preserve the existing Body invocation for reattachment."""
 
 
+class BudgetBreach(IntegrityError):
+    """A per-task budget limit (task_budget.LIMITS) was passed mid-attempt; the park carries a written diagnosis."""
+    def __init__(self, limit, message):
+        super().__init__(message)
+        self.limit = limit
+
+
 @contextmanager
 def _body_boundary(enabled):
     try:
@@ -398,6 +405,8 @@ def submit(root, order, registry=None, *, frozen_registry=None, binding=None, in
         raise ValueError("wall_s must be 1..1800")
     if "disk_bytes" in c and (type(c["disk_bytes"]) is not int or c["disk_bytes"] < 0):
         raise ValueError("disk_bytes must be a non-negative incremental byte estimate")
+    from . import task_budget as TB
+    TB.from_order(c)   # P1-4: reject a malformed per-task budget at submit
     inp = manifest(c["input"])
     def go(s):
         source = Path(c["input"]).resolve()
@@ -569,7 +578,42 @@ def _park(s, jid, owner, state, reason):
             _remember(s, j, saved["order"], saved["registry"])
             WG.integrated(j)
         C.terminal(s, j, state, reason)
-    return _mut(s, jid, owner, _ev("workorder.parked." + state.lower(), f))
+    rec = _mut(s, jid, owner, _ev("workorder.parked." + state.lower(), f))
+    if state in ("VERIFIED", "BLOCKED", "FAILED", "CANCELLED"):
+        # P1-6 run ledger row. ponytail: one row per task, so a BLOCKED job resumed later keeps its first (parked) row.
+        try:
+            from . import run_ledger as RL
+            RL.record_terminal(s, rec)
+        except Exception:  # a ledger error must never fail the job; recover() backfills
+            pass
+    return rec
+
+
+def _breach_park(s, jid, fence, breach):
+    """P1-4: park BLOCKED with a written diagnosis file (task_budget.write_diagnosis) as the reason. Never an infinite loop."""
+    from . import task_budget as TB
+    return _park(s, jid, fence, "BLOCKED", TB.write_diagnosis(s.root, inspect(s, jid), breach))
+
+
+def _budget_remaining_usd(s, j, c, policy):
+    from . import task_budget as TB
+    cap = TB.from_order(c).paid_usd
+    return None if cap is None else max(0.0, cap - TB.measure(s.root, j, policy)["paid_usd"])
+
+
+def approve(root, jid, approval_class, by, why=None):
+    """Operator approval of one class (DESTRUCTIVE, EXTERNAL_DEPLOY, SENSITIVE_DATA, OVERSPEND) for this job; then `retry` resumes it."""
+    from .approval_classes import ApprovalClass
+    cls = ApprovalClass(approval_class)
+    if cls is ApprovalClass.ROUTINE or not isinstance(by, str) or not by.strip():
+        raise ValueError("approve needs a non-routine class and an approver")
+    def go(s):
+        def f(j):
+            _not_side(j)
+            j["approvals"] = sorted(set(j.get("approvals", [])) | {cls.value})
+            j["history"].append({"state": j["state"], "reason": f"approved {cls.value} by {by}" + (f": {why}" if why else ""), "at": O._now()})
+        return _mut(s, jid, None, _ev("workorder.approved", f))
+    return _with(root, go)
 
 
 def _command(argv, packet, reg, timeout, stopped):
@@ -782,7 +826,9 @@ def run_job(root, jid, *, max_steps=None):
                     return _park(s, jid, fence, "BLOCKED", refused)
             disk_outcome = "ok"
             policy = ContextPolicy(store_root=s.root)
-            route = (s.get(ROUTES + _signature(c, reg), {}).get("actions", [])
+            from . import task_budget as TB, approval_classes as AC
+            tb, meter = TB.from_order(c), ContextPolicy(store_root=s.root)   # separate instance: metering must not feed the dispatch gate's run ceiling
+            route =(s.get(ROUTES + _signature(c, reg), {}).get("actions", [])
                      if c.get("composition", {}).get("use_memory", True) else [])
             # Completed outputs remain immutable across workers/restarts.
             for st in j["steps"]:
@@ -824,8 +870,9 @@ def run_job(root, jid, *, max_steps=None):
                         return _park(s, jid, fence, "PAUSED", "requested checkpoint reached")
                     if _paused(s):
                         return _park(s, jid, fence, "PAUSED", "paused at a committed step boundary")
-                    if j["usage"]["active_s"] >= c.get("wall_s", 600):
-                        return _park(s, jid, fence, "BLOCKED", "work order wall budget exhausted")
+                    breach = TB.check(tb, TB.measure(s.root, j, meter))   # P1-4: wall clock, tokens, paid USD, disk
+                    if breach:
+                        return _breach_park(s, jid, fence, breach)
                 raw = c["steps"][i]
                 name, spec = raw["capability"], _spec(raw["capability"], reg)
                 external = name in reg["capabilities"]
@@ -842,15 +889,19 @@ def run_job(root, jid, *, max_steps=None):
                             return _park(s, jid, fence, "BLOCKED", "interrupted adapter has unknown side effects; inspect before submitting another order")
                         _mut(s, jid, fence, _ev("workorder.attempt_interrupted", lambda r: r["steps"][i]["attempts"][-1].update(state="INTERRUPTED", observation={"ok": False, "discrepancy": "worker interrupted; previous candidate is retained", "facts": {}})))
                         continue
-                    limit = raw.get("attempts", 3)
+                    limit = TB.attempt_limit(tb, raw)   # P1-4: retries + 1; the durable attempt list is the retry counter
                     if len(attempts) >= limit:
-                        return _park(s, jid, fence, "BLOCKED", "step attempt budget exhausted: " + attempts[-1]["observation"]["discrepancy"])
+                        return _breach_park(s, jid, fence, TB.retries_breach(tb, limit, len(attempts)))
+                    needs = AC.approval_classes(AC.step_action(name, spec, raw, _budget_remaining_usd(s, j, c, meter)))   # P1-11
+                    owed = sorted(x.value for x in needs if x is not AC.ApprovalClass.ROUTINE and x.value not in j.get("approvals", []))
+                    if owed:
+                        return _park(s, jid, fence, "BLOCKED", f"approval required ({', '.join(owed)}) for step {i + 1} {name}: `approve` it, then `retry`")
                     actions = list(spec["actions"])
                     preferred = route[i] if i < len(route) else raw.get("action", actions[0])
                     tried = {a["action"] for a in attempts if a["state"] not in ("INTERRUPTED", "NOT_STARTED")}
                     action = preferred if preferred not in tried else next((a for a in actions if a not in tried), preferred if spec.get("can_revise") else None)
                     if action is None:
-                        return _park(s, jid, fence, "BLOCKED", "no remaining action: " + attempts[-1]["observation"]["discrepancy"])
+                        return _breach_park(s, jid, fence, TB.retries_breach(tb, limit, len(attempts), "no untried method is left for this step"))
                     action = C.choose(s, jid, i, len(attempts) + 1, spec, action)
                     j = inspect(s, jid)
                     C.before_tool(s, jid)
@@ -1017,13 +1068,13 @@ def run_job(root, jid, *, max_steps=None):
                         body_ref = s.put_artifact(body_result or {})
                         packet["remaining_s"] -= elapsed_body
                         if packet["remaining_s"] <= 0:
-                            raise IntegrityError("work order wall budget exhausted during body")
+                            raise BudgetBreach("wall_clock_s", "work order wall budget exhausted during body")
                         t_obs = time.monotonic()
                         observation = _invoke(s, name, packet, reg, spec, verify=True)
                         if (s.root / "STOP").exists():
                             raise AdapterInterrupted("STOP arrived during the attempt; candidate retained, not accepted")
                         if elapsed_body + time.monotonic() - t_obs > available:
-                            raise IntegrityError("work order wall budget exhausted during observation")
+                            raise BudgetBreach("wall_clock_s", "work order wall budget exhausted during observation")
                         if not isinstance(observation, dict) or type(observation.get("ok")) is not bool or not isinstance(observation.get("facts"), dict) or not isinstance(observation.get("discrepancy"), str):
                             raise ValueError("verifier must return ok, discrepancy and facts")
                         if observation["ok"] and not Path(packet["artifact"]).is_file():
@@ -1036,7 +1087,7 @@ def run_job(root, jid, *, max_steps=None):
                         raise
                     fatal = True
                     disk_outcome = "unknown" if external else "error"
-                    observation = {"ok": False, "discrepancy": str(e), "facts": {"integrity_failure": True}}
+                    observation = {"ok": False, "discrepancy": str(e), "facts": {"integrity_failure": True, **({"budget_limit": e.limit} if isinstance(e, BudgetBreach) else {})}}
                 except (AdapterInterrupted, B.BodyUncertain) as e:
                     observation = {"ok": False, "discrepancy": str(e), "facts": {"uncertain": True}, "artifact": packet["artifact"]}
                     ref = s.put_artifact(observation)
@@ -1082,6 +1133,10 @@ def run_job(root, jid, *, max_steps=None):
                 UsageLedger(s.root / "workorder-usage.jsonl", policy.pricing).append({"task_id": jid, "step": i, "attempt": attempt_no, "operation_id": operation_id, "invocation_id": invocation_id, "model": "operator-tool" if external else "local-tool", "model_calls": known,
                     "fresh_input_tokens": known, "cached_read_tokens": known, "cache_write_tokens": known, "output_tokens": known, "cost_usd": known, "active_s": elapsed, "accepted": observation["ok"], "observation_ref": ref})
                 if fatal:
+                    if observation["facts"].get("budget_limit"):   # mid-attempt breach: same written diagnosis as a boundary breach
+                        now = inspect(s, jid)
+                        return _breach_park(s, jid, fence, TB.check(tb, TB.measure(s.root, now, meter)) or
+                                            {"limit": observation["facts"]["budget_limit"], "measured": now["usage"]["active_s"], "allowed": tb.wall_clock_s})
                     return _park(s, jid, fence, "BLOCKED", observation["discrepancy"])
                 C.observe(s, jid, i, attempt_no, observation)
         except (Fenced, IntegrityError) as e:

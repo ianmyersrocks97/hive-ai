@@ -66,6 +66,7 @@ class MemoryStore:
             "source": source,
             "verified": bool(verified),
             **({"provenance": metadata["provenance"]} if provenance is not None else {}),
+            **({"kind": metadata["kind"]} if (metadata or {}).get("kind") else {}),
         }
         self.store.set(MEMORY_INDEX_PREFIX + key, index_entry)
 
@@ -122,6 +123,46 @@ class MemoryStore:
         if entry is None or not entry.get("verified"):
             return None
         return entry
+
+    # ---- retrieval hygiene (P2-5) --------------------------------------
+
+    def _index_keys(self) -> list[str]:
+        rows = self.store.db.execute("SELECT key FROM kv WHERE key LIKE ? ESCAPE '\\' ORDER BY key",
+                                     (MEMORY_INDEX_PREFIX.replace("%", "\\%") + "%",)).fetchall()
+        return [r["key"][len(MEMORY_INDEX_PREFIX):] for r in rows]
+
+    def deindex(self, key: str) -> int:
+        """Remove `key` and every `key/...` entry from retrieval (an archived project's entries).
+
+        Artifacts and the audit log are immutable and stay; only the index and TTL rows go, so
+        search/get no longer find them. Returns the number of entries removed."""
+        if not isinstance(key, str) or not key:
+            raise ValueError("memory key must be a non-empty string")
+        victims = [k for k in self._index_keys() if k == key or k.startswith(key.rstrip("/") + "/")]
+        for k in victims:
+            self.store.db.execute("DELETE FROM kv WHERE key IN (?, ?)", (MEMORY_INDEX_PREFIX + k, TTL_PREFIX + k))
+            ts = time.time()
+            self.store.set(AUDIT_PREFIX + k + ":deindex:" + str(ts), {"op": "deindex", "key": k, "timestamp": ts})
+        return len(victims)
+
+    def search(self, query: str, *, cards_only: bool = False, limit: int = 10) -> list[dict[str, Any]]:
+        """Verified entries whose key or value contains every query word. cards_only=True returns only
+        entries stored with metadata kind='card'."""
+        words = query.lower().split()
+        hits = []
+        for k in self._index_keys():
+            idx = self.store.get(MEMORY_INDEX_PREFIX + k) or {}
+            if not idx.get("verified") or (cards_only and idx.get("kind") != "card"):
+                continue
+            entry = self.get(k)
+            if entry is None:
+                continue
+            hay = (k + " " + (entry["value"] if isinstance(entry["value"], str) else json.dumps(entry["value"], sort_keys=True))).lower()
+            if all(w in hay for w in words):
+                hits.append(entry)
+            if len(hits) >= limit:
+                break
+        return hits
 
     # ---- sweep / expiration --------------------------------------------
 

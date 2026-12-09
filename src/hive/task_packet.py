@@ -45,10 +45,14 @@ class TaskPacket:
     spillover_tokens: int = 0
     schema_version: str = "hive-task-packet-v1"
     compiled_at: float = field(default_factory=time.time)
+    role: str | None = None  # P1-10: set when the cap came from configs/roles.yaml
+    cap_source: str = "policy"  # policy | argument | role | role+argument (the smaller one won)
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "task_id": self.task_id,
+            "role": self.role,
+            "cap_source": self.cap_source,
             "items": [
                 {
                     "id": it.id,
@@ -94,10 +98,21 @@ def _clean_text(text: str) -> str:
 class TaskPacketCompiler:
     """Builds a minimal, relevant, deduplicated context packet for a task."""
 
-    def __init__(self, policy: ContextPolicy, memory_store=None):
+    def __init__(self, policy: ContextPolicy, memory_store=None, roles_path: Path | str | None = None):
         self.policy = policy
         self.memory_store = memory_store
         self.cfg = policy.context_cfg
+        self.roles_path = Path(roles_path) if roles_path else Path(__file__).resolve().parents[2] / "configs" / "roles.yaml"
+        self._roles = None
+
+    def role_cap(self, role: str) -> int:
+        """Hard input-token cap of `role` from configs/roles.yaml (existing RoleRegistry loader). Unknown role fails closed."""
+        if self._roles is None:
+            from .roles import RoleRegistry
+            self._roles = RoleRegistry.load(self.roles_path)
+        if role not in self._roles.roles:
+            raise ValueError(f"unknown role {role!r}: no max_input_tokens to enforce")
+        return self._roles.roles[role].max_input_tokens
 
     def compile(self, *, task_id: str, user_input: str,
                 system_policy_text: str | None = None,
@@ -106,16 +121,27 @@ class TaskPacketCompiler:
                 previous_output: str | None = None,
                 max_tokens: int | None = None,
                 relevance_threshold: float | None = None,
-                protect_system_policy: bool | None = None) -> TaskPacket:
+                protect_system_policy: bool | None = None,
+                role: str | None = None,
+                ledger_store=None) -> TaskPacket:
         """Compile the only-needed packet for `task_id`.
 
         Order: system policy (protected) -> verified memory (ranked by
         relevance) -> user input -> tool results -> previous output reserve.
         Tool results beyond the reserve are spilled over to durable memory
         with a reference pointer rather than inlined.
+
+        With `role`, the cap is that role's `max_input_tokens` (roles.yaml); an explicit
+        `max_tokens` may only lower it. The applied cap is on `packet.hard_cap_tokens` and,
+        when `ledger_store` is given, is noted for the task's run-ledger row (extra.context_cap_tokens).
         """
+        source = "policy" if max_tokens is None else "argument"
         cap = int(max_tokens if max_tokens is not None else
                   self.cfg.get("max_task_packet_tokens", 6000))
+        if role is not None:
+            rc = self.role_cap(role)
+            source = "role+argument" if max_tokens is not None else "role"
+            cap = min(rc, cap) if max_tokens is not None else rc
         threshold = float(relevance_threshold if relevance_threshold is not None else
                           self.cfg.get("min_relevance_threshold", 0.30))
         protect = self.cfg.get("protect_system_policy_from_compaction", True)
@@ -124,7 +150,10 @@ class TaskPacketCompiler:
 
         reserve = int(self.cfg.get("max_uncompressed_tool_result_tokens", 2000))
 
-        packet = TaskPacket(task_id=task_id, hard_cap_tokens=cap)
+        packet = TaskPacket(task_id=task_id, hard_cap_tokens=cap, role=role, cap_source=source)
+        if ledger_store is not None:
+            from .run_ledger import note_context_cap
+            note_context_cap(ledger_store, task_id, cap, role)
         used = 0
 
         def _add(item: PacketItem) -> bool:

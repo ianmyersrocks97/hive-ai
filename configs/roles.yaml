@@ -10,7 +10,7 @@ candidate_globs:
 roles:
   builder:
     allowed_tools: [read_file, list_files, write_file, edit_file, run_tests, model_dispatch]
-    allowed_path_globs: ["src/**", "tests/**", "configs/**", "candidates/**"]
+    allowed_path_globs: ["src/**", "configs/**", "candidates/**"]  # no tests/**: tests are frozen, the builder cannot write them (P1-5)
     may_spawn_children: false
     max_input_tokens: 24000
     max_output_tokens: 8000

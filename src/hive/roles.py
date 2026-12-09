@@ -75,6 +75,7 @@ class RoleRegistry:
         self._glob_res = {n: [(g, _glob_re(g)) for g in r.allowed_path_globs] for n, r in roles.items()}
         self._cand_res = [_glob_re(g.casefold()) for g in candidate_globs]
         self._assigned: dict = {}  # (task_id, identity) -> role; one identity, one role per task
+        self._models: dict = {}  # (task_id, role) -> model ids seen; builder and verifier model sets must not overlap
 
     @classmethod
     def load(cls, path) -> 'RoleRegistry':
@@ -134,8 +135,12 @@ class RoleRegistry:
         r = self.roles.get(role) if isinstance(role, str) else None
         return bool(r and r.may_spawn_children)
 
-    def assign(self, task_id: str, identity: str, role: str) -> None:
-        """One identity holds one role per task; this also bars a builder from verifying."""
+    def assign(self, task_id: str, identity: str, role: str, model: str | None = None) -> None:
+        """One identity holds one role per task; this also bars a builder from verifying.
+
+        With `model`, a task's verifier model id must differ from its builder model id (either order).
+        No model passed = no model check (old callers). Fails closed before recording anything.
+        """
         if role not in self.roles:
             raise ValueError(f'unknown role {role!r}')
         if not task_id or not identity:
@@ -143,4 +148,12 @@ class RoleRegistry:
         held = self._assigned.get((task_id, identity))
         if held is not None and held != role:
             raise PermissionError(f'{identity} already holds {held} on {task_id}; cannot also be {role}')
+        if model is not None:
+            if not isinstance(model, str) or not model.strip():
+                raise ValueError('model must be a non-empty string')
+            m = model.strip().casefold()
+            other = {'builder': 'verifier', 'verifier': 'builder'}.get(role)
+            if other and m in self._models.get((task_id, other), ()):
+                raise PermissionError(f'{task_id}: {role} model {model!r} equals the {other} model; verifier must be a different model')
+            self._models.setdefault((task_id, role), set()).add(m)
         self._assigned[(task_id, identity)] = role

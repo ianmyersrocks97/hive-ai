@@ -136,6 +136,36 @@ def _move(rec, state, detail=None, **upd):
     rec["history"].append({"state": state, "at": _now(), "detail": detail})
 
 
+# ---------------------------------------------------------------- run ledger hooks (P1-6/P1-7); a failed write never breaks a job: recover() backfills a missing row
+def _ledger_row(s, rec, receipt=None):
+    try:
+        from . import run_ledger as RL
+        RL.record_terminal(s, rec, receipt, family=family(rec.get("selected_recipe") or [x["op"] for x in (receipt or {}).get("plan", {}).get("steps", [])]))
+    except Exception:
+        pass
+
+
+def _ledger_touch(s, what, why, task_id=None):
+    try:
+        from . import run_ledger as RL
+        RL.record_intervention(s, what, why, task_id)
+    except Exception:
+        pass
+
+
+def _ledger_sample(root):
+    try:
+        from . import run_ledger as RL
+        return RL.sample(root)
+    except Exception:
+        return None
+
+
+def _add_sample(rec, smp):
+    if smp:
+        rec.setdefault("ledger_samples", []).append(smp)
+
+
 # ---------------------------------------------------------------- operator surface
 def prefs(s):
     return dict(s.get("operator/preferences") or {})
@@ -224,7 +254,9 @@ def stop_job(store_root, jid):
         if r["state"] in LEASED:  # the goal stop file ends the run at its next step; the job record flips now
             p = Path(store_root) / "supervisor" / "stop" / jid
             p.parent.mkdir(parents=True, exist_ok=True); p.write_text("stop", encoding="utf-8")
-        _mut(s, jid, lambda x: _move(x, "STOPPED", "operator stop", reason="stopped by operator"))
+        done = _mut(s, jid, lambda x: _move(x, "STOPPED", "operator stop", reason="stopped by operator"))
+        _ledger_touch(s, "stop job", "operator stop", jid)  # a human touch on this task, counted in its row
+        _ledger_row(s, done)
         return _summary(get_job(s, jid))
     return _with(store_root, go)
 
@@ -334,6 +366,11 @@ class Supervisor:
     def run(self, once=False, max_idle_s=None, poll_s=2):
         self.poll_s = poll_s
         idle_since = self.clock()
+        try:
+            from . import run_ledger as RL
+            RL.note_supervisor_start(self.s)  # manual start = intervention; HIVE_STARTED_BY=scheduler|watchdog = recovery event
+        except Exception:
+            pass
         try:
             while True:
                 what = self.step()
@@ -459,9 +496,12 @@ class Supervisor:
             return
         if r["state"] == "FAILED":
             self._episode(r, None)
+            _ledger_row(self.s, r)
 
     def claim(self, jid, takeover=False):
+        smp = _ledger_sample(self.root)
         def f(r):
+            _add_sample(r, smp)
             if takeover:
                 if r["state"] not in LEASED or self._live(r["lease"]):
                     raise Stale(jid)
@@ -479,9 +519,11 @@ class Supervisor:
                     self.drive(jid, self.claim(jid, takeover=True), recovering=True)
                 except Stale:
                     continue
-            elif r["state"] in ("COMPLETE", "FAILED"):  # _finish commits the job first, the episode second: a crash between leaves a terminal job with no episode
-                if MemoryStore(self.s).get("episode:" + jid) is None:
-                    self._episode(r, self.s.read_artifact(r["receipt_ref"]) if r.get("receipt_ref") else None)
+            elif r["state"] in TERMINAL:  # _finish commits the job first, the episode second: a crash between leaves a terminal job with no episode
+                rcpt = self.s.read_artifact(r["receipt_ref"]) if r.get("receipt_ref") else None
+                if r["state"] != "STOPPED" and MemoryStore(self.s).get("episode:" + jid) is None:
+                    self._episode(r, rcpt)
+                _ledger_row(self.s, r, rcpt)  # idempotent: appends only when the task has no row yet
 
     # ---- one job, checkpoint by checkpoint
     def drive(self, jid, gen, recovering=False):
@@ -534,7 +576,9 @@ class Supervisor:
     def _executed(self, r, gen, receipt, elapsed, calls):
         ref = self.s.put_artifact(receipt)
         steps = receipt.get("steps") or []
+        smp = _ledger_sample(self.root)
         def f(x):
+            _add_sample(x, smp)
             u = x["actual_usage"]
             u["elapsed_s"] = round(u["elapsed_s"] + elapsed, 3)
             u["model_calls"] += max(calls, (receipt.get("usage") or {}).get("model_calls", 0))
@@ -581,13 +625,16 @@ class Supervisor:
               "steps": [{k: x.get(k) for k in ("step_id", "op", "state", "verdict")} for x in (receipt or {}).get("steps", [])]}
         art = [{"name": a["name"], "sha256": a["sha256"]} for a in (receipt or {}).get("deliverable") or [] if isinstance(a, dict) and "sha256" in a]
         eid = "episode:" + r["job_id"] if final in ("COMPLETE", "FAILED") else None
+        smp = _ledger_sample(self.root)
         def f(x):
+            _add_sample(x, smp)
             if x["state"] == "RUNNING":
                 _move(x, "VERIFYING", "finishing")  # a failure before execution still passes RUNNING -> VERIFYING -> final
             _move(x, final, reason, reason=reason, checkpoint="recorded", verification_result=vr, episode_id=eid, output_manifest_hash=_sha(json.dumps(sorted(a["sha256"] + a["name"] for a in art))) if art else None)
         done = _mut(self.s, r["job_id"], f, gen)  # fenced CAS first: a stale or stopped job raises here and writes no episode
         if eid:
             self._episode(done, receipt)  # a crash before this line is backfilled by recover()
+        _ledger_row(self.s, done, receipt)  # same: recover() backfills the row
 
     # ---- episodes
     def _episode(self, r, receipt):

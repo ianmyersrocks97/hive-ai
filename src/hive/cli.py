@@ -159,6 +159,7 @@ def parser():
     wk_cmd.add_parser("idle", help="run one eligible maintenance/consolidation cycle now (yields to waiting jobs)")
     w = wk_cmd.add_parser("rollback", help="roll a delivered job back (verifies the reverse patch) and record why"); w.add_argument("job"); w.add_argument("--reason", required=True)
     w = wk_cmd.add_parser("retry", help="requeue a FAILED job after its cause was repaired (completed steps are kept)"); w.add_argument("job"); w.add_argument("--reason", required=True)
+    w = wk_cmd.add_parser("approve", help="approve one class (DESTRUCTIVE, EXTERNAL_DEPLOY, SENSITIVE_DATA, OVERSPEND) for a parked work order; then retry"); w.add_argument("job"); w.add_argument("--class", dest="approval_class", required=True); w.add_argument("--by", required=True); w.add_argument("--why")
     w = wk_cmd.add_parser("redeliver", help="rebuild a DELIVERED job's patch/preview package from its task directory (no model or build re-run)"); w.add_argument("job"); w.add_argument("--reason", required=True)
     w = wk_cmd.add_parser("reconcile", help="resolve a NEEDS_RECONCILIATION step"); w.add_argument("job"); w.add_argument("--step", required=True)
     g = w.add_mutually_exclusive_group(required=True); g.add_argument("--accept", action="store_true"); g.add_argument("--redo", action="store_true")
@@ -280,6 +281,8 @@ def parser():
     context_decide = context_commands.add_parser("decide", help="Deterministic governance decision (no model calls)")
     context_decide.add_argument("--kind", required=True)
     context_decide.add_argument("--json", dest="payload", default="{}", help="Decision payload as a JSON object")
+    from . import build_path_cli
+    build_path_cli.add_parsers(sub)
     return p
 
 
@@ -305,9 +308,15 @@ def main(argv=None):
         elif args.command == "campaign":
             from .m2_model import campaign_attempts, init_attempts
             output = init_attempts(args.adopt) if args.init else campaign_attempts()
+        elif args.command == "work" and args.work_command == "approve":
+            from . import work_orders as WO
+            output = WO.approve(args.store, args.job, args.approval_class, args.by, args.why)
         elif args.command == "work":
             from . import source_workflow as SW
             output = SW.cli(args)
+        elif args.command in ("ledger", "intervene", "footprint", "cache", "card", "graduate", "rehydrate"):
+            from . import build_path_cli
+            output = build_path_cli.dispatch(args)
         elif args.command in ("job", "supervisor"):
             from . import supervisor as SV
             output = SV.cli(args)

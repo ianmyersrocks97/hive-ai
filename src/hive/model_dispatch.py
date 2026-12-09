@@ -227,7 +227,12 @@ def lifecycle(operation, *, source=None, target=None, context=None, parallel=Non
                         raise subprocess.TimeoutExpired(argv, timeout_s)
                     proc.wait(timeout=remaining)
                     if proc.returncode:
-                        raise subprocess.CalledProcessError(proc.returncode, argv)
+                        # A completed child that reports failure: keep its words (diagnosis) and its exit code (reconcile evidence).
+                        out.seek(0); err.seek(0)
+                        entry["exit"] = {"returncode": proc.returncode,
+                                         "stdout": out.read(8192).decode("utf-8", errors="replace"),
+                                         "stderr": err.read(8192).decode("utf-8", errors="replace")}
+                        raise subprocess.CalledProcessError(proc.returncode, argv, entry["exit"]["stdout"], entry["exit"]["stderr"])
                     out.seek(0)
                     stdout = out.read(1048577).decode("utf-8", errors="replace")
                     if len(stdout.encode("utf-8")) > 1048576:
@@ -572,6 +577,10 @@ def reconcile_lifecycle(operation_key, *, expected_sessions):
                         or phase["phase"] == "load" and not isinstance(response.get("config"), dict)
                         or phase["phase"] == "unload" and response.get("unloaded") != ack["model"]):
                     raise RL.Refused("SDK server completion acknowledgement missing; idle inventory cannot reconcile a pending server mutation")
+            elif phase is phases[-1] and phase.get("status") == "unknown" and not phase.get("server_ack") and (
+                    type((phase.get("exit") or {}).get("returncode")) is int and phase["exit"]["returncode"] != 0
+                    or "exit" not in phase and str(original.get("error", "")).startswith("CalledProcessError:")):
+                pass  # the CLI child completed and reported failure (not a timeout); the exact idle inventory below proves the result
             else:
                 ack = phase.get("server_ack") or {}
                 try:

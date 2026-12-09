@@ -234,3 +234,28 @@ def test_real_child_is_killed_and_reaped_on_timeout(tmp_path, monkeypatch):
         assert store.get('model-lifecycle/unknown') == 'real-child'
     finally:
         store.close()
+
+
+def test_cli_that_exits_nonzero_records_its_words_and_reconciles_by_exact_idle_inventory(tmp_path, monkeypatch):
+    import pytest
+    from hive import storage
+    store, calls, settled = rig(tmp_path, monkeypatch)
+    real_wait = subprocess.Popen.wait
+    def failing_wait(self, timeout=None):  # the load child completes and reports failure; nothing gets loaded
+        self.returncode = 1
+        return 1
+    monkeypatch.setattr(subprocess.Popen, 'wait', failing_wait)
+    try:
+        rec = D.lifecycle('switch', source='base', target='small', context=4096, parallel=1, operation_key='failed-load')
+        assert rec['state'] == 'unknown' and store.get('model-lifecycle/unknown') == 'failed-load'
+        phase = [p for p in rec['phases'] if p['phase'] in ('load', 'unload')][-1]
+        assert phase['exit']['returncode'] == 1 and 'stderr' in phase['exit']
+        monkeypatch.setattr(RL, 'operation', lambda *a, **k: {'rid': 'test-lease', 'timeout_s': 300, 'pid': 54321, 'token': 'dead-owner'})
+        monkeypatch.setattr(RL, 'settle', lambda *a, **k: {'state': 'SETTLED'})
+        monkeypatch.setattr(storage, '_alive', lambda pid: False)
+        with pytest.raises(RL.Refused, match='inventory'):   # still needs the exact idle inventory
+            D.reconcile_lifecycle('failed-load', expected_sessions=[{'identifier': 'small', 'modelKey': 'small', 'contextLength': 4096, 'parallel': 1}])
+        D.reconcile_lifecycle('failed-load', expected_sessions=[{'identifier': 'base', 'modelKey': 'base', 'contextLength': 32768, 'parallel': 4}])
+        assert store.get('model-lifecycle/unknown') is None
+    finally:
+        store.close()
