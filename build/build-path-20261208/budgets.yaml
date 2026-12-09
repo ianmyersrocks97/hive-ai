@@ -1,32 +1,37 @@
-# P0-8 budgets, from machine-baseline.json (measured 2026-12-08). Build Path §6.1.
-# UPDATE 2026-12-09 after cleanup (cleanup-candidates.md "Outcome"): D: 407 GB free (usable after reserve ~267 GB),
-# C: 39 GB free (still ~30 GB below reserve). D: tiers can be unblocked; HOT/CACHE on C: stay 0 until C: is freed.
-# Status at measurement (8 Dec): BLOCKED. Both drives are below the 15% reserve, so usable space is negative
-# and every tier cap computes to 0. Recompute after space is freed.
-measured: 2026-12-08
-source: machine-baseline.json
+# P0-8 budgets. Build Path §6.1. First measured 2026-12-08 (machine-baseline.json): both drives below the 15% reserve, all caps 0.
+# RECOMPUTED 2026-12-09 after cleanup (cleanup-candidates.md "Outcome"), from live free space:
+#   C: 46.5 GiB free, reserve 69.0 -> usable -22.5 (still below reserve; nothing HIVE-managed may grow on C:)
+#   D: 406.5 GiB free, reserve 139.7 -> usable 266.8 -> split 35/20/20/15/10
+# Decisions (conductor, 9 Dec):
+#   - HOT and COLD live on D: until C: is back above its reserve (needs ~22.5 GiB freed; item 5 site copies would do it).
+#     D: is a SATA HDD, so builds are slower there. Move HOT back to C: (SSD) once C: has room.
+#   - HIVE's MODELS tier is only the models HIVE rotates (LM Studio + D:/models, 58.1 GiB today).
+#     Wan2GP, ComfyUI and hf-cache serve MOM media pipelines; they are measured under `not_managed` and HIVE never deletes them.
+#   - Caps = current tier weight + its share of usable space (the plan's split is a first guess; tune after Wave 1).
+measured: 2026-12-09
+source: live Win32_LogicalDisk + cleanup outcome
 reserve_pct: 15
 split_pct: {MODELS: 35, CACHE: 20, COLD: 20, HOT: 15, SLACK: 10}
 drives:
-  C:  # Samsung PM9A1 NVMe SSD. HOT, CACHE and the queue DB belong here.
+  C:  # Samsung PM9A1 NVMe SSD
     total_gib: 460.2
-    free_gib: 29.5
+    free_gib: 46.5
     reserve_gib: 69.0
-    usable_gib: -39.6
-  D:  # WD10EZEX SATA HDD (slow). COLD and MODELS fit here; HOT should not.
+    usable_gib: -22.5
+  D:  # WD10EZEX SATA HDD (slow)
     total_gib: 931.4
-    free_gib: 5.1
+    free_gib: 406.5
     reserve_gib: 139.7
-    usable_gib: -134.6
-caps_gib: {MODELS: 0, CACHE: 0, COLD: 0, HOT: 0, SLACK: 0}
-status: blocked_reserve_breached
+    usable_gib: 266.8
+# share of D: usable (266.8): MODELS 93.4, CACHE 53.4, COLD 53.4, HOT 40.0, SLACK 26.7; plus weight already there
+caps_gib: {MODELS: 151.5, CACHE: 59.1, COLD: 53.4, HOT: 40.0, SLACK: 26.7}
+status: ok_on_D_C_below_reserve
 to_unblock:
-  C_free_needed_gib: 39.6   # to reach 0 usable; more to get any HOT room
-  D_free_needed_gib: 134.6
-# Current weight already in these categories (not counted against caps until they exist):
+  C_free_needed_gib: 22.5   # to put HOT back on the SSD
 current_gib:
-  MODELS: {lmstudio: 38.3, d_models: 19.8, wan2gp: 56.4, comfyui: 13.1, hf_cache: 19.7}
-  CACHE: {gradle: 1.0, pnpm_store: 1.7, d_caches: 3.0, docker_wsl_vhdx: 13.5}
+  MODELS: {lmstudio: 38.3, d_models: 19.8}
+  CACHE: {gradle: 1.0, pnpm_store: 1.7, d_caches: 3.0}
+  NOT_MANAGED: {wan2gp: 56.4, comfyui: 13.1, hf_cache: 19.7, docker_wsl_vhdx: 13.5}
   TOOLCHAIN: {jdk21: 0.3, docker_program: 3.9, android_sdk_d_tools_android: 23.4}
 per_task_defaults:  # P1-4; founder sets paid limits (Build Path §12.2)
   wall_clock_h: null
@@ -34,20 +39,22 @@ per_task_defaults:  # P1-4; founder sets paid limits (Build Path §12.2)
   paid_spend_usd: null  # founder 2026-12-08: unlimited, but only after the reuse gate below passes
   reuse_gate: required  # before writing code: reuse survey shows existing code (HIVE, Ian's repos, OSS) was copied first; see reuse-survey.md
   disk_gib: null
-# Tier -> folder map read by `hive footprint` (L7). Added 2026-12-08 by the conductor from machine-baseline.json.
+# Tier -> folder map read by `hive footprint` (L7).
 tiers:
   MODELS:
     lmstudio: D:/LMStudio
     d_models: D:/models
-    wan2gp: D:/External Tools/Wan2GP
-    comfyui: D:/External Tools/ComfyUI
-    hf_cache: {path: D:/hf-cache, kind: hf}
   CACHE:
     gradle: C:/Users/ianmy/.gradle
     pnpm_store: D:/.pnpm-store
     d_caches: D:/Caches
     uv_cache: C:/Users/ianmy/AppData/Local/uv/cache
   COLD:
-    archive: C:/Archive
+    hive_cold: D:/Archive/hive-cold
   HOT:
-    hive_tasks: C:/hive-work/tasks
+    hive_tasks: D:/hive-work/tasks
+# Measured for the record; HIVE never trims or deletes these (MOM media pipelines use them).
+not_managed:
+  wan2gp: D:/External Tools/Wan2GP
+  comfyui: D:/External Tools/ComfyUI
+  hf_cache: D:/hf-cache

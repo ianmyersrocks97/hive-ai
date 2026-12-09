@@ -29,9 +29,17 @@ Base `build/prototype` @ `33f4d0b`. Reuse gate passed first (`reuse-survey.md`).
 | P2-4 `hive rehydrate` | **done** | restore + hash verify + LFS-style pointers + smoke |
 | P2-5 de-index | **done** | `MemoryStore.deindex`, card-only search |
 | P2-6 cache cap + LRU | **done** | `hive cache cap DIR --max-gib N [--apply]` |
-| P2-7 / P2-8 / P2-10 | open | research cap, model delete-and-pointer, COLD policy — next |
+| P2-7 research cap | **done 9 Dec** | `src/hive/tier_policy.py` `check_research` (parks with diagnosis), `research_to_pointers` (feeds `graduate(pointers=)`); `tests/test_tier_policy.py`; lanes/L10.md |
+| P2-8 model delete-and-pointer | **done 9 Dec** | `src/hive/model_pointer.py` evict (refuses `not_managed`, outside MODELS, links) / restore (hash + size verified, time logged) / plan (largest-first); `tests/test_model_pointer.py` (W-4 chain on fakes); lanes/L11.md. CLI not wired (no real eviction needed yet). |
 | P2-9 off-machine | **done for code** | private GitHub remotes (PHASE0.md) |
-| **Gate P2** | open | needs a dummy-project graduate on real tiers + W-5; blocked by the 15% disk reserve until space is freed |
+| P2-10 COLD cap | **done 9 Dec** | `tier_policy.enforce_cold_cap`: over cap + no off-machine dir = park and ask (founder: no external drive); never deletes |
+| **Gate P2** | **PASSED 9 Dec** | `scripts/gate_p2.py` on the real tiers (HOT `D:/hive-work/tasks`, COLD `D:/Archive/hive-cold`): graduate, footprint back to baseline exactly, rehydrate identical + smoke, W-5 kill in the archive step then resume. Receipt `C:/hive-work/demo/gate-p2/gate_p2_receipt.json`, 10/10 checks. lanes/L12.md |
+
+## 9 Dec: budgets recomputed, Phase 3 started
+
+- `budgets.yaml` recomputed from live free space: D: 406.5 GiB free (usable 266.8 after reserve), C: 46.5 (22.5 short of its reserve). HOT and COLD moved to D: until C: has room. MODELS tier = LM Studio + D:/models only; Wan2GP, ComfyUI, hf-cache are `not_managed` (MOM pipelines). `hive footprint`: only flag is C: below reserve.
+- P3-1/P3-2 Tub Flight packet (spec writer ≠ builder): `C:/hive-work/projects/tub-flight/packet` (spec, 7 screenshots, 10 black-box Playwright tests, frozen tree `1216dfd1…`), reference at site `d44fc71a` kept verifier-side in `reference/`. 10/10 pass on the reference.
+- P3-3 Experiment B running: `scripts/project_run.py` (lanes/L14.md) drives HIVE's own OpenCode route on gpt-oss-20b, verdict = frozen-test exit code, checkpoint per iteration, caps 48 h / 150 invocations / 8 stalled iterations. Run `D:/hive-work/tasks/tub-flight-recreation-20261209-b1`, store `D:/hive-work/store-p3`. Started before the Gate P1 reboot run (dry run passed); the reboot run is still the founder's.
 
 ## Full suite (4,947 tests, run in two parts because one run exceeds 2 h)
 
