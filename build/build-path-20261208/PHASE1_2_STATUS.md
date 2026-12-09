@@ -33,6 +33,13 @@ Base `build/prototype` @ `33f4d0b`. Reuse gate passed first (`reuse-survey.md`).
 | P2-9 off-machine | **done for code** | private GitHub remotes (PHASE0.md) |
 | **Gate P2** | open | needs a dummy-project graduate on real tiers + W-5; blocked by the 15% disk reserve until space is freed |
 
+## Full suite (4,947 tests, run in two parts because one run exceeds 2 h)
+
+- Part 1, first 3,672: 5 failures. 4 pass when re-run alone (`test_g2_acquire` ×2, `test_p_harness_percent`, `test_p_improve`: load flakes). 1 fails on the clean pre-change commit `eecc176` too (`test_learning_status::test_actual_selection_and_readonly_restart`, pre-existing).
+- Part 2, remaining 83 files: 1,287 passed, 3 skipped, 0 failed (17 min).
+- New-lane files and every importer of an edited module pass on their own; `test_model_lifecycle*` 61 pass after the model_dispatch fix.
+- Result: no failure introduced by this build.
+
 ## Engine fix made during P1-9
 
 The first P1-9 attempt used the legacy LM Studio CLI path; `lms load` exited 1 and HIVE latched the canonical store (`model-lifecycle/unknown`), which blocks all new resource reservations. The stock reconcile only accepted CLI phases that exited 0, so the latch could not be cleared. Fix in `src/hive/model_dispatch.py`: a failing CLI child now records its exit code, stdout and stderr; reconcile accepts a completed non-zero exit (never a timeout) when the exact idle inventory matches. Test: `test_cli_that_exits_nonzero_records_its_words_and_reconciles_by_exact_idle_inventory`. The real latch was then cleared with `hive work model-reconcile` (lease SETTLED). The legacy CLI failure cause is unknown (stderr was not kept before this fix); the SDK bridge (`HIVE_LMSTUDIO_SDK_ROOT=C:/hive-tools`) worked.
