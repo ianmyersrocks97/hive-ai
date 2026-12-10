@@ -22,6 +22,11 @@ Inputs: Ian attached `HIVE_Tub_Flight_Pressure_Test_Tool_Intelligence_Amendment`
 3. **b4 control**: from scratch, current prompt, `--policy fixed` with the same 30-round allowance. b3 vs b4 = routing effect; b4 vs b2a = allowance + prompt (reported separately, per §6).
 4. **A arm**: only after T3 specifies which original components are given. Seeding the whole reference build would pass trivially and prove nothing.
 
+## Status (10 Dec)
+- T1, T2 and T3 done in commit ed40af9; the queue fix is e516d02. T4 (`src/hive/project_circuit.py` + 6 tests + `configs/project_circuit.json`) is done; its hook plan is in its handback, to apply after b3/b4 finish, behind `--circuit`.
+- `--circuit` with only `opencode-local` in the catalog parks on `fingerprint_exhausted` after 2 identical failures. Rerouting needs a second registered route of a different kind. Candidates are the NVIDIA small-model route and a direct Claude-coding baseline; neither is allowed to add paid spend.
+- From iteration 24 on, b2 failed on the harness while another session's hexgenie-city Playwright held the CPU at 100%. `queue.ps1` waits for a quiet box before starting b3 or b4.
+
 ## Phase 2 (after T3 review): §7 minimum release
 Route project_run through the existing circuit (registry → selector → dispatch → verifier → retained recipe), not a new orchestrator. Acceptance evidence:
 - a new multi-step task produces a graph
