@@ -29,7 +29,7 @@ function Run-Trial($stamp, $extra) {
   Log "end $stamp exit $LASTEXITCODE"
   Coord 'job-done' "HIVE Tub Flight $stamp ended (exit $LASTEXITCODE)"
 }
-Log "queue pid $PID: waiting for b2 to end"
+Log "queue pid ${PID}: waiting for b2 to end"
 $b2 = Join-Path $tasks 'tub-flight-recreation-20261209-b2\state.json'
 while ((Get-Content $b2 -Raw | ConvertFrom-Json).state -eq 'running') { Start-Sleep -Seconds 120 }
 Log ("b2 ended: " + (Get-Content $b2 -Raw | ConvertFrom-Json).state)
