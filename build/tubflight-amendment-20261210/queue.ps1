@@ -1,0 +1,38 @@
+# Matched trials b3 (adaptive) then b4 (fixed control), after b2 ends, each only on a quiet box (amendment §6; PLAN.md GPU queue).
+# Started detached via WMI; log: queue.log next to this file. Stop: kill this powershell by its own pid (in queue.log).
+$ErrorActionPreference = 'Continue'
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$log = Join-Path $here 'queue.log'
+$py = 'C:\Users\ianmy\AppData\Local\Programs\Python\Python311\python.exe'
+$drv = 'C:\hive-work\cmp\scripts\project_run.py'
+$tasks = 'D:\hive-work\tasks'
+$coord = 'D:\myr5-work\modly-coordination.ndjson'
+function Log($m) { Add-Content -Path $log -Value ("{0} {1}" -f (Get-Date).ToUniversalTime().ToString('s'), $m) -Encoding utf8 }
+function Coord($action, $detail) { Add-Content -Path $coord -Encoding utf8 -Value ('{"ts":"' + (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') + '","writer":"Claude hive-tubflight-queue","action":"' + $action + '","detail":"' + $detail + '"}') }
+function Wait-Quiet {
+  # quiet = no headless Chrome (no HIVE run is active at this point, so any is foreign) and CPU < 60% for 5 one-minute samples in a row
+  $ok = 0; $said = $false
+  while ($ok -lt 5) {
+    $chrome = @(Get-Process chrome-headless-shell -ErrorAction SilentlyContinue).Count
+    $cpu = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
+    if ($chrome -eq 0 -and $cpu -lt 60) { $ok++ } else { $ok = 0; if (-not $said) { Log "waiting for a quiet box (headless chrome $chrome, cpu $cpu%)"; $said = $true } }
+    Start-Sleep -Seconds 60
+  }
+  Log "box quiet for 5 min"
+}
+function Run-Trial($stamp, $extra) {
+  Wait-Quiet
+  Coord 'job-start' "HIVE Tub Flight $stamp on local gpt-oss-20b (already loaded), up to 30 iterations"
+  Log "start $stamp $extra"
+  $out = Join-Path $tasks "tub-flight-recreation-$stamp.out.log"
+  & cmd /c "`"$py`" $drv --project tub-flight --run-type recreation --stamp $stamp --deadline-s 2400 $extra >> `"$out`" 2>&1"
+  Log "end $stamp exit $LASTEXITCODE"
+  Coord 'job-done' "HIVE Tub Flight $stamp ended (exit $LASTEXITCODE)"
+}
+Log "queue pid $PID: waiting for b2 to end"
+$b2 = Join-Path $tasks 'tub-flight-recreation-20261209-b2\state.json'
+while ((Get-Content $b2 -Raw | ConvertFrom-Json).state -eq 'running') { Start-Sleep -Seconds 120 }
+Log ("b2 ended: " + (Get-Content $b2 -Raw | ConvertFrom-Json).state)
+Run-Trial '20261210-b3' '--policy adaptive'
+Run-Trial '20261210-b4' '--policy fixed --max-invocations 30 --max-stall 30'
+Log 'queue done'

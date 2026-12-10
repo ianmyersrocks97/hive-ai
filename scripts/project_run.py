@@ -10,6 +10,7 @@ resource_leases (reserve_harness, via the admission), test_freeze (freeze/change
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -27,6 +28,7 @@ sys.path.insert(0, str(REPO / "src"))
 from hive import harness_adapter as HA  # noqa: E402
 from hive import harness_proxy as HP  # noqa: E402
 from hive import run_ledger as RLG  # noqa: E402
+from hive import run_record as RR  # noqa: E402
 from hive import task_budget as TB  # noqa: E402
 from hive import test_freeze as TF  # noqa: E402
 
@@ -41,6 +43,7 @@ COPY = ("spec.md", "assets.json", "screenshots", "tests")  # packet.json and REF
 HEAD = """# Task
 Build the game described in `spec.md` (in the workspace root) as static files in the `build/` folder. Edit ONLY: {files}. They already exist and are empty or hold your earlier work.
 FIRST read `spec.md` (the game), then the build files. Entry point is build/index.html. The frozen acceptance tests are in tests/ (read-only; read them to see exactly what is checked) and screenshots/ shows the target look.
+`{check}` is the ONLY command you can run: pytest or any other command is denied and every edit of this iteration is thrown away.
 Run `{check}` ONCE, after build/game.js holds real code (it takes minutes while the game is incomplete); fix what fails. A whole working game is several hundred lines of game.js: a stub or placeholder fails every test, so keep writing real code until the spec is covered. Write it in pieces of at most ~2500 tokens per tool call, because one reply is capped at 4096 tokens.
 You can do this, one small step at a time. Nobody can answer questions: never stop to ask for clarification, never say the task is too large, never reply without editing files.
 Work incrementally: this iteration, make real progress and leave the files runnable (first the small index.html + style.css shell, then game.js in several edits, then audio.js). Later iterations continue from what is on disk and the verifier feedback.
@@ -130,11 +133,14 @@ def run_tests(ws, cmd=None, timeout=1500):
     return {"exit_code": code, "passed": passed, "failed": [n for n in names if n not in passed], "total": len(names), "tail": "\n".join(lines[-25:])[-2500:]}
 
 
-def verifier_text(v):
+def verifier_text(v, focus=None):
     if not v:
         return ("No verifier result yet: this is the first iteration and the build files are empty. Focus: write build/index.html (the page shell with the canvas, Pause button, dialog, "
                 "start prompt), build/style.css, and then build/game.js: the whole game loop and every behaviour in spec.md. game.js is the bulk of the work; the shell alone passes almost nothing.")
-    return (f"Focus for this iteration: make `{v['failed'][0]}` pass (read tests/{v['failed'][0]}.py first) and keep every test that already passes.\n" if v["failed"] else "") + (
+    keep = (f"Your build already passes {len(v['passed'])} tests: keep that code. Read build/game.js and ADD the missing part with small edits; never rewrite a file from scratch "
+            "(a full rewrite fills your context window, scores worse and is thrown away).\n" if v["passed"] else "")
+    focus = focus or (v["failed"][0] if v["failed"] else None)
+    return (f"Focus for this iteration: make `{focus}` pass (read tests/{focus}.py first) and keep every test that already passes.\n" if v["failed"] else "") + keep + (
         f"Last independent verifier run (exit code {v['exit_code']}): {len(v['passed'])}/{v['total']} tests pass.\nPassing: {', '.join(v['passed']) or 'none'}\n"
             f"Failing: {', '.join(v['failed']) or 'none'}\nOutput tail:\n{v['tail']}")
 
@@ -219,7 +225,9 @@ def park(run, st, limit, measured, allowed, why):
     rows = [{"iteration": h["n"], "status": h["status"], "passed": len(h["passed"]), "failed": h["failed"], "note": h.get("note", "")[:200]} for h in st["history"]]
     nxt = {"wall_clock_s": "Raise the wall-clock cap or split the project; resume with the same command.",
            "invocations": "Change the method (model/packet), not the cap; resume with the same command after raising --max-invocations.",
-           "stall_iterations": "The builder is not converging: read the last verifier tail, simplify or fix the spec, then resume with the same command."}[limit]
+           "stall_iterations": "The builder is not converging: read the last verifier tail, simplify or fix the spec, then resume with the same command.",
+           "fingerprint_exhausted": "Every failing test was retried twice with the same failure; change the method (model, packet or tool), not the cap.",
+           "checkpoint_no_progress": "No new verified progress and no new focus or failure since the previous checkpoint; change the method (model, packet or tool), not the cap."}[limit]
     text = (f"Task {st['task_id']} parked: {why}. Limit {limit}: measured {measured} against allowed {allowed}. {len(rows)} iteration(s), best {len(st['best_passed'])} tests. "
             f"Last verifier tail: {(st.get('last_verifier') or {}).get('tail', '')[-300:]!r}. Next step: {nxt}")
     d = {"schema": SCHEMA, "job_id": st["task_id"], "goal": f"{st['project']} {st['run_type']} until frozen tests pass", "limit": limit, "measured": measured, "allowed": allowed,
@@ -233,6 +241,32 @@ def thin_note(ws, allowed):
     small = lambda r: (Path(ws) / r).stat().st_size < 400
     thin = [r for r in allowed if r != "build/audio.js" and small(r)] or [r for r in allowed if small(r)]
     return (f"\nStill empty or tiny: {', '.join(thin)}. Write real content into them FIRST (build/game.js is the bulk of the work); do not run the check or finish before it holds the game.\n" if thin else "")
+
+
+def next_focus(failed, exhausted, cur=None):
+    """Adaptive focus: keep `cur` while it still fails and is not exhausted, else the next failing test (after cur, wrapping) that is not exhausted; None = all exhausted."""
+    if cur in failed and cur not in exhausted:
+        return cur
+    i = failed.index(cur) + 1 if cur in failed else 0
+    return next((t for t in failed[i:] + failed[:i] if t not in exhausted), None)
+
+
+def checkpoint(run, st, allowed, clock):
+    """Adaptive checkpoint: write <run>/checkpoints/c<n>.json; True = continue (new verified progress, or a focus/fingerprint not seen up to the previous checkpoint)."""
+    win, seen = st["win"], st["seen"]
+    foci, fps = sorted(set(win["foci"])), sorted(set(win["fps"]))
+    progress = len(st["passed_ever"]) > seen["passed"]
+    novel = bool(set(foci) - set(seen["foci"]) or set(fps) - set(seen["fps"]))
+    best = Path(run) / "best"
+    hashes = {r: hashlib.sha256((best / r).read_bytes()).hexdigest() for r in allowed if (best / r).is_file()}
+    n = st["invocations"]
+    (Path(run) / "checkpoints").mkdir(exist_ok=True)
+    save(Path(run) / "checkpoints" / f"c{n}.json", {"n": n, "policy": st["policy"], "best_passed": st["best_passed"], "passed_ever": st["passed_ever"], "focus": st["focus"], "exhausted": st["exhausted"],
+                                                     "fingerprints_since_last": fps, "foci_since_last": foci, "new_progress": progress, "new_route": novel, "tokens_in": st["tokens_in"],
+                                                     "tokens_out": st["tokens_out"], "elapsed_s": round(clock() - st["started_at"], 1), "best_sha256": hashes})
+    st["seen"] = {"passed": len(st["passed_ever"]), "foci": sorted(set(seen["foci"]) | set(foci)), "fps": sorted(set(seen["fps"]) | set(fps))}
+    st["win"] = {"foci": [], "fps": []}
+    return progress or novel, progress, novel
 
 
 def keep_best(run, ws, allowed, st, v):
@@ -251,7 +285,7 @@ def keep_best(run, ws, allowed, st, v):
 
 
 # ---------------------------------------------------------------- the loop
-def run_project(project, run_type, run, packet, route_factory, *, caps=None, deadline_s=1200, store=None, test_cmd=None, reference=None, clock=time.time, log=print, recover=None):
+def run_project(project, run_type, run, packet, route_factory, *, caps=None, deadline_s=1200, store=None, test_cmd=None, reference=None, clock=time.time, log=print, recover=None, policy="fixed", checkpoint_every=10):
     """Create or resume <run>. route_factory(packet_text) -> route callable (req, source_dir=...) -> result. Returns the final state dict."""
     caps = {**CAPS, **(caps or {})}
     run = Path(run)
@@ -281,6 +315,10 @@ def run_project(project, run_type, run, packet, route_factory, *, caps=None, dea
               "manifest": manifest, "invocations": 0, "history": [], "best_passed": [], "passed_ever": [], "stall": 0, "tokens_in": 0, "tokens_out": 0, "tokens_coverage": "complete",
               "builder_s": 0.0, "last_verifier": None, "in_flight": None, "disk_before": free_bytes(run), "disk_peak": free_bytes(run), "pending_note": ""}
     st["driver_pid"] = os.getpid()
+    adaptive = st.setdefault("policy", policy) == "adaptive"  # a resumed run keeps its stored policy (runs from before the flag stay fixed)
+    if adaptive:
+        st.setdefault("focus", None), st.setdefault("exhausted", {}), st.setdefault("last_fp", None), st.setdefault("last_focus", None)
+        st.setdefault("win", {"foci": [], "fps": []}), st.setdefault("seen", {"passed": 0, "foci": [], "fps": []})
     total = len([k for k in manifest if re.match(r"t\d\d_", k)])
     save(sp, st)
 
@@ -307,7 +345,11 @@ def run_project(project, run_type, run, packet, route_factory, *, caps=None, dea
             park(run, st, "stall_iterations", st["stall"], caps["stall_iterations"], f"{st['stall']} iterations in a row without a new passing test")
             return finish("parked", "PARKED_STALL")
         n = st["invocations"] + 1
-        text = HEAD.format(files=", ".join(allowed), check=CHECK) + "\n# Verifier feedback\n" + verifier_text(st["last_verifier"]) + (
+        lv = st["last_verifier"]
+        if adaptive:
+            st["focus"] = next_focus(lv["failed"] if lv else [], st["exhausted"], st["focus"])
+        focus = st["focus"] if adaptive else (lv["failed"][0] if lv and lv["failed"] else None)
+        text = HEAD.format(files=", ".join(allowed), check=CHECK) + "\n# Verifier feedback\n" + verifier_text(lv, focus) + (
             "\n" + st["pending_note"] if st["pending_note"] else "") + thin_note(ws, allowed)
         st["invocations"], st["in_flight"] = n, n
         save(sp, st)  # counted before dispatch: a kill mid-invocation still costs the invocation
@@ -344,11 +386,22 @@ def run_project(project, run_type, run, packet, route_factory, *, caps=None, dea
         new = set(v["passed"]) - set(st["passed_ever"])
         st["passed_ever"] = sorted(set(st["passed_ever"]) | set(v["passed"]))
         st["stall"] = 0 if new else st["stall"] + 1
+        fp = RR.failure_fingerprint(v)  # of the carried-forward verdict: a restored best build is not new evidence
+        if adaptive:
+            if new:
+                st["exhausted"] = {}
+            elif fp and focus and fp == st["last_fp"] and focus == st["last_focus"]:
+                st["exhausted"][focus] = fp  # two identical failures in a row under the same focus
+            st["last_fp"], st["last_focus"] = fp, focus
+            st["win"]["foci"] += [focus] if focus else []
+            st["win"]["fps"] += [fp] if fp else []
+            st["focus"] = next_focus(v["failed"], st["exhausted"], focus)
         st["best_passed"] = max(st["best_passed"], v["passed"], key=len)
         st["last_verifier"] = v
         st["pending_note"] = (f"Your last invocation ended {res.get('status')}: {note[:300]}" if res.get("status") != "OK" else "")
         st["history"].append({"n": n, "status": res.get("status"), "claim": (res.get("final_text") or "")[:160], "exit_code": actual["exit_code"], "passed": actual["passed"], "failed": actual["failed"],
-                              "elapsed_s": round(clock() - t0, 1), "tokens_in": u.get("known_in"), "tokens_out": u.get("known_out"), "note": note[:300], "restored_best": restored})
+                              "elapsed_s": round(clock() - t0, 1), "tokens_in": u.get("known_in"), "tokens_out": u.get("known_out"), "note": note[:300], "restored_best": restored,
+                              "focus": focus, "fingerprint": fp, "tail": actual["tail"][-600:]})
         st["in_flight"] = None
         st["disk_peak"] = min(st["disk_peak"], free_bytes(run))
         save(sp, st)  # checkpoint
@@ -357,6 +410,16 @@ def run_project(project, run_type, run, packet, route_factory, *, caps=None, dea
         log(f"iter {n}: builder {res.get('status')}, verifier exit {v['exit_code']}, {len(v['passed'])}/{v['total']} pass, stall {st['stall']}")
         if v["exit_code"] == 0 and not v["failed"]:
             return finish("passed", "PASS")
+        if adaptive and v["failed"] and st["focus"] is None:
+            park(run, st, "fingerprint_exhausted", len(st["exhausted"]), len(v["failed"]), "every failing test was retried twice with the same failure")
+            return finish("parked", "PARKED_FINGERPRINT")
+        if adaptive and checkpoint_every and n % checkpoint_every == 0:
+            go, progress, novel = checkpoint(run, st, allowed, clock)
+            log(f"checkpoint c{n}: progress {progress}, new route {novel}, focus {st['focus']}, exhausted {sorted(st['exhausted'])}")
+            if not go:
+                park(run, st, "checkpoint_no_progress", n, checkpoint_every, f"checkpoint c{n}: no new verified progress and no new route since the previous checkpoint")
+                return finish("parked", "PARKED_CHECKPOINT")
+            save(sp, st)
 
 
 def main(argv=None):
@@ -368,10 +431,14 @@ def main(argv=None):
     ap.add_argument("--store", default="D:/hive-work/store-p3")
     ap.add_argument("--packet", default=None)
     ap.add_argument("--deadline-s", type=int, default=1200)
-    ap.add_argument("--max-invocations", type=int, default=CAPS["invocations"])
+    ap.add_argument("--policy", default="fixed", choices=("fixed", "adaptive"), help="adaptive: reroute focus after 2 identical failures, checkpoint every N invocations, 30 invocations, stall cap = round cap")
+    ap.add_argument("--checkpoint-every", type=int, default=10)
+    ap.add_argument("--max-invocations", type=int, default=None, help="default 150 (fixed) / 30 (adaptive)")
     ap.add_argument("--max-wall-s", type=int, default=CAPS["wall_clock_s"])
-    ap.add_argument("--max-stall", type=int, default=CAPS["stall_iterations"])
+    ap.add_argument("--max-stall", type=int, default=None, help="default 8 (fixed) / the round cap (adaptive)")
     a = ap.parse_args(argv)
+    inv = a.max_invocations if a.max_invocations is not None else (30 if a.policy == "adaptive" else CAPS["invocations"])
+    stall = a.max_stall if a.max_stall is not None else (inv if a.policy == "adaptive" else CAPS["stall_iterations"])
     os.environ.pop("HIVE_RESOURCE_FIXTURE", None)
     os.environ.setdefault("HIVE_LMSTUDIO_SDK_ROOT", SDK_ROOT)
     packet = Path(a.packet) if a.packet else PROJECTS / a.project / "packet"
@@ -386,7 +453,7 @@ def main(argv=None):
                 f.write(line + "\n")
 
     st = run_project(a.project, a.run_type, run, packet, real_route_factory(run, store),
-                     caps={"invocations": a.max_invocations, "wall_clock_s": a.max_wall_s, "stall_iterations": a.max_stall}, deadline_s=a.deadline_s, store=store,
+                     caps={"invocations": inv, "wall_clock_s": a.max_wall_s, "stall_iterations": stall}, deadline_s=a.deadline_s, store=store, policy=a.policy, checkpoint_every=a.checkpoint_every,
                      reference=PROJECTS / a.project / "reference" / "run", log=log, recover=lambda lg: recover_holds(store, lg))
     log(f"final state {st['state']}: best {len(st['best_passed'])} tests, {st['invocations']} invocations")
     return {"passed": 0, "parked": 3, "failed": 2}.get(st["state"], 1)

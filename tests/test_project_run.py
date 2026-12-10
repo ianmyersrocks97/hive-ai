@@ -120,3 +120,49 @@ def test_regression_restores_best_build_and_prompt_has_no_spec(tmp_path, packet)
     assert st["state"] == "passed" and st["history"][1]["restored_best"] and st["history"][1]["passed"] == []
     assert "# spec\nbuild it\n" not in f.calls[0] and "spec.md" in f.calls[0]  # spec is read from the workspace by relative path, so the packet stays inline (no .hive/task.md, no absolute path)
     assert "Still empty or tiny" in f.calls[0] and "build/index.html" in f.calls[0].split("Still empty or tiny")[1]  # empty build files are named in the packet
+
+
+# ---------------------------------------------------------------- adaptive policy (opt-in) + fixed unchanged
+def adaptive(tmp_path, packet, factory, **kw):
+    kw.setdefault("caps", {"invocations": 30, "stall_iterations": 99})
+    return run(tmp_path, packet, factory, policy="adaptive", **kw)
+
+
+def test_fixed_policy_unchanged_and_rows_carry_focus_fingerprint_tail(tmp_path, packet):
+    f = stub([None])
+    st, _ = run(tmp_path, packet, f, caps={"stall_iterations": 3})
+    assert st["policy"] == "fixed" and st["state"] == "parked" and len(st["history"]) == 3 and "exhausted" not in st
+    h = st["history"]
+    assert [x["focus"] for x in h] == [None, "t01_a", "t01_a"]  # fixed: always the first failing test
+    assert h[0]["fingerprint"] and h[0]["fingerprint"] == h[2]["fingerprint"] and isinstance(h[0]["tail"], str)
+    assert "make `t01_a` pass" in f.calls[2] and not (tmp_path / "run" / "checkpoints").exists()
+
+
+def test_adaptive_rotates_focus_then_parks_fingerprint_exhausted(tmp_path, packet):
+    f = stub([None])
+    st, store = adaptive(tmp_path, packet, f)
+    d = json.loads((tmp_path / "run" / "diagnosis.json").read_text(encoding="utf-8"))
+    assert st["state"] == "parked" and d["limit"] == "fingerprint_exhausted" and "change the method" in d["suggested_next_step"]
+    assert [h["focus"] for h in st["history"]] == [None, "t01_a", "t01_a", "t02_b", "t02_b"]  # two identical in a row under one focus -> rotate
+    assert sorted(st["exhausted"]) == ["t01_a", "t02_b"] and st["invocations"] == 5
+    assert "make `t02_b` pass" in f.calls[3] and "# Task" in f.calls[3]
+    assert RLG.rows(store)[0]["outcome"] == "PARKED_FINGERPRINT"
+
+
+def test_adaptive_new_passing_test_clears_exhausted(tmp_path, packet):
+    f = stub([None, None, None, "MARKt01"])
+    st, _ = adaptive(tmp_path, packet, f, caps={"invocations": 4, "stall_iterations": 99})
+    assert st["history"][2]["focus"] == "t01_a" and st["history"][3]["focus"] == "t02_b"  # t01_a exhausted after iteration 3
+    assert st["passed_ever"] == ["t01_a"] and st["exhausted"] == {} and st["focus"] == "t02_b"
+
+
+def test_adaptive_checkpoint_parks_without_progress_and_continues_with_progress(tmp_path, packet):
+    st, _ = adaptive(tmp_path, packet, stub([None]), checkpoint_every=1)
+    d = json.loads((tmp_path / "run" / "diagnosis.json").read_text(encoding="utf-8"))
+    assert st["state"] == "parked" and d["limit"] == "checkpoint_no_progress" and st["invocations"] == 3  # c1, c2 had something new; c3 nothing
+    ck = json.loads((tmp_path / "run" / "checkpoints" / "c3.json").read_text(encoding="utf-8"))
+    assert ck["n"] == 3 and ck["policy"] == "adaptive" and not ck["new_progress"] and not ck["new_route"]
+    st2, _ = adaptive(tmp_path / "b", packet, stub(["MARKt01", "MARKt01 MARKt02"]), checkpoint_every=1)
+    assert st2["state"] == "passed" and (tmp_path / "b" / "run" / "checkpoints" / "c1.json").is_file()
+    c1 = json.loads((tmp_path / "b" / "run" / "checkpoints" / "c1.json").read_text(encoding="utf-8"))
+    assert c1["new_progress"] and c1["best_passed"] == ["t01_a"] and len(c1["best_sha256"]["build/index.html"]) == 64
