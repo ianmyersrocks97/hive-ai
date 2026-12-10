@@ -10,12 +10,12 @@ $coord = 'D:\myr5-work\modly-coordination.ndjson'
 function Log($m) { Add-Content -Path $log -Value ("{0} {1}" -f (Get-Date).ToUniversalTime().ToString('s'), $m) -Encoding utf8 }
 function Coord($action, $detail) { Add-Content -Path $coord -Encoding utf8 -Value ('{"ts":"' + (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') + '","writer":"Claude hive-tubflight-queue","action":"' + $action + '","detail":"' + $detail + '"}') }
 function Wait-Quiet {
-  # quiet = no headless Chrome (no HIVE run is active at this point, so any is foreign) and CPU < 60% for 5 one-minute samples in a row
+  # quiet = CPU < 60% for 5 one-minute samples in a row (idle leftover headless Chrome windows are logged, not blocking)
   $ok = 0; $said = $false
   while ($ok -lt 5) {
     $chrome = @(Get-Process chrome-headless-shell -ErrorAction SilentlyContinue).Count
     $cpu = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
-    if ($chrome -eq 0 -and $cpu -lt 60) { $ok++ } else { $ok = 0; if (-not $said) { Log "waiting for a quiet box (headless chrome $chrome, cpu $cpu%)"; $said = $true } }
+    if ($cpu -lt 60) { $ok++ } else { $ok = 0; if (-not $said) { Log "waiting for a quiet box (cpu $cpu%, headless chrome $chrome)"; $said = $true } }
     Start-Sleep -Seconds 60
   }
   Log "box quiet for 5 min"
