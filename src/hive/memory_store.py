@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import re
 import time
+import uuid
+from array import array
 from typing import Any
 
-from .storage import Store
+from .storage import Store, _json
 
 MEMORY_INDEX_PREFIX = "memory:"
 AUDIT_PREFIX = "audit:"
@@ -23,8 +27,18 @@ PROVENANCE_KINDS = ("working", "episode", "claim", "skill")
 class MemoryStore:
     """Verified memory store backed by the HIVE SQLite Store."""
 
-    def __init__(self, store: Store):
+    def __init__(self, store: Store, *, embed_endpoint: str | None = None,
+                 embed_model: str = "text-embedding-nomic-embed-text-v1.5", signing_key=None):
+        """embed_endpoint: optional loopback OpenAI-style /v1/embeddings URL (LM Studio). Default None = the
+        deterministic offline feature-hash embedder (zero network). signing_key: optional Ed25519PrivateKey;
+        default = the store's persisted key (inside the encrypted DB when the Store is encrypted)."""
         self.store = store
+        if embed_endpoint is not None:
+            from urllib.parse import urlsplit
+            if urlsplit(embed_endpoint).hostname not in ("127.0.0.1", "localhost", "::1"):
+                raise ValueError("embed_endpoint must be a loopback URL (no remote calls)")
+        self.embed_endpoint, self.embed_model, self._remote_ok = embed_endpoint, embed_model, embed_endpoint is not None
+        self._sk, self._pub, self._hv4_ready = signing_key, None, False
 
     # ---- write path: verified only -------------------------------------
 
@@ -174,6 +188,383 @@ class MemoryStore:
         # over a snapshot of keys captured at store creation; fall back to
         # no-op if none tracked. This is best-effort and safe.
         return swept
+
+    # ---- HV4-02 / HV4-03 / Focus 3.1: bitemporal, signed, FTS5 + sqlite-vec memory -------------
+    # memory_entries holds the current row per key; memory_entry_history holds every version, stamped with
+    # the commit sequence that wrote it, so rollback reads only keys changed after the target commit.
+    # forget() deletes a key's rows and history outright; TTL purge scrubs expired versions to 'purged'
+    # markers. Neither can come back through rollback because the payload no longer exists.
+
+    def _hv4(self):
+        if self._hv4_ready:
+            return
+        self.store.ensure_vec()
+        db = self.store.db
+        db.execute("PRAGMA secure_delete = ON")   # freed pages are zeroed, so deleted payloads leave no bytes behind
+        db.execute("PRAGMA cache_size = -65536")   # 64 MB (on demand): a 1k-key rollback in a 100k store stays well under 1 s
+        db.executescript(_HV4_SCHEMA)
+        db.execute("INSERT INTO memory_fts(memory_fts, rank) VALUES('secure-delete', 1)")   # FTS deletes rewrite the index
+        if self._sk is None:
+            from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+            raw = self.store.get(SIGNING_KEY)
+            if raw is None:
+                self._sk = Ed25519PrivateKey.generate()
+                self.store.set(SIGNING_KEY, self._sk.private_bytes_raw().hex())
+            else:
+                self._sk = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(raw))
+        self._pub = self._sk.public_key().public_bytes_raw().hex()
+        self._hv4_ready = True
+
+    def _sign(self, row: dict) -> str:
+        return self._sk.sign(_signed_bytes(row)).hex()
+
+    def verify_entry(self, entry) -> bool:
+        """True only when the row is signed by this store's own Ed25519 key over its canonical payload."""
+        self._hv4()
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        entry = dict(entry)
+        if entry.get("signer_pub") != self._pub or not entry.get("ed25519_sig"):
+            return False
+        try:
+            Ed25519PublicKey.from_public_bytes(bytes.fromhex(self._pub)).verify(bytes.fromhex(entry["ed25519_sig"]), _signed_bytes(entry))
+            return True
+        except (InvalidSignature, ValueError, KeyError):
+            return False
+
+    def _embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
+        if self._remote_ok:
+            try:
+                return _embed_loopback(self.embed_endpoint, self.embed_model, texts, kind)
+            except (OSError, ValueError, KeyError, TypeError):
+                # ponytail: unreachable endpoint falls back to local hashing for this instance; vectors from two
+                # embedders in one store rank poorly together (FTS still works). Record the embedder if that matters.
+                self._remote_ok = False
+        return [embed_text_local(t) for t in texts]
+
+    def _begin(self):
+        self.store.db.execute("BEGIN IMMEDIATE")
+
+    def _new_commit(self, kind, reason, commit_id=None, restored_from=None, at=None):
+        commit_id = commit_id or "mc-" + uuid.uuid4().hex
+        seq = self.store.db.execute("INSERT INTO memory_commits(commit_id,kind,reason,restored_from,created_at) VALUES (?,?,?,?,?)",
+                                    (commit_id, kind, reason, restored_from, at or time.time())).lastrowid
+        return commit_id, seq
+
+    def _index(self, pairs):
+        """(entry_id, row) pairs -> FTS5 + sqlite-vec rows."""
+        if not pairs:
+            return
+        db = self.store.db
+        texts = [_index_text(r) for _, r in pairs]
+        vecs = self._embed(texts)
+        db.executemany("INSERT INTO memory_fts(rowid, body) VALUES (?,?)", [(i, t) for (i, _), t in zip(pairs, texts)])
+        db.executemany("INSERT INTO memory_vec(entry_rowid, project_id, scope, embedding) VALUES (?,?,?,?)",
+                       [(i, r["project_id"], r["scope"], array("f", v).tobytes()) for (i, r), v in zip(pairs, vecs)])
+
+    def _unindex(self, entry_id):
+        self.store.db.execute("DELETE FROM memory_fts WHERE rowid=?", (entry_id,))
+        self.store.db.execute("DELETE FROM memory_vec WHERE entry_rowid=?", (entry_id,))
+
+    def remember(self, *, key, value, project_id="default", scope="user", data_class="P0", source="user",
+                 ttl_seconds=None, valid_from=None, reason="remember", commit_id=None) -> dict:
+        """Write one signed memory row in its own commit (plus an artifact copy: encrypted .enc in an encrypted Store).
+        Updating a key closes its prior version (valid_to + superseded_by). Returns {commit_id, key, digest, verified_sig}."""
+        commit_id, rows = self._write([dict(key=key, value=value, project_id=project_id, scope=scope, data_class=data_class,
+                                            source=source, ttl_seconds=ttl_seconds, valid_from=valid_from)],
+                                      reason=reason, commit_id=commit_id, artifacts=True)
+        r = rows[0]
+        return {"commit_id": commit_id, "key": key, "digest": hashlib.sha256(r["value_json"].encode("utf-8")).hexdigest(),
+                "verified_sig": self.verify_entry(r)}
+
+    def remember_batch(self, items, *, reason="remember_batch", commit_id=None, artifacts=False) -> dict:
+        """Many rows in ONE commit and one transaction (bulk import). artifacts=False keeps the value in the
+        (encrypted) DB only, without one artifact file per row. Returns {commit_id, count}."""
+        commit_id, rows = self._write(items, reason=reason, commit_id=commit_id, artifacts=artifacts)
+        return {"commit_id": commit_id, "count": len(rows)}
+
+    def _write(self, items, *, reason, commit_id, artifacts):
+        self._hv4()
+        db, now = self.store.db, time.time()
+        commit_id = commit_id or "mc-" + uuid.uuid4().hex
+        rows = []
+        for it in items:
+            it = dict(it)
+            key = it.get("key")
+            for f in ("project_id", "scope", "data_class", "source"):
+                it.setdefault(f, {"project_id": "default", "scope": "user", "data_class": "P0", "source": "user"}[f])
+                if not isinstance(it[f], str) or not it[f]:
+                    raise ValueError(f"memory {f} must be a non-empty string")
+            if not isinstance(key, str) or not key:
+                raise ValueError("memory key must be a non-empty string")
+            ttl = it.get("ttl_seconds")
+            if ttl is not None and not (isinstance(ttl, (int, float)) and ttl > 0):
+                raise ValueError("ttl_seconds must be positive")
+            row = {"key": key, "project_id": it["project_id"], "scope": it["scope"], "data_class": it["data_class"],
+                   "value_json": _json(it["value"]), "source": it["source"],
+                   "valid_from": float(it["valid_from"]) if it.get("valid_from") is not None else now, "valid_to": None,
+                   "recorded_at": now, "superseded_by": None, "ttl_expires_at": now + ttl if ttl else None,
+                   "commit_id": commit_id, "artifact_ref": None, "signer_pub": self._pub}
+            row["ed25519_sig"] = self._sign(row)
+            rows.append(row)
+        written = []
+        try:
+            if artifacts:
+                for r in rows:
+                    r["artifact_ref"] = self.store.put_artifact({"schema": "hive-memory-entry-v1", **{k: r[k] for k in SIGNED}})
+                    written.append(r["artifact_ref"])
+            self._begin()
+            try:
+                _, seq = self._new_commit("remember", reason, commit_id, at=now)
+                pairs = []
+                for r in rows:
+                    cur = db.execute("SELECT id, project_id FROM memory_entries WHERE key=?", (r["key"],)).fetchone()
+                    if cur is not None and cur["project_id"] != r["project_id"]:
+                        raise ValueError(f"key {r['key']!r} belongs to another project")
+                    if cur is not None:
+                        db.execute(f"UPDATE memory_entries SET {_SET}, tombstone=0 WHERE id=?", (*(r[c] for c in COLS), cur["id"]))
+                        db.execute("UPDATE memory_entry_history SET valid_to=?, superseded_by=? WHERE key=? AND op='put' AND valid_to IS NULL",
+                                   (now, commit_id, r["key"]))
+                        self._unindex(cur["id"])
+                        eid = cur["id"]
+                    else:
+                        eid = db.execute(f"INSERT INTO memory_entries({_COLS}) VALUES ({_QS})", tuple(r[c] for c in COLS)).lastrowid
+                    db.execute(f"INSERT INTO memory_entry_history(commit_seq, op, {_COLS}) VALUES (?, 'put', {_QS})", (seq, *(r[c] for c in COLS)))
+                    pairs.append((eid, r))
+                self._index([p for p in {p[1]["key"]: p for p in pairs}.values()])   # last write per key wins in a batch
+                db.execute("COMMIT")
+            except BaseException:
+                db.execute("ROLLBACK")
+                raise
+        except BaseException:
+            for ref in written:
+                self.store.unlink_artifact(ref)
+            raise
+        return commit_id, rows
+
+    def semantic_search(self, query: str, *, project_id: str, allowed_scopes, limit: int = 10) -> list[dict]:
+        """Hybrid FTS5 (bm25) + sqlite-vec KNN, fused by reciprocal rank. project_id, scope IN allowed_scopes and
+        active-only (tombstone=0, valid_to IS NULL) are applied inside both candidate queries, before ranking.
+        Rows whose Ed25519 signature fails are never returned."""
+        self._hv4()
+        scopes = list(allowed_scopes or [])
+        if not project_id or not scopes or limit <= 0:
+            return []
+        db, ph = self.store.db, ",".join("?" * len(scopes))
+        active = f"e.project_id=? AND e.scope IN ({ph}) AND e.tombstone=0 AND e.valid_to IS NULL"
+        fused: dict[int, float] = {}
+        words = _TOKEN.findall(str(query).lower())
+        if words:
+            match = " OR ".join(f'"{w}"' for w in dict.fromkeys(words))
+            ids = db.execute(f"SELECT e.id FROM memory_fts f JOIN memory_entries e ON e.id=f.rowid WHERE memory_fts MATCH ? AND {active} "
+                             "ORDER BY f.rank LIMIT ?", (match, project_id, *scopes, limit * 4)).fetchall()
+            for rank, r in enumerate(ids):
+                fused[r[0]] = fused.get(r[0], 0.0) + 1.0 / (60 + rank)
+        qv = array("f", self._embed([str(query)], "query")[0]).tobytes()
+        ids = db.execute(f"SELECT entry_rowid FROM memory_vec WHERE embedding MATCH ? AND k=? AND project_id=? AND scope IN ({ph}) ORDER BY distance",
+                         (qv, min(limit * 4, 4096), project_id, *scopes)).fetchall()
+        for rank, r in enumerate(ids):
+            fused[r[0]] = fused.get(r[0], 0.0) + 1.0 / (60 + rank)
+        out = []
+        for eid in sorted(fused, key=fused.get, reverse=True):
+            row = db.execute(f"SELECT e.* FROM memory_entries e WHERE e.id=? AND {active}", (eid, project_id, *scopes)).fetchone()
+            if row is None or not self.verify_entry(row):
+                continue
+            out.append({"key": row["key"], "project_id": row["project_id"], "scope": row["scope"], "data_class": row["data_class"],
+                        "value": json.loads(row["value_json"]), "source": row["source"], "commit_id": row["commit_id"],
+                        "valid_from": row["valid_from"], "recorded_at": row["recorded_at"], "score": fused[eid], "verified_sig": True})
+            if len(out) >= limit:
+                break
+        return out
+
+    def _checkpoint(self):
+        return tuple(self.store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone())
+
+    def forget(self, key, *, project_id="default", reason="user_forget") -> dict:
+        """Permanent: deletes every version of `key` (entries, history, FTS5, sqlite-vec, artifacts), writes a
+        tombstone (key stored only as SHA-256) and truncates the WAL. Rollback can never restore it."""
+        self._hv4()
+        db = self.store.db
+        self._begin()
+        try:
+            cur = db.execute("SELECT id, project_id FROM memory_entries WHERE key=?", (key,)).fetchone()
+            if cur is None or cur["project_id"] != project_id:
+                db.execute("COMMIT")
+                return {"forgotten": False, "key": key, "commit_id": None}
+            refs = {r[0] for r in db.execute("SELECT artifact_ref FROM memory_entry_history WHERE key=? AND artifact_ref IS NOT NULL", (key,))}
+            refs |= {r[0] for r in db.execute("SELECT artifact_ref FROM memory_entries WHERE id=? AND artifact_ref IS NOT NULL", (cur["id"],))}
+            commit_id, _ = self._new_commit("forget", reason)
+            self._unindex(cur["id"])
+            db.execute("DELETE FROM memory_entries WHERE id=?", (cur["id"],))
+            db.execute("DELETE FROM memory_entry_history WHERE key=?", (key,))
+            db.execute(_FTS_SCRUB)
+            db.execute("INSERT INTO memory_tombstones(key_sha256,project_id,reason,commit_id,at) VALUES (?,?,?,?,?)",
+                       (hashlib.sha256(key.encode("utf-8")).hexdigest(), project_id, reason, commit_id, time.time()))
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        for ref in refs:
+            self.store.unlink_artifact(ref)
+        return {"forgotten": True, "key": key, "commit_id": commit_id, "artifacts_unlinked": len(refs), "wal_checkpoint": self._checkpoint()}
+
+    def purge_expired(self, now: float | None = None) -> dict:
+        """TTL janitor: every expired version is scrubbed to a 'purged' history marker (payload gone), an expired
+        current row is deleted with its FTS5/sqlite-vec rows and artifacts, a tombstone records each key, and the
+        WAL is truncated. Older versions that never had a TTL stay restorable."""
+        self._hv4()
+        db, now = self.store.db, time.time() if now is None else now
+        self._begin()
+        try:
+            cur = db.execute("SELECT id, key, project_id, artifact_ref FROM memory_entries WHERE ttl_expires_at IS NOT NULL AND ttl_expires_at <= ?", (now,)).fetchall()
+            hist = db.execute("SELECT hid, key, project_id, artifact_ref FROM memory_entry_history WHERE op='put' AND ttl_expires_at IS NOT NULL AND ttl_expires_at <= ?", (now,)).fetchall()
+            if not cur and not hist:
+                db.execute("COMMIT")
+                return {"purged": 0, "commit_id": None}
+            commit_id, _ = self._new_commit("ttl_purge", "ttl_expired", at=now)
+            refs = {r["artifact_ref"] for r in list(cur) + list(hist) if r["artifact_ref"]}
+            for r in cur:
+                self._unindex(r["id"])
+                db.execute("DELETE FROM memory_entries WHERE id=?", (r["id"],))
+            db.execute(_FTS_SCRUB)
+            db.executemany("UPDATE memory_entry_history SET op='purged', value_json='null', source='', artifact_ref=NULL, ed25519_sig='', "
+                           "valid_to=COALESCE(valid_to, ?), superseded_by=COALESCE(superseded_by, ?) WHERE hid=?",
+                           [(now, commit_id, r["hid"]) for r in hist])
+            keys = {(r["key"], r["project_id"]) for r in list(cur) + list(hist)}
+            db.executemany("INSERT INTO memory_tombstones(key_sha256,project_id,reason,commit_id,at) VALUES (?,?,'ttl_purge',?,?)",
+                           [(hashlib.sha256(k.encode("utf-8")).hexdigest(), p, commit_id, now) for k, p in keys])
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        for ref in refs:
+            self.store.unlink_artifact(ref)
+        return {"purged": len(keys), "versions_scrubbed": len(hist), "commit_id": commit_id,
+                "artifacts_unlinked": len(refs), "wal_checkpoint": self._checkpoint()}
+
+    def rollback(self, commit_id, *, reason="rollback") -> dict:
+        """Superseding commit that restores every key changed after `commit_id` to its exact signed state at that
+        commit (keys created later are closed with valid_to/superseded_by). Forgotten keys have no rows left and
+        TTL-purged or already-expired versions are closed instead of restored, so neither ever resurrects. One
+        BEGIN IMMEDIATE transaction: a crash leaves the old or the new state. Touches only changed keys."""
+        self._hv4()
+        db = self.store.db
+        self._begin()
+        try:
+            target = db.execute("SELECT seq FROM memory_commits WHERE commit_id=?", (commit_id,)).fetchone()
+            if target is None:
+                raise KeyError(commit_id)
+            s = target["seq"]
+            # no DISTINCT in SQL: the planner would walk the whole (key, hid) index; the seq index reads only changed rows
+            keys = list(dict.fromkeys(r[0] for r in db.execute("SELECT key FROM memory_entry_history WHERE commit_seq > ?", (s,))))
+            if not keys:
+                db.execute("COMMIT")
+                return {"commit_id": None, "restored_from": commit_id, "restored": 0, "closed": 0}
+            now = time.time()
+            new_id, new_seq = self._new_commit("rollback", reason, restored_from=commit_id, at=now)
+            pairs, closed = [], 0
+            for key in keys:
+                snap = db.execute("SELECT * FROM memory_entry_history WHERE key=? AND commit_seq<=? ORDER BY hid DESC LIMIT 1", (key, s)).fetchone()
+                cur = db.execute("SELECT * FROM memory_entries WHERE key=?", (key,)).fetchone()
+                live = snap is not None and snap["op"] == "put" and (snap["ttl_expires_at"] is None or snap["ttl_expires_at"] > now)
+                db.execute("UPDATE memory_entry_history SET valid_to=?, superseded_by=? WHERE key=? AND op='put' AND valid_to IS NULL", (now, new_id, key))
+                if cur is not None:
+                    self._unindex(cur["id"])
+                if live:
+                    r = dict(snap, valid_to=None, superseded_by=None)
+                    vals = tuple(r[c] for c in COLS)
+                    if cur is not None:
+                        db.execute(f"UPDATE memory_entries SET {_SET}, tombstone=0 WHERE id=?", (*vals, cur["id"]))
+                        eid = cur["id"]
+                    else:
+                        eid = db.execute(f"INSERT INTO memory_entries({_COLS}) VALUES ({_QS})", vals).lastrowid
+                    db.execute(f"INSERT INTO memory_entry_history(commit_seq, op, {_COLS}) VALUES (?, 'put', {_QS})", (new_seq, *vals))
+                    pairs.append((eid, r))
+                elif cur is not None and cur["valid_to"] is None:
+                    db.execute("UPDATE memory_entries SET valid_to=?, superseded_by=? WHERE id=?", (now, new_id, cur["id"]))
+                    r = dict(cur, valid_to=now, superseded_by=new_id)
+                    db.execute(f"INSERT INTO memory_entry_history(commit_seq, op, {_COLS}) VALUES (?, 'close', {_QS})", (new_seq, *(r[c] for c in COLS)))
+                    closed += 1
+            self._index(pairs)
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        return {"commit_id": new_id, "restored_from": commit_id, "restored": len(pairs), "closed": closed}
+
+
+SIGNING_KEY = "memory/ed25519_private"
+EMBED_DIM = 128
+SIGNED = ("key", "project_id", "scope", "data_class", "value_json", "commit_id", "valid_from", "recorded_at")
+COLS = ("key", "project_id", "scope", "data_class", "value_json", "source", "valid_from", "valid_to", "recorded_at",
+        "superseded_by", "ttl_expires_at", "commit_id", "artifact_ref", "ed25519_sig", "signer_pub")
+_COLS, _QS, _SET = ",".join(COLS), ",".join("?" * len(COLS)), ",".join(f"{c}=?" for c in COLS)
+_TOKEN = re.compile(r"[a-z0-9]+")
+# FTS5 secure-delete drops a deleted row's postings but leaves its terms in segment leaves; only 'optimize' rewrites
+# the index from live rows, so forget/purge run it. ponytail: rewrites the whole index (~75 ms per 100k rows);
+# batch forgets or move to a periodic janitor if stores grow past ~1M rows.
+_FTS_SCRUB = "INSERT INTO memory_fts(memory_fts) VALUES('optimize')"
+_HV4_SCHEMA = f"""
+CREATE TABLE IF NOT EXISTS memory_commits (seq INTEGER PRIMARY KEY AUTOINCREMENT, commit_id TEXT UNIQUE NOT NULL, kind TEXT NOT NULL,
+  reason TEXT, restored_from TEXT, created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS memory_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT UNIQUE NOT NULL, project_id TEXT NOT NULL,
+  scope TEXT NOT NULL, data_class TEXT NOT NULL, value_json TEXT NOT NULL, source TEXT NOT NULL, valid_from REAL NOT NULL, valid_to REAL,
+  recorded_at REAL NOT NULL, superseded_by TEXT, ttl_expires_at REAL, commit_id TEXT NOT NULL, tombstone INTEGER NOT NULL DEFAULT 0,
+  artifact_ref TEXT, ed25519_sig TEXT NOT NULL, signer_pub TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS memory_entries_ttl ON memory_entries(ttl_expires_at) WHERE ttl_expires_at IS NOT NULL;
+CREATE TABLE IF NOT EXISTS memory_entry_history (hid INTEGER PRIMARY KEY AUTOINCREMENT, commit_seq INTEGER NOT NULL, op TEXT NOT NULL,
+  key TEXT NOT NULL, project_id TEXT NOT NULL, scope TEXT NOT NULL, data_class TEXT NOT NULL, value_json TEXT NOT NULL, source TEXT NOT NULL,
+  valid_from REAL NOT NULL, valid_to REAL, recorded_at REAL NOT NULL, superseded_by TEXT, ttl_expires_at REAL, commit_id TEXT NOT NULL,
+  artifact_ref TEXT, ed25519_sig TEXT NOT NULL, signer_pub TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS memory_history_key ON memory_entry_history(key, hid);
+CREATE INDEX IF NOT EXISTS memory_history_seq ON memory_entry_history(commit_seq);
+CREATE INDEX IF NOT EXISTS memory_history_ttl ON memory_entry_history(ttl_expires_at) WHERE ttl_expires_at IS NOT NULL;
+CREATE TABLE IF NOT EXISTS memory_tombstones (id INTEGER PRIMARY KEY AUTOINCREMENT, key_sha256 TEXT NOT NULL, project_id TEXT NOT NULL,
+  reason TEXT NOT NULL, commit_id TEXT NOT NULL, at REAL NOT NULL);
+CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(body, content='', contentless_delete=1);
+CREATE VIRTUAL TABLE IF NOT EXISTS memory_vec USING vec0(entry_rowid INTEGER PRIMARY KEY, project_id TEXT partition key, scope TEXT,
+  embedding float[{EMBED_DIM}]);
+"""
+
+
+def _signed_bytes(row) -> bytes:
+    return _json({k: row[k] for k in SIGNED}).encode("utf-8")
+
+
+def _index_text(row) -> str:
+    value = json.loads(row["value_json"])
+    return row["key"] + " " + (value if isinstance(value, str) else row["value_json"])
+
+
+def embed_text_local(text: str, dim: int = EMBED_DIM) -> list[float]:
+    """Deterministic offline embedding: signed feature hashing of words and word bigrams, L2-normalized."""
+    toks = _TOKEN.findall(str(text).lower())
+    v = [0.0] * dim
+    for t in toks + [a + " " + b for a, b in zip(toks, toks[1:])]:
+        h = int.from_bytes(hashlib.blake2b(t.encode("utf-8"), digest_size=8).digest(), "little")
+        v[h % dim] += 1.0 if h >> 63 else -1.0
+    n = math.sqrt(sum(x * x for x in v))
+    return [x / n for x in v] if n else v
+
+
+def _embed_loopback(url: str, model: str, texts: list[str], kind: str) -> list[list[float]]:
+    """nomic-embed-text v1.5 via a loopback /v1/embeddings (task prefix, Matryoshka-truncated to 128, normalized).
+    Proxies are bypassed so the request can never leave the machine."""
+    import urllib.request
+    body = json.dumps({"model": model, "input": [f"search_{kind}: {t}" for t in texts]}).encode("utf-8")
+    req = urllib.request.Request(url, body, {"Content-Type": "application/json"})
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=10) as resp:
+        data = json.load(resp)["data"]
+    out = []
+    for item in sorted(data, key=lambda d: d["index"]):
+        v = [float(x) for x in item["embedding"][:EMBED_DIM]]
+        if len(v) != EMBED_DIM:
+            raise ValueError("embedding shorter than 128 dims")
+        n = math.sqrt(sum(x * x for x in v)) or 1.0
+        out.append([x / n for x in v])
+    if len(out) != len(texts):
+        raise ValueError("embedding count mismatch")
+    return out
 
 
 # ---- P06 research memory: versioned claims and checked procedures ----------------------------------------

@@ -1,4 +1,4 @@
-﻿import hashlib, json, os, sqlite3, uuid
+﻿import hashlib, json, os, re, sqlite3, uuid
 from pathlib import Path
 
 ACTIVE = {'RUNNING', 'VERIFYING', 'REVIEWING'}
@@ -71,21 +71,60 @@ def _lease_alive(pid, token, heartbeat_at, now, stale_s):
         return token == cur
     return heartbeat_at is None or now - heartbeat_at <= stale_s
 
+_ARTIFACT_REF = re.compile(r'artifacts/[0-9a-f]{64}\.(json|enc)')
+
 class Store:
-    def __init__(self, root):
+    def __init__(self, root, *, passphrase=None, recovery_code=None):
+        """passphrase/recovery_code None (and no vault on disk): the unencrypted legacy store, unchanged.
+        Otherwise HV4-01 encrypted mode: SQLCipher DB + AES-GCM `artifacts/<sha256>.enc`, fail-closed."""
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.artifacts = self.root / 'artifacts'
         self.artifacts.mkdir(exist_ok=True)
-        self.db = sqlite3.connect(self.root / 'hive.sqlite3', timeout=30, isolation_level=None)
-        self.db.row_factory = sqlite3.Row
-        self.db.execute('PRAGMA journal_mode=WAL')
+        self.encrypted, self.recovery_code, self._dek, self._vec_loaded = False, None, None, False
+        db_path = self.root / 'hive.sqlite3'
+        has_vault = (self.root / 'vault.meta.json').exists()
+        if passphrase is None and recovery_code is None:
+            if has_vault: raise PermissionError('encrypted vault: passphrase or recovery code required')
+            self.db = sqlite3.connect(db_path, timeout=30, isolation_level=None)
+            self.db.row_factory = sqlite3.Row
+            self.db.execute('PRAGMA journal_mode=WAL')
+        else:
+            from . import encrypted_sqlite as ES
+            if has_vault:
+                self._dek = ES.unlock_vault(self.root, passphrase=passphrase, recovery_code=recovery_code)
+            elif db_path.exists():
+                raise ValueError('an unencrypted store already exists here; encrypting it in place is not supported')
+            elif passphrase is None:
+                raise PermissionError('a new encrypted vault needs a passphrase (the recovery code is issued at creation)')
+            else:
+                self._dek, self.recovery_code = ES.create_vault(self.root, passphrase)   # print once, never stored
+            self.db = ES.open_encrypted_sqlite(db_path, ES.subkey(self._dek, 'sqlcipher').hex(), load_vec=True)
+            self.encrypted = self._vec_loaded = True
         self.db.executescript('''CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, spec TEXT NOT NULL, state TEXT NOT NULL, owner TEXT, generation INTEGER NOT NULL DEFAULT 0, pid INTEGER, result TEXT); CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT NOT NULL, state TEXT NOT NULL, detail TEXT); CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);''')
+    @property
+    def is_encrypted(self): return self.encrypted
+    def ensure_vec(self):
+        """Load sqlite-vec into the Store connection on first need (unencrypted mode loads lazily so plain
+        Store users never import it)."""
+        if not self._vec_loaded:
+            import sqlite_vec
+            self.db.enable_load_extension(True)
+            try: sqlite_vec.load(self.db)
+            finally: self.db.enable_load_extension(False)
+            self._vec_loaded = True
+    def _blob_key(self):
+        from .encrypted_sqlite import subkey
+        return subkey(self._dek, 'artifacts')
     def put_artifact(self, value):
         data = _json(value).encode('utf-8')
         digest = hashlib.sha256(data).hexdigest()
-        target = self.artifacts / (digest + '.json')
+        ext = '.enc' if self.encrypted else '.json'
+        target = self.artifacts / (digest + ext)
         if not target.exists():
+            if self.encrypted:
+                from .encrypted_sqlite import encrypt_blob
+                data = encrypt_blob(self._blob_key(), data, aad=digest.encode('ascii'))
             temp = self.artifacts / (uuid.uuid4().hex + '.tmp')
             try:
                 with temp.open('xb') as f:
@@ -93,17 +132,52 @@ class Store:
                 os.replace(temp, target)
             finally:
                 temp.unlink(missing_ok=True)
-        return 'artifacts/' + digest + '.json'
-    def read_artifact(self, ref):
-        import re
-        if not isinstance(ref, str) or not re.fullmatch(r'artifacts/[0-9a-f]{64}\.json', ref):
+        return 'artifacts/' + digest + ext
+    def _artifact_path(self, ref):
+        if not isinstance(ref, str) or not _ARTIFACT_REF.fullmatch(ref):
             raise ValueError('invalid artifact reference')
         path = self.root / ref
         if path.is_symlink() or self.artifacts.is_symlink(): raise ValueError('artifact symlink refused')
+        return path
+    def read_artifact(self, ref):
+        path = self._artifact_path(ref)
+        if ref.endswith('.json') and self.encrypted: raise ValueError('plaintext artifact refused in an encrypted store')
+        if ref.endswith('.enc') and not self.encrypted: raise ValueError('encrypted artifact needs an unlocked vault')
         data = path.read_bytes()
+        if self.encrypted:
+            from .encrypted_sqlite import decrypt_blob
+            data = decrypt_blob(self._blob_key(), data, aad=path.stem.encode('ascii'))
         if hashlib.sha256(data).hexdigest() != path.stem:
             raise ValueError('artifact digest mismatch')
         return json.loads(data)
+    def unlink_artifact(self, ref):
+        """TTL/tombstone cleanup of one artifact blob (missing is fine)."""
+        self._artifact_path(ref).unlink(missing_ok=True)
+    def _need_vault(self):
+        if not self.encrypted: raise ValueError('store is not encrypted')
+    def rotate_passphrase(self, old_passphrase, new_passphrase):
+        """Re-wrap the DEK under a new passphrase; the DB and every artifact stay as they are."""
+        from . import encrypted_sqlite as ES
+        self._need_vault()
+        if ES.unlock_vault(self.root, passphrase=old_passphrase) != self._dek: raise PermissionError('vault key mismatch')
+        ES.rewrap_passphrase(self.root, self._dek, new_passphrase)
+    def unlock_with_recovery(self, recovery_code, new_passphrase):
+        """Forgotten passphrase: prove the printed recovery code, then set a new passphrase."""
+        from . import encrypted_sqlite as ES
+        self._need_vault()
+        if ES.unlock_vault(self.root, recovery_code=recovery_code) != self._dek: raise PermissionError('vault key mismatch')
+        ES.rewrap_passphrase(self.root, self._dek, new_passphrase)
+    def export_plaintext_db(self, dest_path):
+        """HV4-11 Graceful Exit: plaintext SQLite copy of the whole Store DB at `dest_path` (must not exist)."""
+        dest = Path(dest_path)
+        if self.encrypted:
+            from .encrypted_sqlite import export_plaintext_sqlite
+            return export_plaintext_sqlite(self.db, dest)
+        if dest.exists(): raise FileExistsError(dest)
+        out = sqlite3.connect(dest)
+        try: self.db.backup(out)
+        finally: out.close()
+        return dest
     def enqueue(self, spec):
         job_id = uuid.uuid4().hex
         self.db.execute('BEGIN IMMEDIATE')
