@@ -1,4 +1,4 @@
-﻿import hashlib, json, os, re, sqlite3, uuid
+﻿import hashlib, hmac, json, os, re, sqlite3, subprocess, sys, uuid
 from pathlib import Path
 
 ACTIVE = {'RUNNING', 'VERIFYING', 'REVIEWING'}
@@ -34,7 +34,7 @@ def _alive(pid):
         return True
 
 def _start_token(pid):
-    """Process creation time of `pid` as a string (Windows GetProcessTimes; POSIX /proc/<pid>/stat field 22); None when it cannot be read (e.g. access denied)."""
+    """Process creation time of `pid` as a string (Windows GetProcessTimes; POSIX /proc/<pid>/stat field 22; Darwin ps lstart); None when it cannot be read (e.g. access denied)."""
     if not isinstance(pid, int) or pid <= 0:
         return None
     if os.name == 'nt':
@@ -57,6 +57,20 @@ def _start_token(pid):
     try:
         with open(f'/proc/{pid}/stat', encoding='utf-8') as f:
             return f.read().rsplit(')', 1)[1].split()[19]
+    except FileNotFoundError:
+        if sys.platform == 'darwin':
+            try:
+                out = subprocess.run(
+                    ['ps', '-o', 'lstart=', '-p', str(pid)],
+                    capture_output=True, text=True, timeout=5, check=False,
+                    env=dict(os.environ, LC_ALL='C'),
+                )
+                token = out.stdout.strip()
+                if out.returncode == 0 and token:
+                    return token
+            except (OSError, subprocess.SubprocessError):
+                return None
+        return None
     except (OSError, IndexError):
         return None
 
@@ -73,17 +87,58 @@ def _lease_alive(pid, token, heartbeat_at, now, stale_s):
 
 _ARTIFACT_REF = re.compile(r'artifacts/[0-9a-f]{64}\.(json|enc)')
 
+def resolve_vault_credentials(root, *, passphrase=None, recovery_code=None):
+    """Forward explicit credentials, or fall back to HIVE_VAULT_PASSPHRASE only when an encrypted vault already exists."""
+    if passphrase is None and recovery_code is None and (Path(root) / 'vault.meta.json').is_file():
+        passphrase = os.environ.get('HIVE_VAULT_PASSPHRASE') or None
+    return passphrase, recovery_code
+
+def open_store(root, *, passphrase=None, recovery_code=None):
+    """Open a Store using explicit vault credentials or HIVE_VAULT_PASSPHRASE for existing encrypted vaults."""
+    passphrase, recovery_code = resolve_vault_credentials(root, passphrase=passphrase, recovery_code=recovery_code)
+    return Store(root, passphrase=passphrase, recovery_code=recovery_code)
+
+def peek_kv(root, key, *, passphrase=None, recovery_code=None, timeout=5):
+    """Read one kv entry without creating a store. Encrypted vaults require credentials (or HIVE_VAULT_PASSPHRASE) and fail to None when locked."""
+    root = Path(root)
+    db_path = root / 'hive.sqlite3'
+    if not db_path.is_file():
+        return None
+    if (root / 'vault.meta.json').is_file():
+        try:
+            s = open_store(root, passphrase=passphrase, recovery_code=recovery_code)
+        except (PermissionError, ImportError, OSError, sqlite3.Error, ValueError):
+            return None
+        try:
+            return s.get(key)
+        except (sqlite3.Error, ValueError):
+            return None
+        finally:
+            s.close()
+    try:
+        db = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True, timeout=timeout)
+        try:
+            row = db.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
+        finally:
+            db.close()
+        return json.loads(row[0]) if row else None
+    except (sqlite3.Error, ValueError):
+        return None
+
 class Store:
     def __init__(self, root, *, passphrase=None, recovery_code=None):
         """passphrase/recovery_code None (and no vault on disk): the unencrypted legacy store, unchanged.
-        Otherwise HV4-01 encrypted mode: SQLCipher DB + AES-GCM `artifacts/<sha256>.enc`, fail-closed."""
+        Otherwise HV4-01 encrypted mode: SQLCipher DB + AES-GCM `artifacts/<hmac-sha256>.enc`, fail-closed."""
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.artifacts = self.root / 'artifacts'
         self.artifacts.mkdir(exist_ok=True)
         self.encrypted, self.recovery_code, self._dek, self._vec_loaded = False, None, None, False
+        self._cached_blob_key, self._cached_name_key = None, None
         db_path = self.root / 'hive.sqlite3'
         has_vault = (self.root / 'vault.meta.json').exists()
+        # Every open goes through here: a bare Store() on an existing vault gets the same env fallback as open_store().
+        passphrase, recovery_code = resolve_vault_credentials(self.root, passphrase=passphrase, recovery_code=recovery_code)
         if passphrase is None and recovery_code is None:
             if has_vault: raise PermissionError('encrypted vault: passphrase or recovery code required')
             self.db = sqlite3.connect(db_path, timeout=30, isolation_level=None)
@@ -114,11 +169,20 @@ class Store:
             finally: self.db.enable_load_extension(False)
             self._vec_loaded = True
     def _blob_key(self):
-        from .encrypted_sqlite import subkey
-        return subkey(self._dek, 'artifacts')
+        if self._cached_blob_key is None:
+            from .encrypted_sqlite import subkey
+            self._cached_blob_key = subkey(self._dek, 'artifacts')
+        return self._cached_blob_key
+    def _artifact_name_key(self):
+        blob_key = self._blob_key()
+        if self._cached_name_key is None or self._cached_name_key[0] is not blob_key:
+            self._cached_name_key = (blob_key, hmac.new(blob_key, b'hive-artifact-name-v1', hashlib.sha256).digest())
+        return self._cached_name_key[1]
+    def _artifact_name(self, data):
+        return hmac.new(self._artifact_name_key(), data, hashlib.sha256).hexdigest()
     def put_artifact(self, value):
         data = _json(value).encode('utf-8')
-        digest = hashlib.sha256(data).hexdigest()
+        digest = self._artifact_name(data) if self.encrypted else hashlib.sha256(data).hexdigest()
         ext = '.enc' if self.encrypted else '.json'
         target = self.artifacts / (digest + ext)
         if not target.exists():
@@ -147,7 +211,10 @@ class Store:
         if self.encrypted:
             from .encrypted_sqlite import decrypt_blob
             data = decrypt_blob(self._blob_key(), data, aad=path.stem.encode('ascii'))
-        if hashlib.sha256(data).hexdigest() != path.stem:
+            expected_hmac = self._artifact_name(data)
+            if not hmac.compare_digest(expected_hmac, path.stem) and not hmac.compare_digest(hashlib.sha256(data).hexdigest(), path.stem):
+                raise ValueError('artifact digest mismatch')
+        elif hashlib.sha256(data).hexdigest() != path.stem:
             raise ValueError('artifact digest mismatch')
         return json.loads(data)
     def unlink_artifact(self, ref):

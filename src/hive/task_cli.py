@@ -12,6 +12,7 @@ import re
 import stat
 import sys
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 
 KINDS = ("status", "ask", "steer", "enqueue", "new_task", "pause", "resume", "cancel", "promote")
@@ -317,10 +318,10 @@ def _resolve(base, rel, roots):
     return p
 
 
-def outputs(root, task_id):
+def outputs(root, task_id, *, passphrase=None, recovery_code=None):
     """Allowlisted outputs of one task: name, exact sha256, size and whether this surface can serve it (never a raw path)."""
     _ident(task_id, "task_id")
-    s = _store(root)
+    s = _store(root, passphrase=passphrase, recovery_code=recovery_code)
     try:
         rows = []
         for name, base, rel, sha, roots in _manifests(s, Path(root).resolve(), task_id)[:500]:
@@ -339,12 +340,12 @@ def outputs(root, task_id):
         s.close()
 
 
-def artifact(root, task_id, name, sha256=None):
+def artifact(root, task_id, name, sha256=None, *, passphrase=None, recovery_code=None):
     """Exact bytes of one manifest-listed output, after containment, no-link and exact-hash checks."""
     _ident(task_id, "task_id")
     if sha256 is not None and not _SHA.match(str(sha256)):
         raise SurfaceRefusal("sha256 must be 64 hex characters")
-    s = _store(root)
+    s = _store(root, passphrase=passphrase, recovery_code=recovery_code)
     try:
         hit = next((m for m in _manifests(s, Path(root).resolve(), task_id) if m[0] == name), None)
     finally:
@@ -367,19 +368,34 @@ def artifact(root, task_id, name, sha256=None):
     return data, p.name
 
 
-def _store(root):
-    from .storage import Store
-    return Store(_existing_store(root))
+def _store(root, *, passphrase=None, recovery_code=None):
+    from .storage import open_store
+    return open_store(_existing_store(root), passphrase=passphrase, recovery_code=recovery_code)
 
 
 # ------------------------------------------------------------------ the surface (read / enqueue / control only)
 class Surface:
-    def __init__(self, root):
+    def __init__(self, root, *, passphrase=None, recovery_code=None):
         self.root = _existing_store(root)
+        self._vault = {"passphrase": passphrase, "recovery_code": recovery_code}
+
+    @contextmanager
+    def _canonical(self):
+        """The `root` handed to the canonical facade (it accepts a path or an open Store). Explicit vault credentials need an
+        unlocked Store; otherwise the path, unchanged (Store() itself applies the env fallback)."""
+        if all(v is None for v in self._vault.values()) or not (self.root / "vault.meta.json").is_file():
+            yield self.root
+            return
+        s = _store(self.root, **self._vault)
+        try:
+            yield s
+        finally:
+            s.close()
 
     def view(self, task_id, since=None):
         _ident(task_id, "task_id")
-        p = scrub(_call(_facade().projection, self.root, task_id))
+        with self._canonical() as root:
+            p = scrub(_call(_facade().projection, root, task_id))
         cursor = _first(p, "cursor", "event_cursor")
         return {"task_id": task_id, "revision": _first(p, "revision", "requirement_revision"), "cursor": cursor,
                 "changed_since": None if since is None else cursor != since, "controls": controls_view(p),
@@ -388,30 +404,34 @@ class Surface:
 
     def intent(self, req, *, require_intent=False):
         check_request(req, require_intent=require_intent)
-        return {"request": req, "result": scrub(_call(_facade().intent, self.root, req)), "surface_model_calls": 0}
+        with self._canonical() as root:
+            return {"request": req, "result": scrub(_call(_facade().intent, root, req)), "surface_model_calls": 0}
 
     def pending(self):
-        return {"pending": scrub(_call(_facade().pending, self.root)), "surface_model_calls": 0}
+        with self._canonical() as root:
+            return {"pending": scrub(_call(_facade().pending, root)), "surface_model_calls": 0}
 
     def bind(self, task_id, proof):
         _ident(task_id, "task_id")
         if not isinstance(proof, dict) or len(json.dumps(proof, allow_nan=False)) > MAX_FIELD:
             raise SurfaceRefusal("proof must be one JSON object of at most 32 KiB")
-        return {"bound": scrub(_call(_facade().bind_surface, self.root, task_id, proof)),
-                "note": "provenance only: a host observation grants no execution or control authority"}
+        with self._canonical() as root:
+            return {"bound": scrub(_call(_facade().bind_surface, root, task_id, proof)),
+                    "note": "provenance only: a host observation grants no execution or control authority"}
 
     def outputs(self, task_id):
-        return {"task_id": task_id, "outputs": outputs(self.root, task_id)}
+        return {"task_id": task_id, "outputs": outputs(self.root, task_id, **self._vault)}
 
     def artifact(self, task_id, name, sha256=None):
-        return artifact(self.root, task_id, name, sha256)
+        return artifact(self.root, task_id, name, sha256, **self._vault)
 
     # ---- P05: context, provenance and project references (metadata over canonical task records; zero inference)
     def _p05(self, name, *args, **kw):
         fn = getattr(_facade(), name, None)
         if not callable(fn):
             raise SurfaceRefusal("the canonical task facade lacks " + name + "()")
-        return scrub(_call(lambda *a: fn(*a, **kw), self.root, *args))
+        with self._canonical() as root:
+            return scrub(_call(lambda *a: fn(*a, **kw), root, *args))
 
     def context(self, task_id):
         _ident(task_id, "task_id")
@@ -436,7 +456,7 @@ class Surface:
         from . import memory_store as MS
         if ref is not None and not _REF.match(str(ref)):
             raise SurfaceRefusal("ref must be a Store artifact reference")
-        s = _store(self.root)
+        s = _store(self.root, **self._vault)
         try:
             out = {"ref": ref, "record": s.read_artifact(ref)} if ref else MS.retrieve(s, family=family, source=source, text=text)
         finally:

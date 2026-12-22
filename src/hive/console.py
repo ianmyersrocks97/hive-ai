@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 from .checkpoint_manager import Checkpoints
 from .orchestrator import config_hash, worker_lock
 from .prototype_approval import load_prototype_config, manifest_fingerprint
-from .storage import Store
+from .storage import Store, open_store
 
 MAX_BODY = 32 * 1024
 MAX_SOURCE = 2 * 1024 * 1024
@@ -112,8 +112,9 @@ def _canonical_page(path):
 
 
 class Console:
-    def __init__(self, store_path, allowed_root=None, approval_path=None, *, canonical=False):
+    def __init__(self, store_path, allowed_root=None, approval_path=None, *, canonical=False, passphrase=None, recovery_code=None):
         self.canonical = bool(canonical)
+        self._passphrase, self._recovery_code = passphrase, recovery_code
         if self.canonical:
             # Canonical bridge: no allocation identity, no legacy recovery, no worker thread, no model/approval config.
             if allowed_root is not None or approval_path is not None:
@@ -123,7 +124,10 @@ class Console:
             if not self.root.is_dir():
                 raise ValueError("canonical mode needs an existing HIVE store directory")
             from . import task_cli
-            self.surface = task_cli.Surface(self.root)
+            self.surface = task_cli.Surface(self.root, passphrase=passphrase, recovery_code=recovery_code)
+            if (self.root / "vault.meta.json").is_file():
+                with self.store():  # missing or wrong credentials stop the start, not the first request
+                    pass
             self.allowed_root = self.config = self.approval_hash = self.op = self.thread = self.active_id = None
             self.token = secrets.token_urlsafe(32)
             self.lock = threading.Lock()
@@ -153,16 +157,16 @@ class Console:
             store.set("console_allocation", identity)
         from . import operator_runtime
         self.op = operator_runtime
-        operator_runtime.recover(self.root)
+        operator_runtime.recover(self.root, passphrase=passphrase, recovery_code=recovery_code)
         from . import discovery
-        discovery.recover(self.root)
+        discovery.recover(self.root, passphrase=passphrase, recovery_code=recovery_code)
 
     def store(self):
         # New connection in the requesting thread, never a shared SQLite connection.
         from contextlib import contextmanager
         @contextmanager
         def connection():
-            store = Store(self.root)
+            store = open_store(self.root, passphrase=self._passphrase, recovery_code=self._recovery_code)
             try:
                 yield store
             finally:
@@ -635,11 +639,11 @@ class Console:
                 "note": "Read-only measurement. Availability grants no execution authority; isolation enforcement requires a task receipt."}
 
 
-def create_console_server(store_path, *, allowed_root=None, host="127.0.0.1", port=8765, approval_path=None, canonical=False):
+def create_console_server(store_path, *, allowed_root=None, host="127.0.0.1", port=8765, approval_path=None, canonical=False, passphrase=None, recovery_code=None):
     """Create a server without starting a browser or performing model health calls."""
     if host != "127.0.0.1":
         raise ValueError("console binds only to 127.0.0.1")
-    console = Console(store_path, allowed_root, approval_path, canonical=canonical)
+    console = Console(store_path, allowed_root, approval_path, canonical=canonical, passphrase=passphrase, recovery_code=recovery_code)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -805,10 +809,10 @@ def create_console_server(store_path, *, allowed_root=None, host="127.0.0.1", po
     return server
 
 
-def serve_console(store_path, *, allowed_root=None, host="127.0.0.1", port=8765, approval_path=None, open_browser=True, canonical=False):
+def serve_console(store_path, *, allowed_root=None, host="127.0.0.1", port=8765, approval_path=None, open_browser=True, canonical=False, passphrase=None, recovery_code=None):
     """Serve until interrupted. Only a local browser receives the random session token."""
     import webbrowser
-    server = create_console_server(store_path, allowed_root=allowed_root, host=host, port=port, approval_path=approval_path, canonical=canonical)
+    server = create_console_server(store_path, allowed_root=allowed_root, host=host, port=port, approval_path=approval_path, canonical=canonical, passphrase=passphrase, recovery_code=recovery_code)
     print(f"HIVE console listening at http://127.0.0.1:{server.server_port}/" + (" (canonical task bridge)" if canonical else ""), flush=True)
     if open_browser:
         webbrowser.open(server.browser_url)

@@ -19,7 +19,7 @@ from contextvars import ContextVar
 from pathlib import Path
 
 from . import operator_runtime as O
-from .storage import Store, _lease_alive, _start_token
+from .storage import Store, _lease_alive, _start_token, open_store, peek_kv
 
 ROOT = Path(__file__).resolve().parents[2]
 AMEND_FILE = ROOT / "configs" / "resource_amendment.json"
@@ -101,38 +101,32 @@ def _real_canonical():
     except Exception: return None
 
 
-def _peek(root):
-    """Cheap read-only look at a store's live amendment (None when absent/unreadable): never creates anything."""
-    p = Path(root) / "hive.sqlite3"
-    if not p.is_file(): return None
-    try:
-        db = sqlite3.connect(f"file:{p.as_posix()}?mode=ro", uri=True, timeout=5)
-        try: row = db.execute("SELECT value FROM kv WHERE key=?", (LIVE.AMEND,)).fetchone()
-        finally: db.close()
-        return json.loads(row[0]) if row else None
-    except (sqlite3.Error, ValueError): return None
+def _peek(root, *, passphrase=None, recovery_code=None):
+    """Cheap read-only look at a store's live amendment (None when absent/locked/unreadable): never creates anything."""
+    return peek_kv(root, LIVE.AMEND, passphrase=passphrase, recovery_code=recovery_code, timeout=5)
 
 
-def gate_state():
+def gate_state(*, passphrase=None, recovery_code=None):
     """'fixture' (explicit isolated stubs: live calls refused) | 'active' (canonical amendment v2 recorded: every live dispatch must hold a lease) | 'legacy' (no current amendment, or a test
     process that would otherwise reach the real campaign store: other research sessions keep their old policy)."""
     if _is_fx(None): return "fixture"
     try: root = canonical_root()
     except Refused: return "legacy"
     if "PYTEST_CURRENT_TEST" in os.environ and _norm(root) == _real_canonical(): return "legacy"
-    a = _peek(root)
+    a = _peek(root, passphrase=passphrase, recovery_code=recovery_code)
     return "active" if a and a.get("version", 0) >= 2 and a.get("canonical") else "legacy"
 
 
-def _open(store_root): return store_root if hasattr(store_root, "db") else Store(store_root)
+def _open(store_root, *, passphrase=None, recovery_code=None):
+    return store_root if hasattr(store_root, "db") else open_store(store_root, passphrase=passphrase, recovery_code=recovery_code)
 
 
-def _anchor(store_root, fixture=None, key=None):
+def _anchor(store_root, fixture=None, key=None, *, passphrase=None, recovery_code=None):
     """-> (Store, owned, K). Live: the canonical store (validated: migrated, identity matches); fixture: the caller's own store."""
     fx = _is_fx(fixture)
     if fx:
         if store_root is None: raise Refused("fixture accounting needs the caller's store")
-        s = _open(store_root)
+        s = _open(store_root, passphrase=passphrase, recovery_code=recovery_code)
         cur = s.get(FX.AMEND)
         if cur and not cur.get("fixture"):
             if s is not store_root: s.close()
@@ -144,7 +138,7 @@ def _anchor(store_root, fixture=None, key=None):
     if hasattr(store_root, "db") and _norm(store_root.root) == _norm(root): s, owned = store_root, False
     else:
         if not (root / "hive.sqlite3").is_file(): raise Refused(f"canonical accounting store {root} does not exist: a missing store is never replaced by a fresh one")
-        s, owned = Store(root), True
+        s, owned = open_store(root, passphrase=passphrase, recovery_code=recovery_code), True
     return s, owned, LIVE
 
 
@@ -516,9 +510,9 @@ def _create(s, k, cfg, campaign_file=None):
     return s.get(k.AMEND)
 
 
-def ensure_amendment(store_root, campaign_file=None, amend_file=None, fixture=None):
+def ensure_amendment(store_root, campaign_file=None, amend_file=None, fixture=None, *, passphrase=None, recovery_code=None):
     """The recorded amendment. Fixture: created on first use. Live: must already be migrated into the canonical store (never silently created or replaced)."""
-    s, owned, k = _anchor(store_root, fixture)
+    s, owned, k = _anchor(store_root, fixture, passphrase=passphrase, recovery_code=recovery_code)
     try:
         if k.fx:
             return s.get(k.AMEND) or _create(s, k, _cfg(amend_file) if amend_file else _fx_cfg(), campaign_file)
@@ -540,13 +534,13 @@ def _fx_cfg():
                 "gpu_concurrency": 1, "money": {"authorized_usd": 0, "paid_runtime": False}}
 
 
-def migrate(imports=(), campaign_file=None, canonical=None):
+def migrate(imports=(), campaign_file=None, canonical=None, *, passphrase=None, recovery_code=None):
     """Explicit, idempotent migration INTO the canonical store: creates the v2 amendment, or upgrades the existing v1 record in place (nothing reset; every counter kept), then appends
     `imports` (scratch stores) classifying each lease by receipt provenance: actual local calls are booked once, stub calls are only counted apart. Returns a report."""
     cfg = _cfg(); root = Path(canonical or cfg["accounting"]["canonical_store"])
     if _norm(root) != _norm(cfg["accounting"]["canonical_store"]): raise Refused("migration target must be the configured canonical store")
     if not (root / "hive.sqlite3").is_file(): raise Refused(f"canonical store {root} does not exist")
-    s = Store(root); k = LIVE
+    s = open_store(root, passphrase=passphrase, recovery_code=recovery_code); k = LIVE
     try:
         rep = {"canonical": str(root), "imports": []}
         a = s.get(k.AMEND)
@@ -732,12 +726,12 @@ def close_validation_window(store_root, authorization_id, reason, fixture=None, 
         _release(s, owned)
 
 
-def grant(store_root, active_s=0, in_tokens=0, out_tokens=0, authority=None, basis=None, fixture=None):
+def grant(store_root, active_s=0, in_tokens=0, out_tokens=0, authority=None, basis=None, fixture=None, *, passphrase=None, recovery_code=None):
     """Raise a legacy finite ceiling (never automatic), without manufacturing authority: token ceilings stay within the campaign's carried limits, active seconds within the
     wall-clock left in the operating window; money is not a grant dimension. Names its authority (operator-asserted, recorded) and the measured basis."""
     if not authority or not isinstance(authority, str): raise ValueError("grant needs an authority string (who/what approved this)")
     if min(active_s, in_tokens, out_tokens) < 0 or not (active_s or in_tokens or out_tokens): raise ValueError("grant needs a positive amount")
-    s, owned, k = _anchor(store_root, fixture)
+    s, owned, k = _anchor(store_root, fixture, passphrase=passphrase, recovery_code=recovery_code)
     try:
         _validate(s, k) if not k.fx else (s.get(k.AMEND) or _create(s, k, _fx_cfg()))
         with O._txn(s):
@@ -829,19 +823,19 @@ def _reconcile(s, k, now):
     return moved
 
 
-def reconcile(store_root, now=None, fixture=None):
+def reconcile(store_root, now=None, fixture=None, *, passphrase=None, recovery_code=None):
     """A RESERVED lease past its 30 minutes, or whose owner process is dead (pid + start token), becomes UNKNOWN: fully charged until settle() books measured usage."""
     now = time.time() if now is None else now
-    s, owned, k = _anchor(store_root, fixture)
+    s, owned, k = _anchor(store_root, fixture, passphrase=passphrase, recovery_code=recovery_code)
     try: _validate(s, k) if not k.fx else None; return _reconcile(s, k, now)
     finally: _release(s, owned)
 
 
-def status(store_root, now=None, fixture=None):
+def status(store_root, now=None, fixture=None, *, passphrase=None, recovery_code=None):
     """Envelope, balance, live and unreconciled leases, throughput, money boundary, canonical identity. Fixture amendments are created on first use; a live one must be migrated."""
     from . import disk_admission as DA
     now = time.time() if now is None else now
-    s, owned, k = _anchor(store_root, fixture)
+    s, owned, k = _anchor(store_root, fixture, passphrase=passphrase, recovery_code=recovery_code)
     try:
         a = (s.get(k.AMEND) or _create(s, k, _fx_cfg())) if k.fx else _validate(s, k)
         _reconcile(s, k, now)
@@ -868,14 +862,14 @@ def status(store_root, now=None, fixture=None):
     finally: _release(s, owned)
 
 
-def eligible(store_root, input_tokens=0, output_tokens=0, timeout_s=0, category="maintenance", now=None, fixture=None, physical_demand=None):
+def eligible(store_root, input_tokens=0, output_tokens=0, timeout_s=0, category="maintenance", now=None, fixture=None, physical_demand=None, *, passphrase=None, recovery_code=None):
     """Current envelope/slot readiness for new work -> (ok, why), not a reservation.
 
     reserve still atomically rechecks occupancy and measures desktop headroom.
     An unreadable envelope is a closed gate.
     """
     now = time.time() if now is None else now
-    try: st = status(store_root, now, fixture)
+    try: st = status(store_root, now, fixture, passphrase=passphrase, recovery_code=recovery_code)
     except Exception as e: return False, f"resource envelope unavailable: {type(e).__name__}: {str(e)[:160]}"
     try:
         from .local_profile import physical_demand as validate_demand
@@ -914,7 +908,7 @@ def _check(st, i, o, t, category, now, physical_demand=None):
     return True, None
 
 
-def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="local_inference", now=None, fixture=None, resident_trial_id=None, model_id=None, _binding=None, hold_model=None, _context=None, physical_demand=None, occupancy_parent=None):
+def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="local_inference", now=None, fixture=None, resident_trial_id=None, model_id=None, _binding=None, hold_model=None, _context=None, physical_demand=None, occupancy_parent=None, *, passphrase=None, recovery_code=None):
     """Reserve full in+out tokens and the timeout BEFORE a model call (live: in the canonical store whatever `store_root` is; None is accepted for live). One live lease at a time
     (gpu_concurrency 1: maintenance yields to a running source job by this). Idempotent per operation_key: the existing reservation is returned (reused=True), never charged twice;
     a caller must NOT dispatch on a reused reservation. Role hard caps: one complete packet <=4096 in / reply <=2048 out for local_inference. -> reservation dict.
@@ -946,7 +940,7 @@ def reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, c
     if category in PAID: raise Refused(_check({}, 0, 0, 0, category, now)[1])
     if (category == "coding_harness") != (_binding is not None): raise Refused("coding_harness leases are made only by reserve_harness")
     if category == "local_inference" and _context is None and (input_tokens > ROLE_IN or output_tokens > ROLE_OUT): raise Refused(f"runtime role cap: one complete packet is <= {ROLE_IN} in / {ROLE_OUT} out tokens (asked {int(input_tokens)}/{int(output_tokens)}); nothing was sent")
-    s, owned, k = _anchor(store_root, fixture)
+    s, owned, k = _anchor(store_root, fixture, passphrase=passphrase, recovery_code=recovery_code)
     try:
         a0 = (s.get(k.AMEND) or _create(s, k, _fx_cfg())) if k.fx else _validate(s, k)
         _reconcile(s, k, now)
@@ -1273,11 +1267,11 @@ def _settle_txn(s, k, l, input_tokens, output_tokens, active_seconds, outcome):
     return l
 
 
-def settle(store_root, reservation_id, input_tokens, output_tokens, active_seconds, outcome):
+def settle(store_root, reservation_id, input_tokens, output_tokens, active_seconds, outcome, *, passphrase=None, recovery_code=None):
     """Release the reservation and book MEASURED usage (excess over the reservation is booked as measured, never hidden). outcome: ok | timeout | error | cancelled | unknown.
     'unknown' keeps the full reservation charged. Routes by reservation id (rf-... = fixture on the caller's store, else canonical). Idempotent."""
     fx = str(reservation_id).startswith("rf-")
-    s, owned, k = _anchor(store_root, fx)
+    s, owned, k = _anchor(store_root, fx, passphrase=passphrase, recovery_code=recovery_code)
     try:
         with O._txn(s):
             l = s.get(k.LEASE + reservation_id)
@@ -1312,9 +1306,9 @@ def settle(store_root, reservation_id, input_tokens, output_tokens, active_secon
     finally: _release(s, owned)
 
 
-def operation(store_root, operation_key, fixture=None, *, reconcile=True):
+def operation(store_root, operation_key, fixture=None, *, reconcile=True, passphrase=None, recovery_code=None):
     """The reservation (any state) recorded for an operation key, else None. Lets a caller reconcile an uncertain send instead of dispatching again."""
-    s, owned, k = _anchor(store_root, fixture)
+    s, owned, k = _anchor(store_root, fixture, passphrase=passphrase, recovery_code=recovery_code)
     try:
         _reconcile(s, k, time.time()) if reconcile and (k.fx or s.get(k.AMEND)) else None
         rid = s.get(k.OPS + operation_key)

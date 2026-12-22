@@ -28,7 +28,8 @@ class MemoryStore:
     """Verified memory store backed by the HIVE SQLite Store."""
 
     def __init__(self, store: Store, *, embed_endpoint: str | None = None,
-                 embed_model: str = "text-embedding-nomic-embed-text-v1.5", signing_key=None):
+                 embed_model: str = "text-embedding-nomic-embed-text-v1.5", signing_key=None,
+                 embed_retry_base_s: float = 5.0, embed_retry_max_s: float = 60.0, clock=time.monotonic):
         """embed_endpoint: optional loopback OpenAI-style /v1/embeddings URL (LM Studio). Default None = the
         deterministic offline feature-hash embedder (zero network). signing_key: optional Ed25519PrivateKey;
         default = the store's persisted key (inside the encrypted DB when the Store is encrypted)."""
@@ -38,6 +39,9 @@ class MemoryStore:
             if urlsplit(embed_endpoint).hostname not in ("127.0.0.1", "localhost", "::1"):
                 raise ValueError("embed_endpoint must be a loopback URL (no remote calls)")
         self.embed_endpoint, self.embed_model, self._remote_ok = embed_endpoint, embed_model, embed_endpoint is not None
+        self.embed_retry_base_s, self.embed_retry_max_s, self._clock = embed_retry_base_s, embed_retry_max_s, clock
+        self._remote_failures, self._remote_retry_at = 0, 0.0
+        self.last_embedder_tag = LOCAL_EMBEDDER_TAG
         self._sk, self._pub, self._hv4_ready = signing_key, None, False
 
     # ---- write path: verified only -------------------------------------
@@ -181,12 +185,66 @@ class MemoryStore:
     # ---- sweep / expiration --------------------------------------------
 
     def sweep_expired(self, now: float | None = None) -> int:
-        """Remove TTL-expired scratch entries. Returns count swept."""
+        """Remove TTL-expired unverified scratch entries. Returns count swept."""
         now = now if now is not None else time.time()
         swept = 0
-        # Scan kv for ttl entries. Store has no prefix scan, so we iterate
-        # over a snapshot of keys captured at store creation; fall back to
-        # no-op if none tracked. This is best-effort and safe.
+        pattern = TTL_PREFIX.replace("%", "\\%") + "%"
+        rows = self.store.db.execute("SELECT key, value FROM kv WHERE key LIKE ? ESCAPE '\\' ORDER BY key", (pattern,)).fetchall()
+        refs_to_unlink = []
+        for row in rows:
+            ttl_key = row["key"]
+            try:
+                entry = json.loads(row["value"])
+            except (ValueError, TypeError):
+                continue
+            if not isinstance(entry, dict):
+                continue
+            expiry = entry.get("expiry")
+            if not isinstance(expiry, (int, float)) or isinstance(expiry, bool) or now < expiry:
+                continue
+            key = entry.get("key") or ttl_key[len(TTL_PREFIX):]
+            idx = self.store.get(MEMORY_INDEX_PREFIX + key)
+            if idx is None or (entry.get("digest") and idx.get("digest") and idx["digest"] != entry["digest"]):
+                # Stale TTL row only; value-conditional so a TTL row refreshed since we read it survives.
+                self.store.db.execute("DELETE FROM kv WHERE key = ? AND value = ?", (ttl_key, row["value"]))
+                continue
+            if idx.get("verified"):
+                continue
+            # Atomic expiry: re-read under the write lock and delete only if neither row changed since we
+            # decided; a concurrent refresh/replacement (new index digest, verified flag, TTL) wins.
+            db = self.store.db
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                cur_ttl = db.execute("SELECT value FROM kv WHERE key = ?", (ttl_key,)).fetchone()
+                if cur_ttl is None or cur_ttl["value"] != row["value"] or self.store.get(MEMORY_INDEX_PREFIX + key) != idx:
+                    db.execute("ROLLBACK")
+                    continue
+                db.execute("DELETE FROM kv WHERE key IN (?, ?)", (MEMORY_INDEX_PREFIX + key, ttl_key))
+                self.store.set(
+                    AUDIT_PREFIX + key + ":expire:" + str(now),
+                    {"op": "expire", "key": key, "digest": idx.get("digest"), "timestamp": now},
+                )
+                db.execute("COMMIT")
+            except BaseException:
+                if db.in_transaction:
+                    db.execute("ROLLBACK")
+                raise
+            if idx.get("ref"):
+                refs_to_unlink.append(idx["ref"])
+            swept += 1
+        if refs_to_unlink:
+            mem_pattern = MEMORY_INDEX_PREFIX.replace("%", "\\%") + "%"
+            live_refs = set()
+            for row in self.store.db.execute("SELECT value FROM kv WHERE key LIKE ? ESCAPE '\\'", (mem_pattern,)).fetchall():
+                try:
+                    ref = json.loads(row["value"]).get("ref")
+                    if ref:
+                        live_refs.add(ref)
+                except (ValueError, TypeError, AttributeError):
+                    continue
+            for ref in dict.fromkeys(refs_to_unlink):
+                if ref not in live_refs:
+                    self.store.unlink_artifact(ref)
         return swept
 
     # ---- HV4-02 / HV4-03 / Focus 3.1: bitemporal, signed, FTS5 + sqlite-vec memory -------------
@@ -232,15 +290,25 @@ class MemoryStore:
         except (InvalidSignature, ValueError, KeyError):
             return False
 
-    def _embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
-        if self._remote_ok:
+    def _embed_with_tag(self, texts: list[str], kind: str = "document") -> tuple[list[list[float]], str]:
+        if self.embed_endpoint is not None and self._clock() >= self._remote_retry_at:
             try:
-                return _embed_loopback(self.embed_endpoint, self.embed_model, texts, kind)
+                vecs = _embed_loopback(self.embed_endpoint, self.embed_model, texts, kind)
+                self._remote_failures = 0
+                self._remote_retry_at = 0.0
+                self._remote_ok = True
+                self.last_embedder_tag = _remote_embedder_tag(self.embed_model)
+                return vecs, self.last_embedder_tag
             except (OSError, ValueError, KeyError, TypeError):
-                # ponytail: unreachable endpoint falls back to local hashing for this instance; vectors from two
-                # embedders in one store rank poorly together (FTS still works). Record the embedder if that matters.
+                self._remote_failures += 1
+                delay = min(self.embed_retry_max_s, self.embed_retry_base_s * (2 ** (self._remote_failures - 1)))
+                self._remote_retry_at = self._clock() + delay
                 self._remote_ok = False
-        return [embed_text_local(t) for t in texts]
+        self.last_embedder_tag = LOCAL_EMBEDDER_TAG
+        return [embed_text_local(t) for t in texts], LOCAL_EMBEDDER_TAG
+
+    def _embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
+        return self._embed_with_tag(texts, kind)[0]
 
     def _begin(self):
         self.store.db.execute("BEGIN IMMEDIATE")
@@ -252,19 +320,22 @@ class MemoryStore:
         return commit_id, seq
 
     def _index(self, pairs):
-        """(entry_id, row) pairs -> FTS5 + sqlite-vec rows."""
+        """(entry_id, row) pairs -> FTS5 + sqlite-vec rows (tagged with the embedder model/version)."""
         if not pairs:
             return
         db = self.store.db
         texts = [_index_text(r) for _, r in pairs]
-        vecs = self._embed(texts)
+        vecs, embedder_tag = self._embed_with_tag(texts)
         db.executemany("INSERT INTO memory_fts(rowid, body) VALUES (?,?)", [(i, t) for (i, _), t in zip(pairs, texts)])
         db.executemany("INSERT INTO memory_vec(entry_rowid, project_id, scope, embedding) VALUES (?,?,?,?)",
                        [(i, r["project_id"], r["scope"], array("f", v).tobytes()) for (i, r), v in zip(pairs, vecs)])
+        db.executemany("INSERT OR REPLACE INTO memory_vec_meta(entry_rowid, embedder) VALUES (?,?)",
+                       [(i, embedder_tag) for i, _ in pairs])
 
     def _unindex(self, entry_id):
         self.store.db.execute("DELETE FROM memory_fts WHERE rowid=?", (entry_id,))
         self.store.db.execute("DELETE FROM memory_vec WHERE entry_rowid=?", (entry_id,))
+        self.store.db.execute("DELETE FROM memory_vec_meta WHERE entry_rowid=?", (entry_id,))
 
     def remember(self, *, key, value, project_id="default", scope="user", data_class="P0", source="user",
                  ttl_seconds=None, valid_from=None, reason="remember", commit_id=None) -> dict:
@@ -360,9 +431,18 @@ class MemoryStore:
                              "ORDER BY f.rank LIMIT ?", (match, project_id, *scopes, limit * 4)).fetchall()
             for rank, r in enumerate(ids):
                 fused[r[0]] = fused.get(r[0], 0.0) + 1.0 / (60 + rank)
-        qv = array("f", self._embed([str(query)], "query")[0]).tobytes()
-        ids = db.execute(f"SELECT entry_rowid FROM memory_vec WHERE embedding MATCH ? AND k=? AND project_id=? AND scope IN ({ph}) ORDER BY distance",
-                         (qv, min(limit * 4, 4096), project_id, *scopes)).fetchall()
+        qvecs, q_tag = self._embed_with_tag([str(query)], "query")
+        qv = array("f", qvecs[0]).tobytes()
+        total_vec = db.execute("SELECT count(*) FROM memory_vec").fetchone()[0]   # every vector row, tagged or not: legacy untagged rows force the filtered path
+        matching = db.execute("SELECT count(*) FROM memory_vec_meta WHERE embedder=?", (q_tag,)).fetchone()[0]
+        ids = []
+        if total_vec and matching:
+            # Every KNN hit must carry the query's tag, even when the counts agree (orphan meta rows can pad them).
+            allowed_vec_ids = {r[0] for r in db.execute("SELECT entry_rowid FROM memory_vec_meta WHERE embedder=?", (q_tag,)).fetchall()}
+            k = limit * 4 if matching == total_vec else total_vec
+            raw_ids = db.execute(f"SELECT entry_rowid FROM memory_vec WHERE embedding MATCH ? AND k=? AND project_id=? AND scope IN ({ph}) ORDER BY distance",
+                                 (qv, min(k, 4096), project_id, *scopes)).fetchall()
+            ids = [r for r in raw_ids if r[0] in allowed_vec_ids][:limit * 4]
         for rank, r in enumerate(ids):
             fused[r[0]] = fused.get(r[0], 0.0) + 1.0 / (60 + rank)
         out = []
@@ -380,9 +460,21 @@ class MemoryStore:
     def _checkpoint(self):
         return tuple(self.store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone())
 
-    def forget(self, key, *, project_id="default", reason="user_forget") -> dict:
+    def optimize_fts(self, *, checkpoint: bool = False) -> dict:
+        """Explicit FTS5 maintenance: rewrite index segments to purge deleted terms from leaves."""
+        self._hv4()
+        self.store.db.execute(_FTS_SCRUB)
+        out = {"optimized": True}
+        if checkpoint:
+            out["wal_checkpoint"] = self._checkpoint()
+        return out
+
+    def forget(self, key, *, project_id="default", reason="user_forget", optimize: bool = True) -> dict:
         """Permanent: deletes every version of `key` (entries, history, FTS5, sqlite-vec, artifacts), writes a
-        tombstone (key stored only as SHA-256) and truncates the WAL. Rollback can never restore it."""
+        tombstone (key stored only as SHA-256) and truncates the WAL. Rollback can never restore it.
+        By default the FTS5 index is rewritten right after the commit (outside the write txn) so the removed text is not left in
+        segment leaves of the database file. optimize=False is an explicit opt-out for a caller that runs optimize_fts() itself
+        later in the same operation (e.g. one batched scrub at the end of a sweep); until then the text stays recoverable."""
         self._hv4()
         db = self.store.db
         self._begin()
@@ -397,7 +489,6 @@ class MemoryStore:
             self._unindex(cur["id"])
             db.execute("DELETE FROM memory_entries WHERE id=?", (cur["id"],))
             db.execute("DELETE FROM memory_entry_history WHERE key=?", (key,))
-            db.execute(_FTS_SCRUB)
             db.execute("INSERT INTO memory_tombstones(key_sha256,project_id,reason,commit_id,at) VALUES (?,?,?,?,?)",
                        (hashlib.sha256(key.encode("utf-8")).hexdigest(), project_id, reason, commit_id, time.time()))
             db.execute("COMMIT")
@@ -406,12 +497,17 @@ class MemoryStore:
             raise
         for ref in refs:
             self.store.unlink_artifact(ref)
+        if optimize:
+            db.execute(_FTS_SCRUB)
         return {"forgotten": True, "key": key, "commit_id": commit_id, "artifacts_unlinked": len(refs), "wal_checkpoint": self._checkpoint()}
 
-    def purge_expired(self, now: float | None = None) -> dict:
+    def purge_expired(self, now: float | None = None, *, optimize: bool = True) -> dict:
         """TTL janitor: every expired version is scrubbed to a 'purged' history marker (payload gone), an expired
         current row is deleted with its FTS5/sqlite-vec rows and artifacts, a tombstone records each key, and the
-        WAL is truncated. Older versions that never had a TTL stay restorable."""
+        WAL is truncated. Older versions that never had a TTL stay restorable.
+        By default the FTS5 index is rewritten right after the commit (outside the write txn) so the removed text is not left in
+        segment leaves of the database file. optimize=False is an explicit opt-out for a caller that runs optimize_fts() itself
+        later in the same operation (e.g. one batched scrub at the end of a sweep); until then the text stays recoverable."""
         self._hv4()
         db, now = self.store.db, time.time() if now is None else now
         self._begin()
@@ -426,7 +522,6 @@ class MemoryStore:
             for r in cur:
                 self._unindex(r["id"])
                 db.execute("DELETE FROM memory_entries WHERE id=?", (r["id"],))
-            db.execute(_FTS_SCRUB)
             db.executemany("UPDATE memory_entry_history SET op='purged', value_json='null', source='', artifact_ref=NULL, ed25519_sig='', "
                            "valid_to=COALESCE(valid_to, ?), superseded_by=COALESCE(superseded_by, ?) WHERE hid=?",
                            [(now, commit_id, r["hid"]) for r in hist])
@@ -439,6 +534,8 @@ class MemoryStore:
             raise
         for ref in refs:
             self.store.unlink_artifact(ref)
+        if optimize:
+            db.execute(_FTS_SCRUB)
         return {"purged": len(keys), "versions_scrubbed": len(hist), "commit_id": commit_id,
                 "artifacts_unlinked": len(refs), "wal_checkpoint": self._checkpoint()}
 
@@ -495,6 +592,11 @@ class MemoryStore:
 
 SIGNING_KEY = "memory/ed25519_private"
 EMBED_DIM = 128
+LOCAL_EMBEDDER_TAG = f"local:blake2b-hash-v1:{EMBED_DIM}"
+
+
+def _remote_embedder_tag(model: str) -> str:
+    return f"remote:{model}:mrl{EMBED_DIM}"
 SIGNED = ("key", "project_id", "scope", "data_class", "value_json", "commit_id", "valid_from", "recorded_at")
 COLS = ("key", "project_id", "scope", "data_class", "value_json", "source", "valid_from", "valid_to", "recorded_at",
         "superseded_by", "ttl_expires_at", "commit_id", "artifact_ref", "ed25519_sig", "signer_pub")
@@ -524,6 +626,7 @@ CREATE TABLE IF NOT EXISTS memory_tombstones (id INTEGER PRIMARY KEY AUTOINCREME
 CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(body, content='', contentless_delete=1);
 CREATE VIRTUAL TABLE IF NOT EXISTS memory_vec USING vec0(entry_rowid INTEGER PRIMARY KEY, project_id TEXT partition key, scope TEXT,
   embedding float[{EMBED_DIM}]);
+CREATE TABLE IF NOT EXISTS memory_vec_meta (entry_rowid INTEGER PRIMARY KEY, embedder TEXT NOT NULL);
 """
 
 

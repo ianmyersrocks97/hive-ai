@@ -23,7 +23,7 @@ import uuid
 from . import operator_runtime as O
 from . import resource_leases as RL
 from .context_policy import ContextPolicy
-from .storage import Store, Fenced, _lease_alive, _start_token, check_fence
+from .storage import Store, Fenced, _lease_alive, _start_token, check_fence, open_store
 from contextvars import ContextVar
 from contextlib import contextmanager
 
@@ -82,8 +82,8 @@ def _sha(x):
     return hashlib.sha256(x if isinstance(x, bytes) else _json(x).encode("utf-8")).hexdigest()
 
 
-def _with(root, fn):
-    s = root if isinstance(root, Store) else Store(root)
+def _with(root, fn, *, passphrase=None, recovery_code=None):
+    s = root if isinstance(root, Store) else open_store(root, passphrase=passphrase, recovery_code=recovery_code)
     try:
         return fn(s)
     finally:
@@ -306,7 +306,7 @@ def _tools_now(s, j, reg, name):
     return cur, d
 
 
-def expand_tools(root, jid, requested):
+def expand_tools(root, jid, requested, *, passphrase=None, recovery_code=None):
     """Expand the selected subset against the CURRENT descriptors. The projection is bound to one snapshot revision: after
     any registry/built-in change it is re-projected (every prior descriptor must still be byte-identical) before expanding."""
     def go(s):
@@ -330,7 +330,7 @@ def expand_tools(root, jid, requested):
             r["tools"].update(projection_ref=ref, snapshot_revision=cur["revision"])
         _mut(s, jid, None, _ev("workorder.tools_expanded", f))
         return {"job_id": jid, "snapshot_revision": cur["revision"], "tool_ids": new["tool_ids"], "projection_ref": ref}
-    return _with(root, go)
+    return _with(root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
 def body_preflight(s, inv):
@@ -369,7 +369,7 @@ def _app_target(s, args):
         raise IntegrityError(str(e)) from None
 
 
-def submit(root, order, registry=None, *, frozen_registry=None, binding=None, intent_id=None, graph=None, upstream=None):
+def submit(root, order, registry=None, *, frozen_registry=None, binding=None, intent_id=None, graph=None, upstream=None, passphrase=None, recovery_code=None):
     """`binding` is optional campaign submission metadata (requirement/acceptance/checker identities). It is stored as an
     additive job field and is NOT part of the order, registry or input manifest, so the job id and input identity are unchanged."""
     if binding is not None and (not isinstance(binding, dict) or len(_json(binding).encode("utf-8")) > 16384):
@@ -454,16 +454,16 @@ def submit(root, order, registry=None, *, frozen_registry=None, binding=None, in
             s.set(INDEX, s.get(INDEX, []) + [jid])
             if submission_key: s.set(submission_key, jid)
         return rec
-    return _with(root, go)
+    return _with(root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
-def inspect(root, jid):
+def inspect(root, jid, *, passphrase=None, recovery_code=None):
     def go(s):
         j = s.get(JOB + jid)
         if j is None:
             raise KeyError(jid)
         return j
-    return _with(root, go)
+    return _with(root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
 def _not_side(j):
@@ -471,12 +471,13 @@ def _not_side(j):
         raise ValueError("side questions are controlled through hive.task_control, not work-order execution/control")
 
 
-def list_jobs(root):
-    return _with(root, lambda s: [{k: j[k] for k in ("job_id", "state", "goal", "cursor", "blocker", "usage")} for j in (s.get(JOB + x) for x in s.get(INDEX, []))])
+def list_jobs(root, *, passphrase=None, recovery_code=None):
+    return _with(root, lambda s: [{k: j[k] for k in ("job_id", "state", "goal", "cursor", "blocker", "usage")} for j in (s.get(JOB + x) for x in s.get(INDEX, []))],
+                 passphrase=passphrase, recovery_code=recovery_code)
 
 
-def metrics(root):
-    rows = [j for j in list_jobs(root) if not j["job_id"].startswith("sq-")]   # side questions are not work orders
+def metrics(root, *, passphrase=None, recovery_code=None):
+    rows = [j for j in list_jobs(root, passphrase=passphrase, recovery_code=recovery_code) if not j["job_id"].startswith("sq-")]   # side questions are not work orders
     accepted = sum(j["state"] == "VERIFIED" for j in rows)
     known = all(j["usage"]["model_calls"] is not None for j in rows)
     tokens = sum(sum(j["usage"][k] for k in ("input_tokens", "cached_tokens", "output_tokens")) for j in rows) if known else None
@@ -496,9 +497,10 @@ def _held(j):
     return j.get("desired_state", "RUNNING") != "RUNNING" and j["state"] != "RUNNING"
 
 
-def next_runnable(root):
+def next_runnable(root, *, passphrase=None, recovery_code=None):
     return _with(root, lambda s: next((i for i in s.get(INDEX, []) if not i.startswith("sq-")   # side children run only via side_tasks.drain
-        if ((j := s.get(JOB + i))["state"] in {"QUEUED", "PAUSED", "RUNNING"} or _disk_woken(j)) and not _live(j) and not _held(j) and not WG.combine_blocked(j) and not _pantheon_problems(s, j)), None))
+        if ((j := s.get(JOB + i))["state"] in {"QUEUED", "PAUSED", "RUNNING"} or _disk_woken(j)) and not _live(j) and not _held(j) and not WG.combine_blocked(j) and not _pantheon_problems(s, j)), None),
+                 passphrase=passphrase, recovery_code=recovery_code)
 
 
 def _disk_woken(j):
@@ -601,7 +603,7 @@ def _budget_remaining_usd(s, j, c, policy):
     return None if cap is None else max(0.0, cap - TB.measure(s.root, j, policy)["paid_usd"])
 
 
-def approve(root, jid, approval_class, by, why=None):
+def approve(root, jid, approval_class, by, why=None, *, passphrase=None, recovery_code=None):
     """Operator approval of one class (DESTRUCTIVE, EXTERNAL_DEPLOY, SENSITIVE_DATA, OVERSPEND) for this job; then `retry` resumes it."""
     from .approval_classes import ApprovalClass
     cls = ApprovalClass(approval_class)
@@ -613,7 +615,7 @@ def approve(root, jid, approval_class, by, why=None):
             j["approvals"] = sorted(set(j.get("approvals", [])) | {cls.value})
             j["history"].append({"state": j["state"], "reason": f"approved {cls.value} by {by}" + (f": {why}" if why else ""), "at": O._now()})
         return _mut(s, jid, None, _ev("workorder.approved", f))
-    return _with(root, go)
+    return _with(root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
 def _command(argv, packet, reg, timeout, stopped):
@@ -742,13 +744,14 @@ def _remember(s, j, c, reg):
         s.set(FLOWS, flows)
 
 
-def workflows(root):
-    return _with(root, lambda s: s.get(FLOWS, {}))
+def workflows(root, *, passphrase=None, recovery_code=None):
+    return _with(root, lambda s: s.get(FLOWS, {}), passphrase=passphrase, recovery_code=recovery_code)
 
 
-def reuse(root, name, source, goal=None):
-    f = workflows(root)[name]
-    return submit(root, {"goal": goal or f["goal"], "input": source, "steps": f["steps"], "save_as": name, "wall_s": f["wall_s"], "disk_bytes": f.get("disk_bytes", 0)}, frozen_registry=f["registry"])
+def reuse(root, name, source, goal=None, *, passphrase=None, recovery_code=None):
+    f = workflows(root, passphrase=passphrase, recovery_code=recovery_code)[name]
+    return submit(root, {"goal": goal or f["goal"], "input": source, "steps": f["steps"], "save_as": name, "wall_s": f["wall_s"], "disk_bytes": f.get("disk_bytes", 0)},
+                  frozen_registry=f["registry"], passphrase=passphrase, recovery_code=recovery_code)
 
 
 def _persistent(name, reg, spec):
@@ -771,7 +774,7 @@ def _stale(s, jid, owner, e):
     return inspect(s, jid)
 
 
-def run_job(root, jid, *, max_steps=None):
+def run_job(root, jid, *, max_steps=None, passphrase=None, recovery_code=None):
     if max_steps is not None and (type(max_steps) is not int or max_steps < 1):
         raise ValueError("max_steps must be a positive integer")
     def go(s):
@@ -1162,10 +1165,10 @@ def run_job(root, jid, *, max_steps=None):
                         if DA.held_by_me(s, disk_lease['rid']): raise
             finally:
                 _EXEC_FENCE.reset(execution_token)
-    return _with(root, go)
+    return _with(root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
-def retry(root, jid, reason):
+def retry(root, jid, reason, *, passphrase=None, recovery_code=None):
     def go(s):
         def f(j):
             _not_side(j)
@@ -1176,11 +1179,11 @@ def retry(root, jid, reason):
                 j["desired_state"] = "PAUSED" if j.get("held_pause") else "RUNNING"
             j["history"].append({"state": "QUEUED", "reason": reason, "at": O._now()})
         return _mut(s, jid, None, _ev("workorder.retried", f))
-    return _with(root, go)
+    return _with(root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
 # ---------------------------------------------------------------- typed operator intents and amendments (P02)
-def control(root, jid, kind, *, intent_id=None, reason=None, invocation_id=None, requirement_revision=None, control_id=None):
+def control(root, jid, kind, *, intent_id=None, reason=None, invocation_id=None, requirement_revision=None, control_id=None, passphrase=None, recovery_code=None):
     """Persist an addressed operator intent. pause = held (survives restart, released only by the matching resume);
     resume = must name the held pause intent; cancel = request the current Body invocation to stop. Request, boundary
     acknowledgement, observed exit and resource release are recorded as separate facts. A control addressed to an
@@ -1238,10 +1241,10 @@ def control(root, jid, kind, *, intent_id=None, reason=None, invocation_id=None,
             s.record_evidence(jid, 'workorder.control_stale', {'kind': kind, 'intent_id': new_id, 'target': target, 'reason': str(e)})
             raise
         return {"intent_id": new_id, "job": {k: rec.get(k) for k in ("job_id", "state", "desired_state", "held_pause", "requirement_revision")}}
-    return _with(root, go)
+    return _with(root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
-def amend(root, jid, note, by):
+def amend(root, jid, note, by, *, passphrase=None, recovery_code=None):
     """Append an immutable requirement amendment and advance requirement_revision. Executions fenced to the older
     revision can no longer commit; their late results remain evidence. The submitted order itself stays immutable."""
     if not isinstance(note, str) or not note.strip() or not isinstance(by, str) or not by.strip():
@@ -1255,10 +1258,10 @@ def amend(root, jid, note, by):
             r["history"].append({"state": r["state"], "reason": f"requirement amended to revision {rev} by {by}", "at": O._now()})
         rec = _mut(s, jid, None, _ev("workorder.amended", f))
         return {k: rec.get(k) for k in ("job_id", "state", "requirement_revision", "amendments")}
-    return _with(root, go)
+    return _with(root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
-def body(root, jid):
+def body(root, jid, *, passphrase=None, recovery_code=None):
     """Body handles for this job's operations (read-only observation: identities, liveness, cancel/exit/resource facts)."""
     def go(s):
         j = inspect(s, jid)
@@ -1269,14 +1272,14 @@ def body(root, jid):
                     inv = B.get(s, a["invocation_id"])
                     out.append(dict(inv or {}, liveness={k: B.identity_state((inv or {}).get(k)) for k in ("launch", "runner", "adapter", "native")}))
         return {"job_id": jid, "requirement_revision": j.get("requirement_revision"), "event_cursor": j.get("event_cursor"), "body": out}
-    return _with(root, go)
+    return _with(root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
-def projection(root, jid):
+def projection(root, jid, *, passphrase=None, recovery_code=None):
     """Isolated projection check: rebuild from typed history only and compare with the current record (no writes)."""
     def go(s):
         p = s.project_job(jid)
         cur = s.get(JOB + jid)
         return {"job_id": jid, "event_cursor": p["event_cursor"], "typed_events": p["typed_events"], "gaps": p["gaps"],
                 "matches_current": p["record"] == cur, "current_event_cursor": (cur or {}).get("event_cursor")}
-    return _with(root, go)
+    return _with(root, go, passphrase=passphrase, recovery_code=recovery_code)

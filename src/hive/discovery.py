@@ -27,7 +27,7 @@ from . import model_dispatch as MD
 from . import m2_workflow as W
 from . import operator_runtime as O
 from .operator_runtime import Refused, _json, _now, _sha, _txn
-from .storage import Store, _alive
+from .storage import Store, _alive, open_store
 
 ROOT = O.ROOT
 APPROVAL = "build/c-series/c3_inference_approval.json"
@@ -1367,9 +1367,9 @@ def _dispatched(s, rec, outdir, d, model=None, error=None, **extra):
     _save(s, rec)
 
 
-def recover(store_root):
+def recover(store_root, *, passphrase=None, recovery_code=None):
     """After a crash: RUNNING experiments (not owned by another live process) become INTERRUPTED. Resume keeps the same ledger."""
-    s, n = Store(store_root), 0
+    s, n = open_store(store_root, passphrase=passphrase, recovery_code=recovery_code), 0
     try:
         for e in experiments(s):
             pid = e.get("pid")

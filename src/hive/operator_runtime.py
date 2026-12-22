@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import m2_workflow as W
-from .storage import Store, _json
+from .storage import Store, _json, open_store
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY_PATH = ROOT / "configs" / "operator_policy.json"
@@ -579,9 +579,9 @@ def task_artifact(store_root, ref):
     return next((a for a in rec.get("artifacts", []) if a["ref"] == ref), None)
 
 
-def recover(store_root):
+def recover(store_root, *, passphrase=None, recovery_code=None):
     """After a crash: RUNNING tasks and goals become INTERRUPTED (resubmitting the same inputs re-executes; no model, no side effects)."""
-    s = Store(store_root)
+    s = open_store(store_root, passphrase=passphrase, recovery_code=recovery_code)
     try:
         n = 0
         from .storage import _alive

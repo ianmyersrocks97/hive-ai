@@ -11,7 +11,7 @@ from . import capcontract as CC
 from . import goal_runner as G
 from . import operator_runtime as O
 from .memory_store import MemoryStore
-from .storage import Store, _alive, _lease_alive, _start_token
+from .storage import Store, _alive, _lease_alive, _start_token, open_store
 
 CAMPAIGN = "c5d-20261128"
 TRANS = {"QUEUED": {"RUNNING", "WAITING_RESOURCE", "STOPPED"},
@@ -189,11 +189,11 @@ def set_pref(s, key, value):
     return p
 
 
-def submit(store_root, text, sources, allowed_root, deliverable=None, allow_discovery=False):
+def submit(store_root, text, sources, allowed_root, deliverable=None, allow_discovery=False, *, passphrase=None, recovery_code=None):
     contract, _ = G.prepare(store_root, allowed_root, text, list(sources), deliverable, allow_discovery=allow_discovery)  # fail fast, same refusals as `operator goal`
     if contract.get("state") == "NEEDS_CLARIFICATION":
         raise ValueError("NEEDS_CLARIFICATION: " + str(contract.get("reason")))
-    s, jid = Store(store_root), "j-" + uuid.uuid4().hex[:12]
+    s, jid = open_store(store_root, passphrase=passphrase, recovery_code=recovery_code), "j-" + uuid.uuid4().hex[:12]
     try:
         rec = {"job_id": jid, "campaign_id": _campaign_id(), "scope": {"allowed_root": str(Path(allowed_root).resolve()), "allow_discovery": bool(allow_discovery)},
                "goal": text, "sources": list(sources), "deliverable": deliverable, "input_manifest_hash": manifest_hash(allowed_root, sources),
@@ -209,8 +209,8 @@ def submit(store_root, text, sources, allowed_root, deliverable=None, allow_disc
         s.close()
 
 
-def _with(store_root, fn):
-    s = Store(store_root)
+def _with(store_root, fn, *, passphrase=None, recovery_code=None):
+    s = open_store(store_root, passphrase=passphrase, recovery_code=recovery_code)
     try:
         return fn(s)
     finally:
@@ -221,15 +221,15 @@ def _summary(r):
     return {k: r[k] for k in ("job_id", "state", "goal", "checkpoint", "reason", "goal_id", "episode_id", "resumed")}
 
 
-def status(store_root, jid=None):
+def status(store_root, jid=None, *, passphrase=None, recovery_code=None):
     def go(s):
         if jid:
             return get_job(s, jid)
         return {"jobs": [_summary(get_job(s, j)) for j in job_ids(s)], "supervisor": supervisor_status(s)}
-    return _with(store_root, go)
+    return _with(store_root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
-def result(store_root, jid, as_json=False):
+def result(store_root, jid, as_json=False, *, passphrase=None, recovery_code=None):
     def go(s):
         r = get_job(s, jid)
         out = {k: r[k] for k in ("job_id", "state", "reason", "goal", "goal_id", "episode_id", "verification_result", "output_manifest_hash", "actual_usage", "prefs_used", "resumed")}
@@ -243,10 +243,10 @@ def result(store_root, jid, as_json=False):
                  f"Verified: {bool((out['verification_result'] or {}).get('verified'))}", f"Usage: {json.dumps(out['actual_usage'], sort_keys=True)}", "", "Deliverable:"]
         lines += [f"- {a['name']} ({a['sha256'][:12]})" for a in out["deliverable"] or []] or ["- none"]
         return "\n".join(lines)
-    return _with(store_root, go)
+    return _with(store_root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
-def stop_job(store_root, jid):
+def stop_job(store_root, jid, *, passphrase=None, recovery_code=None):
     def go(s):
         r = get_job(s, jid)
         if r["state"] in TERMINAL:
@@ -258,10 +258,10 @@ def stop_job(store_root, jid):
         _ledger_touch(s, "stop job", "operator stop", jid)  # a human touch on this task, counted in its row
         _ledger_row(s, done)
         return _summary(get_job(s, jid))
-    return _with(store_root, go)
+    return _with(store_root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
-def feedback(store_root, jid, capability, verdict, evidence):
+def feedback(store_root, jid, capability, verdict, evidence, *, passphrase=None, recovery_code=None):
     """Operator-reported weakness: a job VERIFIED but its result was wrong (the defect is only visible against external truth). Appends the failure-history episode
     `episode:fb-<job>` (metadata kind operator_feedback, source operator, signature OPERATOR:<cap>:wrong) and links it in the supervisor episode index, so the
     sleep cycle ranks it like any other failure. Read-only on the job: its own record, episode and receipt are never touched. One feedback per job."""
@@ -291,7 +291,7 @@ def feedback(store_root, jid, capability, verdict, evidence):
             if all(e["job_id"] != fid for e in idx):
                 s.set(EPI, idx + [{"job_id": fid, "outcome": "FAILED", "family": value["family"], "signature": sig, "at": time.time()}])
         return {"episode_id": eid, "signature": sig, "job_id": jid}
-    return _with(store_root, go)
+    return _with(store_root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
 def control_flags(s, **flags):
@@ -299,11 +299,11 @@ def control_flags(s, **flags):
         c = s.get(CTL, {}); c.update(flags); s.set(CTL, c)
 
 
-def control(store_root, **flags):
+def control(store_root, *, passphrase=None, recovery_code=None, **flags):
     def go(s):
         control_flags(s, **flags)
         return supervisor_status(s)
-    return _with(store_root, go)
+    return _with(store_root, go, passphrase=passphrase, recovery_code=recovery_code)
 
 
 def supervisor_status(s):
@@ -312,10 +312,10 @@ def supervisor_status(s):
             "episodes": len(s.get(EPI, [])), "maintenance_runs": (s.get(MAINT) or {}).get("n", 0), "source_jobs": len(s.get("source/jobs", []))}
 
 
-def idle(store_root):
+def idle(store_root, *, passphrase=None, recovery_code=None):
     """Run ONE idle (maintenance) cycle now, through the same gate and cadence record the supervisor uses. Refuses while another supervisor owns the store
     or a job is waiting (idle work yields to interactive work); returns the maintenance record or the reason nothing ran."""
-    sv = Supervisor(store_root)
+    sv = Supervisor(store_root, passphrase=passphrase, recovery_code=recovery_code)
     try:
         sv._hold()
         _rl().ensure_amendment(sv.s)
@@ -330,9 +330,9 @@ def idle(store_root):
 
 # ---------------------------------------------------------------- the loop
 class Supervisor:
-    def __init__(self, store_root, clock=time.time, sleep=time.sleep, disk_floor=1 << 30, max_waits=20, wait_s=30):
+    def __init__(self, store_root, clock=time.time, sleep=time.sleep, disk_floor=1 << 30, max_waits=20, wait_s=30, *, passphrase=None, recovery_code=None):
         self.root, self.clock, self.sleep, self.floor, self.max_waits, self.wait_s = Path(store_root), clock, sleep, disk_floor, max_waits, wait_s
-        self.s, self.owner, self.poll_s = Store(store_root), f"sup-{os.getpid()}-{uuid.uuid4().hex[:6]}", 2
+        self.s, self.owner, self.poll_s = open_store(store_root, passphrase=passphrase, recovery_code=recovery_code), f"sup-{os.getpid()}-{uuid.uuid4().hex[:6]}", 2
 
     def close(self):
         try:
