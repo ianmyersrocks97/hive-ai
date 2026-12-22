@@ -1,4 +1,4 @@
-# Matched trials b3 (adaptive) then b4 (fixed control), after b2 ends, each only on a quiet box (amendment §6; PLAN.md GPU queue).
+﻿# Matched trials b3 (adaptive) then b4 (fixed control), after b2 ends, each only on a quiet box (amendment §6; PLAN.md GPU queue).
 # Started detached via WMI; log: queue.log next to this file. Stop: kill this powershell by its own pid (in queue.log).
 $ErrorActionPreference = 'Continue'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -8,7 +8,15 @@ $drv = 'C:\hive-work\cmp\scripts\project_run.py'
 $tasks = 'D:\hive-work\tasks'
 $coord = 'D:\myr5-work\modly-coordination.ndjson'
 function Log($m) { Add-Content -Path $log -Value ("{0} {1}" -f (Get-Date).ToUniversalTime().ToString('s'), $m) -Encoding utf8 }
-function Coord($action, $detail) { Add-Content -Path $coord -Encoding utf8 -Value ('{"ts":"' + (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') + '","writer":"Claude hive-tubflight-queue","action":"' + $action + '","detail":"' + $detail + '"}') }
+function Coord($action, $detail) {
+  $entry = [ordered]@{
+    ts     = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+    writer = 'Claude hive-tubflight-queue'
+    action = $action
+    detail = $detail
+  } | ConvertTo-Json -Compress
+  Add-Content -Path $coord -Encoding utf8 -Value $entry
+}
 function Wait-Quiet {
   # quiet = CPU < 60% for 5 one-minute samples in a row (idle leftover headless Chrome windows are logged, not blocking)
   $ok = 0; $said = $false
@@ -31,8 +39,30 @@ function Run-Trial($stamp, $extra) {
 }
 Log "queue pid ${PID}: waiting for b2 to end"
 $b2 = Join-Path $tasks 'tub-flight-recreation-20261209-b2\state.json'
-while ((Get-Content $b2 -Raw | ConvertFrom-Json).state -eq 'running') { Start-Sleep -Seconds 120 }
-Log ("b2 ended: " + (Get-Content $b2 -Raw | ConvertFrom-Json).state)
+$b2MaxWaitS = 14400
+$b2Deadline = (Get-Date).ToUniversalTime().AddSeconds($b2MaxWaitS)
+$b2State = $null
+while ($true) {
+  try {
+    $b2Data = Get-Content $b2 -Raw -ErrorAction Stop | ConvertFrom-Json
+  } catch {
+    Log "b2 state unreadable: $($_.Exception.Message)"
+    exit 1
+  }
+  $b2State = $b2Data.state
+  if ($b2State -ne 'running') { break }
+  if ($b2Data.PSObject.Properties['pid'] -and $b2Data.pid -and -not (Get-Process -Id ([int]$b2Data.pid) -ErrorAction SilentlyContinue)) {
+    Log "b2 process $($b2Data.pid) is no longer alive while state is '$b2State'"
+    $b2State = 'stale-dead-process'
+    break
+  }
+  if ((Get-Date).ToUniversalTime() -ge $b2Deadline) {
+    Log "b2 wait timed out after ${b2MaxWaitS}s (last state: $b2State)"
+    exit 1
+  }
+  Start-Sleep -Seconds 120
+}
+Log ("b2 ended: $b2State")
 Run-Trial '20261210-b3' '--policy adaptive'
 Run-Trial '20261210-b4' '--policy fixed --max-invocations 30 --max-stall 30'
 Log 'queue done'
