@@ -20,6 +20,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
@@ -174,6 +175,30 @@ def _big(verb, cfg, timeout, owner=None, target=None, module=None):
         rc = subprocess.run([s["python"], "-B", "-m", module, verb, *extra], cwd=root, stdin=subprocess.DEVNULL, stdout=out, stderr=out, env=env,
                             timeout=timeout, check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
     return rc, log.read_text(encoding="utf-8", errors="replace")
+
+
+def run_job(backend, work, cfg=None):
+    """One job on a member with a `runner` (HexGenieOS media_lane run). Inside a session() it uses the engine HIVE loaded, proven by the owner token."""
+    s, d = settings(cfg), state_dir(cfg)
+    d.mkdir(parents=True, exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if k != "HIVE_SWAP_OWNER"}
+    if in_session(backend):
+        env["HIVE_SWAP_OWNER"] = _state(d)["token"]
+    with tempfile.TemporaryDirectory(dir=d, prefix="job-", ignore_cleanup_errors=True) as t:
+        job, log = Path(t) / "job.json", Path(t) / "run.log"
+        job.write_text(json.dumps(work), encoding="utf-8")
+        with open(log, "wb") as out:
+            rc = subprocess.run([s["python"], "-B", "-m", roster.entry(backend, cfg)["runner"], "run", backend, str(job)],
+                                cwd=os.environ.get("HIVE_HEXGENIE_ROOT") or s["hexgenie_root"], stdin=subprocess.DEVNULL, stdout=out, stderr=out, env=env,
+                                timeout=s["media_timeout_s"], check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
+        text = log.read_text(encoding="utf-8", errors="replace")
+    line = next((x for x in reversed(text.splitlines()) if x.startswith('{"engine"')), None)
+    if rc or not line:
+        raise RuntimeError(f"{backend} job failed (exit {rc}): {text.strip()[-400:]}")
+    result = json.loads(line)
+    if result["engine"] != backend or not Path(result["output"]).is_file():
+        raise RuntimeError(f"{backend} reported no output file: {line[:300]}")
+    return result
 
 
 def _status(cfg, target=None, module=None):

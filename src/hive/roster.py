@@ -5,7 +5,8 @@ A member is READY when its file pins check out, its roster approval is active an
 running and needs neither. Nothing here compares models or reads a score.
 
   python -m hive.roster status                 read-only table
-  python -m hive.roster check <id> [--live]    without --live: only what is missing, nothing is loaded"""
+  python -m hive.roster check <id> [--live]    without --live: only what is missing, nothing is loaded
+  python -m hive.roster run <task type> <job.json>   one picture, video, music, speech, OCR, 3D, vision or rerank job on the member the roster picks"""
 from __future__ import annotations
 
 import hashlib
@@ -22,7 +23,8 @@ from . import model_dispatch as MD
 
 ROOT = Path(__file__).resolve().parents[2]
 _ADAPTER = re.compile(r"^scaffold(\.[a-z0-9_]+)+$")   # a HexGenieOS module with the start|stop|status contract
-CHAT_ROLES_EXCLUDED = ("embed", "vision")             # never picked for a plain chat request
+CHAT_ROLES_EXCLUDED = ("embed", "vision", "image", "video", "music", "speech", "ocr", "mesh", "rerank")   # never picked for a plain chat request
+ONE_SHOT = ("wan2gp", "triposr", "tesseract", "transformers-cpu")   # engines that run one job as a process: they have no endpoint
 
 
 def block(cfg=None):
@@ -101,9 +103,10 @@ def problems(model_id, cfg=None, check=True):
                 bad.append(f"file size differs from the pin: {Path(f['file']).name}")
         except OSError:
             bad.append(f"file missing: {Path(f['file']).name}")
-    if not re.match(r"^http://(127\.0\.0\.1|localhost|\[::1\]):\d+/", str(e.get("endpoint"))):
+    one_shot = e.get("engine") in ONE_SHOT and e.get("runner") and e.get("endpoint") is None
+    if not one_shot and not re.match(r"^http://(127\.0\.0\.1|localhost|\[::1\]):\d+/", str(e.get("endpoint"))):
         bad.append("endpoint is not loopback")
-    if e.get("adapter") and not _ADAPTER.match(e["adapter"]):
+    if any(e.get(k) and not _ADAPTER.match(e[k]) for k in ("adapter", "runner")):
         bad.append("adapter is not a HexGenieOS module")
     bad += _approval_problems(e)
     if not bad and any(b["id"] == model_id for b in cfg["backends"]["list"]):  # the chat client's own gate must pass too
@@ -280,6 +283,29 @@ def route(job, cfg=None):
     return dict(out, backend=pick, reason=reason)
 
 
+# ---------------------------------------------------------------- media jobs
+def _run(model_id, work, cfg):
+    """One `runner` job. A member that needs the card gets it through the same swap session as every other member; the others run on the CPU beside it."""
+    from . import gpu_swap
+    if entry(model_id, cfg)["placement"] != "swap":
+        return gpu_swap.run_job(model_id, work, cfg)
+    with gpu_swap.session(model_id, cfg):   # ponytail: the job is validated by the lane after the load; a bad one costs a load
+        if gpu_swap.borrowed(cfg):
+            raise M.Refused(f"{model_id} was started by someone else: unload it first")
+        return gpu_swap.run_job(model_id, work, cfg)
+
+
+def run(job, work, cfg=None):
+    """Do `work` (the engine's own job fields, e.g. {"prompt": ...}) for a job like {"task_type": "image-generate"} on the first ready member of its role.
+    Returns {"engine", "output": file, "ai_generated", "load_s", "run_s"}."""
+    cfg = MD.load(cfg)
+    team = chain(job, cfg)
+    pick = next((i for i in team["chain"] if entry(i, cfg).get("runner")), None)
+    if pick is None:
+        raise M.Refused(f"nobody can do this {team['role']} job: {team['skipped'] or 'it is not a media job'}")
+    return _run(pick, work, cfg)
+
+
 # ---------------------------------------------------------------- the load check (overseer only)
 def _embed_once(e):
     req = urllib.request.Request(e["endpoint"].rstrip("/") + "/embeddings", data=json.dumps({"model": e["id"], "input": "ready"}).encode(),
@@ -302,7 +328,12 @@ def check(model_id, cfg=None):
     for f in [e, *e.get("extra_files", [])]:
         if M.weight_sha(f["file"]) != f["sha256"]:
             raise M.Refused(f"{model_id}: sha256 differs from the pin: {f['file']}")
-    if e["placement"] == "beside":
+    if e.get("runner"):   # these engines load inside the job, so only a real small job proves them
+        made = Path(_run(model_id, e["check_job"], cfg)["output"])
+        want = e.get("check_expect")
+        if want and want not in made.read_text(encoding="utf-8", errors="replace"):
+            raise M.Refused(f"{model_id} answered without {want!r}: {made}")
+    elif e["placement"] == "beside":
         with gpu_swap.beside(model_id, cfg):
             _embed_once(e)
     else:
@@ -327,6 +358,9 @@ def main(argv=None):
             print(f"{a[1]}: missing before a live check: {problems(a[1], check=False) or 'nothing'} (nothing was loaded)")
             return 0
         print(check(a[1]))
+        return 0
+    if len(a) == 3 and a[0] == "run":
+        print(json.dumps(run({"task_type": a[1]}, json.loads(Path(a[2]).read_text(encoding="utf-8")))))
         return 0
     print(__doc__)
     return 2

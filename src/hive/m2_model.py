@@ -696,7 +696,7 @@ class Model:
         if over and is_on_demand(body["model"]):   # a swap member: its own roster limits (the same 4096/2048 for all but the approved big one)
             from . import roster
             top = roster.limits(body["model"])
-            if tk is None and est_in <= top[0] and out_cap <= top[1]: est_in = max(est_in, _lane_tokens(body["model"], body["messages"]))
+            if tk is None and est_in <= top[0] and out_cap <= top[1]: est_in = max(est_in, _lane_tokens(body["model"], body["messages"], body.get("response_format")))
             if est_in > top[0] or out_cap > top[1]: raise Refused(f"runtime role cap: assembled input ~{est_in} / max_tokens {out_cap} exceed {top[0]}/{top[1]} for {body['model']}: nothing was sent")
             wide = tk is None
         if over and not context_ticket and not wide: raise Refused(f"runtime role cap: assembled input ~{est_in} / max_tokens {out_cap} exceed {RL.ROLE_IN}/{RL.ROLE_OUT}: nothing was sent")
@@ -1016,14 +1016,14 @@ def _base_only_backend(backend, cfg=None):
 LANE_COUNT_MARGIN = 64   # the engine keeps 8 tokens of slack; the rest covers small differences between its count and chat templates
 
 
-def _lane_tokens(model_id, messages):
+def _lane_tokens(model_id, messages, schema=None):
     """The Basalt server's own token count of `messages` (no generation, no slot), plus a small margin. prompt_bound is only an estimate: text made of
     numbers or codes can hold more tokens than its bytes suggest, and near the context limit that must be known before anything is reserved."""
     from . import roster
     body = {"model": model_id, "messages": [m for m in messages if m["role"] != "system"], "system": "\n".join(m["content"] for m in messages if m["role"] == "system")}
     req = urllib.request.Request(roster.entry(model_id)["endpoint"].rstrip("/") + "/messages/count_tokens", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"}, method="POST")
-    try: return int(json.loads(_local_response(req, 120))["input_tokens"]) + LANE_COUNT_MARGIN
+    try: return int(json.loads(_local_response(req, 120))["input_tokens"]) + LANE_COUNT_MARGIN + (len(json.dumps(schema)) if schema else 0)   # the count never sees a reply schema: one token per byte at most
     except (OSError, ValueError, KeyError, TypeError) as e: raise Refused(f"the lane could not count the request's tokens ({type(e).__name__}): nothing was sent") from None
 
 
@@ -1135,7 +1135,7 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
         raise Refused("model dispatch deadline exhausted before capture or reservation")
     if not resident_context and (in_limit > RL.ROLE_IN or out_limit > RL.ROLE_OUT): raise ValueError(f"role caps: a complete packet is <= {RL.ROLE_IN} in / {RL.ROLE_OUT} out tokens (asked {in_limit}/{out_limit})")
     est_in = prompt_bound(messages, response_schema)
-    if wide: est_in = max(est_in, _lane_tokens(backend, messages))
+    if wide: est_in = max(est_in, _lane_tokens(backend, messages, response_schema))
     if est_in > in_limit: raise PromptTooLarge(f"assembled input is ~{est_in} tokens, over the {in_limit} limit")
     fx = bool(stub_endpoint)
     trial_policy, trial_args = None, {}
