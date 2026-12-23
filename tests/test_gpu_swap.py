@@ -80,6 +80,10 @@ def join(c, tmp, model_id, check=True, **pins):
 
 def config(**on_demand):
     c = copy.deepcopy(MD.load(None))
+    # tests start from an unapproved team and join() what they need, whatever the shipped config has switched on
+    for e in [*c["roster"]["models"].values(), *(b for b in c["backends"]["list"] if b["id"] in c["roster"]["models"] and b["id"] != EYES)]:
+        if "approval_sha256" in e:
+            e["approval_sha256"] = None
     c["on_demand"].update({"idle_s": 0, "queue_wait_s": 2, "resident_wait_s": 2, "guest_wait_s": 2}, **on_demand)
     return c
 

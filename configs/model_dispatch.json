@@ -85,7 +85,7 @@
   "fallback": "P0",
   "on_demand": {
     "state_dir": "D:/hive-work/gpu-swap",
-    "hexgenie_root": "D:/Plans/hexGenieOS",
+    "hexgenie_root": "D:/hive-work/hx-f21-w1",
     "python": "D:/Plans/hexGenieOS/runtime/python/Scripts/python.exe",
     "idle_s": 60,
     "max_jobs_per_load": 12,
@@ -230,7 +230,7 @@
           }
         },
         "approval_path": "build/prototype/approvals/qwen4-35b-a3b-nvfp4.approval.json",
-        "approval_sha256": null,
+        "approval_sha256": "9d7a3f2ea80d5b56bdc73d6bd5c9c28a1932df9baba2aa0463391c9ce2f9057e",
         "note": "On demand only: Basalt engine on 127.0.0.1:10102, started and stopped by HexGenieOS scaffold.gateway.big_model (src/hive/gpu_swap.py). Cannot be resident with the everyday model. An unbound approval or a missing load check keeps it out (roster)."
       }
     ]
@@ -352,7 +352,7 @@
         "load_s": 26,
         "evidence": "Model card: agentic coding, opens with a think block. Our records: 8/8 short probes at 1024 output tokens (4/8 at 256); 1 source edit delivered, 1 failed (build/engine-20261204).",
         "approval_path": "build/prototype/approvals/ornith-1.0-9b.roster.approval.json",
-        "approval_sha256": null
+        "approval_sha256": "6722a6d221cff8ecaeb535f457489d73c96d05b05ed7976a7b4e66606eeaa9a3"
       },
       "qwen35-9b-antidoom": {
         "role": "quick",
@@ -366,7 +366,7 @@
         "load_s": null,
         "evidence": "No model card text on this PC or found online; the name and repo (jiguack, QLoRA on Qwen3.5-9B) suggest it was tuned against repetition loops (unverified). No quality record of ours. gpu_mib assumed equal to Ornith (same size), not measured.",
         "approval_path": "build/prototype/approvals/qwen35-9b-antidoom.roster.approval.json",
-        "approval_sha256": null
+        "approval_sha256": "66eeaa1a57322f798156b5647093a4622708ebcfec59bf3402b7aa0bdb656495"
       },
       "qwen/qwen3.8-27b": {
         "role": "vision",
@@ -405,7 +405,7 @@
         "load_s": null,
         "note": "gpu_mib is an estimate, not measured. Already used by HIVE memory_store when an embed endpoint is given.",
         "approval_path": "build/prototype/approvals/text-embedding-nomic-embed-text-v1.5.roster.approval.json",
-        "approval_sha256": null
+        "approval_sha256": "174667e65da29885fa025a7347852d30e9266aad0d79a5fcb977acbfeeb7d590"
       }
     }
   },
