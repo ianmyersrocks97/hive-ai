@@ -426,7 +426,8 @@ def route(s, sid):
     by = "advisor" if chosen else "fallback:qualified_resident_base"
     chosen = chosen or next((r for r in ok if r["kind"] == "resident_local"), None)
     adm = _eligible(s, pkt["est_in"], pkt["limits"]["out"], pkt["timeout_s"]) if chosen else (False, "no eligible route")
-    decision = {"route_id": (chosen or {}).get("route_id"), "kind": (chosen or {}).get("kind"), "model_id": (chosen or {}).get("model_id"),
+    from . import roster
+    decision = {"job": roster.labelled("side_task", pkt["est_in"], pkt["limits"]["out"]), "route_id": (chosen or {}).get("route_id"), "kind": (chosen or {}).get("kind"), "model_id": (chosen or {}).get("model_id"),
                 "category": (chosen or {}).get("category"), "inference": bool(chosen), "selected_by": by if chosen else None,
                 "eligible": [r["route_id"] for r in ok], "refused": [{"route_id": r["route_id"], "why": r["refused"]} for r in refused],
                 "advisor": advice, "admission": {"ok": bool(adm[0]), "why": adm[1], "checked_at": _now()}, "decided_at": _now(),

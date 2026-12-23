@@ -999,7 +999,7 @@ def run_goal(store_root, contract, inputs, *, stop_path=None, stored_plan=None, 
             elif ms and contract["permissions"].get("discovery"):
                 from . import discovery as D
                 try:
-                    rec.update(state="DISCOVERY_QUEUED", experiment_id=D.open_experiment(s, rec["gap_ref"])["exp_id"])
+                    rec.update(state="DISCOVERY_QUEUED", experiment_id=D.open_experiment(s, rec["gap_ref"], **D.job_route())["exp_id"])
                 except Refused as e:
                     rec["reason"] += f"; discovery not opened: {str(e)[:120]}"
             O._stage(s, key, rec, "unresolved", reason=rec["reason"], gap=rec["gap_ref"])

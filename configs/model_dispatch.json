@@ -76,7 +76,7 @@
     },
     "qwen4-35b-a3b-nvfp4": {
       "measured": false,
-      "context": 32768,
+      "context": 1048576,
       "evidence": [
         "HexGenieOS pins.yaml models.qwen4-35b-a3b-nvfp4-basalt (revision e986e975935d96b01f491dd9f9bf4ca9dce112d5) and tools.basalt v0.10.0; not yet measured on the sealed screen"
       ]
@@ -84,6 +84,7 @@
   },
   "fallback": "P0",
   "on_demand": {
+    "lane_state_dir": "D:/Plans/hexGenieOS/runtime/basalt",
     "state_dir": "D:/hive-work/gpu-swap",
     "hexgenie_root": "D:/hive-work/hx-f21-w1",
     "python": "D:/Plans/hexGenieOS/runtime/python/Scripts/python.exe",
@@ -222,7 +223,7 @@
         "bytes": 34384266513,
         "sha256": "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0",
         "endpoint": "http://127.0.0.1:10102/v1",
-        "context": 32768,
+        "context": 1048576,
         "system_prefix": "",
         "request_extra": {
           "chat_template_kwargs": {
@@ -323,6 +324,7 @@
         "engine": "lmstudio",
         "placement": "resident",
         "incumbent": true,
+        "live_context": 8192,
         "gpu_mib": 12221,
         "ram_mib": null,
         "load_s": 78,
@@ -335,10 +337,12 @@
         "engine": "basalt",
         "placement": "swap",
         "adapter": "scaffold.gateway.big_model",
-        "gpu_mib": 15185,
-        "ram_mib": 28500,
-        "load_s": 797,
-        "note": "HexGenieOS pins.yaml measured_2026_12_22 (ram = engine private 27.8 GiB)."
+        "max_in": 1014784,
+        "max_out": 32768,
+        "gpu_mib": 13068,
+        "ram_mib": 33700,
+        "load_s": 1480,
+        "note": "HexGenieOS pins.yaml measured_2026_12_22 (22 Dec live runs at 1048576 context: load 1178-1480 s, ram = engine working set, 27.9 GiB of it private)."
       },
       "ornith-1.0-9b": {
         "role": "code",
@@ -346,6 +350,7 @@
         "jobs": "small bounded code edits, a second local opinion",
         "engine": "lmstudio",
         "placement": "swap",
+        "min_swap_tokens": 3000,
         "adapter": "scaffold.gateway.lms_lane",
         "gpu_mib": 6031,
         "ram_mib": null,
@@ -360,6 +365,7 @@
         "jobs": "tag, classify, short extract or summary",
         "engine": "lmstudio",
         "placement": "swap",
+        "min_swap_tokens": 3000,
         "adapter": "scaffold.gateway.lms_lane",
         "gpu_mib": 6031,
         "ram_mib": null,

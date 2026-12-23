@@ -897,6 +897,16 @@ def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, pr
         s.close()
 
 
+def job_route():
+    """open_experiment keywords for a NEW, unpinned experiment: {} = the everyday proposer and the exact same frozen protocol as before. Only when the
+    active resource gate would refuse the everyday model (a proposal reserves up to max_tokens_per_call of output) is the roster's pick frozen instead."""
+    if M._gate_state() != "active":
+        return {}
+    from . import roster
+    pick = roster.route(roster.labelled("discovery", 0, BUDGET["max_tokens_per_call"]))
+    return {"proposer_model": pick["backend"], "model_choice": dict(pick, policy_version="roster-route-v1")} if pick["backend"] else {}
+
+
 def _load_blocker(p, msgs):
     """Why a live call would be refused right after a long model load (None = not knowably): asked BEFORE loading, so a load is never wasted."""
     if not M._local_campaign_authorization():
@@ -908,8 +918,10 @@ def _load_blocker(p, msgs):
         return None
     from . import resource_leases as RL
     est, out = M.prompt_bound(msgs), p["sampling"]["max_tokens"]
-    if est > RL.ROLE_IN or out > RL.ROLE_OUT:
-        return f"runtime role cap: ~{est} in / {out} out over {RL.ROLE_IN}/{RL.ROLE_OUT}"
+    from . import roster
+    top = roster.limits(p["model"]["id"])
+    if est > top[0] or out > top[1]:
+        return f"runtime role cap: ~{est} in / {out} out over {top[0]}/{top[1]}"
     ok, why = RL.eligible(None, est, out, p["call_timeout_s"], category="local_inference")
     return None if ok else why
 

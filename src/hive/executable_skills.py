@@ -292,7 +292,8 @@ def local_call(store_root, op_key, messages, role="curator", timeout_s=240, stub
     root = Path(getattr(store_root, "root", store_root))
     out_dir = root / "learning" / "model" / _sha(op_key)[:16]
     try:
-        r = M2.source_call(store_root, out_dir, messages, op_key, seed, in_limit, out_limit, timeout_s, stub_endpoint=stub_endpoint)
+        from . import roster
+        r = M2.routed_call(roster.labelled("learning", est_in, out_limit), store_root, out_dir, messages, op_key, seed, in_limit, out_limit, timeout_s, stub_endpoint=stub_endpoint)
     except RL.Refused:
         raise
     except M2.PromptTooLarge as e:

@@ -186,7 +186,7 @@ def submit(store_root, contract, campaign_id=None, *, intent_id=None, exclusive_
                 camp = campaign_id or _campaign_id()
             except Exception: camp = campaign_id or "c5d-20261128"
             j = {"job_id": jid, "kind": "source", "campaign_id": camp, "objective": contract["objective"], "source_group": contract["source_group"], "contract_ref": ref,
-                 "background": RL._BACKGROUND.get(),
+                 "background": RL._BACKGROUND.get(), "job_label": "source_edit",   # jobs queued before labels existed have none and keep the everyday model
                  "state": "QUEUED", "outcome": None, "steps": {}, "attempts": 0, "usage": {"in": 0, "out": 0, "active_s": 0.0, "calls": 0}, "skills": {"retrieved": [], "invoked": contract.get("invoked_skill_id")},
                  "artifact_refs": {}, "episode_id": None, "blocker": None, "next_action": None, "work_lease": None, "lease": {"owner": None, "pid": None, "token": None, "generation": 0},
                  "history": [{"state": "QUEUED", "at": _now(), "detail": None}], "created_at": _now(),
@@ -1121,6 +1121,28 @@ def _harness_receipt(s, jid, n, ident, r):
     return rc
 
 
+def _job_call(s, jid, c, pkt, lim):
+    """The gateway call for this job: labelled (hive.roster) for a job queued with a label, else the exact old one. The time spent queueing for and
+    loading an on-demand model is given back to the job's work lease: it is not the job's own work."""
+    from . import m2_model as M
+    j = s.get(JOB + jid)
+    def call(*args, **kw):
+        if not j.get("job_label"): return M.source_call(*args, **kw)
+        from . import roster
+        est = M.prompt_bound(pkt["messages"])
+        over = est > MAX_IN or lim["out"] > MAX_OUT
+        t0 = time.time()
+        r = M.routed_call(roster.labelled(j["job_label"] + ("_large" if over else ""), est, lim["out"], resident_context=c.get("resident_context", False)), *args, **kw)
+        if r.get("job_route"):
+            waited = max(0.0, time.time() - t0 - float(r.get("active_s") or 0))
+            def note(x):
+                x["model_route"] = r["job_route"]
+                if x.get("work_lease"): x["work_lease"]["expires_at"] += waited
+            _mut(s, jid, note)
+        return r
+    return call
+
+
 def _propose(s, jid, c, jd, n, op, pk, stub):
     from . import m2_model as M
     pkt = s.read_artifact(pk["packet_ref"])
@@ -1138,7 +1160,7 @@ def _propose(s, jid, c, jd, n, op, pk, stub):
     try:
         # Only a supervisor-owned base-only CPU context bound to THIS job/backend/owner/generation/revision is ever forwarded; every other path keeps its exact call.
         svc = SMS.service_for(jid, c.get("backend"), _FENCE.get(), s.get(JOB + jid))
-        r = M.source_call(s, jd / "model", pkt["messages"], op, 2026112900 + n, lim["in"], lim["out"], to, stub_endpoint=stub,
+        r = _job_call(s, jid, c, pkt, lim)(s, jd / "model", pkt["messages"], op, 2026112900 + n, lim["in"], lim["out"], to, stub_endpoint=stub,
                           backend=c.get("backend"), category="maintenance" if s.get(JOB + jid).get("background") else "local_inference",
                           collect_stats=c.get("collect_stats", False), resident_context=c.get("resident_context", False), **({"service": svc} if svc is not None else {}))
     except RL.Refused as e: raise Blocked(f"resource gate: {e}", "wait for the live lease to settle/expire, or ask the overseer for a `hive work grant`; nothing was sent to the model", "resource") from None

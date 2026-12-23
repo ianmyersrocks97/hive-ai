@@ -195,6 +195,91 @@ def status(cfg=None):
     return rows
 
 
+# ---------------------------------------------------------------- per-request limits and labelled HIVE jobs
+def everyday_limits():
+    from . import resource_leases as RL
+    return RL.ROLE_IN, RL.ROLE_OUT
+
+
+def limits(model_id, cfg=None):
+    """(max_in, max_out) tokens of ONE request. Everybody has the runtime role caps. Only an approved swap member on the Basalt engine whose roster
+    entry declares max_in/max_out gets those instead (its lane reports the real context, which resource_leases checks again before every send)."""
+    cfg = MD.load(cfg)
+    e = block(cfg).get("models", {}).get(model_id) or {}
+    want = (e.get("max_in"), e.get("max_out"))
+    if want == (None, None) or e.get("engine") != "basalt" or not is_swap(model_id, cfg):
+        return everyday_limits()
+    context = (entry(model_id, cfg) or {}).get("context")
+    if any(type(v) is not int or v < 1 for v in (*want, context)) or sum(want) > context or problems(model_id, cfg, check=False):
+        return everyday_limits()
+    return want
+
+
+# job source -> what that caller already knows about its own work. `no_swap`: the job has a short deadline or a resident-only rule, so it never moves the card.
+LABELS = {
+    "source_edit": {"task_type": "code-edit"},          # a bounded edit of named regions
+    "source_edit_large": {"task_type": "big-code"},     # the same, but its packet or reply is over the everyday caps
+    "discovery": {"task_type": "small-code"},           # write one small function
+    "composition": {"role": "medium", "no_swap": True},   # proposer/checker step of a work order, at most 120 s
+    "learning": {"role": "medium"},                     # smallest repair of a skill record, ranking of code hunks
+    "side_task": {"role": "medium", "no_swap": True},     # read-only question beside running work: resident model only
+}
+
+
+def labelled(source, input_tokens=None, output_tokens=None, **extra):
+    """The routing job of a HIVE caller."""
+    return dict(LABELS[source], source=source, input_tokens=input_tokens, output_tokens=output_tokens, **extra)
+
+
+def everyday_can(job, cfg=None):
+    """Whether the everyday model may take this job: the role caps, or for a resident-context job the context LM Studio really runs it at."""
+    i, o = job.get("input_tokens") or 0, job.get("output_tokens") or 0
+    if job.get("resident_context"):
+        e = entry(MD.load(cfg)["backends"]["default"], cfg) or {}
+        return i + o <= (e.get("live_context") or e.get("context") or sum(everyday_limits()))
+    return i <= everyday_limits()[0] and o <= everyday_limits()[1]
+
+
+def route(job, cfg=None):
+    """Which member a labelled HIVE job goes to: {"backend", "role", "why", "reason"}. backend None = the everyday model by the caller's unchanged path.
+    A swap costs a load plus the everyday model's absence, so a member that needs the card is used only when (first match)
+      already_loaded            it is on the card now
+      everyday_cannot           the everyday model cannot take the job within its limits
+      worth_a_swap              the job's input + output tokens reach that member's `min_swap_tokens`
+    otherwise the everyday model does it. Work that nobody in the role can hold goes to the large role."""
+    from . import gpu_swap
+    cfg = MD.load(cfg)
+    i, o = job.get("input_tokens") or 0, job.get("output_tokens") or 0
+    everyday, can = cfg["backends"]["default"], everyday_can(job, cfg)
+
+    def fits(model_id):
+        if model_id == everyday:
+            return can
+        top = limits(model_id, cfg)
+        return i <= top[0] and o <= top[1]
+
+    team = chain(job, cfg)
+    out = {"backend": None, "role": team["role"], "why": team["why"]}
+    if job.get("no_swap"):
+        return dict(out, reason="this job never moves the card")
+    able = [m for m in team["chain"] if fits(m)]
+    if not able and not can:
+        able = [m for m in chain(dict(job, role="large"), cfg)["chain"] if fits(m)]
+    if not able or able[0] == everyday:
+        return dict(out, reason="everyday_model" if able else "nobody_fits")
+    pick = able[0]
+    least = (entry(pick, cfg) or {}).get("min_swap_tokens")
+    if not is_swap(pick, cfg) or gpu_swap.running(cfg) == pick:
+        reason = "already_loaded"
+    elif not can:
+        reason = "everyday_cannot"
+    elif least and i + o >= least:
+        reason = "worth_a_swap"
+    else:
+        return dict(out, reason="too_small_for_a_swap", preferred=pick)
+    return dict(out, backend=pick, reason=reason)
+
+
 # ---------------------------------------------------------------- the load check (overseer only)
 def _embed_once(e):
     req = urllib.request.Request(e["endpoint"].rstrip("/") + "/embeddings", data=json.dumps({"model": e["id"], "input": "ready"}).encode(),

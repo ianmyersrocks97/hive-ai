@@ -1062,8 +1062,14 @@ def reserve_context(store_root, operation_key, input_tokens, output_tokens, time
         _capture_timeout(deadline)
         capture["deadline"] = deadline
     # Native inventory/config reads can take seconds: never inside the Store's write lock. Failures precede any reservation or dispatch.
+    from . import roster
+    lane = (roster.entry(model_id) or {}).get("engine") == "basalt"
+    if lane:
+        top = roster.limits(model_id)
+        if input_tokens > top[0] or output_tokens > top[1]:
+            raise Refused(f"{model_id} takes at most {top[0]} in / {top[1]} out tokens per request (asked {int(input_tokens)}/{int(output_tokens)}); nothing was sent")
     try:
-        snap = _harness_snapshot(model_id, fixture=False, **capture)
+        snap = _lane_snapshot(model_id, deadline) if lane else _harness_snapshot(model_id, fixture=False, **capture)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         raise Refused(f"resident capture unavailable; nothing was reserved or sent: {type(exc).__name__}: {str(exc)[:240]}") from None
     captured_at = time.monotonic()
@@ -1077,11 +1083,55 @@ def reserve_context(store_root, operation_key, input_tokens, output_tokens, time
         if i + o > snap["context_length"]:
             raise Refused(f"resident context request {int(i)}+{int(o)} tokens exceeds the captured effective context {snap['context_length']}; nothing was sent")
         proof = snap.get("identity_proof") or {}
-        return {"resident_context": True, "model_id": model_id, "context_length": snap["context_length"], "parallel": snap.get("parallel"),
+        return {"resident_context": True, **({"lane": True} if lane else {}), "model_id": model_id, "context_length": snap["context_length"], "parallel": snap.get("parallel"),
                 "resident_config_sha256": snap["config_sha256"], "resident_identity_sha256": snap["identity_sha256"],
                 "resident_capture_ref": s.put_artifact({"kind": "resident_context_capture", "snapshot": snap}), "invocation_id": invocation_id,
                 "resident_proof_scope": proof.get("scope"), "resident_physical_binding": (proof.get("physical_binding") or {}).get("status")}
     return reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="local_inference", hold_model=model_id, _context=context)
+
+
+LANE_PROOF_SCOPE = ("loopback /health of the HexGenieOS Basalt lane (model id, max_context, loaded) while hive.gpu_swap holds the card for it; the file "
+                    "sha256 is the registered pin, NOT a GPU byte attestation")
+
+
+def _lane_snapshot(model_id, deadline=None, cfg=None):
+    """The live identity and context of an approved Basalt-engine member (read-only GET /health; the model is not called)."""
+    from . import gpu_swap, roster
+    from . import m2_model as M
+    import urllib.request
+    e = roster.entry(model_id, cfg) or {}
+    if gpu_swap.running(cfg) != model_id:
+        raise Refused(f"{model_id} is not on the GPU under hive.gpu_swap")
+    url = str(e.get("endpoint") or "").rstrip("/").removesuffix("/v1") + "/health"
+    live = json.loads(M._local_response(urllib.request.Request(url), _capture_timeout(deadline)))
+    context = live.get("max_context")
+    if live.get("loaded") is not True or live.get("model") != model_id or type(context) is not int or context < 1:
+        raise Refused(f"the lane does not serve {model_id}: loaded={live.get('loaded')}, model={live.get('model')!r}, max_context={context!r}")
+    if context != e.get("context"):
+        raise Refused(f"context mismatch: the lane runs {context} tokens, HIVE's pin says {e.get('context')}")
+    config = {"engine": "basalt", "contextLength": context, "max_in": e.get("max_in"), "max_out": e.get("max_out")}
+    identity = {"identifier": model_id, "modelKey": model_id, "endpoint": e["endpoint"], "file": e.get("file"), "bytes": e.get("bytes"), "sha256": e.get("sha256")}
+    proof = {"scope": LANE_PROOF_SCOPE, "physical_binding": {"status": "registered-pin"}}
+    return {"modelKey": model_id, "context_length": context, "parallel": 1, "status": "loaded", "config": config, "identity": identity, "identity_proof": proof,
+            "identity_sha256": _sha(json.dumps(identity, sort_keys=True)), "config_sha256": _sha(json.dumps(config, sort_keys=True))}
+
+
+def settle_stopped_lane(model_id, evidence):
+    """Settle every uncertain lane lease of `model_id` at its full reservation. ONLY for hive.gpu_swap after the lane's server process is proven stopped:
+    unlike an idle inventory, a dead server proves that no request is still running. -> [rids]"""
+    s, owned, k = _anchor(None, False)
+    try:
+        _reconcile(s, k, time.time())
+        done = []
+        with O._txn(s):
+            for rid in s.get(k.IDX, []):
+                l = s.get(k.LEASE + rid)
+                if l and l.get("lane") and l.get("model_id") == model_id and l["state"] == "UNKNOWN":
+                    l.update(completion_evidence=evidence, completion_at=time.time())
+                    _settle_txn(s, k, l, None, None, l["timeout_s"], "lane_stopped")
+                    done.append(rid)
+        return done
+    finally: _release(s, owned)
 
 
 HARNESS_PROOF_SCOPE = ("LM Studio API logical identity + full load config of the single resident instance (lms ps + SDK 2.1.0 getModelInfo/getLoadConfig/listLoaded, "

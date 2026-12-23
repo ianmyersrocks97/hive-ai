@@ -344,7 +344,8 @@ def _call_current(s, jid, key, role, payload, deadline):
         job["usage"]["active_s"] += timeout
     _mut(s, jid, start)
     try:
-        reply = M.source_call(s, s.root / "output" / "workorders" / jid / "model",
+        from . import roster
+        reply = M.routed_call(roster.labelled("composition", estimated, output_limit, resident_context=resident_context), s, s.root / "output" / "workorders" / jid / "model",
                               messages, jid + ":composition:" + key + f":{generation}", 20261203,
                               estimated if resident_context else RL.ROLE_IN, output_limit, timeout, response_schema=schema, backend=recipe.get("backend"),
                               collect_stats=order.get("composition", {}).get("collect_stats", False), **context_options)

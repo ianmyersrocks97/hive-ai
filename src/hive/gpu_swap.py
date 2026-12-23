@@ -70,6 +70,12 @@ def possible(cfg=None):
         return False
 
 
+def lanes_held(cfg=None):
+    """HexGenieOS engines that hold the card or were not cleanly stopped: each keeps a state file for as long as it does, also when started by hand."""
+    folder = Path(os.environ.get("HIVE_SWAP_DIR") or settings(cfg)["lane_state_dir"])  # an isolated run looks at its own folder only
+    return sorted(p.name for p in folder.glob("hexgenie-*.json") if p.name == "hexgenie-local-big.json" or p.name.endswith("-lane.json"))
+
+
 def running(cfg=None):
     """The member HIVE currently holds the card for (loaded or loading), else None."""
     d = state_dir(cfg)
@@ -216,6 +222,19 @@ def _stop_locked(d, cfg):
         raise SwapError("swap_restore_failed", f"{type(e).__name__}: {str(e)[:400]}. Run `python -m hive.gpu_swap restore` after fixing the cause.") from None
     with contextlib.suppress(FileNotFoundError):
         (d / "swap.json").unlink()
+    if target:
+        _settle_stopped(target, state)
+
+
+def _settle_stopped(target, state):
+    """The server process of `target` is proven gone, so nothing it was asked can still be running: end its uncertain lane leases (charged in full).
+    Best effort: a lease that cannot be read stays held, which is the safe side."""
+    from . import resource_leases as RL
+    try:
+        if M._gate_state() == "active":
+            RL.settle_stopped_lane(target, {"kind": "lane_stopped", "backend": target, "token": state.get("token"), "at": time.time()})
+    except Exception as e:  # noqa: BLE001 - accounting must never undo a proven restore
+        print(f"gpu_swap: lane leases of {target} stay held: {type(e).__name__}: {str(e)[:200]}", file=sys.stderr)
 
 
 def _start_locked(d, cfg, backend):
@@ -256,6 +275,11 @@ def wants(on_demand, stub_endpoint):
 def holding():
     """This THREAD owns the swap. Any other thread waits on the file lock like another process."""
     return _own["fd"] is not None and _own["thread"] == threading.get_ident()
+
+
+def in_session(backend):
+    """This thread is inside a session() on `backend` right now: the model is loaded for it."""
+    return holding() and _own["depth"] > 0 and (_state(state_dir(_own["cfg"])) or {}).get("backend") == backend
 
 
 def _release():
@@ -399,13 +423,14 @@ def resident(cfg=None, wait_s=None):
                         if wait and state is not None and not state.get("borrowed") and not _live(d, "bigwait"):
                             _stop_locked(d, cfg)  # a dead owner left the on-demand model loaded
                             state = None
-                        if state is None or state.get("borrowed"):
+                        if (state is None or state.get("borrowed")) and not lanes_held(cfg):
                             held.enter_context(_marker(d, "resident"))
                             break
                     finally:
                         os.close(fd)
                 if time.monotonic() >= deadline:
-                    raise SwapError("swap_in_progress", "the everyday model is offline while the GPU holds or loads the on-demand model")
+                    raise SwapError("swap_in_progress", "the everyday model is offline while the GPU holds or loads another engine"
+                                    + "".join(f"; {n} (stop it with its own HexGenieOS lane)" for n in lanes_held(cfg)))
                 time.sleep(min(POLL_S, 0.1))
         yield
 

@@ -467,9 +467,9 @@ class Console:
         return {"exp_id": request["exp_id"], "state": "SUBMITTED"}
 
     def _discover_run(self, exp_id):
-        from . import discovery
+        from . import discovery, model_choice
         try:
-            discovery.run_experiment(self.root, exp_id)
+            discovery.run_experiment(self.root, exp_id, requested_model=model_choice.frozen_route(self.root, exp_id))
         except Exception as exc:
             with self.store() as store:
                 log = store.get("operator/log", [])

@@ -691,7 +691,15 @@ class Model:
         tk, own = _TICKET.get(), None
         # Only a ticket whose canonical resident-context lease validates below may exceed the legacy caps; everything else keeps them, checked before any validation.
         context_ticket = tk is not None and tk.get("resident_context") is True
-        if (est_in > RL.ROLE_IN or out_cap > RL.ROLE_OUT) and not context_ticket: raise Refused(f"runtime role cap: assembled input ~{est_in} / max_tokens {out_cap} exceed {RL.ROLE_IN}/{RL.ROLE_OUT}: nothing was sent")
+        over = est_in > RL.ROLE_IN or out_cap > RL.ROLE_OUT
+        wide = False
+        if over and is_on_demand(body["model"]):   # a swap member: its own roster limits (the same 4096/2048 for all but the approved big one)
+            from . import roster
+            top = roster.limits(body["model"])
+            if tk is None and est_in <= top[0] and out_cap <= top[1]: est_in = max(est_in, _lane_tokens(body["model"], body["messages"]))
+            if est_in > top[0] or out_cap > top[1]: raise Refused(f"runtime role cap: assembled input ~{est_in} / max_tokens {out_cap} exceed {top[0]}/{top[1]} for {body['model']}: nothing was sent")
+            wide = tk is None
+        if over and not context_ticket and not wide: raise Refused(f"runtime role cap: assembled input ~{est_in} / max_tokens {out_cap} exceed {RL.ROLE_IN}/{RL.ROLE_OUT}: nothing was sent")
         if tk is not None:
             ok, why = RL.validate_ticket(tk)
             if tk.get("used") or not ok: raise Refused(f"resource ticket invalid: {'already used' if tk.get('used') else why}: nothing was sent")
@@ -718,7 +726,9 @@ class Model:
                 if parent is None: raise Refused("CPU adapter request requires its owned resident service lease")
                 kwargs = {"physical_demand": {"device": "cpu", "ram_mib": 0, "cpu_threads": 0},
                           "occupancy_parent": parent, "hold_model": "peft:" + body["hive_binding"]["base_id"]}
-            try: own = RL.reserve(None, f"model:{getattr(self, 'run_id', 'm2')}:{uuid.uuid4().hex[:10]}", est_in, out_cap, float(timeout), category="local_inference", **kwargs)
+            op = f"model:{getattr(self, 'run_id', 'm2')}:{uuid.uuid4().hex[:10]}"
+            try: own = (RL.reserve_context(None, op, est_in, out_cap, float(timeout), model_id=body["model"], invocation_id=op) if wide
+                        else RL.reserve(None, op, est_in, out_cap, float(timeout), category="local_inference", **kwargs))
             except RL.Refused as e: raise Refused(f"resource gate: {e}") from None
             rid = own["rid"]
         try:
@@ -1003,6 +1013,72 @@ def _base_only_backend(backend, cfg=None):
     except (OSError, ValueError, KeyError, TypeError): return False
 
 
+LANE_COUNT_MARGIN = 64   # the engine keeps 8 tokens of slack; the rest covers small differences between its count and chat templates
+
+
+def _lane_tokens(model_id, messages):
+    """The Basalt server's own token count of `messages` (no generation, no slot), plus a small margin. prompt_bound is only an estimate: text made of
+    numbers or codes can hold more tokens than its bytes suggest, and near the context limit that must be known before anything is reserved."""
+    from . import roster
+    body = {"model": model_id, "messages": [m for m in messages if m["role"] != "system"], "system": "\n".join(m["content"] for m in messages if m["role"] == "system")}
+    req = urllib.request.Request(roster.entry(model_id)["endpoint"].rstrip("/") + "/messages/count_tokens", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    try: return int(json.loads(_local_response(req, 120))["input_tokens"]) + LANE_COUNT_MARGIN
+    except (OSError, ValueError, KeyError, TypeError) as e: raise Refused(f"the lane could not count the request's tokens ({type(e).__name__}): nothing was sent") from None
+
+
+class SwapUnavailable(Refused):
+    """The on-demand model could not be loaded for this call: nothing was reserved or sent. `code` is gpu_swap's reason code."""
+    def __init__(self, error):
+        super().__init__(str(error)[:400])
+        self.code = error.code
+
+
+def _on_demand_call(backend, call, root, out_dir, in_limit, out_limit, timeout_s, est_in, category, dispatch_deadline):
+    """Run `call` (source_call, now with the model loaded) inside one gpu_swap session. Everything that can be refused is refused BEFORE the long load;
+    the caller's timeout covers the request, not the queue and load, but an absolute dispatch_deadline that cannot survive a load is refused at once."""
+    from . import discovery as D
+    from . import gpu_swap, roster
+    from . import resource_leases as RL
+    top = roster.limits(backend)
+    if out_limit > top[1]: raise ValueError(f"role caps: {backend} replies with <= {top[1]} tokens (asked {out_limit})")
+    in_limit = min(in_limit, top[0])   # the caller's allowance, never more than this member takes
+    if est_in > in_limit: raise PromptTooLarge(f"assembled input is ~{est_in} tokens, over the {in_limit} limit")
+    context = (roster.entry(backend) or {}).get("context") or 0
+    if est_in + out_limit > context: raise Refused(f"~{est_in} in + {out_limit} out tokens do not fit the {context}-token context of {backend}: nothing was loaded")
+    ok, why = RL.eligible(None, est_in, out_limit, timeout_s, category=category)
+    if not ok: raise RL.Refused(why + "; nothing was loaded")
+    if gpu_swap.running() != backend and dispatch_deadline is not None and dispatch_deadline - time.monotonic() < (roster.entry(backend) or {}).get("load_s", 0) + timeout_s:
+        raise Refused(f"the call's deadline is shorter than loading {backend}: nothing was loaded")
+    p = apply_backend(D.pol(), backend)
+    _weights_cached(Model(Path(out_dir), pol=p, approval_path=ROOT / p["approval_path"]), root)   # a first full hash takes minutes: not on the request's clock
+    result, hold = None, contextlib.ExitStack()
+    try:
+        with hold:
+            session = hold.enter_context(gpu_swap.session(backend))
+            result = call(in_limit)
+            if result["status"] != "ok": session.failed()
+    except gpu_swap.SwapError as e:
+        if result is None: raise SwapUnavailable(e) from None
+        result["swap_error"] = str(e)[:400]   # the reply is real and booked; the everyday model is not proven back, which every later resident() call reports
+    return result
+
+
+def routed_call(job, *args, backend=None, **kw):
+    """source_call for a labelled job (hive.roster.labelled). An explicit backend, a stub, fixture accounting or background work keeps its exact call.
+    A model the roster chose (not the caller) that cannot be loaded falls back to the everyday model when that one can take the job."""
+    from . import resource_leases as RL
+    from . import roster
+    if backend or kw.get("stub_endpoint") or kw.get("category", "local_inference") != "local_inference" or RL._BACKGROUND.get() or RL._is_fx(None):
+        return source_call(*args, backend=backend, **kw)
+    pick = roster.route(job)
+    if not pick["backend"]: return source_call(*args, backend=None, **kw)
+    try: return dict(source_call(*args, backend=pick["backend"], **kw), job_route=pick)
+    except SwapUnavailable as e:
+        if e.code in ("swap_restore_failed", "swap_not_ours") or not roster.everyday_can(job): raise
+        return dict(source_call(*args, backend=None, **kw), job_route=dict(pick, backend=None, fallback=str(e)))
+
+
 def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_limit=2048, timeout_s=240, stub_endpoint=None, backend=None, category="local_inference", response_schema=None, collect_stats=False, resident_trial_id=None, hold_until_completion=False, resident_context=False, sdk_root=None, capture_dir=None, dispatch_deadline=None, service=None):
     """THE central entry for a source-workflow / adaptive local model call: reserve ONE lease (in+out+timeout) in the canonical accounting store, hand it to the Model dispatch boundary as
     a validated ticket (no second reservation), settle measured usage. Callers must NOT reserve around this call (a reused reservation is refused, never re-dispatched).
@@ -1026,6 +1102,7 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
     from . import discovery as D
     from . import resource_leases as RL
     if type(collect_stats) is not bool: raise ValueError("collect_stats must be a boolean")
+    arguments = {k: v for k, v in locals().items() if k not in ("gateway_started", "D", "RL")}
     root = store_root.root if hasattr(store_root, "db") else store_root   # callers may hold the open Store (a pathlib.Path also has .root: do not use getattr); the weights marker needs the directory
     if backend and is_hosted(backend): raise Refused("hosted backends are disabled for source jobs (local-runtime): no unrecorded hosted fallback")
     if type(resident_context) is not bool: raise ValueError("resident_context must be a boolean")
@@ -1040,6 +1117,13 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
         service.before_call(backend)   # owner pid/token, open, deadline, listener ownership: still before any lease or send
         hold_until_completion = True
         dispatch_deadline = min(gateway_started + timeout_s, service.deadline, *([dispatch_deadline] if dispatch_deadline is not None else []))
+    wide = False
+    if backend and not stub_endpoint and resident_trial_id is None and not RL._is_fx(None) and not base_only and is_on_demand(backend):   # a resident trial holds its own loaded models
+        from . import gpu_swap
+        if not gpu_swap.in_session(backend):
+            return _on_demand_call(backend, lambda allowed: source_call(**dict(arguments, in_limit=allowed)), root, out_dir, in_limit, out_limit, timeout_s, prompt_bound(messages, response_schema), category, dispatch_deadline)
+        wide = in_limit > RL.ROLE_IN or out_limit > RL.ROLE_OUT
+        if wide: resident_context = True   # the lane's live context is captured and bound like the resident one
     if resident_context:
         if stub_endpoint or resident_trial_id is not None or category != "local_inference" or RL._BACKGROUND.get() or RL._is_fx(None):
             raise Refused("resident context is real foreground local inference only (no stub/fixture, resident trial, background work or other category): nothing was sent")
@@ -1051,6 +1135,7 @@ def source_call(store_root, out_dir, messages, op_key, seed, in_limit=4096, out_
         raise Refused("model dispatch deadline exhausted before capture or reservation")
     if not resident_context and (in_limit > RL.ROLE_IN or out_limit > RL.ROLE_OUT): raise ValueError(f"role caps: a complete packet is <= {RL.ROLE_IN} in / {RL.ROLE_OUT} out tokens (asked {in_limit}/{out_limit})")
     est_in = prompt_bound(messages, response_schema)
+    if wide: est_in = max(est_in, _lane_tokens(backend, messages))
     if est_in > in_limit: raise PromptTooLarge(f"assembled input is ~{est_in} tokens, over the {in_limit} limit")
     fx = bool(stub_endpoint)
     trial_policy, trial_args = None, {}
