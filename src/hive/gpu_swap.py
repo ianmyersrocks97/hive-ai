@@ -179,6 +179,10 @@ def _big(verb, cfg, timeout, owner=None, target=None, module=None):
 
 def run_job(backend, work, cfg=None):
     """One job on a member with a `runner` (HexGenieOS media_lane run). Inside a session() it uses the engine HIVE loaded, proven by the owner token."""
+    if bad := roster.problems(backend, cfg, check=False):
+        raise M.Refused(f"{backend} is not an approved team member, nothing was run: {'; '.join(bad)}")
+    if roster.is_swap(backend, cfg) and not in_session(backend):
+        raise M.Refused(f"{backend} needs the card: run it inside a session()")
     s, d = settings(cfg), state_dir(cfg)
     d.mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if k != "HIVE_SWAP_OWNER"}

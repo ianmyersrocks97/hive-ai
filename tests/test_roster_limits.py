@@ -217,6 +217,12 @@ def test_each_label_reaches_its_member(team, monkeypatch, label, i, o, extra, lo
     assert (got["backend"], got["reason"]) == (member, reason)
 
 
+@pytest.mark.parametrize("i,o,member", [(700, 900, None), (1900, 2048, "flint-v1.1"), (3000, 2048, "flint-v1.1"), (5000, 2048, BIG)])
+def test_code_edits_go_to_the_coding_model_when_it_is_ready(team, monkeypatch, i, o, member):  # noqa: F811
+    monkeypatch.setattr(GS, "running", lambda cfg=None: None)
+    assert R.route(R.labelled("source_edit", i, o), team(BIG, ORNITH, "flint-v1.1"))["backend"] == member
+
+
 def test_every_label_is_covered_and_known():
     assert {c[0] for c in CASES} == set(R.LABELS)
     for job in R.LABELS.values():

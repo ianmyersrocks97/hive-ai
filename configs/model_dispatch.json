@@ -235,6 +235,39 @@
         "approval_path": "build/prototype/approvals/qwen4-35b-a3b-nvfp4.approval.json",
         "approval_sha256": "9d7a3f2ea80d5b56bdc73d6bd5c9c28a1932df9baba2aa0463391c9ce2f9057e",
         "note": "On demand only: Basalt engine on 127.0.0.1:10102, started and stopped by HexGenieOS scaffold.gateway.big_model (src/hive/gpu_swap.py). Cannot be resident with the everyday model. An unbound approval or a missing load check keeps it out (roster)."
+      },
+      {
+        "id": "flint-v1.1",
+        "file": "D:/LMStudio/models/ggml-org/Flint-v1.1-GGUF/Flint-v1.1-Q4_K_M.gguf",
+        "bytes": 23387911136,
+        "sha256": "fc382a81e3be5b848eb2d38e90037ee334ec3f7ffcaaffef2988f858ca09c637",
+        "endpoint": "http://127.0.0.1:1234/v1",
+        "context": 8192,
+        "approval_path": "build/prototype/approvals/flint-v1.1.roster.approval.json",
+        "approval_sha256": "0b774ffd597104744b319588d35f92ebf4c77dc921e24587cb5ea0f6b65c82c0",
+        "note": "Local team member; never the default."
+      },
+      {
+        "id": "gemma-4-26b-a4b-it-qat",
+        "file": "D:/LMStudio/models/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/gemma-4-26B_q4_0-it.gguf",
+        "bytes": 14439363584,
+        "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d",
+        "endpoint": "http://127.0.0.1:1234/v1",
+        "context": 8192,
+        "approval_path": "build/prototype/approvals/gemma-4-26b-a4b-it-qat.roster.approval.json",
+        "approval_sha256": "072b784e46510fe5b4c0554dbb8b63fa33047ccf1d24e3af9515cc59dd5fb072",
+        "note": "Local team member; never the default."
+      },
+      {
+        "id": "gemma-4-e4b-it-qat",
+        "file": "D:/LMStudio/models/google/gemma-4-E4B-it-qat-q4_0-gguf/gemma-4-E4B_q4_0-it.gguf",
+        "bytes": 5154941280,
+        "sha256": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee",
+        "endpoint": "http://127.0.0.1:1234/v1",
+        "context": 8192,
+        "approval_path": "build/prototype/approvals/gemma-4-e4b-it-qat.roster.approval.json",
+        "approval_sha256": "525b36fb347cff46048084c8a1eefaf23a95ca1904e91cdf0863a753d3a21667",
+        "note": "Local team member; never the default."
       }
     ]
   },
@@ -252,6 +285,14 @@
           "embed",
           "embedding",
           "semantic-search"
+        ]
+      },
+      {
+        "role": "design",
+        "when": "review a screen or a design from an image",
+        "task_types": [
+          "screen-review",
+          "design-review"
         ]
       },
       {
@@ -325,10 +366,16 @@
         "over_input_tokens": 4096
       },
       {
-        "role": "code",
-        "when": "a small, bounded code edit",
+        "role": "builder",
+        "when": "a bounded code edit",
         "task_types": [
-          "code-edit",
+          "code-edit"
+        ]
+      },
+      {
+        "role": "code",
+        "when": "write one small function",
+        "task_types": [
           "small-code"
         ]
       },
@@ -351,7 +398,8 @@
       "medium": [
         "openai/gpt-oss-20b",
         "ornith-1.0-9b",
-        "qwen35-9b-antidoom"
+        "qwen35-9b-antidoom",
+        "gemma-4-26b-a4b-it-qat"
       ],
       "code": [
         "ornith-1.0-9b",
@@ -359,10 +407,12 @@
       ],
       "quick": [
         "qwen35-9b-antidoom",
+        "gemma-4-e4b-it-qat",
         "openai/gpt-oss-20b"
       ],
       "vision": [
         "qwen3.5-4b",
+        "gemma-4-e4b-it-qat",
         "qwen/qwen3.8-27b"
       ],
       "embed": [
@@ -389,6 +439,16 @@
       ],
       "rerank": [
         "qwen3-reranker-0.6b"
+      ],
+      "builder": [
+        "flint-v1.1",
+        "ornith-1.0-9b",
+        "openai/gpt-oss-20b"
+      ],
+      "design": [
+        "gemma-4-26b-a4b-it-qat",
+        "qwen3.5-4b",
+        "gemma-4-e4b-it-qat"
       ]
     },
     "models": {
@@ -735,6 +795,11 @@
             "file": "D:/External Tools/Wan2GP/ckpts/acestep-5Hz-lm-1.7B/chat_template.jinja",
             "bytes": 4168,
             "sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+          },
+          {
+            "file": "D:/External Tools/Wan2GP/ckpts/ace_step15/silence_latent.pt",
+            "bytes": 193626,
+            "sha256": "60a8667e0138499ef4dc4e529e8d24f5d6b12b803a2c6006959239f4edb0e534"
           }
         ],
         "ai_generated_output": true,
@@ -767,7 +832,79 @@
         "check_job": {
           "text": "The hive is ready."
         },
-        "blocked": "waits on Ian's ruling: its weights are a pickle file, and AGENTS.md allows only GGUF and safetensors"
+        "blocked": "waits on Ian's ruling: its weights are a pickle file, and AGENTS.md allows only GGUF and safetensors",
+        "extra_files": [
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/refs/main",
+            "bytes": 40,
+            "sha256": "dc2759f2664ff984b4dc8f6d783ef61ce0b6a0c4c3b7da2ba6c9fa7b59cbc097"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/config.json",
+            "bytes": 2351,
+            "sha256": "5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/af_bella.pt",
+            "bytes": 523425,
+            "sha256": "8cb64e02fcc8de0327a8e13817e49c76c945ecf0052ceac97d3081480e8e48d6"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/af_heart.pt",
+            "bytes": 523425,
+            "sha256": "0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/af_nicole.pt",
+            "bytes": 523430,
+            "sha256": "c5561808bcf5250fe8c5f5de32caf2d94f27e57e95befdb098c5c85991d4c5da"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/af_sarah.pt",
+            "bytes": 523425,
+            "sha256": "49bd364ea3be9eb3e9685e8f9a15448c4883112a7c0ff7ab139fa4088b08cef9"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/af_sky.pt",
+            "bytes": 523351,
+            "sha256": "c799548aed06e0cb0d655a85a01b48e7f10484d71663f9a3045a5b9362e8512c"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/am_michael.pt",
+            "bytes": 523435,
+            "sha256": "9a443b79a4b22489a5b0ab7c651a0bcd1a30bef675c28333f06971abbd47bd37"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/am_puck.pt",
+            "bytes": 523420,
+            "sha256": "dd1d8973f4ce4b7d8ae407c77a435f485dabc052081b80ea75c4f30b84f36223"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/bf_emma.pt",
+            "bytes": 523420,
+            "sha256": "d0a423deabf4a52b4f49318c51742c54e21bb89bbbe9a12141e7758ddb5da701"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/bf_isabella.pt",
+            "bytes": 523440,
+            "sha256": "cdd4c37003805104d1d08fb1e05855c8fb2c68de24ca6e71f264a30aaa59eefd"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/bm_george.pt",
+            "bytes": 523430,
+            "sha256": "f1bc812213dc59774769e5c80004b13eeb79bd78130b11b2d7f934542dab811b"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/bm_lewis.pt",
+            "bytes": 523425,
+            "sha256": "b5204750dcba01029d2ac9cec17aec3b20a6d64073c579d694a23cb40effbd0e"
+          },
+          {
+            "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/snapshots/f3ff3571791e39611d31c381e3a41a3af07b4987/voices/zf_xiaoxiao.pt",
+            "bytes": 523440,
+            "sha256": "cfaf6f2ded1ee56f1ff94fcd2b0e6cdf32e5b794bdc05b44e7439d44aef5887c"
+          }
+        ]
       },
       "tesseract-5.4-eng": {
         "role": "ocr",
@@ -816,7 +953,14 @@
         "check_job": {
           "image": "D:/hive-work/gpu-swap/checks/check-image.png"
         },
-        "blocked": "waits on Ian's ruling: its weights are a pickle file, and AGENTS.md allows only GGUF and safetensors"
+        "blocked": "waits on Ian's ruling: its weights are a pickle file, and AGENTS.md allows only GGUF and safetensors",
+        "extra_files": [
+          {
+            "file": "D:/hf-cache/hub/models--stabilityai--TripoSR/snapshots/5b521936b01fbe1890f6f9baed0254ab6351c04a/config.yaml",
+            "bytes": 987,
+            "sha256": "74ca708ce086bf68e97709ea6b3d91f14717921c04691e84043f0eb8fcc68e62"
+          }
+        ]
       },
       "qwen3.5-4b": {
         "role": "vision",
@@ -913,6 +1057,80 @@
             "Bananas are yellow."
           ]
         }
+      },
+      "flint-v1.1": {
+        "role": "builder",
+        "description": "Larger coding model, for bounded code edits.",
+        "jobs": "code edits",
+        "engine": "lmstudio",
+        "placement": "swap",
+        "min_swap_tokens": 3000,
+        "adapter": "scaffold.gateway.lms_lane",
+        "licence": "Apache-2.0",
+        "gpu_mib": 12307,
+        "ram_mib": null,
+        "load_s": 199,
+        "approval_path": "build/prototype/approvals/flint-v1.1.roster.approval.json",
+        "approval_sha256": "0b774ffd597104744b319588d35f92ebf4c77dc921e24587cb5ea0f6b65c82c0",
+        "note": "Larger than the card: LM Studio puts part of it in RAM. Live check 23 Dec: one small function written correctly, about 19 tokens per second."
+      },
+      "gemma-4-26b-a4b-it-qat": {
+        "role": "design",
+        "description": "Looks at screens and designs, and writes about them.",
+        "jobs": "screen and design reviews from an image",
+        "engine": "lmstudio",
+        "placement": "swap",
+        "min_swap_tokens": 3000,
+        "adapter": "scaffold.gateway.lms_lane",
+        "licence": "Apache-2.0",
+        "gpu_mib": 13516,
+        "ram_mib": null,
+        "load_s": 150,
+        "approval_path": "build/prototype/approvals/gemma-4-26b-a4b-it-qat.roster.approval.json",
+        "approval_sha256": "072b784e46510fe5b4c0554dbb8b63fa33047ccf1d24e3af9515cc59dd5fb072",
+        "note": "Live check 23 Dec: read the test image and wrote one small function correctly.",
+        "runner": "scaffold.gateway.media_lane",
+        "check_job": {
+          "image": "D:/hive-work/gpu-swap/checks/check-image.png",
+          "question": "Which word is written in this image? Reply with the word only."
+        },
+        "check_expect": "LANTERN",
+        "extra_files": [
+          {
+            "file": "D:/LMStudio/models/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/mmproj-gemma-4-26B-it.gguf",
+            "bytes": 1194828160,
+            "sha256": "a359953a076b877db30c31dbbb4c6d93b4a6e017ee5db5784247e4d4c0dd4f3b"
+          }
+        ]
+      },
+      "gemma-4-e4b-it-qat": {
+        "role": "vision",
+        "description": "Small model that sees images and does short text jobs.",
+        "jobs": "questions about an image, short side tasks",
+        "engine": "lmstudio",
+        "placement": "swap",
+        "min_swap_tokens": 3000,
+        "adapter": "scaffold.gateway.lms_lane",
+        "licence": "Apache-2.0",
+        "gpu_mib": 5200,
+        "ram_mib": null,
+        "load_s": 99,
+        "approval_path": "build/prototype/approvals/gemma-4-e4b-it-qat.roster.approval.json",
+        "approval_sha256": "525b36fb347cff46048084c8a1eefaf23a95ca1904e91cdf0863a753d3a21667",
+        "note": "Live check 23 Dec: read the test image; its small function changed the caller's input, which it was told not to do, so it gets no coding jobs.",
+        "runner": "scaffold.gateway.media_lane",
+        "check_job": {
+          "image": "D:/hive-work/gpu-swap/checks/check-image.png",
+          "question": "Which word is written in this image? Reply with the word only."
+        },
+        "check_expect": "LANTERN",
+        "extra_files": [
+          {
+            "file": "D:/LMStudio/models/google/gemma-4-E4B-it-qat-q4_0-gguf/mmproj-gemma-4-E4B-it.gguf",
+            "bytes": 991552256,
+            "sha256": "7498a37cb619e55f2fcf87eb931f56e99389ed6d432e4c5c66110694c0d65578"
+          }
+        ]
       }
     }
   },

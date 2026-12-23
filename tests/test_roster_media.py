@@ -1,5 +1,6 @@
 """Media members of the local team: endpoint rule, routing, the run path and its owner token. STUBBED: a tiny fake lane, no engine, no GPU."""
 import json
+import subprocess
 import sys
 
 import pytest
@@ -55,6 +56,28 @@ def test_an_engine_started_by_hand_is_not_used(media, big):  # noqa: F811
     assert big.up
 
 
+def test_a_member_that_sees_and_chats_gets_images_here_and_text_only_as_chat(media, tmp_path):
+    join(media, tmp_path, "gemma-4-e4b-it-qat")
+    assert R.run({"task_type": "vision"}, {"image": "x"}, media)["engine"] == "gemma-4-e4b-it-qat"
+    assert R.chain({"task_type": "classify"}, media)["chain"][0] == "gemma-4-e4b-it-qat"
+    with pytest.raises(M.Refused, match="nobody can do"):
+        R.run({"task_type": "classify"}, {}, media)
+
+
+def test_the_run_path_itself_refuses_blocked_members_and_card_jobs_without_the_card(media, big):  # noqa: F811
+    for member, why in (("triposr", "not an approved"), (IMAGE, "needs the card")):
+        with pytest.raises(M.Refused, match=why):
+            GS.run_job(member, {}, media)
+    assert big.calls == []
+
+
+def test_a_job_that_hangs_is_stopped_and_the_everyday_model_comes_back(media, big):  # noqa: F811
+    media["on_demand"]["media_timeout_s"] = 0.01
+    with pytest.raises(subprocess.TimeoutExpired):
+        R.run({"task_type": "image-generate"}, {"prompt": "x"}, media)
+    assert big.everyday and not big.up and not GS.holding()
+
+
 def test_unready_and_chat_jobs_are_refused(media):
     for task in ("video-generate", "hard-reasoning", None):
         with pytest.raises(M.Refused, match="nobody can do"):
@@ -68,7 +91,7 @@ def test_media_members_are_never_chat_and_only_one_shot_engines_lack_an_endpoint
     assert "endpoint is not loopback" in R.problems(OCR, media)
     media["roster"]["models"][OCR].update(endpoint=None, runner="os")
     assert "adapter is not a HexGenieOS module" in R.problems(OCR, media)
-    chat = {GPT, BIG, "ornith-1.0-9b", "qwen35-9b-antidoom"}
+    chat = {GPT, BIG, "ornith-1.0-9b", "qwen35-9b-antidoom", "flint-v1.1"}
     assert {e["role"] for i, e in media["roster"]["models"].items() if i not in chat} <= set(R.CHAT_ROLES_EXCLUDED)
 
 

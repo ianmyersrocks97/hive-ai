@@ -23,7 +23,7 @@ from . import model_dispatch as MD
 
 ROOT = Path(__file__).resolve().parents[2]
 _ADAPTER = re.compile(r"^scaffold(\.[a-z0-9_]+)+$")   # a HexGenieOS module with the start|stop|status contract
-CHAT_ROLES_EXCLUDED = ("embed", "vision", "image", "video", "music", "speech", "ocr", "mesh", "rerank")   # never picked for a plain chat request
+CHAT_ROLES_EXCLUDED = ("embed", "vision", "design", "image", "video", "music", "speech", "ocr", "mesh", "rerank")   # never picked for a plain chat request
 ONE_SHOT = ("wan2gp", "triposr", "tesseract", "transformers-cpu")   # engines that run one job as a process: they have no endpoint
 
 
@@ -300,7 +300,7 @@ def run(job, work, cfg=None):
     Returns {"engine", "output": file, "ai_generated", "load_s", "run_s"}."""
     cfg = MD.load(cfg)
     team = chain(job, cfg)
-    pick = next((i for i in team["chain"] if entry(i, cfg).get("runner")), None)
+    pick = next((i for i in team["chain"] if team["role"] in CHAT_ROLES_EXCLUDED and entry(i, cfg).get("runner")), None)   # some of them also chat
     if pick is None:
         raise M.Refused(f"nobody can do this {team['role']} job: {team['skipped'] or 'it is not a media job'}")
     return _run(pick, work, cfg)
