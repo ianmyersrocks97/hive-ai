@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import g2_qualify as Q  # noqa: E402
-from hive import capability_registry as CR, capcontract as CC, discovery as D, goal_runner as G, model_choice as MC, operator_runtime as O  # noqa: E402
+from hive import capability_registry as CR, capcontract as CC, discovery as D, goal_runner as G, gpu_swap, model_choice as MC, operator_runtime as O  # noqa: E402
 from hive.storage import Store  # noqa: E402
 
 MATCH, PROPS, RECON = "image.asset-match", "asset.properties", "report.reconcile"
@@ -170,7 +170,7 @@ def _with_model(a, model):
 def _fallback(mc, d):
     """Auto-routed goals only (mc is None when the model was pinned): after a RETRYABLE end, ONE alternate = the next ranked backend after the current one.
     -> (model_choice copy frozen to the alternate, {"from", "to", "reason_code"}) or None. Callers allow it once per goal."""
-    if not mc or d["state"] != "MODEL_UNAVAILABLE":
+    if not mc or d["state"] != "MODEL_UNAVAILABLE" or d.get("swap_restore_failed"):
         return None
     cls, code = MC.classify(d["state"], d.get("reason"))
     names = [r["backend"] for r in mc["rank"]]
@@ -235,6 +235,9 @@ def _sealed_campaign(a, store, out, gap_ref, seed_base, mc=None):
         # an unavailable model (one charged timeout, no retry) ends that experiment only; the campaign goes on to its next experiment.
         # Auto mode: a retryable outage moves the NEXT slot to the next ranked backend once; any other outage ends the campaign (no more dispatching).
         alt = None if fb else _fallback(mc, d)
+        if d.get("swap_restore_failed"):  # the everyday model is not proven back: nothing more is dispatched
+            out["swap_restore_failed"] = d["reason"]
+            break
         if d["state"] == "PUBLIC_CANDIDATE_FROZEN" or d["state"] not in ("NO_QUALIFYING_CANDIDATE", "BUDGET_EXHAUSTED", "MODEL_UNAVAILABLE"):
             break
         if mc and d["state"] == "MODEL_UNAVAILABLE" and not alt:
@@ -372,7 +375,14 @@ def main(argv=None):
             print(json.dumps({"ok": False, "reason": "this seed was already used in this run: the inputs must be unseen"}))
             return 4
     t0 = time.monotonic()
-    rec = {"acquire": phase_acquire, "composite": phase_composite, "repeat": phase_composite, "baseline": phase_baseline}[a.phase](a, m)
+    rec = None
+    try:
+        with gpu_swap.group():  # jobs queued back to back share one load of an on-demand model
+            rec = {"acquire": phase_acquire, "composite": phase_composite, "repeat": phase_composite, "baseline": phase_baseline}[a.phase](a, m)
+    except gpu_swap.SwapError as e:
+        if rec is None:
+            raise
+        rec.update(ok=False, state="MODEL_UNAVAILABLE", reason=str(e)[:600])  # the finished results stay in the record
     rec.update(phase=a.phase, wall_s_this_invocation=round(time.monotonic() - t0, 1), command=" ".join([sys.executable, *sys.argv]), environment=Q.env_info(),
                at=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
     m["phases"][a.phase] = rec

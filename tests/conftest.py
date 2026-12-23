@@ -13,6 +13,14 @@ def _isolated_runtime(monkeypatch, tmp_path_factory):
     monkeypatch.setenv("HIVE_RUNTIME_PROFILE", "development")
     monkeypatch.setenv("HIVE_RESOURCE_FIXTURE", "1")  # resource leases book on the test's own store (rf- leases); canonical-store tests unset it and point RL.AMEND_FILE at a tmp config
     monkeypatch.setenv("HIVE_CAMPAIGN_LIMITS", str(lim))
+    monkeypatch.setenv("HIVE_SWAP_DIR", str(lim.with_name("swap")))  # no test sees or creates the machine-wide GPU swap folder
+    from hive import gpu_swap
+
+    def no_gpu(*a, **k):
+        raise AssertionError("a test tried to run HexGenieOS big_model")
+
+    monkeypatch.setattr(gpu_swap, "_big", no_gpu)
+    monkeypatch.setattr(gpu_swap, "_loaded", lambda *a: None)  # nor asks a real LM Studio what is loaded
     from hive import m2_model
     m2_model.init_attempts()  # the attempt ledger starts with a genesis line + head file (a missing ledger refuses every live call)
 

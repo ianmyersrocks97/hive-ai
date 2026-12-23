@@ -47,6 +47,8 @@ def plan(store_root, cls, requested, cfg=None):
             mode = "shadow"
         d["mode"] = mode
         ok = [m for m, e in cfg["qualified"].items() if isinstance(e, dict) and e.get("measured") is True and e.get("evidence")]
+        from . import roster  # a team member (pins, approval, load check) needs no measured score
+        ok += [m for m in roster.joined_ids(cfg) if m not in ok and m in cfg["qualified"]]
         d["context"] = {m: cfg["qualified"][m].get("context") for m in ok}
         d["routed_model"] = requested if requested in ok else (ok[0] if ok else None)
         if d["routed_model"] is None:

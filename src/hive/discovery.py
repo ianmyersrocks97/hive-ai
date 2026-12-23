@@ -7,6 +7,7 @@ in goals here; admission is the next gate (C4)."""
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 import os
 import re
@@ -22,6 +23,7 @@ from . import capcontract as CC
 from . import coop as CP
 from .bounded import run_bounded
 from . import experiment_compare as EC
+from . import gpu_swap
 from . import m2_model as M
 from . import model_dispatch as MD
 from . import m2_workflow as W
@@ -219,7 +221,7 @@ def open_experiment(store, gap_key, *, private_dir=None, seed=None, budget=None,
               **({"environment": environment, "card_excerpt": str(card_excerpt or "")[:5000], "tool_modules": sorted(tool_modules or [])} if derived else {}),
               **({"acq_run": acq_run} if acq_run else {}), **({"improve": improve} if improve else {}), **({"authored": authored} if authored else {}), **({"sealed_final": sealed_final} if sealed_final else {}),
               **({"coop": cpf} if coop else {}), **({"seed_base": int(seed_base)} if seed_base else {}), **({"model_choice": model_choice} if model_choice else {}), **({"eval_policy": SEALED_POLICY} if policy else {}),
-              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "operator-authored" if authored else sealed_final["proposer_model"] if sealed_final else proposer_model if proposer_model and M.is_hosted(proposer_model) else "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
+              "budget": dict(BUDGET, **(budget or {})), "proposer": {"model": "operator-authored" if authored else sealed_final["proposer_model"] if sealed_final else proposer_model if proposer_model and (M.is_hosted(proposer_model) or M.is_on_demand(proposer_model)) else "openai/gpt-oss-20b", "task_class": c["proposer"]["task_class"], "approval": APPROVAL, "sampling": "temperature 0.2, max_tokens 4096, Reasoning: low"},
               "admission_criteria": ["static check clean", f"perfect on the {len(dev)} public dev cases", "independent evaluator PASS on every acceptance case (pass_count == n)",
                                      "receipt hashes re-checked against this frozen protocol", "within budget", "registration/execution is NOT part of C3 (admission gate C4)"] if not policy else
                                     ["static check clean", f"perfect on the {len(dev)} public dev cases ends the experiment as a public final candidate", "within budget",
@@ -859,16 +861,29 @@ def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, pr
         rec["stages"].append({"stage": "resume" if rec["ledger"]["calls"] or rec["baselines"] else "start", "at": _now()})
         _save(s, rec)
         clock, outdir = [time.monotonic()], store_root / "discovery" / exp_id
+        gpu, swap = contextlib.ExitStack(), []  # the GPU hold of this job, taken at its first live call (hive.gpu_swap); swap = its on-demand session
         try:
-            _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model, dispatch_cfg, private_blobs, qualification_dir)
+            _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model, dispatch_cfg, private_blobs, qualification_dir, gpu, swap)
         except _End as e:
             rec.update(state=e.state, reason=e.reason)
         except M.CapReached as e:
             rec.update(state="BUDGET_EXHAUSTED", reason=f"model client cap: {e}")
         except (M.Refused, M.Invalidated, RuntimeError, OSError, ValueError, subprocess.SubprocessError) as e:
             rec.update(state="INTERRUPTED", reason=f"{type(e).__name__}: {str(e)[:300]} (resumable; the ledger is kept)")
+        except BaseException as e:  # cancel: give the everyday model back at once
+            gpu.__exit__(type(e), e, e.__traceback__)
+            raise
+        _spend(s, rec, wall_s=time.monotonic() - clock[0])  # before the hold ends: its idle wait is not this experiment's work
+        clock[0] = time.monotonic()
+        # stop at once after a failure, and after a pass: admission follows CANDIDATE_PASSED, so the everyday model must be proven back first
+        if swap and rec["state"] in ("MODEL_UNAVAILABLE", "INTERRUPTED", "STOPPED", "CANDIDATE_PASSED"):
+            swap[0].failed()
+        try:
+            gpu.close()
+        except gpu_swap.SwapError as e:  # the everyday model is not proven back: a stop state (nothing admitted or dispatched), the finished result kept
+            rec.update(swap_restore_failed=True, result_before_restore_failure={"state": rec["state"], "reason": rec.get("reason")},
+                       state="MODEL_UNAVAILABLE", reason=f"{e}; finished as {rec['state']}: {rec.get('reason')}"[:600])
         rec["stages"].append({"stage": rec["state"].lower(), "at": _now()})
-        _spend(s, rec, wall_s=time.monotonic() - clock[0])
         if rec["state"] in TERMINAL:
             rec["completed_at"] = _now()
             _save(s, rec)
@@ -882,12 +897,29 @@ def run_experiment(store_root, exp_id, *, stop_path=None, stub_endpoint=None, pr
         s.close()
 
 
+def _load_blocker(p, msgs):
+    """Why a live call would be refused right after a long model load (None = not knowably): asked BEFORE loading, so a load is never wasted."""
+    if not M._local_campaign_authorization():
+        a = M.campaign_attempts()
+        day = a["per_day"][a["today"]] if a["today"] < len(a["per_day"]) else None
+        if not (a["intact"] and a["remaining"] and day and day["remaining"]):
+            return "campaign attempt cap (no active campaign authorization)"
+    if M._gate_state() != "active":
+        return None
+    from . import resource_leases as RL
+    est, out = M.prompt_bound(msgs), p["sampling"]["max_tokens"]
+    if est > RL.ROLE_IN or out > RL.ROLE_OUT:
+        return f"runtime role cap: ~{est} in / {out} out over {RL.ROLE_IN}/{RL.ROLE_OUT}"
+    ok, why = RL.eligible(None, est, out, p["call_timeout_s"], category="local_inference")
+    return None if ok else why
+
+
 def proposer_seed(frozen, n):
     """Sampling seed of call n. Attempt 1 keeps the historical 2026300000+n; each later experiment on the gap gets fresh seeds, so retries explore instead of replaying the same sample."""
     return 2026300000 + int(frozen.get("seed_base") or 0) + 100 * (int(frozen.get("attempt") or 1) - 1) + n
 
 
-def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model=None, dispatch_cfg=None, private_blobs=None, qualification_dir=None):
+def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requested_model=None, dispatch_cfg=None, private_blobs=None, qualification_dir=None, gpu=None, swap=None):
     c = contract_of(rec)
     harness, gen_public = _load("harness", c), _load("gen_public", c)
     dev, B, fz = gen_public.cases(), rec["frozen"]["budget"], rec["frozen"]
@@ -973,6 +1005,8 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
     if fz.get("authored") or fz.get("sealed_final"):
         return _authored(s, rec, outdir, clock, stop_path, private_dir, c, harness, dev)
     requested, weights_ok = requested_model or "openai/gpt-oss-20b", False  # the backend comes ONLY from the explicit request (never from a record field)
+    if requested != fz["proposer"]["model"] and (M.is_on_demand(requested, dispatch_cfg) or M.is_on_demand(fz["proposer"]["model"], dispatch_cfg)):
+        raise M.Refused(f"an on-demand backend needs the request ({requested!r}) to equal the frozen protocol's backend ({fz['proposer']['model']!r})")
     if requested != fz["proposer"]["model"] and (M.is_hosted(requested, dispatch_cfg) or M.is_hosted(fz["proposer"]["model"], dispatch_cfg)):
         raise M.Refused(f"a hosted backend needs the request ({requested!r}) to equal the frozen protocol's backend ({fz['proposer']['model']!r})")
     sealed = fz.get("eval_policy")
@@ -997,7 +1031,7 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
         p["sampling"]["max_tokens"] = min(B["max_tokens_per_call"], _left(s, rec, "out_tokens"))
         if temperature is not None:
             p["sampling"] = dict(p["sampling"], temperature=temperature)  # this call's own copy; pol() is fresh per call and nothing else sees it
-        model, why = None, "NO_EXECUTABLE_MODEL"
+        model, why, load_s = None, "NO_EXECUTABLE_MODEL", None
         if ex:  # validate identity and readiness BEFORE any call: qualified, context fits, endpoint lists it loaded
             need = size + p["sampling"]["max_tokens"]
             try:
@@ -1008,17 +1042,35 @@ def _loop(s, rec, outdir, clock, stop_path, stub_endpoint, private_dir, requeste
                     if ex != p["model"]["id"]: p = M.apply_backend(p, ex, dispatch_cfg)  # a non-default backend brings its own pins, endpoint and approval (T18)
                     model = M.Model(outdir / "model", stub=bool(stub_endpoint), endpoint=stub_endpoint, pol=p, approval_path=ROOT / p["approval_path"], dispatch_cfg=dispatch_cfg,
                                 private_blobs=private_blobs)  # real goal inputs, if the caller has them: a hosted backend refuses any prompt that contains them
+                    on_demand = bool(model.pol["model"].get("on_demand"))
+                    if gpu_swap.wants(on_demand, stub_endpoint) and not swap:
+                        blocked = _load_blocker(p, msgs)
+                        if blocked:
+                            raise M.Refused(f"refused before loading: {blocked}")
+                        t_load = time.monotonic()
+                        swap.append(gpu.enter_context(gpu_swap.session(ex, dispatch_cfg)))
+                        load_s = round(time.monotonic() - t_load, 1)
+                        clock[0] = time.monotonic()  # queueing and loading the model is not this experiment's wall budget
+                    elif not stub_endpoint and not on_demand and not model.hosted and not weights_ok:
+                        gpu.enter_context(gpu_swap.resident(dispatch_cfg))  # the whole job holds the everyday model
                     if not stub_endpoint and not weights_ok:
-                        model.check_weights("c3-run")
+                        if model.pol["model"].get("on_demand"):  # tens of GB on a hard drive: full hash once, then the file-identity marker
+                            M._weights_cached(model, ROOT / ".hive")
+                        else:
+                            model.check_weights("c3-run")
                         weights_ok = True
                     model.list_models()
                     if not model.hosted and MD.loaded(model.endpoint, ex) is False:
                         raise M.Invalidated(f"{ex} is listed but not loaded")
+            except gpu_swap.SwapError as e:  # the reason code leads, so model_choice.classify reads it
+                model, why = None, str(e)[:300]
             except (M.Refused, M.Invalidated, OSError, ValueError, KeyError) as e:
                 model, why = None, f"{why}: {type(e).__name__}: {str(e)[:200]}"
         if model is None:  # fallback P0: no model, no call, ledger untouched
             _dispatched(s, rec, outdir, d, error=why, **extra)
             raise _End("MODEL_UNAVAILABLE", f"fallback P0: {why}")
+        if load_s is not None:
+            extra = dict(extra, swap_load_s=load_s)
         _spend(s, rec, calls=1)  # counted at the start: an interrupted call is still a call
         try:
             res = model.call(c["proposer"]["task_class"].replace("-", "_"), msgs, proposer_seed(fz, n))

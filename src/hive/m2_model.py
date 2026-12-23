@@ -292,6 +292,7 @@ def apply_backend(pol, backend_id=None, cfg=None):
     m = dict(pol["model"]) if pol["model"]["id"] == backend_id else {}
     m.update({k: v for k, v in entries[backend_id].items() if k not in ("approval_path", "approval_sha256", "class")})
     hosted = entries[backend_id].get("class") == "hosted"
+    if not hosted and is_on_demand(backend_id, cfg): m["on_demand"] = True
     if hosted:  # no weights to hash: provider + host + exact model id are the pins (bound again in the approval)
         for k in ("file", "bytes", "sha256"): m.pop(k, None)
         m["hosted"] = True
@@ -316,6 +317,13 @@ def apply_backend(pol, backend_id=None, cfg=None):
 def is_hosted(backend_id, cfg=None):
     """True when `backend_id` is a hosted (priced, remote) backend in the config; False for anything else, including an unreadable config."""
     try: return any(e["id"] == backend_id and e.get("class") == "hosted" for e in _dispatch_cfg(cfg)["backends"]["list"])
+    except (OSError, ValueError, KeyError, TypeError): return False
+
+
+def is_on_demand(backend_id, cfg=None):
+    """True when `backend_id` is loaded only for its own jobs (hive.gpu_swap): it cannot be resident with the everyday model."""
+    from . import roster
+    try: return any(e["id"] == backend_id and e.get("on_demand") is True for e in _dispatch_cfg(cfg)["backends"]["list"]) or roster.is_swap(backend_id, _dispatch_cfg(cfg))
     except (OSError, ValueError, KeyError, TypeError): return False
 
 
@@ -522,6 +530,8 @@ class Model:
         if self.hosted:
             for k in ("top_k", "repeat_penalty"): b.pop(k)  # not OpenAI-standard fields: a hosted API may reject them
             if m.get("request_extra") is not None: b.update(request_extra(m["request_extra"]))
+        elif m.get("on_demand") and m.get("request_extra") is not None:  # the same allowlisted field; every other local backend is unchanged
+            b.update(request_extra(m["request_extra"]))
         return b
 
     def _adapter_binding(self, physical=False):
@@ -646,7 +656,12 @@ class Model:
             if (self.pol["model"].get("adapter_slot") or self.pol["model"].get("adapter_binding")) and gs != "active":
                 raise Refused("live adapter requests require the active canonical resource gate")
             if gs == "fixture": raise Refused("fixture accounting mode (HIVE_RESOURCE_FIXTURE=1) never authorises a live LM Studio call: no canonical accounting")
-            if gs == "active": return self._gated_fetch(req, timeout)
+        if not self.hosted and not self.stub and req.data is not None and not self.pol["model"].get("on_demand"):
+            from . import gpu_swap
+            with gpu_swap.resident():  # never send to the everyday model while the GPU is being swapped
+                return self._local_dispatch(req, timeout, gs)
+        if not self.hosted and not self.stub and req.data is not None:
+            return self._local_dispatch(req, timeout, gs)
         if not self.hosted:
             if req.data is not None: self._source_dispatch_started = True
             return _local_response(req, timeout)
@@ -660,6 +675,11 @@ class Model:
                 raw += chunk
         if len(raw) > HOSTED_MAX_BYTES: raise ValueError(f"hosted response over {HOSTED_MAX_BYTES} bytes")
         return raw
+
+    def _local_dispatch(self, req, timeout, gate):
+        if gate == "active": return self._gated_fetch(req, timeout)
+        self._source_dispatch_started = True
+        return _local_response(req, timeout)
 
     def _gated_fetch(self, req, timeout):
         """THE live local dispatch boundary: no request leaves without a finite resource lease (resource_leases, canonical accounting). Either the caller handed over ONE validated ticket

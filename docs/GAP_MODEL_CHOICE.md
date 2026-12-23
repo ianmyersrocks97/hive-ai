@@ -42,3 +42,13 @@ Not filled (owner decision):
 - Automatic escalation campaigns: `escalate_to` starts nothing; caps and the spend gate are untouched.
 - Changing the default route: gpt-oss stays the default; `auto` is never implied.
 - Evidence is two capabilities x two backends x two repeats; kimi has no sealed evidence yet.
+
+## Local model team (22 Dec 2026)
+
+Owner ruling: HIVE gets a team of local models and picks by the job's role. No head-to-head scores, no measurement gate, no manual picker.
+
+- The team is `configs/model_dispatch.json` `roster`; `src/hive/roster.py` reads it, classifies a job into a role and walks the role's fallback order.
+- A member is used only when its file pins check out, its approval is active and bound by sha256, and `python -m hive.roster check <id> --live` passed.
+- `auto` picks local members by role; hosted entries keep their recorded-evidence order against the default, unchanged.
+- `hive.gpu_swap` is the one owner of the card (adapters: HexGenieOS `scaffold.gateway.big_model`, `lms_lane`). Limits: `on_demand`.
+- A new engine is a roster entry (`engine`, `adapter`, role, rule) plus an adapter module; the router does not change.

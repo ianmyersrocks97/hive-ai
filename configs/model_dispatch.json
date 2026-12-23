@@ -73,9 +73,38 @@
       "evidence": [
         "build/engine-20261204/autonomous/model-pins.json; pending same-family live evaluation"
       ]
+    },
+    "qwen4-35b-a3b-nvfp4": {
+      "measured": false,
+      "context": 32768,
+      "evidence": [
+        "HexGenieOS pins.yaml models.qwen4-35b-a3b-nvfp4-basalt (revision e986e975935d96b01f491dd9f9bf4ca9dce112d5) and tools.basalt v0.10.0; not yet measured on the sealed screen"
+      ]
     }
   },
   "fallback": "P0",
+  "on_demand": {
+    "state_dir": "D:/hive-work/gpu-swap",
+    "hexgenie_root": "D:/Plans/hexGenieOS",
+    "python": "D:/Plans/hexGenieOS/runtime/python/Scripts/python.exe",
+    "idle_s": 60,
+    "max_jobs_per_load": 12,
+    "queue_wait_s": 3600,
+    "resident_wait_s": 1800,
+    "start_timeout_s": 3600,
+    "stop_timeout_s": 900,
+    "guest_wait_s": 150,
+    "why": {
+      "state_dir": "one machine-wide lock folder shared by every checkout; on D: so nothing is written to C:",
+      "idle_s": "a job queued in another process registers within seconds; 60 s more offline is small next to the 14 min reload",
+      "max_jobs_per_load": "one full measurement (2 caps x 2 repeats x 3 experiments), then the everyday model gets a turn",
+      "queue_wait_s": "one 14 min load plus a full batch; after that a queued job gives up instead of waiting forever",
+      "resident_wait_s": "matches the 1800 s resource lease; an everyday-model job then fails with a clear reason",
+      "start_timeout_s": "HexGenieOS allows 2700 s to load, after several minutes of hashing from the hard drive",
+      "stop_timeout_s": "process kill plus LM Studio restore, whose completion check alone is 300 s",
+      "guest_wait_s": "longer than the desktop router's 120 s request timeout, so a stop does not cut a reply off"
+    }
+  },
   "backends": {
     "default": "openai/gpt-oss-20b",
     "list": [
@@ -185,8 +214,200 @@
         "adapter_scope": "base_only_baseline",
         "note": "Explicit ordinary source-task CPU baseline using existing local Qwen3-0.6B weights. Supervisor owns temporary finite service; adapter None. Does not qualify a specialist or alter the default route.",
         "approval_sha256": "0e9a51711673f59332094b847a13ccdc388bd68971ee309fbddc86be3dd9ade0"
+      },
+      {
+        "id": "qwen4-35b-a3b-nvfp4",
+        "on_demand": true,
+        "file": "D:/Models/basalt/Qwen4-35B-A3B-NVFP4.basalt",
+        "bytes": 34384266513,
+        "sha256": "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0",
+        "endpoint": "http://127.0.0.1:10102/v1",
+        "context": 32768,
+        "system_prefix": "",
+        "request_extra": {
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        },
+        "approval_path": "build/prototype/approvals/qwen4-35b-a3b-nvfp4.approval.json",
+        "approval_sha256": null,
+        "note": "On demand only: Basalt engine on 127.0.0.1:10102, started and stopped by HexGenieOS scaffold.gateway.big_model (src/hive/gpu_swap.py). Cannot be resident with the everyday model. An unbound approval or a missing load check keeps it out (roster)."
       }
     ]
+  },
+  "roster": {
+    "about": "The local model team. One entry per model. A chat entry's pins are its backends.list entry; any other engine carries its own pins here. A model joins when its pins and roster approval check out and `python -m hive.roster check <id> --live` passed. No scores decide membership. Adding an entry with an engine, an adapter and roles needs no router change.",
+    "default_role": "medium",
+    "card_mib": 16303,
+    "card_margin_mib": 1024,
+    "rules": [
+      {
+        "role": "embed",
+        "when": "the job needs embeddings",
+        "needs": "embeddings",
+        "task_types": [
+          "embed",
+          "embedding",
+          "semantic-search"
+        ]
+      },
+      {
+        "role": "vision",
+        "when": "the job needs to see an image",
+        "needs": "vision",
+        "task_types": [
+          "vision",
+          "image-question"
+        ]
+      },
+      {
+        "role": "large",
+        "when": "hard reasoning, long documents, big code or planning jobs, or more input than the everyday limit",
+        "task_types": [
+          "hard-reasoning",
+          "long-document",
+          "big-code",
+          "planning"
+        ],
+        "over_input_tokens": 4096
+      },
+      {
+        "role": "code",
+        "when": "a small, bounded code edit",
+        "task_types": [
+          "code-edit",
+          "small-code"
+        ]
+      },
+      {
+        "role": "quick",
+        "when": "a short side task: tag, classify, extract or summarise a few lines",
+        "task_types": [
+          "classify",
+          "tag",
+          "extract-short",
+          "summarise-short"
+        ]
+      }
+    ],
+    "roles": {
+      "large": [
+        "qwen4-35b-a3b-nvfp4",
+        "openai/gpt-oss-20b"
+      ],
+      "medium": [
+        "openai/gpt-oss-20b",
+        "ornith-1.0-9b",
+        "qwen35-9b-antidoom"
+      ],
+      "code": [
+        "ornith-1.0-9b",
+        "openai/gpt-oss-20b"
+      ],
+      "quick": [
+        "qwen35-9b-antidoom",
+        "openai/gpt-oss-20b"
+      ],
+      "vision": [
+        "qwen/qwen3.8-27b"
+      ],
+      "embed": [
+        "text-embedding-nomic-embed-text-v1.5"
+      ]
+    },
+    "models": {
+      "openai/gpt-oss-20b": {
+        "role": "medium",
+        "description": "Everyday model. Always loaded unless another team member has the card.",
+        "jobs": "everyday work",
+        "engine": "lmstudio",
+        "placement": "resident",
+        "incumbent": true,
+        "gpu_mib": 12221,
+        "ram_mib": null,
+        "load_s": 78,
+        "note": "gpu: measured peak (p1_9 receipt); load: LM Studio reload measured 18-78 s. LM Studio runs it at context 8192 with 4 slots."
+      },
+      "qwen4-35b-a3b-nvfp4": {
+        "role": "large",
+        "description": "Big model on the Basalt engine. Loaded on demand; the everyday model is offline while it runs.",
+        "jobs": "hard reasoning, long documents, big code or planning jobs",
+        "engine": "basalt",
+        "placement": "swap",
+        "adapter": "scaffold.gateway.big_model",
+        "gpu_mib": 15185,
+        "ram_mib": 28500,
+        "load_s": 797,
+        "note": "HexGenieOS pins.yaml measured_2026_12_22 (ram = engine private 27.8 GiB)."
+      },
+      "ornith-1.0-9b": {
+        "role": "code",
+        "description": "Small coding specialist (agentic-coding reasoning model). Evidence here is thin.",
+        "jobs": "small bounded code edits, a second local opinion",
+        "engine": "lmstudio",
+        "placement": "swap",
+        "adapter": "scaffold.gateway.lms_lane",
+        "gpu_mib": 6031,
+        "ram_mib": null,
+        "load_s": 26,
+        "evidence": "Model card: agentic coding, opens with a think block. Our records: 8/8 short probes at 1024 output tokens (4/8 at 256); 1 source edit delivered, 1 failed (build/engine-20261204).",
+        "approval_path": "build/prototype/approvals/ornith-1.0-9b.roster.approval.json",
+        "approval_sha256": null
+      },
+      "qwen35-9b-antidoom": {
+        "role": "quick",
+        "description": "Small fine-tune for short side tasks. Evidence is very thin.",
+        "jobs": "tag, classify, short extract or summary",
+        "engine": "lmstudio",
+        "placement": "swap",
+        "adapter": "scaffold.gateway.lms_lane",
+        "gpu_mib": 6031,
+        "ram_mib": null,
+        "load_s": null,
+        "evidence": "No model card text on this PC or found online; the name and repo (jiguack, QLoRA on Qwen3.5-9B) suggest it was tuned against repetition loops (unverified). No quality record of ours. gpu_mib assumed equal to Ornith (same size), not measured.",
+        "approval_path": "build/prototype/approvals/qwen35-9b-antidoom.roster.approval.json",
+        "approval_sha256": null
+      },
+      "qwen/qwen3.8-27b": {
+        "role": "vision",
+        "description": "Vision model, on demand. Very slow on this PC: larger than the card.",
+        "jobs": "questions about an image",
+        "engine": "lmstudio",
+        "placement": "swap",
+        "adapter": "scaffold.gateway.lms_lane",
+        "gpu_mib": 17000,
+        "ram_mib": null,
+        "load_s": 54,
+        "blocked": "HIVE's model client and the desktop send text only: there is no image input path yet",
+        "extra_files": [
+          {
+            "file": "D:/LMStudio/models/lmstudio-community/Qwen3.8-27B-GGUF/mmproj-Qwen3.8-27B-BF16.gguf",
+            "bytes": 931145856,
+            "sha256": "97ba9d70e7407f08c880def231fd360a312c76d0053387733f10dcf6affd75a1"
+          }
+        ],
+        "note": "gpu_mib = weights plus projector, more than the card, so partly on the CPU."
+      },
+      "text-embedding-nomic-embed-text-v1.5": {
+        "role": "embed",
+        "description": "Embeddings (text to 768 numbers) for search by meaning. Small enough to sit beside the everyday model.",
+        "jobs": "embeddings",
+        "engine": "lmstudio",
+        "placement": "beside",
+        "adapter": "scaffold.gateway.lms_lane",
+        "endpoint": "http://127.0.0.1:1234/v1",
+        "file": "C:/Users/ianmy/.lmstudio/.internal/bundled-models/nomic-ai/nomic-embed-text-v1.5-GGUF/nomic-embed-text-v1.5.Q4_K_M.gguf",
+        "bytes": 84106624,
+        "sha256": "d4e388894e09cf3816e8b0896d81d265b55e7a9fff9ab03fe8bf4ef5e11295ac",
+        "context": 2048,
+        "gpu_mib": 300,
+        "ram_mib": null,
+        "load_s": null,
+        "note": "gpu_mib is an estimate, not measured. Already used by HIVE memory_store when an embed endpoint is given.",
+        "approval_path": "build/prototype/approvals/text-embedding-nomic-embed-text-v1.5.roster.approval.json",
+        "approval_sha256": null
+      }
+    }
   },
   "budget": {
     "remaining_usd": 5.0,
@@ -237,6 +458,12 @@
       "output": 0.0
     },
     "hive/qwen3-0.6b-base-only": {
+      "fresh_input": 0.0,
+      "cached_read": 0.0,
+      "cache_write": 0.0,
+      "output": 0.0
+    },
+    "qwen4-35b-a3b-nvfp4": {
       "fresh_input": 0.0,
       "cached_read": 0.0,
       "cache_write": 0.0,

@@ -42,11 +42,13 @@ def load_evidence(path=None):
 
 
 def eligible(cfg=None, rejected=None):
-    """[{"id", "hosted"}] in ladder order (default first): MD-qualified (measured + evidence) AND the backend's approval passes M.approval_problems.
+    """[{"id", "hosted"}] in ladder order (default first): a ready team member (hive.roster) or MD-qualified (measured + evidence), AND the backend's approval passes M.approval_problems.
     `rejected` (a list, optional) receives [{"backend", "reason"}] for each filtered-out backend: not_qualified | approval_refused | unknown_pins."""
     from . import discovery as D  # late: discovery imports this package's m2_model/model_dispatch at load
     cfg = MD.load(cfg)
     ok = {m for m, e in cfg["qualified"].items() if isinstance(e, dict) and e.get("measured") is True and e.get("evidence")}
+    from . import roster
+    ok |= set(roster.joined_ids(cfg))
     out = []
     local = M.runtime_profile() == "local-runtime"
     for b in M.list_backends(cfg):
@@ -89,13 +91,32 @@ def rank(evidence, cap, elig):
 POLICY_VERSION = "model-route-v1"
 
 
-def choose(cap, evidence=None, cfg=None, elig=None, store_id=None):
+def _by_role(ranked, elig, default, team):
+    """Local members are picked by the job's role (hive.roster), never by comparing scores: the role chain takes the default's place in `ranked`.
+    Hosted entries keep their evidence order against the default, as before."""
+    local = [i for i in team["chain"] if any(e["id"] == i for e in elig)]
+    if not local:
+        return ranked
+    head = [{"backend": i, "reason": "role_primary" if n == 0 else "role_fallback"} for n, i in enumerate(local)]
+    if local == [default]:
+        head = [r for r in ranked if r["backend"] == default]
+    at = next((n for n, r in enumerate(ranked) if r["backend"] == default), len(ranked))
+    hosted = {e["id"] for e in elig if e["hosted"]}
+    return [r for r in ranked[:at] if r["backend"] in hosted] + head + [r for r in ranked[at:] if r["backend"] in hosted]
+
+
+def choose(cap, evidence=None, cfg=None, elig=None, store_id=None, job=None):
     """{"policy_version", "backend", "reason", "rank", "rejected", "evidence_sha256", "store_id"}; backend None when nothing is eligible (the caller ends MODEL_UNAVAILABLE).
     `rejected` = backends eligible() filtered out, with reason codes (only known when eligibility is computed here, else [])."""
     ev, h = (evidence, None) if evidence is not None else load_evidence()
     rej = []
-    rk = rank(ev, cap, eligible(cfg, rej) if elig is None else elig)
-    return {"policy_version": POLICY_VERSION, "backend": rk[0]["backend"] if rk else None, "reason": rk[0]["reason"] if rk else "no_eligible_backend", "rank": rk,
+    from . import roster
+    cfg = MD.load(cfg)
+    elig = eligible(cfg, rej) if elig is None else elig
+    default = cfg["backends"]["default"]
+    team = roster.chain(dict({"task_type": cap}, **(job or {})), cfg)
+    rk = _by_role(rank(ev, cap, [e for e in elig if e["hosted"] or e["id"] == default] or elig), elig, default, team)
+    return {"role": team["role"], "role_why": team["why"],"policy_version": POLICY_VERSION, "backend": rk[0]["backend"] if rk else None, "reason": rk[0]["reason"] if rk else "no_eligible_backend", "rank": rk,
             "rejected": rej, "evidence_sha256": h, "store_id": store_id}
 
 
@@ -109,6 +130,10 @@ def classify(state, reason):
     context does not fit. Everything else, anything unknown, and every refusal (approval, data policy, budget) or identity/integrity failure is "stop" (fail closed)."""
     r = str(reason or "")
     if state != "MODEL_UNAVAILABLE": return "stop", str(state or "unknown").lower()
+    for code in ("swap_restore_failed", "swap_not_ours"):
+        if code in r: return "stop", code
+    for code in ("swap_start_failed", "swap_queue_timeout", "swap_in_progress"):
+        if code in r: return "retryable", code
     if "reply verification failed" in r: return "stop", "reply_verification_failed"
     if "transport_failure" in r: return "retryable", "transport_failure"
     if "CONTEXT_DOES_NOT_FIT" in r: return "retryable", "context_does_not_fit"
