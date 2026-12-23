@@ -1020,6 +1020,7 @@ def _lane_tokens(model_id, messages, schema=None):
     """The Basalt server's own token count of `messages` (no generation, no slot), plus a small margin. prompt_bound is only an estimate: text made of
     numbers or codes can hold more tokens than its bytes suggest, and near the context limit that must be known before anything is reserved."""
     from . import roster
+    if roster.entry(model_id)["engine"] != "basalt": return 0   # LM Studio has no counter: the caller's estimate stands, as for the everyday model
     body = {"model": model_id, "messages": [m for m in messages if m["role"] != "system"], "system": "\n".join(m["content"] for m in messages if m["role"] == "system")}
     req = urllib.request.Request(roster.entry(model_id)["endpoint"].rstrip("/") + "/messages/count_tokens", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"}, method="POST")

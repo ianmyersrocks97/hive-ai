@@ -13,6 +13,7 @@ from test_source_resident_context import prepared
 
 CTX, IN, OUT = (MD.load(None)["roster"]["models"][BIG].get(k) or next(b["context"] for b in MD.load(None)["backends"]["list"] if b["id"] == BIG) for k in ("context", "max_in", "max_out"))
 CAPS = (RL.ROLE_IN, RL.ROLE_OUT)
+FLINT = "flint-v1.1"
 
 
 def text(tokens):
@@ -31,8 +32,10 @@ class Lane:
             return json.dumps({"status": "ok", "loaded": self.loaded, "model": self.model, "max_context": self.context}).encode()
         if req.full_url.endswith("/count_tokens"):
             return json.dumps({"input_tokens": self.count}).encode()
+        if req.full_url.endswith("/api/v0/models"):
+            return json.dumps({"data": [{"id": self.model, "state": "loaded" if self.loaded else "not-loaded", "loaded_context_length": self.context}]}).encode()
         if req.data is None:
-            return json.dumps({"data": [{"id": i} for i in (BIG, GPT, ORNITH)]}).encode()
+            return json.dumps({"data": [{"id": i} for i in (BIG, GPT, ORNITH, FLINT)]}).encode()
         body = json.loads(req.data)
         self.sent.append(body)
         if self.fail:
@@ -65,7 +68,9 @@ def lease(op):
 # ---------------------------------------------------------------- who gets which limit
 def test_the_shipped_limits_fit_the_shipped_context():
     assert IN + OUT <= CTX and IN > CAPS[0] and OUT > CAPS[1]
-    others = {i: e for i, e in MD.load(None)["roster"]["models"].items() if i != BIG}
+    others = {i: e for i, e in MD.load(None)["roster"]["models"].items() if i not in (BIG, FLINT)}
+    flint = R.entry(FLINT)
+    assert flint["max_in"] + flint["max_out"] < flint["context"]
     assert others and not any("max_in" in e or "max_out" in e for e in others.values())
     assert CAPS == (4096, 2048)   # the global constants did not move
 
@@ -75,7 +80,7 @@ def test_only_the_approved_big_member_gets_its_own_limits(team):  # noqa: F811
     assert R.limits(BIG, c) == (IN, OUT)
     for other in (GPT, ORNITH, QUICK, EYES, EMBED, "somebody/else"):
         assert R.limits(other, c) == CAPS
-    c["roster"]["models"][ORNITH].update(max_in=50000, max_out=9000)   # declaring it is not enough: not the Basalt engine
+    c["roster"]["models"][ORNITH].update(max_in=50000, max_out=9000)   # declaring it is not enough: it does not fit the context, or it is the everyday model
     c["roster"]["models"][GPT].update(max_in=50000, max_out=9000)
     assert R.limits(ORNITH, c) == R.limits(GPT, c) == CAPS
 
@@ -217,10 +222,16 @@ def test_each_label_reaches_its_member(team, monkeypatch, label, i, o, extra, lo
     assert (got["backend"], got["reason"]) == (member, reason)
 
 
-@pytest.mark.parametrize("i,o,member", [(700, 900, None), (1900, 2048, "flint-v1.1"), (3000, 2048, "flint-v1.1"), (5000, 2048, BIG)])
-def test_code_edits_go_to_the_coding_model_when_it_is_ready(team, monkeypatch, i, o, member):  # noqa: F811
+def test_the_slow_thinker_never_takes_a_code_edit_the_others_can_do(team, monkeypatch):  # noqa: F811
     monkeypatch.setattr(GS, "running", lambda cfg=None: None)
-    assert R.route(R.labelled("source_edit", i, o), team(BIG, ORNITH, "flint-v1.1"))["backend"] == member
+    c = team(BIG, ORNITH, FLINT)
+    assert [R.route(R.labelled("source_edit", i, o), c)["backend"] for i, o in ((1900, 2048), (3000, 2048))] == [ORNITH, None]
+    assert R.chain({"task_type": "code-edit"}, c)["chain"] == [ORNITH, GPT, FLINT]
+
+
+def test_every_chat_member_is_priced_or_every_call_to_it_would_be_refused():
+    c = MD.load(None)
+    assert {b["id"] for b in c["backends"]["list"] if b["id"] in c["roster"]["models"]} <= set(c["pricing"])
 
 
 def test_every_label_is_covered_and_known():
@@ -243,6 +254,32 @@ def routed(lane, op, label, tokens, out, i=4096, **kw):
 def test_a_routed_job_goes_to_its_member_and_says_so(live):
     r = routed(live, "edit", "source_edit", 1500, 2048)
     assert live.sent[0]["model"] == ORNITH and r["job_route"]["backend"] == ORNITH and live.big.everyday
+
+
+def coding(live):  # noqa: F811
+    join(live.cfg, live.tmp, FLINT)
+    live.model, live.context = FLINT, 8192
+    return call(live, "edit", text(1900), 3584, 4096, backend=FLINT)
+
+
+def test_the_coding_model_gets_its_own_limits_on_one_lane_lease(live):
+    r = coding(live)
+    assert r["status"] == "ok" and [b["max_tokens"] for b in live.sent] == [4096]
+    assert lease("edit")["lane"] is True and lease("edit")["out"] == 4096 and lease("edit")["state"] == "SETTLED"
+
+
+def test_the_coding_model_at_another_context_gets_nothing(live):
+    join(live.cfg, live.tmp, FLINT)
+    live.model, live.context = FLINT, 4096
+    with pytest.raises(RL.Refused, match="context mismatch"):
+        call(live, "edit", text(1900), 3584, 4096, backend=FLINT)
+    assert live.sent == []
+
+
+def test_a_coding_job_that_times_out_frees_its_slot_after_the_stop(live):
+    live.fail = TimeoutError("slow")
+    assert coding(live)["status"] != "ok"
+    assert lease("edit")["state"] == "SETTLED" and lease("edit")["outcome"] == "lane_stopped"
 
 
 def test_a_small_job_and_an_explicit_backend_keep_the_exact_call(live, monkeypatch):

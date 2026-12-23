@@ -205,12 +205,12 @@ def everyday_limits():
 
 
 def limits(model_id, cfg=None):
-    """(max_in, max_out) tokens of ONE request. Everybody has the runtime role caps. Only an approved swap member on the Basalt engine whose roster
-    entry declares max_in/max_out gets those instead (its lane reports the real context, which resource_leases checks again before every send)."""
+    """(max_in, max_out) tokens of ONE request. Everybody has the runtime role caps. Only an approved swap member whose roster entry declares
+    max_in/max_out gets those instead (its server reports the real context, which resource_leases checks again before every send)."""
     cfg = MD.load(cfg)
     e = block(cfg).get("models", {}).get(model_id) or {}
     want = (e.get("max_in"), e.get("max_out"))
-    if want == (None, None) or e.get("engine") != "basalt" or not is_swap(model_id, cfg):
+    if want == (None, None) or e.get("engine") not in ("basalt", "lmstudio") or not is_swap(model_id, cfg):
         return everyday_limits()
     context = (entry(model_id, cfg) or {}).get("context")
     if any(type(v) is not int or v < 1 for v in (*want, context)) or sum(want) > context or problems(model_id, cfg, check=False):
@@ -360,6 +360,9 @@ def main(argv=None):
         print(check(a[1]))
         return 0
     if len(a) == 3 and a[0] == "run":
+        if Path(a[2]).stat().st_size > 100000:   # this check was written by flint-v1.1, its first job for the hive
+            print(f"{a[2]}: job file exceeds 100000 bytes", file=sys.stderr)
+            return 1
         print(json.dumps(run({"task_type": a[1]}, json.loads(Path(a[2]).read_text(encoding="utf-8")))))
         return 0
     print(__doc__)

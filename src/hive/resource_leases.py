@@ -1063,7 +1063,7 @@ def reserve_context(store_root, operation_key, input_tokens, output_tokens, time
         capture["deadline"] = deadline
     # Native inventory/config reads can take seconds: never inside the Store's write lock. Failures precede any reservation or dispatch.
     from . import roster
-    lane = (roster.entry(model_id) or {}).get("engine") == "basalt"
+    lane = (roster.entry(model_id) or {}).get("engine") == "basalt" or roster.limits(model_id) != roster.everyday_limits()
     if lane:
         top = roster.limits(model_id)
         if input_tokens > top[0] or output_tokens > top[1]:
@@ -1090,26 +1090,30 @@ def reserve_context(store_root, operation_key, input_tokens, output_tokens, time
     return reserve(store_root, operation_key, input_tokens, output_tokens, timeout_s, category="local_inference", hold_model=model_id, _context=context)
 
 
-LANE_PROOF_SCOPE = ("loopback /health of the HexGenieOS Basalt lane (model id, max_context, loaded) while hive.gpu_swap holds the card for it; the file "
+LANE_PROOF_SCOPE = ("loopback report of the server (Basalt /health, or the LM Studio model list: model id, context, loaded) while hive.gpu_swap holds the card for it; the file "
                     "sha256 is the registered pin, NOT a GPU byte attestation")
 
 
 def _lane_snapshot(model_id, deadline=None, cfg=None):
-    """The live identity and context of an approved Basalt-engine member (read-only GET /health; the model is not called)."""
+    """The live identity and context of an approved member with its own limits (read-only GET; the model is not called)."""
     from . import gpu_swap, roster
     from . import m2_model as M
     import urllib.request
     e = roster.entry(model_id, cfg) or {}
     if gpu_swap.running(cfg) != model_id:
         raise Refused(f"{model_id} is not on the GPU under hive.gpu_swap")
-    url = str(e.get("endpoint") or "").rstrip("/").removesuffix("/v1") + "/health"
-    live = json.loads(M._local_response(urllib.request.Request(url), _capture_timeout(deadline)))
+    base = str(e.get("endpoint") or "").rstrip("/").removesuffix("/v1")
+    lmstudio = e.get("engine") == "lmstudio"
+    live = json.loads(M._local_response(urllib.request.Request(base + ("/api/v0/models" if lmstudio else "/health")), _capture_timeout(deadline)))
+    if lmstudio:
+        row = next((r for r in live.get("data") or [] if r.get("id") == model_id), {})
+        live = {"loaded": row.get("state") == "loaded", "model": row.get("id"), "max_context": row.get("loaded_context_length")}
     context = live.get("max_context")
     if live.get("loaded") is not True or live.get("model") != model_id or type(context) is not int or context < 1:
         raise Refused(f"the lane does not serve {model_id}: loaded={live.get('loaded')}, model={live.get('model')!r}, max_context={context!r}")
     if context != e.get("context"):
         raise Refused(f"context mismatch: the lane runs {context} tokens, HIVE's pin says {e.get('context')}")
-    config = {"engine": "basalt", "contextLength": context, "max_in": e.get("max_in"), "max_out": e.get("max_out")}
+    config = {"engine": e.get("engine"), "contextLength": context, "max_in": e.get("max_in"), "max_out": e.get("max_out")}
     identity = {"identifier": model_id, "modelKey": model_id, "endpoint": e["endpoint"], "file": e.get("file"), "bytes": e.get("bytes"), "sha256": e.get("sha256")}
     proof = {"scope": LANE_PROOF_SCOPE, "physical_binding": {"status": "registered-pin"}}
     return {"modelKey": model_id, "context_length": context, "parallel": 1, "status": "loaded", "config": config, "identity": identity, "identity_proof": proof,

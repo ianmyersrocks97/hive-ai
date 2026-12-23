@@ -244,7 +244,7 @@
         "endpoint": "http://127.0.0.1:1234/v1",
         "context": 8192,
         "approval_path": "build/prototype/approvals/flint-v1.1.roster.approval.json",
-        "approval_sha256": "0b774ffd597104744b319588d35f92ebf4c77dc921e24587cb5ea0f6b65c82c0",
+        "approval_sha256": "f6ac6375298371eee26defbc006fadb56b4f7fc0a07a633ddc153c183cb19da7",
         "note": "Local team member; never the default."
       },
       {
@@ -366,16 +366,10 @@
         "over_input_tokens": 4096
       },
       {
-        "role": "builder",
-        "when": "a bounded code edit",
-        "task_types": [
-          "code-edit"
-        ]
-      },
-      {
         "role": "code",
-        "when": "write one small function",
+        "when": "a small, bounded code edit",
         "task_types": [
+          "code-edit",
           "small-code"
         ]
       },
@@ -403,7 +397,8 @@
       ],
       "code": [
         "ornith-1.0-9b",
-        "openai/gpt-oss-20b"
+        "openai/gpt-oss-20b",
+        "flint-v1.1"
       ],
       "quick": [
         "qwen35-9b-antidoom",
@@ -439,11 +434,6 @@
       ],
       "rerank": [
         "qwen3-reranker-0.6b"
-      ],
-      "builder": [
-        "flint-v1.1",
-        "ornith-1.0-9b",
-        "openai/gpt-oss-20b"
       ],
       "design": [
         "gemma-4-26b-a4b-it-qat",
@@ -1059,9 +1049,9 @@
         }
       },
       "flint-v1.1": {
-        "role": "builder",
-        "description": "Larger coding model, for bounded code edits.",
-        "jobs": "code edits",
+        "role": "code",
+        "description": "Larger coding model that thinks a lot before it answers.",
+        "jobs": "code edits when a caller names it and gives it room",
         "engine": "lmstudio",
         "placement": "swap",
         "min_swap_tokens": 3000,
@@ -1071,8 +1061,10 @@
         "ram_mib": null,
         "load_s": 199,
         "approval_path": "build/prototype/approvals/flint-v1.1.roster.approval.json",
-        "approval_sha256": "0b774ffd597104744b319588d35f92ebf4c77dc921e24587cb5ea0f6b65c82c0",
-        "note": "Larger than the card: LM Studio puts part of it in RAM. Live check 23 Dec: one small function written correctly, about 19 tokens per second."
+        "approval_sha256": "f6ac6375298371eee26defbc006fadb56b4f7fc0a07a633ddc153c183cb19da7",
+        "note": "Larger than the card: LM Studio puts part of it in RAM, about 17 to 19 tokens per second. It cannot switch its thinking off. Live 23 Dec: two small code jobs right (497 and 2431 tokens), a third used all 4096 on thinking and gave no answer. So it stands last for code jobs.",
+        "max_in": 3584,
+        "max_out": 4096
       },
       "gemma-4-26b-a4b-it-qat": {
         "role": "design",
@@ -1189,6 +1181,24 @@
       "output": 0.0
     },
     "qwen4-35b-a3b-nvfp4": {
+      "fresh_input": 0.0,
+      "cached_read": 0.0,
+      "cache_write": 0.0,
+      "output": 0.0
+    },
+    "flint-v1.1": {
+      "fresh_input": 0.0,
+      "cached_read": 0.0,
+      "cache_write": 0.0,
+      "output": 0.0
+    },
+    "gemma-4-26b-a4b-it-qat": {
+      "fresh_input": 0.0,
+      "cached_read": 0.0,
+      "cache_write": 0.0,
+      "output": 0.0
+    },
+    "gemma-4-e4b-it-qat": {
       "fresh_input": 0.0,
       "cached_read": 0.0,
       "cache_write": 0.0,

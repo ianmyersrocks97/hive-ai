@@ -104,6 +104,11 @@ def test_the_check_wants_the_expected_text(media):
         R.check(OCR, media)
 
 
+def test_a_job_file_that_is_too_large_is_refused_unread(tmp_path, capsys):
+    (tmp_path / "big.json").write_text(" " * 100001)
+    assert R.main(["run", "ocr", str(tmp_path / "big.json")]) == 1 and "exceeds" in capsys.readouterr().err
+
+
 def test_pickle_members_wait_for_the_owner():
     for i in ("triposr", "voicebox-kokoro-82m"):
         assert any("Ian's ruling" in x for x in R.problems(i, MD.load(None)))
