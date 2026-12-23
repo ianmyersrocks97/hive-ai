@@ -260,7 +260,7 @@ def test_each_role_reaches_its_model(team, job, role, model):
 def test_a_missing_member_falls_back_and_says_what_is_missing(team):
     cfg = team()  # only the big model and the incumbent are ready
     got = R.chain({"task_type": "small-code"}, cfg)
-    assert got["chain"] == [GPT] and got["skipped"] == [{"backend": ORNITH, "missing": R.problems(ORNITH, cfg)}]
+    assert got["chain"] == [GPT] and got["skipped"] == [{"backend": i, "missing": R.problems(i, cfg)} for i in (ORNITH, "flint-v1.1")]
     assert R.chain({"task_type": "planning"}, config())["chain"] == [GPT]
     assert R.chain({"task_type": "planning", "input_tokens": 40000}, config())["chain"] == []  # does not fit the everyday context: no pretend fallback
     mc = MC.choose("small-code", evidence={"schema": "hive-model-choice-evidence-v1", "rows": []}, cfg=team(ORNITH))
