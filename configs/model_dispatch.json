@@ -801,7 +801,7 @@
       },
       "voicebox-kokoro-82m": {
         "role": "speech",
-        "description": "Preset-voice speech on the CPU. Kokoro weights are a .pth pickle already installed by Voicebox; same owner ruling as TripoSR.",
+        "description": "Preset-voice speech on the CPU. Kokoro weights are a .pth pickle already installed by Voicebox; allowed by the owner ruling of 23 Dec 2026, this exact file only.",
         "jobs": "read text aloud",
         "engine": "voicebox",
         "placement": "beside",
@@ -816,13 +816,12 @@
         "ram_mib": 1658,
         "load_s": 86.0,
         "approval_path": "build/prototype/approvals/voicebox-kokoro-82m.roster.approval.json",
-        "approval_sha256": null,
+        "approval_sha256": "878b0da11a6c942fcf90bff5dc7724098c5b4007f27bb9255e03730859e1af4e",
         "ai_generated_output": true,
         "runner": "scaffold.gateway.media_lane",
         "check_job": {
           "text": "The hive is ready."
         },
-        "blocked": "waits on Ian's ruling: its weights are a pickle file, and AGENTS.md allows only GGUF and safetensors",
         "extra_files": [
           {
             "file": "D:/hf-cache/hub/models--hexgrad--Kokoro-82M/refs/main",
@@ -922,7 +921,7 @@
       },
       "triposr": {
         "role": "mesh",
-        "description": "One image to a 3D mesh, CPU. model.ckpt is a pickle (loaded weights-only); AGENTS.md admits GGUF/safetensors only, so this needs an owner ruling.",
+        "description": "One image to a 3D mesh, CPU. model.ckpt is a pickle (loaded weights-only); allowed by the owner ruling of 23 Dec 2026, this exact file only.",
         "jobs": "image to 3D",
         "engine": "triposr",
         "placement": "beside",
@@ -937,13 +936,12 @@
         "ram_mib": 3911,
         "load_s": 0.0,
         "approval_path": "build/prototype/approvals/triposr.roster.approval.json",
-        "approval_sha256": null,
+        "approval_sha256": "fcd42253f016530176453fd066e8e56c3d8abcf98279c9a45a78eb844b67711f",
         "ai_generated_output": true,
         "runner": "scaffold.gateway.media_lane",
         "check_job": {
           "image": "D:/hive-work/gpu-swap/checks/check-image.png"
         },
-        "blocked": "waits on Ian's ruling: its weights are a pickle file, and AGENTS.md allows only GGUF and safetensors",
         "extra_files": [
           {
             "file": "D:/hf-cache/hub/models--stabilityai--TripoSR/snapshots/5b521936b01fbe1890f6f9baed0254ab6351c04a/config.yaml",

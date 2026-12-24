@@ -109,6 +109,13 @@ def test_a_job_file_that_is_too_large_is_refused_unread(tmp_path, capsys):
     assert R.main(["run", "ocr", str(tmp_path / "big.json")]) == 1 and "exceeds" in capsys.readouterr().err
 
 
-def test_pickle_members_wait_for_the_owner():
-    for i in ("triposr", "voicebox-kokoro-82m"):
-        assert any("Ian's ruling" in x for x in R.problems(i, MD.load(None)))
+def test_only_the_two_pinned_pickle_members_are_allowed():
+    """Owner ruling 23 Dec 2026: Kokoro and TripoSR, these exact files. The approval is bound to the file hash."""
+    cfg = MD.load(None)
+    models = cfg["roster"]["models"]
+    allowed = ("triposr", "voicebox-kokoro-82m")
+    assert {i for i, e in models.items() if str(e.get("file", "")).endswith((".pth", ".pt", ".ckpt", ".bin", ".pkl"))} == set(allowed)
+    for i in allowed:
+        e = {**models[i], "id": i}
+        assert not R._approval_problems(e)
+        assert "approval model_file_sha256" in R._approval_problems({**e, "sha256": "0" * 64})
