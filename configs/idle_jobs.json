@@ -1,0 +1,24 @@
+{
+  "schema": "hive-idle-jobs-v1",
+  "dream_window": null,
+  "obs_headroom_percent": 30,
+  "staging_root": null,
+  "jobs": [
+    {"job_id": "hive.sleep.light", "name": "Tidy scratch memory", "tier": "LIGHT_SLEEP", "priority": 90, "allow_during_obs": true,
+     "resources": {"requires_gpu": false},
+     "schedule": {"min_interval_hours": 1, "preferred_window": "any_idle", "timeout_seconds": 120},
+     "execution": {"command": ["hive.sleep_cycle", "light"], "max_retries": 3}},
+    {"job_id": "hive.sleep.deep", "name": "Turn failures into memory", "tier": "DEEP_SLEEP", "priority": 80, "allow_during_obs": true,
+     "resources": {"requires_gpu": false},
+     "schedule": {"min_interval_hours": 4, "preferred_window": "any_idle", "timeout_seconds": 600},
+     "execution": {"command": ["hive.sleep_cycle", "deep"], "max_retries": 3}},
+    {"job_id": "hive.self_improve.failure_to_rule", "name": "Draft guardrails from failures", "tier": "DEEP_SLEEP", "priority": 70, "allow_during_obs": true,
+     "resources": {"requires_gpu": false},
+     "schedule": {"min_interval_hours": 12, "preferred_window": "any_idle", "timeout_seconds": 600},
+     "execution": {"command": ["hive.sleep_cycle", "rules"], "max_retries": 3}},
+    {"job_id": "hive.sleep.briefing", "name": "Morning briefing", "tier": "LIGHT_SLEEP", "priority": 60, "allow_during_obs": true,
+     "resources": {"requires_gpu": false},
+     "schedule": {"min_interval_hours": 20, "preferred_window": "05:00-11:00", "timeout_seconds": 120},
+     "execution": {"command": ["hive.sleep_cycle", "briefing"], "max_retries": 3}}
+  ]
+}

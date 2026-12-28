@@ -55,6 +55,11 @@ def _obs_active():  # seam: tests replace this
         return True  # cannot tell = assume a recording is running
 
 
+def _idle_jobs():  # seam: tests replace this
+    from . import idle_jobs as IJ
+    return IJ.load()
+
+
 def _source():
     from . import source_workflow as SW
     return SW
@@ -443,7 +448,24 @@ class Supervisor:
             except Stale:
                 return "idle"  # the instance lease moved: another supervisor owns maintenance now
             return "maintenance"
+        if not scope and self._idle_job():   # a scope only restricts, so it leaves no room for idle jobs
+            return "maintenance"
         return "idle"
+
+    def _idle_job(self):
+        """One due idle job. These carry their own OBS rule (light sleep may run beside it), so only the queue, pause and STOP are asked here."""
+        from . import idle_jobs as IJ
+        try:
+            return IJ.run_one(self.s, _idle_jobs(), self._queue_waiting, self.clock) is not None
+        except Exception as e:  # one visible record per distinct error: a bad manifest never ends the supervisor
+            error = f"{type(e).__name__}: {str(e)[:300]}"
+            key = "supervisor/idle-errors/" + _sha(error)
+            try:
+                if self.s.get(key) is None:
+                    self._inst_set((key, {"owner": self.owner, "at": self.clock(), "error": error}))
+            except Exception:
+                pass
+            return False
 
     def _operational_cycle(self):
         """Advance registered repairs at idle boundaries without waking unrelated maintenance.

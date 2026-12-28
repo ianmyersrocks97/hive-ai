@@ -1,22 +1,27 @@
-"""Light and deep sleep: the memory part of the existing sleep cycle (hive.maintenance.run_cycle calls `run`, nothing else schedules it).
+"""Light and deep sleep, guardrail drafts and the morning briefing. Each is one idle job (configs/idle_jobs.json); hive.idle_jobs decides when.
 
 Light: merge identical scratch notes, drop expired ones, write one bounded work order per recurring failure.
 Deep:  fold recorded failures into the delta memory (learning_memory), one transaction per failure.
+Rules, briefing: only write drafts to the staging folder. Nothing reads them back or puts them in force.
 
 No model, GPU, network, new table or second store. Every step commits on its own and re-reads what is left, so a crash or a yield
 resumes where it stopped. Only scratch (unverified AND expiring) is ever removed: failure history and operator feedback are also stored
-unverified, but have no expiry. Synthetic evidence is refused here. No file outside the store is opened."""
+unverified, but have no expiry. Synthetic evidence is refused here. No other file is opened."""
 from __future__ import annotations
 
+import argparse
 import json
+import re
 import time
+from collections import Counter
+from pathlib import Path
 
 from .learning_memory import DeltaMemory, MemoryDeltaError, put_episode
 from .memory_store import AUDIT_PREFIX, MEMORY_INDEX_PREFIX, TTL_PREFIX, MemoryStore
 from .operator_runtime import _sha, _txn
 from .storage import open_store
 
-ORDER, DONE, LAST = "sleep/order/", "sleep/deep/", "sleep/last"
+ORDER, DONE, LAST = "sleep/order/", "sleep/deep/", "sleep/last/"
 RECURRING = 2             # a failure seen this often earns a work order
 MAX_ORDER_TOKENS = 4096   # what a later teacher may be given for one order
 MAX_EVIDENCE = 8
@@ -122,13 +127,85 @@ def deep_sleep(s, waiting):
     return out
 
 
-def run(store_root, ranking, waiting, now=None):
-    s = open_store(store_root)
+def _staging(s):
+    from . import idle_jobs as IJ
+    root = IJ.load()["staging_root"]
+    out = Path(root) if root else s.root / "staging"
+    out.mkdir(parents=True, exist_ok=True)
+    return out
+
+
+def _plain(text):   # a failure message is data: it cannot add markup or a line of its own
+    return " ".join(re.sub(r"[`*#<>\[\]|]", " ", str(text)).split())[:300]
+
+
+def rules(s, waiting):
+    """One guardrail draft per remembered failure, appended once. What the owner ticks, edits or deletes is never rewritten."""
+    path, new = _staging(s) / "Pending_Guardrails.md", 0
+    if not path.exists():
+        path.write_text("# Pending guardrails\n\nDrafts from recorded failures. Nothing here is in force.\n", encoding="utf-8")
+    for r in DeltaMemory(s).records(status="active"):
+        done = "sleep/rule/" + r["fact_id"]
+        if not r["key"].startswith("failure/") or s.get(done):
+            continue
+        if waiting():
+            return {"drafted": new, "yielded": True}
+        if r["fact_id"] not in path.read_text(encoding="utf-8"):   # else: written, then killed before it was marked
+            what = _plain(r["value"])
+            with path.open("a", encoding="utf-8") as f:
+                f.write(f"\n- [ ] **{what}** ({r['fact_id']}, {r['valid_from']})\n"
+                        f"  - Seen: {_plain(r['statement'])}\n"
+                        f"  - Draft rule: do not report {what} as finished until its independent check passes.\n"
+                        f"  - Test to add: repeat the recorded job and expect this failure not to return.\n")
+        s.set(done, True)
+        new += 1
+    return {"drafted": new}
+
+
+def briefing(s, now=None):
+    from . import idle_jobs as IJ
+    now = time.time() if now is None else now
+    lines, held = [], []
+    for row in _rows(s, IJ.STATE):
+        st, name = json.loads(row["value"]), row["key"][len(IJ.STATE):]
+        runs = [r for r in st.get("runs", []) if now - r["at"] < 86400]
+        if st.get("quarantined"):
+            held.append(name)
+        if runs:
+            n = Counter(r["result"] for r in runs)
+            lines.append(f"- {name}: {n['ok']} finished, {n['yielded']} made way for you, {n['failed'] + n['timeout']} failed, {sum(r['seconds'] for r in runs):.0f} s in all")
+    orders = [json.loads(r["value"]) for r in _rows(s, ORDER)]
+    out = _staging(s)
+    drafts = out / "Pending_Guardrails.md"
+    pending = drafts.read_text(encoding="utf-8").count("- [ ]") if drafts.exists() else 0
+    text = "\n".join([f"# Morning briefing, {time.strftime('%d %B %Y', time.localtime(now))}", "", "## Last 24 hours", *(lines or ["- No idle job ran."]), "",
+                      "## Waiting for you", f"- Guardrail drafts: {pending}", *[f"- Stopped after repeated failures: {h}" for h in held], "",
+                      "## Open work orders", *([f"- {_plain(o['objective'])}" for o in orders] or ["- None"]), ""])
+    tmp = out / "Morning_Briefing.md.tmp"
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(out / "Morning_Briefing.md")
+    return {"jobs": len(lines)}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python -m hive.sleep_cycle")
+    ap.add_argument("what", choices=("light", "deep", "rules", "briefing"))
+    ap.add_argument("--store", required=True)
+    a = ap.parse_args(argv)
+    if not (Path(a.store) / "hive.sqlite3").is_file():
+        ap.error("no HIVE store there")
+    s, never = open_store(a.store), lambda: False   # idle_jobs ends this process when it must yield
     try:
-        out = {"light": light_sleep(s, ranking, waiting, now)}
-        if not out["light"].get("yielded"):
-            out["deep"] = deep_sleep(s, waiting)
-        s.set(LAST, {"at": time.time(), **out})
-        return out
+        if a.what == "light":
+            from . import maintenance as MT, supervisor as SV
+            out = light_sleep(s, MT.rank(s, s.get(SV.EPI, [])), never)
+        else:
+            out = {"deep": lambda: deep_sleep(s, never), "rules": lambda: rules(s, never), "briefing": lambda: briefing(s)}[a.what]()
+        s.set(LAST + a.what, {"at": time.time(), **out})
+        print(json.dumps(out))
     finally:
         s.close()
+
+
+if __name__ == "__main__":
+    main()

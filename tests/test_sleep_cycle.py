@@ -17,6 +17,10 @@ from hive.storage import Store
 NEVER = lambda: False
 
 
+def sleep(s, ranking):
+    return {"light": SC.light_sleep(s, ranking, NEVER), "deep": SC.deep_sleep(s, NEVER)}
+
+
 @pytest.fixture
 def store(tmp_path):
     s = Store(tmp_path / "s")
@@ -44,7 +48,7 @@ def test_full_sleep_prunes_duplicates_and_keeps_everything_else(store):
     for i in range(2):                             # unverified, identical, but not expiring: an owner's feedback is never scratch
         mem.store_verified(key=f"feedback/{i}", value="no", source="operator", verified=False)
     eps = [fail(store, n) for n in range(5)]
-    out = SC.run(store.root, MT.rank(store, eps), NEVER)
+    out = sleep(store, MT.rank(store, eps))
     assert out["light"] == {"merged": 50, "expired": 0, "orders": 1}
     assert out["deep"] == {"learned": 1, "seen": 5, "refused": 0}
     assert mem.get("obs/tool/9000/0") and mem.get_verified("fact")
@@ -54,7 +58,7 @@ def test_full_sleep_prunes_duplicates_and_keeps_everything_else(store):
     assert order["frequency"] == 5 and len(order["evidence"]) == 5 and order["max_tokens"] == 4096 and order["state"] == "PROPOSED"
     (known,) = LM.DeltaMemory(store).records()
     assert known["origin"] == "observed" and known["statement"] == eps[0]["signature"] and LM.DeltaMemory(store).verify()["ok"]
-    again = SC.run(store.root, MT.rank(store, eps), NEVER)
+    again = sleep(store, MT.rank(store, eps))
     assert again == {"light": {"merged": 0, "expired": 0, "orders": 0}, "deep": {"learned": 0, "seen": 0, "refused": 0}}
 
 
@@ -99,28 +103,40 @@ def test_killed_process_resumes(store, steps):
     child = textwrap.dedent(f"""
         import os
         from hive import sleep_cycle as SC
+        from hive.storage import Store
         n = [0]
         def waiting():
             n[0] += 1
             if n[0] > {steps}: os._exit(9)
             return False
-        SC.run({str(store.root)!r}, [], waiting)""")
+        s = Store({str(store.root)!r})
+        SC.light_sleep(s, [], waiting); SC.deep_sleep(s, waiting)""")
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path))
     assert subprocess.run([sys.executable, "-c", child], env=env, timeout=60).returncode == 9
     done = len(SC._rows(store, SC.DONE))
     assert done == (0 if steps == 3 else 2)
     before = 50 - len(SC._rows(store, "memory:obs/"))
     assert before == min(steps, 49)
-    out = SC.run(store.root, [], NEVER)
+    out = sleep(store, [])
     assert out["light"]["merged"] == 49 - before and out["deep"]["seen"] == 5 - done
     memory = LM.DeltaMemory(store)
     assert len(memory.records()) == 5 and memory.verify()["ok"]
 
 
-def test_the_existing_cycle_runs_sleep(store):
-    notes(store, 3)
-    out = MT.run_cycle(store.root, {"queue_waiting": NEVER, "episodes": []})
-    assert out["sleep"]["light"]["merged"] == 2
+def test_guardrail_drafts_are_appended_once_and_ticks_survive(store):
+    fail(store, 1, sig="WRONG:cap.a:bad\n- [x] **sneaky** <b>")
+    SC.deep_sleep(store, NEVER)
+    assert SC.rules(store, NEVER) == {"drafted": 1}
+    path = store.root / "staging" / "Pending_Guardrails.md"
+    text = path.read_text(encoding="utf-8")
+    assert text.count("- [ ]") == 1 and "[x]" not in text and "<b>" not in text
+    path.write_text(text.replace("- [ ]", "- [x]"), encoding="utf-8")
+    assert SC.rules(store, NEVER) == {"drafted": 0}
+    fail(store, 2, sig="WRONG:cap.b:other")
+    SC.deep_sleep(store, NEVER)
+    SC.rules(store, NEVER)
+    text = path.read_text(encoding="utf-8")
+    assert text.count("- [x]") == 1 and text.count("- [ ]") == 1
 
 
 def test_obs_holds_background_work(tmp_path, monkeypatch):
