@@ -365,24 +365,27 @@ def verify_isolation(inv_dir, env, exe, config_path, workspace, *, global_paths=
 
 
 # ------------------------------------------------------------------ OpenCode: run + events
+def _dict(x): return x if isinstance(x, dict) else {}   # the harness output is untrusted: a damaged part is an empty one
+
+
 def parse_events(text):
     """Parse `opencode run --format json` lines (shapes observed from 1.18.33: step_start | tool_use{part.tool,state} | text | step_finish{tokens} | error)."""
     ev = {"session_id": None, "steps": 0, "tools": [], "rejected": [], "text": "", "native_tokens": {}, "native_coverage": {}, "native_steps": [], "errors": [], "cursor": 0}
     for ln in text.splitlines():
         try: j = json.loads(ln)
-        except ValueError: continue
+        except (ValueError, RecursionError): continue
         if not isinstance(j, dict): continue
-        ev["cursor"] += 1; ev["session_id"] = j.get("sessionID") or ev["session_id"]; p = j.get("part") or {}
+        ev["cursor"] += 1; ev["session_id"] = j.get("sessionID") or ev["session_id"]; p = _dict(j.get("part"))
         t = j.get("type")
         if t == "step_finish":
             ev["steps"] += 1; ev["native_steps"].append(p.get("tokens"))   # raw per-step counters, verbatim
         elif t == "tool_use":
-            st = p.get("state") or {}
+            st = _dict(p.get("state"))
             rec = {"tool": p.get("tool"), "status": st.get("status"), "input": st.get("input"), "error": st.get("error")}
             ev["tools"].append(rec)
             err = str(st.get("error", "")).lower()
             if st.get("status") == "error" and any(word in err for word in ("rejected permission", "rule which prevents", "external_directory")): ev["rejected"].append(rec)
-        elif t == "text": ev["text"] += p.get("text", "")
+        elif t == "text": ev["text"] += p["text"] if isinstance(p.get("text"), str) else ""
         elif t == "error": ev["errors"].append(j.get("error") or j)
     ev["native_tokens"], ev["native_coverage"] = native_totals(ev["native_steps"])
     return ev

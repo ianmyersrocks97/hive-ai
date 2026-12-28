@@ -215,3 +215,18 @@ def test_a_very_deep_reply_is_rejected_not_a_crash():
     from hive import m2_model, source_workflow
     deep = '{"edits":' + "[" * 100000
     assert source_workflow._parse_edits(deep) is None and m2_model.parse_reply(deep) is None
+
+
+def test_damaged_harness_output_is_read_as_far_as_it_goes():
+    from hive.harness_adapter import parse_events
+    ev = parse_events('{"type":"text","part":"broken"}\n{"type":"tool_use","part":{"state":7}}\n{"type":"text","part":{"text":null}}\n{"type":"text","part":{"text":"ok"}}')
+    assert ev["text"] == "ok" and len(ev["tools"]) == 1
+
+
+def test_the_model_question_reads_the_real_settings(monkeypatch):
+    from hive import m2_model
+    asked = []
+    monkeypatch.setattr(m2_model, "_local_response", lambda req, t: asked.append(req.full_url) or json.dumps({"id": "m", "state": "not-loaded"}).encode())
+    with pytest.raises(IW.Later, match="not loaded"):
+        IW._golden_model()
+    assert asked[0].endswith("/api/v0/models/openai/gpt-oss-20b")

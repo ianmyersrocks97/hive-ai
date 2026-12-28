@@ -91,7 +91,7 @@ def schemas(s):
             continue
         hit = next((name for pat, name, _ in FAULTS if re.search(pat, why)), None)
         if hit:
-            seen[hit].add(e["job_id"])
+            seen[hit].add(e["job_id"].split("!")[0])   # one job that failed again after a retry is one job
         elif e.get("failure_class") == "WRONG_OUTPUT":
             unknown.add(SC._plain(why)[:160])
     new, lines = 0, []
@@ -158,7 +158,7 @@ def _golden_model():
     from . import discovery as D
     from . import m2_model as M
     p = D.pol()
-    base = p["endpoint"].rstrip("/").rsplit("/v1", 1)[0]
+    base = p["model"]["endpoint"].rstrip("/").rsplit("/v1", 1)[0]
     try:
         import urllib.request
         info = json.loads(M._local_response(urllib.request.Request(f"{base}/api/v0/models/{p['model']['id']}"), 15))
