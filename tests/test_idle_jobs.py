@@ -172,6 +172,22 @@ def test_supervisor_runs_idle_jobs_beside_obs_but_never_when_held(tmp_path, pc, 
         sv.close()
 
 
+@pytest.mark.parametrize("flag", ["maintenance_hold", "pause"])
+def test_a_hold_set_during_a_job_ends_it(tmp_path, pc, monkeypatch, flag):
+    monkeypatch.setattr(SV, "_idle_jobs", lambda: cfg(job(schedule={"min_interval_hours": 1, "preferred_window": "any_idle", "timeout_seconds": 20})))
+    sv = SV.Supervisor(tmp_path / "s")
+
+    def start(s, j, log):
+        SV.control_flags(sv.s, **{flag: True})
+        return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], stdout=log, stderr=log)
+    monkeypatch.setattr(IJ, "_child", start)
+    try:
+        sv.step()
+        assert sv.s.get(IJ.STATE + "hive.test")["runs"][0]["result"] == "yielded"
+    finally:
+        sv.close()
+
+
 @pytest.mark.skipif(os.name != "nt", reason="Windows input timer")
 def test_this_pc_can_be_measured():
     assert IJ.idle_seconds() >= 0
