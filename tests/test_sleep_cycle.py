@@ -72,6 +72,16 @@ def test_synthetic_and_malformed_failures_never_become_memory(store):
     assert {store.get(r["key"])["refused"] for r in SC._rows(store, SC.DONE)} == {"synthetic", "malformed"}
 
 
+def test_entries_without_an_indexed_kind_and_owner_verdicts_count(store):
+    fail(store, 1)
+    old = store.get("memory:episode:j-1")
+    del old["kind"]                                # how the live store's December entries look
+    store.set("memory:episode:j-1", old)
+    value = dict(MemoryStore(store).get("episode:j-1")["value"], job_id="fb-1", failed_step={"capability": "cap.a", "failure_class": "OPERATOR", "signature": "OPERATOR:cap.a:wrong"})
+    MemoryStore(store).store_verified(key="episode:fb-1", value=value, source="operator", verified=False, metadata={"kind": "operator_feedback"})
+    assert SC.deep_sleep(store, NEVER) == {"learned": 2, "seen": 2, "refused": 0}
+
+
 def test_yields_between_steps_and_resumes(store):
     notes(store, 10)
     calls = []

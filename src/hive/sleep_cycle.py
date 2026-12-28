@@ -20,6 +20,7 @@ ORDER, DONE, LAST = "sleep/order/", "sleep/deep/", "sleep/last"
 RECURRING = 2             # a failure seen this often earns a work order
 MAX_ORDER_TOKENS = 4096   # what a later teacher may be given for one order
 MAX_EVIDENCE = 8
+RECORDED = {("supervisor", "failure_history"), ("operator", "operator_feedback")}   # a failed check, or the owner saying it was wrong
 
 
 def _canon(x): return json.dumps(x, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -90,8 +91,8 @@ def _problem(entry):
     step = v.get("failed_step") if isinstance(v.get("failed_step"), dict) else {}
     if entry["metadata"].get("synthetic"):
         return "synthetic"
-    if entry["source"] != "supervisor" or v.get("outcome") != "FAILED":
-        return "not a failure the supervisor recorded"
+    if (entry["source"], entry["metadata"].get("kind")) not in RECORDED or v.get("outcome") != "FAILED":
+        return "not a recorded failure"
     if not all(isinstance(x, str) and x for x in (v.get("job_id"), step.get("signature"), step.get("failure_class"))):
         return "malformed"
     return None
@@ -101,7 +102,7 @@ def deep_sleep(s, waiting):
     mem, delta, out = MemoryStore(s), DeltaMemory(s), {"learned": 0, "seen": 0, "refused": 0}
     for row in _rows(s, MEMORY_INDEX_PREFIX + "episode:"):
         idx = json.loads(row["value"])
-        if idx.get("kind") != "failure_history" or s.get(DONE + idx["digest"]):
+        if idx["verified"] or s.get(DONE + idx["digest"]):   # a verified episode is a success; entries from before Build Path have no kind here
             continue
         if waiting():
             return {**out, "yielded": True}
