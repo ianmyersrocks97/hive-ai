@@ -21,6 +21,8 @@ def _isolated_runtime(monkeypatch, tmp_path_factory):
 
     monkeypatch.setattr(gpu_swap, "_big", no_gpu)
     monkeypatch.setattr(gpu_swap, "_loaded", lambda *a: None)  # nor asks a real LM Studio what is loaded
+    from hive import supervisor
+    monkeypatch.setattr(supervisor, "_obs_active", lambda: False)  # nor depends on OBS being open on this PC
     from hive import m2_model
     m2_model.init_attempts()  # the attempt ledger starts with a genesis line + head file (a missing ledger refuses every live call)
 

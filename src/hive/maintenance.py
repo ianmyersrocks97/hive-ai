@@ -327,6 +327,12 @@ def run_cycle(store_root, ctx):
                 if u.get("did_work"):
                     did = True
                     break
+    if not waiting():
+        from . import sleep_cycle as SC
+        try:
+            out["sleep"] = SC.run(store_root, ranking or [], waiting, ctx.get("now"))
+        except Exception as e:  # visible, never fatal to the cycle that already did its work
+            out["sleep"] = {"error": f"{type(e).__name__}: {str(e)[:160]}"}
     out["cleanup"] = cleanup(store_root, ctx.get("now"))
     out["storage_bytes"] = out["cleanup"]["store_bytes"]
     out["learning_status"] = learning_status(store_root, ctx)

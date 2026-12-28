@@ -47,6 +47,14 @@ def run_discovery(store_root, exp_id, stop_path=None):  # seam: same call the op
     return D.run_experiment(store_root, exp_id, stop_path=stop_path, requested_model=M.frozen_route(store_root, exp_id), private_blobs=[])
 
 
+def _obs_active():  # seam: tests replace this
+    from . import local_profile as LP
+    try:
+        return LP.obs_running()
+    except Exception:
+        return True  # cannot tell = assume a recording is running
+
+
 def _source():
     from . import source_workflow as SW
     return SW
@@ -321,6 +329,8 @@ def idle(store_root, *, passphrase=None, recovery_code=None):
         _rl().ensure_amendment(sv.s)
         if sv.next_job() or _source().next_runnable(sv.s) or _orders().next_runnable(sv.s):
             return {"ran": False, "why": "a job is waiting: idle work yields to it"}
+        if sv._obs():
+            return {"ran": False, "why": "OBS is open (or could not be checked): background work yields to it"}
         return {"ran": True, "maintenance": sv.maintenance()}
     except AlreadyRunning as e:
         return {"ran": False, "why": str(e)}
@@ -427,7 +437,7 @@ class Supervisor:
         if bad:   # an invalid restrictive scope is recorded once and idles: nothing is numbered, composed or dispatched
             self._scope_refused(bad)
             return "idle"
-        if self.maintenance_due():
+        if self.maintenance_due() and not self._obs():   # checked before the cycle is numbered: a long recording leaves no record per poll
             try:
                 self.maintenance()
             except Stale:
@@ -445,7 +455,7 @@ class Supervisor:
             from . import operational_learning as OL
             if not OL.actionable(self.s):
                 return False
-            result = OL.tick(self.root, {"queue_waiting": self._queue_waiting}, observe=False, kinds=("oplearn_submit", "oplearn_watch"))
+            result = OL.tick(self.root, {"queue_waiting": self._background_waiting}, observe=False, kinds=("oplearn_submit", "oplearn_watch"))
             if result and result.get("did_work"):
                 self._inst_set(("supervisor/operational-last", {"owner": self.owner, "at": self.clock(), "result": result}))
                 return True
@@ -703,6 +713,18 @@ class Supervisor:
             return True
         return any(get_job(self.s, j)["state"] in ("QUEUED", "WAITING_RESOURCE") for j in job_ids(self.s)) or _source().next_runnable(self.s) is not None or _orders().next_runnable(self.s) is not None or ST.runnable(self.s)
 
+    def _obs(self):
+        """Background work yields to OBS. Asked between every bounded unit, so the answer is reused for a second."""
+        at, busy = getattr(self, "_obs_seen", (None, False))
+        t = time.monotonic()
+        if at is None or t - at > 1:
+            busy = _obs_active()
+            self._obs_seen = (t, busy)
+        return busy
+
+    def _background_waiting(self):
+        return self._queue_waiting() or self._obs()
+
     def run_source_job(self):
         """One source-editing job (hive.source_workflow): queued, paused, lease-expired, or running under a dead owner (steps resume, completed ones are kept).
         The job's own claim fences it against a live CLI run; waiting/blocked jobs are never re-run by the loop. Needs the resource amendment (persisted first)."""
@@ -738,7 +760,7 @@ class Supervisor:
                 self.s.set(key + "/history", self.s.get(key + "/history", []) + [previous])
             rec = {"n": n, "state": "MAINTENANCE", "started_at": self.clock(), "episodes": len(self.s.get(EPI, [])), **({"scope": list(scope)} if scope else {})}
             self.s.set(key, rec)
-        ctx = {"clock": self.clock, "queue_waiting": self._queue_waiting, "episodes": self.s.get(EPI, []), "resources": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)
+        ctx = {"clock": self.clock, "queue_waiting": self._background_waiting, "episodes": self.s.get(EPI, []), "resources": _rl()}  # maintenance draws on the same lease gate (resource_leases.eligible/reserve)
         try:
             from . import composition_maintenance as CM
             composition = None if scope else CM.run_cycle(self.s, ctx)   # a scoped cycle never runs the composition comparison cycle

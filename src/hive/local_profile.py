@@ -54,6 +54,23 @@ def physical_demand(value):
     return dict(value)
 
 
+def obs_running():
+    """OBS is open. Raises when that cannot be told; a background caller treats that as open."""
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq obs64.exe", "/FO", "CSV", "/NH"],
+                             capture_output=True, text=True, check=True, timeout=5).stdout.lower()
+        return '"obs64.exe"' in out
+    found = 0
+    for comm in Path("/proc").glob("[0-9]*/comm"):
+        try:
+            if comm.read_text().strip() == "obs": return True
+            found += 1
+        except OSError:
+            continue   # the process ended while we looked
+    if not found: raise OSError("no readable process list")
+    return False
+
+
 def measure(root, *, cpu=False):
     raw = subprocess.run(["nvidia-smi", "--query-gpu=memory.total,memory.used,memory.free", "--format=csv,noheader,nounits"],
                          capture_output=True, text=True, check=True, timeout=5).stdout.strip().splitlines()
@@ -66,11 +83,9 @@ def measure(root, *, cpu=False):
     mem = Memory(); mem.length = ctypes.sizeof(mem)
     if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(mem)):
         raise OSError("RAM measurement failed")
-    processes = subprocess.run(["tasklist", "/FI", "IMAGENAME eq obs64.exe", "/FO", "CSV", "/NH"],
-                               capture_output=True, text=True, check=True, timeout=5).stdout.lower()
     return {"at": time.time(), "gpu_total_mib": total, "gpu_used_mib": used,
             "gpu_free_mib": free, "ram_available_mib": mem.available // (1024 * 1024),
-            "disk_free_mib": shutil.disk_usage(root).free // (1024 * 1024), "obs_running": '"obs64.exe"' in processes,
+            "disk_free_mib": shutil.disk_usage(root).free // (1024 * 1024), "obs_running": obs_running(),
             **(cpu_sample() if cpu else {})}
 
 
