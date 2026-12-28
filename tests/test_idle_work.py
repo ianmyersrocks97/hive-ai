@@ -150,6 +150,7 @@ def test_sweep_resumes_and_reports_only_new_failures(store, repo, monkeypatch):
 
 
 def test_a_test_file_that_hangs_or_dies_is_a_failure(repo, tmp_path):
+    assert IW._test_file(repo, "tests/test_a.py", tmp_path) == ["tests/test_a.py::test_known"]
     (repo / "tests" / "test_c.py").write_text("import time\ndef test_x(): time.sleep(60)\n")
     (repo / "tests" / "test_d.py").write_text("import os\ndef test_x(): os._exit(3)\n")
     assert IW._test_file(repo, "tests/test_c.py", tmp_path, timeout=3) == ["tests/test_c.py (did not finish)"]
@@ -168,6 +169,7 @@ def test_speed_flags_slower_code_and_not_the_same_code(store, repo, monkeypatch)
         (repo / "src").mkdir(exist_ok=True)
         (repo / "configs").mkdir(exist_ok=True)
         (repo / "configs" / "x").write_text("x")
+        (repo / "pyproject.toml").write_text("")
         (repo / "src" / "toy.py").write_text(f"took = {took}\n")
         commit(repo)
     write(.010)

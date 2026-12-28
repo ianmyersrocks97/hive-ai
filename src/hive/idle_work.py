@@ -242,7 +242,7 @@ def _code(repo):
 def _test_file(repo, rel, tmp, timeout=1800):
     """Names of what failed in one test file; the whole process tree ends with it."""
     code, out, err, late = run_bounded([*PY, "-m", "pytest", "-q", "-rfE", "-p", "no:cacheprovider", f"--basetemp={tmp / 'pytest'}", rel], timeout=timeout, cwd=repo)
-    bad = sorted({m[1] for m in re.finditer(r"^(?:FAILED|ERROR) (\S.*?)(?: - .*)?$", out, re.M)})
+    bad = sorted({m[1] for m in re.finditer(r"^(?:FAILED|ERROR) (\S.*?)(?: - .*)?$", out.replace("\r\n", "\n"), re.M)})
     if late or (code not in (0, 5) and not bad):   # 5 = no tests in this file
         bad = [f"{rel} (did not finish)"]
     return bad
@@ -383,14 +383,14 @@ def speed(s, repo=None, rounds=ROUNDS):
     if base == head or (s.get("idle/speed/last") or {}).get("commit") == head:
         return {"skipped": "same code"}
     try:
-        old = _git("archive", "--format=zip", base, "src", "configs", repo=repo) if base else None
+        old = _git("archive", "--format=zip", base, "src", "configs", "pyproject.toml", repo=repo) if base else None
     except subprocess.CalledProcessError:
         old = None   # the old commit is gone
     if old is None:
         s.set("idle/speed/base", {"commit": head, "at": time.time()})
         return {"base": head[:12]}
     tmp = _scratch(s, "speed")
-    for name, data in (("old", old), ("new", _git("archive", "--format=zip", "HEAD", "src", "configs", repo=repo))):
+    for name, data in (("old", old), ("new", _git("archive", "--format=zip", "HEAD", "src", "configs", "pyproject.toml", repo=repo))):
         zipfile.ZipFile(io.BytesIO(data)).extractall(tmp / name)
     all_, slow = _slower(tmp / "old" / "src", tmp / "new" / "src", rounds)
     if slow:
