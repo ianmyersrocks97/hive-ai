@@ -193,6 +193,7 @@ def test_a_scoped_cycle_leaves_the_composition_cadence_and_every_unrelated_recor
 
 def test_real_enumerators_on_an_empty_store_find_no_unit_and_write_nothing_else(w):
     w.mp.undo()   # real OL.units / UL.units / run_unit (nothing registered): the scoped cycle only reads
+    w.mp.setattr(SV, "_obs_active", lambda: False)   # undo() also dropped conftest's: OBS may be open on this PC
     w.mp.setattr(SV.shutil, "disk_usage", lambda path: types.SimpleNamespace(total=16 << 30, used=8 << 30, free=8 << 30))
     calls = arm(w); seed(w); scope(w, ["upstream_watch", "oplearn_evaluate", "oplearn_observe"])
     w.sv._hold(); before = snapshot(w.store)
