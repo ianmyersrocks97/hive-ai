@@ -97,6 +97,7 @@ def test_bad_manifests_are_refused(bad):
 def test_the_real_jobs_run_in_order_and_write_only_to_staging(store, pc):
     pc.idle, pc.obs = 9999, True
     c = IJ.load()
+    c["jobs"] = [j for j in c["jobs"] if j["execution"]["command"][0] == "hive.sleep_cycle"]   # idle_work has its own tests
     for j in c["jobs"]:
         j["schedule"]["preferred_window"] = "any_idle"
     ran = [IJ.run_one(store, c, NEVER) for _ in range(5)]
@@ -174,3 +175,29 @@ def test_supervisor_runs_idle_jobs_beside_obs_but_never_when_held(tmp_path, pc, 
 @pytest.mark.skipif(os.name != "nt", reason="Windows input timer")
 def test_this_pc_can_be_measured():
     assert IJ.idle_seconds() >= 0
+
+
+def test_waiting_for_a_model_is_not_a_failure_and_unused_drafts_slow_a_job(store, pc, monkeypatch):
+    child(monkeypatch, "print('model not loaded'); raise SystemExit(75)")
+    c, now = cfg(job()), [time.time()]
+    for _ in range(4):
+        run = IJ.run_one(store, c, NEVER, clock=lambda: now[0])
+        assert run["result"] == "deferred" and "not loaded" in run["why"] and IJ.due(store, c, now[0]) == []
+        now[0] += IJ.RETRY_S
+    assert not store.get(IJ.STATE + "hive.test").get("quarantined")
+    child(monkeypatch, "pass")
+    assert IJ.run_one(store, c, NEVER, clock=lambda: now[0])["result"] == "ok"
+    store.set(IJ.PACE + "hive.test", {"times": 4})
+    assert IJ.due(store, c, now[0] + 3 * 3600) == [] and len(IJ.due(store, c, now[0] + 4 * 3600)) == 1
+
+
+@pytest.mark.skipif(os.name != "nt", reason="job objects")
+def test_a_stopped_job_takes_its_own_children_with_it(store, pc, monkeypatch, tmp_path):
+    mark = tmp_path / "alive"
+    grandchild = f"import time, pathlib\nwhile True: pathlib.Path({str(mark)!r}).write_text(str(time.time())); time.sleep(.05)"
+    child(monkeypatch, f"import sys; sys.path[:0] = {sys.path!r}\nfrom hive.bounded import run_bounded; run_bounded([sys.executable, '-c', {grandchild!r}], timeout=60)")
+    IJ.run_one(store, cfg(job()), lambda: mark.exists())
+    time.sleep(.5)
+    before = mark.read_text()
+    time.sleep(.5)
+    assert mark.read_text() == before

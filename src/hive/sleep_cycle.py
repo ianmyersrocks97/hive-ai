@@ -21,7 +21,7 @@ from .memory_store import AUDIT_PREFIX, MEMORY_INDEX_PREFIX, TTL_PREFIX, MemoryS
 from .operator_runtime import _sha, _txn
 from .storage import open_store
 
-ORDER, DONE, LAST = "sleep/order/", "sleep/deep/", "sleep/last/"
+ORDER, DONE, LAST, DRAFT = "sleep/order/", "sleep/deep/", "sleep/last/", "idle/draft/"
 RECURRING = 2             # a failure seen this often earns a work order
 MAX_ORDER_TOKENS = 4096   # what a later teacher may be given for one order
 MAX_EVIDENCE = 8
@@ -139,26 +139,36 @@ def _plain(text):   # a failure message is data: it cannot add markup or a line 
     return " ".join(re.sub(r"[`*#<>\[\]|]", " ", str(text)).split())[:300]
 
 
+def replace_file(path, text):
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
+def draft(s, job_id, file, draft_id, what, lines, now=None):
+    """Append one draft for the owner, once. What the owner ticks, edits or deletes is never rewritten. -> True when it is new."""
+    if s.get(DRAFT + draft_id):
+        return False
+    path, now = _staging(s) / file, time.time() if now is None else now
+    old = path.read_text(encoding="utf-8") if path.exists() else f"# {path.stem.replace('_', ' ')}\n\nDrafts for you to tick or delete. Nothing here is in force.\n"
+    if f"({draft_id}," not in old:   # else: written, then killed before it was marked
+        body = "".join(f"  - {_plain(x)}\n" for x in lines)
+        replace_file(path, f"{old}\n- [ ] **{_plain(what)}** ({draft_id}, {time.strftime('%Y-%m-%d', time.localtime(now))})\n{body}")
+    s.set(DRAFT + draft_id, {"job": job_id, "file": file, "at": now})
+    return True
+
+
 def rules(s, waiting):
-    """One guardrail draft per remembered failure, appended once. What the owner ticks, edits or deletes is never rewritten."""
-    path, new = _staging(s) / "Pending_Guardrails.md", 0
-    if not path.exists():
-        path.write_text("# Pending guardrails\n\nDrafts from recorded failures. Nothing here is in force.\n", encoding="utf-8")
+    """One guardrail draft per remembered failure."""
+    new = 0
     for r in DeltaMemory(s).records(status="active"):
-        done = "sleep/rule/" + r["fact_id"]
-        if not r["key"].startswith("failure/") or s.get(done):
+        if not r["key"].startswith("failure/"):
             continue
         if waiting():
             return {"drafted": new, "yielded": True}
-        if r["fact_id"] not in path.read_text(encoding="utf-8"):   # else: written, then killed before it was marked
-            what = _plain(r["value"])
-            with path.open("a", encoding="utf-8") as f:
-                f.write(f"\n- [ ] **{what}** ({r['fact_id']}, {r['valid_from']})\n"
-                        f"  - Seen: {_plain(r['statement'])}\n"
-                        f"  - Draft rule: do not report {what} as finished until its independent check passes.\n"
-                        f"  - Test to add: repeat the recorded job and expect this failure not to return.\n")
-        s.set(done, True)
-        new += 1
+        new += draft(s, "hive.self_improve.failure_to_rule", "Pending_Guardrails.md", r["fact_id"], r["value"], [
+            f"Seen {r['valid_from']}: {r['statement']}", f"Draft rule: do not report {r['value']} as finished until its independent check passes.",
+            "Test to add: repeat the recorded job and expect this failure not to return."])
     return {"drafted": new}
 
 
@@ -173,17 +183,14 @@ def briefing(s, now=None):
             held.append(name)
         if runs:
             n = Counter(r["result"] for r in runs)
-            lines.append(f"- {name}: {n['ok']} finished, {n['yielded']} made way for you, {n['failed'] + n['timeout']} failed, {sum(r['seconds'] for r in runs):.0f} s in all")
+            lines.append(f"- {name}: {n['ok']} finished, {n['yielded']} made way for you, {n['deferred']} could not start yet, {n['failed'] + n['timeout']} failed, {sum(r['seconds'] for r in runs):.0f} s in all")
     orders = [json.loads(r["value"]) for r in _rows(s, ORDER)]
     out = _staging(s)
-    drafts = out / "Pending_Guardrails.md"
-    pending = drafts.read_text(encoding="utf-8").count("- [ ]") if drafts.exists() else 0
+    pending = [(p.stem.replace("_", " "), p.read_text(encoding="utf-8").count("- [ ]")) for p in sorted(out.glob("*.md"))]
     text = "\n".join([f"# Morning briefing, {time.strftime('%d %B %Y', time.localtime(now))}", "", "## Last 24 hours", *(lines or ["- No idle job ran."]), "",
-                      "## Waiting for you", f"- Guardrail drafts: {pending}", *[f"- Stopped after repeated failures: {h}" for h in held], "",
+                      "## Waiting for you", *([f"- {name}: {k}" for name, k in pending if k] or ["- No drafts"]), *[f"- Stopped after repeated failures: {h}" for h in held], "",
                       "## Open work orders", *([f"- {_plain(o['objective'])}" for o in orders] or ["- None"]), ""])
-    tmp = out / "Morning_Briefing.md.tmp"
-    tmp.write_text(text, encoding="utf-8")
-    tmp.replace(out / "Morning_Briefing.md")
+    replace_file(out / "Morning_Briefing.md", text)
     return {"jobs": len(lines)}
 
 

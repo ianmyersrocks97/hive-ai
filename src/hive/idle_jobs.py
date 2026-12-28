@@ -6,6 +6,7 @@ DEEP_SLEEP    no input for 30 min                        yes, if the job allows 
 DREAM_COMPUTE no input for 2 h, or the dream window      never
 
 A job is `python -m hive.<module> ... --store ROOT` in a child process. Work that yields is killed, so every job must commit its own steps and resume.
+Exit 75 means "not now, try later" (a model is not loaded, a budget is used up): that is waiting, not failing.
 Anything that cannot be measured counts as busy."""
 from __future__ import annotations
 
@@ -23,7 +24,8 @@ from . import local_profile as LP
 from .operator_runtime import _sha, _txn
 
 CONFIG = Path(__file__).resolve().parents[2] / "configs" / "idle_jobs.json"
-STATE, ORDER = "idle/job/", "sleep/order/"
+STATE, ORDER, PACE = "idle/job/", "sleep/order/", "idle/pace/"
+DEFERRED = 75   # EX_TEMPFAIL
 TIERS = {"LIGHT_SLEEP": 0, "DEEP_SLEEP": 1800, "DREAM_COMPUTE": 7200}   # seconds without input
 GPU_POLL_S, POLL_S, RETRY_S, KEEP_RUNS = 5, .05, 900, 20
 _WINDOW = re.compile(r"([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)")
@@ -142,7 +144,8 @@ def due(s, cfg, now):
     out = []
     for j in cfg["jobs"]:
         st, sch = s.get(STATE + j["job_id"], {}), j["schedule"]
-        if st.get("quarantined") or now - st.get("last_ok", 0) < sch["min_interval_hours"] * 3600 or now - st.get("last_fail", 0) < RETRY_S:
+        every = sch["min_interval_hours"] * 3600 * s.get(PACE + j["job_id"], {}).get("times", 1)   # slower when its drafts are not used (idle_work.usefulness)
+        if st.get("quarantined") or now - st.get("last_ok", 0) < every or now - max(st.get("last_fail", 0), st.get("last_wait", 0)) < RETRY_S:
             continue
         if sch["preferred_window"] == "any_idle" or in_window(sch["preferred_window"], now):
             out.append(j)
@@ -150,13 +153,15 @@ def due(s, cfg, now):
 
 
 def _settle(s, job, run, now):
-    """Record the run. Repeated failures -> quarantine and one work order. Yielding is not failing."""
+    """Record the run. Repeated failures -> quarantine and one work order. Yielding and waiting are not failing."""
     key = STATE + job["job_id"]
     with _txn(s):
         st = s.get(key, {})
         st["runs"] = (st.get("runs", []) + [run])[-KEEP_RUNS:]
         if run["result"] == "ok":
             st.update(last_ok=now, fails=0)
+        elif run["result"] == "deferred":
+            st["last_wait"] = now
         elif run["result"] != "yielded":
             st.update(last_fail=now, fails=st.get("fails", 0) + 1)
             if st["fails"] >= job["execution"]["max_retries"]:
@@ -211,11 +216,11 @@ def run_one(s, cfg, waiting, clock=time.time):
                 time.sleep(POLL_S)
         finally:   # also when the supervisor itself is stopped: never leave a job behind
             if p.poll() is None:
-                p.kill()
+                p.kill()   # ponytail: Windows also ends what the job started through bounded.run_bounded (its job object closes); on Linux give the job a cgroup
             p.wait()
         if result is None:
-            result = "ok" if p.returncode == 0 else "failed"
-        if result == "failed":
+            result = {0: "ok", DEFERRED: "deferred"}.get(p.returncode, "failed")
+        if result in ("failed", "deferred"):
             log.seek(max(0, log.seek(0, 2) - 400))
             reason = log.read().decode("utf-8", "replace").strip()
     run = {"job_id": job["job_id"], "at": now, "result": result, "seconds": round(time.monotonic() - start, 2), **({"why": reason} if reason else {})}

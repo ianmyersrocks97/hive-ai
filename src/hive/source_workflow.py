@@ -519,7 +519,7 @@ def _parse_edits(content):
     for p, ch in enumerate(content or ""):
         if ch != "{": continue
         try: obj, _ = dec.raw_decode(content, p)
-        except ValueError: continue
+        except (ValueError, RecursionError): continue   # very deep nesting is not an answer
         if isinstance(obj, dict) and isinstance(obj.get("edits"), list): found = obj["edits"]
     return found
 

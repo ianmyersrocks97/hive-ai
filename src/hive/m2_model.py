@@ -342,7 +342,7 @@ def parse_reply(content):
     for p, ch in enumerate(content):
         if ch != "{": continue
         try: obj, _ = dec.raw_decode(content, p)
-        except ValueError: continue
+        except (ValueError, RecursionError): continue   # very deep nesting is not an answer
         if isinstance(obj, dict) and set(obj) == {"steps"} and isinstance(obj["steps"], list) and 1 <= len(obj["steps"]) <= 3 and all(isinstance(s, str) for s in obj["steps"]):
             found = obj["steps"]
     return found
