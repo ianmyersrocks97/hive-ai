@@ -61,7 +61,8 @@ def _job(j):
 
 def load(path=None):
     cfg = json.loads(Path(path or CONFIG).read_text(encoding="utf-8"))
-    _need(isinstance(cfg, dict) and set(cfg) == {"schema", "dream_window", "obs_headroom_percent", "staging_root", "jobs"} and cfg["schema"] == "hive-idle-jobs-v1", "file")
+    _need(isinstance(cfg, dict) and set(cfg) == {"schema", "enabled", "dream_window", "obs_headroom_percent", "staging_root", "jobs"} and cfg["schema"] == "hive-idle-jobs-v1", "file")
+    _need(type(cfg["enabled"]) is bool, "enabled")   # the owner's switch: false = no idle job starts, whatever the hold says
     _need(cfg["dream_window"] is None or _is_window(cfg["dream_window"]), "dream_window")
     _need(_num(cfg["obs_headroom_percent"], 10, 90) and (cfg["staging_root"] is None or isinstance(cfg["staging_root"], str)), "obs_headroom_percent or staging_root")
     _need(isinstance(cfg["jobs"], list), "jobs")
@@ -191,6 +192,8 @@ def _child(s, job, log):
 
 def run_one(s, cfg, waiting, clock=time.time):
     """Run the first due job that may run now. -> its run record, or None when nothing did."""
+    if not cfg["enabled"]:
+        return None
     now = clock()
     job = next((j for j in due(s, cfg, now) if quiet(j, cfg, now) and why_not(j, cfg) is None), None)
     if job is None or waiting():

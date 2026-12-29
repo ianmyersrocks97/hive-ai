@@ -31,7 +31,7 @@ def store(tmp_path):
     s.close()
 
 
-def cfg(*jobs, **top): return {**IJ.load(), "jobs": list(jobs), **top}
+def cfg(*jobs, **top): return {**IJ.load(), "enabled": True, "jobs": list(jobs), **top}
 
 
 def job(tier="LIGHT_SLEEP", **kw):
@@ -97,6 +97,8 @@ def test_bad_manifests_are_refused(bad):
 def test_the_real_jobs_run_in_order_and_write_only_to_staging(store, pc):
     pc.idle, pc.obs = 9999, True
     c = IJ.load()
+    assert c["enabled"] is False and IJ.run_one(store, c, NEVER) is None   # shipped switched off: nothing is due until the owner says so
+    c["enabled"] = True
     c["jobs"] = [j for j in c["jobs"] if j["execution"]["command"][0] == "hive.sleep_cycle"]   # idle_work has its own tests
     for j in c["jobs"]:
         j["schedule"]["preferred_window"] = "any_idle"
