@@ -16,6 +16,10 @@ def _kill_tree(p, job):
     """job = the Windows job p was created in, else None (POSIX)."""
     if job:
         if not job.stop():   # terminates every member; closing the handle was the last resort
+            try:
+                p.wait(5)   # while it lives it holds our temp files open, and they could not be deleted
+            except subprocess.TimeoutExpired:
+                pass
             raise OSError("the end of the run's processes is not confirmed: its job object did not read back empty")
     else:
         try:

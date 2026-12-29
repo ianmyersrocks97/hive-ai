@@ -131,3 +131,13 @@ def test_a_bounded_run_whose_end_is_not_confirmed_is_not_a_success(monkeypatch):
     monkeypatch.setattr(SW._CheckJob, "stop", lambda self, *a: real(self, *a) and False)
     with pytest.raises(OSError, match="not confirmed"):
         bounded.run_bounded([sys.executable, "-c", "print(42)"], timeout=60)
+
+
+def test_an_unconfirmed_timeout_leaves_no_input_on_disk(monkeypatch, tmp_path):
+    from hive import bounded
+    real = SW._CheckJob.stop
+    monkeypatch.setattr(SW._CheckJob, "stop", lambda self, *a: real(self, *a) and False)
+    for _ in range(5):
+        with pytest.raises(OSError, match="not confirmed"):
+            bounded.run_bounded([sys.executable, "-c", "import time; time.sleep(30)"], timeout=.08, input="private", temp_dir=tmp_path)
+    assert not list(tmp_path.iterdir())

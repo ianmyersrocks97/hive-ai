@@ -113,11 +113,15 @@ def _sweep(me):
             reaped = os.waitpid(-1, os.WNOHANG)[0]
         except ChildProcessError:
             return CLEAN   # the kernel's word, not the process list's: as subreaper, no child means no descendant
-        if reaped:
-            continue   # that may have been the last one: ask the kernel again before giving up
         if time.monotonic() > deadline:
+            if reaped:   # that may have been the last one: ask the kernel once more
+                try:
+                    os.waitpid(-1, os.WNOHANG)
+                except ChildProcessError:
+                    return CLEAN
             return "still alive: " + (", ".join(_named(me))[:1000] or "a child the process list does not show")
-        time.sleep(.01)
+        if not reaped:
+            time.sleep(.01)
 
 
 def _guard(parent, status, argv):
