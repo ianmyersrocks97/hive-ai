@@ -1,4 +1,5 @@
 import json, subprocess, sys
+from hive import local_profile as LP
 from hive import source_workflow as SW
 from hive import supervisor as SV
 from hive.storage import Store
@@ -17,7 +18,10 @@ def test_work_cli_documented_operations_on_a_scratch_store(tmp_path):
     assert hive(st, "work", "status")["jobs"] == []
     assert hive(st, "work", "pause")["control"]["pause"] is True and hive(st, "work", "resume")["control"]["pause"] is False
     idle = hive(st, "work", "idle")                                    # empty queue: one maintenance cycle runs through the same gate, no inference
-    assert idle["ran"] is True and idle["maintenance"]["state"] in ("COMPLETE", "YIELDED", "FAILED")
+    if LP.obs_running():                                              # a child process: the real PC decides, and background work yields to OBS
+        assert idle["ran"] is False and "OBS" in idle["why"]
+    else:
+        assert idle["ran"] is True and idle["maintenance"]["state"] in ("COMPLETE", "YIELDED", "FAILED")
     g = hive(st, "work", "grant", "--active-s", "60", "--authority", "test")
     assert g["ceilings"]["active_s"] == 960 and g["grants"][0]["authority"] == "test"
 

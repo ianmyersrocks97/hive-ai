@@ -471,6 +471,8 @@ def _chaos_kill(tmp, rng, trials):
                 p.wait()
                 kills += 1
                 halfway += _halfway(root)
+            else:
+                whole *= .7   # it finished before the kill (this PC got faster since the calm run): aim earlier, or a round can test nothing
         _sleep_fully(root)
         got = _end_state(root)
         if got != want:
