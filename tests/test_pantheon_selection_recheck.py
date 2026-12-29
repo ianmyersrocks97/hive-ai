@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import isolate
 
 from hive import lineage as L, pantheon_runtime as R
 from hive import pantheon_selection_bridge as B, pantheon_verification as V
@@ -45,8 +46,10 @@ def evidence_counts(store, trial):
 @pytest.fixture(scope="module")
 def completed(tmp_path_factory):
     root = tmp_path_factory.mktemp("independent-selection") / "synthetic-store"
-    trial = initialized(root)
-    result = B.run(root, trial["comparison"])
+    with pytest.MonkeyPatch.context() as mp:   # this runs before the autouse isolation
+        isolate(mp, tmp_path_factory)
+        trial = initialized(root)
+        result = B.run(root, trial["comparison"])
     assert result["evaluation"]["decision"] == "SELECTED"
     return root, trial, result
 

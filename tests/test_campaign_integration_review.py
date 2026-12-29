@@ -200,6 +200,9 @@ def test_postdispatch_model_id_error_retains_unknown_charge_and_blocks_replay(is
             raise M.Invalidated("unexpected model id in response")
     monkeypatch.setattr(M, "Model", Mismatched)
     monkeypatch.setattr(D, "loaded", lambda *args: True)
+    # the reservation reads the resident's context from LM Studio: inject it, like the model and the loaded check
+    monkeypatch.setattr(RL, "_harness_snapshot", lambda model_id, fixture=False, **kw: {"modelKey": model_id, "context_length": 32768, "parallel": 4,
+                                                                                       "config_sha256": "cfg-fixture", "identity_sha256": "instance-fixture"})
     with closing(Store(isolated_campaign)) as store:
         with pytest.raises(M.DispatchedError, match="reconciliation"):
             C._call(store, jid, "wrong-id", "checker", {})

@@ -5,7 +5,12 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _isolated_runtime(monkeypatch, tmp_path_factory):
-    import json, time
+    isolate(monkeypatch, tmp_path_factory)
+
+
+def isolate(monkeypatch, tmp_path_factory):
+    """Also for module-scoped fixtures, which run BEFORE the autouse fixture: call it inside pytest.MonkeyPatch.context()."""
+    import json, subprocess, time
     lim = tmp_path_factory.mktemp("campaign") / "limits.json"
     # Generic HTTP fixtures start on day zero; explicit expiry/day-cap tests
     # provide their own pinned limits and clock.
@@ -24,6 +29,14 @@ def _isolated_runtime(monkeypatch, tmp_path_factory):
     from hive import supervisor
     monkeypatch.setattr(supervisor, "_obs_active", lambda: False)  # nor depends on OBS being open on this PC
     monkeypatch.setattr(supervisor, "_idle_jobs", lambda: {"jobs": []})  # an idle step in a test stays idle
+    from hive import resource_leases
+    real_run, rows = subprocess.run, resource_leases._lms_resident_rows
+
+    def no_lms(*a, **k):
+        if subprocess.run is real_run: raise AssertionError("a test tried to read the real LM Studio inventory (lms ps)")
+        return rows(*a, **k)   # a test that fakes the lms process itself
+
+    monkeypatch.setattr(resource_leases, "_lms_resident_rows", no_lms)
     from hive import m2_model
     m2_model.init_attempts()  # the attempt ledger starts with a genesis line + head file (a missing ledger refuses every live call)
 
