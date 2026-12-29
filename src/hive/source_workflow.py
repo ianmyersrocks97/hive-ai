@@ -665,7 +665,7 @@ class _JobPopen(subprocess.Popen):
         k.CreateProcessW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p, V, V, ctypes.c_int, D, V, ctypes.c_wchar_p, V, V]
         k.CloseHandle.argtypes = [V]
         try:
-            if shell or startupinfo is not None or pass_fds: raise ValueError("shell, startupinfo and pass_fds are not supported by this launcher")   # never ignore them silently
+            if shell or startupinfo is not None or pass_fds or not close_fds: raise ValueError("shell, startupinfo, pass_fds and close_fds=False are not supported by this launcher")   # never ignore them silently
             sys.audit("subprocess.Popen", executable, args, cwd, env)
             executable, line, cwd, block = _launch_strings(args, executable, cwd, env)
             si, pi, size = _SIEX(), _PI(), ctypes.c_size_t()

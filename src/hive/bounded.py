@@ -15,7 +15,8 @@ MAX_OUT = 1 << 20
 def _kill_tree(p, job):
     """job = the Windows job p was created in, else None (POSIX)."""
     if job:
-        job.stop()   # terminates every member
+        if not job.stop():   # terminates every member; closing the handle was the last resort
+            raise OSError("the end of the run's processes is not confirmed: its job object did not read back empty")
     else:
         try:
             os.killpg(p.pid, 9)
@@ -26,7 +27,7 @@ def _kill_tree(p, job):
 
 def run_bounded(argv, *, timeout, cwd=None, input=None, max_out=MAX_OUT, temp_dir=None):
     """Run argv; returns (returncode, stdout, stderr, timed_out). On timeout, or any exit, the whole tree is killed and joined.
-    Fails closed (OSError, nothing started) when the child cannot be created inside its job object."""
+    Fails closed (OSError) when the child cannot be created inside its job object (nothing started), or when the end of the tree is not confirmed."""
     job = None
     if os.name == "nt":
         from .source_workflow import _CheckJob

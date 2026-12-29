@@ -92,8 +92,9 @@ def _children(me):
 def _named(me):
     for pid in _children(me):
         try:
-            with open(f"/proc/{pid}/comm", "rb") as f:
-                yield f"pid {pid} ({f.read().decode('utf-8', 'replace').strip()})"
+            with open(f"/proc/{pid}/stat", "rb") as f:   # "pid (name) state ...": D = stuck in the kernel, Z = dead but not collected
+                name, rest = f.read().rsplit(b")", 1)
+                yield f"pid {pid} ({name.split(b'(', 1)[1].decode('utf-8', 'replace')}, state {rest.split()[0].decode()})"
         except OSError:
             yield f"pid {pid}"
         yield from _named(pid)
@@ -112,10 +113,11 @@ def _sweep(me):
             reaped = os.waitpid(-1, os.WNOHANG)[0]
         except ChildProcessError:
             return CLEAN   # the kernel's word, not the process list's: as subreaper, no child means no descendant
+        if reaped:
+            continue   # that may have been the last one: ask the kernel again before giving up
         if time.monotonic() > deadline:
             return "still alive: " + (", ".join(_named(me))[:1000] or "a child the process list does not show")
-        if not reaped:
-            time.sleep(.01)
+        time.sleep(.01)
 
 
 def _guard(parent, status, argv):

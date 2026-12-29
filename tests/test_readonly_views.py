@@ -32,6 +32,17 @@ def test_a_view_reads_an_artifact_and_changes_nothing(stored, view):
     assert tree(root) == before
 
 
+def test_the_snapshot_cannot_add_or_delete_an_artifact_in_the_source(stored):
+    root, ref = stored
+    before = tree(root)
+    s = open_readonly(root)
+    try:
+        with pytest.raises(PermissionError): s.put_artifact({"new": 1})
+        with pytest.raises(PermissionError): s.unlink_artifact(ref)
+    finally: s.close()
+    assert tree(root) == before
+
+
 @pytest.mark.parametrize("view", VIEWS)
 def test_a_view_refuses_a_tampered_artifact(stored, view):
     root, ref = stored

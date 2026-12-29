@@ -36,6 +36,7 @@ def marker(tmp_path): return [sys.executable, "-c", f"open({str(tmp_path / 'ran'
     (dict(env={1: "a"}), TypeError),
     (dict(startupinfo=subprocess.STARTUPINFO() if os.name == "nt" else None), ValueError),
     (dict(shell=True), ValueError),
+    (dict(close_fds=False), ValueError),
 ])
 def test_what_popen_would_not_run_is_never_started(tmp_path, bad, error):
     bad = dict(bad)
@@ -122,3 +123,11 @@ def test_an_owner_that_dies_while_starting_leaves_no_process(tmp_path, who):
         assert ended, "a child outlived the owner that was starting it"
     finally:
         k.CloseHandle(h)
+
+
+def test_a_bounded_run_whose_end_is_not_confirmed_is_not_a_success(monkeypatch):
+    from hive import bounded
+    real = SW._CheckJob.stop
+    monkeypatch.setattr(SW._CheckJob, "stop", lambda self, *a: real(self, *a) and False)
+    with pytest.raises(OSError, match="not confirmed"):
+        bounded.run_bounded([sys.executable, "-c", "print(42)"], timeout=60)

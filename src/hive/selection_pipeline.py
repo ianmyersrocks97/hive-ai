@@ -598,6 +598,10 @@ def incumbent_route_decision(executor, task, requested_route, policy):
 
 # ---------------------------------------------------------------- read-only access + CLI
 class _ReadonlySnapshot(Store):
+    # The database is a private copy, but self.artifacts is the real folder.
+    def put_artifact(self, value): raise PermissionError("read-only snapshot")
+    def unlink_artifact(self, ref): raise PermissionError("read-only snapshot")
+
     def close(self):
         try:
             self.db.close()

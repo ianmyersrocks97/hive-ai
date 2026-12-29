@@ -14,7 +14,7 @@ import json
 import re
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from . import operator_runtime as O
 from .bounded import run_bounded
@@ -98,7 +98,7 @@ _RESERVED = re.compile(r"^(report\.json|s\d+\..*)$", re.I)
 def _rel(p):
     """A repo-relative path with no escape from the repo, or Refused."""
     q = Path(str(p).partition("#")[0])
-    if q.anchor or q.is_absolute() or ".." in q.parts:
+    if q.anchor or PureWindowsPath(q).anchor or ".." in q.parts:   # a Windows root is refused on every system
         raise Refused(f"contract path escapes the repo: {str(p)[:80]}")
     return q
 

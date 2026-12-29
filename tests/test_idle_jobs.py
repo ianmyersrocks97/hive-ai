@@ -123,8 +123,10 @@ def test_a_returning_person_stops_the_job_quickly(store, pc, monkeypatch):
         back.append(now)
         return 0
     monkeypatch.setattr(IJ, "idle_seconds", idle)
+    settle, gone = IJ._settle, []   # called once the job's processes are confirmed gone; the record's own disk write may be slow
+    monkeypatch.setattr(IJ, "_settle", lambda *a: (gone.append(time.monotonic()), settle(*a)))
     run = IJ.run_one(store, cfg(job("DEEP_SLEEP")), NEVER)
-    assert run["result"] == "yielded" and time.monotonic() - back[0] < .5
+    assert run["result"] == "yielded" and gone[0] - back[0] < .5
     st = store.get(IJ.STATE + "hive.test")
     assert not st.get("fails") and "last_ok" not in st
 
