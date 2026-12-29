@@ -261,10 +261,10 @@ def test_job_confines_child_and_grandchild_and_kill_takes_both(tmp_path):
 def test_assignment_failure_means_the_child_never_ran(tmp_path):
     job = AR.ChildJob(tmp_path / "ev.jsonl")
     ran = tmp_path / "ran.txt"
-    job._assign = lambda p: 0  # the OS refuses the assignment
-    with pytest.raises(OSError, match="never ran"): job.start([PY, "-B", "-c", f"open({str(ran)!r},'w').write('x')"], dict(os.environ), None, "harmless")
+    job._job.close()  # no job to create the child in: the OS must refuse, not start it outside one
+    with pytest.raises(OSError): job.start([PY, "-B", "-c", f"open({str(ran)!r},'w').write('x')"], dict(os.environ), None, "harmless")
     time.sleep(1.5)
-    assert not ran.exists()  # created suspended and killed before it executed one instruction
+    assert not ran.exists()  # never created
     assert [json.loads(l)["event"] for l in (tmp_path / "ev.jsonl").read_text().splitlines()] == ["refused"]
     assert job.records() == [] and job.confirm_exited() is True
 

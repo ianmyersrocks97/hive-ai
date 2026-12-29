@@ -485,14 +485,14 @@ def worker_argv(python, args):
 
 
 class ChildJob:
-    """ONE Windows Job Object (existing repo helper experiment_compare._new_job: JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, no breakaway) for every child of one operation.
-    Each child is created SUSPENDED, assigned to the job, its identity (pid + start token + argv digest + CUDA env) appended to the evidence file, and only then resumed, so it
+    """ONE Windows Job Object (source_workflow._CheckJob: JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, no breakaway) for every child of one operation.
+    Each child is created SUSPENDED and already inside the job, its identity (pid + start token + argv digest + CUDA env) appended to the evidence file, and only then resumed, so it
     executes nothing outside the job and descendants inherit membership. Closing the handle (explicitly, or by the OS when the owner dies) kills the whole tree: owner death
-    means child death. Fails closed (OSError, child killed and never run) when assignment fails. Windows only."""
+    means child death. Fails closed (OSError, nothing started) when it cannot be created inside the job. Windows only."""
     def __init__(self, evidence_path=None):
         if os.name != "nt": raise OSError("kill-on-close job objects need Windows: refusing to spawn unconfined children")
-        from .experiment_compare import _new_job
-        self._assign, self._close = _new_job()
+        from .source_workflow import _CheckJob
+        self._job = _CheckJob()
         self.evidence_path, self.records_, self._procs, self.closed, self._lock = evidence_path, [], [], False, threading.Lock()
 
     def _evidence(self, rec):
@@ -511,10 +511,9 @@ class ChildJob:
             p, rec = None, {"role": role, "argv_sha256": MR.digest([str(x) for x in argv]), "env_CUDA_VISIBLE_DEVICES": (env or {}).get("CUDA_VISIBLE_DEVICES"), "created_suspended": True, "at": time.time()}
             try:
                 out = f if f else (subprocess.PIPE if piped else None)
-                p = subprocess.Popen(argv, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT if out is not None else None,
+                p = self._job.popen(argv, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT if out is not None else None,
                                      creationflags=BELOW_NORMAL | NO_WINDOW | CREATE_SUSPENDED)
                 rec.update(pid=p.pid, start_token=_start_token(p.pid))
-                if not self._assign(p): raise OSError("child could not be assigned to the job object; it never ran")
                 rec["job_assigned_before_resume"] = True
                 self._evidence(dict(rec, event="assigned"))   # identity on disk BEFORE the child executes one instruction
                 _resume_process(p)
@@ -533,7 +532,7 @@ class ChildJob:
         """Close the job handle: the OS kills every process in it, descendants included. Idempotent; safe from the yield-monitor thread."""
         with self._lock:
             if not self.closed:
-                self.closed = True; self._close()
+                self.closed = True; self._job.close()
 
     def confirm_exited(self, timeout=60):
         """Kill, then wait for every direct child; records each exit code. True only when all exited (descendants die with the job)."""

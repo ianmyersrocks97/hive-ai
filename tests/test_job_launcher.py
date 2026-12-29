@@ -80,3 +80,45 @@ def test_a_malformed_check_never_passes(tmp_path, spec):
 def test_a_check_may_override_an_inherited_name_in_another_case(tmp_path):
     res = check(tmp_path, {"argv": [sys.executable, "-c", "import os, sys; sys.exit(os.environ['PATHEXT'] != '.HIVE')"], "env": {"PathExt": ".HIVE"}})
     assert res["status"] == "PASS"
+
+
+# ---- the other two places that start a process and must own it from the first instant
+SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
+DIES_WHILE_STARTING = """import ctypes, os, pathlib, subprocess, sys
+sys.path.insert(0, sys.argv[1])
+from hive import adapter_runtime, bounded
+real = subprocess.Handle
+def die_on_the_process_handle(h):
+    pid = ctypes.WinDLL('kernel32').GetProcessId(ctypes.c_void_p(int(h)))   # 0 for the pipe and file handles
+    if pid:
+        pathlib.Path(sys.argv[2]).write_text(str(pid))
+        os._exit(3)
+    return real(h)
+argv = [sys.executable, '-c', 'import time; time.sleep(60)']
+if sys.argv[3] == 'bounded':
+    subprocess.Handle = die_on_the_process_handle
+    bounded.run_bounded(argv, timeout=60)
+else:
+    job = adapter_runtime.ChildJob()
+    subprocess.Handle = die_on_the_process_handle
+    job.start(argv, dict(os.environ), None, 'harmless')
+"""
+
+
+@pytest.mark.parametrize("who", ["bounded", "adapter"])
+def test_an_owner_that_dies_while_starting_leaves_no_process(tmp_path, who):
+    import ctypes
+    assert subprocess.run([sys.executable, "-c", DIES_WHILE_STARTING, SRC, str(tmp_path / "pid"), who], timeout=60).returncode == 3
+    k = ctypes.WinDLL("kernel32")
+    k.OpenProcess.restype = ctypes.c_void_p
+    h = k.OpenProcess(0x00100000 | 1, False, int((tmp_path / "pid").read_text()))   # SYNCHRONIZE | TERMINATE
+    if not h:
+        return
+    h = ctypes.c_void_p(h)
+    try:
+        ended = k.WaitForSingleObject(h, 5000) == 0
+        if not ended:
+            k.TerminateProcess(h, 1)   # our own stranded child
+        assert ended, "a child outlived the owner that was starting it"
+    finally:
+        k.CloseHandle(h)

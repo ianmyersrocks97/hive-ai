@@ -19,6 +19,7 @@ from hive import discovery as D  # noqa: E402
 from hive import experiment_compare as EC  # noqa: E402
 from hive import goal_runner as G  # noqa: E402
 from hive import operator_runtime as O  # noqa: E402
+from hive import source_workflow as SW  # noqa: E402
 from hive.operator_runtime import Refused, _sha  # noqa: E402
 from hive.storage import Store  # noqa: E402
 from test_capability_admission import auth, store  # noqa: E402,F401  (fixtures)
@@ -134,25 +135,35 @@ def test_discovered_verifier_is_clamped_to_the_goal_deadline(auth, store, monkey
 
 
 # ---------------------------------------------------------------- 4. job object: fail closed, never leak
+def _closing(monkeypatch, handle=True):
+    """Record closes of the check job; handle=False makes the OS refuse to create the child inside it."""
+    closed = []
+    class Job(SW._CheckJob):
+        def __init__(self):
+            super().__init__()
+            if not handle: super().close()
+        def close(self):
+            closed.append(1); super().close()
+    monkeypatch.setattr(SW, "_CheckJob", Job)
+    return closed
+
+
 @pytest.mark.skipif(os.name != "nt", reason="Windows job objects")
-def test_failed_job_assignment_kills_the_child_and_closes_the_job(tmp_path, monkeypatch):
-    closed, late = [], tmp_path / "late.txt"
-    monkeypatch.setattr(EC, "_new_job", lambda: (lambda p: 0, lambda: closed.append(1)))
-    child = f"import time;time.sleep(3);open({str(late)!r},'w').write('x')"
+def test_a_job_that_cannot_hold_the_child_starts_nothing_and_is_closed(tmp_path, monkeypatch):
+    closed, late = _closing(monkeypatch, handle=False), tmp_path / "late.txt"
     with pytest.raises(OSError):
-        bounded.run_bounded([sys.executable, "-c", child], timeout=20)
-    assert closed == [1]
-    time.sleep(4)
+        bounded.run_bounded([sys.executable, "-c", f"open({str(late)!r},'w').write('x')"], timeout=20)
+    assert closed
+    time.sleep(2)
     assert not late.exists()
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows job objects")
 def test_job_handle_is_closed_when_popen_raises(monkeypatch):
-    closed = []
-    monkeypatch.setattr(EC, "_new_job", lambda: (lambda p: 1, lambda: closed.append(1)))
+    closed = _closing(monkeypatch)
     with pytest.raises(OSError):
         bounded.run_bounded(["definitely-not-a-program-xyz"], timeout=5)
-    assert closed == [1]
+    assert closed
 
 
 # ---------------------------------------------------------------- 5. _rel
