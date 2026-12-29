@@ -453,11 +453,17 @@ class Supervisor:
         return "idle"
 
     def _idle_job(self):
-        """One due idle job. These carry their own OBS rule (light sleep may run beside it), so only the queue, pause and STOP are asked here."""
+        """One due idle job. These carry their own OBS rule (light sleep may run beside it), so only the queue, pause and STOP are asked here, and the owner's switch while a job runs."""
         from . import idle_jobs as IJ
         held_or_waiting = lambda: bool(self.s.get(CTL, {}).get("maintenance_hold")) or self._queue_waiting()   # a hold set during a job ends it too
+
+        def switched_off():
+            try:
+                return not _idle_jobs()["enabled"]
+            except Exception:   # a switch that cannot be read is off
+                return True
         try:
-            return IJ.run_one(self.s, _idle_jobs(), held_or_waiting, self.clock) is not None
+            return IJ.run_one(self.s, _idle_jobs(), held_or_waiting, self.clock, switched_off) is not None
         except Exception as e:  # one visible record per distinct error: a bad manifest never ends the supervisor
             error = f"{type(e).__name__}: {str(e)[:300]}"
             key = "supervisor/idle-errors/" + _sha(error)

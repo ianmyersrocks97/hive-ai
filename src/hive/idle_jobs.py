@@ -6,6 +6,7 @@ DEEP_SLEEP    no input for 30 min                        yes, if the job allows 
 DREAM_COMPUTE no input for 2 h, or the dream window      never
 
 A job is `python -m hive.<module> ... --store ROOT` in a child process. Work that yields is killed, so every job must commit its own steps and resume.
+The child and everything it starts are contained (hive.contained): STOP, a timeout, the switch, a normal end or a dead supervisor ends all of it.
 Exit 75 means "not now, try later" (a model is not loaded, a budget is used up): that is waiting, not failing.
 Anything that cannot be measured counts as busy."""
 from __future__ import annotations
@@ -20,6 +21,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from . import contained
 from . import local_profile as LP
 from .operator_runtime import _sha, _txn
 
@@ -82,7 +84,11 @@ def in_window(window, now):
 def idle_seconds():
     """Seconds since the last key or mouse input, or None when this PC cannot say."""
     if os.name != "nt":
-        return None   # ponytail: no Linux source yet, so only light sleep runs there; ask logind IdleSinceHint on Troll OS
+        global _logind
+        at, answer = _logind
+        if at is None or time.monotonic() - at > 1:
+            at, answer = _logind = time.monotonic(), _logind_idle_seconds()
+        return answer
 
     class Info(ctypes.Structure):
         _fields_ = [("size", ctypes.c_uint), ("tick", ctypes.c_uint)]
@@ -90,6 +96,39 @@ def idle_seconds():
     if not ctypes.windll.user32.GetLastInputInfo(ctypes.byref(info)):
         return None
     return ((ctypes.windll.kernel32.GetTickCount() - info.tick) & 0xFFFFFFFF) / 1000
+
+
+_logind = (None, None)   # (asked at, answer): a running job asks 20 times a second, and each answer costs three processes
+
+
+def _ask(*argv):
+    return subprocess.run(argv, capture_output=True, text=True, check=True, timeout=5).stdout
+
+
+def _logind_idle_seconds():
+    """Linux: how long logind has called this machine AND its desktop idle, or None when it cannot say.
+    GNOME sets the hint once its screen-blank delay has passed, so this reads low by that delay, and never idle when blanking is off."""
+    try:
+        mono = "IdleSinceHintMonotonic"
+        hint, since = _ask("busctl", "--system", "get-property", "org.freedesktop.login1", "/org/freedesktop/login1",
+                           "org.freedesktop.login1.Manager", "IdleHint", mono).split("\n")[:2]
+        if hint != "b true":
+            return 0 if hint == "b false" else None
+        stamps, desktops = [int(since.removeprefix("t "))], 0
+        for line in _ask("loginctl", "list-sessions", "--no-legend").splitlines():
+            s = dict(x.split("=", 1) for x in _ask("loginctl", "show-session", line.split()[0], "-p", "Type", "-p", "Class", "-p", "Active",
+                                                   "-p", "IdleHint", "-p", mono).splitlines())
+            if s["Type"] in ("wayland", "x11") and s["Class"] == "user" and s["Active"] == "yes":
+                if s["IdleHint"] != "yes":
+                    return 0
+                stamps.append(int(s[mono]))
+                desktops += 1
+        # without a desktop session nothing reports input, and logind calls such a machine idle
+        if not desktops or min(stamps) <= 0:
+            return None
+        return max(0, time.clock_gettime(time.CLOCK_MONOTONIC) - max(stamps) / 1e6)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError):
+        return None
 
 
 def gpu():
@@ -183,15 +222,20 @@ def release(s, job_id):
         s.set(STATE + job_id, st)
 
 
+def _command(s, job):
+    return [sys.executable, "-m", *job["execution"]["command"], "--store", str(s.root)]
+
+
 def _child(s, job, log):
+    """-> (Popen, end): see contained.start."""
     low = {"creationflags": subprocess.IDLE_PRIORITY_CLASS | subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {"preexec_fn": lambda: os.nice(15)}
     env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(Path(__file__).resolve().parents[1]), *filter(None, [os.environ.get("PYTHONPATH")])]))
-    return subprocess.Popen([sys.executable, "-m", *job["execution"]["command"], "--store", str(s.root)],
+    return contained.start(_command(s, job),
                             stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=env, **low)
 
 
-def run_one(s, cfg, waiting, clock=time.time):
-    """Run the first due job that may run now. -> its run record, or None when nothing did."""
+def run_one(s, cfg, waiting, clock=time.time, off=lambda: False):
+    """Run the first due job that may run now. -> its run record, or None when nothing did. off() = the owner switched the jobs off meanwhile."""
     if not cfg["enabled"]:
         return None
     now = clock()
@@ -201,12 +245,14 @@ def run_one(s, cfg, waiting, clock=time.time):
     start = looked = time.monotonic()
     reason = result = None
     with tempfile.TemporaryFile() as log:
-        p = _child(s, job, log)
+        p, end = _child(s, job, log)
         try:
             while p.poll() is None:
                 t = time.monotonic()
                 if t - start > job["schedule"]["timeout_seconds"]:
                     result = "timeout"
+                elif off():
+                    result, reason = "yielded", "switched off"
                 elif waiting():
                     result, reason = "yielded", "work is waiting"
                 elif not quiet(job, cfg, clock()):
@@ -218,9 +264,7 @@ def run_one(s, cfg, waiting, clock=time.time):
                     break
                 time.sleep(POLL_S)
         finally:   # also when the supervisor itself is stopped: never leave a job behind
-            if p.poll() is None:
-                p.kill()   # ponytail: Windows also ends what the job started through bounded.run_bounded (its job object closes); on Linux give the job a cgroup
-            p.wait()
+            end()   # also after a normal finish: nothing the job started stays behind
         if result is None:
             result = {0: "ok", DEFERRED: "deferred"}.get(p.returncode, "failed")
         if result in ("failed", "deferred"):

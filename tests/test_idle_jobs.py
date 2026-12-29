@@ -1,14 +1,17 @@
 """Idle job tiers, OBS rules, preemption and quarantine (hive.idle_jobs). Real child processes; the PC's own state is faked."""
 import copy
 import os
+import signal
 import subprocess
 import sys
 import time
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from hive import idle_jobs as IJ
+from hive import idle_work as IW
 from hive import supervisor as SV
 from hive.storage import Store
 
@@ -38,8 +41,7 @@ def job(tier="LIGHT_SLEEP", **kw):
     return {**copy.deepcopy(IJ.load()["jobs"][0]), "job_id": "hive.test", "tier": tier, **kw}
 
 
-def child(monkeypatch, code):
-    monkeypatch.setattr(IJ, "_child", lambda s, j, log: subprocess.Popen([sys.executable, "-c", code], stdout=log, stderr=log))
+def child(monkeypatch, code): command(monkeypatch, code)
 
 
 def allowed(*jobs): return [IJ.quiet(j, cfg(j), time.time()) and IJ.why_not(j, cfg(j)) is None for j in jobs]
@@ -179,10 +181,10 @@ def test_a_hold_set_during_a_job_ends_it(tmp_path, pc, monkeypatch, flag):
     monkeypatch.setattr(SV, "_idle_jobs", lambda: cfg(job(schedule={"min_interval_hours": 1, "preferred_window": "any_idle", "timeout_seconds": 20})))
     sv = SV.Supervisor(tmp_path / "s")
 
-    def start(s, j, log):
+    def start(s, j):
         SV.control_flags(sv.s, **{flag: True})
-        return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], stdout=log, stderr=log)
-    monkeypatch.setattr(IJ, "_child", start)
+        return [sys.executable, "-c", "import time; time.sleep(60)"]
+    monkeypatch.setattr(IJ, "_command", start)
     try:
         sv.step()
         assert sv.s.get(IJ.STATE + "hive.test")["runs"][0]["result"] == "yielded"
@@ -209,13 +211,160 @@ def test_waiting_for_a_model_is_not_a_failure_and_unused_drafts_slow_a_job(store
     assert IJ.due(store, c, now[0] + 3 * 3600) == [] and len(IJ.due(store, c, now[0] + 4 * 3600)) == 1
 
 
-@pytest.mark.skipif(os.name != "nt", reason="job objects")
-def test_a_stopped_job_takes_its_own_children_with_it(store, pc, monkeypatch, tmp_path):
-    mark = tmp_path / "alive"
-    grandchild = f"import time, pathlib\nwhile True: pathlib.Path({str(mark)!r}).write_text(str(time.time())); time.sleep(.05)"
-    child(monkeypatch, f"import sys; sys.path[:0] = {sys.path!r}\nfrom hive.bounded import run_bounded; run_bounded([sys.executable, '-c', {grandchild!r}], timeout=60)")
-    IJ.run_one(store, cfg(job()), lambda: mark.exists())
+# ---------------------------------------------------------------- containment: STOP, timeout and a dead supervisor end everything the job started
+# Each grandchild detaches itself (own session on Linux, detached process on Windows) and beats into its own file, named after its pid.
+GRANDCHILD = """import os, pathlib, sys, time
+beat = pathlib.Path(sys.argv[1]) / str(os.getpid())
+for _ in range(2400):   # ends by itself after two minutes, whatever happens to the test
+    beat.write_text(str(time.time())); time.sleep(.05)
+"""
+
+
+def spawner(mark, then="time.sleep(60)"):
+    """Code for a job that starts a grandchild, waits until it beats, then does `then`."""
+    detach = "creationflags=0x00000008 | 0x00000200" if os.name == "nt" else "start_new_session=True"
+    return (f"import os, pathlib, subprocess, sys, time\nm = pathlib.Path({str(mark)!r}); m.mkdir(exist_ok=True)\n"
+            f"g = subprocess.Popen([sys.executable, '-c', {GRANDCHILD!r}, str(m)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, {detach})\n"
+            f"n = len(list(m.iterdir()))\n"
+            f"while len(list(m.iterdir())) == n and n == 0: time.sleep(.02)\n{then}")
+
+
+def reap(mark):
+    """Kill every grandchild that still beats (by the pid in its file name, so only our own live ones) and return those pids."""
+    before = {f: f.stat().st_mtime_ns for f in mark.iterdir()}
+    time.sleep(.6)
+    alive = [int(f.name) for f, at in before.items() if f.stat().st_mtime_ns != at]
+    for pid in alive:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+    return alive
+
+
+def gone(mark):
+    assert any(mark.iterdir()), "no grandchild ever started"
     time.sleep(.5)
-    before = mark.read_text()
-    time.sleep(.5)
-    assert mark.read_text() == before
+    return not reap(mark)
+
+
+@pytest.fixture
+def mark(tmp_path):
+    m = tmp_path / "beat"
+    m.mkdir()
+    yield m
+    reap(m)   # also when a test failed half way
+
+
+def started(m): return any(m.iterdir())
+
+
+def command(monkeypatch, code): monkeypatch.setattr(IJ, "_command", lambda s, j: [sys.executable, "-c", code])
+
+
+def slow(seconds): return job(schedule={"min_interval_hours": 1, "preferred_window": "any_idle", "timeout_seconds": seconds})
+
+
+def test_stop_ends_the_whole_tree(tmp_path, pc, monkeypatch, mark):
+    monkeypatch.setattr(SV, "_idle_jobs", lambda: cfg(slow(20)))
+    sv = SV.Supervisor(tmp_path / "s")
+    command(monkeypatch, spawner(mark, f"pathlib.Path({str(sv.root / 'STOP')!r}).touch(); time.sleep(60)"))
+    try:
+        sv.step()
+        assert sv.s.get(IJ.STATE + "hive.test")["runs"][0]["result"] == "yielded"
+        assert gone(mark)
+    finally:
+        sv.close()
+
+
+@pytest.mark.parametrize("then,result", [("time.sleep(60)", "timeout"), ("", "ok")])
+def test_a_timeout_or_a_finished_job_ends_the_whole_tree(store, pc, monkeypatch, mark, then, result):
+    command(monkeypatch, spawner(mark, then))
+    assert IJ.run_one(store, cfg(slow(5)), NEVER)["result"] == result
+    assert gone(mark)
+
+
+def test_a_dead_supervisor_takes_the_whole_tree(tmp_path, mark):
+    fake_supervisor = (f"import os, pathlib, sys\nsys.path[:0] = {sys.path!r}\nfrom hive import idle_jobs as IJ\nfrom hive.storage import Store\n"
+                       f"IJ.idle_seconds, IJ.obs_open = lambda: 0, lambda: False\n"
+                       f"IJ._command = lambda s, j: [sys.executable, '-c', {spawner(mark)!r}]\n"
+                       f"pathlib.Path({str(tmp_path / 'pid')!r}).write_text(str(os.getpid()))\n"
+                       f"job = {{**IJ.load()['jobs'][0], 'job_id': 'hive.test'}}\n"
+                       f"IJ.run_one(Store({str(tmp_path / 's')!r}), {{**IJ.load(), 'enabled': True, 'jobs': [job]}}, lambda: False)\n")
+    p = subprocess.Popen([sys.executable, "-c", fake_supervisor])
+    try:
+        end = time.monotonic() + 90
+        while not started(mark):
+            assert p.poll() is None and time.monotonic() < end, "the job never started"
+            time.sleep(.05)
+        os.kill(int((tmp_path / "pid").read_text()), getattr(signal, "SIGKILL", signal.SIGTERM))   # no chance to clean up
+        p.wait(10)
+        assert gone(mark)
+    finally:
+        if p.poll() is None:
+            p.kill()
+            p.wait()
+
+
+def test_switching_the_jobs_off_stops_the_running_one(tmp_path, pc, monkeypatch, mark):
+    command(monkeypatch, spawner(mark))
+
+    def switch():
+        return cfg(slow(8), enabled=not started(mark))   # the owner switches off once the job is under way
+    monkeypatch.setattr(SV, "_idle_jobs", switch)
+    sv = SV.Supervisor(tmp_path / "s")
+    try:
+        sv.step()
+        run = sv.s.get(IJ.STATE + "hive.test")["runs"][0]
+        assert (run["result"], run["why"]) == ("yielded", "switched off")
+        assert gone(mark)
+    finally:
+        sv.close()
+
+
+@pytest.mark.parametrize("what", ["worker", "sleep"])
+def test_the_chaos_job_starts_nothing_that_can_outlive_it(tmp_path, monkeypatch, mark, what):
+    monkeypatch.setattr(IW, "PY", [sys.executable, "-c", spawner(mark, "print('claimed', flush=True)" + ("; time.sleep(60)" if what == "worker" else ""))])
+    if what == "worker":
+        IW._chaos_worker(tmp_path)
+    else:
+        IW._sleep_fully(tmp_path)
+    assert gone(mark)
+
+
+# ---------------------------------------------------------------- Linux: logind says whether the person is away
+def logind(monkeypatch, manager=("b true", "t 100000000"), sessions={"1": ("wayland", "user", "yes", "yes", "400000000")}, fail=False):
+    """Fake busctl and loginctl. CLOCK_MONOTONIC reads 1000 s."""
+    def run(argv, **kw):
+        if fail:
+            raise OSError("no logind")
+        if argv[0] == "busctl":
+            out = "\n".join(manager)
+        elif argv[1] == "list-sessions":
+            out = "".join(f"{i} 1000 person seat0 tty2\n" for i in sessions)
+        else:
+            out = "".join(f"{k}={v}\n" for k, v in zip(("Type", "Class", "Active", "IdleHint", "IdleSinceHintMonotonic"), sessions[argv[2]]))
+        return SimpleNamespace(stdout=out)
+    monkeypatch.setattr(IJ.subprocess, "run", run)
+    monkeypatch.setattr(IJ.time, "clock_gettime", lambda c: 1000.0, raising=False)
+    monkeypatch.setattr(IJ.time, "CLOCK_MONOTONIC", 1, raising=False)
+
+
+def test_logind_counts_the_shortest_idle(monkeypatch):
+    logind(monkeypatch)
+    assert IJ._logind_idle_seconds() == 600   # the desktop says 600 s, the whole machine 900 s
+
+
+@pytest.mark.parametrize("seat,expected", [
+    (dict(manager=("b false", "t 100000000")), 0),                                             # something is in use
+    (dict(sessions={"1": ("wayland", "user", "yes", "no", "400000000")}), 0),                   # the desktop is in use
+    (dict(sessions={"1": ("tty", "user", "yes", "yes", "400000000")}), None),                   # no desktop: logind calls an empty machine idle
+    (dict(sessions={}), None),
+    (dict(sessions={"1": ("wayland", "greeter", "yes", "yes", "400000000")}), None),
+    (dict(sessions={"1": ("wayland", "user", "no", "yes", "400000000")}), None),
+    (dict(sessions={"1": ("wayland", "user", "yes", "yes", "0")}), None),
+    (dict(manager=("nonsense",)), None),
+    (dict(fail=True), None)])
+def test_logind_in_doubt_is_not_idle(monkeypatch, seat, expected):
+    logind(monkeypatch, **seat)
+    assert IJ._logind_idle_seconds() == expected

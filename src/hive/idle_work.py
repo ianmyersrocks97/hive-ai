@@ -29,6 +29,7 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from . import contained
 from . import idle_jobs as IJ
 from . import sleep_cycle as SC
 from .bounded import run_bounded
@@ -423,12 +424,17 @@ def _sandbox(root):
 
 
 def _here(): return dict(os.environ, PYTHONPATH=str(REPO / "src"))
-def _sleep_child(root, what): return subprocess.Popen([*PY, "-m", "hive.sleep_cycle", what, "--store", str(root)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=_here())
+def _sleep_child(root, what): return contained.start([*PY, "-m", "hive.sleep_cycle", what, "--store", str(root)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=_here())
 
 
 def _sleep_fully(root):
     for what in ("light", "deep"):
-        if _sleep_child(root, what).wait(120):
+        p, end = _sleep_child(root, what)
+        try:
+            code = p.wait(120)
+        finally:
+            end()
+        if code:
             raise RuntimeError(f"{what} sleep failed in the sandbox")
 
 
@@ -463,16 +469,17 @@ def _chaos_kill(tmp, rng, trials):
         root = tmp / f"kill-{n}"
         shutil.copytree(tmp / "start", root)
         for what in ("light", "deep", "deep"):
-            p = _sleep_child(root, what)
+            p, end = _sleep_child(root, what)
             try:
                 p.wait(rng.uniform(.3, 1) * whole)
             except subprocess.TimeoutExpired:
-                p.kill()
-                p.wait()
+                end()
                 kills += 1
                 halfway += _halfway(root)
             else:
                 whole *= .7   # it finished before the kill (this PC got faster since the calm run): aim earlier, or a round can test nothing
+            finally:
+                end()
         _sleep_fully(root)
         got = _end_state(root)
         if got != want:
@@ -486,15 +493,14 @@ def _chaos_worker(tmp):
     try:
         job = s.enqueue({"n": 1})
         code = f"import time\nfrom hive.storage import Store\ns = Store({str(s.root)!r}); s.claim('w'); print('claimed', flush=True); time.sleep(60)"
-        p = subprocess.Popen([*PY, "-c", code], stdout=subprocess.PIPE, text=True, env=_here())
+        p, end = contained.start([*PY, "-c", code], stdout=subprocess.PIPE, text=True, env=_here())
         try:
             if p.stdout.readline().strip() != "claimed":
                 return "the worker could not claim the job"
             if s.recover():
                 return "a job was taken from a living worker"
         finally:
-            p.kill()
-            p.wait()
+            end()
             p.stdout.close()
         if s.recover() != [job] or s.get_job(job)["state"] != "QUEUED":
             return "a dead worker's job was not returned to the queue"
