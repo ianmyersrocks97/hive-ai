@@ -624,14 +624,66 @@ class _JAccounting(ctypes.Structure):
                 ("TotalTerminatedProcesses", ctypes.c_uint32)]
 
 
+class _SIEX(ctypes.Structure):   # STARTUPINFOEXW
+    _fields_ = [("cb", ctypes.c_uint32), ("r1", ctypes.c_void_p), ("desktop", ctypes.c_void_p), ("title", ctypes.c_void_p), ("geometry", ctypes.c_uint32 * 7),
+                ("flags", ctypes.c_uint32), ("show", ctypes.c_uint16), ("r2", ctypes.c_uint16), ("r3", ctypes.c_void_p),
+                ("stdin", ctypes.c_void_p), ("stdout", ctypes.c_void_p), ("stderr", ctypes.c_void_p), ("attributes", ctypes.c_void_p)]
+
+
+class _PI(ctypes.Structure):   # PROCESS_INFORMATION
+    _fields_ = [("process", ctypes.c_void_p), ("thread", ctypes.c_void_p), ("pid", ctypes.c_uint32), ("tid", ctypes.c_uint32)]
+
+
+class _JobPopen(subprocess.Popen):
+    """Windows: a Popen whose process is created INSIDE the job (PROC_THREAD_ATTRIBUTE_JOB_LIST). The stdlib's CreateProcess cannot pass that attribute, and assigning
+    after creation leaves an instant in which our death strands a process outside the job. Fails with OSError rather than start anything outside it."""
+    def __init__(self, argv, *, job, **kw):
+        self._job = job
+        super().__init__(argv, **kw)
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds, pass_fds, cwd, env, startupinfo, creationflags, shell,
+                       p2cread, p2cwrite, c2pread, c2pwrite, errread, errwrite, *posix_only):
+        V, D, k = ctypes.c_void_p, ctypes.c_uint32, ctypes.WinDLL("kernel32", use_last_error=True)
+        k.InitializeProcThreadAttributeList.argtypes = [V, D, D, ctypes.POINTER(ctypes.c_size_t)]
+        k.UpdateProcThreadAttribute.argtypes = [V, D, ctypes.c_size_t, V, ctypes.c_size_t, V, V]
+        k.DeleteProcThreadAttributeList.argtypes = [V]
+        k.CreateProcessW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p, V, V, ctypes.c_int, D, V, ctypes.c_wchar_p, V, V]
+        k.CloseHandle.argtypes = [V]
+        try:
+            si, pi, size = _SIEX(), _PI(), ctypes.c_size_t()
+            si.cb = ctypes.sizeof(si)
+            inherit = []
+            if -1 not in (p2cread, c2pwrite, errwrite):
+                si.flags, si.stdin, si.stdout, si.stderr = 0x100, int(p2cread), int(c2pwrite), int(errwrite)   # STARTF_USESTDHANDLES
+                inherit = self._filter_handle_list([int(p2cread), int(c2pwrite), int(errwrite)])
+            lists = [(0x2000D, (V * 1)(self._job))] + ([(0x20002, (V * len(inherit))(*inherit))] if inherit else [])   # JOB_LIST, HANDLE_LIST
+            k.InitializeProcThreadAttributeList(None, len(lists), 0, ctypes.byref(size))
+            buf = ctypes.create_string_buffer(size.value)
+            if not k.InitializeProcThreadAttributeList(buf, len(lists), 0, ctypes.byref(size)): raise ctypes.WinError(ctypes.get_last_error())
+            try:
+                for attribute, value in lists:
+                    if not k.UpdateProcThreadAttribute(buf, 0, attribute, value, ctypes.sizeof(value), None, None): raise ctypes.WinError(ctypes.get_last_error())
+                si.attributes = ctypes.addressof(buf)
+                block = None if env is None else ctypes.create_unicode_buffer("".join(f"{n}={v}\0" for n, v in sorted(env.items(), key=lambda i: i[0].upper())) + "\0")
+                line = ctypes.create_unicode_buffer(args if isinstance(args, str) else subprocess.list2cmdline(args))
+                if not k.CreateProcessW(executable, line, None, None, bool(inherit), creationflags | 0x80000 | 0x400,   # EXTENDED_STARTUPINFO, UNICODE_ENVIRONMENT
+                                        block, None if cwd is None else os.fsdecode(cwd), ctypes.byref(si), ctypes.byref(pi)):
+                    raise ctypes.WinError(ctypes.get_last_error())
+            finally:
+                k.DeleteProcThreadAttributeList(buf)
+        finally:
+            self._close_pipe_fds(p2cread, p2cwrite, c2pread, c2pwrite, errread, errwrite)
+        self._child_created, self._handle, self.pid = True, subprocess.Handle(pi.process), pi.pid
+        k.CloseHandle(pi.thread)
+
+
 class _CheckJob:
-    """Process ownership for ONE check. Windows: a kill-on-close Job Object with no breakaway; the child is created SUSPENDED, assigned, then resumed, so every descendant (detached
-    or orphaned included) is a member from its first instruction. stop() terminates the job and returns True only on a positive read-back of ActiveProcesses == 0; the handle is closed
+    """Process ownership for ONE check. Windows: a kill-on-close Job Object with no breakaway; the child is created inside the job, so it and every descendant (detached
+    or orphaned included) are members from the first moment, also if we die while starting it. stop() terminates the job and returns True only on a positive read-back of ActiveProcesses == 0; the handle is closed
     either way (kill-on-close is the last resort). POSIX: a new session/process group, signalled until it probes empty.
     ponytail: processes started through other brokers (services, WMI, scheduled tasks) or POSIX setsid escapees are not members; add cgroups/pidfd if that ever matters."""
     def __init__(self):
         self.h = self.k = self.proven = self.pgid = None
-        self.flags, self.kw = (0x4, {}) if os.name == "nt" else (0, {"start_new_session": True})   # 0x4 = CREATE_SUSPENDED
         if os.name != "nt": return
         V = ctypes.c_void_p
         k = self.k = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -647,13 +699,12 @@ class _CheckJob:
         if not k.SetInformationJobObject(self.h, 9, ctypes.byref(lim), ctypes.sizeof(lim)):   # 9 = JobObjectExtendedLimitInformation
             err = ctypes.WinError(ctypes.get_last_error()); self.close(); raise _stopped(err)
 
-    def adopt(self, p):
-        """Put the suspended child in the job, then let it run."""
-        if os.name != "nt": self.pgid = p.pid; return
-        hp = int(p._handle)
-        if not self.k.AssignProcessToJobObject(self.h, hp): raise ctypes.WinError(ctypes.get_last_error())
-        nt = ctypes.WinDLL("ntdll"); nt.NtResumeProcess.argtypes = [ctypes.c_void_p]
-        if nt.NtResumeProcess(hp) != 0: raise OSError("cannot resume the check process after job assignment")
+    def popen(self, argv, **kw):
+        """Start argv as a member of this job (Windows) or as the leader of its own process group (POSIX)."""
+        if os.name == "nt": return _JobPopen(argv, job=self.h, **kw)
+        p = subprocess.Popen(argv, start_new_session=True, **kw)
+        self.pgid = p.pid
+        return p
 
     def close(self):
         h, self.h = self.h, None
@@ -699,17 +750,11 @@ def _run_check(jd, c, spec, n, remaining_s):
     job = _CheckJob()   # a failure here precedes every process: nothing can be writing
     try:
         try:
-            p = subprocess.Popen(argv, cwd=work / spec.get("cwd", "."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding="utf-8", errors="replace",
-                                 creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | job.flags, **job.kw)
+            p = job.popen(argv, cwd=work / spec.get("cwd", "."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding="utf-8", errors="replace",
+                          creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
         except OSError as e:
             res.update(status="TOOL_MISSING", exit=None, summary=f"cannot start {argv[0]}: {e}", excerpt="")
             log.write_text(res["summary"], encoding="utf-8"); res.update(log=str(log), log_sha256=_sha(res["summary"])); return res
-        try: job.adopt(p)
-        except BaseException as e:
-            try: p.kill(); p.communicate(timeout=10)
-            except Exception: pass
-            if job.stop() and p.poll() is not None: _stopped(e)   # it was never resumed (or is provably gone with its job): nothing ran, nothing writes
-            raise
         try: out, _ = p.communicate(timeout=to); res["exit"] = p.returncode
         except subprocess.TimeoutExpired:
             if not job.stop(): raise WriterMayRemain(f"check {spec['name']} timed out and its job object was not proven empty after termination; a descendant may still write")

@@ -264,10 +264,13 @@ def run_one(s, cfg, waiting, clock=time.time, off=lambda: False):
                     break
                 time.sleep(POLL_S)
         finally:   # also when the supervisor itself is stopped: never leave a job behind
-            end()   # also after a normal finish: nothing the job started stays behind
+            try:
+                end()   # also after a normal finish: nothing the job started stays behind
+            except contained.Leftover as e:
+                result, reason = "failed", str(e)   # whatever ended the job: never report it done or merely yielded with something alive
         if result is None:
             result = {0: "ok", DEFERRED: "deferred"}.get(p.returncode, "failed")
-        if result in ("failed", "deferred"):
+        if result in ("failed", "deferred") and not reason:
             log.seek(max(0, log.seek(0, 2) - 400))
             reason = log.read().decode("utf-8", "replace").strip()
     run = {"job_id": job["job_id"], "at": now, "result": result, "seconds": round(time.monotonic() - start, 2), **({"why": reason} if reason else {})}

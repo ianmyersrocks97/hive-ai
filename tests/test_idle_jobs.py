@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from hive import contained
 from hive import idle_jobs as IJ
 from hive import idle_work as IW
 from hive import supervisor as SV
@@ -368,3 +369,125 @@ def test_logind_counts_the_shortest_idle(monkeypatch):
 def test_logind_in_doubt_is_not_idle(monkeypatch, seat, expected):
     logind(monkeypatch, **seat)
     assert IJ._logind_idle_seconds() == expected
+
+
+# ---------------------------------------------------------------- the gaps: starting, a dying guard, and cleanup that cannot finish
+SRC = str(Path(__file__).resolve().parents[1] / "src")
+
+DIES_WHILE_STARTING = """import ctypes, os, pathlib, subprocess, sys
+sys.path.insert(0, sys.argv[1])
+from hive import contained
+real = subprocess.Handle
+def die_on_the_process_handle(h):
+    pid = ctypes.WinDLL('kernel32').GetProcessId(ctypes.c_void_p(int(h)))   # 0 for the pipe and file handles
+    if pid:
+        pathlib.Path(sys.argv[2]).write_text(str(pid))
+        os._exit(3)
+    return real(h)
+subprocess.Handle = die_on_the_process_handle
+null = subprocess.DEVNULL
+contained.start([sys.executable, '-c', 'import time; time.sleep(60)'], stdin=null, stdout=null, stderr=null)
+"""
+
+
+@pytest.mark.skipif(os.name != "nt", reason="job objects")
+def test_a_supervisor_that_dies_while_starting_a_job_leaves_no_process(tmp_path):
+    import ctypes
+    assert subprocess.run([sys.executable, "-c", DIES_WHILE_STARTING, SRC, str(tmp_path / "pid")], timeout=60).returncode == 3
+    k = ctypes.WinDLL("kernel32")
+    k.OpenProcess.restype = ctypes.c_void_p
+    h = k.OpenProcess(0x00100000 | 1, False, int((tmp_path / "pid").read_text()))   # SYNCHRONIZE | TERMINATE
+    if not h:
+        return
+    h = ctypes.c_void_p(h)
+    try:
+        ended = k.WaitForSingleObject(h, 5000) == 0
+        if not ended:
+            k.TerminateProcess(h, 1)   # our own stranded child
+        assert ended, "a suspended child outlived the supervisor that was starting it"
+    finally:
+        k.CloseHandle(h)
+
+
+ARMS_TOO_LATE = """import ctypes, os, signal, sys, time
+sys.path.insert(0, sys.argv[1])
+from hive import contained
+real, mode = ctypes.CDLL(None, use_errno=True), sys.argv[3]
+class Libc:
+    def prctl(self, option, arg, *rest):
+        if option == 1 and arg == signal.SIGKILL:   # the job's child, between fork and exec
+            if mode == 'refused':
+                return -1
+            guard = os.getppid()
+            os.kill(guard, signal.SIGKILL)
+            while os.getppid() == guard:
+                time.sleep(.01)
+        return real.prctl(option, arg, *rest)
+ctypes.CDLL = lambda *a, **k: Libc()
+read, write = os.pipe()
+args = [os.getppid(), write] if 'status' in contained._guard.__code__.co_varnames else [os.getppid()]
+contained._guard(*args, [sys.executable, '-c', f'open({sys.argv[2]!r}, "w").close()'])
+"""
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="the Linux guard")
+@pytest.mark.parametrize("mode", ["guard dies", "refused"])
+def test_a_child_that_cannot_be_tied_to_its_guard_never_runs(tmp_path, mode):
+    ran = tmp_path / "ran"
+    subprocess.run([sys.executable, "-c", ARMS_TOO_LATE, SRC, str(ran), mode], timeout=60)
+    time.sleep(2)
+    assert not ran.exists()
+
+
+# The real guard, with one thing about the machine changed.
+BROKEN_GUARD = """import os, runpy, signal
+kill, listdir = os.kill, os.listdir
+if {how!r} == 'unkillable':   # as a process in uninterruptible sleep, or one that changed its credentials
+    os.kill = lambda pid, sig: None if sig == signal.SIGKILL else kill(pid, sig)
+if {how!r} == 'invisible':   # as with a restricted /proc
+    os.listdir = lambda p='.': [] if p == '/proc' else listdir(p)
+runpy.run_path({real!r}, run_name='__main__')
+"""
+
+
+def broken_guard(monkeypatch, tmp_path, how):
+    wrapper = tmp_path / "guard.py"
+    wrapper.write_text(BROKEN_GUARD.format(how=how, real=contained.__file__))
+    monkeypatch.setattr(contained, "__file__", str(wrapper))
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="the Linux guard")
+@pytest.mark.parametrize("how", ["unkillable", "invisible"])
+def test_cleanup_that_leaves_something_alive_is_a_failure_that_says_so(store, pc, monkeypatch, tmp_path, mark, how):
+    broken_guard(monkeypatch, tmp_path, how)
+    command(monkeypatch, spawner(mark, ""))   # the job itself ends well
+    run = IJ.run_one(store, cfg(slow(60)), NEVER)
+    survivors = [f.name for f in mark.iterdir()]
+    assert run["result"] == "failed", run
+    assert (survivors[0] if how == "unkillable" else "does not show") in run["why"]
+    assert reap(mark), "the test lost its premise: nothing survived"
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="the Linux guard")
+def test_a_guard_that_was_killed_cannot_confirm_anything(store, pc, monkeypatch):
+    command(monkeypatch, "import os, signal, time; os.kill(os.getppid(), signal.SIGKILL); time.sleep(60)")
+    run = IJ.run_one(store, cfg(slow(60)), NEVER)
+    assert run["result"] == "failed" and "not confirmed" in run["why"]
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="the Linux guard")
+def test_stopping_a_job_the_instant_it_starts_is_still_confirmed():
+    for _ in range(5):
+        p, end = contained.start([sys.executable, "-c", "import time; time.sleep(60)"])
+        end()
+        end()
+        assert p.returncode is not None
+
+
+@pytest.mark.skipif(os.name != "nt", reason="job objects")
+def test_a_job_object_not_proven_empty_is_a_failure(store, pc, monkeypatch):
+    from hive import source_workflow as SW
+    monkeypatch.setattr(SW._CheckJob, "_stop_nt", lambda self, wait_s: False)
+    command(monkeypatch, "pass")
+    run = IJ.run_one(store, cfg(job()), NEVER)
+    assert run["result"] == "failed" and "not confirmed" in run["why"]
