@@ -50,3 +50,11 @@ def test_a_view_of_an_encrypted_store_says_so_and_changes_nothing(stored, view):
     before = tree(root)
     with pytest.raises(PermissionError): view(root)
     assert tree(root) == before
+
+
+@pytest.mark.parametrize("view", VIEWS)
+def test_a_view_leaves_no_transaction_open(stored, view):
+    # RunStates.resume (learning status) opens its own; inside one already open it raises
+    s = view(stored[0])
+    try: assert not s.db.in_transaction
+    finally: s.db.close()

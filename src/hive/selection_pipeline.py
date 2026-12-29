@@ -650,9 +650,8 @@ def open_readonly(root):
         s.db = sqlite3.connect((Path(temporary.name) / p.name).as_uri() + "?mode=ro", uri=True)
         s.db.row_factory = sqlite3.Row
         s.db.execute("PRAGMA query_only=ON")
-        s.db.execute("BEGIN")
-        # Force the database/WAL snapshot now, not on the caller's first query.
-        s.db.execute("SELECT name FROM sqlite_master LIMIT 1").fetchall()
+        # no BEGIN: the copy is private, and readers (RunStates.resume) open their own transaction
+        s.db.execute("SELECT name FROM sqlite_master LIMIT 1").fetchall()   # fail here, not on the first query
         return s
     except BaseException:
         if "s" in locals() and hasattr(s, "db"):
