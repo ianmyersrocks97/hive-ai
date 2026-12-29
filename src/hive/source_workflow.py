@@ -9,7 +9,7 @@ Public (cross-lane contract): get_job(store_root, job_id), list_jobs(store_root)
 from __future__ import annotations
 
 from contextvars import ContextVar
-import ctypes, difflib, fnmatch, hashlib, json, os, re, shutil, subprocess, tarfile, time, uuid
+import ctypes, difflib, fnmatch, hashlib, json, os, re, shutil, subprocess, sys, tarfile, time, uuid
 from pathlib import Path
 
 from . import operator_runtime as O
@@ -634,6 +634,21 @@ class _PI(ctypes.Structure):   # PROCESS_INFORMATION
     _fields_ = [("process", ctypes.c_void_p), ("thread", ctypes.c_void_p), ("pid", ctypes.c_uint32), ("tid", ctypes.c_uint32)]
 
 
+def _launch_strings(args, executable, cwd, env):
+    """What CreateProcessW gets: (executable, command line, cwd, environment block). Refuses what subprocess.Popen refuses, because this launcher replaces its checks:
+    a NUL would silently cut the string there (a dropped argument, or in the block an injected variable). Stricter in one place: names that differ only in case."""
+    line = args if isinstance(args, str) else subprocess.list2cmdline([args] if isinstance(args, (bytes, os.PathLike)) else args)
+    executable, cwd = (None if x is None else os.fsdecode(x) for x in (executable, cwd))
+    pairs, seen = [], set()
+    for name, value in ([] if env is None else env.items()):
+        if not isinstance(name, str) or not isinstance(value, str): raise TypeError("environment can only contain strings")
+        if not name or "=" in name[1:]: raise ValueError("illegal environment variable name")   # a LEADING "=" is Windows' own ("=C:")
+        if name.upper() in seen: raise ValueError(f"environment variable {name!r} is set twice (names differ only in case)")
+        seen.add(name.upper()); pairs.append((name, value))
+    if any("\0" in x for x in (line, executable or "", cwd or "", *(y for pair in pairs for y in pair))): raise ValueError("embedded null character")
+    return executable, line, cwd, None if env is None else "".join(f"{n}={v}\0" for n, v in sorted(pairs, key=lambda i: i[0].upper())) + "\0"
+
+
 class _JobPopen(subprocess.Popen):
     """Windows: a Popen whose process is created INSIDE the job (PROC_THREAD_ATTRIBUTE_JOB_LIST). The stdlib's CreateProcess cannot pass that attribute, and assigning
     after creation leaves an instant in which our death strands a process outside the job. Fails with OSError rather than start anything outside it."""
@@ -650,6 +665,9 @@ class _JobPopen(subprocess.Popen):
         k.CreateProcessW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p, V, V, ctypes.c_int, D, V, ctypes.c_wchar_p, V, V]
         k.CloseHandle.argtypes = [V]
         try:
+            if shell or startupinfo is not None or pass_fds: raise ValueError("shell, startupinfo and pass_fds are not supported by this launcher")   # never ignore them silently
+            sys.audit("subprocess.Popen", executable, args, cwd, env)
+            executable, line, cwd, block = _launch_strings(args, executable, cwd, env)
             si, pi, size = _SIEX(), _PI(), ctypes.c_size_t()
             si.cb = ctypes.sizeof(si)
             inherit = []
@@ -664,10 +682,9 @@ class _JobPopen(subprocess.Popen):
                 for attribute, value in lists:
                     if not k.UpdateProcThreadAttribute(buf, 0, attribute, value, ctypes.sizeof(value), None, None): raise ctypes.WinError(ctypes.get_last_error())
                 si.attributes = ctypes.addressof(buf)
-                block = None if env is None else ctypes.create_unicode_buffer("".join(f"{n}={v}\0" for n, v in sorted(env.items(), key=lambda i: i[0].upper())) + "\0")
-                line = ctypes.create_unicode_buffer(args if isinstance(args, str) else subprocess.list2cmdline(args))
+                block, line = None if block is None else ctypes.create_unicode_buffer(block), ctypes.create_unicode_buffer(line)
                 if not k.CreateProcessW(executable, line, None, None, bool(inherit), creationflags | 0x80000 | 0x400,   # EXTENDED_STARTUPINFO, UNICODE_ENVIRONMENT
-                                        block, None if cwd is None else os.fsdecode(cwd), ctypes.byref(si), ctypes.byref(pi)):
+                                        block, cwd, ctypes.byref(si), ctypes.byref(pi)):
                     raise ctypes.WinError(ctypes.get_last_error())
             finally:
                 k.DeleteProcThreadAttributeList(buf)
@@ -743,7 +760,11 @@ def _run_check(jd, c, spec, n, remaining_s):
     work, logd = jd / "work", jd / "logs"; logd.mkdir(exist_ok=True)
     argv = [a.replace("{work}", str(work)) for a in spec["argv"]]
     temp = jd / "tmp"; temp.mkdir(exist_ok=True)
-    env = dict(os.environ, TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp)); env.update({k: str(v) for k, v in (spec.get("env") or {}).items()})
+    env = dict(os.environ, TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp))
+    over = {k: str(v) for k, v in (spec.get("env") or {}).items()}
+    if os.name == "nt":   # names are case-insensitive: a check's "Path" replaces the inherited PATH instead of sitting beside it
+        for k in [k for k in env if k.upper() in {o.upper() for o in over}]: del env[k]
+    env.update(over)
     log = logd / f"{n}-{spec['name']}.log"
     t0, to = time.monotonic(), max(1, min(int(spec["timeout_s"]), int(remaining_s)))
     res = {"name": spec["name"], "argv": spec["argv"], "attempt": n, "timeout_s": to}
@@ -752,6 +773,7 @@ def _run_check(jd, c, spec, n, remaining_s):
         try:
             p = job.popen(argv, cwd=work / spec.get("cwd", "."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, encoding="utf-8", errors="replace",
                           creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+        except ValueError as e: raise _stopped(e)   # a malformed spec: refused before any process existed
         except OSError as e:
             res.update(status="TOOL_MISSING", exit=None, summary=f"cannot start {argv[0]}: {e}", excerpt="")
             log.write_text(res["summary"], encoding="utf-8"); res.update(log=str(log), log_sha256=_sha(res["summary"])); return res
