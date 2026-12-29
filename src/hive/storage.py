@@ -125,16 +125,58 @@ def peek_kv(root, key, *, passphrase=None, recovery_code=None, timeout=5):
     except (sqlite3.Error, ValueError):
         return None
 
-class Store:
+class ArtifactReader:
+    """The read half of Store's artifacts. Every view that reads them inherits this, so the state read_artifact needs is set in one place."""
+    def _init_reader(self, root):
+        self.root = Path(root)
+        self.artifacts = self.root / 'artifacts'
+        self.encrypted, self.recovery_code, self._dek, self._vec_loaded = False, None, None, False
+        self._cached_blob_key, self._cached_name_key = None, None
+    def _read_only(self, root):
+        """For a view that must not write: it has no way to unlock a vault, so it says so instead of failing later."""
+        self._init_reader(root)
+        if (self.root / 'vault.meta.json').exists(): raise PermissionError('encrypted vault: read-only views cannot unlock it')
+    @property
+    def is_encrypted(self): return self.encrypted
+    def _blob_key(self):
+        if self._cached_blob_key is None:
+            from .encrypted_sqlite import subkey
+            self._cached_blob_key = subkey(self._dek, 'artifacts')
+        return self._cached_blob_key
+    def _artifact_name_key(self):
+        blob_key = self._blob_key()
+        if self._cached_name_key is None or self._cached_name_key[0] is not blob_key:
+            self._cached_name_key = (blob_key, hmac.new(blob_key, b'hive-artifact-name-v1', hashlib.sha256).digest())
+        return self._cached_name_key[1]
+    def _artifact_name(self, data):
+        return hmac.new(self._artifact_name_key(), data, hashlib.sha256).hexdigest()
+    def _artifact_path(self, ref):
+        if not isinstance(ref, str) or not _ARTIFACT_REF.fullmatch(ref):
+            raise ValueError('invalid artifact reference')
+        path = self.root / ref
+        if path.is_symlink() or self.artifacts.is_symlink(): raise ValueError('artifact symlink refused')
+        return path
+    def read_artifact(self, ref):
+        path = self._artifact_path(ref)
+        if ref.endswith('.json') and self.encrypted: raise ValueError('plaintext artifact refused in an encrypted store')
+        if ref.endswith('.enc') and not self.encrypted: raise ValueError('encrypted artifact needs an unlocked vault')
+        data = path.read_bytes()
+        if self.encrypted:
+            from .encrypted_sqlite import decrypt_blob
+            data = decrypt_blob(self._blob_key(), data, aad=path.stem.encode('ascii'))
+            expected_hmac = self._artifact_name(data)
+            if not hmac.compare_digest(expected_hmac, path.stem) and not hmac.compare_digest(hashlib.sha256(data).hexdigest(), path.stem):
+                raise ValueError('artifact digest mismatch')
+        elif hashlib.sha256(data).hexdigest() != path.stem:
+            raise ValueError('artifact digest mismatch')
+        return json.loads(data)
+class Store(ArtifactReader):
     def __init__(self, root, *, passphrase=None, recovery_code=None):
         """passphrase/recovery_code None (and no vault on disk): the unencrypted legacy store, unchanged.
         Otherwise HV4-01 encrypted mode: SQLCipher DB + AES-GCM `artifacts/<hmac-sha256>.enc`, fail-closed."""
-        self.root = Path(root)
+        self._init_reader(root)
         self.root.mkdir(parents=True, exist_ok=True)
-        self.artifacts = self.root / 'artifacts'
         self.artifacts.mkdir(exist_ok=True)
-        self.encrypted, self.recovery_code, self._dek, self._vec_loaded = False, None, None, False
-        self._cached_blob_key, self._cached_name_key = None, None
         db_path = self.root / 'hive.sqlite3'
         has_vault = (self.root / 'vault.meta.json').exists()
         # Every open goes through here: a bare Store() on an existing vault gets the same env fallback as open_store().
@@ -157,8 +199,6 @@ class Store:
             self.db = ES.open_encrypted_sqlite(db_path, ES.subkey(self._dek, 'sqlcipher').hex(), load_vec=True)
             self.encrypted = self._vec_loaded = True
         self.db.executescript('''CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, spec TEXT NOT NULL, state TEXT NOT NULL, owner TEXT, generation INTEGER NOT NULL DEFAULT 0, pid INTEGER, result TEXT); CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT NOT NULL, state TEXT NOT NULL, detail TEXT); CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);''')
-    @property
-    def is_encrypted(self): return self.encrypted
     def ensure_vec(self):
         """Load sqlite-vec into the Store connection on first need (unencrypted mode loads lazily so plain
         Store users never import it)."""
@@ -168,18 +208,6 @@ class Store:
             try: sqlite_vec.load(self.db)
             finally: self.db.enable_load_extension(False)
             self._vec_loaded = True
-    def _blob_key(self):
-        if self._cached_blob_key is None:
-            from .encrypted_sqlite import subkey
-            self._cached_blob_key = subkey(self._dek, 'artifacts')
-        return self._cached_blob_key
-    def _artifact_name_key(self):
-        blob_key = self._blob_key()
-        if self._cached_name_key is None or self._cached_name_key[0] is not blob_key:
-            self._cached_name_key = (blob_key, hmac.new(blob_key, b'hive-artifact-name-v1', hashlib.sha256).digest())
-        return self._cached_name_key[1]
-    def _artifact_name(self, data):
-        return hmac.new(self._artifact_name_key(), data, hashlib.sha256).hexdigest()
     def put_artifact(self, value):
         data = _json(value).encode('utf-8')
         digest = self._artifact_name(data) if self.encrypted else hashlib.sha256(data).hexdigest()
@@ -197,26 +225,6 @@ class Store:
             finally:
                 temp.unlink(missing_ok=True)
         return 'artifacts/' + digest + ext
-    def _artifact_path(self, ref):
-        if not isinstance(ref, str) or not _ARTIFACT_REF.fullmatch(ref):
-            raise ValueError('invalid artifact reference')
-        path = self.root / ref
-        if path.is_symlink() or self.artifacts.is_symlink(): raise ValueError('artifact symlink refused')
-        return path
-    def read_artifact(self, ref):
-        path = self._artifact_path(ref)
-        if ref.endswith('.json') and self.encrypted: raise ValueError('plaintext artifact refused in an encrypted store')
-        if ref.endswith('.enc') and not self.encrypted: raise ValueError('encrypted artifact needs an unlocked vault')
-        data = path.read_bytes()
-        if self.encrypted:
-            from .encrypted_sqlite import decrypt_blob
-            data = decrypt_blob(self._blob_key(), data, aad=path.stem.encode('ascii'))
-            expected_hmac = self._artifact_name(data)
-            if not hmac.compare_digest(expected_hmac, path.stem) and not hmac.compare_digest(hashlib.sha256(data).hexdigest(), path.stem):
-                raise ValueError('artifact digest mismatch')
-        elif hashlib.sha256(data).hexdigest() != path.stem:
-            raise ValueError('artifact digest mismatch')
-        return json.loads(data)
     def unlink_artifact(self, ref):
         """TTL/tombstone cleanup of one artifact blob (missing is fine)."""
         self._artifact_path(ref).unlink(missing_ok=True)

@@ -618,6 +618,8 @@ def open_readonly(root):
     p = Path(root) / "hive.sqlite3"
     if not p.is_file():
         raise FileNotFoundError(f"no store at {root}")
+    s = _ReadonlySnapshot.__new__(_ReadonlySnapshot)
+    s._read_only(root)
     def capture():
         result, remaining = {}, 512 << 20
         for path in (p, p.with_name(p.name + "-wal")):
@@ -644,8 +646,7 @@ def open_readonly(root):
         for name, data in snapshot.items():
             if data is not None:
                 (Path(temporary.name) / name).write_bytes(data)
-        s = _ReadonlySnapshot.__new__(_ReadonlySnapshot)
-        s.root, s.artifacts, s._temporary = Path(root), Path(root) / "artifacts", temporary
+        s._temporary = temporary
         s.db = sqlite3.connect((Path(temporary.name) / p.name).as_uri() + "?mode=ro", uri=True)
         s.db.row_factory = sqlite3.Row
         s.db.execute("PRAGMA query_only=ON")

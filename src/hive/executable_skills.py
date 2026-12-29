@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .operator_runtime import _txn
-from .storage import Store, _json
+from .storage import ArtifactReader, Store, _json
 
 SCHEMA = 1
 EXECUTOR_MODULE = "hive.source_workflow"  # tests point it at any importable module when they inject a dispatcher
@@ -61,12 +61,12 @@ def artifact_ref(value):
     return "artifacts/" + hashlib.sha256(_json(value).encode("utf-8")).hexdigest() + ".json"
 
 
-class ReadOnlyStore:
+class ReadOnlyStore(ArtifactReader):
     """Observation-only view of an EXISTING Store (P08): sqlite `mode=ro` + query_only, never creates the root/db/tables/WAL mode, never writes an artifact.
     A cleanly closed store (no -wal/-shm) opens `immutable=1` so not even sidecar files appear; a live store (sidecars present) opens plain `mode=ro` and reads through its WAL.
     Exposes the read half of Store: get, db (SELECT only), read_artifact (digest-verified), artifact_ref (pure)."""
     def __init__(self, root):
-        self.root = Path(root.root if hasattr(root, "db") else root)
+        self._read_only(root.root if hasattr(root, "db") else root)
         path = self.root / "hive.sqlite3"
         if not path.is_file():
             raise FileNotFoundError(f"no store database at {path}")
@@ -74,13 +74,11 @@ class ReadOnlyStore:
         self.db = sqlite3.connect(path.resolve().as_uri() + ("?mode=ro" if live else "?mode=ro&immutable=1"), uri=True, timeout=30)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA query_only=ON")
-        self.artifacts = self.root / "artifacts"
     def get(self, key, default=None):
         row = self.db.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
         return json.loads(row["value"]) if row else default
     def keys(self, prefix):
         return [r[0] for r in self.db.execute("SELECT key FROM kv WHERE substr(key,1,?)=? ORDER BY key", (len(prefix), prefix))]
-    read_artifact = Store.read_artifact
     artifact_ref = staticmethod(artifact_ref)
     def close(self): self.db.close()
 
