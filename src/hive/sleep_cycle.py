@@ -11,7 +11,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import tempfile
+import threading
 import time
 from collections import Counter
 from pathlib import Path
@@ -139,10 +142,100 @@ def _plain(text):   # a failure message is data: it cannot add markup or a line 
     return " ".join(re.sub(r"[`*#<>\[\]|]", " ", str(text)).split())[:300]
 
 
+_MIRROR_LOCK = threading.Lock()
+
+
+def _has_reparse_or_link(path: Path) -> bool:
+    cur = path
+    while True:
+        try:
+            st = os.lstat(cur)
+        except OSError:
+            st = None
+        if st is not None and (cur.is_symlink() or bool(getattr(st, "st_file_attributes", 0) & 0x400)):
+            return True
+        if cur.parent == cur:
+            return False
+        cur = cur.parent
+
+
 def replace_file(path, text):
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    tmp.replace(path)
+    p = Path(path)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{p.name}.", suffix=".tmp", dir=str(p.parent))
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, p)
+    except BaseException:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def _merge_guardrail_markdown(existing: str, incoming: str) -> str:
+    """Append only unseen draft blocks `(draft_id,` so owner ticks `- [x]` and edits are never overwritten."""
+    if not existing.strip():
+        return incoming
+    blocks = incoming.split("\n- [ ] ")
+    if len(blocks) <= 1:
+        return existing
+    out = existing
+    for blk in blocks[1:]:
+        m = re.search(r"\(([A-Za-z0-9._:-]+),\s*\d{4}-\d{2}-\d{2}\)", blk)
+        marker = f"({m.group(1)}," if m else None
+        if marker and marker in out:
+            continue
+        if not out.endswith("\n"):
+            out += "\n"
+        out += f"\n- [ ] {blk}"
+    return out
+
+
+def mirror_staging(s, dest_dir=None):
+    """Explicitly mirror verified staging markdown into an owner-configured local Obsidian folder.
+
+    Never runs automatically from disposable `hive-cycle-*` temporary Stores; refuses UNC paths
+    and symlink/reparse-point ancestors; uses exclusive unique temp files under a lock; and
+    preserves owner checkboxes/edits in Pending_Guardrails.md.
+    """
+    raw = str(dest_dir).strip() if dest_dir is not None else os.environ.get("HIVE_OBSIDIAN_STAGING", "").strip()
+    if not raw:
+        return []
+    # Refuse disposable hive_cycle temporary stores so interrupted/unverified cycles never leak.
+    if s.root.name.startswith("hive-cycle-"):
+        return []
+    if not DeltaMemory(s).verify()["ok"]:
+        return []
+    target_dir = Path(raw)
+    if str(target_dir).startswith(("\\\\", "//")) or _has_reparse_or_link(target_dir):
+        return []
+    written = []
+    with _MIRROR_LOCK:
+        try:
+            target_dir.mkdir(parents=True, exist_ok=True)
+            if _has_reparse_or_link(target_dir):
+                return []
+            src_dir = _staging(s)
+            for fname in ("Pending_Guardrails.md", "Morning_Briefing.md"):
+                src = src_dir / fname
+                if not src.is_file() or src.is_symlink():
+                    continue
+                dest = target_dir / fname
+                if _has_reparse_or_link(dest):
+                    continue
+                incoming = src.read_text(encoding="utf-8")
+                if fname == "Pending_Guardrails.md" and dest.is_file():
+                    incoming = _merge_guardrail_markdown(dest.read_text(encoding="utf-8"), incoming)
+                replace_file(dest, incoming)
+                written.append(str(dest))
+        except OSError:
+            return written
+    return written
 
 
 def draft(s, job_id, file, draft_id, what, lines, now=None):
@@ -209,6 +302,8 @@ def main(argv=None):
         else:
             out = {"deep": lambda: deep_sleep(s, never), "rules": lambda: rules(s, never), "briefing": lambda: briefing(s)}[a.what]()
         s.set(LAST + a.what, {"at": time.time(), **out})
+        if a.what in ("rules", "briefing") and not out.get("yielded"):
+            mirror_staging(s)
         print(json.dumps(out))
     finally:
         s.close()

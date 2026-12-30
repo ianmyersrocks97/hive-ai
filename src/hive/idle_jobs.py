@@ -62,7 +62,12 @@ def _job(j):
 
 
 def load(path=None):
-    cfg = json.loads(Path(path or CONFIG).read_text(encoding="utf-8"))
+    if path is None:
+        env_cfg = os.environ.get("HIVE_IDLE_JOBS_CONFIG", "").strip()
+        target = Path(env_cfg) if env_cfg else CONFIG
+    else:
+        target = Path(path)
+    cfg = json.loads(target.read_text(encoding="utf-8"))
     _need(isinstance(cfg, dict) and set(cfg) == {"schema", "enabled", "dream_window", "obs_headroom_percent", "staging_root", "jobs"} and cfg["schema"] == "hive-idle-jobs-v1", "file")
     _need(type(cfg["enabled"]) is bool, "enabled")   # the owner's switch: false = no idle job starts, whatever the hold says
     _need(cfg["dream_window"] is None or _is_window(cfg["dream_window"]), "dream_window")

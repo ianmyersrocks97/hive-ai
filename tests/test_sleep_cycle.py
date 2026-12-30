@@ -154,3 +154,60 @@ def test_obs_that_cannot_be_checked_counts_as_open(monkeypatch):
     monkeypatch.undo()                             # the real seam, not conftest's
     monkeypatch.setattr(LP, "obs_running", lambda: 1 / 0)
     assert SV._obs_active() is True
+
+
+def test_obsidian_staging_mirror_opt_in_and_idle_config_override(store, tmp_path, monkeypatch):
+    import json
+    from hive import idle_jobs as IJ
+
+    # Shipped default stays disabled; HIVE_IDLE_JOBS_CONFIG points to an owner manifest whose
+    # runtime "enabled": false flip is immediately authoritative for switched_off().
+    monkeypatch.delenv("HIVE_IDLE_JOBS_CONFIG", raising=False)
+    assert IJ.load()["enabled"] is False
+    override_cfg = IJ.load()
+    override_cfg["enabled"] = True
+    cfg_path = tmp_path / "owner_idle_jobs.json"
+    cfg_path.write_text(json.dumps(override_cfg), encoding="utf-8")
+    monkeypatch.setenv("HIVE_IDLE_JOBS_CONFIG", str(cfg_path))
+    assert IJ.load()["enabled"] is True
+    assert IJ.load()["staging_root"] is None
+    override_cfg["enabled"] = False
+    cfg_path.write_text(json.dumps(override_cfg), encoding="utf-8")
+    assert IJ.load()["enabled"] is False
+
+    # Mirroring is explicit (post-verification) and never leaks from draft() mid-cycle.
+    obs_dir = tmp_path / "obsidian_staging"
+    monkeypatch.setenv("HIVE_OBSIDIAN_STAGING", str(obs_dir))
+    fail(store, 1, sig="WRONG:cap.obs:mirror")
+    SC.deep_sleep(store, NEVER)
+    assert SC.rules(store, NEVER) == {"drafted": 1}
+    SC.briefing(store)
+    assert not (obs_dir / "Pending_Guardrails.md").exists()  # draft() did not leak before verification
+
+    written = SC.mirror_staging(store)
+    assert len(written) == 2
+    pg = obs_dir / "Pending_Guardrails.md"
+    mb = obs_dir / "Morning_Briefing.md"
+    assert pg.is_file() and mb.is_file()
+    assert "cap.obs" in pg.read_text(encoding="utf-8")
+    assert "# Morning briefing" in mb.read_text(encoding="utf-8")
+
+    # Owner ticks (- [x]) in Obsidian Pending_Guardrails.md survive subsequent mirrors.
+    pg.write_text(pg.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
+    fail(store, 2, sig="WRONG:cap.obs2:second")
+    SC.deep_sleep(store, NEVER)
+    assert SC.rules(store, NEVER) == {"drafted": 1}
+    SC.mirror_staging(store)
+    merged = pg.read_text(encoding="utf-8")
+    assert merged.count("- [x]") == 1 and merged.count("- [ ]") == 1
+
+    # Disposable hive-cycle-* stores are refused by mirror_staging.
+    disposable = Store(tmp_path / "hive-cycle-temp")
+    try:
+        fail(disposable, 1, sig="WRONG:cap.disp:leak")
+        SC.deep_sleep(disposable, NEVER)
+        SC.rules(disposable, NEVER)
+        assert SC.mirror_staging(disposable, tmp_path / "obs_disp") == []
+        assert not (tmp_path / "obs_disp").exists()
+    finally:
+        disposable.close()
