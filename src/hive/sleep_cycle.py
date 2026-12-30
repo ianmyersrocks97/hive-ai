@@ -10,6 +10,7 @@ unverified, but have no expiry. Synthetic evidence is refused here. No other fil
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -24,7 +25,7 @@ from .memory_store import AUDIT_PREFIX, MEMORY_INDEX_PREFIX, TTL_PREFIX, MemoryS
 from .operator_runtime import _sha, _txn
 from .storage import open_store
 
-ORDER, DONE, LAST, DRAFT = "sleep/order/", "sleep/deep/", "sleep/last/", "idle/draft/"
+ORDER, DONE, LAST, DRAFT, MIRRORED = "sleep/order/", "sleep/deep/", "sleep/last/", "idle/draft/", "sleep/mirrored/"
 RECURRING = 2             # a failure seen this often earns a work order
 MAX_ORDER_TOKENS = 4096   # what a later teacher may be given for one order
 MAX_EVIDENCE = 8
@@ -131,9 +132,14 @@ def deep_sleep(s, waiting):
 
 
 def _staging(s):
-    from . import idle_jobs as IJ
-    root = IJ.load()["staging_root"]
-    out = Path(root) if root else s.root / "staging"
+    if s.root.name.startswith("hive-cycle-"):
+        # Disposable hive_cycle Stores stay strictly pinned to their own private staging folder
+        # regardless of any concurrent manifest edit.
+        out = s.root / "staging"
+    else:
+        from . import idle_jobs as IJ
+        root = IJ.load()["staging_root"]
+        out = Path(root) if root else s.root / "staging"
     out.mkdir(parents=True, exist_ok=True)
     return out
 
@@ -150,13 +156,49 @@ def _has_reparse_or_link(path: Path) -> bool:
     while True:
         try:
             st = os.lstat(cur)
-        except OSError:
+        except FileNotFoundError:
             st = None
+        except OSError:
+            return True  # fail closed on PermissionError or unreadable ancestor
         if st is not None and (cur.is_symlink() or bool(getattr(st, "st_file_attributes", 0) & 0x400)):
             return True
         if cur.parent == cur:
             return False
         cur = cur.parent
+
+
+@contextlib.contextmanager
+def _cross_process_lock(directory: Path):
+    """Cross-process file lock serializing concurrent idle-job subprocesses writing to Obsidian staging."""
+    lock_path = directory / ".hive-mirror.lock"
+    if _has_reparse_or_link(lock_path):
+        raise PermissionError("Refusing symlink/reparse-point mirror lock file")
+    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        if os.name == "nt":
+            import msvcrt
+
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        except OSError:
+            pass
+        os.close(fd)
 
 
 def replace_file(path, text):
@@ -177,36 +219,40 @@ def replace_file(path, text):
         raise
 
 
-def _merge_guardrail_markdown(existing: str, incoming: str) -> str:
-    """Append only unseen draft blocks `(draft_id,` so owner ticks `- [x]` and edits are never overwritten."""
-    if not existing.strip():
-        return incoming
+def _merge_guardrail_markdown(s, existing: str, incoming: str) -> tuple[str, list[str]]:
+    """Append only never-before-mirrored draft blocks so owner ticks (- [x]) and deletions survive."""
     blocks = incoming.split("\n- [ ] ")
     if len(blocks) <= 1:
-        return existing
-    out = existing
+        return (existing if existing.strip() else incoming), []
+    out = existing if existing.strip() else blocks[0]
+    newly_mirrored: list[str] = []
     for blk in blocks[1:]:
         m = re.search(r"\(([A-Za-z0-9._:-]+),\s*\d{4}-\d{2}-\d{2}\)", blk)
-        marker = f"({m.group(1)}," if m else None
-        if marker and marker in out:
-            continue
+        draft_id = m.group(1) if m else None
+        if draft_id:
+            if s.get(MIRRORED + draft_id) or f"({draft_id}," in out:
+                continue
+            newly_mirrored.append(draft_id)
         if not out.endswith("\n"):
             out += "\n"
         out += f"\n- [ ] {blk}"
-    return out
+    return out, newly_mirrored
 
 
 def mirror_staging(s, dest_dir=None):
     """Explicitly mirror verified staging markdown into an owner-configured local Obsidian folder.
 
-    Never runs automatically from disposable `hive-cycle-*` temporary Stores; refuses UNC paths
-    and symlink/reparse-point ancestors; uses exclusive unique temp files under a lock; and
-    preserves owner checkboxes/edits in Pending_Guardrails.md.
+    - Never runs for disposable `hive-cycle-*` temporary Stores.
+    - Requires `DeltaMemory(s).verify()["ok"]`.
+    - Refuses UNC paths and symlink/reparse-point ancestors (failing closed on `lstat` errors).
+    - Uses a cross-process file lock + exclusive unique temp files (`mkstemp` + `fsync` + `replace`).
+    - Preserves owner `- [x]` ticks AND owner deletions in `Pending_Guardrails.md` by tracking
+      already-mirrored `draft_id`s in the Store, and writes the generated morning briefing to
+      `HIVE_Morning_Briefing.md` so hand-edited owner notes are never overwritten.
     """
     raw = str(dest_dir).strip() if dest_dir is not None else os.environ.get("HIVE_OBSIDIAN_STAGING", "").strip()
     if not raw:
         return []
-    # Refuse disposable hive_cycle temporary stores so interrupted/unverified cycles never leak.
     if s.root.name.startswith("hive-cycle-"):
         return []
     if not DeltaMemory(s).verify()["ok"]:
@@ -220,20 +266,28 @@ def mirror_staging(s, dest_dir=None):
             target_dir.mkdir(parents=True, exist_ok=True)
             if _has_reparse_or_link(target_dir):
                 return []
-            src_dir = _staging(s)
-            for fname in ("Pending_Guardrails.md", "Morning_Briefing.md"):
-                src = src_dir / fname
-                if not src.is_file() or src.is_symlink():
-                    continue
-                dest = target_dir / fname
-                if _has_reparse_or_link(dest):
-                    continue
-                incoming = src.read_text(encoding="utf-8")
-                if fname == "Pending_Guardrails.md" and dest.is_file():
-                    incoming = _merge_guardrail_markdown(dest.read_text(encoding="utf-8"), incoming)
-                replace_file(dest, incoming)
-                written.append(str(dest))
-        except OSError:
+            with _cross_process_lock(target_dir):
+                src_dir = _staging(s)
+                for src_name, dest_name in (
+                    ("Pending_Guardrails.md", "Pending_Guardrails.md"),
+                    ("Morning_Briefing.md", "HIVE_Morning_Briefing.md"),
+                ):
+                    src = src_dir / src_name
+                    if not src.is_file() or src.is_symlink():
+                        continue
+                    dest = target_dir / dest_name
+                    if _has_reparse_or_link(dest):
+                        continue
+                    incoming = src.read_text(encoding="utf-8")
+                    newly_mirrored: list[str] = []
+                    if src_name == "Pending_Guardrails.md":
+                        existing = dest.read_text(encoding="utf-8") if dest.is_file() else ""
+                        incoming, newly_mirrored = _merge_guardrail_markdown(s, existing, incoming)
+                    replace_file(dest, incoming)
+                    for did in newly_mirrored:
+                        s.set(MIRRORED + did, {"at": time.time(), "file": dest_name})
+                    written.append(str(dest))
+        except (OSError, PermissionError):
             return written
     return written
 

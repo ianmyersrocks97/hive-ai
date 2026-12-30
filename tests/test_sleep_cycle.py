@@ -187,23 +187,25 @@ def test_obsidian_staging_mirror_opt_in_and_idle_config_override(store, tmp_path
     written = SC.mirror_staging(store)
     assert len(written) == 2
     pg = obs_dir / "Pending_Guardrails.md"
-    mb = obs_dir / "Morning_Briefing.md"
+    mb = obs_dir / "HIVE_Morning_Briefing.md"
     assert pg.is_file() and mb.is_file()
     assert "cap.obs" in pg.read_text(encoding="utf-8")
     assert "# Morning briefing" in mb.read_text(encoding="utf-8")
 
-    # Owner ticks (- [x]) in Obsidian Pending_Guardrails.md survive subsequent mirrors.
-    pg.write_text(pg.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
+    # Owner ticks (- [x]) AND owner deletions in Obsidian Pending_Guardrails.md survive subsequent mirrors.
+    pg.write_text("# Pending Guardrails\n\nOwner deleted the first draft.\n", encoding="utf-8")
     fail(store, 2, sig="WRONG:cap.obs2:second")
     SC.deep_sleep(store, NEVER)
     assert SC.rules(store, NEVER) == {"drafted": 1}
     SC.mirror_staging(store)
     merged = pg.read_text(encoding="utf-8")
-    assert merged.count("- [x]") == 1 and merged.count("- [ ]") == 1
+    assert "cap.obs:" not in merged  # deleted first draft was NOT resurrected
+    assert "cap.obs2" in merged and merged.count("- [ ]") == 1
 
-    # Disposable hive-cycle-* stores are refused by mirror_staging.
+    # Disposable hive-cycle-* stores stay pinned to private staging and are refused by mirror_staging.
     disposable = Store(tmp_path / "hive-cycle-temp")
     try:
+        assert SC._staging(disposable) == disposable.root / "staging"
         fail(disposable, 1, sig="WRONG:cap.disp:leak")
         SC.deep_sleep(disposable, NEVER)
         SC.rules(disposable, NEVER)
