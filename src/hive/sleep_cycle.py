@@ -220,7 +220,11 @@ def replace_file(path, text):
 
 
 def _merge_guardrail_markdown(s, existing: str, incoming: str) -> tuple[str, list[str]]:
-    """Append only never-before-mirrored draft blocks so owner ticks (- [x]) and deletions survive."""
+    """Append only never-before-mirrored draft blocks so owner ticks (- [x]) and deletions survive.
+
+    Also backfills MIRRORED markers for recognized draft IDs already present in `existing` so
+    upgrades or post-crash retries never resurrect a draft the owner subsequently deletes.
+    """
     blocks = incoming.split("\n- [ ] ")
     if len(blocks) <= 1:
         return (existing if existing.strip() else incoming), []
@@ -230,7 +234,11 @@ def _merge_guardrail_markdown(s, existing: str, incoming: str) -> tuple[str, lis
         m = re.search(r"\(([A-Za-z0-9._:-]+),\s*\d{4}-\d{2}-\d{2}\)", blk)
         draft_id = m.group(1) if m else None
         if draft_id:
-            if s.get(MIRRORED + draft_id) or f"({draft_id}," in out:
+            already_marked = bool(s.get(MIRRORED + draft_id))
+            present_in_dest = f"({draft_id}," in out
+            if present_in_dest and not already_marked:
+                newly_mirrored.append(draft_id)
+            if already_marked or present_in_dest:
                 continue
             newly_mirrored.append(draft_id)
         if not out.endswith("\n"):
@@ -266,6 +274,7 @@ def mirror_staging(s, dest_dir=None):
             target_dir.mkdir(parents=True, exist_ok=True)
             if _has_reparse_or_link(target_dir):
                 return []
+            dir_stat_before = os.stat(target_dir)
             with _cross_process_lock(target_dir):
                 src_dir = _staging(s)
                 for src_name, dest_name in (
@@ -280,9 +289,22 @@ def mirror_staging(s, dest_dir=None):
                         continue
                     incoming = src.read_text(encoding="utf-8")
                     newly_mirrored: list[str] = []
+                    dest_sig_before = None
                     if src_name == "Pending_Guardrails.md":
-                        existing = dest.read_text(encoding="utf-8") if dest.is_file() else ""
+                        if dest.is_file():
+                            st_before = os.stat(dest)
+                            dest_sig_before = (st_before.st_mtime_ns, st_before.st_size)
+                            existing = dest.read_text(encoding="utf-8")
+                        else:
+                            existing = ""
                         incoming, newly_mirrored = _merge_guardrail_markdown(s, existing, incoming)
+                    dir_stat_after = os.stat(target_dir)
+                    if (dir_stat_after.st_dev, dir_stat_after.st_ino) != (dir_stat_before.st_dev, dir_stat_before.st_ino):
+                        return written
+                    if src_name == "Pending_Guardrails.md" and dest_sig_before is not None and dest.is_file():
+                        st_after = os.stat(dest)
+                        if (st_after.st_mtime_ns, st_after.st_size) != dest_sig_before:
+                            continue  # concurrent owner edit detected; skip overwrite cleanly
                     replace_file(dest, incoming)
                     for did in newly_mirrored:
                         s.set(MIRRORED + did, {"at": time.time(), "file": dest_name})
