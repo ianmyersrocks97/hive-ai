@@ -213,3 +213,38 @@ def test_obsidian_staging_mirror_opt_in_and_idle_config_override(store, tmp_path
         assert not (tmp_path / "obs_disp").exists()
     finally:
         disposable.close()
+
+
+def test_mirror_staging_aborts_on_concurrent_delete_and_create(tmp_path, monkeypatch):
+    store = Store(tmp_path / "hive_conc")
+    obs = tmp_path / "obs_conc"
+    obs.mkdir()
+    try:
+        fail(store, 1, sig="WRONG:cap.conc:a")
+        SC.deep_sleep(store, NEVER)
+        SC.rules(store, NEVER)
+        pg = obs / "Pending_Guardrails.md"
+        pg.write_text("# Pending\n\nowner-initial\n", encoding="utf-8")
+
+        orig_merge = SC._merge_guardrail_markdown
+
+        def _delete_during_merge(s, existing, incoming):
+            pg.unlink()
+            return orig_merge(s, existing, incoming)
+
+        monkeypatch.setattr(SC, "_merge_guardrail_markdown", _delete_during_merge)
+        written = SC.mirror_staging(store, obs)
+        assert str(pg) not in written
+        assert not pg.exists()  # concurrent deletion must not be resurrected
+
+        # Now start absent and create owner file mid-merge -> must not overwrite it.
+        def _create_during_merge(s, existing, incoming):
+            pg.write_text("owner-created-concurrently\n", encoding="utf-8")
+            return orig_merge(s, existing, incoming)
+
+        monkeypatch.setattr(SC, "_merge_guardrail_markdown", _create_during_merge)
+        written2 = SC.mirror_staging(store, obs)
+        assert str(pg) not in written2
+        assert pg.read_text(encoding="utf-8") == "owner-created-concurrently\n"
+    finally:
+        store.close()

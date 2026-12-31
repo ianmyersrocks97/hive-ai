@@ -287,24 +287,30 @@ def mirror_staging(s, dest_dir=None):
                     dest = target_dir / dest_name
                     if _has_reparse_or_link(dest):
                         continue
+                    sig_before = None
+                    try:
+                        st_before = os.lstat(dest)
+                        sig_before = (st_before.st_dev, st_before.st_ino, st_before.st_mtime_ns, st_before.st_size)
+                    except FileNotFoundError:
+                        pass
                     incoming = src.read_text(encoding="utf-8")
                     newly_mirrored: list[str] = []
-                    dest_sig_before = None
                     if src_name == "Pending_Guardrails.md":
-                        if dest.is_file():
-                            st_before = os.stat(dest)
-                            dest_sig_before = (st_before.st_mtime_ns, st_before.st_size)
-                            existing = dest.read_text(encoding="utf-8")
-                        else:
-                            existing = ""
+                        existing = dest.read_text(encoding="utf-8") if sig_before is not None else ""
                         incoming, newly_mirrored = _merge_guardrail_markdown(s, existing, incoming)
                     dir_stat_after = os.stat(target_dir)
                     if (dir_stat_after.st_dev, dir_stat_after.st_ino) != (dir_stat_before.st_dev, dir_stat_before.st_ino):
                         return written
-                    if src_name == "Pending_Guardrails.md" and dest_sig_before is not None and dest.is_file():
-                        st_after = os.stat(dest)
-                        if (st_after.st_mtime_ns, st_after.st_size) != dest_sig_before:
-                            continue  # concurrent owner edit detected; skip overwrite cleanly
+                    if _has_reparse_or_link(dest):
+                        continue
+                    sig_after = None
+                    try:
+                        st_after = os.lstat(dest)
+                        sig_after = (st_after.st_dev, st_after.st_ino, st_after.st_mtime_ns, st_after.st_size)
+                    except FileNotFoundError:
+                        pass
+                    if sig_after != sig_before:
+                        continue  # concurrent owner create, delete, replace, or edit detected
                     replace_file(dest, incoming)
                     for did in newly_mirrored:
                         s.set(MIRRORED + did, {"at": time.time(), "file": dest_name})
