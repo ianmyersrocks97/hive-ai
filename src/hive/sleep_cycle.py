@@ -201,6 +201,73 @@ def _cross_process_lock(directory: Path):
         os.close(fd)
 
 
+def _dest_sig(dest: Path) -> tuple[int, int, int, int] | None:
+    try:
+        st = os.lstat(dest)
+        return (st.st_dev, st.st_ino, st.st_mtime_ns, st.st_size)
+    except FileNotFoundError:
+        return None
+
+
+def _publish_checked(
+    target_dir: Path,
+    dir_stat_before: os.stat_result,
+    dest: Path,
+    sig_before: tuple[int, int, int, int] | None,
+    text: str,
+) -> bool:
+    """Prepare and fsync temp file FIRST, then revalidate dir/dest identity immediately before publish.
+
+    For initially absent destinations (`sig_before is None`), publish via exclusive creation so a
+    concurrent owner save can never be overwritten.
+    """
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{dest.name}.", suffix=".tmp", dir=str(target_dir))
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        dir_stat_after = os.stat(target_dir)
+        if (dir_stat_after.st_dev, dir_stat_after.st_ino) != (dir_stat_before.st_dev, dir_stat_before.st_ino):
+            return False
+        if _has_reparse_or_link(dest):
+            return False
+        sig_after = _dest_sig(dest)
+        if sig_before is None:
+            if sig_after is not None:
+                return False
+            try:
+                os.link(tmp, dest)
+                return True
+            except FileExistsError:
+                return False
+            except OSError as exc:
+                if exc.errno not in (getattr(os, "EXDEV", 18), getattr(os, "EPERM", 1), getattr(os, "ENOTSUP", 95), 95, 134, 1, 18):
+                    raise
+                # Fallback exclusive creation when hard links are unsupported by the filesystem.
+                try:
+                    excl_fd = os.open(str(dest), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+                except FileExistsError:
+                    return False
+                with os.fdopen(excl_fd, "w", encoding="utf-8") as out_f:
+                    out_f.write(text)
+                    out_f.flush()
+                    os.fsync(out_f.fileno())
+                return True
+        if sig_after != sig_before:
+            return False
+        os.replace(tmp, dest)
+        tmp = None
+        return True
+    finally:
+        if tmp is not None:
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+
+
 def replace_file(path, text):
     p = Path(path)
     fd, tmp_name = tempfile.mkstemp(prefix=f".{p.name}.", suffix=".tmp", dir=str(p.parent))
@@ -287,31 +354,14 @@ def mirror_staging(s, dest_dir=None):
                     dest = target_dir / dest_name
                     if _has_reparse_or_link(dest):
                         continue
-                    sig_before = None
-                    try:
-                        st_before = os.lstat(dest)
-                        sig_before = (st_before.st_dev, st_before.st_ino, st_before.st_mtime_ns, st_before.st_size)
-                    except FileNotFoundError:
-                        pass
+                    sig_before = _dest_sig(dest)
                     incoming = src.read_text(encoding="utf-8")
                     newly_mirrored: list[str] = []
                     if src_name == "Pending_Guardrails.md":
                         existing = dest.read_text(encoding="utf-8") if sig_before is not None else ""
                         incoming, newly_mirrored = _merge_guardrail_markdown(s, existing, incoming)
-                    dir_stat_after = os.stat(target_dir)
-                    if (dir_stat_after.st_dev, dir_stat_after.st_ino) != (dir_stat_before.st_dev, dir_stat_before.st_ino):
-                        return written
-                    if _has_reparse_or_link(dest):
-                        continue
-                    sig_after = None
-                    try:
-                        st_after = os.lstat(dest)
-                        sig_after = (st_after.st_dev, st_after.st_ino, st_after.st_mtime_ns, st_after.st_size)
-                    except FileNotFoundError:
-                        pass
-                    if sig_after != sig_before:
-                        continue  # concurrent owner create, delete, replace, or edit detected
-                    replace_file(dest, incoming)
+                    if not _publish_checked(target_dir, dir_stat_before, dest, sig_before, incoming):
+                        continue  # concurrent owner create, delete, replace, edit, or dir swap detected
                     for did in newly_mirrored:
                         s.set(MIRRORED + did, {"at": time.time(), "file": dest_name})
                     written.append(str(dest))

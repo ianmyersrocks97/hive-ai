@@ -246,5 +246,34 @@ def test_mirror_staging_aborts_on_concurrent_delete_and_create(tmp_path, monkeyp
         written2 = SC.mirror_staging(store, obs)
         assert str(pg) not in written2
         assert pg.read_text(encoding="utf-8") == "owner-created-concurrently\n"
+
+        # H3: owner edit/creation during os.fsync(tmp) must NOT be overwritten for either file.
+        import os as _os
+
+        pg.write_text("# Pending\n\nowner-before-fsync\n", encoding="utf-8")
+        mb = obs / "HIVE_Morning_Briefing.md"
+        if mb.exists():
+            mb.unlink()
+        staging = SC._staging(store)
+        (staging / "Morning_Briefing.md").write_text("# Briefing\n\ngenerated\n", encoding="utf-8")
+        orig_fsync = _os.fsync
+        fired = {"pg": False, "mb": False}
+
+        def _race_during_fsync(fd):
+            orig_fsync(fd)
+            if not fired["pg"]:
+                fired["pg"] = True
+                pg.write_text("owner-saved-during-fsync\n", encoding="utf-8")
+            elif not fired["mb"]:
+                fired["mb"] = True
+                mb.write_text("owner-briefing-created-during-fsync\n", encoding="utf-8")
+
+        monkeypatch.setattr(SC, "_merge_guardrail_markdown", orig_merge)
+        monkeypatch.setattr(SC.os, "fsync", _race_during_fsync)
+        written3 = SC.mirror_staging(store, obs)
+        assert str(pg) not in written3
+        assert str(mb) not in written3
+        assert pg.read_text(encoding="utf-8") == "owner-saved-during-fsync\n"
+        assert mb.read_text(encoding="utf-8") == "owner-briefing-created-during-fsync\n"
     finally:
         store.close()
